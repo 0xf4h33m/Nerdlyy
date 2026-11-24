@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-hover-saturation-lift",
+  "name": "Hover saturation lift",
+  "category": "motion",
+  "subcategory": "hover",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Raises saturation and brightness through a filter while scaling the element 3% larger.",
+  "recommended_usage": "Applying on :hover to Nerdlyy image thumbnails so muted previews come alive.",
+  "tags": [
+    "hover",
+    "filter",
+    "saturate",
+    "thumbnail",
+    "image"
+  ],
+  "duration_ms": 260,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes hover-saturation-lift {\n  0% {\n    filter: saturate(1) brightness(1);\n    transform: scale(1);\n  }\n  100% {\n    filter: saturate(1.25) brightness(1.04);\n    transform: scale(1.03);\n  }\n}",
+    "animation": "hover-saturation-lift 260ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-saturation-lift, .hover-saturation-lift { animation: none; } }",
+    "class_name": "nerdlyy-motion-hover-saturation-lift"
+  },
+  "framer_motion": {
+    "name": "hover-saturation-lift",
+    "initial": {
+      "filter": "saturate(1) brightness(1)",
+      "scale": 1.0
+    },
+    "animate": {
+      "filter": "saturate(1.25) brightness(1.04)",
+      "scale": 1.03
+    },
+    "exit": {
+      "filter": "saturate(1) brightness(1)",
+      "scale": 1.0
+    },
+    "transition": {
+      "duration": 0.26,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-saturation-lift, .hover-saturation-lift { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across filter, scale over 260ms.",
+      "duration_ms": 260,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "hover-saturation-lift 260ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "filter": "saturate(1) brightness(1)",
+          "scale": 1.0
+        },
+        "animate": {
+          "filter": "saturate(1.25) brightness(1.04)",
+          "scale": 1.03
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across filter, scale over 182ms.",
+      "duration_ms": 182,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "hover-saturation-lift-exit 182ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes hover-saturation-lift-exit {\n  0% {\n    filter: saturate(1.25) brightness(1.04);\n    transform: scale(1.03);\n  }\n  100% {\n    filter: saturate(1) brightness(1);\n    transform: scale(1);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "filter": "saturate(1.25) brightness(1.04)",
+          "scale": 1.03
+        },
+        "exit": {
+          "filter": "saturate(1) brightness(1)",
+          "scale": 1.0
+        }
+      }
+    }
+  }
+}

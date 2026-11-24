@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img">
+<title>Gradient sparkle</title>
+<desc>Sparkle with an orange gradient fill and pale echo.</desc>
+<defs><linearGradient id="gsp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B50" stop-opacity="1"/><stop offset="1" stop-color="#FF927A" stop-opacity="0.7"/></linearGradient></defs><path d="M 120,54 135.56,104.44 186,120 135.56,135.56 120,186 104.44,135.56 54,120 104.44,104.44 Z" fill="url(#gsp)"/><path d="M 187.88,52.12 152,120 187.88,187.88 120,152 52.12,187.88 88,120 52.12,52.12 120,88 Z" fill="#DDE9FC" opacity="0.5"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none" role="img">
+<title>Bezier nodes</title>
+<desc>Cubic bezier with visible anchor and control handles.</desc>
+<path d="M 80 280 C 200 60 420 320 570 110" fill="none" stroke="#001E4E" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/><path d="M 80 280 L 200 60 M 570 110 L 420 320" stroke="#DDE9FC" stroke-width="2.4"/><rect x="73" y="273" width="14" height="14" rx="3" fill="#ffffff" stroke="#001E4E" stroke-width="2.6"/><rect x="563" y="103" width="14" height="14" rx="3" fill="#ffffff" stroke="#001E4E" stroke-width="2.6"/><circle cx="200" cy="60" r="6" fill="#FF6B50" opacity="1"/><circle cx="420" cy="320" r="6" fill="#FF6B50" opacity="1"/>
+</svg>

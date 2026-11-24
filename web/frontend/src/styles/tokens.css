@@ -1,0 +1,104 @@
+:root {
+  /* Brand palette */
+  --color-navy: #192d4f;
+  --color-navy-deep: #132541;
+  --color-blue: #3569d8;
+  --color-blue-hover: #2b59be;
+  --color-blue-muted: #6689cc;
+  --color-blue-pale: #edf3fc;
+  --color-orange: #f07845;
+  --color-orange-deep: #bd5023;
+  --color-orange-pale: #fff1e9;
+  --color-coral: #ff6b50;
+  --color-coral-deep: #c9442b;
+  --color-coral-pale: #fff0ec;
+  --color-sky: #8db5f4;
+  --color-sky-deep: #3d6fc9;
+  --color-sky-pale: #eef5ff;
+  --color-warm-white: #fafaf8;
+  --color-white: #ffffff;
+
+  /* Brand gradients built from the two primary accent colours */
+  --gradient-brand: linear-gradient(115deg, var(--color-coral) 0%, var(--color-sky) 100%);
+  --gradient-brand-soft: linear-gradient(
+    135deg,
+    var(--color-coral-pale) 0%,
+    var(--color-white) 48%,
+    var(--color-sky-pale) 100%
+  );
+
+  /* Text */
+  --color-text: #192d4f;
+  --color-text-secondary: #58687d;
+  --color-text-muted: #66758a;
+  --color-text-inverse: #ffffff;
+  --color-text-inverse-muted: rgba(255, 255, 255, 0.7);
+
+  /* Lines and surfaces */
+  --color-border: #e6eaf0;
+  --color-border-strong: #d3dce8;
+  --color-border-inverse: rgba(255, 255, 255, 0.14);
+  --color-error: #b42318;
+  --color-error-pale: #fef3f2;
+  --color-surface-inverse: #132541;
+  --color-surface-inverse-raised: #192d4f;
+
+  /* Typography */
+  --font-sans:
+    'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-sm-plus: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 2.2vw, 2.125rem);
+  --text-3xl: clamp(2.25rem, 3.4vw, 3rem);
+  --text-4xl: clamp(2.75rem, 4.6vw, 4.25rem);
+  --text-display: clamp(3rem, 5.2vw, 4.55rem);
+
+  --leading-tight: 1.06;
+  --leading-heading: 1.14;
+  --leading-snug: 1.35;
+  --leading-body: 1.65;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* Layout */
+  --container-max: 1280px;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --header-height: 4.75rem;
+  --section-space: clamp(4.5rem, 9vw, 8rem);
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-round: 999px;
+
+  /* Elevation */
+  --shadow-soft: 0 1px 2px rgba(19, 37, 65, 0.04);
+  --shadow-raised: 0 24px 60px -32px rgba(19, 37, 65, 0.24);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 520ms;
+}

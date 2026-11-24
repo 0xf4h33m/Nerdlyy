@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-skeleton-line-trace",
+  "name": "Skeleton line trace",
+  "category": "motion",
+  "subcategory": "skeleton",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Traces a skeleton line upward from its bottom edge while nudging it 4px down into place.",
+  "recommended_usage": "Applying to a single Nerdlyy chart placeholder line.",
+  "tags": [
+    "skeleton",
+    "trace",
+    "line",
+    "chart",
+    "clip-path"
+  ],
+  "duration_ms": 620,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+  "css": {
+    "keyframes": "@keyframes skeleton-line-trace {\n  0% {\n    clip-path: inset(0% 0% 100% 0%);\n    transform: translateY(-4px);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n    transform: translateY(0px);\n  }\n}",
+    "animation": "skeleton-line-trace 620ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-line-trace, .skeleton-line-trace { animation: none; } }",
+    "class_name": "nerdlyy-motion-skeleton-line-trace"
+  },
+  "framer_motion": {
+    "name": "skeleton-line-trace",
+    "initial": {
+      "clipPath": "inset(0% 0% 100% 0%)",
+      "y": "-4px"
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)",
+      "y": "0px"
+    },
+    "exit": {
+      "clipPath": "inset(0% 0% 100% 0%)",
+      "y": "-4px"
+    },
+    "transition": {
+      "duration": 0.62,
+      "ease": [
+        0.55,
+        0.0,
+        0.1,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-line-trace, .skeleton-line-trace { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path, translateY over 620ms.",
+      "duration_ms": 620,
+      "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+      "css": "skeleton-line-trace 620ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 100% 0%)",
+          "y": "-4px"
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "y": "0px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path, translateY over 434ms.",
+      "duration_ms": 434,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "skeleton-line-trace-exit 434ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes skeleton-line-trace-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n    transform: translateY(0px);\n  }\n  100% {\n    clip-path: inset(0% 0% 100% 0%);\n    transform: translateY(-4px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "y": "0px"
+        },
+        "exit": {
+          "clipPath": "inset(0% 0% 100% 0%)",
+          "y": "-4px"
+        }
+      }
+    }
+  }
+}

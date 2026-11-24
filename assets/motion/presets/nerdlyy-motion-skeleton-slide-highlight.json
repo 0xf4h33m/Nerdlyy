@@ -1,0 +1,95 @@
+{
+  "id": "nerdlyy-motion-skeleton-slide-highlight",
+  "name": "Skeleton slide highlight",
+  "category": "motion",
+  "subcategory": "skeleton",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Slides a highlight overlay across the skeleton and back, rocking the sheen in place.",
+  "recommended_usage": "Placing on Nerdlyy avatar and badge placeholders.",
+  "tags": [
+    "skeleton",
+    "slide",
+    "highlight",
+    "overlay",
+    "loop"
+  ],
+  "duration_ms": 1200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes skeleton-slide-highlight {\n  0% {\n    transform: translateX(-20%);\n  }\n  50% {\n    transform: translateX(0%);\n  }\n  100% {\n    transform: translateX(20%);\n  }\n}",
+    "animation": "skeleton-slide-highlight 1200ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-slide-highlight, .skeleton-slide-highlight { animation: none; } }",
+    "class_name": "nerdlyy-motion-skeleton-slide-highlight"
+  },
+  "framer_motion": {
+    "name": "skeleton-slide-highlight",
+    "initial": {
+      "x": "-20%"
+    },
+    "animate": {
+      "x": [
+        "-20%",
+        "0%",
+        "20%"
+      ]
+    },
+    "exit": {
+      "x": "20%",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 1.2,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-slide-highlight, .skeleton-slide-highlight { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateX over 1200ms.",
+      "duration_ms": 1200,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "skeleton-slide-highlight 1200ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "x": "-20%"
+        },
+        "animate": {
+          "x": [
+            "-20%",
+            "0%",
+            "20%"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateX over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "skeleton-slide-highlight-exit 220ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes skeleton-slide-highlight-exit {\n  0% {\n    opacity: 1;\n    transform: translateX(0%);\n  }\n  100% {\n    opacity: 0;\n    transform: translateX(20%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "x": "0%",
+          "opacity": 1.0
+        },
+        "exit": {
+          "x": "20%",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "companion_svg": "nerdlyy-vfx-transition-iris-circle.svg",
+  "direction": "centre-out",
+  "duration_ms": 1200,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "id": "vfx-transition-iris-circle",
+  "keyframes": [
+    {
+      "offset": 0,
+      "radius_pct": 0
+    },
+    {
+      "offset": 1,
+      "radius_pct": 100
+    }
+  ],
+  "layers": [
+    {
+      "max_radius_px": 560,
+      "role": "mask",
+      "shape": "circle"
+    }
+  ],
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "name": "Iris circle",
+  "type": "screen-transition"
+}

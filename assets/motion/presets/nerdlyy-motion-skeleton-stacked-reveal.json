@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-skeleton-stacked-reveal",
+  "name": "Skeleton stacked reveal",
+  "category": "motion",
+  "subcategory": "skeleton",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Unfolds the skeleton horizontally from its left edge, revealing stacked rows in turn.",
+  "recommended_usage": "Applying per row with a staggered delay in a Nerdlyy table.",
+  "tags": [
+    "skeleton",
+    "clip-path",
+    "stack",
+    "rows",
+    "table"
+  ],
+  "duration_ms": 500,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes skeleton-stacked-reveal {\n  0% {\n    clip-path: inset(0% 100% 0% 0%);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n}",
+    "animation": "skeleton-stacked-reveal 500ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-stacked-reveal, .skeleton-stacked-reveal { animation: none; } }",
+    "class_name": "nerdlyy-motion-skeleton-stacked-reveal"
+  },
+  "framer_motion": {
+    "name": "skeleton-stacked-reveal",
+    "initial": {
+      "clipPath": "inset(0% 100% 0% 0%)"
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)"
+    },
+    "exit": {
+      "clipPath": "inset(0% 100% 0% 0%)"
+    },
+    "transition": {
+      "duration": 0.5,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-stacked-reveal, .skeleton-stacked-reveal { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 500ms.",
+      "duration_ms": 500,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "skeleton-stacked-reveal 500ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 100% 0% 0%)"
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 350ms.",
+      "duration_ms": 350,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "skeleton-stacked-reveal-exit 350ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes skeleton-stacked-reveal-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n  100% {\n    clip-path: inset(0% 100% 0% 0%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        },
+        "exit": {
+          "clipPath": "inset(0% 100% 0% 0%)"
+        }
+      }
+    }
+  }
+}

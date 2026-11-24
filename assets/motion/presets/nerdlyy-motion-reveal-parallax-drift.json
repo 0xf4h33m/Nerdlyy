@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-reveal-parallax-drift",
+  "name": "Scroll reveal parallax drift",
+  "category": "motion",
+  "subcategory": "scroll-reveal",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Drifts a large background block 80px as it appears, giving a slow parallax entrance.",
+  "recommended_usage": "Applying to the oversized Nerdlyy background artwork behind a section.",
+  "tags": [
+    "scroll",
+    "reveal",
+    "parallax",
+    "background",
+    "drift"
+  ],
+  "duration_ms": 900,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes reveal-parallax-drift {\n  0% {\n    opacity: 0;\n    transform: translateY(80px);\n  }\n  100% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n}",
+    "animation": "reveal-parallax-drift 900ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-parallax-drift, .reveal-parallax-drift { animation: none; } }",
+    "class_name": "nerdlyy-motion-reveal-parallax-drift"
+  },
+  "framer_motion": {
+    "name": "reveal-parallax-drift",
+    "initial": {
+      "opacity": 0.0,
+      "y": "80px"
+    },
+    "animate": {
+      "opacity": 1.0,
+      "y": "0px"
+    },
+    "exit": {
+      "opacity": 0.0,
+      "y": "80px"
+    },
+    "transition": {
+      "duration": 0.9,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-parallax-drift, .reveal-parallax-drift { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, translateY over 900ms.",
+      "duration_ms": 900,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "reveal-parallax-drift 900ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "y": "80px"
+        },
+        "animate": {
+          "opacity": 1.0,
+          "y": "0px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, translateY over 630ms.",
+      "duration_ms": 630,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "reveal-parallax-drift-exit 630ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes reveal-parallax-drift-exit {\n  0% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(80px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "y": "0px"
+        },
+        "exit": {
+          "opacity": 0.0,
+          "y": "80px"
+        }
+      }
+    }
+  }
+}

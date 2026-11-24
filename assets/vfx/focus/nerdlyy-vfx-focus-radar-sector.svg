@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none" role="img">
+<title>Radar sector</title>
+<desc>Radar-style sweep sector with rings.</desc>
+<circle cx="240" cy="240" r="150" fill="none" stroke="#DDE9FC" stroke-width="3"/><circle cx="240" cy="240" r="100" fill="none" stroke="#DDE9FC" stroke-width="3"/><path d="M 240 240 L 240 90 A 150 150 0 0 1 352 132 Z" fill="#8DB5F4" opacity="0.28"/><path d="M 240 240 L 240 90" stroke="#8DB5F4" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,98 @@
+{
+  "id": "nerdlyy-motion-tooltip-invert-pop",
+  "name": "Tooltip invert pop",
+  "category": "motion",
+  "subcategory": "tooltip",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pops the tooltip in at 96% scale while its navy surface deepens slightly.",
+  "recommended_usage": "Showing the dark Nerdlyy tooltip over a light illustration.",
+  "tags": [
+    "tooltip",
+    "invert",
+    "pop",
+    "dark",
+    "surface"
+  ],
+  "duration_ms": 200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes tooltip-invert-pop {\n  0% {\n    background-color: #001E4E;\n    color: #FFFFFF;\n    transform: scale(0.96);\n  }\n  100% {\n    background-color: #001647;\n    color: #FFFFFF;\n    transform: scale(1);\n  }\n}",
+    "animation": "tooltip-invert-pop 200ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-invert-pop, .tooltip-invert-pop { animation: none; } }",
+    "class_name": "nerdlyy-motion-tooltip-invert-pop"
+  },
+  "framer_motion": {
+    "name": "tooltip-invert-pop",
+    "initial": {
+      "backgroundColor": "#001E4E",
+      "color": "#FFFFFF",
+      "scale": 0.96
+    },
+    "animate": {
+      "backgroundColor": "#001647",
+      "color": "#FFFFFF",
+      "scale": 1.0
+    },
+    "exit": {
+      "backgroundColor": "#001E4E",
+      "color": "#FFFFFF",
+      "scale": 0.96
+    },
+    "transition": {
+      "duration": 0.2,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-invert-pop, .tooltip-invert-pop { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across background colour, text colour, scale over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "tooltip-invert-pop 200ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "backgroundColor": "#001E4E",
+          "color": "#FFFFFF",
+          "scale": 0.96
+        },
+        "animate": {
+          "backgroundColor": "#001647",
+          "color": "#FFFFFF",
+          "scale": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across background colour, text colour, scale over 140ms.",
+      "duration_ms": 140,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "tooltip-invert-pop-exit 140ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes tooltip-invert-pop-exit {\n  0% {\n    background-color: #001647;\n    color: #FFFFFF;\n    transform: scale(1);\n  }\n  100% {\n    background-color: #001E4E;\n    color: #FFFFFF;\n    transform: scale(0.96);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "backgroundColor": "#001647",
+          "color": "#FFFFFF",
+          "scale": 1.0
+        },
+        "exit": {
+          "backgroundColor": "#001E4E",
+          "color": "#FFFFFF",
+          "scale": 0.96
+        }
+      }
+    }
+  }
+}

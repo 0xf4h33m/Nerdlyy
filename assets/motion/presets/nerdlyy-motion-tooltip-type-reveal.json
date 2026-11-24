@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-tooltip-type-reveal",
+  "name": "Tooltip type reveal",
+  "category": "motion",
+  "subcategory": "tooltip",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Reveals the tooltip by expanding its width from zero, as if the text is being typed out.",
+  "recommended_usage": "Showing a Nerdlyy keyboard shortcut tooltip that names a key combination.",
+  "tags": [
+    "tooltip",
+    "type",
+    "width",
+    "shortcut",
+    "reveal"
+  ],
+  "duration_ms": 260,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+  "css": {
+    "keyframes": "@keyframes tooltip-type-reveal {\n  0% {\n    width: 0%;\n    opacity: 0;\n  }\n  100% {\n    width: 100%;\n    opacity: 1;\n  }\n}",
+    "animation": "tooltip-type-reveal 260ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-type-reveal, .tooltip-type-reveal { animation: none; } }",
+    "class_name": "nerdlyy-motion-tooltip-type-reveal"
+  },
+  "framer_motion": {
+    "name": "tooltip-type-reveal",
+    "initial": {
+      "width": "0%",
+      "opacity": 0.0
+    },
+    "animate": {
+      "width": "100%",
+      "opacity": 1.0
+    },
+    "exit": {
+      "width": "0%",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.26,
+      "ease": [
+        0.55,
+        0.0,
+        0.1,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-type-reveal, .tooltip-type-reveal { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across width, opacity over 260ms.",
+      "duration_ms": 260,
+      "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+      "css": "tooltip-type-reveal 260ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "width": "0%",
+          "opacity": 0.0
+        },
+        "animate": {
+          "width": "100%",
+          "opacity": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across width, opacity over 182ms.",
+      "duration_ms": 182,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "tooltip-type-reveal-exit 182ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes tooltip-type-reveal-exit {\n  0% {\n    width: 100%;\n    opacity: 1;\n  }\n  100% {\n    width: 0%;\n    opacity: 0;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "width": "100%",
+          "opacity": 1.0
+        },
+        "exit": {
+          "width": "0%",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

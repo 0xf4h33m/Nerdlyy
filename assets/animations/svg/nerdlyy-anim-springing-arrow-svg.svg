@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Springing Arrow</title>
+<desc>An arrow springs upward and settles while a dot pulses at its tail.</desc>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 10;0 -6;0 0" dur="1.8s" begin="0s" repeatCount="indefinite"/><path d="M 78 138 L 150 138 L 150 112 L 208 150 L 150 188 L 150 162 L 78 162 Z" fill="#001E4E"/></g><circle cx="78" cy="150" r="9" fill="#FF6B50"><animate attributeName="r" values="7;12;7" dur="1.8s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" /></circle>
+</svg>

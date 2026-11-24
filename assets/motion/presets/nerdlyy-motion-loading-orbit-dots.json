@@ -1,0 +1,104 @@
+{
+  "id": "nerdlyy-motion-loading-orbit-dots",
+  "name": "Loading orbit dots",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Rotates a group of dots around a centre while the leading dot brightens.",
+  "recommended_usage": "Placing as the Nerdlyy brand loader on the sign-in screen.",
+  "tags": [
+    "loading",
+    "orbit",
+    "rotate",
+    "dots",
+    "brand"
+  ],
+  "duration_ms": 1800,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0, 0, 1, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-orbit-dots {\n  0% {\n    opacity: 0.4;\n    transform: rotate(0deg);\n  }\n  50% {\n    opacity: 1;\n  }\n  100% {\n    opacity: 0.4;\n    transform: rotate(360deg);\n  }\n}",
+    "animation": "loading-orbit-dots 1800ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-orbit-dots, .loading-orbit-dots { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-orbit-dots"
+  },
+  "framer_motion": {
+    "name": "loading-orbit-dots",
+    "initial": {
+      "rotate": "0deg",
+      "opacity": 0.4
+    },
+    "animate": {
+      "rotate": [
+        "0deg",
+        "0deg",
+        "360deg"
+      ],
+      "opacity": [
+        0.4,
+        1.0,
+        0.4
+      ]
+    },
+    "exit": {
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 1.8,
+      "ease": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-orbit-dots, .loading-orbit-dots { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across rotate, opacity over 1800ms.",
+      "duration_ms": 1800,
+      "easing": "cubic-bezier(0, 0, 1, 1)",
+      "css": "loading-orbit-dots 1800ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg",
+          "opacity": 0.4
+        },
+        "animate": {
+          "rotate": [
+            "0deg",
+            "0deg",
+            "360deg"
+          ],
+          "opacity": [
+            0.4,
+            1.0,
+            0.4
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across rotate, opacity over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-orbit-dots-exit 200ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-orbit-dots-exit {\n  0% {\n    opacity: 1;\n  }\n  100% {\n    opacity: 0;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0
+        },
+        "exit": {
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-loading-arc-dash-spin",
+  "name": "Loading arc dash spin",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Spins the ring while its dash pattern grows and shrinks, so the arc breathes as it turns.",
+  "recommended_usage": "Placing on the Nerdlyy sync indicator in the sidebar footer.",
+  "tags": [
+    "loading",
+    "arc",
+    "dash",
+    "spin",
+    "sidebar"
+  ],
+  "duration_ms": 1200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0, 0, 1, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-arc-dash-spin {\n  0% {\n    stroke-dasharray: 40 180;\n    transform: rotate(0deg);\n  }\n  100% {\n    stroke-dasharray: 180 40;\n    transform: rotate(360deg);\n  }\n}",
+    "animation": "loading-arc-dash-spin 1200ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-arc-dash-spin, .loading-arc-dash-spin { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-arc-dash-spin"
+  },
+  "framer_motion": {
+    "name": "loading-arc-dash-spin",
+    "initial": {
+      "rotate": "0deg",
+      "strokeDasharray": "40 180"
+    },
+    "animate": {
+      "rotate": "360deg",
+      "strokeDasharray": "180 40"
+    },
+    "exit": {
+      "rotate": "90deg",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 1.2,
+      "ease": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-arc-dash-spin, .loading-arc-dash-spin { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across rotate, stroke dash array over 1200ms.",
+      "duration_ms": 1200,
+      "easing": "cubic-bezier(0, 0, 1, 1)",
+      "css": "loading-arc-dash-spin 1200ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg",
+          "strokeDasharray": "40 180"
+        },
+        "animate": {
+          "rotate": "360deg",
+          "strokeDasharray": "180 40"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across rotate, stroke dash array over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-arc-dash-spin-exit 200ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-arc-dash-spin-exit {\n  0% {\n    opacity: 1;\n    transform: rotate(0deg);\n  }\n  100% {\n    opacity: 0;\n    transform: rotate(90deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg",
+          "opacity": 1.0
+        },
+        "exit": {
+          "rotate": "90deg",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

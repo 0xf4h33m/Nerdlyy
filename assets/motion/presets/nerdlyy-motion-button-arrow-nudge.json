@@ -1,0 +1,123 @@
+{
+  "id": "nerdlyy-motion-button-arrow-nudge",
+  "name": "Button arrow nudge",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Nudges the label 4px toward its arrow and shifts the text to saturated blue, then returns.",
+  "recommended_usage": "Applying to Nerdlyy call-to-action buttons with a trailing arrow icon.",
+  "tags": [
+    "button",
+    "arrow",
+    "nudge",
+    "colour",
+    "cta"
+  ],
+  "duration_ms": 240,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+  "css": {
+    "keyframes": "@keyframes button-arrow-nudge {\n  0% {\n    color: #001E4E;\n    transform: translateX(0px);\n  }\n  60% {\n    color: #4F86E0;\n    transform: translateX(4px);\n  }\n  100% {\n    color: #001E4E;\n    transform: translateX(0px);\n  }\n}",
+    "animation": "button-arrow-nudge 240ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-arrow-nudge, .button-arrow-nudge { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-arrow-nudge"
+  },
+  "framer_motion": {
+    "name": "button-arrow-nudge",
+    "initial": {
+      "x": "0px",
+      "color": "#001E4E"
+    },
+    "animate": {
+      "x": [
+        "0px",
+        "4px",
+        "0px"
+      ],
+      "color": [
+        "#001E4E",
+        "#4F86E0",
+        "#001E4E"
+      ]
+    },
+    "exit": {
+      "x": [
+        "0px",
+        "4px",
+        "0px"
+      ],
+      "color": [
+        "#001E4E",
+        "#4F86E0",
+        "#001E4E"
+      ]
+    },
+    "transition": {
+      "duration": 0.24,
+      "ease": [
+        0.55,
+        0.0,
+        0.1,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-arrow-nudge, .button-arrow-nudge { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateX, text colour over 240ms.",
+      "duration_ms": 240,
+      "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+      "css": "button-arrow-nudge 240ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "x": "0px",
+          "color": "#001E4E"
+        },
+        "animate": {
+          "x": [
+            "0px",
+            "4px",
+            "0px"
+          ],
+          "color": [
+            "#001E4E",
+            "#4F86E0",
+            "#001E4E"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateX, text colour over 168ms.",
+      "duration_ms": 168,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-arrow-nudge-exit 168ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-arrow-nudge-exit {\n  0% {\n    color: #001E4E;\n    transform: translateX(0px);\n  }\n  40% {\n    color: #4F86E0;\n    transform: translateX(4px);\n  }\n  100% {\n    color: #001E4E;\n    transform: translateX(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "x": "0px",
+          "color": "#001E4E"
+        },
+        "exit": {
+          "x": [
+            "0px",
+            "4px",
+            "0px"
+          ],
+          "color": [
+            "#001E4E",
+            "#4F86E0",
+            "#001E4E"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "nerdlyy-motion-skeleton-breathe",
+  "name": "Skeleton breathe",
+  "category": "motion",
+  "subcategory": "skeleton",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Breathes the skeleton in and out of focus with a slow blur and opacity cycle.",
+  "recommended_usage": "Placing on a Nerdlyy canvas placeholder that is taking unusually long.",
+  "tags": [
+    "skeleton",
+    "breathe",
+    "blur",
+    "slow",
+    "loop"
+  ],
+  "duration_ms": 2000,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes skeleton-breathe {\n  0% {\n    opacity: 0.7;\n    filter: blur(0px);\n  }\n  50% {\n    opacity: 1;\n    filter: blur(1px);\n  }\n  100% {\n    opacity: 0.7;\n    filter: blur(0px);\n  }\n}",
+    "animation": "skeleton-breathe 2000ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-breathe, .skeleton-breathe { animation: none; } }",
+    "class_name": "nerdlyy-motion-skeleton-breathe"
+  },
+  "framer_motion": {
+    "name": "skeleton-breathe",
+    "initial": {
+      "opacity": 0.7,
+      "filter": "blur(0px)"
+    },
+    "animate": {
+      "opacity": [
+        0.7,
+        1.0,
+        0.7
+      ],
+      "filter": [
+        "blur(0px)",
+        "blur(1px)",
+        "blur(0px)"
+      ]
+    },
+    "exit": {
+      "opacity": 0.0,
+      "filter": "blur(0px)"
+    },
+    "transition": {
+      "duration": 2.0,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-breathe, .skeleton-breathe { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, filter over 2000ms.",
+      "duration_ms": 2000,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "skeleton-breathe 2000ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.7,
+          "filter": "blur(0px)"
+        },
+        "animate": {
+          "opacity": [
+            0.7,
+            1.0,
+            0.7
+          ],
+          "filter": [
+            "blur(0px)",
+            "blur(1px)",
+            "blur(0px)"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, filter over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "skeleton-breathe-exit 220ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes skeleton-breathe-exit {\n  0% {\n    opacity: 1;\n    filter: blur(0px);\n  }\n  100% {\n    opacity: 0;\n    filter: blur(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "filter": "blur(0px)"
+        },
+        "exit": {
+          "opacity": 0.0,
+          "filter": "blur(0px)"
+        }
+      }
+    }
+  }
+}

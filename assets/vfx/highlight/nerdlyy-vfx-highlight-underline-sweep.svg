@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img">
+<title>Underline sweep</title>
+<desc>Bold underline stroke with a tapered finish.</desc>
+<path d="M 56 104 C 80 102.67, 143.33 96.67, 200 96 C 256.67 95.33, 363.33 99.33, 396 100" fill="none" stroke="#FF6B50" stroke-width="16" stroke-linecap="round" opacity="1.0"/><path d="M 396 100 C 401.33 99.33, 422.67 96.67, 428 96" fill="none" stroke="#FF6B50" stroke-width="7" stroke-linecap="round" opacity="1.0"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Crosshair Rotate</title>
+<desc>Four crosshair arms rotate around a breathing orange target ring.</desc>
+<g><animateTransform attributeName="transform" type="rotate" values="0 150 150;360 150 150" dur="5s" begin="0s" repeatCount="indefinite"/><path d="M 150 44 L 150 108 M 150 192 L 150 256 M 44 150 L 108 150 M 192 150 L 256 150" stroke="#001E4E" stroke-width="10" stroke-linecap="round" fill="none"/></g><circle cx="150" cy="150" r="34" fill="none" stroke="#FF6B50" stroke-width="8"><animate attributeName="r" values="30;38;30" dur="2.2s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" /></circle><circle cx="150" cy="150" r="8" fill="#001E4E"/>
+</svg>

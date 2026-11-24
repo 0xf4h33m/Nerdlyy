@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img">
+<title>Swipe highlight</title>
+<desc>Thick marker band swiped behind text.</desc>
+<path d="M 70 88 C 83.33 86.33, 106.67 78.33, 150 78 C 193.33 77.67, 286.67 85.67, 330 86 C 373.33 86.33, 396.67 81, 410 80" fill="none" stroke="#FF6B50" stroke-width="34" stroke-linecap="round" opacity="0.5"/>
+</svg>

@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-tooltip-clip-reveal",
+  "name": "Tooltip clip reveal",
+  "category": "motion",
+  "subcategory": "tooltip",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Uncovers the tooltip from the bottom with a clip-path reveal instead of a plain fade.",
+  "recommended_usage": "Showing a long Nerdlyy description tooltip below an icon.",
+  "tags": [
+    "tooltip",
+    "clip-path",
+    "reveal",
+    "description",
+    "panel"
+  ],
+  "duration_ms": 220,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes tooltip-clip-reveal {\n  0% {\n    clip-path: inset(0% 0% 100% 0%);\n    opacity: 0;\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n    opacity: 1;\n  }\n}",
+    "animation": "tooltip-clip-reveal 220ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-clip-reveal, .tooltip-clip-reveal { animation: none; } }",
+    "class_name": "nerdlyy-motion-tooltip-clip-reveal"
+  },
+  "framer_motion": {
+    "name": "tooltip-clip-reveal",
+    "initial": {
+      "clipPath": "inset(0% 0% 100% 0%)",
+      "opacity": 0.0
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)",
+      "opacity": 1.0
+    },
+    "exit": {
+      "clipPath": "inset(0% 0% 100% 0%)",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.22,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-clip-reveal, .tooltip-clip-reveal { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path, opacity over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "tooltip-clip-reveal 220ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 100% 0%)",
+          "opacity": 0.0
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "opacity": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path, opacity over 154ms.",
+      "duration_ms": 154,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "tooltip-clip-reveal-exit 154ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes tooltip-clip-reveal-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n    opacity: 1;\n  }\n  100% {\n    clip-path: inset(0% 0% 100% 0%);\n    opacity: 0;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "opacity": 1.0
+        },
+        "exit": {
+          "clipPath": "inset(0% 0% 100% 0%)",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none" role="img">
+<title>S curve path</title>
+<desc>Smooth S-shaped motion path with an arrow.</desc>
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#001E4E"/></marker></defs><path d="M 60 280 C 83.33 248.33, 150 90, 200 90 C 250 90, 300 281.67, 360 280 C 420 278.33, 526.67 113.33, 560 80" fill="none" stroke="#001E4E" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" marker-end="url(#pa)"/><circle cx="60" cy="280" r="8" fill="#FF6B50" opacity="1"/>
+</svg>

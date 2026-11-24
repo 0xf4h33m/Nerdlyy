@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-drag-ghost-fade",
+  "name": "Drag ghost fade",
+  "category": "motion",
+  "subcategory": "drag-drop",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Fades the original element to a 45% ghost while the drag proxy follows the pointer.",
+  "recommended_usage": "Applying to the source row when a Nerdlyy list item is dragged.",
+  "tags": [
+    "drag",
+    "drop",
+    "ghost",
+    "fade",
+    "proxy"
+  ],
+  "duration_ms": 180,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes drag-ghost-fade {\n  0% {\n    opacity: 1;\n    transform: scale(1);\n  }\n  100% {\n    opacity: 0.45;\n    transform: scale(0.98);\n  }\n}",
+    "animation": "drag-ghost-fade 180ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-drag-ghost-fade, .drag-ghost-fade { animation: none; } }",
+    "class_name": "nerdlyy-motion-drag-ghost-fade"
+  },
+  "framer_motion": {
+    "name": "drag-ghost-fade",
+    "initial": {
+      "opacity": 1.0,
+      "scale": 1.0
+    },
+    "animate": {
+      "opacity": 0.45,
+      "scale": 0.98
+    },
+    "exit": {
+      "opacity": 1.0,
+      "scale": 1.0
+    },
+    "transition": {
+      "duration": 0.18,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-drag-ghost-fade, .drag-ghost-fade { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, scale over 180ms.",
+      "duration_ms": 180,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "drag-ghost-fade 180ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "scale": 1.0
+        },
+        "animate": {
+          "opacity": 0.45,
+          "scale": 0.98
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, scale over 126ms.",
+      "duration_ms": 126,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "drag-ghost-fade-exit 126ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes drag-ghost-fade-exit {\n  0% {\n    opacity: 0.45;\n    transform: scale(0.98);\n  }\n  100% {\n    opacity: 1;\n    transform: scale(1);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.45,
+          "scale": 0.98
+        },
+        "exit": {
+          "opacity": 1.0,
+          "scale": 1.0
+        }
+      }
+    }
+  }
+}

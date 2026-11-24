@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-modal-unfold",
+  "name": "Modal unfold",
+  "category": "motion",
+  "subcategory": "modal-dialog",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Unfolds the dialog downward from a clipped top edge while stretching it vertically to full height.",
+  "recommended_usage": "Opening the Nerdlyy version history drawer inside the editor.",
+  "tags": [
+    "modal",
+    "dialog",
+    "clip-path",
+    "unfold",
+    "scale-y"
+  ],
+  "duration_ms": 320,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes modal-unfold {\n  0% {\n    clip-path: inset(0% 0% 100% 0%);\n    transform: scaleY(0.9);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n    transform: scaleY(1);\n  }\n}",
+    "animation": "modal-unfold 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-modal-unfold, .modal-unfold { animation: none; } }",
+    "class_name": "nerdlyy-motion-modal-unfold"
+  },
+  "framer_motion": {
+    "name": "modal-unfold",
+    "initial": {
+      "clipPath": "inset(0% 0% 100% 0%)",
+      "scaleY": 0.9
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)",
+      "scaleY": 1.0
+    },
+    "exit": {
+      "clipPath": "inset(0% 0% 100% 0%)",
+      "scaleY": 0.9
+    },
+    "transition": {
+      "duration": 0.32,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-modal-unfold, .modal-unfold { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path, scaleY over 320ms.",
+      "duration_ms": 320,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "modal-unfold 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 100% 0%)",
+          "scaleY": 0.9
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "scaleY": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path, scaleY over 224ms.",
+      "duration_ms": 224,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "modal-unfold-exit 224ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes modal-unfold-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n    transform: scaleY(1);\n  }\n  100% {\n    clip-path: inset(0% 0% 100% 0%);\n    transform: scaleY(0.9);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "scaleY": 1.0
+        },
+        "exit": {
+          "clipPath": "inset(0% 0% 100% 0%)",
+          "scaleY": 0.9
+        }
+      }
+    }
+  }
+}

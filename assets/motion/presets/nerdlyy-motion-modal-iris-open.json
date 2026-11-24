@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-modal-iris-open",
+  "name": "Modal iris open",
+  "category": "motion",
+  "subcategory": "modal-dialog",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Opens the dialog with a circular iris clip expanding from the centre of the panel.",
+  "recommended_usage": "Opening a Nerdlyy spotlight tour step that should focus one region.",
+  "tags": [
+    "modal",
+    "dialog",
+    "clip-path",
+    "circle",
+    "iris"
+  ],
+  "duration_ms": 380,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes modal-iris-open {\n  0% {\n    clip-path: circle(0% at 50% 50%);\n  }\n  100% {\n    clip-path: circle(75% at 50% 50%);\n  }\n}",
+    "animation": "modal-iris-open 380ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-modal-iris-open, .modal-iris-open { animation: none; } }",
+    "class_name": "nerdlyy-motion-modal-iris-open"
+  },
+  "framer_motion": {
+    "name": "modal-iris-open",
+    "initial": {
+      "clipPath": "circle(0% at 50% 50%)"
+    },
+    "animate": {
+      "clipPath": "circle(75% at 50% 50%)"
+    },
+    "exit": {
+      "clipPath": "circle(0% at 50% 50%)"
+    },
+    "transition": {
+      "duration": 0.38,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-modal-iris-open, .modal-iris-open { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 380ms.",
+      "duration_ms": 380,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "modal-iris-open 380ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "circle(0% at 50% 50%)"
+        },
+        "animate": {
+          "clipPath": "circle(75% at 50% 50%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 266ms.",
+      "duration_ms": 266,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "modal-iris-open-exit 266ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes modal-iris-open-exit {\n  0% {\n    clip-path: circle(75% at 50% 50%);\n  }\n  100% {\n    clip-path: circle(0% at 50% 50%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "circle(75% at 50% 50%)"
+        },
+        "exit": {
+          "clipPath": "circle(0% at 50% 50%)"
+        }
+      }
+    }
+  }
+}

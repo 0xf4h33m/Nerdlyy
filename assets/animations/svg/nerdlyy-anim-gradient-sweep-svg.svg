@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Gradient Sweep</title>
+<desc>A navy-to-blue gradient card sweeps across an outlined placeholder.</desc>
+<defs><linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#001E4E" stop-opacity="1"/><stop offset="1" stop-color="#8DB5F4" stop-opacity="1"/></linearGradient></defs>
+<g><animateTransform attributeName="transform" type="translate" values="-120 0;340 0" dur="3s" begin="0s" repeatCount="indefinite"/><rect x="-60" y="90" width="180" height="120" rx="24" fill="url(#sweepGrad)"/></g><rect x="70" y="90" width="180" height="120" rx="24" fill="none" stroke="#DDE3EE" stroke-width="4"/>
+</svg>

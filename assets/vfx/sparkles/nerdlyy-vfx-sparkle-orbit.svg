@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img">
+<title>Orbit sparkle</title>
+<desc>Sparkle on a dashed orbit ring with a satellite.</desc>
+<circle cx="120" cy="120" r="78" fill="none" stroke="#DDE9FC" stroke-width="3" stroke-dasharray="4 10"/><path d="M 120,20 125.29,36.71 142,42 125.29,47.29 120,64 114.71,47.29 98,42 114.71,36.71 Z" fill="#FF6B50"/><path d="M 120,32.76 122.33,39.67 129.24,42 122.33,44.33 120,51.24 117.67,44.33 110.76,42 117.67,39.67 Z" fill="#ffffff" opacity="0.85"/><path d="M 120,86 128.17,111.83 154,120 128.17,128.17 120,154 111.83,128.17 86,120 111.83,111.83 Z" fill="#001E4E"/><path d="M 120,105.72 123.61,116.39 134.28,120 123.61,123.61 120,134.28 116.39,123.61 105.72,120 116.39,116.39 Z" fill="#ffffff" opacity="0.85"/><circle cx="190" cy="158" r="6" fill="#8DB5F4" opacity="1"/>
+</svg>

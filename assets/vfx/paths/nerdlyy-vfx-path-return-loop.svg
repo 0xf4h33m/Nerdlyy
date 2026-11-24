@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none" role="img">
+<title>Return loop</title>
+<desc>Out-and-back path with two arrowheads.</desc>
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#001E4E"/></marker><marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#FF6B50"/></marker></defs><path d="M 90 270 C 240 120 420 120 550 240" fill="none" stroke="#001E4E" stroke-width="4" stroke-dasharray="10 12" marker-end="url(#pa)"/><path d="M 550 240 C 470 320 220 330 96 300" fill="none" stroke="#FF6B50" stroke-width="4" stroke-dasharray="10 12" marker-end="url(#pb)"/><circle cx="90" cy="270" r="8" fill="#001E4E" opacity="1"/>
+</svg>

@@ -1,0 +1,95 @@
+{
+  "id": "nerdlyy-motion-loading-equalizer-bars",
+  "name": "Loading equalizer bars",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pulses three vertical bars between 40% and full height like an audio equaliser.",
+  "recommended_usage": "Placing in the Nerdlyy voice-recording widget while it captures.",
+  "tags": [
+    "loading",
+    "equalizer",
+    "bars",
+    "voice",
+    "loop"
+  ],
+  "duration_ms": 900,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-equalizer-bars {\n  0% {\n    transform: scaleY(0.4);\n  }\n  50% {\n    transform: scaleY(1);\n  }\n  100% {\n    transform: scaleY(0.4);\n  }\n}",
+    "animation": "loading-equalizer-bars 900ms cubic-bezier(0.4, 0, 0.2, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-equalizer-bars, .loading-equalizer-bars { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-equalizer-bars"
+  },
+  "framer_motion": {
+    "name": "loading-equalizer-bars",
+    "initial": {
+      "scaleY": 0.4
+    },
+    "animate": {
+      "scaleY": [
+        0.4,
+        1.0,
+        0.4
+      ]
+    },
+    "exit": {
+      "scaleY": 0.4,
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.9,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-equalizer-bars, .loading-equalizer-bars { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scaleY over 900ms.",
+      "duration_ms": 900,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "loading-equalizer-bars 900ms cubic-bezier(0.4, 0, 0.2, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "scaleY": 0.4
+        },
+        "animate": {
+          "scaleY": [
+            0.4,
+            1.0,
+            0.4
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scaleY over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-equalizer-bars-exit 200ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-equalizer-bars-exit {\n  0% {\n    opacity: 1;\n    transform: scaleY(1);\n  }\n  100% {\n    opacity: 0;\n    transform: scaleY(0.4);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scaleY": 1.0,
+          "opacity": 1.0
+        },
+        "exit": {
+          "scaleY": 0.4,
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-focus-scale-lift",
+  "name": "Focus scale lift",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Lifts the focused element 3% larger and deepens its shadow so focus is obvious.",
+  "recommended_usage": "Applying to :focus on Nerdlyy canvas selection handles.",
+  "tags": [
+    "focus",
+    "scale",
+    "shadow",
+    "handle",
+    "canvas"
+  ],
+  "duration_ms": 200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-scale-lift {\n  0% {\n    box-shadow: 0 1px 2px rgba(0, 30, 78, 0.08);\n    transform: scale(1);\n  }\n  100% {\n    box-shadow: 0 10px 20px rgba(0, 30, 78, 0.16);\n    transform: scale(1.03);\n  }\n}",
+    "animation": "focus-scale-lift 200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-scale-lift, .focus-scale-lift { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-scale-lift"
+  },
+  "framer_motion": {
+    "name": "focus-scale-lift",
+    "initial": {
+      "scale": 1.0,
+      "boxShadow": "0 1px 2px rgba(0, 30, 78, 0.08)"
+    },
+    "animate": {
+      "scale": 1.03,
+      "boxShadow": "0 10px 20px rgba(0, 30, 78, 0.16)"
+    },
+    "exit": {
+      "scale": 1.0,
+      "boxShadow": "0 1px 2px rgba(0, 30, 78, 0.08)"
+    },
+    "transition": {
+      "duration": 0.2,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-scale-lift, .focus-scale-lift { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale, box-shadow over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "focus-scale-lift 200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0,
+          "boxShadow": "0 1px 2px rgba(0, 30, 78, 0.08)"
+        },
+        "animate": {
+          "scale": 1.03,
+          "boxShadow": "0 10px 20px rgba(0, 30, 78, 0.16)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale, box-shadow over 140ms.",
+      "duration_ms": 140,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-scale-lift-exit 140ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-scale-lift-exit {\n  0% {\n    box-shadow: 0 10px 20px rgba(0, 30, 78, 0.16);\n    transform: scale(1.03);\n  }\n  100% {\n    box-shadow: 0 1px 2px rgba(0, 30, 78, 0.08);\n    transform: scale(1);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.03,
+          "boxShadow": "0 10px 20px rgba(0, 30, 78, 0.16)"
+        },
+        "exit": {
+          "scale": 1.0,
+          "boxShadow": "0 1px 2px rgba(0, 30, 78, 0.08)"
+        }
+      }
+    }
+  }
+}

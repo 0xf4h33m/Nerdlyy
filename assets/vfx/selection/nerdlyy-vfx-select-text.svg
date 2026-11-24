@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" fill="none" role="img">
+<title>Text selection</title>
+<desc>Text line selection with an I-beam caret.</desc>
+<rect x="60" y="84" width="180" height="26" rx="5" fill="#8DB5F4" opacity="0.28"/><rect x="60" y="84" width="180" height="26" rx="5" fill="none" stroke="#001E4E" stroke-width="2.6" stroke-dasharray="8 8"/><path d="M 262 70 V 124 M 262 70 q -7 4 -12 4 M 262 70 q 7 4 12 4 M 262 124 q -7 -4 -12 -4 M 262 124 q 7 -4 12 -4" stroke="#FF6B50" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+</svg>

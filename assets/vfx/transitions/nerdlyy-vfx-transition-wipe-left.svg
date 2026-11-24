@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none" role="img">
+<title>Wipe left</title>
+<desc>Full-screen wipe transition sweeping from the left.</desc>
+<rect x="0" y="0" width="800" height="600" fill="#001E4E"><animate attributeName="width" values="0;800" dur="1s" repeatCount="indefinite"/></rect><rect x="0" y="0" width="8" height="600" fill="#FF6B50"><animate attributeName="x" values="0;800" dur="1s" repeatCount="indefinite"/></rect>
+</svg>

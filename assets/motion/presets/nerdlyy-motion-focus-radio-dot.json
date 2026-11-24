@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-focus-radio-dot",
+  "name": "Focus radio dot",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pops the dot of a focused radio button out from nothing with a small overshoot.",
+  "recommended_usage": "Applying to the dot inside the Nerdlyy radio group for layout choice.",
+  "tags": [
+    "focus",
+    "radio",
+    "dot",
+    "pop",
+    "selection"
+  ],
+  "duration_ms": 220,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-radio-dot {\n  0% {\n    opacity: 0;\n    transform: scale(0);\n  }\n  100% {\n    opacity: 1;\n    transform: scale(1);\n  }\n}",
+    "animation": "focus-radio-dot 220ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-radio-dot, .focus-radio-dot { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-radio-dot"
+  },
+  "framer_motion": {
+    "name": "focus-radio-dot",
+    "initial": {
+      "scale": 0.0,
+      "opacity": 0.0
+    },
+    "animate": {
+      "scale": 1.0,
+      "opacity": 1.0
+    },
+    "exit": {
+      "scale": 0.0,
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.22,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-radio-dot, .focus-radio-dot { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale, opacity over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "focus-radio-dot 220ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 0.0,
+          "opacity": 0.0
+        },
+        "animate": {
+          "scale": 1.0,
+          "opacity": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale, opacity over 154ms.",
+      "duration_ms": 154,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-radio-dot-exit 154ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-radio-dot-exit {\n  0% {\n    opacity: 1;\n    transform: scale(1);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(0);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0,
+          "opacity": 1.0
+        },
+        "exit": {
+          "scale": 0.0,
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@nerdlyy/brain": "../../dist/index.js",
+    "typebox": "npm:typebox@1.4.7",
+    "typebox/value": "npm:typebox@1.4.7/value"
+  }
+}

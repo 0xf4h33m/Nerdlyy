@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none" role="img">
+<title>Spotlight vignette</title>
+<desc>Dimmed vignette with a transparent spotlight centre.</desc>
+<defs><radialGradient id="fv" cx="0.5" cy="0.5" r="0.52"><stop offset="0.55" stop-color="#001E4E" stop-opacity="0"/><stop offset="1" stop-color="#001E4E" stop-opacity="0.34"/></radialGradient></defs><rect width="480" height="480" fill="url(#fv)"/>
+</svg>

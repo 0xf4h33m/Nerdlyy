@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.local
+test-results
+playwright-report
+*.local
+.DS_Store
+.next
+.next-stale-*/
+.vercel
+*.tsbuildinfo
+public/generated/nova-room.glb

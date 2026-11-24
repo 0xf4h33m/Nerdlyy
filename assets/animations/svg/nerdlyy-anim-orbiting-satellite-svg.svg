@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Orbiting Satellite</title>
+<desc>A satellite rides a dashed orbit path around a blue core using animateMotion.</desc>
+<circle cx="150" cy="150" r="104" fill="none" stroke="#DDE3EE" stroke-width="3" stroke-dasharray="12 10"/><g><animateMotion path="M 150 46 A 104 104 0 1 1 149.9 46 Z" dur="4.5s" begin="0s" repeatCount="indefinite" rotate="auto" /><rect x="132" y="30" width="36" height="32" rx="8" fill="#FF6B50"/><rect x="96" y="38" width="26" height="16" rx="4" fill="#001E4E"/><rect x="178" y="38" width="26" height="16" rx="4" fill="#001E4E"/></g><circle cx="150" cy="150" r="26" fill="#8DB5F4"/>
+</svg>

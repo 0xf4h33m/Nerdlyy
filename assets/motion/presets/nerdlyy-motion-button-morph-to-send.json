@@ -1,0 +1,98 @@
+{
+  "id": "nerdlyy-motion-button-morph-to-send",
+  "name": "Button morph to send",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Tilts and shrinks the button while its fill moves from the brand orange to deep navy.",
+  "recommended_usage": "Applying to the Nerdlyy send button as the message leaves the composer.",
+  "tags": [
+    "button",
+    "send",
+    "morph",
+    "colour",
+    "rotate"
+  ],
+  "duration_ms": 280,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes button-morph-to-send {\n  0% {\n    background-color: #FF6B50;\n    transform: scale(1) rotate(0deg);\n  }\n  100% {\n    background-color: #001E4E;\n    transform: scale(0.9) rotate(12deg);\n  }\n}",
+    "animation": "button-morph-to-send 280ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-morph-to-send, .button-morph-to-send { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-morph-to-send"
+  },
+  "framer_motion": {
+    "name": "button-morph-to-send",
+    "initial": {
+      "scale": 1.0,
+      "rotate": "0deg",
+      "backgroundColor": "#FF6B50"
+    },
+    "animate": {
+      "scale": 0.9,
+      "rotate": "12deg",
+      "backgroundColor": "#001E4E"
+    },
+    "exit": {
+      "scale": 1.0,
+      "rotate": "0deg",
+      "backgroundColor": "#FF6B50"
+    },
+    "transition": {
+      "duration": 0.28,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-morph-to-send, .button-morph-to-send { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale, rotate, background colour over 280ms.",
+      "duration_ms": 280,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "button-morph-to-send 280ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0,
+          "rotate": "0deg",
+          "backgroundColor": "#FF6B50"
+        },
+        "animate": {
+          "scale": 0.9,
+          "rotate": "12deg",
+          "backgroundColor": "#001E4E"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale, rotate, background colour over 196ms.",
+      "duration_ms": 196,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-morph-to-send-exit 196ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-morph-to-send-exit {\n  0% {\n    background-color: #001E4E;\n    transform: scale(0.9) rotate(12deg);\n  }\n  100% {\n    background-color: #FF6B50;\n    transform: scale(1) rotate(0deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 0.9,
+          "rotate": "12deg",
+          "backgroundColor": "#001E4E"
+        },
+        "exit": {
+          "scale": 1.0,
+          "rotate": "0deg",
+          "backgroundColor": "#FF6B50"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "@nerdlyy/brain",
+  "version": "0.5.0",
+  "description": "Portable, in-process TypeScript intelligence library",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./contracts": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
+    "./providers": {
+      "types": "./dist/adapters/model/index.d.ts",
+      "import": "./dist/adapters/model/index.js"
+    },
+    "./adapters/memory": {
+      "types": "./dist/adapters/storage/memory/index.d.ts",
+      "import": "./dist/adapters/storage/memory/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "import": "./dist/testing/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "ARCHITECTURE.md",
+    "INTELLIGENCE_AND_DECISION_ENGINE.md",
+    "MODULES.md",
+    "INTEGRATION_GUIDE.md",
+    "RUNTIME_COMPATIBILITY.md",
+    "SECURITY.md",
+    "TESTING.md",
+    "docs/BRAIN_COMPLETION_AUDIT.md",
+    "docs/REFACTOR_AUDIT.md"
+  ],
+  "scripts": {
+    "build": "node ../shared/scripts/sync-contracts.mjs && node scripts/clean-dist.mjs && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:consumer": "npm run build && npm install --prefix examples/consumer-node --ignore-scripts --package-lock=false && node examples/consumer-node/check.mjs",
+    "pack:check": "npm pack --dry-run",
+    "sync:contracts": "node ../shared/scripts/sync-contracts.mjs"
+  },
+  "dependencies": {
+    "typebox": "1.4.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.10.1",
+    "eslint": "10.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
+    "vitest": "5.1.1"
+  }
+}

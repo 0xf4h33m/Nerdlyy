@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none" role="img">
+<title>Pulse rings</title>
+<desc>Three static rings fading outward like a sonar ping.</desc>
+<circle cx="240" cy="240" r="96" fill="none" stroke="#8DB5F4" stroke-width="8" opacity="0.85"/><circle cx="240" cy="240" r="146" fill="none" stroke="#8DB5F4" stroke-width="6" opacity="0.45"/><circle cx="240" cy="240" r="196" fill="none" stroke="#8DB5F4" stroke-width="4" opacity="0.2"/><circle cx="240" cy="240" r="10" fill="#001E4E" opacity="1"/>
+</svg>

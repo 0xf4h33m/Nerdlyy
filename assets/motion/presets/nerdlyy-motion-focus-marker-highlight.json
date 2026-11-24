@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-focus-marker-highlight",
+  "name": "Focus marker highlight",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Sweeps a marker highlight under the focused label and deepens its text colour.",
+  "recommended_usage": "Applying to the Nerdlyy step label that is currently selected.",
+  "tags": [
+    "focus",
+    "marker",
+    "highlight",
+    "label",
+    "step"
+  ],
+  "duration_ms": 400,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-marker-highlight {\n  0% {\n    background-position: 0% 100%;\n    color: #001E4E;\n  }\n  100% {\n    background-position: 100% 100%;\n    color: #001647;\n  }\n}",
+    "animation": "focus-marker-highlight 400ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-marker-highlight, .focus-marker-highlight { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-marker-highlight"
+  },
+  "framer_motion": {
+    "name": "focus-marker-highlight",
+    "initial": {
+      "backgroundPosition": "0% 100%",
+      "color": "#001E4E"
+    },
+    "animate": {
+      "backgroundPosition": "100% 100%",
+      "color": "#001647"
+    },
+    "exit": {
+      "backgroundPosition": "0% 100%",
+      "color": "#001E4E"
+    },
+    "transition": {
+      "duration": 0.4,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-marker-highlight, .focus-marker-highlight { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across background position, text colour over 400ms.",
+      "duration_ms": 400,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "focus-marker-highlight 400ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "0% 100%",
+          "color": "#001E4E"
+        },
+        "animate": {
+          "backgroundPosition": "100% 100%",
+          "color": "#001647"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across background position, text colour over 280ms.",
+      "duration_ms": 280,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-marker-highlight-exit 280ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-marker-highlight-exit {\n  0% {\n    background-position: 100% 100%;\n    color: #001647;\n  }\n  100% {\n    background-position: 0% 100%;\n    color: #001E4E;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "100% 100%",
+          "color": "#001647"
+        },
+        "exit": {
+          "backgroundPosition": "0% 100%",
+          "color": "#001E4E"
+        }
+      }
+    }
+  }
+}

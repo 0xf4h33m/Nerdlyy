@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-dropdown-wipe-radial",
+  "name": "Dropdown radial wipe",
+  "category": "motion",
+  "subcategory": "dropdown",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Opens the menu with a radial clip that expands from the centre of its top edge.",
+  "recommended_usage": "Opening the Nerdlyy colour palette picker from the editor toolbar.",
+  "tags": [
+    "dropdown",
+    "menu",
+    "radial",
+    "clip-path",
+    "palette"
+  ],
+  "duration_ms": 300,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes dropdown-wipe-radial {\n  0% {\n    clip-path: circle(0% at 50% 0%);\n  }\n  100% {\n    clip-path: circle(140% at 50% 0%);\n  }\n}",
+    "animation": "dropdown-wipe-radial 300ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-dropdown-wipe-radial, .dropdown-wipe-radial { animation: none; } }",
+    "class_name": "nerdlyy-motion-dropdown-wipe-radial"
+  },
+  "framer_motion": {
+    "name": "dropdown-wipe-radial",
+    "initial": {
+      "clipPath": "circle(0% at 50% 0%)"
+    },
+    "animate": {
+      "clipPath": "circle(140% at 50% 0%)"
+    },
+    "exit": {
+      "clipPath": "circle(0% at 50% 0%)"
+    },
+    "transition": {
+      "duration": 0.3,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-dropdown-wipe-radial, .dropdown-wipe-radial { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 300ms.",
+      "duration_ms": 300,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "dropdown-wipe-radial 300ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "circle(0% at 50% 0%)"
+        },
+        "animate": {
+          "clipPath": "circle(140% at 50% 0%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 210ms.",
+      "duration_ms": 210,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "dropdown-wipe-radial-exit 210ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes dropdown-wipe-radial-exit {\n  0% {\n    clip-path: circle(140% at 50% 0%);\n  }\n  100% {\n    clip-path: circle(0% at 50% 0%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "circle(140% at 50% 0%)"
+        },
+        "exit": {
+          "clipPath": "circle(0% at 50% 0%)"
+        }
+      }
+    }
+  }
+}

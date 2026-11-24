@@ -1,0 +1,32 @@
+{
+  "companion_svg": "nerdlyy-vfx-transition-slide-panel.svg",
+  "direction": "from-left",
+  "duration_ms": 1200,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "id": "vfx-transition-slide-panel",
+  "keyframes": [
+    {
+      "offset": 0,
+      "panel_x_pct": -40
+    },
+    {
+      "offset": 1,
+      "panel_x_pct": 0
+    }
+  ],
+  "layers": [
+    {
+      "colour": "#DDE9FC",
+      "role": "panel",
+      "width_pct": 40
+    },
+    {
+      "colour": "#FF6B50",
+      "role": "edge",
+      "width_px": 6
+    }
+  ],
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "name": "Slide panel",
+  "type": "screen-transition"
+}

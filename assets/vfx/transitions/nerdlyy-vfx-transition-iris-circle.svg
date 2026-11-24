@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none" role="img">
+<title>Iris circle</title>
+<desc>Iris reveal transition using an animated circle mask.</desc>
+<defs><mask id="iris"><rect width="800" height="600" fill="#000000"/><circle cx="400" cy="300" r="240" fill="#ffffff"><animate attributeName="r" values="0;560" dur="1.2s" repeatCount="indefinite"/></circle></mask></defs><rect width="800" height="600" fill="#001E4E" mask="url(#iris)"/>
+</svg>

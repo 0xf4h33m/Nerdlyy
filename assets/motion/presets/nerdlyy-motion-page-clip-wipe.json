@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-page-clip-wipe",
+  "name": "Page clip wipe",
+  "category": "motion",
+  "subcategory": "page-transitions",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Wipes the new page open from the top edge with a clip-path reveal instead of a fade.",
+  "recommended_usage": "Revealing a full-screen Nerdlyy workspace panel over the current view.",
+  "tags": [
+    "page",
+    "transition",
+    "clip-path",
+    "wipe",
+    "reveal"
+  ],
+  "duration_ms": 460,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes page-clip-wipe {\n  0% {\n    clip-path: inset(0% 0% 100% 0%);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n}",
+    "animation": "page-clip-wipe 460ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-clip-wipe, .page-clip-wipe { animation: none; } }",
+    "class_name": "nerdlyy-motion-page-clip-wipe"
+  },
+  "framer_motion": {
+    "name": "page-clip-wipe",
+    "initial": {
+      "clipPath": "inset(0% 0% 100% 0%)"
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)"
+    },
+    "exit": {
+      "clipPath": "inset(0% 0% 100% 0%)"
+    },
+    "transition": {
+      "duration": 0.46,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-clip-wipe, .page-clip-wipe { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 460ms.",
+      "duration_ms": 460,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "page-clip-wipe 460ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 100% 0%)"
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 322ms.",
+      "duration_ms": 322,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "page-clip-wipe-exit 322ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes page-clip-wipe-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n  100% {\n    clip-path: inset(0% 0% 100% 0%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        },
+        "exit": {
+          "clipPath": "inset(0% 0% 100% 0%)"
+        }
+      }
+    }
+  }
+}

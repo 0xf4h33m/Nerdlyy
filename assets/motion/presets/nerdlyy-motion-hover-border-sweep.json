@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-hover-border-sweep",
+  "name": "Hover border sweep",
+  "category": "motion",
+  "subcategory": "hover",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Sweeps a navy-to-blue gradient across the element background, revealing a moving brand border.",
+  "recommended_usage": "Applying to the gradient border of a Nerdlyy upgrade banner on hover.",
+  "tags": [
+    "hover",
+    "gradient",
+    "sweep",
+    "border",
+    "background"
+  ],
+  "duration_ms": 400,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0, 0, 1, 1)",
+  "css": {
+    "keyframes": "@keyframes hover-border-sweep {\n  0% {\n    background-position: 0% 50%;\n  }\n  100% {\n    background-position: 100% 50%;\n  }\n}",
+    "animation": "hover-border-sweep 400ms cubic-bezier(0, 0, 1, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-border-sweep, .hover-border-sweep { animation: none; } }",
+    "class_name": "nerdlyy-motion-hover-border-sweep"
+  },
+  "framer_motion": {
+    "name": "hover-border-sweep",
+    "initial": {
+      "backgroundPosition": "0% 50%"
+    },
+    "animate": {
+      "backgroundPosition": "100% 50%"
+    },
+    "exit": {
+      "backgroundPosition": "0% 50%"
+    },
+    "transition": {
+      "duration": 0.4,
+      "ease": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-border-sweep, .hover-border-sweep { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across background position over 400ms.",
+      "duration_ms": 400,
+      "easing": "cubic-bezier(0, 0, 1, 1)",
+      "css": "hover-border-sweep 400ms cubic-bezier(0, 0, 1, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "0% 50%"
+        },
+        "animate": {
+          "backgroundPosition": "100% 50%"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across background position over 280ms.",
+      "duration_ms": 280,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "hover-border-sweep-exit 280ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes hover-border-sweep-exit {\n  0% {\n    background-position: 100% 50%;\n  }\n  100% {\n    background-position: 0% 50%;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "100% 50%"
+        },
+        "exit": {
+          "backgroundPosition": "0% 50%"
+        }
+      }
+    }
+  }
+}

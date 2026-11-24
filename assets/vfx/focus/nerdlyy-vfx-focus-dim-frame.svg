@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none" role="img">
+<title>Dim frame</title>
+<desc>Dimmed overlay with a rounded focus hole (even-odd).</desc>
+<path fill-rule="evenodd" fill="#001E4E" opacity="0.30" d="M 0 0 H 480 V 480 H 0 Z M 148 130 H 332 A 18 18 0 0 1 350 148 V 332 A 18 18 0 0 1 332 350 H 148 A 18 18 0 0 1 130 332 V 148 A 18 18 0 0 1 148 130 Z" /><rect x="130" y="130" width="220" height="220" rx="18" fill="none" stroke="#8DB5F4" stroke-width="4"/>
+</svg>

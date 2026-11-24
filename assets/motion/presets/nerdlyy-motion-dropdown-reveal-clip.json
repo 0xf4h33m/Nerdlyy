@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-dropdown-reveal-clip",
+  "name": "Dropdown clip reveal",
+  "category": "motion",
+  "subcategory": "dropdown",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Reveals the menu by unclipping it downward, so items appear to be uncovered.",
+  "recommended_usage": "Opening the Nerdlyy filter dropdown over a dense data table.",
+  "tags": [
+    "dropdown",
+    "menu",
+    "clip-path",
+    "reveal",
+    "panel"
+  ],
+  "duration_ms": 260,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes dropdown-reveal-clip {\n  0% {\n    clip-path: inset(0% 0% 100% 0%);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n}",
+    "animation": "dropdown-reveal-clip 260ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-dropdown-reveal-clip, .dropdown-reveal-clip { animation: none; } }",
+    "class_name": "nerdlyy-motion-dropdown-reveal-clip"
+  },
+  "framer_motion": {
+    "name": "dropdown-reveal-clip",
+    "initial": {
+      "clipPath": "inset(0% 0% 100% 0%)"
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)"
+    },
+    "exit": {
+      "clipPath": "inset(0% 0% 100% 0%)"
+    },
+    "transition": {
+      "duration": 0.26,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-dropdown-reveal-clip, .dropdown-reveal-clip { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 260ms.",
+      "duration_ms": 260,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "dropdown-reveal-clip 260ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 100% 0%)"
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 182ms.",
+      "duration_ms": 182,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "dropdown-reveal-clip-exit 182ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes dropdown-reveal-clip-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n  100% {\n    clip-path: inset(0% 0% 100% 0%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        },
+        "exit": {
+          "clipPath": "inset(0% 0% 100% 0%)"
+        }
+      }
+    }
+  }
+}

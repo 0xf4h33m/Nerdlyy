@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-hover-lift-shadow",
+  "name": "Hover lift with shadow",
+  "category": "motion",
+  "subcategory": "hover",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Raises a card 4px and grows its navy shadow, the standard lift response for a clickable tile.",
+  "recommended_usage": "Applying on :hover to Nerdlyy project cards in the gallery grid.",
+  "tags": [
+    "hover",
+    "lift",
+    "shadow",
+    "card",
+    "translate"
+  ],
+  "duration_ms": 220,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes hover-lift-shadow {\n  0% {\n    box-shadow: 0 2px 6px rgba(0, 30, 78, 0.10);\n    transform: translateY(0px);\n  }\n  100% {\n    box-shadow: 0 14px 28px rgba(0, 30, 78, 0.18);\n    transform: translateY(-4px);\n  }\n}",
+    "animation": "hover-lift-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-lift-shadow, .hover-lift-shadow { animation: none; } }",
+    "class_name": "nerdlyy-motion-hover-lift-shadow"
+  },
+  "framer_motion": {
+    "name": "hover-lift-shadow",
+    "initial": {
+      "y": "0px",
+      "boxShadow": "0 2px 6px rgba(0, 30, 78, 0.10)"
+    },
+    "animate": {
+      "y": "-4px",
+      "boxShadow": "0 14px 28px rgba(0, 30, 78, 0.18)"
+    },
+    "exit": {
+      "y": "0px",
+      "boxShadow": "0 2px 6px rgba(0, 30, 78, 0.10)"
+    },
+    "transition": {
+      "duration": 0.22,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-lift-shadow, .hover-lift-shadow { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateY, box-shadow over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "hover-lift-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "y": "0px",
+          "boxShadow": "0 2px 6px rgba(0, 30, 78, 0.10)"
+        },
+        "animate": {
+          "y": "-4px",
+          "boxShadow": "0 14px 28px rgba(0, 30, 78, 0.18)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateY, box-shadow over 154ms.",
+      "duration_ms": 154,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "hover-lift-shadow-exit 154ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes hover-lift-shadow-exit {\n  0% {\n    box-shadow: 0 14px 28px rgba(0, 30, 78, 0.18);\n    transform: translateY(-4px);\n  }\n  100% {\n    box-shadow: 0 2px 6px rgba(0, 30, 78, 0.10);\n    transform: translateY(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "y": "-4px",
+          "boxShadow": "0 14px 28px rgba(0, 30, 78, 0.18)"
+        },
+        "exit": {
+          "y": "0px",
+          "boxShadow": "0 2px 6px rgba(0, 30, 78, 0.10)"
+        }
+      }
+    }
+  }
+}

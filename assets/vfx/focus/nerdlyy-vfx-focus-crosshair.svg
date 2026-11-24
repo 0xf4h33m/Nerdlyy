@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none" role="img">
+<title>Crosshair</title>
+<desc>Crosshair with centre dot and split ring.</desc>
+<circle cx="240" cy="240" r="120" fill="none" stroke="#001E4E" stroke-width="4"/><path d="M 240 84 V 150 M 240 330 V 396 M 84 240 H 150 M 330 240 H 396" stroke="#FF6B50" stroke-width="6" stroke-linecap="round"/><circle cx="240" cy="240" r="9" fill="#FF6B50" opacity="1"/>
+</svg>

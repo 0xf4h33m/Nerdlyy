@@ -1,0 +1,10 @@
+@custom-media --bp-xs (max-width: 359px);
+@custom-media --bp-sm (max-width: 559px);
+@custom-media --bp-md (max-width: 767px);
+@custom-media --bp-lg (max-width: 1023px);
+@custom-media --bp-xl (max-width: 1279px);
+@custom-media --bp-mobile-nav (max-width: 919px);
+@custom-media --bp-desktop (min-width: 920px);
+@custom-media --bp-wide (min-width: 1280px);
+@custom-media --hover (hover: hover) and (pointer: fine);
+@custom-media --reduced-motion (prefers-reduced-motion: reduce);

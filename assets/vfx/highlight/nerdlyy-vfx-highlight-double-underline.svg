@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img">
+<title>Double underline</title>
+<desc>Two parallel underline strokes.</desc>
+<path d="M 60 84 C 120 83.33, 360 80.67, 420 80" fill="none" stroke="#FF6B50" stroke-width="10" stroke-linecap="round" opacity="1.0"/><path d="M 60 108 C 120 107.33, 360 104.67, 420 104" fill="none" stroke="#8DB5F4" stroke-width="8" stroke-linecap="round" opacity="0.75"/>
+</svg>

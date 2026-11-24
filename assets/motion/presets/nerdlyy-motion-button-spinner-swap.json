@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-button-spinner-swap",
+  "name": "Button spinner swap",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Rotates the button label out while it fades, the moment an action turns into a pending state.",
+  "recommended_usage": "Swapping the Nerdlyy save button label for a spinner while the save runs.",
+  "tags": [
+    "button",
+    "spinner",
+    "loading",
+    "rotate",
+    "state"
+  ],
+  "duration_ms": 700,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0, 0, 1, 1)",
+  "css": {
+    "keyframes": "@keyframes button-spinner-swap {\n  0% {\n    opacity: 1;\n    transform: rotate(0deg);\n  }\n  100% {\n    opacity: 0;\n    transform: rotate(360deg);\n  }\n}",
+    "animation": "button-spinner-swap 700ms cubic-bezier(0, 0, 1, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-spinner-swap, .button-spinner-swap { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-spinner-swap"
+  },
+  "framer_motion": {
+    "name": "button-spinner-swap",
+    "initial": {
+      "rotate": "0deg",
+      "opacity": 1.0
+    },
+    "animate": {
+      "rotate": "360deg",
+      "opacity": 0.0
+    },
+    "exit": {
+      "rotate": "0deg",
+      "opacity": 1.0
+    },
+    "transition": {
+      "duration": 0.7,
+      "ease": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-spinner-swap, .button-spinner-swap { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across rotate, opacity over 700ms.",
+      "duration_ms": 700,
+      "easing": "cubic-bezier(0, 0, 1, 1)",
+      "css": "button-spinner-swap 700ms cubic-bezier(0, 0, 1, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg",
+          "opacity": 1.0
+        },
+        "animate": {
+          "rotate": "360deg",
+          "opacity": 0.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across rotate, opacity over 490ms.",
+      "duration_ms": 490,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-spinner-swap-exit 490ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-spinner-swap-exit {\n  0% {\n    opacity: 0;\n    transform: rotate(360deg);\n  }\n  100% {\n    opacity: 1;\n    transform: rotate(0deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "rotate": "360deg",
+          "opacity": 0.0
+        },
+        "exit": {
+          "rotate": "0deg",
+          "opacity": 1.0
+        }
+      }
+    }
+  }
+}

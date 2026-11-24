@@ -1,0 +1,133 @@
+import { ArrowRight } from 'lucide-react';
+import { brandAssets } from '../../../assets/assetRegistry';
+import { ButtonLink } from '../../../components/ui/Button';
+import { PageHeader } from '../../../components/ui/PageHeader';
+import styles from './AboutPage.module.css';
+
+const engines = [
+  'AI Brain — in-process Node runtime',
+  'Supabase sign-in and saved lessons',
+  'Structured digital lesson board',
+  'Validated SVG diagrams and graphs',
+  'Browser speech input and playback',
+  'Session history and learning overview',
+];
+
+export default function AboutPage() {
+
+  return (
+    <>
+      <div className={styles.introWrap}>
+        <div className={styles.container}>
+          <PageHeader
+            kicker="About Nerdlyy"
+            title="A teacher you can talk to."
+            intro="Nerdlyy is an interactive learning studio built around NOVA, a custom robotic teacher. Its classroom connects a server-side teaching Brain, Supabase accounts and saved sessions, a structured digital board, and a safe browser renderer."
+          />
+        </div>
+      </div>
+
+      <section className={styles.story} aria-labelledby="story-title">
+        <div className={`${styles.container} ${styles.storyGrid}`}>
+          <h2 id="story-title" className={styles.sectionTitle}>
+            The idea
+          </h2>
+          <div className={styles.prose}>
+            <p>
+              Most learning software gives you a page and a progress bar. A conversation gives you
+              something better: the chance to say “not yet” and have the explanation change.
+            </p>
+            <p>
+              Nerdlyy is built around that exchange. NOVA speaks, listens, and uses the board to make
+              an idea visible. The interface stays out of the way so the explanation can take the
+              time it needs.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="nova" className={styles.novaSection} aria-labelledby="nova-title">
+        <div className={`${styles.container} ${styles.novaGrid}`}>
+          <div className={styles.novaMedia}>
+            <img
+              src={brandAssets.nova.src}
+              alt={brandAssets.nova.alt}
+              width={brandAssets.nova.width}
+              height={brandAssets.nova.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div className={styles.novaCopy}>
+            <p className={styles.kicker}>The character</p>
+            <h2 id="nova-title" className={styles.sectionTitle}>
+              NOVA
+            </h2>
+            <p className={styles.novaBody}>
+              NOVA is Nerdlyy’s custom robotic teacher. The existing character art gives the classroom its
+              teacher; the web experience uses the approved NOVA portrait while interactive animation
+              integration continues.
+            </p>
+            <dl className={styles.facts}>
+              <div className={styles.fact}>
+                <dt>Form</dt>
+                <dd>Custom robotic teacher</dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>Motion</dt>
+                <dd>Animation integration in progress</dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>Source</dt>
+                <dd>Existing Blender source and runtime exports</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.build} aria-labelledby="build-title">
+        <div className={`${styles.container} ${styles.buildGrid}`}>
+          <div>
+            <p className={styles.kicker}>Inside the build</p>
+            <h2 id="build-title" className={styles.sectionTitle}>
+              Separate engines, one room.
+            </h2>
+          </div>
+          <div>
+            <p className={styles.buildBody}>
+              The platform is not one monolith. The Brain runs inside the trusted Node backend while the
+              browser renders board content, diagrams, and the classroom interface.
+            </p>
+            <ul className={styles.engineList}>
+              {engines.map((engine) => (
+                <li key={engine}>{engine}</li>
+              ))}
+            </ul>
+            <p className={styles.status}>
+              <span className={styles.statusDot} aria-hidden="true" />
+              The classroom now saves real lessons and presents structured explanations on its board.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.cta} aria-labelledby="about-cta-title">
+        <div className={`${styles.container} ${styles.ctaInner}`}>
+          <div>
+            <h2 id="about-cta-title" className={styles.ctaTitle}>
+              See where the classroom stands.
+            </h2>
+            <p className={styles.ctaBody}>
+              Open a saved classroom, ask NOVA a question, and review your recent lessons.
+            </p>
+          </div>
+          <ButtonLink to="/classroom" size="lg" icon={<ArrowRight aria-hidden="true" />}>
+            Open classroom
+          </ButtonLink>
+        </div>
+      </section>
+    </>
+  );
+}

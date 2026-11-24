@@ -1,0 +1,31 @@
+{
+  "companion_svg": "nerdlyy-vfx-transition-wipe-left.svg",
+  "direction": "left",
+  "duration_ms": 1000,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "id": "vfx-transition-wipe-left",
+  "keyframes": [
+    {
+      "cover_width_pct": 0,
+      "offset": 0
+    },
+    {
+      "cover_width_pct": 100,
+      "offset": 1
+    }
+  ],
+  "layers": [
+    {
+      "colour": "#001E4E",
+      "role": "cover"
+    },
+    {
+      "colour": "#FF6B50",
+      "role": "edge",
+      "width_px": 8
+    }
+  ],
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "name": "Wipe left",
+  "type": "screen-transition"
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" fill="none" role="img">
+<title>Something went wrong</title>
+<desc>Error state illustration.</desc>
+<path d="M 188.18 80.84 A 120 120 0 0 1 28.96 172.76" fill="none" stroke="#DDE9FC" stroke-width="18" stroke-linecap="round"/><path d="M 321.52 302.64 A 100 100 0 0 1 454.2 226.03" fill="none" stroke="#EEF4FD" stroke-width="18" stroke-linecap="round"/><g transform="translate(240 170) scale(7) translate(-12 -12)"><path d="M 14.4 2 L 6 13 h 5.4 L 9.6 22 L 18 11 h -5.4 z" fill="#FF6B50" stroke="#001E4E" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="340" cy="130" r="5" fill="#8DB5F4"/><rect x="186" y="262" width="108" height="30" rx="15" fill="#FF6B50" opacity="0.14"/><circle cx="206" cy="277" r="7" fill="#FF6B50"/><text x="222" y="282" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#FF6B50">Error</text><text x="24" y="336" font-family="Inter Display, Inter, sans-serif" font-size="15" font-weight="600" fill="#001E4E">Something went wrong</text><rect x="24" y="26" width="34" height="4" rx="2" fill="#FF6B50"/>
+</svg>

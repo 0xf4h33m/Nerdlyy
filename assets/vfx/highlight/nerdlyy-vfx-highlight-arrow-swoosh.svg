@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img">
+<title>Arrow swoosh</title>
+<desc>Underline sweeping up into an arrowhead.</desc>
+<path d="M 56 108 C 86.67 106.67, 182.67 102.67, 240 100 C 297.33 97.33, 373.33 93.33, 400 92 Q 428 84 430 58" fill="none" stroke="#FF6B50" stroke-width="13" stroke-linecap="round" marker-end="url(#ah)"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#FF6B50"/></marker></defs>
+</svg>

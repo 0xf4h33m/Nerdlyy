@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-tooltip-arrow-drop",
+  "name": "Tooltip arrow drop",
+  "category": "motion",
+  "subcategory": "tooltip",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Drops the tooltip 6px down from above its arrow with a light back curve.",
+  "recommended_usage": "Showing a Nerdlyy tooltip on top of a trigger so the arrow stays attached.",
+  "tags": [
+    "tooltip",
+    "arrow",
+    "drop",
+    "above",
+    "pop"
+  ],
+  "duration_ms": 180,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes tooltip-arrow-drop {\n  0% {\n    opacity: 0;\n    transform: translateY(-6px);\n  }\n  100% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n}",
+    "animation": "tooltip-arrow-drop 180ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-arrow-drop, .tooltip-arrow-drop { animation: none; } }",
+    "class_name": "nerdlyy-motion-tooltip-arrow-drop"
+  },
+  "framer_motion": {
+    "name": "tooltip-arrow-drop",
+    "initial": {
+      "opacity": 0.0,
+      "y": "-6px"
+    },
+    "animate": {
+      "opacity": 1.0,
+      "y": "0px"
+    },
+    "exit": {
+      "opacity": 0.0,
+      "y": "-6px"
+    },
+    "transition": {
+      "duration": 0.18,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-arrow-drop, .tooltip-arrow-drop { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, translateY over 180ms.",
+      "duration_ms": 180,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "tooltip-arrow-drop 180ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "y": "-6px"
+        },
+        "animate": {
+          "opacity": 1.0,
+          "y": "0px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, translateY over 126ms.",
+      "duration_ms": 126,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "tooltip-arrow-drop-exit 126ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes tooltip-arrow-drop-exit {\n  0% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(-6px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "y": "0px"
+        },
+        "exit": {
+          "opacity": 0.0,
+          "y": "-6px"
+        }
+      }
+    }
+  }
+}

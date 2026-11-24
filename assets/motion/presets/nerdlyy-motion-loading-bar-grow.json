@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-loading-bar-grow",
+  "name": "Loading bar grow",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Grows a bar from zero width to full width, anchored at its left edge.",
+  "recommended_usage": "Placing as the Nerdlyy upload bar when the total size is not yet known.",
+  "tags": [
+    "loading",
+    "bar",
+    "grow",
+    "scale-x",
+    "upload"
+  ],
+  "duration_ms": 800,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-bar-grow {\n  0% {\n    transform: scaleX(0);\n  }\n  100% {\n    transform: scaleX(1);\n  }\n}",
+    "animation": "loading-bar-grow 800ms cubic-bezier(0.22, 1, 0.36, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-bar-grow, .loading-bar-grow { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-bar-grow"
+  },
+  "framer_motion": {
+    "name": "loading-bar-grow",
+    "initial": {
+      "scaleX": 0.0
+    },
+    "animate": {
+      "scaleX": 1.0
+    },
+    "exit": {
+      "scaleX": 0.0
+    },
+    "transition": {
+      "duration": 0.8,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-bar-grow, .loading-bar-grow { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scaleX over 800ms.",
+      "duration_ms": 800,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "loading-bar-grow 800ms cubic-bezier(0.22, 1, 0.36, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "scaleX": 0.0
+        },
+        "animate": {
+          "scaleX": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scaleX over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-bar-grow-exit 220ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-bar-grow-exit {\n  0% {\n    transform: scaleX(1);\n  }\n  100% {\n    transform: scaleX(0);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scaleX": 1.0
+        },
+        "exit": {
+          "scaleX": 0.0
+        }
+      }
+    }
+  }
+}

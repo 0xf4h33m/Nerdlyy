@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-progress-stepped-fill",
+  "name": "Progress stepped fill",
+  "category": "motion",
+  "subcategory": "progress",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Fills the bar by uncovering it from the left with a clip-path instead of resizing the element.",
+  "recommended_usage": "Applying to a Nerdlyy bar with a gradient fill, where resizing would distort it.",
+  "tags": [
+    "progress",
+    "clip-path",
+    "fill",
+    "gradient",
+    "bar"
+  ],
+  "duration_ms": 650,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes progress-stepped-fill {\n  0% {\n    clip-path: inset(0% 100% 0% 0%);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n}",
+    "animation": "progress-stepped-fill 650ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-stepped-fill, .progress-stepped-fill { animation: none; } }",
+    "class_name": "nerdlyy-motion-progress-stepped-fill"
+  },
+  "framer_motion": {
+    "name": "progress-stepped-fill",
+    "initial": {
+      "clipPath": "inset(0% 100% 0% 0%)"
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)"
+    },
+    "exit": {
+      "clipPath": "inset(0% 100% 0% 0%)"
+    },
+    "transition": {
+      "duration": 0.65,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-stepped-fill, .progress-stepped-fill { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 650ms.",
+      "duration_ms": 650,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "progress-stepped-fill 650ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 100% 0% 0%)"
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 455ms.",
+      "duration_ms": 455,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "progress-stepped-fill-exit 455ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes progress-stepped-fill-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n  100% {\n    clip-path: inset(0% 100% 0% 0%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        },
+        "exit": {
+          "clipPath": "inset(0% 100% 0% 0%)"
+        }
+      }
+    }
+  }
+}

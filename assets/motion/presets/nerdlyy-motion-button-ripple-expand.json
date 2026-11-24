@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-button-ripple-expand",
+  "name": "Button ripple expand",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Expands a translucent overlay from a point and fades it out, the material ripple.",
+  "recommended_usage": "Applying to the ::after overlay of Nerdlyy buttons when they are pressed.",
+  "tags": [
+    "button",
+    "ripple",
+    "expand",
+    "overlay",
+    "feedback"
+  ],
+  "duration_ms": 600,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.2, 0, 0, 1)",
+  "css": {
+    "keyframes": "@keyframes button-ripple-expand {\n  0% {\n    opacity: 0.45;\n    transform: scale(0);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(1);\n  }\n}",
+    "animation": "button-ripple-expand 600ms cubic-bezier(0.2, 0, 0, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-ripple-expand, .button-ripple-expand { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-ripple-expand"
+  },
+  "framer_motion": {
+    "name": "button-ripple-expand",
+    "initial": {
+      "scale": 0.0,
+      "opacity": 0.45
+    },
+    "animate": {
+      "scale": 1.0,
+      "opacity": 0.0
+    },
+    "exit": {
+      "scale": 0.0,
+      "opacity": 0.45
+    },
+    "transition": {
+      "duration": 0.6,
+      "ease": [
+        0.2,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-ripple-expand, .button-ripple-expand { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale, opacity over 600ms.",
+      "duration_ms": 600,
+      "easing": "cubic-bezier(0.2, 0, 0, 1)",
+      "css": "button-ripple-expand 600ms cubic-bezier(0.2, 0, 0, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 0.0,
+          "opacity": 0.45
+        },
+        "animate": {
+          "scale": 1.0,
+          "opacity": 0.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale, opacity over 420ms.",
+      "duration_ms": 420,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-ripple-expand-exit 420ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-ripple-expand-exit {\n  0% {\n    opacity: 0;\n    transform: scale(1);\n  }\n  100% {\n    opacity: 0.45;\n    transform: scale(0);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0,
+          "opacity": 0.0
+        },
+        "exit": {
+          "scale": 0.0,
+          "opacity": 0.45
+        }
+      }
+    }
+  }
+}

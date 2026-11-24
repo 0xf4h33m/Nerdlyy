@@ -1,0 +1,98 @@
+{
+  "id": "nerdlyy-motion-button-check-confirm",
+  "name": "Button check confirm",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Scales the confirm tick in from 60% while rotating it 30 degrees upright.",
+  "recommended_usage": "Replacing the Nerdlyy publish button label with a tick once publishing succeeds.",
+  "tags": [
+    "button",
+    "confirm",
+    "tick",
+    "check",
+    "success"
+  ],
+  "duration_ms": 300,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes button-check-confirm {\n  0% {\n    opacity: 0;\n    transform: scale(0.6) rotate(-30deg);\n  }\n  100% {\n    opacity: 1;\n    transform: scale(1) rotate(0deg);\n  }\n}",
+    "animation": "button-check-confirm 300ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-check-confirm, .button-check-confirm { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-check-confirm"
+  },
+  "framer_motion": {
+    "name": "button-check-confirm",
+    "initial": {
+      "scale": 0.6,
+      "rotate": "-30deg",
+      "opacity": 0.0
+    },
+    "animate": {
+      "scale": 1.0,
+      "rotate": "0deg",
+      "opacity": 1.0
+    },
+    "exit": {
+      "scale": 0.6,
+      "rotate": "-30deg",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.3,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-check-confirm, .button-check-confirm { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale, rotate, opacity over 300ms.",
+      "duration_ms": 300,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "button-check-confirm 300ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 0.6,
+          "rotate": "-30deg",
+          "opacity": 0.0
+        },
+        "animate": {
+          "scale": 1.0,
+          "rotate": "0deg",
+          "opacity": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale, rotate, opacity over 210ms.",
+      "duration_ms": 210,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-check-confirm-exit 210ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-check-confirm-exit {\n  0% {\n    opacity: 1;\n    transform: scale(1) rotate(0deg);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(0.6) rotate(-30deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0,
+          "rotate": "0deg",
+          "opacity": 1.0
+        },
+        "exit": {
+          "scale": 0.6,
+          "rotate": "-30deg",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

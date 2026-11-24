@@ -1,0 +1,51 @@
+{
+  "name": "nerdlyy-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Nerdlyy teaching platform — Next.js web application",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "predev": "node scripts/prepare-nova-room.mjs",
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "prebuild": "node scripts/prepare-nova-room.mjs",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "screenshots": "node scripts/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@google/model-viewer": "4.4.0",
+    "@nerdlyy/board": "file:../../ai-system/board",
+    "@nerdlyy/brain": "file:../../ai-system/brain",
+    "@nerdlyy/renderer": "file:../../ai-system/renderer",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "lucide-react": "^1.79.0",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typebox": "1.4.7"
+  },
+  "devDependencies": {
+    "@csstools/postcss-global-data": "^4.0.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "postcss": "^8.5.33",
+    "postcss-custom-media": "^12.0.4",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

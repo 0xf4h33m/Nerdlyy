@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-hover-ring-glow",
+  "name": "Hover ring glow",
+  "category": "motion",
+  "subcategory": "hover",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Draws a 4px orange ring around the hovered element, using the brand accent as the only highlight.",
+  "recommended_usage": "Applying on :hover to Nerdlyy tags and filter chips.",
+  "tags": [
+    "hover",
+    "ring",
+    "glow",
+    "accent",
+    "shadow"
+  ],
+  "duration_ms": 200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes hover-ring-glow {\n  0% {\n    box-shadow: 0 0 0 0 rgba(255, 107, 80, 0);\n  }\n  100% {\n    box-shadow: 0 0 0 4px rgba(255, 107, 80, 0.22);\n  }\n}",
+    "animation": "hover-ring-glow 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-ring-glow, .hover-ring-glow { animation: none; } }",
+    "class_name": "nerdlyy-motion-hover-ring-glow"
+  },
+  "framer_motion": {
+    "name": "hover-ring-glow",
+    "initial": {
+      "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0)"
+    },
+    "animate": {
+      "boxShadow": "0 0 0 4px rgba(255, 107, 80, 0.22)"
+    },
+    "exit": {
+      "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0)"
+    },
+    "transition": {
+      "duration": 0.2,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-ring-glow, .hover-ring-glow { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across box-shadow over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "hover-ring-glow 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0)"
+        },
+        "animate": {
+          "boxShadow": "0 0 0 4px rgba(255, 107, 80, 0.22)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across box-shadow over 140ms.",
+      "duration_ms": 140,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "hover-ring-glow-exit 140ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes hover-ring-glow-exit {\n  0% {\n    box-shadow: 0 0 0 4px rgba(255, 107, 80, 0.22);\n  }\n  100% {\n    box-shadow: 0 0 0 0 rgba(255, 107, 80, 0);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 4px rgba(255, 107, 80, 0.22)"
+        },
+        "exit": {
+          "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "nerdlyy-motion-progress-dot-trail",
+  "name": "Progress dot trail",
+  "category": "motion",
+  "subcategory": "progress",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Bounces a dot 6px up, staggered along the track to form a moving trail.",
+  "recommended_usage": "Applying per dot with an increasing delay in the Nerdlyy step tracker.",
+  "tags": [
+    "progress",
+    "dots",
+    "trail",
+    "stagger",
+    "steps"
+  ],
+  "duration_ms": 800,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes progress-dot-trail {\n  0% {\n    transform: translateY(0px);\n  }\n  50% {\n    transform: translateY(-6px);\n  }\n  100% {\n    transform: translateY(0px);\n  }\n}",
+    "animation": "progress-dot-trail 800ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-dot-trail, .progress-dot-trail { animation: none; } }",
+    "class_name": "nerdlyy-motion-progress-dot-trail"
+  },
+  "framer_motion": {
+    "name": "progress-dot-trail",
+    "initial": {
+      "y": "0px"
+    },
+    "animate": {
+      "y": [
+        "0px",
+        "-6px",
+        "0px"
+      ]
+    },
+    "exit": {
+      "y": "0px",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.8,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-dot-trail, .progress-dot-trail { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateY over 800ms.",
+      "duration_ms": 800,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "progress-dot-trail 800ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "y": "0px"
+        },
+        "animate": {
+          "y": [
+            "0px",
+            "-6px",
+            "0px"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateY over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "progress-dot-trail-exit 200ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes progress-dot-trail-exit {\n  0% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "y": "0px",
+          "opacity": 1.0
+        },
+        "exit": {
+          "y": "0px",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

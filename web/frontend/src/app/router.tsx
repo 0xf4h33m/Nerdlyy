@@ -1,0 +1,23 @@
+import { lazy } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { SiteLayout } from '../components/layout/SiteLayout';
+import HomePage from '../features/home/pages/HomePage';
+import NotFoundPage from '../features/not-found/pages/NotFoundPage';
+
+const AboutPage = lazy(() => import('../features/about/pages/AboutPage'));
+const ClassroomPage = lazy(() => import('../features/classroom/pages/ClassroomPage'));
+const SignInPage = lazy(() => import('../features/auth/pages/SignInPage'));
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<SiteLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="classroom" element={<ClassroomPage />} />
+        <Route path="signin" element={<SignInPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}

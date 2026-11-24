@@ -1,0 +1,112 @@
+{
+  "id": "nerdlyy-motion-toast-shake-attention",
+  "name": "Toast shake attention",
+  "category": "motion",
+  "subcategory": "notification",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Shakes the toast with a decaying amplitude so a warning is impossible to ignore.",
+  "recommended_usage": "Showing the Nerdlyy billing problem notification.",
+  "tags": [
+    "notification",
+    "toast",
+    "shake",
+    "warning",
+    "attention"
+  ],
+  "duration_ms": 500,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+  "css": {
+    "keyframes": "@keyframes toast-shake-attention {\n  0% {\n    transform: translateX(0px);\n  }\n  20% {\n    transform: translateX(-10px);\n  }\n  40% {\n    transform: translateX(8px);\n  }\n  60% {\n    transform: translateX(-6px);\n  }\n  80% {\n    transform: translateX(4px);\n  }\n  100% {\n    transform: translateX(0px);\n  }\n}",
+    "animation": "toast-shake-attention 500ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-shake-attention, .toast-shake-attention { animation: none; } }",
+    "class_name": "nerdlyy-motion-toast-shake-attention"
+  },
+  "framer_motion": {
+    "name": "toast-shake-attention",
+    "initial": {
+      "x": "0px"
+    },
+    "animate": {
+      "x": [
+        "0px",
+        "-10px",
+        "8px",
+        "-6px",
+        "4px",
+        "0px"
+      ]
+    },
+    "exit": {
+      "x": [
+        "0px",
+        "4px",
+        "-6px",
+        "8px",
+        "-10px",
+        "0px"
+      ]
+    },
+    "transition": {
+      "duration": 0.5,
+      "ease": [
+        0.55,
+        0.0,
+        0.1,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-shake-attention, .toast-shake-attention { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateX over 500ms.",
+      "duration_ms": 500,
+      "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+      "css": "toast-shake-attention 500ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "x": "0px"
+        },
+        "animate": {
+          "x": [
+            "0px",
+            "-10px",
+            "8px",
+            "-6px",
+            "4px",
+            "0px"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateX over 350ms.",
+      "duration_ms": 350,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "toast-shake-attention-exit 350ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes toast-shake-attention-exit {\n  0% {\n    transform: translateX(0px);\n  }\n  20% {\n    transform: translateX(4px);\n  }\n  40% {\n    transform: translateX(-6px);\n  }\n  60% {\n    transform: translateX(8px);\n  }\n  80% {\n    transform: translateX(-10px);\n  }\n  100% {\n    transform: translateX(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "x": "0px"
+        },
+        "exit": {
+          "x": [
+            "0px",
+            "4px",
+            "-6px",
+            "8px",
+            "-10px",
+            "0px"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-toast-pulse-ring",
+  "name": "Toast pulse ring",
+  "category": "motion",
+  "subcategory": "notification",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pulses an orange ring outwards from the toast edge on a loop.",
+  "recommended_usage": "Marking the live Nerdlyy collaboration toast while teammates are present.",
+  "tags": [
+    "notification",
+    "toast",
+    "pulse",
+    "ring",
+    "loop"
+  ],
+  "duration_ms": 900,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes toast-pulse-ring {\n  0% {\n    box-shadow: 0 0 0 0 rgba(255, 107, 80, 0.40);\n  }\n  100% {\n    box-shadow: 0 0 0 14px rgba(255, 107, 80, 0);\n  }\n}",
+    "animation": "toast-pulse-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-pulse-ring, .toast-pulse-ring { animation: none; } }",
+    "class_name": "nerdlyy-motion-toast-pulse-ring"
+  },
+  "framer_motion": {
+    "name": "toast-pulse-ring",
+    "initial": {
+      "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.40)"
+    },
+    "animate": {
+      "boxShadow": "0 0 0 14px rgba(255, 107, 80, 0)"
+    },
+    "exit": {
+      "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.40)"
+    },
+    "transition": {
+      "duration": 0.9,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-pulse-ring, .toast-pulse-ring { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across box-shadow over 900ms.",
+      "duration_ms": 900,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "toast-pulse-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.40)"
+        },
+        "animate": {
+          "boxShadow": "0 0 0 14px rgba(255, 107, 80, 0)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across box-shadow over 630ms.",
+      "duration_ms": 630,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "toast-pulse-ring-exit 630ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes toast-pulse-ring-exit {\n  0% {\n    box-shadow: 0 0 0 14px rgba(255, 107, 80, 0);\n  }\n  100% {\n    box-shadow: 0 0 0 0 rgba(255, 107, 80, 0.40);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 14px rgba(255, 107, 80, 0)"
+        },
+        "exit": {
+          "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.40)"
+        }
+      }
+    }
+  }
+}

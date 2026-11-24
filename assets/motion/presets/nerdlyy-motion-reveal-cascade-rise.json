@@ -1,0 +1,131 @@
+{
+  "id": "nerdlyy-motion-reveal-cascade-rise",
+  "name": "Scroll reveal cascade rise",
+  "category": "motion",
+  "subcategory": "scroll-reveal",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Rises a block 30px with a small settling bounce, ready to be staggered per item.",
+  "recommended_usage": "Applying with an increasing delay to each Nerdlyy feature list item.",
+  "tags": [
+    "scroll",
+    "reveal",
+    "cascade",
+    "stagger",
+    "list"
+  ],
+  "duration_ms": 760,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes reveal-cascade-rise {\n  0% {\n    opacity: 0;\n    transform: translateY(30px);\n  }\n  60% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  80% {\n    transform: translateY(-3px);\n  }\n  100% {\n    transform: translateY(0px);\n  }\n}",
+    "animation": "reveal-cascade-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-cascade-rise, .reveal-cascade-rise { animation: none; } }",
+    "class_name": "nerdlyy-motion-reveal-cascade-rise"
+  },
+  "framer_motion": {
+    "name": "reveal-cascade-rise",
+    "initial": {
+      "opacity": 0.0,
+      "y": "30px"
+    },
+    "animate": {
+      "opacity": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "y": [
+        "30px",
+        "0px",
+        "-3px",
+        "0px"
+      ]
+    },
+    "exit": {
+      "y": [
+        "0px",
+        "-3px",
+        "0px",
+        "30px"
+      ],
+      "opacity": [
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    "transition": {
+      "duration": 0.76,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-cascade-rise, .reveal-cascade-rise { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, translateY over 760ms.",
+      "duration_ms": 760,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "reveal-cascade-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "y": "30px"
+        },
+        "animate": {
+          "opacity": [
+            0.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "y": [
+            "30px",
+            "0px",
+            "-3px",
+            "0px"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, translateY over 532ms.",
+      "duration_ms": 532,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "reveal-cascade-rise-exit 532ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes reveal-cascade-rise-exit {\n  0% {\n    transform: translateY(0px);\n  }\n  20% {\n    transform: translateY(-3px);\n  }\n  40% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(30px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "y": "0px",
+          "opacity": 1.0
+        },
+        "exit": {
+          "y": [
+            "0px",
+            "-3px",
+            "0px",
+            "30px"
+          ],
+          "opacity": [
+            1.0,
+            1.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none" role="img">
+<title>Loop path</title>
+<desc>Motion path with a loop-the-loop.</desc>
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#001E4E"/></marker></defs><path d="M 56 290 C 160 240 260 240 300 190 C 340 130 280 96 250 140 C 210 200 340 240 470 170 C 540 132 580 110 596 96" fill="none" stroke="#001E4E" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" marker-end="url(#pa)"/><circle cx="56" cy="290" r="8" fill="#FF6B50" opacity="1"/>
+</svg>

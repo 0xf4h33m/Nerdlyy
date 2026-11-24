@@ -1,0 +1,98 @@
+{
+  "id": "nerdlyy-motion-reveal-skew-in",
+  "name": "Scroll reveal skew in",
+  "category": "motion",
+  "subcategory": "scroll-reveal",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Straightens a 10 degree skew while lifting the block 30px into place.",
+  "recommended_usage": "Applying to the Nerdlyy editorial cards in a staggered grid.",
+  "tags": [
+    "scroll",
+    "reveal",
+    "skew",
+    "editorial",
+    "grid"
+  ],
+  "duration_ms": 680,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes reveal-skew-in {\n  0% {\n    opacity: 0;\n    transform: translateY(30px) skewX(-10deg);\n  }\n  100% {\n    opacity: 1;\n    transform: translateY(0px) skewX(0deg);\n  }\n}",
+    "animation": "reveal-skew-in 680ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-skew-in, .reveal-skew-in { animation: none; } }",
+    "class_name": "nerdlyy-motion-reveal-skew-in"
+  },
+  "framer_motion": {
+    "name": "reveal-skew-in",
+    "initial": {
+      "opacity": 0.0,
+      "skewX": "-10deg",
+      "y": "30px"
+    },
+    "animate": {
+      "opacity": 1.0,
+      "skewX": "0deg",
+      "y": "0px"
+    },
+    "exit": {
+      "opacity": 0.0,
+      "skewX": "-10deg",
+      "y": "30px"
+    },
+    "transition": {
+      "duration": 0.68,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-skew-in, .reveal-skew-in { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, skewX, translateY over 680ms.",
+      "duration_ms": 680,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "reveal-skew-in 680ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "skewX": "-10deg",
+          "y": "30px"
+        },
+        "animate": {
+          "opacity": 1.0,
+          "skewX": "0deg",
+          "y": "0px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, skewX, translateY over 476ms.",
+      "duration_ms": 476,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "reveal-skew-in-exit 476ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes reveal-skew-in-exit {\n  0% {\n    opacity: 1;\n    transform: translateY(0px) skewX(0deg);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(30px) skewX(-10deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "skewX": "0deg",
+          "y": "0px"
+        },
+        "exit": {
+          "opacity": 0.0,
+          "skewX": "-10deg",
+          "y": "30px"
+        }
+      }
+    }
+  }
+}

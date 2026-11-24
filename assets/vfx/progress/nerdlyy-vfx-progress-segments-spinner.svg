@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280" fill="none" role="img">
+<title>Segment spinner</title>
+<desc>Radial spokes with stepped opacity, static spinner frame.</desc>
+<path d="M 140 96 L 140 44" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.2"/><path d="M 171.11 108.89 L 207.88 72.12" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.3"/><path d="M 184 140 L 236 140" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.4"/><path d="M 171.11 171.11 L 207.88 207.88" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.5"/><path d="M 140 184 L 140 236" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.6"/><path d="M 108.89 171.11 L 72.12 207.88" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.7"/><path d="M 96 140 L 44 140" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.8"/><path d="M 108.89 108.89 L 72.12 72.12" stroke="#001E4E" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+</svg>

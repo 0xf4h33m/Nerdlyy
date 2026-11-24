@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-progress-gradient-pan",
+  "name": "Progress gradient pan",
+  "category": "motion",
+  "subcategory": "progress",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pans the brand gradient along the filled portion of the bar on a linear loop.",
+  "recommended_usage": "Applying to the Nerdlyy progress bar when a gradient fill is used.",
+  "tags": [
+    "progress",
+    "gradient",
+    "pan",
+    "background",
+    "loop"
+  ],
+  "duration_ms": 900,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0, 0, 1, 1)",
+  "css": {
+    "keyframes": "@keyframes progress-gradient-pan {\n  0% {\n    background-position: 0% 50%;\n  }\n  100% {\n    background-position: 100% 50%;\n  }\n}",
+    "animation": "progress-gradient-pan 900ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-gradient-pan, .progress-gradient-pan { animation: none; } }",
+    "class_name": "nerdlyy-motion-progress-gradient-pan"
+  },
+  "framer_motion": {
+    "name": "progress-gradient-pan",
+    "initial": {
+      "backgroundPosition": "0% 50%"
+    },
+    "animate": {
+      "backgroundPosition": "100% 50%"
+    },
+    "exit": {
+      "backgroundPosition": "0% 50%"
+    },
+    "transition": {
+      "duration": 0.9,
+      "ease": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-gradient-pan, .progress-gradient-pan { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across background position over 900ms.",
+      "duration_ms": 900,
+      "easing": "cubic-bezier(0, 0, 1, 1)",
+      "css": "progress-gradient-pan 900ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "0% 50%"
+        },
+        "animate": {
+          "backgroundPosition": "100% 50%"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across background position over 630ms.",
+      "duration_ms": 630,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "progress-gradient-pan-exit 630ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes progress-gradient-pan-exit {\n  0% {\n    background-position: 100% 50%;\n  }\n  100% {\n    background-position: 0% 50%;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "100% 50%"
+        },
+        "exit": {
+          "backgroundPosition": "0% 50%"
+        }
+      }
+    }
+  }
+}

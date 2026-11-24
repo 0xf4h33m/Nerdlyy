@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-focus-ring-expand",
+  "name": "Focus ring expand",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Expands a soft navy focus ring out to 4px around the focused control.",
+  "recommended_usage": "Applying to :focus-visible on Nerdlyy form inputs and buttons.",
+  "tags": [
+    "focus",
+    "ring",
+    "accessibility",
+    "shadow",
+    "keyboard"
+  ],
+  "duration_ms": 180,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-ring-expand {\n  0% {\n    box-shadow: 0 0 0 0 rgba(0, 30, 78, 0.35);\n  }\n  100% {\n    box-shadow: 0 0 0 4px rgba(0, 30, 78, 0.18);\n  }\n}",
+    "animation": "focus-ring-expand 180ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-ring-expand, .focus-ring-expand { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-ring-expand"
+  },
+  "framer_motion": {
+    "name": "focus-ring-expand",
+    "initial": {
+      "boxShadow": "0 0 0 0 rgba(0, 30, 78, 0.35)"
+    },
+    "animate": {
+      "boxShadow": "0 0 0 4px rgba(0, 30, 78, 0.18)"
+    },
+    "exit": {
+      "boxShadow": "0 0 0 0 rgba(0, 30, 78, 0.35)"
+    },
+    "transition": {
+      "duration": 0.18,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-ring-expand, .focus-ring-expand { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across box-shadow over 180ms.",
+      "duration_ms": 180,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "focus-ring-expand 180ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 0 rgba(0, 30, 78, 0.35)"
+        },
+        "animate": {
+          "boxShadow": "0 0 0 4px rgba(0, 30, 78, 0.18)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across box-shadow over 126ms.",
+      "duration_ms": 126,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-ring-expand-exit 126ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-ring-expand-exit {\n  0% {\n    box-shadow: 0 0 0 4px rgba(0, 30, 78, 0.18);\n  }\n  100% {\n    box-shadow: 0 0 0 0 rgba(0, 30, 78, 0.35);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 4px rgba(0, 30, 78, 0.18)"
+        },
+        "exit": {
+          "boxShadow": "0 0 0 0 rgba(0, 30, 78, 0.35)"
+        }
+      }
+    }
+  }
+}

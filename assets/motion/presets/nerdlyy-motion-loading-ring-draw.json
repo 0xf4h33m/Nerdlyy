@@ -1,0 +1,95 @@
+{
+  "id": "nerdlyy-motion-loading-ring-draw",
+  "name": "Loading ring draw",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Draws a ring stroke on, holds it, then unwinds it by sliding the dash offset negative.",
+  "recommended_usage": "Placing on the Nerdlyy progress ring while a long job runs.",
+  "tags": [
+    "loading",
+    "ring",
+    "stroke",
+    "dashoffset",
+    "svg"
+  ],
+  "duration_ms": 1600,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-ring-draw {\n  0% {\n    stroke-dashoffset: 113;\n  }\n  50% {\n    stroke-dashoffset: 0;\n  }\n  100% {\n    stroke-dashoffset: -113;\n  }\n}",
+    "animation": "loading-ring-draw 1600ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-ring-draw, .loading-ring-draw { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-ring-draw"
+  },
+  "framer_motion": {
+    "name": "loading-ring-draw",
+    "initial": {
+      "strokeDashoffset": "113"
+    },
+    "animate": {
+      "strokeDashoffset": [
+        "113",
+        "0",
+        "-113"
+      ]
+    },
+    "exit": {
+      "opacity": 0.0,
+      "scale": 0.9
+    },
+    "transition": {
+      "duration": 1.6,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-ring-draw, .loading-ring-draw { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across stroke dash offset over 1600ms.",
+      "duration_ms": 1600,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "loading-ring-draw 1600ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "strokeDashoffset": "113"
+        },
+        "animate": {
+          "strokeDashoffset": [
+            "113",
+            "0",
+            "-113"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across stroke dash offset over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-ring-draw-exit 220ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-ring-draw-exit {\n  0% {\n    opacity: 1;\n    transform: scale(1);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(0.9);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "scale": 1.0
+        },
+        "exit": {
+          "opacity": 0.0,
+          "scale": 0.9
+        }
+      }
+    }
+  }
+}

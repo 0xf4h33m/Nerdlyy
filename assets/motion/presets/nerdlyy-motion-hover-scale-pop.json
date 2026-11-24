@@ -1,0 +1,100 @@
+{
+  "id": "nerdlyy-motion-hover-scale-pop",
+  "name": "Hover scale pop",
+  "category": "motion",
+  "subcategory": "hover",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Scales the hovered element to 105% and eases it back, a playful tactile acknowledgement.",
+  "recommended_usage": "Applying on :hover to the Nerdlyy icon buttons in the toolbar.",
+  "tags": [
+    "hover",
+    "scale",
+    "pop",
+    "icon",
+    "button"
+  ],
+  "duration_ms": 240,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes hover-scale-pop {\n  0% {\n    transform: scale(1);\n  }\n  60% {\n    transform: scale(1.05);\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+    "animation": "hover-scale-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-scale-pop, .hover-scale-pop { animation: none; } }",
+    "class_name": "nerdlyy-motion-hover-scale-pop"
+  },
+  "framer_motion": {
+    "name": "hover-scale-pop",
+    "initial": {
+      "scale": 1.0
+    },
+    "animate": {
+      "scale": [
+        1.0,
+        1.05,
+        1.0
+      ]
+    },
+    "exit": {
+      "scale": [
+        1.0,
+        1.05,
+        1.0
+      ]
+    },
+    "transition": {
+      "duration": 0.24,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-scale-pop, .hover-scale-pop { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale over 240ms.",
+      "duration_ms": 240,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "hover-scale-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0
+        },
+        "animate": {
+          "scale": [
+            1.0,
+            1.05,
+            1.0
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale over 168ms.",
+      "duration_ms": 168,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "hover-scale-pop-exit 168ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes hover-scale-pop-exit {\n  0% {\n    transform: scale(1);\n  }\n  40% {\n    transform: scale(1.05);\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0
+        },
+        "exit": {
+          "scale": [
+            1.0,
+            1.05,
+            1.0
+          ]
+        }
+      }
+    }
+  }
+}

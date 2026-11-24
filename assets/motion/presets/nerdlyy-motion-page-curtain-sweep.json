@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-page-curtain-sweep",
+  "name": "Page curtain sweep",
+  "category": "motion",
+  "subcategory": "page-transitions",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Sweeps the new page in from the left edge with a clip-path curtain while the panel slides 30px into place.",
+  "recommended_usage": "Introducing the Nerdlyy pricing table section from the left.",
+  "tags": [
+    "page",
+    "transition",
+    "clip-path",
+    "curtain",
+    "slide"
+  ],
+  "duration_ms": 500,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes page-curtain-sweep {\n  0% {\n    clip-path: inset(0% 100% 0% 0%);\n    transform: translateX(30px);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n    transform: translateX(0px);\n  }\n}",
+    "animation": "page-curtain-sweep 500ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-curtain-sweep, .page-curtain-sweep { animation: none; } }",
+    "class_name": "nerdlyy-motion-page-curtain-sweep"
+  },
+  "framer_motion": {
+    "name": "page-curtain-sweep",
+    "initial": {
+      "clipPath": "inset(0% 100% 0% 0%)",
+      "x": "30px"
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)",
+      "x": "0px"
+    },
+    "exit": {
+      "clipPath": "inset(0% 100% 0% 0%)",
+      "x": "30px"
+    },
+    "transition": {
+      "duration": 0.5,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-curtain-sweep, .page-curtain-sweep { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path, translateX over 500ms.",
+      "duration_ms": 500,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "page-curtain-sweep 500ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 100% 0% 0%)",
+          "x": "30px"
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "x": "0px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path, translateX over 350ms.",
+      "duration_ms": 350,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "page-curtain-sweep-exit 350ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes page-curtain-sweep-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n    transform: translateX(0px);\n  }\n  100% {\n    clip-path: inset(0% 100% 0% 0%);\n    transform: translateX(30px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)",
+          "x": "0px"
+        },
+        "exit": {
+          "clipPath": "inset(0% 100% 0% 0%)",
+          "x": "30px"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-tooltip-underline-glow",
+  "name": "Tooltip underline glow",
+  "category": "motion",
+  "subcategory": "tooltip",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Grows a 2px underline under the tooltip while the text shifts to saturated blue.",
+  "recommended_usage": "Showing a Nerdlyy helper tooltip beneath a form label.",
+  "tags": [
+    "tooltip",
+    "underline",
+    "colour",
+    "helper",
+    "label"
+  ],
+  "duration_ms": 200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes tooltip-underline-glow {\n  0% {\n    border-bottom-width: 0px;\n    color: #001E4E;\n  }\n  100% {\n    border-bottom-width: 2px;\n    color: #4F86E0;\n  }\n}",
+    "animation": "tooltip-underline-glow 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-underline-glow, .tooltip-underline-glow { animation: none; } }",
+    "class_name": "nerdlyy-motion-tooltip-underline-glow"
+  },
+  "framer_motion": {
+    "name": "tooltip-underline-glow",
+    "initial": {
+      "borderBottomWidth": "0px",
+      "color": "#001E4E"
+    },
+    "animate": {
+      "borderBottomWidth": "2px",
+      "color": "#4F86E0"
+    },
+    "exit": {
+      "borderBottomWidth": "0px",
+      "color": "#001E4E"
+    },
+    "transition": {
+      "duration": 0.2,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-tooltip-underline-glow, .tooltip-underline-glow { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across underline width, text colour over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "tooltip-underline-glow 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "borderBottomWidth": "0px",
+          "color": "#001E4E"
+        },
+        "animate": {
+          "borderBottomWidth": "2px",
+          "color": "#4F86E0"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across underline width, text colour over 140ms.",
+      "duration_ms": 140,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "tooltip-underline-glow-exit 140ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes tooltip-underline-glow-exit {\n  0% {\n    border-bottom-width: 2px;\n    color: #4F86E0;\n  }\n  100% {\n    border-bottom-width: 0px;\n    color: #001E4E;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "borderBottomWidth": "2px",
+          "color": "#4F86E0"
+        },
+        "exit": {
+          "borderBottomWidth": "0px",
+          "color": "#001E4E"
+        }
+      }
+    }
+  }
+}

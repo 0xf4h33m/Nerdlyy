@@ -1,0 +1,18 @@
+{
+  "name": "nerdlyy-system-consumer-check",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nerdlyy/ai-system": "file:../..",
+    "@nerdlyy/brain": "file:../../../brain",
+    "@nerdlyy/text": "file:../../../text",
+    "@nerdlyy/voice": "file:../../../voice",
+    "@nerdlyy/renderer": "file:../../../renderer",
+    "@nerdlyy/board": "file:../../../board",
+    "@nerdlyy/nova-animation": "file:../../../nova-animation",
+    "@nerdlyy/session-sync": "file:../../../session-sync",
+    "@nerdlyy/room-controller": "file:../../../room-controller",
+    "@nerdlyy/learning": "file:../../../learning",
+    "typebox": "1.4.7"
+  }
+}

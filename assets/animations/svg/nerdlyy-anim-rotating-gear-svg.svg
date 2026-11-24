@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Rotating Gear</title>
+<desc>A nine-tooth gear turns continuously around an orange hub.</desc>
+<g><animateTransform attributeName="transform" type="rotate" values="0 150 150;360 150 150" dur="6s" begin="0s" repeatCount="indefinite"/><path d="M 150 74 L 168.06 47.58 L 185.57 52.27 L 188 84.18 L 198.85 91.78 L 229.67 83.15 L 240.07 98 L 221.42 124.01 L 224.85 136.8 L 254 150 L 252.42 168.06 L 221.42 175.99 L 215.82 188 L 229.67 216.85 L 216.85 229.67 L 188 215.82 L 175.99 221.42 L 168.06 252.42 L 150 254 L 136.8 224.85 L 124.01 221.42 L 98 240.07 L 83.15 229.67 L 91.78 198.85 L 84.18 188 L 52.27 185.57 L 47.58 168.06 L 74 150 L 75.15 136.8 L 52.27 114.43 L 59.93 98 L 91.78 101.15 L 101.15 91.78 L 98 59.93 L 114.43 52.27 L 136.8 75.15 Z" fill="#001E4E" opacity="0.92"/><circle cx="150" cy="150" r="40" fill="none" stroke="#FF6B50" stroke-width="10"/></g>
+</svg>

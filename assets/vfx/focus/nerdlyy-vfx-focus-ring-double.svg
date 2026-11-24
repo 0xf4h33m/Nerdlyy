@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none" role="img">
+<title>Double focus ring</title>
+<desc>Two concentric focus rings, blue and orange.</desc>
+<circle cx="240" cy="240" r="150" fill="none" stroke="#8DB5F4" stroke-width="4"/><circle cx="240" cy="240" r="176" fill="none" stroke="#FF6B50" stroke-width="4" stroke-dasharray="14 12"/><circle cx="240" cy="240" r="6" fill="#001E4E" opacity="1"/>
+</svg>

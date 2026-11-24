@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" fill="none" role="img">
+<title>Payment due</title>
+<desc>Billing reminder illustration.</desc>
+<rect x="70" y="54" width="340" height="252" rx="26" fill="#ffffff" stroke="#DDE3EE" stroke-width="1.6"/><g transform="translate(240 170) scale(7) translate(-12 -12)"><rect x="2" y="5" width="20" height="14" rx="2.4" fill="#DDE9FC" stroke="#001E4E" stroke-width="1.7"/><path d="M 2 6 l 10 7 l 10 -7" stroke="#001E4E" stroke-width="1.7" fill="none" stroke-linejoin="round"/></g><circle cx="130" cy="250" r="5" fill="#FF6B50"/><rect x="186" y="262" width="108" height="30" rx="15" fill="#FF6B50" opacity="0.14"/><circle cx="206" cy="277" r="7" fill="#FF6B50"/><text x="222" y="282" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#FF6B50">Action needed</text><text x="24" y="336" font-family="Inter Display, Inter, sans-serif" font-size="15" font-weight="600" fill="#001E4E">Payment due</text><rect x="24" y="26" width="34" height="4" rx="2" fill="#8DB5F4"/>
+</svg>

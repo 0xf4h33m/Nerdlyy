@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-reveal-zoom-scale",
+  "name": "Scroll reveal zoom scale",
+  "category": "motion",
+  "subcategory": "scroll-reveal",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Scales a section up from 85% into place while fading it in.",
+  "recommended_usage": "Applying to the Nerdlyy showcase gallery as it enters the viewport.",
+  "tags": [
+    "scroll",
+    "reveal",
+    "scale",
+    "gallery",
+    "zoom"
+  ],
+  "duration_ms": 750,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes reveal-zoom-scale {\n  0% {\n    opacity: 0;\n    transform: scale(0.85);\n  }\n  100% {\n    opacity: 1;\n    transform: scale(1);\n  }\n}",
+    "animation": "reveal-zoom-scale 750ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-zoom-scale, .reveal-zoom-scale { animation: none; } }",
+    "class_name": "nerdlyy-motion-reveal-zoom-scale"
+  },
+  "framer_motion": {
+    "name": "reveal-zoom-scale",
+    "initial": {
+      "opacity": 0.0,
+      "scale": 0.85
+    },
+    "animate": {
+      "opacity": 1.0,
+      "scale": 1.0
+    },
+    "exit": {
+      "opacity": 0.0,
+      "scale": 0.85
+    },
+    "transition": {
+      "duration": 0.75,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-zoom-scale, .reveal-zoom-scale { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, scale over 750ms.",
+      "duration_ms": 750,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "reveal-zoom-scale 750ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "scale": 0.85
+        },
+        "animate": {
+          "opacity": 1.0,
+          "scale": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, scale over 525ms.",
+      "duration_ms": 525,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "reveal-zoom-scale-exit 525ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes reveal-zoom-scale-exit {\n  0% {\n    opacity: 1;\n    transform: scale(1);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(0.85);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "scale": 1.0
+        },
+        "exit": {
+          "opacity": 0.0,
+          "scale": 0.85
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "nerdlyy-motion-loading-hourglass-flip",
+  "name": "Loading hourglass flip",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Turns the indicator a full 360 degrees with an eased middle, like an hourglass rolling over.",
+  "recommended_usage": "Placing beside the Nerdlyy export dialog while the file is written.",
+  "tags": [
+    "loading",
+    "rotate",
+    "hourglass",
+    "export",
+    "loop"
+  ],
+  "duration_ms": 1400,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-hourglass-flip {\n  0% {\n    transform: rotate(0deg);\n  }\n  50% {\n    transform: rotate(180deg);\n  }\n  100% {\n    transform: rotate(360deg);\n  }\n}",
+    "animation": "loading-hourglass-flip 1400ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-hourglass-flip, .loading-hourglass-flip { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-hourglass-flip"
+  },
+  "framer_motion": {
+    "name": "loading-hourglass-flip",
+    "initial": {
+      "rotate": "0deg"
+    },
+    "animate": {
+      "rotate": [
+        "0deg",
+        "180deg",
+        "360deg"
+      ]
+    },
+    "exit": {
+      "rotate": "60deg",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 1.4,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-hourglass-flip, .loading-hourglass-flip { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across rotate over 1400ms.",
+      "duration_ms": 1400,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "loading-hourglass-flip 1400ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg"
+        },
+        "animate": {
+          "rotate": [
+            "0deg",
+            "180deg",
+            "360deg"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across rotate over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-hourglass-flip-exit 220ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-hourglass-flip-exit {\n  0% {\n    opacity: 1;\n    transform: rotate(0deg);\n  }\n  100% {\n    opacity: 0;\n    transform: rotate(60deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg",
+          "opacity": 1.0
+        },
+        "exit": {
+          "rotate": "60deg",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

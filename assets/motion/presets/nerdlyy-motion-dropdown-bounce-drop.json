@@ -1,0 +1,131 @@
+{
+  "id": "nerdlyy-motion-dropdown-bounce-drop",
+  "name": "Dropdown bounce drop",
+  "category": "motion",
+  "subcategory": "dropdown",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Drops the menu from 14px above, lands it, then a small 3px rebound.",
+  "recommended_usage": "Opening the Nerdlyy quick-create menu from the floating button.",
+  "tags": [
+    "dropdown",
+    "menu",
+    "bounce",
+    "drop",
+    "panel"
+  ],
+  "duration_ms": 360,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes dropdown-bounce-drop {\n  0% {\n    opacity: 0;\n    transform: translateY(-14px);\n  }\n  70% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  85% {\n    transform: translateY(-3px);\n  }\n  100% {\n    transform: translateY(0px);\n  }\n}",
+    "animation": "dropdown-bounce-drop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-dropdown-bounce-drop, .dropdown-bounce-drop { animation: none; } }",
+    "class_name": "nerdlyy-motion-dropdown-bounce-drop"
+  },
+  "framer_motion": {
+    "name": "dropdown-bounce-drop",
+    "initial": {
+      "y": "-14px",
+      "opacity": 0.0
+    },
+    "animate": {
+      "y": [
+        "-14px",
+        "0px",
+        "-3px",
+        "0px"
+      ],
+      "opacity": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "exit": {
+      "y": [
+        "0px",
+        "-3px",
+        "0px",
+        "-14px"
+      ],
+      "opacity": [
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    "transition": {
+      "duration": 0.36,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-dropdown-bounce-drop, .dropdown-bounce-drop { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateY, opacity over 360ms.",
+      "duration_ms": 360,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "dropdown-bounce-drop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "y": "-14px",
+          "opacity": 0.0
+        },
+        "animate": {
+          "y": [
+            "-14px",
+            "0px",
+            "-3px",
+            "0px"
+          ],
+          "opacity": [
+            0.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateY, opacity over 252ms.",
+      "duration_ms": 252,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "dropdown-bounce-drop-exit 252ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes dropdown-bounce-drop-exit {\n  0% {\n    transform: translateY(0px);\n  }\n  15% {\n    transform: translateY(-3px);\n  }\n  30% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(-14px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "y": "0px",
+          "opacity": 1.0
+        },
+        "exit": {
+          "y": [
+            "0px",
+            "-3px",
+            "0px",
+            "-14px"
+          ],
+          "opacity": [
+            1.0,
+            1.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

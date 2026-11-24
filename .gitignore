@@ -1,0 +1,20 @@
+# Secrets and local environment files. Keep only the placeholder template.
+**/.env*
+!**/.env.example
+
+# Local installs and generated build/cache output.
+**/node_modules/
+**/.next/
+**/.vercel/
+**/.playwright-mcp/
+**/__pycache__/
+**/*.py[cod]
+**/coverage/
+**/test-results/
+**/playwright-report/
+**/*.tsbuildinfo
+**/.DS_Store
+
+# Old frontend/room-lab build outputs; source and editable assets remain tracked.
+web/frontend/dist/
+dev/room-lab/dist/

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>CSS Shimmer Cards</title>
+<desc>Two placeholder bars are crossed by CSS keyframe driven highlight sweeps.</desc>
+<defs><style>
+@keyframes nrd-slide { 0% { transform: translateX(0px); } 100% { transform: translateX(300px); } }
+@keyframes nrd-fade { 0% { opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.nrd-slide { animation: nrd-slide 2.4s linear infinite; }
+.nrd-fade { animation: nrd-fade 2.4s linear infinite; }
+</style></defs>
+<rect x="52" y="80" width="196" height="60" rx="14" fill="#DDE3EE"/><rect x="52" y="160" width="196" height="60" rx="14" fill="#DDE3EE"/><g class="nrd-slide"><rect x="-80" y="80" width="196" height="60" rx="14" fill="#8DB5F4" opacity="0.85"/></g><g class="nrd-fade"><rect x="-80" y="160" width="196" height="60" rx="14" fill="#FF6B50" opacity="0.85"/></g>
+</svg>

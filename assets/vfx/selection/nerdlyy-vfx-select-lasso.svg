@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" fill="none" role="img">
+<title>Lasso</title>
+<desc>Freehand lasso loop with trailing rope.</desc>
+<path d="M 70 130 C 76.67 118.33, 86.67 73.67, 110 60 C 133.33 46.33, 180 43, 210 48 C 240 53, 277.33 71.33, 290 90 C 302.67 108.67, 299.33 140.33, 286 160 C 272.67 179.67, 239.33 202, 210 208 C 180.67 214, 132.33 204.33, 110 196 C 87.67 187.67, 78 169, 76 158 C 74 147, 77.33 140.33, 98 130 C 118.67 119.67, 183 101.67, 200 96" fill="none" stroke="#001E4E" stroke-width="3.4" stroke-dasharray="8 8" stroke-linecap="round"/><circle cx="70" cy="130" r="5" fill="#FF6B50" opacity="1"/>
+</svg>

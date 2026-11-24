@@ -1,0 +1,105 @@
+{
+  "id": "nerdlyy-motion-page-depth-push",
+  "name": "Page depth push",
+  "category": "motion",
+  "subcategory": "page-transitions",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pushes the new page forward in 3D space from 92% scale and 40px down, using a 900px perspective.",
+  "recommended_usage": "Entering an immersive Nerdlyy presentation or kiosk mode.",
+  "tags": [
+    "page",
+    "transition",
+    "3d",
+    "perspective",
+    "depth"
+  ],
+  "duration_ms": 460,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes page-depth-push {\n  0% {\n    opacity: 0;\n    transform: perspective(900) translateY(40px) scale(0.92);\n  }\n  100% {\n    opacity: 1;\n    transform: perspective(900) translateY(0px) scale(1);\n  }\n}",
+    "animation": "page-depth-push 460ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-depth-push, .page-depth-push { animation: none; } }",
+    "class_name": "nerdlyy-motion-page-depth-push"
+  },
+  "framer_motion": {
+    "name": "page-depth-push",
+    "initial": {
+      "opacity": 0.0,
+      "transformPerspective": 900.0,
+      "y": "40px",
+      "scale": 0.92
+    },
+    "animate": {
+      "opacity": 1.0,
+      "transformPerspective": 900.0,
+      "y": "0px",
+      "scale": 1.0
+    },
+    "exit": {
+      "opacity": 0.0,
+      "transformPerspective": 900.0,
+      "y": "40px",
+      "scale": 0.92
+    },
+    "transition": {
+      "duration": 0.46,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-depth-push, .page-depth-push { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, perspective, translateY, scale over 460ms.",
+      "duration_ms": 460,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "page-depth-push 460ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "transformPerspective": 900.0,
+          "y": "40px",
+          "scale": 0.92
+        },
+        "animate": {
+          "opacity": 1.0,
+          "transformPerspective": 900.0,
+          "y": "0px",
+          "scale": 1.0
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, perspective, translateY, scale over 322ms.",
+      "duration_ms": 322,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "page-depth-push-exit 322ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes page-depth-push-exit {\n  0% {\n    opacity: 1;\n    transform: perspective(900) translateY(0px) scale(1);\n  }\n  100% {\n    opacity: 0;\n    transform: perspective(900) translateY(40px) scale(0.92);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "transformPerspective": 900.0,
+          "y": "0px",
+          "scale": 1.0
+        },
+        "exit": {
+          "opacity": 0.0,
+          "transformPerspective": 900.0,
+          "y": "40px",
+          "scale": 0.92
+        }
+      }
+    }
+  }
+}

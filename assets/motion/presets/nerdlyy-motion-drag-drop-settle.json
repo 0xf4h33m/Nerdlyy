@@ -1,0 +1,131 @@
+{
+  "id": "nerdlyy-motion-drag-drop-settle",
+  "name": "Drag drop settle",
+  "category": "motion",
+  "subcategory": "drag-drop",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Drops the item into the slot from 14px above and bounces it once on landing.",
+  "recommended_usage": "Applying when a Nerdlyy component is dropped into the canvas.",
+  "tags": [
+    "drag",
+    "drop",
+    "settle",
+    "bounce",
+    "landing"
+  ],
+  "duration_ms": 380,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes drag-drop-settle {\n  0% {\n    transform: translateY(-14px) scale(1.05);\n  }\n  65% {\n    transform: translateY(0px) scale(1);\n  }\n  80% {\n    transform: translateY(-4px);\n  }\n  100% {\n    transform: translateY(0px) scale(1);\n  }\n}",
+    "animation": "drag-drop-settle 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-drag-drop-settle, .drag-drop-settle { animation: none; } }",
+    "class_name": "nerdlyy-motion-drag-drop-settle"
+  },
+  "framer_motion": {
+    "name": "drag-drop-settle",
+    "initial": {
+      "y": "-14px",
+      "scale": 1.05
+    },
+    "animate": {
+      "y": [
+        "-14px",
+        "0px",
+        "-4px",
+        "0px"
+      ],
+      "scale": [
+        1.05,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "exit": {
+      "y": [
+        "0px",
+        "-4px",
+        "0px",
+        "-14px"
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0,
+        1.05
+      ]
+    },
+    "transition": {
+      "duration": 0.38,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-drag-drop-settle, .drag-drop-settle { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateY, scale over 380ms.",
+      "duration_ms": 380,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "drag-drop-settle 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "y": "-14px",
+          "scale": 1.05
+        },
+        "animate": {
+          "y": [
+            "-14px",
+            "0px",
+            "-4px",
+            "0px"
+          ],
+          "scale": [
+            1.05,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateY, scale over 266ms.",
+      "duration_ms": 266,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "drag-drop-settle-exit 266ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes drag-drop-settle-exit {\n  0% {\n    transform: translateY(0px) scale(1);\n  }\n  20% {\n    transform: translateY(-4px);\n  }\n  35% {\n    transform: translateY(0px) scale(1);\n  }\n  100% {\n    transform: translateY(-14px) scale(1.05);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "y": "0px",
+          "scale": 1.0
+        },
+        "exit": {
+          "y": [
+            "0px",
+            "-4px",
+            "0px",
+            "-14px"
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0,
+            1.05
+          ]
+        }
+      }
+    }
+  }
+}

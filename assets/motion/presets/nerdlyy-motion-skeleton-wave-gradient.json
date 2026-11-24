@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-skeleton-wave-gradient",
+  "name": "Skeleton wave gradient",
+  "category": "motion",
+  "subcategory": "skeleton",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Runs a soft pale-blue gradient wave across the skeleton with a standard in-out pace.",
+  "recommended_usage": "Placing on the large Nerdlyy workspace placeholder panel.",
+  "tags": [
+    "skeleton",
+    "wave",
+    "gradient",
+    "pale",
+    "loop"
+  ],
+  "duration_ms": 1800,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes skeleton-wave-gradient {\n  0% {\n    background-position: 0% 0;\n  }\n  100% {\n    background-position: 200% 0;\n  }\n}",
+    "animation": "skeleton-wave-gradient 1800ms cubic-bezier(0.4, 0, 0.2, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-wave-gradient, .skeleton-wave-gradient { animation: none; } }",
+    "class_name": "nerdlyy-motion-skeleton-wave-gradient"
+  },
+  "framer_motion": {
+    "name": "skeleton-wave-gradient",
+    "initial": {
+      "backgroundPosition": "0% 0"
+    },
+    "animate": {
+      "backgroundPosition": "200% 0"
+    },
+    "exit": {
+      "backgroundPosition": "0% 0"
+    },
+    "transition": {
+      "duration": 1.8,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-wave-gradient, .skeleton-wave-gradient { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across background position over 1800ms.",
+      "duration_ms": 1800,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "skeleton-wave-gradient 1800ms cubic-bezier(0.4, 0, 0.2, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "0% 0"
+        },
+        "animate": {
+          "backgroundPosition": "200% 0"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across background position over 1260ms.",
+      "duration_ms": 1260,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "skeleton-wave-gradient-exit 1260ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes skeleton-wave-gradient-exit {\n  0% {\n    background-position: 200% 0;\n  }\n  100% {\n    background-position: 0% 0;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "backgroundPosition": "200% 0"
+        },
+        "exit": {
+          "backgroundPosition": "0% 0"
+        }
+      }
+    }
+  }
+}

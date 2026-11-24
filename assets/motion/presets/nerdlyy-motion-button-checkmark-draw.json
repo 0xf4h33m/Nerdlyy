@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-button-checkmark-draw",
+  "name": "Button checkmark draw",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Draws the tick stroke on by animating its dash offset from the full path length down to zero.",
+  "recommended_usage": "Applying to the SVG tick inside the Nerdlyy success toast button.",
+  "tags": [
+    "button",
+    "checkmark",
+    "stroke",
+    "draw",
+    "svg"
+  ],
+  "duration_ms": 420,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes button-checkmark-draw {\n  0% {\n    stroke-dashoffset: 48;\n  }\n  100% {\n    stroke-dashoffset: 0;\n  }\n}",
+    "animation": "button-checkmark-draw 420ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-checkmark-draw, .button-checkmark-draw { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-checkmark-draw"
+  },
+  "framer_motion": {
+    "name": "button-checkmark-draw",
+    "initial": {
+      "strokeDashoffset": "48"
+    },
+    "animate": {
+      "strokeDashoffset": "0"
+    },
+    "exit": {
+      "strokeDashoffset": "48"
+    },
+    "transition": {
+      "duration": 0.42,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-checkmark-draw, .button-checkmark-draw { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across stroke dash offset over 420ms.",
+      "duration_ms": 420,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "button-checkmark-draw 420ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "strokeDashoffset": "48"
+        },
+        "animate": {
+          "strokeDashoffset": "0"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across stroke dash offset over 294ms.",
+      "duration_ms": 294,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-checkmark-draw-exit 294ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-checkmark-draw-exit {\n  0% {\n    stroke-dashoffset: 0;\n  }\n  100% {\n    stroke-dashoffset: 48;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "strokeDashoffset": "0"
+        },
+        "exit": {
+          "strokeDashoffset": "48"
+        }
+      }
+    }
+  }
+}

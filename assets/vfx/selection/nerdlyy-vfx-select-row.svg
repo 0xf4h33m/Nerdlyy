@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" fill="none" role="img">
+<title>Row select</title>
+<desc>Horizontal row band selection.</desc>
+<rect x="36" y="104" width="288" height="56" rx="10" fill="#8DB5F4" opacity="0.16"/><path d="M 36 104 H 324 M 36 160 H 324" stroke="#001E4E" stroke-width="3" stroke-dasharray="8 8"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" role="img">
+<title>Splash droplets</title>
+<desc>Droplets arcing up and out from a centre splash.</desc>
+<circle cx="160" cy="200" r="12" fill="#8DB5F4" opacity="1"/><circle cx="72" cy="112" r="2.7" fill="#DDE9FC" opacity="1"/><circle cx="94" cy="126" r="3.4" fill="#DDE9FC" opacity="1"/><circle cx="116" cy="140" r="4.1" fill="#4F86E0" opacity="1"/><circle cx="138" cy="154" r="4.8" fill="#4F86E0" opacity="1"/><circle cx="160" cy="168" r="5.5" fill="#4F86E0" opacity="1"/><circle cx="182" cy="154" r="4.8" fill="#4F86E0" opacity="1"/><circle cx="204" cy="140" r="4.1" fill="#4F86E0" opacity="1"/><circle cx="226" cy="126" r="3.4" fill="#DDE9FC" opacity="1"/><circle cx="248" cy="112" r="2.7" fill="#DDE9FC" opacity="1"/><path d="M 130 204 q 30 -14 60 0" stroke="#8DB5F4" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
+</svg>

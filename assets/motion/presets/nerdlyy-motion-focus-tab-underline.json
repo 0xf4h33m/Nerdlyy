@@ -1,0 +1,98 @@
+{
+  "id": "nerdlyy-motion-focus-tab-underline",
+  "name": "Focus tab underline",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Slides the active tab underline out from the left while the tab label lifts 4px.",
+  "recommended_usage": "Applying to the active tab indicator in the Nerdlyy editor tab bar.",
+  "tags": [
+    "focus",
+    "tab",
+    "underline",
+    "scale-x",
+    "navigation"
+  ],
+  "duration_ms": 280,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-tab-underline {\n  0% {\n    transform-origin: left center;\n    transform: translateY(4px) scaleX(0);\n  }\n  100% {\n    transform-origin: left center;\n    transform: translateY(0px) scaleX(1);\n  }\n}",
+    "animation": "focus-tab-underline 280ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-tab-underline, .focus-tab-underline { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-tab-underline"
+  },
+  "framer_motion": {
+    "name": "focus-tab-underline",
+    "initial": {
+      "scaleX": 0.0,
+      "transformOrigin": "left center",
+      "y": "4px"
+    },
+    "animate": {
+      "scaleX": 1.0,
+      "transformOrigin": "left center",
+      "y": "0px"
+    },
+    "exit": {
+      "scaleX": 0.0,
+      "transformOrigin": "left center",
+      "y": "4px"
+    },
+    "transition": {
+      "duration": 0.28,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-tab-underline, .focus-tab-underline { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scaleX, to, translateY over 280ms.",
+      "duration_ms": 280,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "focus-tab-underline 280ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scaleX": 0.0,
+          "transformOrigin": "left center",
+          "y": "4px"
+        },
+        "animate": {
+          "scaleX": 1.0,
+          "transformOrigin": "left center",
+          "y": "0px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scaleX, to, translateY over 196ms.",
+      "duration_ms": 196,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-tab-underline-exit 196ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-tab-underline-exit {\n  0% {\n    transform-origin: left center;\n    transform: translateY(0px) scaleX(1);\n  }\n  100% {\n    transform-origin: left center;\n    transform: translateY(4px) scaleX(0);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scaleX": 1.0,
+          "transformOrigin": "left center",
+          "y": "0px"
+        },
+        "exit": {
+          "scaleX": 0.0,
+          "transformOrigin": "left center",
+          "y": "4px"
+        }
+      }
+    }
+  }
+}

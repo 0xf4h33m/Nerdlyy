@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" role="img">
+<title>Shake lines</title>
+<desc>Zigzag shake strokes on both sides.</desc>
+<path d="M 44 130 l 14 -12 l -14 -12 l 14 -12" fill="none" stroke="#FF6B50" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M 276 130 l -14 -12 l 14 -12 l -14 -12" fill="none" stroke="#FF6B50" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="160" cy="140" r="34" fill="#8DB5F4" opacity="0.18"/><circle cx="160" cy="140" r="14" fill="#001E4E"/>
+</svg>

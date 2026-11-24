@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-button-pill-morph",
+  "name": "Button pill morph",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Morphs the button corners from a 12px radius into a full pill, changing shape rather than position.",
+  "recommended_usage": "Applying when a Nerdlyy button converts to a compact chip on selection.",
+  "tags": [
+    "button",
+    "morph",
+    "pill",
+    "radius",
+    "shape"
+  ],
+  "duration_ms": 320,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes button-pill-morph {\n  0% {\n    border-radius: 12px;\n  }\n  100% {\n    border-radius: 999px;\n  }\n}",
+    "animation": "button-pill-morph 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-pill-morph, .button-pill-morph { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-pill-morph"
+  },
+  "framer_motion": {
+    "name": "button-pill-morph",
+    "initial": {
+      "borderRadius": "12px"
+    },
+    "animate": {
+      "borderRadius": "999px"
+    },
+    "exit": {
+      "borderRadius": "12px"
+    },
+    "transition": {
+      "duration": 0.32,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-pill-morph, .button-pill-morph { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across border radius over 320ms.",
+      "duration_ms": 320,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "button-pill-morph 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "borderRadius": "12px"
+        },
+        "animate": {
+          "borderRadius": "999px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across border radius over 224ms.",
+      "duration_ms": 224,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-pill-morph-exit 224ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-pill-morph-exit {\n  0% {\n    border-radius: 999px;\n  }\n  100% {\n    border-radius: 12px;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "borderRadius": "999px"
+        },
+        "exit": {
+          "borderRadius": "12px"
+        }
+      }
+    }
+  }
+}

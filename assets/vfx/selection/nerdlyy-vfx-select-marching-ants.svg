@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" fill="none" role="img">
+<title>Marching ants</title>
+<desc>Dashed selection rectangle with animated marching ants.</desc>
+<rect x="60" y="50" width="240" height="160" fill="#8DB5F4" opacity="0.12"/><rect x="60" y="50" width="240" height="160" fill="none" stroke="#001E4E" stroke-width="3" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" values="0;-16" dur="0.5s" repeatCount="indefinite"/></rect><rect x="54" y="44" width="12" height="12" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="174" y="44" width="12" height="12" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="294" y="44" width="12" height="12" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="54" y="204" width="12" height="12" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="294" y="204" width="12" height="12" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/>
+</svg>

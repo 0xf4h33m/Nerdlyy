@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-reveal-mask-wipe",
+  "name": "Scroll reveal mask wipe",
+  "category": "motion",
+  "subcategory": "scroll-reveal",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Wipes a section open with a polygon mask that grows from a thin column on the left.",
+  "recommended_usage": "Applying to the Nerdlyy testimonial band as it scrolls into view.",
+  "tags": [
+    "scroll",
+    "reveal",
+    "mask",
+    "polygon",
+    "testimonial"
+  ],
+  "duration_ms": 800,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes reveal-mask-wipe {\n  0% {\n    clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);\n  }\n  100% {\n    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);\n  }\n}",
+    "animation": "reveal-mask-wipe 800ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-mask-wipe, .reveal-mask-wipe { animation: none; } }",
+    "class_name": "nerdlyy-motion-reveal-mask-wipe"
+  },
+  "framer_motion": {
+    "name": "reveal-mask-wipe",
+    "initial": {
+      "clipPath": "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)"
+    },
+    "animate": {
+      "clipPath": "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
+    },
+    "exit": {
+      "clipPath": "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)"
+    },
+    "transition": {
+      "duration": 0.8,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-reveal-mask-wipe, .reveal-mask-wipe { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 800ms.",
+      "duration_ms": 800,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "reveal-mask-wipe 800ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)"
+        },
+        "animate": {
+          "clipPath": "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 560ms.",
+      "duration_ms": 560,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "reveal-mask-wipe-exit 560ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes reveal-mask-wipe-exit {\n  0% {\n    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);\n  }\n  100% {\n    clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
+        },
+        "exit": {
+          "clipPath": "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)"
+        }
+      }
+    }
+  }
+}

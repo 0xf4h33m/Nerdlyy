@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280" fill="none" role="img">
+<title>Bar shine</title>
+<desc>Progress bar with a sweeping shine highlight.</desc>
+<defs><clipPath id="pbc"><rect x="20" y="120" width="240" height="40" rx="20"/></clipPath></defs><rect x="20" y="120" width="240" height="40" rx="20" fill="#DDE9FC"/><g clip-path="url(#pbc)"><rect x="20" y="120" width="150" height="40" fill="#8DB5F4"/><rect x="0" y="120" width="56" height="40" fill="#FF6B50" opacity="0.85"><animate attributeName="x" values="-56;240" dur="1.5s" repeatCount="indefinite"/></rect></g><rect x="20" y="120" width="240" height="40" rx="20" fill="none" stroke="#001E4E" stroke-width="3"/>
+</svg>

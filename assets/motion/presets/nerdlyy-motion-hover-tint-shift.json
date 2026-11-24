@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-hover-tint-shift",
+  "name": "Hover tint shift",
+  "category": "motion",
+  "subcategory": "hover",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Tints the surface from white to blue mist and shifts the text from navy to saturated blue.",
+  "recommended_usage": "Applying on :hover to Nerdlyy table rows so the active row is obvious.",
+  "tags": [
+    "hover",
+    "tint",
+    "colour",
+    "table",
+    "row"
+  ],
+  "duration_ms": 200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "css": {
+    "keyframes": "@keyframes hover-tint-shift {\n  0% {\n    background-color: #FFFFFF;\n    color: #001E4E;\n  }\n  100% {\n    background-color: #EEF4FD;\n    color: #4F86E0;\n  }\n}",
+    "animation": "hover-tint-shift 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-tint-shift, .hover-tint-shift { animation: none; } }",
+    "class_name": "nerdlyy-motion-hover-tint-shift"
+  },
+  "framer_motion": {
+    "name": "hover-tint-shift",
+    "initial": {
+      "backgroundColor": "#FFFFFF",
+      "color": "#001E4E"
+    },
+    "animate": {
+      "backgroundColor": "#EEF4FD",
+      "color": "#4F86E0"
+    },
+    "exit": {
+      "backgroundColor": "#FFFFFF",
+      "color": "#001E4E"
+    },
+    "transition": {
+      "duration": 0.2,
+      "ease": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-tint-shift, .hover-tint-shift { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across background colour, text colour over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "css": "hover-tint-shift 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "backgroundColor": "#FFFFFF",
+          "color": "#001E4E"
+        },
+        "animate": {
+          "backgroundColor": "#EEF4FD",
+          "color": "#4F86E0"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across background colour, text colour over 140ms.",
+      "duration_ms": 140,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "hover-tint-shift-exit 140ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes hover-tint-shift-exit {\n  0% {\n    background-color: #EEF4FD;\n    color: #4F86E0;\n  }\n  100% {\n    background-color: #FFFFFF;\n    color: #001E4E;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "backgroundColor": "#EEF4FD",
+          "color": "#4F86E0"
+        },
+        "exit": {
+          "backgroundColor": "#FFFFFF",
+          "color": "#001E4E"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "nerdlyy-motion-focus-underline-grow",
+  "name": "Focus underline grow",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Grows an underline from zero width when a field takes focus, anchored on the left.",
+  "recommended_usage": "Applying to the Nerdlyy form field underline on focus.",
+  "tags": [
+    "focus",
+    "underline",
+    "scale-x",
+    "input",
+    "field"
+  ],
+  "duration_ms": 220,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-underline-grow {\n  0% {\n    transform-origin: left center;\n    border-color: #DDE3EE;\n    transform: scaleX(0);\n  }\n  100% {\n    transform-origin: left center;\n    border-color: #001E4E;\n    transform: scaleX(1);\n  }\n}",
+    "animation": "focus-underline-grow 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-underline-grow, .focus-underline-grow { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-underline-grow"
+  },
+  "framer_motion": {
+    "name": "focus-underline-grow",
+    "initial": {
+      "scaleX": 0.0,
+      "transformOrigin": "left center",
+      "borderColor": "#DDE3EE"
+    },
+    "animate": {
+      "scaleX": 1.0,
+      "transformOrigin": "left center",
+      "borderColor": "#001E4E"
+    },
+    "exit": {
+      "scaleX": 0.0,
+      "transformOrigin": "left center",
+      "borderColor": "#DDE3EE"
+    },
+    "transition": {
+      "duration": 0.22,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-underline-grow, .focus-underline-grow { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scaleX, to, border colour over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "focus-underline-grow 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scaleX": 0.0,
+          "transformOrigin": "left center",
+          "borderColor": "#DDE3EE"
+        },
+        "animate": {
+          "scaleX": 1.0,
+          "transformOrigin": "left center",
+          "borderColor": "#001E4E"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scaleX, to, border colour over 154ms.",
+      "duration_ms": 154,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-underline-grow-exit 154ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-underline-grow-exit {\n  0% {\n    transform-origin: left center;\n    border-color: #001E4E;\n    transform: scaleX(1);\n  }\n  100% {\n    transform-origin: left center;\n    border-color: #DDE3EE;\n    transform: scaleX(0);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scaleX": 1.0,
+          "transformOrigin": "left center",
+          "borderColor": "#001E4E"
+        },
+        "exit": {
+          "scaleX": 0.0,
+          "transformOrigin": "left center",
+          "borderColor": "#DDE3EE"
+        }
+      }
+    }
+  }
+}

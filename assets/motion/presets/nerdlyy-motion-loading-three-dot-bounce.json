@@ -1,0 +1,95 @@
+{
+  "id": "nerdlyy-motion-loading-three-dot-bounce",
+  "name": "Loading three dot bounce",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Bounces a dot 8px up and back in a 640ms cycle, staggered across three dots.",
+  "recommended_usage": "Placing in the Nerdlyy inline loader under a search field.",
+  "tags": [
+    "loading",
+    "dots",
+    "bounce",
+    "stagger",
+    "inline"
+  ],
+  "duration_ms": 640,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-three-dot-bounce {\n  0% {\n    transform: translateY(0px);\n  }\n  45% {\n    transform: translateY(-8px);\n  }\n  100% {\n    transform: translateY(0px);\n  }\n}",
+    "animation": "loading-three-dot-bounce 640ms cubic-bezier(0.22, 1, 0.36, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-three-dot-bounce, .loading-three-dot-bounce { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-three-dot-bounce"
+  },
+  "framer_motion": {
+    "name": "loading-three-dot-bounce",
+    "initial": {
+      "y": "0px"
+    },
+    "animate": {
+      "y": [
+        "0px",
+        "-8px",
+        "0px"
+      ]
+    },
+    "exit": {
+      "y": "0px",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.64,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-three-dot-bounce, .loading-three-dot-bounce { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateY over 640ms.",
+      "duration_ms": 640,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "loading-three-dot-bounce 640ms cubic-bezier(0.22, 1, 0.36, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "y": "0px"
+        },
+        "animate": {
+          "y": [
+            "0px",
+            "-8px",
+            "0px"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateY over 180ms.",
+      "duration_ms": 180,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-three-dot-bounce-exit 180ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-three-dot-bounce-exit {\n  0% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "y": "0px",
+          "opacity": 1.0
+        },
+        "exit": {
+          "y": "0px",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "nerdlyy-motion-hover-tilt-card",
+  "name": "Hover tilt card",
+  "category": "motion",
+  "subcategory": "hover",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Tilts the hovered card in 3D by 8 degrees around X and -6 around Y while lifting it in a 900px perspective.",
+  "recommended_usage": "Applying on :hover to Nerdlyy showcase cards that preview a 3D asset.",
+  "tags": [
+    "hover",
+    "3d",
+    "tilt",
+    "card",
+    "perspective"
+  ],
+  "duration_ms": 300,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes hover-tilt-card {\n  0% {\n    transform: perspective(900) translateY(0px) rotateX(0deg) rotateY(0deg);\n  }\n  100% {\n    transform: perspective(900) translateY(-4px) rotateX(8deg) rotateY(-6deg);\n  }\n}",
+    "animation": "hover-tilt-card 300ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-tilt-card, .hover-tilt-card { animation: none; } }",
+    "class_name": "nerdlyy-motion-hover-tilt-card"
+  },
+  "framer_motion": {
+    "name": "hover-tilt-card",
+    "initial": {
+      "transformPerspective": 900.0,
+      "rotateX": "0deg",
+      "rotateY": "0deg",
+      "y": "0px"
+    },
+    "animate": {
+      "transformPerspective": 900.0,
+      "rotateX": "8deg",
+      "rotateY": "-6deg",
+      "y": "-4px"
+    },
+    "exit": {
+      "transformPerspective": 900.0,
+      "rotateX": "0deg",
+      "rotateY": "0deg",
+      "y": "0px"
+    },
+    "transition": {
+      "duration": 0.3,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-hover-tilt-card, .hover-tilt-card { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across perspective, rotateX, rotateY, translateY over 300ms.",
+      "duration_ms": 300,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "hover-tilt-card 300ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "transformPerspective": 900.0,
+          "rotateX": "0deg",
+          "rotateY": "0deg",
+          "y": "0px"
+        },
+        "animate": {
+          "transformPerspective": 900.0,
+          "rotateX": "8deg",
+          "rotateY": "-6deg",
+          "y": "-4px"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across perspective, rotateX, rotateY, translateY over 210ms.",
+      "duration_ms": 210,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "hover-tilt-card-exit 210ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes hover-tilt-card-exit {\n  0% {\n    transform: perspective(900) translateY(-4px) rotateX(8deg) rotateY(-6deg);\n  }\n  100% {\n    transform: perspective(900) translateY(0px) rotateX(0deg) rotateY(0deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "transformPerspective": 900.0,
+          "rotateX": "8deg",
+          "rotateY": "-6deg",
+          "y": "-4px"
+        },
+        "exit": {
+          "transformPerspective": 900.0,
+          "rotateX": "0deg",
+          "rotateY": "0deg",
+          "y": "0px"
+        }
+      }
+    }
+  }
+}

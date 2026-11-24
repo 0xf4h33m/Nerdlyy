@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Shooting Star</title>
+<desc>Two stars sweep across the canvas on crossing diagonal paths.</desc>
+<g opacity="0"><animate attributeName="opacity" values="0;1;1;0" dur="2.6s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.3333;0.6667;1" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" /><animateMotion path="M 40 40 L 240 170" dur="2.6s" begin="0s" repeatCount="indefinite" rotate="auto" /><path d="M 0 -26 L 6.25 -6.25 L 26 0 L 6.25 6.25 L 0 26 L -6.25 6.25 L -26 0 L -6.25 -6.25 Z" fill="#FF6B50"/></g><g opacity="0"><animate attributeName="opacity" values="0;0.9;0" dur="2.6s" begin="-1.3s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" /><animateMotion path="M 20 250 L 180 96" dur="2.6s" begin="-1.3s" repeatCount="indefinite" rotate="auto" /><path d="M 0 -18 L 4.33 -4.33 L 18 0 L 4.33 4.33 L 0 18 L -4.33 4.33 L -18 0 L -4.33 -4.33 Z" fill="#8DB5F4"/></g>
+</svg>

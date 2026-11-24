@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-progress-indeterminate",
+  "name": "Progress indeterminate sweep",
+  "category": "motion",
+  "subcategory": "progress",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Sweeps an unknown-size progress segment across the track without a known end point.",
+  "recommended_usage": "Applying to the Nerdlyy sync bar while the total work is unknown.",
+  "tags": [
+    "progress",
+    "indeterminate",
+    "sweep",
+    "track",
+    "loop"
+  ],
+  "duration_ms": 1200,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes progress-indeterminate {\n  0% {\n    transform: translateX(-100%);\n  }\n  100% {\n    transform: translateX(100%);\n  }\n}",
+    "animation": "progress-indeterminate 1200ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-indeterminate, .progress-indeterminate { animation: none; } }",
+    "class_name": "nerdlyy-motion-progress-indeterminate"
+  },
+  "framer_motion": {
+    "name": "progress-indeterminate",
+    "initial": {
+      "x": "-100%"
+    },
+    "animate": {
+      "x": "100%"
+    },
+    "exit": {
+      "x": "-100%"
+    },
+    "transition": {
+      "duration": 1.2,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-indeterminate, .progress-indeterminate { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateX over 1200ms.",
+      "duration_ms": 1200,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "progress-indeterminate 1200ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "x": "-100%"
+        },
+        "animate": {
+          "x": "100%"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateX over 840ms.",
+      "duration_ms": 840,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "progress-indeterminate-exit 840ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes progress-indeterminate-exit {\n  0% {\n    transform: translateX(100%);\n  }\n  100% {\n    transform: translateX(-100%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "x": "100%"
+        },
+        "exit": {
+          "x": "-100%"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none" role="img">
+<title>C curve path</title>
+<desc>Curved path with start and end markers.</desc>
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#001E4E"/></marker></defs><path d="M 70 290 C 73.33 255, 31.67 116.67, 90 80 C 148.33 43.33, 340 43.33, 420 70 C 500 96.67, 545 211.67, 570 240" fill="none" stroke="#001E4E" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" marker-end="url(#pa)"/><circle cx="70" cy="290" r="8" fill="#FF6B50" opacity="1"/><circle cx="570" cy="240" r="8" fill="#8DB5F4" opacity="1"/>
+</svg>

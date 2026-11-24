@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-progress-segment-fill",
+  "name": "Progress segment fill",
+  "category": "motion",
+  "subcategory": "progress",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Grows the filled segment by animating its width, which keeps segment borders crisp.",
+  "recommended_usage": "Applying to a segmented Nerdlyy step progress bar.",
+  "tags": [
+    "progress",
+    "segment",
+    "width",
+    "steps",
+    "bar"
+  ],
+  "duration_ms": 800,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes progress-segment-fill {\n  0% {\n    width: 0%;\n  }\n  100% {\n    width: 100%;\n  }\n}",
+    "animation": "progress-segment-fill 800ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-segment-fill, .progress-segment-fill { animation: none; } }",
+    "class_name": "nerdlyy-motion-progress-segment-fill"
+  },
+  "framer_motion": {
+    "name": "progress-segment-fill",
+    "initial": {
+      "width": "0%"
+    },
+    "animate": {
+      "width": "100%"
+    },
+    "exit": {
+      "width": "0%"
+    },
+    "transition": {
+      "duration": 0.8,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-segment-fill, .progress-segment-fill { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across width over 800ms.",
+      "duration_ms": 800,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "progress-segment-fill 800ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "width": "0%"
+        },
+        "animate": {
+          "width": "100%"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across width over 560ms.",
+      "duration_ms": 560,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "progress-segment-fill-exit 560ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes progress-segment-fill-exit {\n  0% {\n    width: 100%;\n  }\n  100% {\n    width: 0%;\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "width": "100%"
+        },
+        "exit": {
+          "width": "0%"
+        }
+      }
+    }
+  }
+}

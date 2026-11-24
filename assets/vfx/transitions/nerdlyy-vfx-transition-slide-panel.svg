@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none" role="img">
+<title>Slide panel</title>
+<desc>Panel sliding in from the left with an accent edge.</desc>
+<g><rect x="-160" y="0" width="320" height="600" fill="#DDE9FC"/><rect x="-8" y="0" width="8" height="600" fill="#FF6B50"/><animateTransform attributeName="transform" type="translate" values="0 0;320 0" dur="1.2s" repeatCount="indefinite"/></g>
+</svg>

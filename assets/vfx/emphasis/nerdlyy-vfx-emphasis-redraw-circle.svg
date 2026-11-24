@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" role="img">
+<title>Redraw circle</title>
+<desc>Hand-drawn emphasis circle with a visible pen start.</desc>
+<path d="M 160 68 C 175 69.33, 229.67 62.67, 250 76 C 270.33 89.33, 283.67 123.33, 282 148 C 280.33 172.67, 261.67 210, 240 224 C 218.33 238, 176.67 239.33, 152 232 C 127.33 224.67, 102 199, 92 180 C 82 161, 84 135.33, 92 118 C 100 100.67, 118.33 84, 140 76 C 161.67 68, 200 65, 222 70 C 244 75, 263.67 100, 272 106" fill="none" stroke="#FF6B50" stroke-width="9" stroke-linecap="round"/><circle cx="160" cy="68" r="7" fill="#001E4E" opacity="1"/>
+</svg>

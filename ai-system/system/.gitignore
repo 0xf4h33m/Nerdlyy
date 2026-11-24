@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+examples/consumer-node/node_modules/
+examples/consumer-node/package-lock.json

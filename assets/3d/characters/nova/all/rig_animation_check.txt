@@ -1,0 +1,10 @@
+NOVA rig and animation check
+Actions: 132 total; 120 teacher actions.
+Skinned meshes: 164; vertices without weights: 0.
+Invalid vertex-group names: 0; non-normalized weighted vertices: 0.
+Connected bones: 32; maximum animated endpoint gap: 0.00000000 m; worst: None.
+Action/frame pose samples: 660; invalid pose matrices: 0.
+Representative deformed-mesh samples: 560; invalid meshes: 0.
+Shoe weights: NOVA_minimal_shoe_upper_L=216/216, NOVA_minimal_shoe_sole_L=96/96, NOVA_minimal_shoe_upper_R=216/216, NOVA_minimal_shoe_sole_R=96/96
+Teacher actions missing full deform poses: 0.
+Non-finite keyframe curves: 0.

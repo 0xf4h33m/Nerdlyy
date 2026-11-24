@@ -1,0 +1,123 @@
+{
+  "id": "nerdlyy-motion-modal-lift-hesitate",
+  "name": "Modal lift and settle",
+  "category": "motion",
+  "subcategory": "modal-dialog",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Lifts the dialog 32px up, overshoots 6px past its resting place, then settles back down.",
+  "recommended_usage": "Opening the Nerdlyy publish confirmation so it lands with weight.",
+  "tags": [
+    "modal",
+    "dialog",
+    "overshoot",
+    "settle",
+    "lift"
+  ],
+  "duration_ms": 420,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.3, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes modal-lift-hesitate {\n  0% {\n    opacity: 0;\n    transform: translateY(32px);\n  }\n  60% {\n    opacity: 1;\n    transform: translateY(-6px);\n  }\n  100% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n}",
+    "animation": "modal-lift-hesitate 420ms cubic-bezier(0.34, 1.3, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-modal-lift-hesitate, .modal-lift-hesitate { animation: none; } }",
+    "class_name": "nerdlyy-motion-modal-lift-hesitate"
+  },
+  "framer_motion": {
+    "name": "modal-lift-hesitate",
+    "initial": {
+      "opacity": 0.0,
+      "y": "32px"
+    },
+    "animate": {
+      "opacity": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "y": [
+        "32px",
+        "-6px",
+        "0px"
+      ]
+    },
+    "exit": {
+      "opacity": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "y": [
+        "0px",
+        "-6px",
+        "32px"
+      ]
+    },
+    "transition": {
+      "duration": 0.42,
+      "ease": [
+        0.34,
+        1.3,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-modal-lift-hesitate, .modal-lift-hesitate { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, translateY over 420ms.",
+      "duration_ms": 420,
+      "easing": "cubic-bezier(0.34, 1.3, 0.64, 1)",
+      "css": "modal-lift-hesitate 420ms cubic-bezier(0.34, 1.3, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "y": "32px"
+        },
+        "animate": {
+          "opacity": [
+            0.0,
+            1.0,
+            1.0
+          ],
+          "y": [
+            "32px",
+            "-6px",
+            "0px"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, translateY over 294ms.",
+      "duration_ms": 294,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "modal-lift-hesitate-exit 294ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes modal-lift-hesitate-exit {\n  0% {\n    opacity: 1;\n    transform: translateY(0px);\n  }\n  40% {\n    opacity: 1;\n    transform: translateY(-6px);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(32px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "y": "0px"
+        },
+        "exit": {
+          "opacity": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "y": [
+            "0px",
+            "-6px",
+            "32px"
+          ]
+        }
+      }
+    }
+  }
+}

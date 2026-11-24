@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280" fill="none" role="img">
+<title>Ring complete</title>
+<desc>Complete ring with gradient stroke and inner dot.</desc>
+<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B50" stop-opacity="1"/><stop offset="1" stop-color="#8DB5F4" stop-opacity="1"/></linearGradient></defs><circle cx="140" cy="140" r="96" fill="none" stroke="url(#pg)" stroke-width="18" stroke-linecap="round"/><path d="M 140,110 147.78,132.22 170,140 147.78,147.78 140,170 132.22,147.78 110,140 132.22,132.22 Z" fill="#001E4E"/>
+</svg>

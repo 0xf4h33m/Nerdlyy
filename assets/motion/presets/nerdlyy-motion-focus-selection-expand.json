@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-focus-selection-expand",
+  "name": "Focus selection expand",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Expands the focused region with a circular clip from 20% to 90% of the element.",
+  "recommended_usage": "Applying to the Nerdlyy spotlight element that focuses one region of the canvas.",
+  "tags": [
+    "focus",
+    "clip-path",
+    "circle",
+    "spotlight",
+    "expand"
+  ],
+  "duration_ms": 500,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-selection-expand {\n  0% {\n    clip-path: circle(20% at 50% 50%);\n  }\n  100% {\n    clip-path: circle(90% at 50% 50%);\n  }\n}",
+    "animation": "focus-selection-expand 500ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-selection-expand, .focus-selection-expand { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-selection-expand"
+  },
+  "framer_motion": {
+    "name": "focus-selection-expand",
+    "initial": {
+      "clipPath": "circle(20% at 50% 50%)"
+    },
+    "animate": {
+      "clipPath": "circle(90% at 50% 50%)"
+    },
+    "exit": {
+      "clipPath": "circle(20% at 50% 50%)"
+    },
+    "transition": {
+      "duration": 0.5,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-selection-expand, .focus-selection-expand { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 500ms.",
+      "duration_ms": 500,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "focus-selection-expand 500ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "circle(20% at 50% 50%)"
+        },
+        "animate": {
+          "clipPath": "circle(90% at 50% 50%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 350ms.",
+      "duration_ms": 350,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-selection-expand-exit 350ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-selection-expand-exit {\n  0% {\n    clip-path: circle(90% at 50% 50%);\n  }\n  100% {\n    clip-path: circle(20% at 50% 50%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "circle(90% at 50% 50%)"
+        },
+        "exit": {
+          "clipPath": "circle(20% at 50% 50%)"
+        }
+      }
+    }
+  }
+}

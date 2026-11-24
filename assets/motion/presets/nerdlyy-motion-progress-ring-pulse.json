@@ -1,0 +1,107 @@
+{
+  "id": "nerdlyy-motion-progress-ring-pulse",
+  "name": "Progress ring pulse",
+  "category": "motion",
+  "subcategory": "progress",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pulses the ring between 90% and 105% scale while its opacity breathes.",
+  "recommended_usage": "Applying to the Nerdlyy progress badge while a background job is queued.",
+  "tags": [
+    "progress",
+    "pulse",
+    "ring",
+    "scale",
+    "loop"
+  ],
+  "duration_ms": 1000,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes progress-ring-pulse {\n  0% {\n    opacity: 0.7;\n    transform: scale(0.9);\n  }\n  50% {\n    opacity: 1;\n    transform: scale(1.05);\n  }\n  100% {\n    opacity: 0.7;\n    transform: scale(0.9);\n  }\n}",
+    "animation": "progress-ring-pulse 1000ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-ring-pulse, .progress-ring-pulse { animation: none; } }",
+    "class_name": "nerdlyy-motion-progress-ring-pulse"
+  },
+  "framer_motion": {
+    "name": "progress-ring-pulse",
+    "initial": {
+      "scale": 0.9,
+      "opacity": 0.7
+    },
+    "animate": {
+      "scale": [
+        0.9,
+        1.05,
+        0.9
+      ],
+      "opacity": [
+        0.7,
+        1.0,
+        0.7
+      ]
+    },
+    "exit": {
+      "scale": 0.9,
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 1.0,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-progress-ring-pulse, .progress-ring-pulse { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale, opacity over 1000ms.",
+      "duration_ms": 1000,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "progress-ring-pulse 1000ms cubic-bezier(0.65, 0, 0.35, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 0.9,
+          "opacity": 0.7
+        },
+        "animate": {
+          "scale": [
+            0.9,
+            1.05,
+            0.9
+          ],
+          "opacity": [
+            0.7,
+            1.0,
+            0.7
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale, opacity over 220ms.",
+      "duration_ms": 220,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "progress-ring-pulse-exit 220ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes progress-ring-pulse-exit {\n  0% {\n    opacity: 1;\n    transform: scale(1.05);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(0.9);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.05,
+          "opacity": 1.0
+        },
+        "exit": {
+          "scale": 0.9,
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

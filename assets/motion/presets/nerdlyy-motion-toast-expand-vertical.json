@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-toast-expand-vertical",
+  "name": "Toast expand vertical",
+  "category": "motion",
+  "subcategory": "notification",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Expands the toast vertically from its top edge, pushing the other toasts down.",
+  "recommended_usage": "Inserting a new Nerdlyy notification into the bottom-right stack.",
+  "tags": [
+    "notification",
+    "toast",
+    "expand",
+    "scale-y",
+    "stack"
+  ],
+  "duration_ms": 300,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes toast-expand-vertical {\n  0% {\n    transform-origin: top center;\n    transform: scaleY(0);\n  }\n  100% {\n    transform-origin: top center;\n    transform: scaleY(1);\n  }\n}",
+    "animation": "toast-expand-vertical 300ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-expand-vertical, .toast-expand-vertical { animation: none; } }",
+    "class_name": "nerdlyy-motion-toast-expand-vertical"
+  },
+  "framer_motion": {
+    "name": "toast-expand-vertical",
+    "initial": {
+      "scaleY": 0.0,
+      "transformOrigin": "top center"
+    },
+    "animate": {
+      "scaleY": 1.0,
+      "transformOrigin": "top center"
+    },
+    "exit": {
+      "scaleY": 0.0,
+      "transformOrigin": "top center"
+    },
+    "transition": {
+      "duration": 0.3,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-expand-vertical, .toast-expand-vertical { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scaleY, to over 300ms.",
+      "duration_ms": 300,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "toast-expand-vertical 300ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scaleY": 0.0,
+          "transformOrigin": "top center"
+        },
+        "animate": {
+          "scaleY": 1.0,
+          "transformOrigin": "top center"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scaleY, to over 210ms.",
+      "duration_ms": 210,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "toast-expand-vertical-exit 210ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes toast-expand-vertical-exit {\n  0% {\n    transform-origin: top center;\n    transform: scaleY(1);\n  }\n  100% {\n    transform-origin: top center;\n    transform: scaleY(0);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scaleY": 1.0,
+          "transformOrigin": "top center"
+        },
+        "exit": {
+          "scaleY": 0.0,
+          "transformOrigin": "top center"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" fill="none" role="img">
+<title>Node handles</title>
+<desc>Bounding box with eight transform handles.</desc>
+<rect x="70" y="60" width="220" height="140" fill="none" stroke="#8DB5F4" stroke-width="2.6"/><rect x="64" y="54" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="174" y="54" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="284" y="54" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="64" y="124" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="284" y="124" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="64" y="194" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="174" y="194" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/><rect x="284" y="194" width="12" height="12" rx="2" fill="#ffffff" stroke="#001E4E" stroke-width="2.4"/>
+</svg>

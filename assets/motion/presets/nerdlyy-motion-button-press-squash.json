@@ -1,0 +1,100 @@
+{
+  "id": "nerdlyy-motion-button-press-squash",
+  "name": "Button press squash",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Squashes the button to 94% while pressed and springs it back, giving a physical key press.",
+  "recommended_usage": "Applying to the Nerdlyy primary action button on :active.",
+  "tags": [
+    "button",
+    "press",
+    "active",
+    "scale",
+    "squash"
+  ],
+  "duration_ms": 180,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "css": {
+    "keyframes": "@keyframes button-press-squash {\n  0% {\n    transform: scale(1);\n  }\n  40% {\n    transform: scale(0.94);\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+    "animation": "button-press-squash 180ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-press-squash, .button-press-squash { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-press-squash"
+  },
+  "framer_motion": {
+    "name": "button-press-squash",
+    "initial": {
+      "scale": 1.0
+    },
+    "animate": {
+      "scale": [
+        1.0,
+        0.94,
+        1.0
+      ]
+    },
+    "exit": {
+      "scale": [
+        1.0,
+        0.94,
+        1.0
+      ]
+    },
+    "transition": {
+      "duration": 0.18,
+      "ease": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-press-squash, .button-press-squash { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across scale over 180ms.",
+      "duration_ms": 180,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "css": "button-press-squash 180ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0
+        },
+        "animate": {
+          "scale": [
+            1.0,
+            0.94,
+            1.0
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across scale over 126ms.",
+      "duration_ms": 126,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-press-squash-exit 126ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-press-squash-exit {\n  0% {\n    transform: scale(1);\n  }\n  60% {\n    transform: scale(0.94);\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "scale": 1.0
+        },
+        "exit": {
+          "scale": [
+            1.0,
+            0.94,
+            1.0
+          ]
+        }
+      }
+    }
+  }
+}

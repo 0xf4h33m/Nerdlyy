@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" role="img">
+<title>Pointer click</title>
+<desc>Cursor pointer with click arcs.</desc>
+<path d="M 150 130 L 150 210 L 172 192 L 186 226 L 202 218 L 188 186 L 214 182 Z" fill="#001E4E" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/><path d="M 130 116 A 44 44 0 0 1 176 106" fill="none" stroke="#FF6B50" stroke-width="6" stroke-linecap="round"/><path d="M 196 96 A 66 66 0 0 1 234 140" fill="none" stroke="#FF6B50" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+</svg>

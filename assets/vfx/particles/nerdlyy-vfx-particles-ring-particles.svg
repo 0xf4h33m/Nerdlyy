@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" role="img">
+<title>Ring particles</title>
+<desc>Dots orbiting a dashed ring.</desc>
+<circle cx="160" cy="160" r="88" fill="none" stroke="#DDE9FC" stroke-width="3" stroke-dasharray="2 8"/><circle cx="160" cy="72" r="6" fill="#FF6B50" opacity="1"/><circle cx="216.57" cy="92.59" r="5" fill="#001E4E" opacity="1"/><circle cx="246.66" cy="144.72" r="4" fill="#8DB5F4" opacity="1"/><circle cx="236.21" cy="204" r="6" fill="#FF6B50" opacity="1"/><circle cx="190.1" cy="242.69" r="5" fill="#001E4E" opacity="1"/><circle cx="129.9" cy="242.69" r="4" fill="#8DB5F4" opacity="1"/><circle cx="83.79" cy="204" r="6" fill="#FF6B50" opacity="1"/><circle cx="73.34" cy="144.72" r="5" fill="#001E4E" opacity="1"/><circle cx="103.43" cy="92.59" r="4" fill="#8DB5F4" opacity="1"/>
+</svg>

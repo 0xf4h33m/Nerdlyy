@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-page-slide-left",
+  "name": "Page slide left",
+  "category": "motion",
+  "subcategory": "page-transitions",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pushes the new page in from the right edge while fading it up, like a mobile drawer closing backwards.",
+  "recommended_usage": "Moving from the Nerdlyy dashboard into a nested sub-page on narrow viewports.",
+  "tags": [
+    "page",
+    "transition",
+    "slide",
+    "horizontal",
+    "route"
+  ],
+  "duration_ms": 420,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "css": {
+    "keyframes": "@keyframes page-slide-left {\n  0% {\n    opacity: 0;\n    transform: translateX(100%);\n  }\n  100% {\n    opacity: 1;\n    transform: translateX(0%);\n  }\n}",
+    "animation": "page-slide-left 420ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-slide-left, .page-slide-left { animation: none; } }",
+    "class_name": "nerdlyy-motion-page-slide-left"
+  },
+  "framer_motion": {
+    "name": "page-slide-left",
+    "initial": {
+      "opacity": 0.0,
+      "x": "100%"
+    },
+    "animate": {
+      "opacity": 1.0,
+      "x": "0%"
+    },
+    "exit": {
+      "opacity": 0.0,
+      "x": "100%"
+    },
+    "transition": {
+      "duration": 0.42,
+      "ease": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-slide-left, .page-slide-left { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, translateX over 420ms.",
+      "duration_ms": 420,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "css": "page-slide-left 420ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "x": "100%"
+        },
+        "animate": {
+          "opacity": 1.0,
+          "x": "0%"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, translateX over 294ms.",
+      "duration_ms": 294,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "page-slide-left-exit 294ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes page-slide-left-exit {\n  0% {\n    opacity: 1;\n    transform: translateX(0%);\n  }\n  100% {\n    opacity: 0;\n    transform: translateX(100%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "x": "0%"
+        },
+        "exit": {
+          "opacity": 0.0,
+          "x": "100%"
+        }
+      }
+    }
+  }
+}

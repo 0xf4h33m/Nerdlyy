@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none" role="img">
+<title>Fade veil</title>
+<desc>Navy veil that fades in and out over content.</desc>
+<rect width="800" height="600" fill="#001E4E" opacity="0.22"><animate attributeName="opacity" values="0;0.45;0" dur="1.6s" repeatCount="indefinite"/></rect>
+</svg>

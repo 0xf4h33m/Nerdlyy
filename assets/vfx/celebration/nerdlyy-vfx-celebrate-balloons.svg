@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img">
+<title>Balloons</title>
+<desc>Three balloons with strings and confetti bits.</desc>
+<ellipse cx="180" cy="200" rx="52" ry="64" fill="#FF6B50"/><ellipse cx="290" cy="160" rx="46" ry="58" fill="#8DB5F4"/><ellipse cx="248" cy="270" rx="40" ry="50" fill="#001E4E"/><path d="M 180 266 q -14 60 10 130 M 290 220 q 14 70 -6 176 M 248 322 q -10 50 6 96" fill="none" stroke="#8A93A6" stroke-width="3"/><rect x="115" y="327" width="10" height="6" rx="1.8" fill="#8DB5F4" transform="rotate(20 120 330)"/><rect x="355" y="297" width="10" height="6" rx="1.8" fill="#FF6B50" transform="rotate(-24 360 300)"/><circle cx="390" cy="210" r="5" fill="#FF6B50" opacity="1"/><circle cx="110" cy="250" r="5" fill="#8DB5F4" opacity="1"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img">
+<title>Cross glint</title>
+<desc>Sparkle with four long cross rays, camera-glint style.</desc>
+<path d="M 120 24 V 216 M 24 120 H 216" stroke="#8DB5F4" stroke-width="4" stroke-linecap="round" opacity="0.55"/><path d="M 120,76 130.58,109.42 164,120 130.58,130.58 120,164 109.42,130.58 76,120 109.42,109.42 Z" fill="#FF6B50"/><path d="M 120,101.52 124.67,115.33 138.48,120 124.67,124.67 120,138.48 115.33,124.67 101.52,120 115.33,115.33 Z" fill="#ffffff" opacity="0.85"/><circle cx="120" cy="120" r="7" fill="#ffffff" opacity="1"/>
+</svg>

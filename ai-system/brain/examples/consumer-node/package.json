@@ -1,0 +1,8 @@
+{
+  "name": "brain-node-consumer-example",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nerdlyy/brain": "file:../.."
+  }
+}

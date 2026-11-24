@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420" fill="none" role="img">
+<title>Rotation symmetry</title>
+<desc>Square with a 45 degree rotated overlay.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#001E4E"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#FF6B50"/></marker></defs>
+<rect x="200" y="130" width="160" height="160" rx="6" fill="#DDE9FC" stroke="#001E4E" stroke-width="3"/><g transform="rotate(45 280 210)"><rect x="200" y="130" width="160" height="160" rx="6" fill="#E8F0FD" stroke="#FF6B50" stroke-width="2.6"/></g><path d="M 280 90 A 130 130 0 0 1 405 165" fill="none" stroke="#FF6B50" stroke-width="3.4" marker-end="url(#ao)"/><text x="320" y="376" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#8A93A6" text-anchor="middle">A square fits itself every 90 degree turn</text>
+</svg>

@@ -1,0 +1,286 @@
+import { Value } from 'typebox/value';
+import type { Static, TSchema } from 'typebox';
+import { BrainError } from '../domain/errors.js';
+import type { ModelProvider, ModelProviderRouter, ModelRequest, ModelResult } from '../ports/index.js';
+import { ModelAnswerSchema, type ModelAnswer } from '../contracts/index.js';
+import { JsonTextStreamDecoder } from './json-text-stream.js';
+
+export interface ModelGatewayOptions {
+  readonly timeoutMs: number;
+  readonly maxInputTokens: number;
+  readonly maxOutputTokens: number;
+  readonly maxCostUsd: number;
+  readonly inputUsdPerMillionTokens: number;
+  readonly outputUsdPerMillionTokens: number;
+  readonly maxRetries: number;
+}
+
+export class TurnModelBudget {
+  private totalCostUsd = 0;
+  private inputTokens = 0;
+  private outputTokens = 0;
+
+  get spentUsd(): number { return this.totalCostUsd; }
+  get usage(): { readonly inputTokens: number; readonly outputTokens: number; readonly estimatedCostUsd: number } {
+    return { inputTokens: this.inputTokens, outputTokens: this.outputTokens, estimatedCostUsd: this.totalCostUsd };
+  }
+
+  recordUsage(usage: { readonly inputTokens: number; readonly outputTokens: number }): void {
+    this.inputTokens += usage.inputTokens;
+    this.outputTokens += usage.outputTokens;
+  }
+
+  reserve(estimateUsd: number, maximumUsd: number): number {
+    if (maximumUsd > 0 && this.totalCostUsd + estimateUsd > maximumUsd) {
+      throw new BrainError('BUDGET_EXCEEDED', 'The request exceeds the configured turn cost budget.');
+    }
+    this.totalCostUsd += estimateUsd;
+    return estimateUsd;
+  }
+
+  reconcile(reservedUsd: number, actualUsd: number, maximumUsd: number): void {
+    this.totalCostUsd = Math.max(0, this.totalCostUsd + actualUsd - reservedUsd);
+    if (maximumUsd > 0 && this.totalCostUsd > maximumUsd) {
+      throw new BrainError('BUDGET_EXCEEDED', 'The model response exceeded the configured turn cost budget.');
+    }
+  }
+}
+
+export interface StructuredModelResult<T> {
+  readonly answer: T;
+  readonly raw: ModelResult;
+  readonly fallbackUsed: boolean;
+}
+
+export interface ModelStreamCallbacks {
+  readonly onTextDelta: (text: string) => void | Promise<void>;
+  readonly onReset: (reason: 'provider-fallback' | 'invalid-output' | 'provider-failure') => void | Promise<void>;
+}
+
+type ProviderSource = ModelProvider | ModelProviderRouter;
+
+function isRouter(source: ProviderSource): source is ModelProviderRouter {
+  return 'select' in source && typeof source.select === 'function';
+}
+
+function abortCode(signal: AbortSignal, callerSignal?: AbortSignal): 'REQUEST_CANCELLED' | 'PROVIDER_TIMEOUT' {
+  if (signal.reason instanceof Error && signal.reason.name === 'TimeoutError') return 'PROVIDER_TIMEOUT';
+  return callerSignal?.aborted ? 'REQUEST_CANCELLED' : 'PROVIDER_TIMEOUT';
+}
+
+function awaitWithAbort<T>(operation: Promise<T>, signal: AbortSignal, callerSignal?: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const cleanup = (): void => signal.removeEventListener('abort', onAbort);
+    const onAbort = (): void => {
+      cleanup();
+      const code = abortCode(signal, callerSignal);
+      reject(new BrainError(code, 'The model request was cancelled or timed out.', true));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    operation.then(
+      (value) => { cleanup(); resolve(value); },
+      (error: unknown) => { cleanup(); reject(error); },
+    );
+    if (signal.aborted) onAbort();
+  });
+}
+
+function delayWithAbort(delayMs: number, signal: AbortSignal, callerSignal?: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      cleanup();
+      resolve();
+    }, delayMs);
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      cleanup();
+      const code = abortCode(signal, callerSignal);
+      reject(new BrainError(code, 'The model request was cancelled or timed out.', true));
+    };
+    const cleanup = (): void => signal.removeEventListener('abort', onAbort);
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function parseJson(text: string, schema: TSchema): unknown {
+  let value: unknown;
+  try {
+    value = JSON.parse(text) as unknown;
+  } catch (error) {
+    throw new BrainError('INVALID_MODEL_OUTPUT', 'The model returned malformed structured data.', false, { cause: error });
+  }
+  if (!Value.Check(schema, value)) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model output did not match its required schema.');
+  return value;
+}
+
+export class ModelGateway {
+  constructor(private readonly source: ProviderSource, private readonly options: ModelGatewayOptions) {
+    const positiveIntegers = [options.timeoutMs, options.maxInputTokens, options.maxOutputTokens];
+    const nonNegativeNumbers = [options.maxCostUsd, options.inputUsdPerMillionTokens, options.outputUsdPerMillionTokens];
+    if (positiveIntegers.some((value) => !Number.isSafeInteger(value) || value < 1)
+      || options.timeoutMs > 2_147_483_647
+      || nonNegativeNumbers.some((value) => !Number.isFinite(value) || value < 0)
+      || !Number.isSafeInteger(options.maxRetries) || options.maxRetries < 0 || options.maxRetries > 3) {
+      throw new TypeError('Model gateway limits must be finite, positive, and use at most three retries.');
+    }
+  }
+
+  createTurnBudget(): TurnModelBudget { return new TurnModelBudget(); }
+
+  hasProvider(input: {
+    readonly task: ModelRequest['task'];
+    readonly reasoningDepth: ModelRequest['reasoningDepth'];
+    readonly maxOutputTokens: number;
+  }): boolean {
+    return isRouter(this.source)
+      ? this.source.select(input).length > 0
+      : true;
+  }
+
+  canAfford(input: {
+    readonly messages: readonly ModelRequest['messages'][number][];
+    readonly maxOutputTokens: number;
+  }, budget: TurnModelBudget): boolean {
+    const inputTokens = estimateTokens(input.messages);
+    if (inputTokens > this.options.maxInputTokens) return false;
+    if (this.options.maxCostUsd === 0) return true;
+    const outputTokens = Math.min(input.maxOutputTokens, this.options.maxOutputTokens);
+    const estimatedUsd = (inputTokens * this.options.inputUsdPerMillionTokens
+      + outputTokens * this.options.outputUsdPerMillionTokens) / 1_000_000;
+    return budget.spentUsd + estimatedUsd <= this.options.maxCostUsd;
+  }
+
+  async generate(
+    request: Omit<ModelRequest, 'signal' | 'responseSchema' | 'task'> & {
+      readonly signal?: AbortSignal;
+      readonly reasoningDepth: ModelRequest['reasoningDepth'];
+      readonly stream?: ModelStreamCallbacks;
+    },
+    budget = this.createTurnBudget(),
+  ): Promise<StructuredModelResult<ModelAnswer>> {
+    const result = await this.generateStructured({
+      ...request,
+      task: 'response',
+      responseSchema: ModelAnswerSchema,
+    }, budget);
+    if (!result.answer.text.trim()) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model returned an empty answer.');
+    return result;
+  }
+
+  async generateStructured<S extends TSchema>(
+    request: Omit<ModelRequest, 'signal'> & { readonly responseSchema: S; readonly signal?: AbortSignal; readonly stream?: ModelStreamCallbacks },
+    budget = this.createTurnBudget(),
+  ): Promise<StructuredModelResult<Static<S>>> {
+    if (request.signal?.aborted) {
+      throw new BrainError(abortCode(request.signal, request.signal), 'The model request was cancelled or timed out.', true);
+    }
+    const inputTokens = estimateTokens(request.messages);
+    if (inputTokens > this.options.maxInputTokens) {
+      throw new BrainError('BUDGET_EXCEEDED', 'The request context exceeds the input token budget.');
+    }
+    const maxOutputTokens = Math.min(request.maxOutputTokens, this.options.maxOutputTokens);
+    const estimatedUsd = (inputTokens * this.options.inputUsdPerMillionTokens
+      + maxOutputTokens * this.options.outputUsdPerMillionTokens) / 1_000_000;
+    const providers = isRouter(this.source)
+      ? this.source.select({ task: request.task, reasoningDepth: request.reasoningDepth, maxOutputTokens })
+      : [this.source];
+    if (providers.length === 0) throw new BrainError('PROVIDER_UNAVAILABLE', 'No configured model route supports this task.', true);
+
+    const deadline = AbortSignal.timeout(this.options.timeoutMs);
+    const signal = request.signal ? AbortSignal.any([request.signal, deadline]) : deadline;
+    let lastError: BrainError | undefined;
+    for (let providerIndex = 0; providerIndex < providers.length; providerIndex += 1) {
+      const provider = providers[providerIndex];
+      if (!provider) continue;
+      for (let attempt = 0; attempt <= this.options.maxRetries; attempt += 1) {
+        if (signal.aborted) {
+          throw new BrainError(abortCode(signal, request.signal), 'The model request was cancelled or timed out.', true);
+        }
+        const reservedUsd = budget.reserve(estimatedUsd, this.options.maxCostUsd);
+        const textStream = new JsonTextStreamDecoder();
+        let streamedText = false;
+        const modelRequest: ModelRequest = {
+          messages: request.messages,
+          maxOutputTokens,
+          responseSchema: request.responseSchema,
+          task: request.task,
+          reasoningDepth: request.reasoningDepth,
+          signal,
+        };
+        const canStream = Boolean(request.stream && provider.stream
+          && provider.supportsStreaming?.(modelRequest) !== false);
+        try {
+          const operation = canStream
+            ? provider.stream!(modelRequest, async (chunk) => {
+              await textStream.push(chunk, async (delta) => {
+                streamedText = true;
+                await request.stream?.onTextDelta(delta);
+              });
+            })
+            : provider.generate(modelRequest);
+          const raw = await awaitWithAbort(operation, signal, request.signal);
+          if (signal.aborted) {
+            const code = abortCode(signal, request.signal);
+            throw new BrainError(code, 'The model request was cancelled or timed out.', true);
+          }
+          if (!raw || typeof raw.text !== 'string' || raw.text.length > 48_000
+            || !raw.usage || !Number.isSafeInteger(raw.usage.inputTokens) || raw.usage.inputTokens < 0
+            || !Number.isSafeInteger(raw.usage.outputTokens) || raw.usage.outputTokens < 0
+            || (raw.usage.estimatedCostUsd !== undefined
+              && (!Number.isFinite(raw.usage.estimatedCostUsd) || raw.usage.estimatedCostUsd < 0))) {
+            throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned invalid response metadata.');
+          }
+          if (raw.usage.inputTokens > this.options.maxInputTokens || raw.usage.outputTokens > maxOutputTokens) {
+            throw new BrainError('BUDGET_EXCEEDED', 'The model response exceeded configured token limits.');
+          }
+          const actualUsd = raw.usage.estimatedCostUsd ?? (
+            raw.usage.inputTokens * this.options.inputUsdPerMillionTokens
+            + raw.usage.outputTokens * this.options.outputUsdPerMillionTokens
+          ) / 1_000_000;
+          budget.recordUsage(raw.usage);
+          budget.reconcile(reservedUsd, actualUsd, this.options.maxCostUsd);
+          const answer = parseJson(raw.text, request.responseSchema) as Static<S>;
+          if (canStream && streamedText && !textStream.isComplete((answer as ModelAnswer).text)) {
+            throw new BrainError('INVALID_MODEL_OUTPUT', 'The streamed text did not match the validated model response.');
+          }
+          return { answer, raw, fallbackUsed: providerIndex > 0 };
+        } catch (error) {
+          if (signal.aborted) {
+            if (streamedText) await request.stream?.onReset('provider-failure');
+            const code = abortCode(signal, request.signal);
+            throw new BrainError(code, 'The model request was cancelled or timed out.', true, { cause: error });
+          }
+          const normalized = error instanceof BrainError
+            ? error
+            : new BrainError('PROVIDER_UNAVAILABLE', 'The model provider could not complete this stage.', true, {
+              cause: error instanceof Error ? error : undefined,
+            });
+          lastError = normalized;
+          const hasAnotherProvider = providerIndex + 1 < providers.length;
+          const canRetry = normalized.retryable && attempt < this.options.maxRetries;
+          const canFallback = hasAnotherProvider && (normalized.retryable || normalized.code === 'INVALID_MODEL_OUTPUT');
+          if (streamedText) {
+            await request.stream?.onReset(canRetry || canFallback
+              ? 'provider-fallback'
+              : normalized.code === 'INVALID_MODEL_OUTPUT' ? 'invalid-output' : 'provider-failure');
+          }
+          if (canRetry) {
+            await delayWithAbort(Math.min(200 * (attempt + 1), 500), signal, request.signal);
+            continue;
+          }
+          if (canFallback) break;
+          throw normalized;
+        }
+      }
+    }
+    throw lastError ?? new BrainError('PROVIDER_UNAVAILABLE', 'No model provider completed the request.', true);
+  }
+}
+
+function estimateTokens(messages: readonly ModelRequest['messages'][number][]): number {
+  return messages.reduce((sum, message) => sum + Math.ceil(message.content.length / 4), 0);
+}

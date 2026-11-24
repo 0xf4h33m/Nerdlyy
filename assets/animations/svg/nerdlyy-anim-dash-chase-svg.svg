@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Dash Chase</title>
+<desc>A short orange dash chases around a pale ring by animating its dash offset.</desc>
+<circle cx="150" cy="150" r="98" fill="none" stroke="#DDE3EE" stroke-width="5"/><circle cx="150" cy="150" r="98" fill="none" stroke="#FF6B50" stroke-width="12" stroke-linecap="round" stroke-dasharray="34 240" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="0;-274" dur="1.5s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" /></circle><circle cx="150" cy="150" r="20" fill="#001E4E"/>
+</svg>

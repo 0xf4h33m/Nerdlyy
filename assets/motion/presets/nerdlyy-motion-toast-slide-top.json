@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-toast-slide-top",
+  "name": "Toast slide from top",
+  "category": "motion",
+  "subcategory": "notification",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Drops the toast down from the top edge while fading it in.",
+  "recommended_usage": "Showing the Nerdlyy connection lost banner across the top of the workspace.",
+  "tags": [
+    "notification",
+    "toast",
+    "slide",
+    "top",
+    "banner"
+  ],
+  "duration_ms": 300,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes toast-slide-top {\n  0% {\n    opacity: 0;\n    transform: translateY(-100%);\n  }\n  100% {\n    opacity: 1;\n    transform: translateY(0%);\n  }\n}",
+    "animation": "toast-slide-top 300ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-slide-top, .toast-slide-top { animation: none; } }",
+    "class_name": "nerdlyy-motion-toast-slide-top"
+  },
+  "framer_motion": {
+    "name": "toast-slide-top",
+    "initial": {
+      "opacity": 0.0,
+      "y": "-100%"
+    },
+    "animate": {
+      "opacity": 1.0,
+      "y": "0%"
+    },
+    "exit": {
+      "opacity": 0.0,
+      "y": "-100%"
+    },
+    "transition": {
+      "duration": 0.3,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-toast-slide-top, .toast-slide-top { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across opacity, translateY over 300ms.",
+      "duration_ms": 300,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "toast-slide-top 300ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "opacity": 0.0,
+          "y": "-100%"
+        },
+        "animate": {
+          "opacity": 1.0,
+          "y": "0%"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across opacity, translateY over 210ms.",
+      "duration_ms": 210,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "toast-slide-top-exit 210ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes toast-slide-top-exit {\n  0% {\n    opacity: 1;\n    transform: translateY(0%);\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(-100%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "opacity": 1.0,
+          "y": "0%"
+        },
+        "exit": {
+          "opacity": 0.0,
+          "y": "-100%"
+        }
+      }
+    }
+  }
+}

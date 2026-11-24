@@ -1,0 +1,104 @@
+{
+  "id": "nerdlyy-motion-drag-magnet-jitter",
+  "name": "Drag magnet jitter",
+  "category": "motion",
+  "subcategory": "drag-drop",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Jitters the item by 3px left and right as it snaps to a magnetised drop target.",
+  "recommended_usage": "Applying near a Nerdlyy docking slot that attracts the dragged asset.",
+  "tags": [
+    "drag",
+    "drop",
+    "jitter",
+    "magnet",
+    "snap"
+  ],
+  "duration_ms": 260,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+  "css": {
+    "keyframes": "@keyframes drag-magnet-jitter {\n  0% {\n    transform: translateX(0px);\n  }\n  30% {\n    transform: translateX(3px);\n  }\n  60% {\n    transform: translateX(-3px);\n  }\n  100% {\n    transform: translateX(0px);\n  }\n}",
+    "animation": "drag-magnet-jitter 260ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-drag-magnet-jitter, .drag-magnet-jitter { animation: none; } }",
+    "class_name": "nerdlyy-motion-drag-magnet-jitter"
+  },
+  "framer_motion": {
+    "name": "drag-magnet-jitter",
+    "initial": {
+      "x": "0px"
+    },
+    "animate": {
+      "x": [
+        "0px",
+        "3px",
+        "-3px",
+        "0px"
+      ]
+    },
+    "exit": {
+      "x": [
+        "0px",
+        "-3px",
+        "3px",
+        "0px"
+      ]
+    },
+    "transition": {
+      "duration": 0.26,
+      "ease": [
+        0.55,
+        0.0,
+        0.1,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-drag-magnet-jitter, .drag-magnet-jitter { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateX over 260ms.",
+      "duration_ms": 260,
+      "easing": "cubic-bezier(0.55, 0, 0.1, 1)",
+      "css": "drag-magnet-jitter 260ms cubic-bezier(0.55, 0, 0.1, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "x": "0px"
+        },
+        "animate": {
+          "x": [
+            "0px",
+            "3px",
+            "-3px",
+            "0px"
+          ]
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateX over 182ms.",
+      "duration_ms": 182,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "drag-magnet-jitter-exit 182ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes drag-magnet-jitter-exit {\n  0% {\n    transform: translateX(0px);\n  }\n  40% {\n    transform: translateX(-3px);\n  }\n  70% {\n    transform: translateX(3px);\n  }\n  100% {\n    transform: translateX(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "x": "0px"
+        },
+        "exit": {
+          "x": [
+            "0px",
+            "-3px",
+            "3px",
+            "0px"
+          ]
+        }
+      }
+    }
+  }
+}

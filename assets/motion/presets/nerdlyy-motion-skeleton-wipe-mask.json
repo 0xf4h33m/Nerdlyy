@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-skeleton-wipe-mask",
+  "name": "Skeleton wipe mask",
+  "category": "motion",
+  "subcategory": "skeleton",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Wipes the skeleton in from the right edge with a clip-path mask.",
+  "recommended_usage": "Applying when a Nerdlyy panel expands from a collapsed rail.",
+  "tags": [
+    "skeleton",
+    "mask",
+    "wipe",
+    "clip-path",
+    "panel"
+  ],
+  "duration_ms": 450,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+  "css": {
+    "keyframes": "@keyframes skeleton-wipe-mask {\n  0% {\n    clip-path: inset(0% 0% 0% 100%);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n}",
+    "animation": "skeleton-wipe-mask 450ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-wipe-mask, .skeleton-wipe-mask { animation: none; } }",
+    "class_name": "nerdlyy-motion-skeleton-wipe-mask"
+  },
+  "framer_motion": {
+    "name": "skeleton-wipe-mask",
+    "initial": {
+      "clipPath": "inset(0% 0% 0% 100%)"
+    },
+    "animate": {
+      "clipPath": "inset(0% 0% 0% 0%)"
+    },
+    "exit": {
+      "clipPath": "inset(0% 0% 0% 100%)"
+    },
+    "transition": {
+      "duration": 0.45,
+      "ease": [
+        0.65,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-skeleton-wipe-mask, .skeleton-wipe-mask { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across clip-path over 450ms.",
+      "duration_ms": 450,
+      "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "css": "skeleton-wipe-mask 450ms cubic-bezier(0.65, 0, 0.35, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 100%)"
+        },
+        "animate": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across clip-path over 315ms.",
+      "duration_ms": 315,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "skeleton-wipe-mask-exit 315ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes skeleton-wipe-mask-exit {\n  0% {\n    clip-path: inset(0% 0% 0% 0%);\n  }\n  100% {\n    clip-path: inset(0% 0% 0% 100%);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "clipPath": "inset(0% 0% 0% 0%)"
+        },
+        "exit": {
+          "clipPath": "inset(0% 0% 0% 100%)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img">
+<title>Sparkle pair</title>
+<desc>Two sparkles arranged on a diagonal, navy and orange.</desc>
+<path d="M 88,36 100.5,75.5 140,88 100.5,100.5 88,140 75.5,100.5 36,88 75.5,75.5 Z" fill="#001E4E"/><path d="M 88,66.16 93.52,82.48 109.84,88 93.52,93.52 88,109.84 82.48,93.52 66.16,88 82.48,82.48 Z" fill="#ffffff" opacity="0.85"/><path d="M 162,132 169.21,154.79 192,162 169.21,169.21 162,192 154.79,169.21 132,162 154.79,154.79 Z" fill="#FF6B50"/><path d="M 162,149.4 165.18,158.82 174.6,162 165.18,165.18 162,174.6 158.82,165.18 149.4,162 158.82,158.82 Z" fill="#ffffff" opacity="0.85"/>
+</svg>

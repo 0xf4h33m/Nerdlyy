@@ -1,0 +1,87 @@
+{
+  "id": "nerdlyy-motion-loading-spinner-rotate",
+  "name": "Loading spinner rotate",
+  "category": "motion",
+  "subcategory": "loading",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Spins a single arc a full turn every 900ms on a perfectly linear curve.",
+  "recommended_usage": "Placing in the Nerdlyy submit button while a request is in flight.",
+  "tags": [
+    "loading",
+    "spinner",
+    "rotate",
+    "loop",
+    "arc"
+  ],
+  "duration_ms": 900,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0, 0, 1, 1)",
+  "css": {
+    "keyframes": "@keyframes loading-spinner-rotate {\n  0% {\n    transform: rotate(0deg);\n  }\n  100% {\n    transform: rotate(360deg);\n  }\n}",
+    "animation": "loading-spinner-rotate 900ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-spinner-rotate, .loading-spinner-rotate { animation: none; } }",
+    "class_name": "nerdlyy-motion-loading-spinner-rotate"
+  },
+  "framer_motion": {
+    "name": "loading-spinner-rotate",
+    "initial": {
+      "rotate": "0deg"
+    },
+    "animate": {
+      "rotate": "360deg"
+    },
+    "exit": {
+      "rotate": "90deg",
+      "opacity": 0.0
+    },
+    "transition": {
+      "duration": 0.9,
+      "ease": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the spinner is replaced by a static ring or label so the wait is still communicated.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-loading-spinner-rotate, .loading-spinner-rotate { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across rotate over 900ms.",
+      "duration_ms": 900,
+      "easing": "cubic-bezier(0, 0, 1, 1)",
+      "css": "loading-spinner-rotate 900ms cubic-bezier(0, 0, 1, 1) 0ms infinite both;",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg"
+        },
+        "animate": {
+          "rotate": "360deg"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across rotate over 200ms.",
+      "duration_ms": 200,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "loading-spinner-rotate-exit 200ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes loading-spinner-rotate-exit {\n  0% {\n    opacity: 1;\n    transform: rotate(0deg);\n  }\n  100% {\n    opacity: 0;\n    transform: rotate(90deg);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "rotate": "0deg",
+          "opacity": 1.0
+        },
+        "exit": {
+          "rotate": "90deg",
+          "opacity": 0.0
+        }
+      }
+    }
+  }
+}

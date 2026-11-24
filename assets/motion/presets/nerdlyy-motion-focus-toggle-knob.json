@@ -1,0 +1,91 @@
+{
+  "id": "nerdlyy-motion-focus-toggle-knob",
+  "name": "Focus toggle knob",
+  "category": "motion",
+  "subcategory": "focus-selection",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Slides the toggle knob 18px to the right and paints it with the brand orange.",
+  "recommended_usage": "Applying when a Nerdlyy setting toggle is switched on.",
+  "tags": [
+    "focus",
+    "toggle",
+    "switch",
+    "knob",
+    "orange"
+  ],
+  "duration_ms": 260,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes focus-toggle-knob {\n  0% {\n    background-color: #FFFFFF;\n    transform: translateX(0px);\n  }\n  100% {\n    background-color: #FF6B50;\n    transform: translateX(18px);\n  }\n}",
+    "animation": "focus-toggle-knob 260ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-toggle-knob, .focus-toggle-knob { animation: none; } }",
+    "class_name": "nerdlyy-motion-focus-toggle-knob"
+  },
+  "framer_motion": {
+    "name": "focus-toggle-knob",
+    "initial": {
+      "x": "0px",
+      "backgroundColor": "#FFFFFF"
+    },
+    "animate": {
+      "x": "18px",
+      "backgroundColor": "#FF6B50"
+    },
+    "exit": {
+      "x": "0px",
+      "backgroundColor": "#FFFFFF"
+    },
+    "transition": {
+      "duration": 0.26,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-focus-toggle-knob, .focus-toggle-knob { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across translateX, background colour over 260ms.",
+      "duration_ms": 260,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "focus-toggle-knob 260ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "x": "0px",
+          "backgroundColor": "#FFFFFF"
+        },
+        "animate": {
+          "x": "18px",
+          "backgroundColor": "#FF6B50"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across translateX, background colour over 182ms.",
+      "duration_ms": 182,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "focus-toggle-knob-exit 182ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes focus-toggle-knob-exit {\n  0% {\n    background-color: #FF6B50;\n    transform: translateX(18px);\n  }\n  100% {\n    background-color: #FFFFFF;\n    transform: translateX(0px);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "x": "18px",
+          "backgroundColor": "#FF6B50"
+        },
+        "exit": {
+          "x": "0px",
+          "backgroundColor": "#FFFFFF"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Bouncing Chevron</title>
+<desc>A navy chevron bounces while a paler one answers half a beat later.</desc>
+<path d="M 92 108 L 150 158 L 208 108" fill="none" stroke="#001E4E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><animateTransform attributeName="transform" type="translate" values="0 -26;0 8;0 -26" dur="1.4s" begin="0s" repeatCount="indefinite"/></path><path d="M 92 160 L 150 210 L 208 160" fill="none" stroke="#FF6B50" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"><animateTransform attributeName="transform" type="translate" values="0 -8;0 26;0 -8" dur="1.4s" begin="-0.7s" repeatCount="indefinite"/></path>
+</svg>

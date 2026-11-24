@@ -1,0 +1,17 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border-radius: var(--radius-xs);
+}
+
+.logo img {
+  width: auto;
+  height: 2.125rem;
+}
+
+@media (--bp-mobile-nav) {
+  .logo img {
+    height: 1.875rem;
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" fill="none" role="img">
+<title>Anchor points</title>
+<desc>Vector path with anchor dots and bezier handles.</desc>
+<path d="M 70 190 C 130 60 230 240 296 84" fill="none" stroke="#001E4E" stroke-width="3.4"/><path d="M 130 60 L 200 40 M 296 84 L 240 150" stroke="#8DB5F4" stroke-width="2.4"/><circle cx="70" cy="190" r="7" fill="#ffffff" opacity="1"/><circle cx="296" cy="84" r="7" fill="#ffffff" opacity="1"/><circle cx="70" cy="190" r="7" fill="#ffffff" stroke="#001E4E" stroke-width="2.6"/><circle cx="296" cy="84" r="7" fill="#ffffff" stroke="#001E4E" stroke-width="2.6"/><circle cx="130" cy="60" r="5" fill="#FF6B50" opacity="1"/><circle cx="200" cy="40" r="5" fill="#FF6B50" opacity="1"/><circle cx="240" cy="150" r="5" fill="#FF6B50" opacity="1"/>
+</svg>

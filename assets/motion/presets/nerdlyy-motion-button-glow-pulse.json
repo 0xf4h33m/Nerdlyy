@@ -1,0 +1,84 @@
+{
+  "id": "nerdlyy-motion-button-glow-pulse",
+  "name": "Button glow pulse",
+  "category": "motion",
+  "subcategory": "button",
+  "version": "1.0.0",
+  "license": "Nerdlyy Original Asset License (NOA-1.0)",
+  "author": "Nerdlyy Creative Asset Team",
+  "description": "Pulses a soft orange ring outwards from the button edge, fading it to nothing.",
+  "recommended_usage": "Applying to the Nerdlyy live broadcast button to signal an active stream.",
+  "tags": [
+    "button",
+    "pulse",
+    "accent",
+    "ring",
+    "live"
+  ],
+  "duration_ms": 700,
+  "delay_ms": 0,
+  "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "css": {
+    "keyframes": "@keyframes button-glow-pulse {\n  0% {\n    box-shadow: 0 0 0 0 rgba(255, 107, 80, 0.50);\n  }\n  100% {\n    box-shadow: 0 0 0 10px rgba(255, 107, 80, 0);\n  }\n}",
+    "animation": "button-glow-pulse 700ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-glow-pulse, .button-glow-pulse { animation: none; } }",
+    "class_name": "nerdlyy-motion-button-glow-pulse"
+  },
+  "framer_motion": {
+    "name": "button-glow-pulse",
+    "initial": {
+      "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.50)"
+    },
+    "animate": {
+      "boxShadow": "0 0 0 10px rgba(255, 107, 80, 0)"
+    },
+    "exit": {
+      "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.50)"
+    },
+    "transition": {
+      "duration": 0.7,
+      "ease": [
+        0.22,
+        1.0,
+        0.36,
+        1.0
+      ],
+      "delay": 0.0
+    }
+  },
+  "variants": {
+    "reduced": {
+      "description": "Motion is switched off: the element is shown in its final state with no movement, no fade and no loop.",
+      "css": "@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-button-glow-pulse, .button-glow-pulse { animation: none; } }"
+    },
+    "enter": {
+      "description": "Runs the enter keyframes across box-shadow over 700ms.",
+      "duration_ms": 700,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "css": "button-glow-pulse 700ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.50)"
+        },
+        "animate": {
+          "boxShadow": "0 0 0 10px rgba(255, 107, 80, 0)"
+        }
+      }
+    },
+    "exit": {
+      "description": "Replays the motion in reverse across box-shadow over 490ms.",
+      "duration_ms": 490,
+      "easing": "cubic-bezier(0.4, 0, 1, 1)",
+      "css": "button-glow-pulse-exit 490ms cubic-bezier(0.4, 0, 1, 1) 0ms both;",
+      "keyframes": "@keyframes button-glow-pulse-exit {\n  0% {\n    box-shadow: 0 0 0 10px rgba(255, 107, 80, 0);\n  }\n  100% {\n    box-shadow: 0 0 0 0 rgba(255, 107, 80, 0.50);\n  }\n}",
+      "framer_motion": {
+        "initial": {
+          "boxShadow": "0 0 0 10px rgba(255, 107, 80, 0)"
+        },
+        "exit": {
+          "boxShadow": "0 0 0 0 rgba(255, 107, 80, 0.50)"
+        }
+      }
+    }
+  }
+}

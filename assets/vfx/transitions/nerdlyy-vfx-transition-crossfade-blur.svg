@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none" role="img">
+<title>Crossfade blur</title>
+<desc>Two-tone crossfade between pale and navy layers.</desc>
+<rect width="800" height="600" fill="#DDE9FC" opacity="1"><animate attributeName="opacity" values="1;0;1" dur="1.6s" repeatCount="indefinite"/></rect><rect width="800" height="600" fill="#001E4E" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite"/></rect>
+</svg>

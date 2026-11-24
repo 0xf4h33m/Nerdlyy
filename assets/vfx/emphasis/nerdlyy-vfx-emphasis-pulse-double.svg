@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" role="img">
+<title>Double pulse</title>
+<desc>Two staggered pulse rings.</desc>
+<circle cx="160" cy="160" r="50" fill="none" stroke="#8DB5F4" stroke-width="4"/><circle cx="160" cy="160" r="50" fill="none" stroke="#FF6B50" stroke-width="4"><animate attributeName="r" values="50;120" dur="1.4s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0" dur="1.4s" begin="0s" repeatCount="indefinite"/></circle><circle cx="160" cy="160" r="50" fill="none" stroke="#FF6B50" stroke-width="4"><animate attributeName="r" values="50;120" dur="1.4s" begin="0.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0" dur="1.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+</svg>
