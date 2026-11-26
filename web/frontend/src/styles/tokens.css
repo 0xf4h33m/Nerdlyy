@@ -1,51 +1,53 @@
 :root {
-  /* Brand palette */
-  --color-navy: #192d4f;
-  --color-navy-deep: #132541;
-  --color-blue: #3569d8;
-  --color-blue-hover: #2b59be;
-  --color-blue-muted: #6689cc;
-  --color-blue-pale: #edf3fc;
-  --color-orange: #f07845;
-  --color-orange-deep: #bd5023;
-  --color-orange-pale: #fff1e9;
-  --color-coral: #ff6b50;
-  --color-coral-deep: #c9442b;
-  --color-coral-pale: #fff0ec;
-  --color-sky: #8db5f4;
-  --color-sky-deep: #3d6fc9;
-  --color-sky-pale: #eef5ff;
-  --color-warm-white: #fafaf8;
-  --color-white: #ffffff;
+  /* Nerdlyy brand: the two primary colours are always kept exact. */
+  --brand-orange: #FF6B50;
+  --brand-blue: #8DB5F4;
+  --color-orange: #FF6B50;
+  --color-orange-deep: #B8422F;
+  --color-orange-pale: #FFF0EC;
+  --color-coral: #FF6B50;
+  --color-coral-deep: #B8422F;
+  --color-coral-pale: #FFF0EC;
+  --color-sky: #8DB5F4;
+  --color-sky-deep: #365F9E;
+  --color-sky-pale: #EEF5FF;
 
-  /* Brand gradients built from the two primary accent colours */
-  --gradient-brand: linear-gradient(115deg, var(--color-coral) 0%, var(--color-sky) 100%);
-  --gradient-brand-soft: linear-gradient(
-    135deg,
-    var(--color-coral-pale) 0%,
-    var(--color-white) 48%,
-    var(--color-sky-pale) 100%
-  );
+  /* Accessible blue ink is a tonal companion, not a third brand colour. */
+  --color-blue: #365F9E;
+  --color-blue-hover: #2E527F;
+  --color-blue-muted: #6383B2;
+  --color-blue-pale: #EEF5FF;
+
+  --color-navy: #192D4F;
+  --color-navy-deep: #132541;
+  --color-warm-white: #FAFAF8;
+  --color-white: #FFFFFF;
+
+  --gradient-brand: linear-gradient(112deg, var(--brand-orange) 0%, var(--brand-blue) 100%);
+  --gradient-brand-soft: linear-gradient(135deg, #FFF0EC 0%, #FFFFFF 48%, #EEF5FF 100%);
+  --gradient-brand-border: linear-gradient(135deg, rgba(255, 107, 80, 0.5) 0%, rgba(141, 181, 244, 0.58) 100%);
+  --gradient-brand-wash: radial-gradient(ellipse at 10% 85%, rgba(255, 107, 80, 0.09), transparent 38%), radial-gradient(ellipse at 90% 8%, rgba(141, 181, 244, 0.18), transparent 40%);
 
   /* Text */
-  --color-text: #192d4f;
-  --color-text-secondary: #58687d;
-  --color-text-muted: #66758a;
-  --color-text-inverse: #ffffff;
-  --color-text-inverse-muted: rgba(255, 255, 255, 0.7);
+  --color-text: #192D4F;
+  --color-text-secondary: #58687D;
+  --color-text-muted: #748196;
+  --color-text-inverse: #FFFFFF;
+  --color-text-inverse-muted: rgba(255, 255, 255, 0.72);
 
   /* Lines and surfaces */
-  --color-border: #e6eaf0;
-  --color-border-strong: #d3dce8;
+  --color-border: #E6EAF0;
+  --color-border-strong: #D3DCE8;
   --color-border-inverse: rgba(255, 255, 255, 0.14);
-  --color-error: #b42318;
-  --color-error-pale: #fef3f2;
+  --color-error: #B42318;
+  --color-error-pale: #FEF3F2;
   --color-surface-inverse: #132541;
-  --color-surface-inverse-raised: #192d4f;
+  --color-surface-inverse-raised: #192D4F;
+  --surface-raised: rgba(255, 255, 255, 0.88);
+  --surface-glass: rgba(255, 255, 255, 0.74);
 
   /* Typography */
-  --font-sans:
-    'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-sm-plus: 0.875rem;
@@ -57,7 +59,6 @@
   --text-3xl: clamp(2.25rem, 3.4vw, 3rem);
   --text-4xl: clamp(2.75rem, 4.6vw, 4.25rem);
   --text-display: clamp(3rem, 5.2vw, 4.55rem);
-
   --leading-tight: 1.06;
   --leading-heading: 1.14;
   --leading-snug: 1.35;
@@ -84,16 +85,17 @@
   --header-height: 4.75rem;
   --section-space: clamp(4.5rem, 9vw, 8rem);
 
-  /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  /* Radii and depth */
+  --radius-xs: 5px;
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
   --radius-round: 999px;
-
-  /* Elevation */
-  --shadow-soft: 0 1px 2px rgba(19, 37, 65, 0.04);
-  --shadow-raised: 0 24px 60px -32px rgba(19, 37, 65, 0.24);
+  --shadow-soft: 0 2px 8px rgba(19, 37, 65, 0.045), 0 1px 2px rgba(19, 37, 65, 0.04);
+  --shadow-card: 0 12px 32px -22px rgba(19, 37, 65, 0.22), 0 2px 8px rgba(19, 37, 65, 0.035);
+  --shadow-raised: 0 24px 60px -32px rgba(19, 37, 65, 0.24), 0 8px 24px rgba(19, 37, 65, 0.05);
+  --shadow-brand-glow: 0 14px 32px -18px rgba(255, 107, 80, 0.35), 0 12px 28px -18px rgba(141, 181, 244, 0.45);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+<title>Ui Lightbulb</title>
+<path d="M64 16C39 16 24 35 27 57C29 72 42 78 46 91H82C86 78 99 72 101 57C104 35 89 16 64 16Z" stroke="#172747" stroke-width="7"/><path d="M47 101H81M51 113H77" stroke="#FF6B50" stroke-width="7" stroke-linecap="round"/><path d="M64 30V49M47 39L57 52M81 39L71 52" stroke="#8DB5F4" stroke-width="6" stroke-linecap="round"/>
+</svg>

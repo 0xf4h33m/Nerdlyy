@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Spaced-repetition flashcards for Punjab Board Physics — formulas and concepts across all 12 chapters, scheduled so you review exactly what you are about to forget.">
+<title>Physics Flashcards — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Physics Flashcards — Nerdlyy">
+<meta property="og:description" content="Spaced-repetition flashcards for Punjab Board Physics — formulas and concepts across all 12 chapters, scheduled so you review exactly what you are about to forget.">
+<meta property="og:image" content="assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Physics Flashcards — Nerdlyy">
+<meta name="twitter:description" content="Spaced-repetition flashcards for Punjab Board Physics — formulas and concepts across all 12 chapters, scheduled so you review exactly what you are about to forget.">
+<meta name="twitter:image" content="assets/brand/social-preview.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/core/utils.js"></script>
+<script defer src="js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/lib/supabase.min.js"></script>
+<script defer src="js/data/curriculum.js"></script>
+<script defer src="js/data/flashcards.js"></script>
+<script defer src="js/core/nav.js"></script>
+<script defer src="js/core/ai-teacher.js"></script>
+<script defer src="js/core/site-settings.js"></script>
+<script defer src="js/core/achievements.js"></script>
+<script defer src="js/core/auth.js"></script>
+<script defer src="js/core/cloud.js"></script>
+<script defer src="js/pages/flashcards.js"></script>
+<link rel="stylesheet" href="./css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="flashcards" data-root="/legacy/">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a><span class="sep">/</span><span>Flashcards</span></div>
+    <div class="page-head">
+      <h1>Flashcards</h1>
+      <p class="desc">Formulas and concepts on spaced repetition. Rate each card — again, good or easy — and Nerdlyy schedules the next review for exactly the right moment. 10 minutes a day beats 3 hours before the exam.</p>
+      <div class="meta-row"><span><strong id="fc-total">…</strong> cards</span><span><strong id="fc-due">…</strong> due now</span><span>Works offline</span></div>
+    </div>
+
+    <div class="filter-bar">
+      <select class="select-input" id="fc-deck" aria-label="Choose a chapter deck" style="min-width:250px"></select>
+      <span class="tiny muted" id="fc-deck-info"></span>
+    </div>
+
+    <section class="section" id="fc-zone">
+      <div class="fc-stage" id="fc-stage"></div>
+      <div class="fc-actions" id="fc-actions" hidden>
+        <button type="button" class="btn btn-ghost fc-btn-again" data-q="0">Again</button>
+        <button type="button" class="btn btn-ghost fc-btn-good" data-q="1">Good</button>
+        <button type="button" class="btn btn-ghost fc-btn-easy" data-q="2">Easy</button>
+      </div>
+      <div class="fc-actions"><button type="button" class="btn btn-primary" id="fc-next" hidden>Next card</button></div>
+      <p class="fc-count" id="fc-count"></p>
+      <div class="note note-info" style="margin-top:22px">
+        <p><strong>How it schedules.</strong> “Again” brings a card back within minutes. “Good” doubles the wait, “Easy” stretches it further —
+        a light SM-2 algorithm stored on this device and synced with your account when you are signed in. Each review also earns XP.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

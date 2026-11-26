@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Class — teachers create a class with a join code and watch every student's progress summary; students share counts, never content.">
+<meta name="robots" content="noindex">
+<title>Class — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/class.css">
+<script defer src="js/core/utils.js"></script>
+<script defer src="js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/lib/supabase.min.js"></script>
+<script defer src="js/data/curriculum.js"></script>
+<script defer src="js/core/nav.js"></script>
+<script defer src="js/core/ai-teacher.js"></script>
+<script defer src="js/core/site-settings.js"></script>
+<script defer src="js/core/auth.js"></script>
+<script defer src="js/core/cloud.js"></script>
+<script defer src="js/core/classroom.js"></script>
+<script defer src="js/pages/class.js"></script>
+<link rel="stylesheet" href="./css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="class" data-root="/legacy/">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a><span class="sep">/</span><span>Class</span></div>
+    <div class="page-head cls-page-head">
+      <h1>Class</h1>
+      <p class="desc">Teachers: create a class, share the 6-letter code, and see every student's progress summary on one board.
+      Students: join with your teacher's code — you share <strong>counts only</strong> (XP, lessons, streak), never your code or notes.</p>
+    </div>
+
+    <div id="class-gate" aria-live="polite"></div>
+
+    <div id="class-content" hidden>
+
+      <!-- ── mode switch ─────────────────────────────────────────────── -->
+      <div class="lb-tabs" role="tablist" aria-label="Class mode">
+        <button type="button" class="lb-tab lb-tab-active" id="tab-student" role="tab" aria-selected="true">I'm a student</button>
+        <button type="button" class="lb-tab" id="tab-teacher" role="tab" aria-selected="false">I'm a teacher</button>
+      </div>
+
+      <!-- ── STUDENT VIEW ────────────────────────────────────────────── -->
+      <section class="section" id="view-student" style="padding-top:14px">
+        <div class="panel">
+          <div class="panel-head"><h2>Join a class</h2></div>
+          <div class="panel-body" style="padding-top:12px">
+            <form id="join-form" class="join-row" autocomplete="off">
+              <input id="join-code" class="join-input" inputmode="text" maxlength="7" placeholder="CODE"
+                     aria-label="Class code (6 letters/digits)" required>
+              <button type="submit" class="btn btn-primary">Join class</button>
+            </form>
+            <p class="tiny muted" style="margin:8px 0 0">Ask your teacher for the 6-character code (letters like
+            <code>A</code>–<code>Z</code> and digits, but never confusing pairs like O/0 or 1/I).</p>
+            <div id="join-status" aria-live="polite" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head"><h2>My classes</h2><button type="button" class="btn btn-ghost btn-sm" id="student-refresh">↻ Refresh</button></div>
+          <div class="panel-body" style="padding-top:12px" id="student-classes"></div>
+        </div>
+
+        <div class="panel" style="margin-top:16px" id="snapshot-panel">
+          <div class="panel-head">
+            <h2>What your teacher sees</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="snapshot-sync" title="Push a fresh summary to your teacher's board now">Sync now</button>
+          </div>
+          <div class="panel-body" style="padding-top:12px" id="snapshot-body"></div>
+        </div>
+
+        <div class="note note-info" style="margin-top:16px">
+          <p><strong>What your teacher can see:</strong> your display name, XP, lessons read, challenges solved, labs done,
+          streak, and which topics your quizzes show as weak. <strong>What they can never see:</strong> your code, notes,
+          quiz answers, predictions — nothing you actually wrote.</p>
+        </div>
+      </section>
+
+      <!-- ── TEACHER VIEW ────────────────────────────────────────────── -->
+      <section class="section" id="view-teacher" hidden style="padding-top:14px">
+        <div class="panel">
+          <div class="panel-head"><h2>Create a class</h2></div>
+          <div class="panel-body" style="padding-top:12px">
+            <form id="create-form" class="create-row" autocomplete="off">
+              <input id="create-name" class="join-input grow" maxlength="80" placeholder="Class name — e.g. “ICS Part-1, Section B”"
+                     aria-label="Class name" required>
+              <select id="create-subject" class="join-input" aria-label="Subject">
+                <option value="physics">Physics</option>
+                <option value="computer">Computer Science</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Create</button>
+            </form>
+            <div id="create-status" aria-live="polite" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head"><h2>My classes</h2><button type="button" class="btn btn-ghost btn-sm" id="teacher-refresh">↻ Refresh</button></div>
+          <div class="panel-body" style="padding-top:12px" id="teacher-classes"><p class="small muted">Loading…</p></div>
+        </div>
+
+        <div class="panel" id="roster-panel" hidden style="margin-top:16px">
+          <div class="panel-head">
+            <h2 id="roster-title">Roster</h2>
+            <div class="btn-row" style="gap:8px">
+              <button type="button" class="btn btn-ghost btn-sm" id="roster-refresh">↻ Refresh</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="roster-csv">⬇ CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="roster-print" title="Print or save this board as PDF">Print board</button>
+            </div>
+          </div>
+          <div class="panel-body" style="padding-top:12px" id="roster-body"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

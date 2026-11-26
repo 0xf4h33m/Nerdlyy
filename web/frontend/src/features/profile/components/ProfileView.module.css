@@ -608,3 +608,8 @@
     padding: 1.2rem 1.15rem 1.35rem;
   }
 }
+
+.card {
+  border-color: rgba(141, 181, 244, 0.27);
+  box-shadow: var(--shadow-card);
+}

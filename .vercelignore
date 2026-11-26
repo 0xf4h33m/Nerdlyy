@@ -19,15 +19,9 @@ README.md
 web/supabase/
 supabase/.temp/
 
-# Keep the original asset library in the workspace; deploy only branding assets.
-assets/backgrounds/
-assets/icons/
-assets/audio/
-assets/motion/
-assets/educational/
-assets/vfx/
-assets/illustrations/
-assets/animations/
+# Keep non-runtime asset sources/masters out of Vercel upload while keeping
+# runtime web assets directly consumable from assets/.
+assets/audio/wav/
 assets/3d/*
 !assets/3d/characters/
 assets/3d/characters/*
@@ -45,7 +39,7 @@ assets/3d/room/*
 !assets/3d/room/renders_v2/
 assets/3d/room/renders_v2/*
 !assets/3d/room/renders_v2/qa_hero_960.png
-assets/models3d/
+!assets/3d/room/renders_v2/qa_hero_decor_1280.png
 assets/source/
 assets/previews/
-assets/ASSET_*
+assets/ASSET_*.md

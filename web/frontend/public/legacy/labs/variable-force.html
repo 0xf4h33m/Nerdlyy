@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Variable Force Workbench — stretch a spring by dragging and see the work accumulate as the shaded area under the live F–x curve, from ½kx² to beyond-Hooke flattening.">
+<title>Variable Force Workbench — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Variable Force Workbench — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Variable Force Workbench — stretch a spring by dragging and see the work accumulate as the shaded area under the live F–x curve, from ½kx² to beyond-Hooke flattening.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Variable Force Workbench — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Variable Force Workbench — stretch a spring by dragging and see the work accumulate as the shaded area under the live F–x curve, from ½kx² to beyond-Hooke flattening.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/variable-force.js"></script>
+<script defer src="../js/labs/variable-force.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Variable Force Workbench</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 4 · Work, Energy and Power</span>
+      </div>
+      <h1>Variable Force Workbench</h1>
+      <p class="desc">Stretch a spring by dragging and see the work accumulate as the shaded area under the F–x line.
+      Inside the elastic limit the triangle gives W = ½kx²; past it the curve flattens and the formula — like the spring — gives up.</p>
+      <div class="meta-row">
+        <span><a href="../topics/work-variable-force.html">Lesson: Work Done by a Variable Force</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>When a force changes as the body moves, no single F can be dropped into W = F d. The general answer is graphical:
+      <strong>the work done by a variable force is the area under the force–displacement curve</strong>. For a spring obeying
+      Hooke’s law, F = k x rises along a straight line, and the area from 0 to x is a triangle of base x and height k x —
+      so W = ½ k x². The ½ is the triangle factor: the force starts at zero and only reaches kx at the end.</p>
+      <p>Real springs keep Hooke’s law only up to their <strong>elastic limit</strong>. Stretch further and the force–extension
+      curve bends over — each extra centimetre costs less force. The area under the flattened curve is then <em>less</em> than
+      ½kx², and on release a real spring does not even give all of that area back: the loading and unloading curves enclose a
+      hysteresis loop whose area leaves as heat. In this workbench the flattening is modelled as a softened stiffness beyond
+      the limit — a simple stand-in for yielding, clearly labelled as a model.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Hooke’s law (within the limit)</span>F = k x, k in N/m</div>
+        <div class="eq"><span class="what">Spring work = triangle area</span>W = ½ k x²</div>
+        <div class="eq"><span class="what">Average force shortcut</span>W = F<sub>avg</sub> · x, with F<sub>avg</sub> = ½ k x</div>
+        <div class="eq"><span class="what">General rule</span>W = area under the F–x graph (signed)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Ideal massless spring stretched slowly (quasi-static, so your pull always equals
+        the spring force). Within the elastic limit the force is exactly kx. Beyond it this lab uses a softened stiffness of
+        k/4 — a tractable model of yielding, not a measurement of any particular spring. The shaded area is computed from the
+        exact piecewise curve, so graph and numbers can never disagree.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Spring being stretched between a wall and a hand"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Force–extension graph (work = shaded area)</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:250px" role="img" aria-label="Force versus extension graph with shaded area accumulating as work"></canvas>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With k = 200 N/m and the limit at 0.40 m, stretch to x = 0.30 m: the shaded triangle
+            reads exactly 9.0 J. Now stretch to 0.60 m with the beyond-limit switch on — the area reaches 33 J while the naive
+            ½kx² claims 36 J. Where did the shortfall come from? Then double the stretch <em>within</em> the limit and confirm
+            the four-times rule.</p>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="k"><span class="field-label"><span class="name">Spring constant k</span><span class="val" id="k-val">200 N/m</span></span>
+                <input type="range" id="k" min="50" max="500" step="10" value="200"></label>
+              <label class="field" for="xL"><span class="field-label"><span class="name">Elastic limit x<sub>L</sub></span><span class="val" id="xL-val">0.40 m</span></span>
+                <input type="range" id="xL" min="0.2" max="0.6" step="0.01" value="0.4"></label>
+              <label class="field" for="x"><span class="field-label"><span class="name">Target stretch x</span><span class="val" id="x-val">0.30 m</span></span>
+                <input type="range" id="x" min="0" max="0.8" step="0.01" value="0.3"></label>
+              <div class="switch-row">
+                <span>Allow stretching past the limit</span>
+                <span class="switch"><input type="checkbox" id="allow-beyond" aria-label="Allow stretching past the elastic limit"><span class="track"><span class="knob"></span></span></span>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Stiffness k</div><div class="v" id="m-k">—</div></div>
+                <div class="kv"><div class="k">Extension x</div><div class="v" id="m-x">—</div></div>
+                <div class="kv"><div class="k">Force F(x)</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">Average force</div><div class="v" id="m-favg">—</div></div>
+                <div class="kv hl"><div class="k">Work W (area)</div><div class="v" id="m-w">—</div></div>
+                <div class="kv"><div class="k">Naive ½kx²</div><div class="v" id="m-naive">—</div></div>
+                <div class="kv warn"><div class="k">Shortfall</div><div class="v" id="m-diff">—</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">With your current stiffness, limit and target stretch, predict the work the
+          shaded area will show — the area under F(x) from 0 to x.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 9" aria-label="Predicted work in joules">
+            <span class="muted small">J</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Verify the triangle area for three different k values, then cross
+              the elastic limit (switch on) and compare the true area with ½kx². Pass the quiz to finish.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/work-variable-force.html">Work Done by a Variable Force lesson</a></li>
+                <li><a href="../labs/work-lab.html">Work Lab</a> — the constant-force case</li>
+                <li><a href="../labs/kinetic-energy.html">Kinetic Energy Lab</a> — where the work goes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

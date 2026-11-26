@@ -1,0 +1,393 @@
+/* ==========================================================================
+   Nerdlyy IDE polish layer — "feels like a Mac app" refinement pass.
+   Loads AFTER ide-upgrades.css. Does NOT change any theme palette: every
+   rule derives from the existing --ide-* / --term-* / --ed-* custom
+   properties, so Nerdlyy Dark, Monokai, Dracula, Nord, GitHub Light,
+   Solarized, One Dark, Tokyo Night and High Contrast all keep their look
+   and simply inherit the smoother motion, depth and micro-interactions.
+
+   Contents
+     1.  Motion tokens & base smoothing
+     2.  macOS traffic lights (playground terminal)
+     3.  Tabs — soft lift, animated accent, close affordance
+     4.  Buttons — press physics, Run glow
+     5.  Activity rail — indicator glide
+     6.  Explorer — file-row micro-interactions
+     7.  Splitter & Explorer grip affordances
+     8.  Sidebar collapse / terminal reset animation hooks
+     9.  Terminal & console refinements
+     10. Status bar — sheen, live pulse
+     11. Overlay scrollbars everywhere
+     12. Modals, pickers & toasts — entrance easing
+     13. Editor — selection, caret, gutter, minimap, suggestions
+     14. Challenge (Labs) IDE — shared polish
+     15. Reduced-motion safety
+   ========================================================================== */
+
+/* 1 ─ Motion tokens & base smoothing
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide), .ny-challenge-ide {
+  --ny-spring: cubic-bezier(.34, 1.3, .34, 1);      /* gentle overshoot */
+  --ny-out: cubic-bezier(.22, .61, .36, 1);         /* fast-out, soft landing */
+  --ny-quick: .14s;
+  --ny-med: .26s;
+}
+
+/* 2 ─ macOS traffic lights on the playground terminal
+   (the Labs IDE already ships .term-dots — this matches it) */
+:is(#pg-ide,#ar-ide) .ide-term-tabs::before {
+  content: "";
+  flex: none; align-self: center;
+  width: 10px; height: 10px; border-radius: 50%;
+  /* right margin must also reserve the 2 painted shadow dots (32px span) */
+  margin: 0 36px 0 4px;
+  background: #FF6159;
+  box-shadow: 16px 0 0 #FFBD2E, 32px 0 0 #2ACB42;
+  opacity: .55;
+  transition: opacity var(--ny-quick) ease;
+}
+:is(#pg-ide,#ar-ide) .ide-term-tabs:hover::before { opacity: .95; }
+:is(#pg-ide,#ar-ide) .ide-term:active .ide-term-tabs::before { opacity: .95; }
+
+/* 3 ─ Tabs
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-tab {
+  transition: background var(--ny-quick) ease, color var(--ny-quick) ease,
+              border-color var(--ny-quick) ease, box-shadow var(--ny-med) var(--ny-out);
+}
+:is(#pg-ide,#ar-ide) .ide-tab:hover { color: var(--ide-fg); background: color-mix(in srgb, var(--ide-fg) 6%, var(--ide-shell)); }
+:is(#pg-ide,#ar-ide) .ide-tab.active {
+  border-top-color: var(--ide-accent);
+  background: var(--ide-panel);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ide-accent) 55%, transparent);
+}
+:is(#pg-ide,#ar-ide) .ide-tab .tab-close {
+  opacity: 0; transform: scale(.8);
+  transition: opacity var(--ny-quick) ease, transform var(--ny-quick) var(--ny-out), background var(--ny-quick) ease;
+}
+:is(#pg-ide,#ar-ide) .ide-tab:hover .tab-close, :is(#pg-ide,#ar-ide) .ide-tab.active .tab-close { opacity: 1; transform: scale(1); }
+:is(#pg-ide,#ar-ide) .ide-tab .t-dot { animation: nyDotIn .3s var(--ny-spring); }
+@keyframes nyDotIn { from { transform: scale(0); } }
+
+/* 4 ─ Buttons — press physics, Run glow
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn,
+:is(#pg-ide,#ar-ide) .ide-side-foot .btn,
+.ny-challenge-ide .btn {
+  transition: transform var(--ny-quick) var(--ny-out),
+              box-shadow var(--ny-med) var(--ny-out),
+              background var(--ny-quick) ease,
+              border-color var(--ny-quick) ease,
+              color var(--ny-quick) ease,
+              filter var(--ny-quick) ease;
+}
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn:hover,
+:is(#pg-ide,#ar-ide) .ide-side-foot .btn:hover,
+.ny-challenge-ide .btn:hover { transform: translateY(-1px); }
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn:active,
+:is(#pg-ide,#ar-ide) .ide-side-foot .btn:active,
+.ny-challenge-ide .btn:active { transform: translateY(0) scale(.965); filter: brightness(1.06); }
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn:disabled,
+.ny-challenge-ide .btn:disabled { transform: none; filter: saturate(.6); opacity: .55; }
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-primary {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--ide-accent) 88%, #fff 0%) 0%,
+    color-mix(in srgb, var(--ide-accent) 92%, #000 8%) 100%);
+  border-color: color-mix(in srgb, var(--ide-accent) 80%, #000 20%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-primary:hover {
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--ide-accent) 45%, transparent),
+              inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-toolbar .btn-primary { background: #ffea00; border-color: #ffea00; box-shadow: none; }
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-toolbar .btn-primary { background: linear-gradient(180deg, #2f81f7, #0969da); border-color: #0969da; }
+/* Toolbar toggle buttons (Wrap / Split View / Outline) — clear on/off state */
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn.active {
+  color: var(--ide-fg);
+  border-color: var(--ide-accent);
+  background: color-mix(in srgb, var(--ide-accent) 16%, transparent);
+}
+/* Challenge (Labs) IDE — same accessibility guarantee for the judge button */
+.ny-challenge-ide[data-theme="high-contrast"] .challenge-ide-wrap .btn-primary { color: #000; background: #ffea00; border-color: #ffea00; }
+
+/* 5 ─ Activity rail — indicator glide
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-activity-btn { position: relative; }
+:is(#pg-ide,#ar-ide) .ide-activity-btn::before {
+  content: ""; position: absolute; left: -4px; top: 50%;
+  width: 2px; height: 0; border-radius: 2px;
+  background: var(--ide-fg);
+  transform: translateY(-50%);
+  transition: height var(--ny-med) var(--ny-spring);
+}
+:is(#pg-ide,#ar-ide) .ide-activity-btn.active::before { height: 60%; }
+:is(#pg-ide,#ar-ide) .ide-activity-btn > span { transition: transform var(--ny-med) var(--ny-spring); }
+:is(#pg-ide,#ar-ide) .ide-activity-btn:hover > span { transform: translateY(-1px) scale(1.06); }
+
+/* 6 ─ Explorer — file-row micro-interactions
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-file { transition: background var(--ny-quick) ease, color var(--ny-quick) ease, transform var(--ny-quick) var(--ny-out), box-shadow var(--ny-quick) ease; }
+:is(#pg-ide,#ar-ide) .ide-file:hover { transform: translateX(2px); }
+:is(#pg-ide,#ar-ide) .ide-file:active { transform: translateX(2px) scale(.99); }
+:is(#pg-ide,#ar-ide) .ide-file.active { box-shadow: inset 2px 0 var(--ide-accent); }
+:is(#pg-ide,#ar-ide) .ide-file .f-del {
+  transform: scale(.85);
+  transition: opacity var(--ny-quick) ease, transform var(--ny-quick) var(--ny-spring),
+              background var(--ny-quick) ease, color var(--ny-quick) ease;
+}
+:is(#pg-ide,#ar-ide) .ide-file:hover .f-del, :is(#pg-ide,#ar-ide) .ide-file.active .f-del { transform: scale(1); }
+
+/* 7 ─ Splitters & grip affordances
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-split { transition: background var(--ny-quick) ease; }
+:is(#pg-ide,#ar-ide) .ide-split::after { transition: background var(--ny-quick) ease, width var(--ny-med) var(--ny-out); }
+:is(#pg-ide,#ar-ide) .ide-split:hover::after, :is(#pg-ide,#ar-ide) .ide-split.dragging::after { width: 64px; }
+:is(#pg-ide,#ar-ide) > .ide-vgrip { transition: background var(--ny-quick) ease; }
+:is(#pg-ide,#ar-ide) > .ide-vgrip .ide-vgrip-dots {
+  position: absolute; top: 50%; left: 50%;
+  width: 3px; height: 21px;
+  transform: translate(-50%, -50%);
+  background-image: radial-gradient(circle, var(--ide-muted) 1px, transparent 1.35px);
+  background-size: 3px 4px;
+  background-position: center;
+  opacity: .38;
+  transition: opacity var(--ny-quick) ease;
+  pointer-events: none;
+}
+:is(#pg-ide,#ar-ide) > .ide-vgrip:hover .ide-vgrip-dots,
+:is(#pg-ide,#ar-ide) > .ide-vgrip.dragging .ide-vgrip-dots,
+:is(#pg-ide,#ar-ide) > .ide-vgrip:focus-visible .ide-vgrip-dots { opacity: .95; }
+:is(#pg-ide,#ar-ide) > .ide-vgrip.dragging { background: color-mix(in srgb, var(--ide-accent) 14%, var(--ide-toolbar)); }
+
+/* 8 ─ Sidebar collapse / terminal reset animation hooks (JS-toggled)
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide).explorer-anim { transition: grid-template-columns .34s var(--ny-spring); }
+:is(#pg-ide,#ar-ide).explorer-anim > .ide-main { transition: opacity .2s ease; }
+:is(#pg-ide,#ar-ide) .ide-term.resize-anim {
+  transition: flex-basis .28s var(--ny-spring), height .28s var(--ny-spring);
+}
+:is(#pg-ide,#ar-ide) .ide-term.no-anim { transition: none !important; }
+
+/* 9 ─ Terminal & console refinements
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-ttab { transition: color var(--ny-quick) ease, border-color var(--ny-quick) ease, background var(--ny-quick) ease; position: relative; }
+:is(#pg-ide,#ar-ide) .ide-ttab.active { animation: nyTabGlow .4s var(--ny-out); }
+@keyframes nyTabGlow {
+  0% { text-shadow: 0 0 12px color-mix(in srgb, var(--term-accent) 70%, transparent); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+:is(#pg-ide,#ar-ide) .ide-term .code-console > span { animation: nyConsoleIn .16s ease-out both; }
+@keyframes nyConsoleIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+:is(#pg-ide,#ar-ide) .ide-term-command { transition: border-color var(--ny-med) ease, background var(--ny-med) ease; }
+:is(#pg-ide,#ar-ide) .ide-term-command:focus-within { border-top-color: color-mix(in srgb, var(--term-accent) 55%, var(--term-border)); }
+:is(#pg-ide,#ar-ide) .ide-term-command input { transition: color var(--ny-quick) ease; }
+:is(#pg-ide,#ar-ide) .ide-term-command button { transition: background var(--ny-quick) ease, border-color var(--ny-quick) ease, transform var(--ny-quick) var(--ny-out); }
+:is(#pg-ide,#ar-ide) .ide-term-command button:hover { transform: translateY(-1px); }
+:is(#pg-ide,#ar-ide) .ide-term-command button:active { transform: scale(.96); }
+:is(#pg-ide,#ar-ide) .ide-stdin { transition: background var(--ny-quick) ease; }
+:is(#pg-ide,#ar-ide) .ide-stdin:focus-visible { outline: 1px solid color-mix(in srgb, var(--term-accent) 60%, transparent); outline-offset: -1px; }
+
+/* 10 ─ Status bar — sheen, live pulse
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-status {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  transition: background var(--ny-med) ease;
+}
+:is(#pg-ide,#ar-ide) .ide-status .badge,
+:is(#pg-ide,#ar-ide) .ide-status .st-item { transition: color var(--ny-quick) ease, opacity var(--ny-quick) ease; }
+:is(#pg-ide,#ar-ide) .ide-status .badge-info { animation: nyStatusPulse 1.6s ease-in-out infinite; }
+@keyframes nyStatusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .62; }
+}
+:is(#pg-ide,#ar-ide) .ide-status select { border-radius: 3px; transition: background var(--ny-quick) ease; }
+
+/* 11 ─ Overlay scrollbars everywhere inside the IDE
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-files,
+:is(#pg-ide,#ar-ide) .code-console,
+:is(#pg-ide,#ar-ide) .ide-stdin,
+:is(#pg-ide,#ar-ide) .ide-debug-events,
+:is(#pg-ide,#ar-ide) .ide-outline,
+:is(#pg-ide,#ar-ide) .ide-tabs,
+:is(#pg-ide,#ar-ide) .cse-suggest,
+:is(#pg-ide,#ar-ide) .ide-minimap,
+.pkg-body, .pkg-log, .ide-picker-results {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ide-fg, #d4d4d4) 22%, transparent) transparent;
+}
+:is(#pg-ide,#ar-ide) .ide-files::-webkit-scrollbar,
+:is(#pg-ide,#ar-ide) .code-console::-webkit-scrollbar,
+:is(#pg-ide,#ar-ide) .ide-stdin::-webkit-scrollbar,
+:is(#pg-ide,#ar-ide) .ide-debug-events::-webkit-scrollbar,
+:is(#pg-ide,#ar-ide) .ide-outline::-webkit-scrollbar,
+:is(#pg-ide,#ar-ide) .ide-tabs::-webkit-scrollbar,
+:is(#pg-ide,#ar-ide) .cse-suggest::-webkit-scrollbar,
+:is(#pg-ide,#ar-ide) .ide-minimap::-webkit-scrollbar,
+.pkg-body::-webkit-scrollbar, .pkg-log::-webkit-scrollbar, .ide-picker-results::-webkit-scrollbar {
+  width: 10px; height: 10px;
+}
+:is(#pg-ide,#ar-ide) .ide-files::-webkit-scrollbar-thumb,
+:is(#pg-ide,#ar-ide) .code-console::-webkit-scrollbar-thumb,
+:is(#pg-ide,#ar-ide) .ide-stdin::-webkit-scrollbar-thumb,
+:is(#pg-ide,#ar-ide) .ide-debug-events::-webkit-scrollbar-thumb,
+:is(#pg-ide,#ar-ide) .ide-outline::-webkit-scrollbar-thumb,
+:is(#pg-ide,#ar-ide) .ide-tabs::-webkit-scrollbar-thumb,
+:is(#pg-ide,#ar-ide) .cse-suggest::-webkit-scrollbar-thumb,
+:is(#pg-ide,#ar-ide) .ide-minimap::-webkit-scrollbar-thumb,
+.pkg-body::-webkit-scrollbar-thumb, .pkg-log::-webkit-scrollbar-thumb, .ide-picker-results::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ide-fg, #d4d4d4) 16%, transparent);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+:is(#pg-ide,#ar-ide) .ide-files::-webkit-scrollbar-thumb:hover,
+:is(#pg-ide,#ar-ide) .code-console::-webkit-scrollbar-thumb:hover,
+:is(#pg-ide,#ar-ide) .ide-stdin::-webkit-scrollbar-thumb:hover,
+:is(#pg-ide,#ar-ide) .ide-debug-events::-webkit-scrollbar-thumb:hover,
+:is(#pg-ide,#ar-ide) .ide-outline::-webkit-scrollbar-thumb:hover,
+:is(#pg-ide,#ar-ide) .ide-tabs::-webkit-scrollbar-thumb:hover,
+:is(#pg-ide,#ar-ide) .cse-suggest::-webkit-scrollbar-thumb:hover,
+.pkg-body::-webkit-scrollbar-thumb:hover, .pkg-log::-webkit-scrollbar-thumb:hover, .ide-picker-results::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ide-fg, #d4d4d4) 32%, transparent);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+:is(#pg-ide,#ar-ide) .ide-files::-webkit-scrollbar-track,
+:is(#pg-ide,#ar-ide) .code-console::-webkit-scrollbar-track,
+:is(#pg-ide,#ar-ide) .ide-stdin::-webkit-scrollbar-track,
+:is(#pg-ide,#ar-ide) .ide-debug-events::-webkit-scrollbar-track,
+:is(#pg-ide,#ar-ide) .ide-outline::-webkit-scrollbar-track { background: transparent; }
+
+/* 12 ─ Modals, pickers & toasts — entrance easing
+   ------------------------------------------------------------------ */
+.pkg-overlay { animation: nyOverlayIn .2s ease-out; backdrop-filter: blur(7px) saturate(1.15); -webkit-backdrop-filter: blur(7px) saturate(1.15); }
+.pkg-panel { animation: nyPanelIn .34s var(--ny-spring); }
+@keyframes nyOverlayIn { from { opacity: 0; } }
+@keyframes nyPanelIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pkg-panel .pkg-head h3 { animation: none; }
+.toast { animation: nyToastIn .32s var(--ny-spring); }
+@keyframes nyToastIn {
+  from { opacity: 0; transform: translateX(16px) scale(.97); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+:is(#pg-ide,#ar-ide) .ide-picker-panel { border-radius: 8px; overflow: hidden; }
+:is(#pg-ide,#ar-ide) .ide-picker-item,
+.ide-picker-item { transition: background var(--ny-quick) ease, color var(--ny-quick) ease, padding-left var(--ny-quick) var(--ny-out); }
+:is(#pg-ide,#ar-ide) .ide-picker-item:hover, .ide-picker-item:hover { padding-left: 12px; }
+:is(#pg-ide,#ar-ide) .cse-suggest { animation: nyPanelIn .22s var(--ny-out); }
+:is(#pg-ide,#ar-ide) .ide-outline { animation: nyOutlineIn .26s var(--ny-out); }
+@keyframes nyOutlineIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 13 ─ Editor — selection, caret, gutter, minimap, suggestions
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .cse-text::selection,
+:is(#pg-ide,#ar-ide) .cse-text::selection { background: color-mix(in srgb, var(--ide-accent) 40%, transparent); }
+:is(#pg-ide,#ar-ide) .cse-text::-moz-selection { background: color-mix(in srgb, var(--ide-accent) 40%, transparent); }
+:is(#pg-ide,#ar-ide) .cse-gutter { transition: color var(--ny-med) ease; }
+:is(#pg-ide,#ar-ide) .cse-active { transition: background .12s ease; }
+:is(#pg-ide,#ar-ide) .ide-minimap { transition: opacity var(--ny-med) ease; }
+:is(#pg-ide,#ar-ide) .ide-minimap:hover { opacity: 1; }
+:is(#pg-ide,#ar-ide) .ide-minimap-line { transition: width .18s var(--ny-out); }
+:is(#pg-ide,#ar-ide) .cse-suggest-item { transition: background .1s ease, color .1s ease; }
+
+/* 14 ─ Challenge (Labs) IDE — shared polish
+   ------------------------------------------------------------------ */
+.ny-challenge-ide { border-radius: 12px; }
+.ny-challenge-ide .challenge-ide-head { transition: background var(--ny-med) ease; }
+.ny-challenge-ide .term-bar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+.ny-challenge-ide .term-dots i {
+  opacity: .8;
+  transition: opacity var(--ny-quick) ease, transform var(--ny-med) var(--ny-spring);
+}
+.ny-challenge-ide:hover .term-dots i { opacity: 1; }
+.ny-challenge-ide .term-dots i:nth-child(2) { transition-delay: .04s; }
+.ny-challenge-ide .term-dots i:nth-child(3) { transition-delay: .08s; }
+.ny-challenge-ide .term .code-console > span { animation: nyConsoleIn .16s ease-out both; }
+.ny-challenge-ide .test-row { transition: border-color var(--ny-med) ease, transform var(--ny-med) var(--ny-out), box-shadow var(--ny-med) ease; }
+.ny-challenge-ide .test-row.pass { animation: nyRowPass .5s var(--ny-out); }
+.ny-challenge-ide .test-row.fail { animation: nyRowFail .44s var(--ny-out); }
+@keyframes nyRowPass {
+  0% { transform: translateX(-4px); box-shadow: inset 3px 0 0 rgba(30, 158, 123, .8); }
+  100% { transform: translateX(0); box-shadow: inset 3px 0 0 rgba(30, 158, 123, 0); }
+}
+@keyframes nyRowFail {
+  0% { transform: translateX(-4px); box-shadow: inset 3px 0 0 rgba(214, 58, 58, .8); }
+  100% { transform: translateX(0); box-shadow: inset 3px 0 0 rgba(214, 58, 58, 0); }
+}
+.ny-challenge-ide .challenge-theme-control select { transition: border-color var(--ny-quick) ease, box-shadow var(--ny-quick) ease; }
+.ny-challenge-ide .challenge-theme-control select:focus-visible { outline: 2px solid var(--ide-accent); outline-offset: 1px; }
+
+/* 15 ─ Reduced-motion safety — everything above becomes inert
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  :is(#pg-ide,#ar-ide) *, :is(#pg-ide,#ar-ide) *::before, :is(#pg-ide,#ar-ide) *::after,
+  .ny-challenge-ide *, .ny-challenge-ide *::before, .ny-challenge-ide *::after,
+  .pkg-overlay, .pkg-panel, .pkg-body, .pkg-log, .ide-picker-results, .toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   16 ─ Page-level polish for the Computer Science IDE pages
+   (cs-playground + cs-labs + cs-challenge share this sheet).
+   Uses the official Nerdlyy paper/ink/coral palette only.
+   ========================================================================== */
+.pg-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+.pg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 8px;
+  border: 1px solid var(--line-soft, #CBD5E4);
+  border-radius: 999px;
+  background: var(--panel, #fff);
+  box-shadow: 0 1px 3px rgba(23, 39, 71, .05);
+  color: var(--text-2, #43536E);
+  font: 600 11.5px/1.2 var(--font);
+  letter-spacing: .01em;
+  transition: transform .18s cubic-bezier(.22,.61,.36,1), box-shadow .18s ease, border-color .18s ease;
+}
+.pg-chip img { border-radius: 4px; flex: none; }
+.pg-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(141, 181, 244, .85);
+  box-shadow: 0 4px 12px rgba(23, 39, 71, .09);
+}
+@media (max-width: 700px) {
+  .pg-chip-row { display: none; }
+}
+
+/* Labs banner — smoother hover, arrow nudge (theme unchanged) */
+.pg-banner {
+  transition: transform .22s cubic-bezier(.22,.61,.36,1), box-shadow .22s ease, filter .22s ease;
+}
+.pg-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(23, 39, 71, .18);
+}
+.pg-banner > span:last-child { transition: transform .22s cubic-bezier(.22,.61,.36,1); }
+.pg-banner:hover > span:last-child { transform: translateX(4px); }
+
+/* Challenge cards — Apple-grade hover lift (Labs catalogue) */
+.grid-cards .card { transition: transform .2s cubic-bezier(.22,.61,.36,1), box-shadow .24s ease, border-color .2s ease; }
+.grid-cards .card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(23, 39, 71, .12); }
+.grid-cards .card:active { transform: translateY(-1px) scale(.995); }
+.grid-cards .card .go svg, .grid-cards .card .go .ic-slot { transition: transform .2s cubic-bezier(.22,.61,.36,1); }
+.grid-cards .card:hover .go svg, .grid-cards .card:hover .go .ic-slot { transform: translateX(3px); }

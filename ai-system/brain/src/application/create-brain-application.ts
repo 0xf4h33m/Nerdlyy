@@ -33,6 +33,7 @@ export interface BrainApplicationOptions {
   readonly maxMessageChars?: number;
   readonly contextMessageLimit?: number;
   readonly learnerMemoryLimit?: number;
+  readonly sessionQueueTimeoutMs?: number;
 }
 
 export interface CreateSessionInput extends CreateSessionRequest {
@@ -196,9 +197,11 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
   const maxMessageChars = options.maxMessageChars ?? 12_000;
   const contextMessageLimit = options.contextMessageLimit ?? 12;
   const learnerMemoryLimit = options.learnerMemoryLimit ?? 16;
+  const sessionQueueTimeoutMs = options.sessionQueueTimeoutMs ?? 15_000;
   if (!Number.isSafeInteger(maxMessageChars) || maxMessageChars < 1 || maxMessageChars > 12_000
     || !Number.isSafeInteger(contextMessageLimit) || contextMessageLimit < 0 || contextMessageLimit > 100
     || !Number.isSafeInteger(learnerMemoryLimit) || learnerMemoryLimit < 0 || learnerMemoryLimit > 100
+    || !Number.isSafeInteger(sessionQueueTimeoutMs) || sessionQueueTimeoutMs < 1 || sessionQueueTimeoutMs > 2_147_483_647
     || typeof profile.id !== 'string' || !profile.id.trim() || profile.id.length > 100) {
     throw new TypeError('Brain application limits and teaching profile ID are invalid.');
   }
@@ -711,14 +714,24 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
     const sessionQueueKey = JSON.stringify([
       principal.applicationId, principal.tenantId, principal.userId ?? null, sessionId,
     ]);
-    const controller = new AbortController();
-    const release = await acquireSessionQueue(sessionQueues, sessionQueueKey, controller.signal, () => false);
+    const waitSignal = AbortSignal.timeout(sessionQueueTimeoutMs);
+    let release: (() => void) | undefined;
     try {
+      release = await acquireSessionQueue(sessionQueues, sessionQueueKey, waitSignal, () => false)
+        .catch((error: unknown) => {
+          if (!waitSignal.aborted) throw error;
+          throw new BrainError(
+            'PERSISTENCE_UNAVAILABLE',
+            'The session is still processing an earlier turn and could not be closed yet.',
+            true,
+            { cause: error instanceof Error ? error : undefined },
+          );
+        });
       return await ports.sessions.close(sessionScope(principal, sessionId), ports.clock.now().toISOString());
     } catch (error) {
       throw persistenceError(error, 'The session could not be closed.');
     } finally {
-      release();
+      release?.();
     }
   }
 

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Quantity &amp; Unit Analyzer — sort quantities into base and derived, assemble the newton, joule and pascal from base units, and test defining equations for unit consistency.">
+<title>Quantity &amp; Unit Analyzer — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Quantity &amp; Unit Analyzer — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Quantity &amp; Unit Analyzer — sort quantities into base and derived, assemble the newton, joule and pascal from base units, and test defining equations for unit consistency.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quantity &amp; Unit Analyzer — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Quantity &amp; Unit Analyzer — sort quantities into base and derived, assemble the newton, joule and pascal from base units, and test defining equations for unit consistency.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/quantities-units.js"></script>
+<script defer src="../js/labs/quantities-units.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Quantity &amp; Unit Analyzer</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 1 · Measurements</span>
+      </div>
+      <h1>Quantity &amp; Unit Analyzer</h1>
+      <p class="desc">Sort quantities into base and derived, then assemble derived units from base units and check definitions for unit consistency.</p>
+      <div class="meta-row">
+        <span><a href="../topics/physical-quantities.html">Lesson: Physical Quantities &amp; Unit Analysis</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Physics speaks in <strong>physical quantities</strong> — a number locked to a unit. Seven of those quantities are
+      <strong>base quantities</strong> (length, mass, time, electric current, temperature, amount of substance, luminous
+      intensity) defined independently; everything else is <strong>derived</strong> from them by multiplication and division.
+      Force is defined by F = ma, so its unit is built the same way: 1 N = 1 kg·m·s⁻². Energy, power and pressure follow
+      the same algebra from their own definitions.</p>
+      <p>That algebra gives you a free error-check: a defining equation must be <strong>unit-homogeneous</strong> — every
+      term, both sides, same units. v = v₀ + a·t passes because a·t has units (m/s²)·s = m/s, a speed. The corrupted
+      v = v₀ + a·t² fails: a·t² is a length, and lengths cannot be added to speeds. This lab trains all three skills —
+      classifying quantities, assembling derived units, and auditing equations.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Newton (from F = ma)</span>1 N = 1 kg·m·s<sup>-2</sup></div>
+        <div class="eq"><span class="what">Joule (from W = F·S)</span>1 J = 1 N·m = 1 kg·m<sup>2</sup>·s<sup>-2</sup></div>
+        <div class="eq"><span class="what">Watt (from P = W/t)</span>1 W = 1 J/s = 1 kg·m<sup>2</sup>·s<sup>-3</sup></div>
+        <div class="eq"><span class="what">Pascal (from p = F/A)</span>1 Pa = 1 N/m<sup>2</sup> = 1 kg·m<sup>-1</sup>·s<sup>-2</sup></div>
+        <div class="eq"><span class="what">Coulomb (from Q = I·t)</span>1 C = 1 A·s</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Conventions.</strong> Base units are the seven SI pillars (note: the kilogram, not the gram, is the base unit of mass).
+        Dimension maps here track M, L, T and I (current); temperature, mole and candela appear in the sorter but are not
+        needed to build the six derived units in the assembler.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Quantity and unit analyzer display"></canvas>
+            <div class="sim-badge" id="sim-badge">Sorter</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Unit bank</h3><span class="tiny muted">reference table</span></div>
+            <div class="panel-body">
+              <div class="table-wrap" style="border:0">
+                <table class="data" aria-label="SI unit bank">
+                  <thead><tr><th class="txt">Unit</th><th class="txt">Quantity</th><th>In base units</th></tr></thead>
+                  <tbody>
+                    <tr><td class="txt">m, kg, s, A, K, mol, cd</td><td class="txt">the seven base units</td><td>— (they are the base)</td></tr>
+                    <tr><td class="txt">N (newton)</td><td class="txt">force</td><td>kg·m·s<sup>-2</sup></td></tr>
+                    <tr><td class="txt">J (joule)</td><td class="txt">energy, work</td><td>kg·m<sup>2</sup>·s<sup>-2</sup></td></tr>
+                    <tr><td class="txt">W (watt)</td><td class="txt">power</td><td>kg·m<sup>2</sup>·s<sup>-3</sup></td></tr>
+                    <tr><td class="txt">Pa (pascal)</td><td class="txt">pressure</td><td>kg·m<sup>-1</sup>·s<sup>-2</sup></td></tr>
+                    <tr><td class="txt">C (coulomb)</td><td class="txt">charge</td><td>A·s</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Mode</h3></div>
+            <div class="panel-body">
+              <div class="btn-row" style="margin:0">
+                <button class="btn btn-primary" id="mode-sort" type="button">Sorter</button>
+                <button class="btn btn-ghost" id="mode-build" type="button">Assembler</button>
+                <button class="btn btn-ghost" id="mode-check" type="button">Equation check</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-sort">
+            <div class="panel-head"><h3>Sorter</h3><span class="tiny muted">base or derived?</span></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Each card names a quantity with its unit. Decide whether it is one of the
+              seven <strong>base</strong> quantities or a <strong>derived</strong> one.</p>
+              <div class="btn-row">
+                <button class="btn btn-ink" id="pick-base" type="button">Base quantity</button>
+                <button class="btn btn-ghost" id="pick-derived" type="button">Derived quantity</button>
+              </div>
+              <button class="btn btn-primary" id="sort-next" type="button" style="display:none;margin-top:10px">Next card</button>
+              <div class="kv-grid" style="margin-top:12px">
+                <div class="kv hl"><div class="k">Score</div><div class="v" id="m-score">0 / 0</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-build" style="display:none">
+            <div class="panel-head"><h3>Assembler</h3><span class="tiny muted">build derived units</span></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0" id="build-target">Build <strong>1 newton (N)</strong> from base units.</p>
+              <div class="control-group">
+                <div class="control-group-title">Base-unit exponents</div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                  <div style="text-align:center"><div class="tiny muted" style="margin-bottom:4px">kg</div>
+                    <div class="btn-row" style="justify-content:center;margin:0">
+                      <button class="btn btn-ghost btn-sm" id="exp-kg-minus" type="button" aria-label="decrease kilogram exponent">−</button>
+                      <span class="num-input" id="exp-kg-val" style="width:38px;text-align:center;display:inline-block;padding:6px 0">0</span>
+                      <button class="btn btn-ghost btn-sm" id="exp-kg-plus" type="button" aria-label="increase kilogram exponent">+</button>
+                    </div></div>
+                  <div style="text-align:center"><div class="tiny muted" style="margin-bottom:4px">m</div>
+                    <div class="btn-row" style="justify-content:center;margin:0">
+                      <button class="btn btn-ghost btn-sm" id="exp-m-minus" type="button" aria-label="decrease metre exponent">−</button>
+                      <span class="num-input" id="exp-m-val" style="width:38px;text-align:center;display:inline-block;padding:6px 0">0</span>
+                      <button class="btn btn-ghost btn-sm" id="exp-m-plus" type="button" aria-label="increase metre exponent">+</button>
+                    </div></div>
+                  <div style="text-align:center"><div class="tiny muted" style="margin-bottom:4px">s</div>
+                    <div class="btn-row" style="justify-content:center;margin:0">
+                      <button class="btn btn-ghost btn-sm" id="exp-s-minus" type="button" aria-label="decrease second exponent">−</button>
+                      <span class="num-input" id="exp-s-val" style="width:38px;text-align:center;display:inline-block;padding:6px 0">0</span>
+                      <button class="btn btn-ghost btn-sm" id="exp-s-plus" type="button" aria-label="increase second exponent">+</button>
+                    </div></div>
+                  <div style="text-align:center"><div class="tiny muted" style="margin-bottom:4px">A</div>
+                    <div class="btn-row" style="justify-content:center;margin:0">
+                      <button class="btn btn-ghost btn-sm" id="exp-A-minus" type="button" aria-label="decrease ampere exponent">−</button>
+                      <span class="num-input" id="exp-A-val" style="width:38px;text-align:center;display:inline-block;padding:6px 0">0</span>
+                      <button class="btn btn-ghost btn-sm" id="exp-A-plus" type="button" aria-label="increase ampere exponent">+</button>
+                    </div></div>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:12px">
+                <button class="btn btn-primary" id="build-check" type="button">Check</button>
+                <button class="btn btn-ghost" id="build-new" type="button">New target</button>
+              </div>
+              <div class="kv-grid" style="margin-top:12px">
+                <div class="kv hl"><div class="k">Built successfully</div><div class="v" id="m-build">0 / 0</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-check" style="display:none">
+            <div class="panel-head"><h3>Equation check</h3><span class="tiny muted">homogeneity audit</span></div>
+            <div class="panel-body">
+              <label class="field" for="eq-select"><span class="field-label"><span class="name">Candidate equation</span></span>
+                <select class="select-input" id="eq-select"></select></label>
+              <p class="small" style="margin-top:10px">Predict the dimensions of every term, then reveal the verdict —
+              including two classic broken formulas and the force-versus-energy trap.</p>
+              <button class="btn btn-primary" id="eq-check" type="button">Check homogeneity</button>
+              <div id="eq-note" style="display:none;margin-top:12px"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>How am I doing</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Sorter score</div><div class="v" id="m-streak">—</div></div>
+                <div class="kv"><div class="k">Assembler built</div><div class="v" id="m-tried">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Switch modes above — the canvas re-draws for each activity.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note note-warn" style="margin-top:18px">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+        <p><strong>Try this.</strong> In the Assembler, build the watt twice: once directly from kg·m²·s⁻³, and once by
+        remembering it as J/s — then check the Unit Bank to see they are the same expression. In the Equation check,
+        find the two formulas that fail, and say <em>which term</em> breaks each one before you reveal the answer.</p>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you check</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">The joule in base units is kg·m²·s<sup>n</sup>. A newton is kg·m·s⁻², and a joule is
+          a newton-metre — so what is <strong>n</strong>, the exponent of the second?</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. -2" aria-label="Predicted exponent of the second in the joule">
+            <span class="muted small">(exponent)</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Sort a full deck, assemble at least three derived units, and catch both
+              broken equations, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/si-units-prefixes.html">SI Units, Prefixes &amp; Conversions lesson</a></li>
+                <li><a href="../labs/unit-converter.html">Unit Conversion Bench lab</a></li>
+                <li><a href="../topics/dimensional-analysis.html">Dimensional Analysis lesson</a> — the M, L, T generalization</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

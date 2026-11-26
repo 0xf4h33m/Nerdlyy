@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Magnetic Flux Lab — tilt a loop in a uniform field, vary B and area, and watch the weber meter read Phi = BA cos theta; multiply by N turns for the flux linkage.">
+<title>Magnetic Flux Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Magnetic Flux Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Magnetic Flux Lab — tilt a loop in a uniform field, vary B and area, and watch the weber meter read Phi = BA cos theta; multiply by N turns for the flux linkage.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Magnetic Flux Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Magnetic Flux Lab — tilt a loop in a uniform field, vary B and area, and watch the weber meter read Phi = BA cos theta; multiply by N turns for the flux linkage.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/magnetic-flux.js"></script>
+<script defer src="../js/labs/magnetic-flux.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Magnetic Flux Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 10 · Electromagnetism</span>
+      </div>
+      <h1>Magnetic Flux Lab</h1>
+      <p class="desc">Tilt a loop in a field, vary B, and watch Φ = BA cos θ with the weber meter respond.</p>
+      <div class="meta-row">
+        <span><a href="../topics/magnetic-flux.html">Lesson: Magnetic Flux &amp; Flux Linkage</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Magnetic flux is the answer to a single question: <strong>how much field threads this loop?</strong> Take the component of B along the
+      loop's normal (the arrow n̂ perpendicular to its face), multiply by the area, and you have Φ = BA cos θ — measured in webers
+      (1 Wb = 1 T·m²). Picture it as counting field lines: at θ = 0 the loop faces the field squarely and every nearby line passes through
+      its opening; tilt it and the effective area shrinks as cos θ; at θ = 90° the lines run in the plane of the loop and the flux dies to
+      zero, no matter how strong B is.</p>
+      <p>Flux alone is a snapshot. Wrap the same loop into a <strong>coil</strong> of N turns and every turn links the same flux, so the quantity that
+      matters is the <strong>flux linkage</strong> NΦ. Linkage is the bookkeeping entry whose <em>rate of change</em> becomes an induced EMF in Faraday's
+      law — which is why this lab hands you three ways to change Φ: strengthen the field (B), resize the loop (A) and tilt it (θ). Any of
+      them changing in time is a generator in disguise.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Magnetic flux (θ between B and the normal n̂)</span>Φ = B A cos θ</div>
+        <div class="eq"><span class="what">Unit</span>1 weber = 1 T·m²</div>
+        <div class="eq"><span class="what">Flux linkage of an N-turn coil</span>N Φ</div>
+        <div class="eq"><span class="what">Effective (projected) area</span>A cos θ</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The field is perfectly uniform over the loop (a real solenoid interior, not a bar magnet's fringing
+        field), the wire is thin, and the "field-line count" on screen is a visualisation of Φ ∝ cos θ, not a literal line density. Flux can be
+        negative: it simply means you chose the normal the other way — the loop is the same, the bookkeeping flipped.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="A tilted wire loop in a uniform horizontal magnetic field with field lines threading it"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Flux versus tilt angle</h3><span class="tiny muted">the cosine curve</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of magnetic flux against tilt angle, a cosine curve"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">Press Run to sweep the tilt and watch the marker slide down the cosine curve —
+              from full flux BA at θ = 0° to zero at θ = 90°, then back.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="B"><span class="field-label"><span class="name">Field strength B</span><span class="val" id="B-val">0.60 T</span></span>
+                <input type="range" id="B" min="0" max="1.5" step="0.05" value="0.6"></label>
+              <label class="field" for="side"><span class="field-label"><span class="name">Loop side length</span><span class="val" id="side-val">10.0 cm</span></span>
+                <input type="range" id="side" min="0.03" max="0.20" step="0.005" value="0.10"></label>
+              <label class="field" for="theta"><span class="field-label"><span class="name">Tilt angle θ (n̂ from B)</span><span class="val" id="theta-val">0°</span></span>
+                <input type="range" id="theta" min="0" max="90" step="1" value="0"></label>
+              <label class="field" for="turns"><span class="field-label"><span class="name">Coil turns N</span><span class="val" id="turns-val">50 turns</span></span>
+                <input type="range" id="turns" min="1" max="500" step="1" value="50"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Weber meter</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Flux Φ = BA cos θ</div><div class="v" id="m-phi">—</div></div>
+                <div class="kv"><div class="k">Flux linkage NΦ</div><div class="v" id="m-link">—</div></div>
+                <div class="kv"><div class="k">Effective area A cos θ</div><div class="v" id="m-aeff">—</div></div>
+                <div class="kv"><div class="k">Loop area A</div><div class="v" id="m-area">—</div></div>
+                <div class="kv"><div class="k">Field lines threading</div><div class="v" id="m-lines">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Coral lines thread the loop's opening; gray lines pass by in its plane.
+              Mint arrow = the loop's normal n̂; the shaded face brightens with |cos θ|.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With the defaults (B = 0.60 T, side = 10 cm, θ = 0°) the meter reads Φ = 6.0×10⁻³ Wb. Tilt to
+            60°: cos 60° = 0.5, so the flux halves to 3.0×10⁻³ Wb. Keep tilting to 90° — the field is still 0.60 T, yet Φ = 0. Now crank
+            the turns to 200 and return to θ = 0°: the linkage NΦ jumps to 1.2 Wb while Φ itself is unchanged.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">With <strong>B = 0.60 T</strong>, a <strong>10 cm</strong> square loop (A = 0.010 m²) and
+              <strong>θ = 0°</strong> (the defaults), work out Φ = BA cos θ and predict the reading.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 6" aria-label="Predicted flux in milliwebers">
+                <span class="muted small">mWb</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Sweep the tilt with Run, resize the loop, double B, count threading lines, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/magnetic-flux.html">Magnetic Flux &amp; Flux Linkage lesson</a></li>
+                <li><a href="../labs/faraday.html">Faraday Induction Lab</a> — what happens when Φ changes</li>
+                <li><a href="../labs/lenz.html">Lenz’s Law Lab</a> — which way the induced current fights back</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

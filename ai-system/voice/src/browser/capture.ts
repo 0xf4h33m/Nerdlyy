@@ -132,6 +132,8 @@ export class BrowserAudioCapture implements VoiceCaptureProvider {
     const unbindData = recorder.onData(onData);
     const unbindError = recorder.onError(onError);
     const unbindStop = recorder.onStop(onStop);
+    // Register cancellation before the awaited monitor setup so an abort during setup is never missed.
+    options.signal.addEventListener('abort', onAbort, { once: true });
     try {
       stopMeter = await this.#platform.monitorActivity?.(stream, this.#vadOptions, (event) => {
         if (!Value.Check(VoiceActivityEventSchema, event)) fail(new VoiceError('INVALID_PROVIDER_OUTPUT', 'Voice activity event is malformed.'));
@@ -139,7 +141,12 @@ export class BrowserAudioCapture implements VoiceCaptureProvider {
       }) ?? (() => {});
     }
     catch { stopMeter = () => {}; }
-    options.signal.addEventListener('abort', onAbort, { once: true });
+    if (options.signal.aborted) {
+      try { stopMeter(); } catch { /* Tracks and queues are released by fail(). */ }
+      const cancelled = new VoiceError('REQUEST_CANCELLED', 'Microphone recording was cancelled.');
+      fail(cancelled);
+      throw cancelled;
+    }
     try { recorder.start(options.timesliceMs ?? 250); }
     catch (error) { fail(error); throw new VoiceError('DEVICE_UNAVAILABLE', 'Microphone recording could not start.', { cause: error }); }
 
@@ -149,7 +156,11 @@ export class BrowserAudioCapture implements VoiceCaptureProvider {
       stop: async () => {
         if (closed) return;
         if (recorder.state === 'inactive') { release(); return; }
-        recorder.stop();
+        try { recorder.stop(); }
+        catch (error) {
+          fail(error);
+          throw new VoiceError('DEVICE_UNAVAILABLE', 'Microphone recording could not be stopped.', { cause: error });
+        }
         await waitForStop(stopped);
       },
       cancel: async () => { await cancelInternal(); },

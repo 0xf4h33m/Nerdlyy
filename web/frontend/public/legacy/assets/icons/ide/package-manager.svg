@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Package Manager</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#F2F5FA"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M40 8l29 16v32L40 72 11 56V24z" fill="#FFD166" stroke="#172747" stroke-width="5" stroke-linejoin="round"/><path d="M11 24l29 17 29-17M40 41v31M26 16l29 17" fill="none" stroke="#172747" stroke-width="4" stroke-linejoin="round"/><path d="M40 41l29-17" stroke="#FF6B50" stroke-width="5"/></g>
+</svg>

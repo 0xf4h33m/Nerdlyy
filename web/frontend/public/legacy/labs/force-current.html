@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Force on a Current-Carrying Wire Lab — send current through a wire between magnet poles: F = BIL sin θ with direction, then spin up a motor loop driven through a split-ring commutator.">
+<title>Force on a Current-Carrying Wire Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Force on a Current-Carrying Wire Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Force on a Current-Carrying Wire Lab — send current through a wire between magnet poles: F = BIL sin θ with direction, then spin up a motor loop driven through a split-ring commutator.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Force on a Current-Carrying Wire Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Force on a Current-Carrying Wire Lab — send current through a wire between magnet poles: F = BIL sin θ with direction, then spin up a motor loop driven through a split-ring commutator.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/force-current.js"></script>
+<script defer src="../js/labs/force-current.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Force on a Current-Carrying Wire Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 10 · Electromagnetism</span>
+      </div>
+      <h1>Force on a Current-Carrying Wire Lab</h1>
+      <p class="desc">Send current through a wire between magnet poles: F = BIL sin θ, direction and all.</p>
+      <div class="meta-row">
+        <span><a href="../topics/force-on-conductor.html">Lesson: Force on a Current-Carrying Conductor</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A current is charge in motion, and moving charges feel magnetic forces — so a wire carrying current through a field must feel
+      a push too. Summing q<span class="m">v</span>×<span class="m">B</span> over every charge in a length L of wire gives the
+      <strong>motor effect</strong>: F = BIL sin θ, perpendicular to both the wire and the field, with the direction from the right-hand rule
+      (or Fleming's left-hand rule: thumb = motion, first finger = field, second finger = current). The force is biggest when wire and
+      field are perpendicular, and vanishes when they are parallel.</p>
+      <p>Mount the wire on a spring between the poles and it visibly jumps the moment you switch on — up for one current direction,
+      down for the other. Now bend the wire into a loop and the two sides feel opposite forces: a couple that twists the loop. The
+      <strong>torque</strong> is τ = NBIA sin φ for N turns of area A, where φ is the angle between the coil's normal and the field. Left alone the
+      loop would flip to φ = 0 and stop — which is why real motors fit a <strong>split-ring commutator</strong>: every half turn it reverses the
+      current, so the torque never changes sense and the loop spins continuously. That is a DC motor, reduced to four parts.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Force on a straight wire (θ between wire and B)</span>F = B I L sin θ</div>
+        <div class="eq"><span class="what">Direction</span><span class="m">F</span> = I <span class="m">L</span> × <span class="m">B</span>&nbsp; (right-hand rule)</div>
+        <div class="eq"><span class="what">Torque on a coil (φ between coil normal and B)</span>τ = N B I A sin φ</div>
+        <div class="eq"><span class="what">Flux through the rotating coil</span>Φ = B A cos φ</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The pole gap provides an idealised uniform field; the wire is stiff and light, hung on a
+        linear spring so its steady displacement reads the force directly; the motor coil has fixed moment of inertia and viscous
+        bearing friction. Brushes are taken as frictionless and the commutation as instantaneous. The wire's jump is drawn slower
+        and softer than a real lab spring would move, so the direction and size of the force are easy to read.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Wire jumping between magnet poles, or a rotating motor loop with commutator"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Force or torque versus angle</h3><span class="tiny muted">sin θ in both</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of force or torque against angle"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">Wire mode: F = BIL sin θ over the wire–field angle. Motor mode: the
+              commutated torque |τ| never changes sign and repeats every 180° — that is what keeps the motor turning.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Mode</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-mode-wire" type="button">Wire jump</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-mode-motor" type="button">Motor loop</button>
+                </div>
+              </div>
+              <label class="field" for="I"><span class="field-label"><span class="name">Current I</span><span class="val" id="I-val">4.0 A</span></span>
+                <input type="range" id="I" min="0" max="8" step="0.1" value="4"></label>
+              <label class="field" for="B"><span class="field-label"><span class="name">Field strength B</span><span class="val" id="B-val">0.50 T</span></span>
+                <input type="range" id="B" min="0.05" max="1.5" step="0.05" value="0.5"></label>
+              <label class="field" for="L" id="row-L"><span class="field-label"><span class="name">Wire length L in the gap</span><span class="val" id="L-val">0.20 m</span></span>
+                <input type="range" id="L" min="0.05" max="0.5" step="0.01" value="0.2"></label>
+              <label class="field" for="theta" id="row-theta"><span class="field-label"><span class="name">Angle θ between wire and B</span><span class="val" id="theta-val">90°</span></span>
+                <input type="range" id="theta" min="0" max="90" step="5" value="90"></label>
+              <label class="field" for="turns" id="row-turns" style="display:none"><span class="field-label"><span class="name">Motor coil turns N</span><span class="val" id="turns-val">20 turns</span></span>
+                <input type="range" id="turns" min="1" max="100" step="1" value="20"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-ghost btn-sm" id="btn-flip-i" type="button">Current: out of page (⊙)</button>
+                <button class="btn btn-ghost btn-sm" id="btn-flip-b" type="button">Swap poles</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Force F = BIL sin θ</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">Force direction</div><div class="v" id="m-sense">—</div></div>
+                <div class="kv"><div class="k">Flux through coil BA cos φ</div><div class="v" id="m-flux">—</div></div>
+                <div class="kv"><div class="k">Motor torque (live)</div><div class="v" id="m-torque">—</div></div>
+                <div class="kv"><div class="k">Angular speed</div><div class="v" id="m-omega">—</div></div>
+                <div class="kv"><div class="k">Turns completed</div><div class="v" id="m-revs">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">N pole coral, S pole blue. The wire's steady jump height reads the force;
+              flip the current or the poles and it jumps the other way.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With the defaults (B = 0.5 T, I = 4 A, L = 0.20 m, θ = 90°) the wire jumps with F = 0.40 N.
+            Halve the current: the jump halves. Now drop θ to 30° — the force halves again, because only the perpendicular part of B
+            pushes. Then switch to motor-loop mode and watch the commutated torque keep the coil spinning.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">A wire with <strong>L = 0.20 m</strong> carries <strong>I = 4 A</strong> at
+              <strong>θ = 90°</strong> to a <strong>B = 0.5 T</strong> field (the defaults). Work out F = BIL sin θ.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.05" placeholder="e.g. 0.4" aria-label="Predicted force in newtons">
+                <span class="muted small">N</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Watch the wire jump both ways, sweep θ and I, spin the motor, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/force-on-conductor.html">Force on a Current-Carrying Conductor lesson</a></li>
+                <li><a href="../labs/magnetic-flux.html">Magnetic Flux Lab</a> — the BA cos φ that keeps appearing</li>
+                <li><a href="../labs/seismometer.html">Seismometer Lab</a> — the motor effect read backwards makes a sensor</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

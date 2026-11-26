@@ -39,6 +39,24 @@ describe('versioned board contracts', () => {
     expect(() => validateBoardPresentation(accessor)).toThrow(BoardError);
     expect(invoked).toBe(false);
   });
+
+  it('accepts the maximum block sizes allowed by the Brain v3 response contract', () => {
+    const filler = Array.from({ length: 195 }, (_, index) => ({ id: `fill-${index}`, type: 'paragraph', text: 'x' }));
+    const wideRows = [Array.from({ length: 20 }, () => 'c'.repeat(4_000))];
+    const tallRows = Array.from({ length: 200 }, () => ['x']);
+    const board = validateBoardPresentation({
+      version: '1', id: 'brain-limits', title: 'Brain limits',
+      steps: [{ id: 'limits', blocks: [
+        { id: 'long-paragraph', type: 'paragraph', text: 'p'.repeat(24_000) },
+        { id: 'long-math', type: 'math', expression: 'm'.repeat(10_000), display: true },
+        { id: 'long-code', type: 'code', code: 'c'.repeat(24_000) },
+        { id: 'wide-table', type: 'table', columns: Array.from({ length: 20 }, (_, index) => `col-${index}`), rows: wideRows },
+        { id: 'tall-table', type: 'table', columns: ['x'], rows: tallRows },
+        ...filler,
+      ] }],
+    });
+    expect(board.steps[0]?.blocks).toHaveLength(200);
+  });
 });
 
 describe('Brain v2 adapter', () => {

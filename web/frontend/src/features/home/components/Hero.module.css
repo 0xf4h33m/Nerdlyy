@@ -131,16 +131,18 @@
   position: relative;
   z-index: 1;
   display: block;
-  width: min(100%, 37rem);
-  height: clamp(26rem, 41vw, 38rem);
-  border-radius: 1.5rem;
-  filter: brightness(1.035) contrast(1.01);
+  width: min(100%, 34rem);
+  height: auto;
+  filter: brightness(1.02) contrast(1.005);
+  mix-blend-mode: multiply;
+  animation: nova-in 900ms 120ms var(--ease-apple) both;
 }
 
 .nameplate {
   position: absolute;
   right: 0.35rem;
   bottom: 0.25rem;
+  z-index: 2;
   display: grid;
   gap: 0.2rem;
   text-align: right;
@@ -198,6 +200,17 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes nova-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -283,4 +296,109 @@
   .nameplate::before {
     margin: 0 auto 0.4rem;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy > *,
+  .nova {
+    animation: none;
+  }
+}
+
+/* Editorial hero polish */
+.hero {
+  background:
+    radial-gradient(48rem 30rem at 2% 100%, rgba(255, 107, 80, 0.1), transparent 68%),
+    radial-gradient(58rem 34rem at 91% 5%, rgba(141, 181, 244, 0.22), transparent 66%),
+    var(--color-warm-white);
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 8% 4% 4%;
+  border: 1px solid rgba(141, 181, 244, 0.22);
+  border-radius: 48% 52% 56% 44% / 45% 48% 52% 55%;
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+.accent {
+  background-image: linear-gradient(90deg, rgba(255, 107, 80, 0.62) 0%, rgba(141, 181, 244, 0.74) 100%);
+  background-size: 100% 0.19em;
+}
+
+
+/* Original Nerdlyy asset layer: dual-tone dot field, warm halo and VFX sparkle. */
+.dotCloud {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.13;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 100%);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+}
+
+.brandHalo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(100%, 38rem);
+  height: auto;
+  opacity: 0.58;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.heroBurst {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  z-index: 2;
+  width: clamp(4.25rem, 8vw, 7rem);
+  height: auto;
+  opacity: 0.92;
+  filter: drop-shadow(0 9px 18px rgba(255, 107, 80, 0.15));
+  pointer-events: none;
+  animation: hero-vfx-float 5.8s ease-in-out infinite;
+}
+
+.floatingSparkle {
+  position: absolute;
+  bottom: 13%;
+  left: 3%;
+  z-index: 2;
+  width: clamp(2.5rem, 4.4vw, 3.6rem);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 12px rgba(141, 181, 244, 0.24));
+}
+
+@keyframes hero-vfx-float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-9px) rotate(4deg); }
+}
+
+@media (max-width: 1100px) {
+  .heroBurst { top: 5%; right: 7%; }
+  .floatingSparkle { left: 7%; bottom: 9%; }
+}
+
+@media (max-width: 620px) {
+  .dotCloud { opacity: 0.09; }
+  .brandHalo { width: min(118%, 31rem); }
+  .heroBurst { top: 2%; right: 0; width: 3.9rem; }
+  .floatingSparkle { left: 0; bottom: 8%; width: 2.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroBurst { animation: none; }
+  .floatingSparkle { display: none; }
 }

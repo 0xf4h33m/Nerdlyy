@@ -42,13 +42,13 @@ export function RoomSection() {
             className={styles.roomViewer}
             src={studioAssets.roomModel}
             poster={studioAssets.roomPoster}
-            alt="Interactive 3D view of the Nerdlyy teaching room, including its digital board, hologram table, and NOVA stage. Drag to explore."
+            alt="Interactive 3D view of the Nerdlyy teaching room, including its digital board, hologram table, and NOVA stage."
             cameraOrbit="15deg 72deg auto"
             extraModel={{
               src: studioAssets.novaModel,
               offset: '4.75 0 -4.25',
-              orientation: '0deg 0deg 132deg',
-              scale: '1 1 1',
+              orientation: '0deg 0deg 0deg',
+              scale: '1.45 1.45 1.45',
             }}
           />
           <span className={styles.modelCue}>DRAG TO EXPLORE THE STUDIO</span>

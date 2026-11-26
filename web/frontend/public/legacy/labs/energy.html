@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Work & Energy Lab — drop or launch a mass and watch kinetic and potential energy trade places while the total stays constant.">
+<title>Work &amp; Energy Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Work &amp; Energy Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Work & Energy Lab — drop or launch a mass and watch kinetic and potential energy trade places while the total stays constant.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Work &amp; Energy Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Work & Energy Lab — drop or launch a mass and watch kinetic and potential energy trade places while the total stays constant.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/energy.js"></script>
+<script defer src="../js/labs/energy.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Work &amp; Energy Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module D · Work, Energy &amp; Power</span>
+      </div>
+      <h1>Work &amp; Energy Lab</h1>
+      <p class="desc">Drop or launch a mass and watch kinetic and potential energy trade places — bar by bar — while
+      their total stays constant. The landing speed follows v = √(v₀² + 2gh), and the mass never enters it.</p>
+      <div class="meta-row">
+        <span><a href="../topics/energy-conservation.html">Lesson: Work, Energy &amp; Power</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A falling ball loses height and gains speed in exact trade. Gravitational potential energy PE = m g h is the
+      stored form; kinetic energy KE = ½ m v² is the moving form; with only gravity acting, their sum never changes —
+      that is conservation of mechanical energy, and it is the whole story of this lab.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Kinetic energy</span>KE = ½ m v²</div>
+        <div class="eq"><span class="what">Potential energy (y measured from the ground)</span>PE = m g y</div>
+        <div class="eq"><span class="what">Conservation (no friction or drag)</span>KE + PE = constant = m g h + ½ m v₀²</div>
+        <div class="eq"><span class="what">Landing speed (set y = 0)</span>v = √(v₀² + 2 g h)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Uniform gravity, no air resistance, PE measured from the ground plane,
+        and the ball treated as a point mass that stops on landing. Energy is computed analytically at each instant —
+        the bars, the graph and the numbers cannot disagree with each other.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Falling mass with energy bars"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Energy vs time</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:220px" role="img" aria-label="Graph of kinetic, potential and total energy against time"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="m"><span class="field-label"><span class="name">Mass m</span><span class="val" id="m-val">2.0 kg</span></span>
+                <input type="range" id="m" min="0.1" max="10" step="0.1" value="2"></label>
+              <label class="field" for="h"><span class="field-label"><span class="name">Drop height h</span><span class="val" id="h-val">20.0 m</span></span>
+                <input type="range" id="h" min="0" max="50" step="0.5" value="20"></label>
+              <label class="field" for="v0"><span class="field-label"><span class="name">Initial upward speed v₀</span><span class="val" id="v0-val">0.0 m/s</span></span>
+                <input type="range" id="v0" min="0" max="30" step="0.5" value="0"></label>
+              <label class="field" for="g"><span class="field-label"><span class="name">Gravity g</span><span class="val" id="g-val">9.81 m/s²</span></span>
+                <input type="range" id="g" min="0.5" max="25" step="0.01" value="9.81"></label>
+              <label class="field" for="g-preset"><span class="field-label"><span class="name">Gravity preset</span></span>
+                <select class="select-input" id="g-preset">
+                  <option value="earth" selected>Earth — 9.81 m/s²</option>
+                  <option value="moon">Moon — 1.62 m/s²</option>
+                  <option value="mars">Mars — 3.71 m/s²</option>
+                  <option value="custom">Custom (use slider)</option>
+                </select></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Drop / Launch</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Height y</div><div class="v" id="m-y">—</div></div>
+                <div class="kv"><div class="k">Speed v</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">Kinetic KE</div><div class="v" id="m-ke">—</div></div>
+                <div class="kv"><div class="k">Potential PE</div><div class="v" id="m-pe">—</div></div>
+                <div class="kv hl"><div class="k">Total KE+PE</div><div class="v" id="m-e">—</div></div>
+                <div class="kv ok"><div class="k">Landing speed</div><div class="v" id="m-land">—</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you drop</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">Recommended settings: <strong>h = 20 m, v₀ = 0, g = 9.81 m/s²</strong>.
+          Predict the landing speed, then compare with √(2gh) — and note what happens when you change the mass.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 19.8" aria-label="Predicted landing speed in metres per second">
+            <span class="muted small">m/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Drop from several heights, try an upward launch speed, test
+              the mass-independence claim, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/energy-conservation.html">Work, Energy &amp; Power lesson</a></li>
+                <li><a href="../labs/pendulum.html">Pendulum &amp; SHM Lab</a> — energy sloshing in time</li>
+                <li><a href="../labs/projectile-motion.html">3D Projectile Motion Lab</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

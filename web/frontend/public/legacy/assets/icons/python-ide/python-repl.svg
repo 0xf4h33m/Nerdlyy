@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Python Repl</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="22" width="88" height="84" rx="10" fill="#FFFFFF"/><path d="M20 42h88"/><circle cx="31" cy="32" r="2" fill="#FF6B50" stroke="none"/><circle cx="40" cy="32" r="2" fill="#FFD166" stroke="none"/><circle cx="49" cy="32" r="2" fill="#9DD9C7" stroke="none"/><path d="M33 57l10 8-10 8M51 74h26"/><path d="M83 52v13" stroke="#FF6B50"/></g>
+</svg>

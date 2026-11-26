@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Class Attendance</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F7F8FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="22" width="84" height="84" rx="9" fill="#FFFFFF"/><path d="M22 45h84"/><path d="M39 33v-7M89 33v-7"/><path d="M37 62l6 6 11-13M64 65h25M37 84l6 6 11-13M64 87h25" stroke="#9DD9C7" stroke-width="4"/></g>
+</svg>

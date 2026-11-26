@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy SHM Phase Lab — two oscillators with adjustable phase difference: in phase, antiphase, or drifting in quadrature.">
+<title>SHM Phase & Parameters Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="SHM Phase & Parameters Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy SHM Phase Lab — two oscillators with adjustable phase difference: in phase, antiphase, or drifting in quadrature.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SHM Phase & Parameters Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy SHM Phase Lab — two oscillators with adjustable phase difference: in phase, antiphase, or drifting in quadrature.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.LAB_CONFIG = { mode: 'parameters' };</script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/shm.js"></script>
+<script defer src="../js/labs/shm.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>SHM Phase & Parameters Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 7 · Waves and Vibrations</span>
+      </div>
+      <h1>SHM Phase & Parameters Lab</h1>
+      <p class="desc">two oscillators with adjustable phase difference: in phase, antiphase, or drifting in quadrature.</p>
+      <div class="meta-row">
+        <span><a href="../topics/shm-parameters.html">Lesson: Displacement, Phase & SHM Kinematics</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A sinusoid carries four numbers: amplitude A (how far), angular frequency ω (how fast), phase constant φ (where it started) and time. Two oscillators sharing A and ω but differing in phase are the same motion, shifted in time — and the phase difference Δφ decides whether they work together or against each other.</p>
+      <p>Δφ = 0 means perfectly in step (in phase): the displacements peak together. Δφ = 180° means antiphase: one is at +A exactly when the other is at −A. Δφ = 90° is quadrature: one peaks a quarter-period after the other. Reading these relationships off a moving picture is the skill this lab drills.</p>
+      <p>The speed at any displacement is fixed by geometry, not history: v = ±ω√(A² − x²). It shrinks to zero at the extremes and peaks at the centre — the drag the probe and watch the |v| readout respond.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">General SHM</span>x = A sin(ωt + φ)</div>
+        <div class="eq"><span class="what">Speed at displacement x</span>v = ±ω√(A² − x²)</div>
+        <div class="eq"><span class="what">Special phases</span>Δφ = 0 in phase · 90° quadrature · 180° antiphase</div>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium">
+            <canvas id="sim-canvas" style="width:100%;height:320px" aria-label="Two oscillators with adjustable phase difference"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="A"><span class="field-label"><span class="name">Amplitude A</span><span class="val" id="A-val">0.100 m</span></span>
+                <input type="range" id="A" min="0.02" max="0.2" step="0.005" value="0.1"></label>
+              <label class="field" for="k"><span class="field-label"><span class="name">Spring constant k</span><span class="val" id="k-val">200 N/m</span></span>
+                <input type="range" id="k" min="20" max="500" step="5" value="200"></label>
+              <label class="field" for="m"><span class="field-label"><span class="name">Mass m</span><span class="val" id="m-val">0.50 kg</span></span>
+                <input type="range" id="m" min="0.1" max="2" step="0.05" value="0.5"></label>
+              <label class="field" for="dphi"><span class="field-label"><span class="name">Phase difference Δφ</span><span class="val" id="dphi-val">90°</span></span>
+                <input type="range" id="dphi" min="0" max="360" step="5" value="90"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="note note-warn"><strong>Try this:</strong> Set Δφ = 180° and confirm the two velocity readouts are always equal and opposite. Then hunt for the phase that makes oscillator 2 peak exactly a quarter-period after oscillator 1.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Measurements</h3></div>
+            <div class="panel-body">
+            <div class="kv"><span>Angular frequency ω</span><b id="m-w">—</b></div>
+            <div class="kv"><span>Period T</span><b id="m-t">—</b></div>
+            <div class="kv"><span>Phase difference Δφ</span><b id="m-dphi">—</b></div>
+            <div class="kv"><span>Probe position x</span><b id="m-probe-x">—</b></div>
+            <div class="kv"><span>|v| at probe</span><b id="m-probe-v">—</b></div>
+            <div class="kv"><span>Oscillator 1 velocity</span><b id="m-v1">—</b></div>
+            <div class="kv"><span>Oscillator 2 velocity</span><b id="m-v2">—</b></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Predict before you measure</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Drag the probe to a position, then predict the speed magnitude |v| = ω√(A² − x²) in m/s.</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="0.001" placeholder="Your prediction">
+                <button class="btn btn-ghost btn-sm" id="predict-btn" type="button">Check</button>
+              </div>
+              <div class="ask-result" id="predict-result" aria-live="polite"></div>
+              <p class="tiny muted" style="margin-bottom:0">v = ω√(A² − x²)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand what you saw</h2>
+      <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+      <div class="btn-row" style="padding:6px 0 26px"><button class="btn btn-ghost" id="complete-btn" type="button"></button></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

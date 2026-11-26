@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Dot &amp; Cross Product Lab — set two vectors by magnitude and angle and see A·B as a projection length and |A×B| as the shaded parallelogram area, with the right-hand-rule direction.">
+<title>Dot &amp; Cross Product Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Dot &amp; Cross Product Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Dot &amp; Cross Product Lab — set two vectors by magnitude and angle and see A·B as a projection length and |A×B| as the shaded parallelogram area, with the right-hand-rule direction.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dot &amp; Cross Product Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Dot &amp; Cross Product Lab — set two vectors by magnitude and angle and see A·B as a projection length and |A×B| as the shaded parallelogram area, with the right-hand-rule direction.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script>window.LAB_CONFIG = { mode: 'products' };</script>
+<script defer src="../js/physics/vectors.js"></script>
+<script defer src="../js/labs/vectors.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Dot &amp; Cross Product Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 2 · Force and Motion</span>
+      </div>
+      <h1>Dot &amp; Cross Product Lab</h1>
+      <p class="desc">Set two vectors by magnitude and angle, and see A·B and |A×B| with their geometric meaning drawn:
+      a projection length for the dot product, a shaded parallelogram for the cross product, and the right-hand-rule
+      direction badge.</p>
+      <div class="meta-row">
+        <span><a href="../topics/vector-products.html">Lesson: Scalar &amp; Vector Products</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>There are two ways to multiply vectors, and they answer different questions. The <strong>dot (scalar) product</strong>
+      A·B = AB cos θ measures alignment: it is largest when the vectors point the same way, zero when they are perpendicular,
+      and negative when they oppose. In this lab A is a force (N) and B a displacement (m), so A·B is the <strong>work</strong>
+      in joules — only the force component along the motion counts.</p>
+      <p>The <strong>cross (vector) product</strong> A×B = AB sin θ measures turning and area: its magnitude is the area of the
+      parallelogram the two vectors span (drawn shaded), and its direction is perpendicular to both, fixed by the
+      <strong>right-hand rule</strong> — fingers along A, curl toward B, thumb gives A×B. With A a force and B a position
+      vector, A×B is the <strong>torque</strong>; the same construction returns in magnetism as the force on a moving charge.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Dot product</span>A·B = A<sub>x</sub>B<sub>x</sub> + A<sub>y</sub>B<sub>y</sub> = |A||B| cos θ&nbsp;&nbsp;(J, for force × displacement)</div>
+        <div class="eq"><span class="what">Cross product magnitude</span>|A×B| = |A||B| sin θ&nbsp;&nbsp;(area of the parallelogram, N·m)</div>
+        <div class="eq"><span class="what">Cross product direction</span>right-hand rule; here (A×B)<sub>z</sub> = A<sub>x</sub>B<sub>y</sub> − A<sub>y</sub>B<sub>x</sub></div>
+        <div class="eq"><span class="what">Perpendicularity test</span>A·B = 0 ⇔ A ⊥ B&nbsp;&nbsp;(and then |A×B| = |A||B| is maximal)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> A is a force in newtons and B a displacement in metres, both in a flat 2D plane;
+        the cross product therefore points purely along ±z (out of or into the screen), shown by the circle badge. Angles in
+        degrees from +x. Grid: 1 square = 1 N for A, 1 m for B.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Two vectors with dot product projection and cross product parallelogram"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+            <div class="sim-hint" id="drag-hint">Drag the white arrowheads</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>The two multiplications</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0" id="eq-dot">—</p>
+              <p class="small" style="margin:6px 0 0" id="eq-cross">—</p>
+              <p style="margin:10px 0 0"><span class="badge badge-info" id="cross-dir-badge">A×B points out of the screen (+z)</span></p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="a-mag"><span class="field-label"><span class="name">Force magnitude |A|</span><span class="val" id="a-mag-val">5 N</span></span>
+                <input type="range" id="a-mag" min="0" max="15" step="0.5" value="5"></label>
+              <label class="field" for="a-deg"><span class="field-label"><span class="name">Force direction</span><span class="val" id="a-deg-val">0°</span></span>
+                <input type="range" id="a-deg" min="0" max="360" step="1" value="0"></label>
+              <label class="field" for="b-mag"><span class="field-label"><span class="name">Displacement |B|</span><span class="val" id="b-mag-val">4 m</span></span>
+                <input type="range" id="b-mag" min="0" max="15" step="0.5" value="4"></label>
+              <label class="field" for="b-deg"><span class="field-label"><span class="name">Displacement direction</span><span class="val" id="b-deg-val">60°</span></span>
+                <input type="range" id="b-deg" min="0" max="360" step="1" value="60"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Run draws the projection, then grows the parallelogram, then reveals the direction badge.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Dot product A·B</div><div class="v" id="m-dot">—</div></div>
+                <div class="kv hl"><div class="k">|A×B|</div><div class="v" id="m-cross">—</div></div>
+                <div class="kv"><div class="k">Angle between</div><div class="v" id="m-angle">—</div></div>
+                <div class="kv"><div class="k">A on B (projection)</div><div class="v" id="m-proja">—</div></div>
+                <div class="kv"><div class="k">B on A (projection)</div><div class="v" id="m-projb">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">A·B is the work done by force A over displacement B; |A×B| is the parallelogram area (torque magnitude).</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Rotate B toward 90°: the dot product slides to exactly 0 J (perpendicular force does
+            no work) while the shaded area reaches its maximum |A||B|. Then drag B past A (B’s angle smaller than A’s) and
+            watch the direction badge flip — A×B = −B×A. Finally set the angle to 0°: the area collapses to zero because
+            parallel vectors span no parallelogram.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">With the defaults <strong>A = 5 N at 0°</strong> and <strong>B = 4 m at 60°</strong>
+          (or your current settings), predict the work A·B = |A||B| cos θ.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 10" aria-label="Predicted dot product in joules">
+            <span class="muted small">J</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Verify (2,3)·(4,1) = 11 by hand and with the lab, find the angle
+              where the dot product vanishes, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/vector-products.html">Scalar &amp; Vector Products lesson</a></li>
+                <li><a href="../topics/work-constant-force.html">Work for a Constant Force lesson</a> — the dot product at work</li>
+                <li><a href="../labs/vectors-addition.html">Vector Addition Lab</a> — the other vector operation</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

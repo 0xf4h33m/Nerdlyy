@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Nerdlyy IDE modernization layer (v3.6) — loads AFTER ide-upgrades.css and
+   ide-polish.css. Scope: the Python Playground chrome + one additive Labs
+   feature (editor resize grip). Everything derives from the existing
+   --ide-* / --term-* / --ed-* palette variables, so all 17 themes keep their
+   identity and simply inherit the flatter, modern shell.
+
+   Contents
+     A. Activity rail — icon-only (fixes clipped "Explorer/Search/Packages")
+     B. Toolbar — one flat row, borderless tools, ⋯ overflow menu
+     C. Status bar — neutral surface, aligned items (fixes color clash)
+     D. Tab strip + chrome flattening (fewer boxes/lines)
+     E. Explorer rows + footer buttons
+     F. Editor metrics — one shared padding so the first line never clips
+     G. Terminal bottom row polish
+     H. Labs IDE — additive horizontal editor-resize grip
+     I. Responsive adjustments
+   ========================================================================== */
+
+/* A ─ Activity rail: icon-only, VS Code style
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-activitybar { gap: 3px; padding: 7px 5px; }
+:is(#pg-ide,#ar-ide) .ide-activity-btn {
+  min-height: 48px; padding: 8px 2px; gap: 0;
+  border-left: 0; border-radius: 8px;
+}
+:is(#pg-ide,#ar-ide) .ide-activity-btn small { display: none; }          /* labels were clipped at 42px */
+:is(#pg-ide,#ar-ide) .ide-activity-btn > span { font-size: 20px; line-height: 1; }
+:is(#pg-ide,#ar-ide) .ide-activity-btn:hover { background: color-mix(in srgb, var(--ide-fg) 8%, transparent); }
+:is(#pg-ide,#ar-ide) .ide-activity-btn.active {
+  color: var(--ide-fg); border-left-color: transparent;
+  background: color-mix(in srgb, var(--ide-accent) 16%, transparent);
+}
+:is(#pg-ide,#ar-ide) .ide-activity-btn.active > span { color: var(--ide-accent); }
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-activity-btn.active { color: #24292f; }
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-activity-btn.active > span { color: #0969da; }
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-activity-btn.active,
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-activity-btn.active > span { color: #ffea00; }
+
+/* B ─ Toolbar: one flat, quiet row
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-toolbar {
+  flex-wrap: nowrap; overflow: visible;
+  min-height: 42px; height: 42px; padding: 0 8px; gap: 3px;
+  background: var(--ide-shell); border-color: var(--ide-line);
+}
+:is(#pg-ide,#ar-ide) .ide-tabbar { border-bottom: 1px solid var(--ide-line); }
+/* Borderless "icon bar" tools — no more boxes */
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-ibar {
+  border: 0; background: transparent; border-radius: 7px;
+  min-height: 28px; padding: 5px 9px;
+  font-size: 11.5px; font-weight: 600; line-height: 1;
+  color: color-mix(in srgb, var(--ide-fg) 74%, var(--ide-shell));
+}
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-ibar:hover {
+  color: var(--ide-fg);
+  background: color-mix(in srgb, var(--ide-fg) 9%, transparent);
+}
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-ibar.active {
+  color: var(--ide-accent);
+  background: color-mix(in srgb, var(--ide-accent) 15%, transparent);
+}
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-toolbar .btn-ibar.active { color: #ffea00; }
+/* Square icon button (fullscreen) — stable width in both states */
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-icon {
+  border: 0; background: transparent; border-radius: 7px;
+  min-height: 28px; width: 30px; padding: 0;
+  font-size: 15px; line-height: 1;
+  color: color-mix(in srgb, var(--ide-fg) 74%, var(--ide-shell));
+}
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-icon:hover { color: var(--ide-fg); background: color-mix(in srgb, var(--ide-fg) 9%, transparent); }
+/* Run stays the single filled control */
+:is(#pg-ide,#ar-ide) .ide-toolbar .btn-primary { border-radius: 7px; min-height: 28px; padding: 5px 12px; font-size: 11.5px; }
+:is(#pg-ide,#ar-ide) .ide-toolbar-separator { height: 18px; background: var(--ide-line); opacity: .8; }
+/* ⋯ overflow menu */
+:is(#pg-ide,#ar-ide) .ide-more { position: relative; display: inline-flex; }
+:is(#pg-ide,#ar-ide) .ide-more-panel {
+  position: absolute; top: calc(100% + 7px); left: 0; z-index: 90;
+  min-width: 218px; display: grid; gap: 2px; padding: 5px;
+  background: var(--ide-toolbar); border: 1px solid var(--ide-border); border-radius: 10px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .4);
+  animation: nyMoreIn .16s var(--ny-out, cubic-bezier(.22,.61,.36,1));
+}
+:is(#pg-ide,#ar-ide) .ide-more-panel[hidden] { display: none; }
+@keyframes nyMoreIn { from { opacity: 0; transform: translateY(-4px); } }
+:is(#pg-ide,#ar-ide) .ide-more-panel .btn {
+  justify-content: flex-start; text-align: left; width: 100%;
+  border: 0; background: transparent; border-radius: 7px;
+  min-height: 30px; padding: 7px 10px;
+  font-size: 12px; font-weight: 500; color: var(--ide-fg);
+}
+:is(#pg-ide,#ar-ide) .ide-more-panel .btn:hover {
+  background: color-mix(in srgb, var(--ide-accent) 26%, transparent); color: #fff;
+}
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-more-panel .btn:hover { color: #000; background: #ffea00; }
+/* Theme select blends into the bar */
+:is(#pg-ide,#ar-ide) .ide-theme-select {
+  max-width: 150px; min-height: 28px; margin-right: 2px;
+  color: color-mix(in srgb, var(--ide-fg) 86%, var(--ide-shell));
+  background: color-mix(in srgb, var(--ide-fg) 5%, transparent);
+  border: 1px solid var(--ide-line); border-radius: 7px;
+  padding: 4px 7px; font: 600 11px var(--font);
+}
+:is(#pg-ide,#ar-ide) .ide-theme-select:hover { border-color: color-mix(in srgb, var(--ide-accent) 55%, var(--ide-line)); }
+
+/* C ─ Status bar: calm neutral surface (no more accent-colored strip)
+   `[data-theme]` is load-bearing: it out-specifies the legacy per-theme
+   status-bar tints (github blue / solarized-light white text) so every
+   theme lands on the same neutral chrome. */
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status {
+  min-height: 29px; padding: 0 8px; gap: 2px;
+  background: color-mix(in srgb, var(--ide-shell) 93%, var(--ide-fg) 7%);
+  color: var(--ide-muted);
+  border-top: 1px solid var(--ide-line);
+  font-size: 11px; line-height: 1;
+  box-shadow: none;
+}
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .badge,
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .st-item,
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .st-sep { height: 100%; display: inline-flex; align-items: center; }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .badge {
+  color: var(--ide-muted); background: transparent; border: 0;
+  gap: 6px; padding: 0 7px; font-size: 11px; font-weight: 600;
+}
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .badge::before {
+  content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%;
+  background: currentColor; opacity: .95;
+}
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .badge-ok { color: var(--term-accent); }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .badge-info { color: var(--ide-accent); }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .badge-plan { color: #ff8a80; }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .st-item { padding: 0 7px; border-radius: 5px; white-space: nowrap; color: inherit; }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .st-item:hover { color: var(--ide-fg); }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .st-ok { color: var(--term-accent); }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .st-warn { color: #ffcf73; }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status .st-sep { opacity: .25; padding: 0; }
+:is(#pg-ide,#ar-ide)[data-theme] .ide-status select {
+  min-height: 20px; margin-left: 2px; padding: 1px 4px;
+  color: var(--ide-fg);
+  background: color-mix(in srgb, var(--ide-fg) 7%, transparent);
+  border: 1px solid var(--ide-line); border-radius: 5px;
+  font: 600 10.5px var(--mono);
+}
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-status,
+:is(#pg-ide,#ar-ide)[data-theme="solarized-light"] .ide-status { background: color-mix(in srgb, var(--ide-shell) 93%, var(--ide-fg) 7%); color: #59636e; }
+:is(#pg-ide,#ar-ide)[data-theme="solarized-light"] .ide-status { color: #657b83; }
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-status .st-ok,
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-status .badge-ok { color: #1a7f37; }
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-status .badge-info { color: #0969da; }
+:is(#pg-ide,#ar-ide)[data-theme="solarized-light"] .ide-status .st-ok,
+:is(#pg-ide,#ar-ide)[data-theme="solarized-light"] .ide-status .badge-ok { color: #268bd2; }
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-status { color: #e6e6e6; }
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-status .badge,
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-status .st-item { color: #fff; }
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-status .badge-ok,
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-status .st-ok { color: #ffea00; }
+
+/* D ─ Chrome flattening: one quiet shell, active tab marked by accent
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-tab { border-right-color: transparent; border-radius: 7px 7px 0 0; }
+:is(#pg-ide,#ar-ide) .ide-tab.active {
+  border-top: 0; background: var(--ide-panel);
+  box-shadow: inset 0 2px 0 var(--ide-accent);
+}
+:is(#pg-ide,#ar-ide) .ide-tabbar { background: var(--ide-shell); }
+:is(#pg-ide,#ar-ide) .ide-breadcrumb { padding-right: 14px; }
+
+/* E ─ Explorer: quieter rows, borderless footer actions
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-file { border-radius: 6px; padding: 6px 8px; }
+:is(#pg-ide,#ar-ide) .ide-side-foot { padding: 8px; gap: 5px; }
+:is(#pg-ide,#ar-ide) .ide-side-foot .btn {
+  border: 0; border-radius: 7px; min-height: 26px; padding: 6px 6px;
+  background: color-mix(in srgb, var(--ide-fg) 6%, transparent);
+  color: color-mix(in srgb, var(--ide-fg) 82%, var(--ide-shell));
+  font-weight: 600; white-space: nowrap;
+}
+:is(#pg-ide,#ar-ide) .ide-side-foot .btn:hover {
+  background: color-mix(in srgb, var(--ide-accent) 22%, transparent);
+  color: var(--ide-fg); border: 0;
+}
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-side-foot .btn { color: #24292f; background: #eaeef2; }
+:is(#pg-ide,#ar-ide)[data-theme="github"] .ide-side-foot .btn:hover { background: #d5e3f5; }
+:is(#pg-ide,#ar-ide)[data-theme="high-contrast"] .ide-side-foot .btn { background: #1a1a1a; color: #fff; }
+
+/* F ─ Editor metrics: one shared padding across gutter / overlay / textarea
+   (the "first line cut in half" hardening — identical box on every layer)
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .cse-gutter { padding: 14px 8px 14px 0 !important; }
+:is(#pg-ide,#ar-ide) .cse-pre { padding: 14px 16px !important; }
+:is(#pg-ide,#ar-ide) .cse-text { padding: 14px 16px !important; }
+:is(#pg-ide,#ar-ide) .cse-active { margin-top: 0; }
+
+/* G ─ Terminal bottom row polish
+   ------------------------------------------------------------------ */
+:is(#pg-ide,#ar-ide) .ide-term-command { padding: 6px 10px; gap: 9px; }
+:is(#pg-ide,#ar-ide) .ide-term-command .term-prompt { font-weight: 700; }
+:is(#pg-ide,#ar-ide) .ide-term-command button {
+  border-radius: 6px; min-height: 24px; padding: 3px 12px;
+  font-weight: 600; letter-spacing: .01em;
+  border: 1px solid color-mix(in srgb, var(--term-accent) 45%, var(--term-border));
+  color: var(--term-accent);
+}
+:is(#pg-ide,#ar-ide) .ide-term-command button:hover {
+  background: color-mix(in srgb, var(--term-accent) 16%, transparent);
+  color: var(--term-fg);
+}
+
+/* G2 ─ IDE-themed portalled modals (Packages / Examples / pickers)
+   The overlays are appended to <body>, so they cannot inherit :is(#pg-ide,#ar-ide)'s
+   palette. playground.js copies the live --ide-* / --term-* values onto the
+   overlay and tags it .ide-themed — these rules re-skin the panel so a dark
+   IDE shell no longer opens a light-paper modal. Light themes (GitHub,
+   Solarized Light) flow through the same variables and stay light. */
+.pkg-overlay.ide-themed .pkg-panel {
+  background: var(--ide-toolbar, #252526);
+  border-color: var(--ide-border, #333);
+  color: var(--ide-fg, #d4d4d4);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+}
+.pkg-overlay.ide-themed .pkg-head { border-color: var(--ide-border, #333); }
+.pkg-overlay.ide-themed .pkg-head h3 { color: var(--ide-fg, #d4d4d4); }
+.pkg-overlay.ide-themed .pkg-head .btn-ghost { color: var(--ide-muted, #9da3ae); border: 1px solid var(--ide-border, #333); }
+.pkg-overlay.ide-themed .pkg-head .btn-ghost:hover { color: var(--ide-fg, #d4d4d4); background: rgba(127, 127, 127, .14); }
+/* every ghost button inside a themed modal (env profiles, close, list rows) */
+.pkg-overlay.ide-themed .pkg-panel .btn-ghost {
+  color: var(--ide-fg, #d4d4d4);
+  border-color: var(--ide-border, #333);
+  background: color-mix(in srgb, var(--ide-fg, #d4d4d4) 6%, transparent);
+}
+.pkg-overlay.ide-themed .pkg-panel .btn-ghost:hover {
+  background: color-mix(in srgb, var(--ide-accent, #007acc) 22%, transparent);
+  color: #fff;
+}
+.pkg-overlay.ide-themed .pkg-note { color: var(--ide-muted, #9da3ae); }
+.pkg-overlay.ide-themed .pkg-note code {
+  background: rgba(127, 127, 127, .16); color: var(--ide-fg, #d4d4d4);
+  border: 1px solid var(--ide-border, #333);
+}
+.pkg-overlay.ide-themed .pkg-row input,
+.pkg-overlay.ide-themed .ide-env-box input,
+.pkg-overlay.ide-themed .ide-env-box select {
+  background: var(--ide-panel, #1e1e1e);
+  color: var(--ide-fg, #d4d4d4);
+  border: 1px solid var(--ide-border, #333);
+}
+.pkg-overlay.ide-themed .pkg-row input::placeholder,
+.pkg-overlay.ide-themed .ide-env-box input::placeholder { color: var(--ide-muted, #9da3ae); }
+.pkg-overlay.ide-themed .pkg-row input:focus-visible,
+.pkg-overlay.ide-themed .ide-env-box input:focus-visible,
+.pkg-overlay.ide-themed .ide-env-box select:focus-visible { outline-color: var(--ide-accent, #007acc); }
+.pkg-overlay.ide-themed .ide-env-box { background: rgba(127, 127, 127, .07); border-color: var(--ide-border, #333); }
+.pkg-overlay.ide-themed .ide-env-title { color: var(--ide-fg, #d4d4d4); }
+.pkg-overlay.ide-themed .ide-env-title span { color: var(--ide-muted, #9da3ae); }
+.pkg-overlay.ide-themed .pkg-log {
+  background: var(--term-bg, #111); color: var(--term-fg, #d4d4d4);
+  border: 1px solid var(--term-border, #333);
+}
+.pkg-overlay.ide-themed .pkg-body .btn-primary {
+  background: var(--ide-accent, #007acc); border-color: var(--ide-accent, #007acc);
+  color: #fff; text-shadow: none;
+}
+.pkg-overlay.ide-themed .pkg-body .btn-primary:hover { filter: brightness(1.08); }
+
+/* H ─ Labs IDE: additive horizontal grip to resize the editor height
+   (same interaction language as the Playground terminal splitter:
+   drag · double-click reset · persisted) — nothing else on Labs changes.
+   ------------------------------------------------------------------ */
+.ny-challenge-ide .challenge-ide-wrap > .cse-wrap { height: var(--lab-editor-h, clamp(360px, 43vh, 570px)); }
+.ny-challenge-ide .lab-vgrip {
+  position: relative; flex: none; height: 12px; margin: 3px 0 5px;
+  border-radius: 7px; cursor: row-resize; touch-action: none; user-select: none;
+  background: color-mix(in srgb, var(--ide-fg, #1d2940) 6%, transparent);
+  transition: background .15s ease;
+}
+.ny-challenge-ide .lab-vgrip::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px; height: 4px; border-radius: 3px;
+  background: color-mix(in srgb, var(--ide-fg, #1d2940) 26%, transparent);
+  transition: background .15s ease, width .15s ease;
+}
+.ny-challenge-ide .lab-vgrip:hover::after,
+.ny-challenge-ide .lab-vgrip.dragging::after {
+  background: var(--ide-accent, #355fd4); width: 68px;
+}
+.ny-challenge-ide .lab-vgrip.dragging { background: color-mix(in srgb, var(--ide-accent, #355fd4) 12%, transparent); }
+.ny-challenge-ide .lab-vgrip:focus-visible {
+  outline: 2px solid var(--ide-accent, #355fd4); outline-offset: -2px;
+}
+
+/* I ─ Responsive: let the toolbar wrap again only on narrow screens
+   ------------------------------------------------------------------ */
+@media (max-width: 1050px) {
+  :is(#pg-ide,#ar-ide) .ide-toolbar {
+    flex-wrap: wrap; height: auto; min-height: 42px;
+    padding: 5px 8px; row-gap: 4px;
+  }
+  :is(#pg-ide,#ar-ide) .ide-toolbar .spacer { display: none; }
+  :is(#pg-ide,#ar-ide) .ide-toolbar .ide-theme-select { max-width: 132px; margin-left: auto; }
+}
+@media (max-width: 600px) {
+  :is(#pg-ide,#ar-ide) .ide-toolbar .ide-theme-select { max-width: 118px; }
+  :is(#pg-ide,#ar-ide) .ide-status { font-size: 10px; }
+  :is(#pg-ide,#ar-ide) .ide-status .badge, :is(#pg-ide,#ar-ide) .ide-status .st-item { padding: 0 4px; }
+}
+/* Small screens: keep the terminal tab strip on one line and stop the
+   "runtime ready" meta from truncating into an ellipsis — the status bar's
+   engine chip already carries that information. */
+:is(#pg-ide,#ar-ide) .ide-ttab { white-space: nowrap; }
+@media (max-width: 480px) {
+  :is(#pg-ide,#ar-ide) .ide-ttab { padding: 8px 8px; font-size: 10.5px; letter-spacing: .02em; }
+  :is(#pg-ide,#ar-ide) .term-status { display: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   v5.8 — ARENA IDE LAYOUT
+   The Arena hosts the same workspace as the Playground (#ar-ide shares every
+   palette + component rule above via :is(#pg-ide,#ar-ide)), minus the
+   Explorer / Packages / Debug views. Single-column grid, slightly shorter,
+   sits inside the Arena challenge panel. MUST stay last: it overrides the
+   #pg-ide grid + height from ide-upgrades.css.
+   ════════════════════════════════════════════════════════════════════════ */
+#ar-ide {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(520px, 70vh, 700px);
+  min-height: 500px;
+}
+#ar-ide > .ide-main { grid-column: 1; grid-row: 1; }
+#ar-ide .ide-editors { flex: 1; min-height: 0; }
+#ar-ide .ide-term { height: var(--term-h, 224px); }
+#ar-ide .code-console { font-size: 12.5px; }
+#ar-ide .ide-tab { cursor: default; }
+#ar-ide:fullscreen, #ar-ide.ny-fs {
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh; min-height: 0; width: 100vw;
+  border-radius: 0; border: 0;
+}
+#ar-ide.ny-fs .ide-editors { flex: 1; }
+@media (max-width: 860px) {
+  #ar-ide { height: auto; min-height: 0; }
+  #ar-ide .ide-editor { min-height: 250px; }
+  #ar-ide .ide-term { height: var(--term-h, 200px); min-height: 170px; }
+  #ar-ide .ide-status { flex-wrap: wrap; row-gap: 4px; }
+}

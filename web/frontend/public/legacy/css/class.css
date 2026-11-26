@@ -1,0 +1,270 @@
+/* ==========================================================================
+   Nerdlyy — Class page polish (v5).
+   Pure additive styling on top of css/style.css — same design system
+   (warm paper, ink navy, coral accent). Nothing here re-themes the site;
+   every colour comes from the shared design tokens with safe fallbacks.
+   ========================================================================== */
+
+/* ---------- page head ---------- */
+.cls-page-head {
+  position: relative;
+  border-radius: 18px;
+  padding: 24px 26px 20px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  background: linear-gradient(120deg, rgba(255, 107, 80, .08), rgba(141, 181, 244, .10) 55%, rgba(255, 209, 102, .12));
+  border: 1px solid var(--line-soft, #CBD5E4);
+}
+.cls-page-head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/brand/patterns/constellation.svg') repeat;
+  background-size: 360px;
+  opacity: .5;
+  pointer-events: none;
+}
+.cls-page-head > * { position: relative; z-index: 1; }
+.cls-page-head h1 { margin-bottom: 6px; }
+
+/* ---------- join / create inputs ---------- */
+.join-row .join-input, .create-row .join-input { background: var(--panel, #fff); }
+#join-code {
+  width: 170px;
+  font-size: 1.15rem;
+  padding: 12px 14px;
+  border-radius: 12px;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+#join-code:focus { outline: none; border-color: var(--accent, #FF6B50); box-shadow: 0 0 0 3px var(--accent-soft, rgba(255, 107, 80, .15)); }
+.create-row .join-input.grow { padding: 12px 14px; border-radius: 12px; }
+.create-row .join-input, .create-row select.join-input {
+  border-radius: 12px;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.create-row select.join-input:focus { outline: none; border-color: var(--accent, #FF6B50); box-shadow: 0 0 0 3px var(--accent-soft, rgba(255, 107, 80, .15)); }
+
+/* ---------- class cards (student + teacher lists) ---------- */
+.class-row {
+  border-radius: 14px;
+  background: var(--panel, #fff);
+  border: 1px solid var(--line-soft, #CBD5E4);
+  padding: 13px 16px;
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.class-row:hover { border-color: var(--accent, #FF6B50); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(23, 39, 71, .08); }
+.class-ico {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--accent-deep, #C2402A);
+  background: var(--accent-soft, rgba(255, 107, 80, .1));
+}
+.class-row-main strong { font-size: 15px; }
+.class-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.class-meta-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.class-code {
+  letter-spacing: .25em;
+  font-size: 13px;
+  border-style: solid;
+  border-color: rgba(91, 141, 239, .45);
+  background: rgba(141, 181, 244, .14);
+  color: var(--blue-deep, #5B8DEF);
+  transition: background .14s ease, transform .14s ease;
+  cursor: copy;
+}
+.class-code:hover { background: rgba(141, 181, 244, .26); transform: translateY(-1px); }
+.class-count-chip {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ok, #1E9E7B);
+  background: var(--ok-soft, rgba(157, 217, 199, .25));
+  border: 1px solid rgba(30, 158, 123, .3);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+/* ---------- roster summary strip ---------- */
+.cls-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cls-stat {
+  background: var(--panel-2, #F2F5FA);
+  border: 1px solid var(--line-soft, #CBD5E4);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cls-stat b { font-size: 19px; font-variant-numeric: tabular-nums; color: var(--text, #172747); }
+.cls-stat span { font-size: 11.5px; color: var(--text-3, #5C6B85); font-weight: 600; letter-spacing: .02em; }
+
+/* ---------- roster table ---------- */
+.cls-ava {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--panel-2, #F2F5FA);
+  border: 1.5px solid var(--line-soft, #CBD5E4);
+  object-fit: cover;
+  flex: none;
+}
+.cls-student-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cls-medal {
+  font-size: 11px;
+  font-weight: 900;
+  flex: none;
+  min-width: 26px;
+  text-align: center;
+  color: var(--text-3, #5C6B85);
+}
+.cls-student-cell .cls-medal:first-child { line-height: 1; padding-top: 2px; }
+.cls-xp-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 90px; }
+.cls-xp-bar { height: 6px; border-radius: 999px; background: var(--panel-3, #C9D4E6); overflow: hidden; }
+.cls-xp-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--nerdlyy-blue, #8DB5F4), var(--accent, #FF6B50)); }
+.cls-xp-num { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13px; }
+.cls-streak { font-weight: 700; white-space: nowrap; }
+.cls-stale { color: var(--warn, #A87B00); }
+.admin-table td { vertical-align: middle; }
+
+/* ---------- status / empty states ---------- */
+.cls-empty {
+  text-align: center;
+  padding: 26px 16px;
+  color: var(--text-2, #43536E);
+}
+.cls-empty .cls-empty-ico {
+  font-size: 34px;
+  display: block;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 6px 12px rgba(23, 39, 71, .15));
+}
+/* v5 — classroom illustration in the "no classes yet" states (asset pack,
+   same palette). Fixed height keeps both boards visually aligned. */
+.cls-empty .cls-empty-art {
+  display: block;
+  width: min(300px, 82%);
+  height: 140px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 8px 18px rgba(23, 39, 71, .14));
+}
+@media (prefers-reduced-motion: reduce) {
+  .cls-empty .cls-empty-art { filter: none; }
+}
+.cls-empty b { display: block; margin-bottom: 4px; color: var(--text, #172747); }
+.cls-note-privacy {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.cls-note-privacy .cls-lock { font-size: 20px; flex: none; }
+
+/* status line notes (join/create feedback) get breathing room */
+#join-status .note, #create-status .note { animation: cls-pop .3s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes cls-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* tabs breathe a little more on the class page */
+#class-content .lb-tabs { margin-bottom: 6px; }
+
+/* ═══════════════ v5 — teacher board tools + student snapshot ═════════════ */
+
+/* aggregated "re-teach next" weak-topic strip (teacher board) */
+.cls-insights {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--warn-soft, rgba(255, 176, 32, .12));
+  border: 1px solid rgba(168, 123, 0, .25);
+}
+.cls-insights-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--warn, #A87B00);
+  margin-right: 2px;
+}
+.cls-insight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text, #172747);
+  background: var(--panel, #fff);
+  border: 1px solid rgba(168, 123, 0, .3);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+.cls-insight-chip i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 900;
+  color: #8a5a00;
+  background: rgba(255, 176, 32, .22);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+/* roster toolbar: search + "n of m students" */
+.cls-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cls-search { max-width: 260px; }
+
+/* sortable column headers */
+.cls-th-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.cls-th-sort:hover { color: var(--accent-deep, #C2402A); }
+
+/* student snapshot: flagged weak topics row */
+.cls-weak-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* print: the Print board button prints ONLY the roster panel */
+@media print {
+  body * { visibility: hidden; }
+  #roster-panel, #roster-panel * { visibility: visible; }
+  #roster-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+  }
+  #roster-panel .btn-row,
+  #roster-panel .cls-toolbar,
+  #roster-panel .roster-kick { display: none !important; }
+  #roster-panel .cls-stats b { font-size: 15px; }
+}
+
+@media (max-width: 640px) {
+  .cls-page-head { padding: 18px 16px 14px; }
+  .class-row { flex-direction: column; align-items: stretch; }
+  .class-row .btn-row { justify-content: flex-end; }
+}

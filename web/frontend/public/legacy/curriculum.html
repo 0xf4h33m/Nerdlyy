@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="The Nerdlyy Physics curriculum — 12 modules for Punjab Board / ICS Physics, with searchable lesson pages and linked interactive laboratories.">
+<title>Curriculum — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Curriculum — Nerdlyy">
+<meta property="og:description" content="The Nerdlyy Physics curriculum — 12 modules for Punjab Board / ICS Physics, with searchable lesson pages and linked interactive laboratories.">
+<meta property="og:image" content="assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Curriculum — Nerdlyy">
+<meta name="twitter:description" content="The Nerdlyy Physics curriculum — 12 modules for Punjab Board / ICS Physics, with searchable lesson pages and linked interactive laboratories.">
+<meta name="twitter:image" content="assets/brand/social-preview.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/core/utils.js"></script>
+<script defer src="js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/lib/supabase.min.js"></script>
+<script defer src="js/data/curriculum.js"></script>
+<script defer src="js/core/site-settings.js"></script>
+<script defer src="js/core/nav.js"></script>
+<script defer src="js/core/ai-teacher.js"></script>
+<script defer src="js/core/auth.js"></script>
+<script defer src="js/core/cloud.js"></script>
+<script defer src="js/pages/curriculum.js"></script>
+<link rel="stylesheet" href="./css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="curriculum" data-root="/legacy/">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a><span class="sep">/</span><span>Curriculum</span></div>
+    <div class="page-head">
+      <h1>Physics Curriculum</h1>
+      <p class="desc">Twelve modules organized around the Punjab Board / ICS (FSc) Physics syllabus. Search by topic, filter by chapter, and open lesson pages with their linked interactive laboratories.</p>
+      <div class="meta-row">
+        <span><strong id="count-topics">129</strong> topic pages shown</span>
+        <span><strong id="count-labs">0</strong> linked labs shown</span>
+        <span>Prerequisites are listed on each page</span>
+      </div>
+    </div>
+
+    <div class="filter-bar" role="search">
+      <div class="search">
+        <span id="search-ic"></span>
+        <input type="search" id="topic-search" placeholder="Search topics, concepts, formulas… (e.g. projectile, lens, momentum)" aria-label="Search topics">
+      </div>
+      <select class="select-input" id="module-filter" aria-label="Filter by module" style="width:auto;min-width:200px">
+        <option value="">All modules</option>
+      </select>
+      <select class="select-input" id="lab-filter" aria-label="Filter by lab availability" style="width:auto;min-width:210px">
+        <option value="">Lessons &amp; labs</option>
+        <option value="lab">With interactive lab</option>
+        <option value="lesson">Lesson only</option>
+      </select>
+    </div>
+
+    <div id="curriculum-root"></div>
+
+    <div class="note note-info" style="margin-top:26px">
+      <span id="note-ic"></span>
+      <p><strong>Syllabus note.</strong> Chapter-level grouping is aligned with the Punjab Board / PCTB / PECTAA Grade 11 Physics chapter list. Topic order and explanations are Nerdlyy’s teaching sequence, not quotations or a line-by-line reproduction of one textbook edition. See <a href="about.html#learning">how the lessons are built</a>.</p>
+    </div>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

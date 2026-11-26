@@ -6,14 +6,14 @@ const shortText = Type.String({ minLength: 1, maxLength: 4_000 });
 
 const BoardBlockSchema = Type.Union([
   Type.Object({ id, type: Type.Literal('heading'), level: Type.Integer({ minimum: 1, maximum: 6 }), text: shortText }, { additionalProperties: false }),
-  Type.Object({ id, type: Type.Literal('paragraph'), text: Type.String({ minLength: 1, maxLength: 12_000 }) }, { additionalProperties: false }),
-  Type.Object({ id, type: Type.Literal('math'), expression: Type.String({ minLength: 1, maxLength: 2_000 }), display: Type.Boolean() }, { additionalProperties: false }),
+  Type.Object({ id, type: Type.Literal('paragraph'), text: Type.String({ minLength: 1, maxLength: 24_000 }) }, { additionalProperties: false }),
+  Type.Object({ id, type: Type.Literal('math'), expression: Type.String({ minLength: 1, maxLength: 10_000 }), display: Type.Boolean() }, { additionalProperties: false }),
   Type.Object({ id, type: Type.Literal('list'), ordered: Type.Boolean(), items: Type.Array(shortText, { minItems: 1, maxItems: 100 }) }, { additionalProperties: false }),
   Type.Object({
     id, type: Type.Literal('table'), columns: Type.Array(shortText, { minItems: 1, maxItems: 20 }),
-    rows: Type.Array(Type.Array(Type.String({ maxLength: 2_000 }), { maxItems: 20 }), { maxItems: 100 }),
+    rows: Type.Array(Type.Array(Type.String({ maxLength: 4_000 }), { maxItems: 20 }), { maxItems: 200 }),
   }, { additionalProperties: false }),
-  Type.Object({ id, type: Type.Literal('code'), code: Type.String({ minLength: 1, maxLength: 12_000 }), language: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })) }, { additionalProperties: false }),
+  Type.Object({ id, type: Type.Literal('code'), code: Type.String({ minLength: 1, maxLength: 24_000 }), language: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })) }, { additionalProperties: false }),
   Type.Object({ id, type: Type.Literal('question'), text: shortText }, { additionalProperties: false }),
   Type.Object({
     id, type: Type.Literal('visual'), renderer: Type.Literal('nerdlyy-renderer-v1'),
@@ -24,7 +24,8 @@ const BoardBlockSchema = Type.Union([
 const BoardStepSchema = Type.Object({
   id, title: Type.Optional(Type.String({ minLength: 1, maxLength: 240 })),
   layout: Type.Optional(Type.Union([Type.Literal('stack'), Type.Literal('split'), Type.Literal('visual-focus')])),
-  blocks: Type.Array(BoardBlockSchema, { maxItems: 100 }),
+  // Brain v3 allows 200 text blocks plus up to 4 presentation visuals in one step.
+  blocks: Type.Array(BoardBlockSchema, { maxItems: 204 }),
 }, { additionalProperties: false });
 
 const BoardThemeSchema = Type.Object({

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Save File</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#F2F5FA"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M14 10h45l9 10v50H12V10z" fill="#8DB5F4" stroke="#172747" stroke-width="5"/><rect x="24" y="10" width="29" height="21" rx="3" fill="#FAF8F3" stroke="#172747" stroke-width="4"/><rect x="23" y="43" width="34" height="27" rx="3" fill="#9DD9C7" stroke="#172747" stroke-width="4"/><path d="M31 52h18" stroke="#172747" stroke-width="4" stroke-linecap="round"/></g>
+</svg>

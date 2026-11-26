@@ -25,6 +25,7 @@ function hasSeenWelcome(): boolean {
 
 export function WelcomeScreen() {
   const pathname = usePathname();
+  const onHome = pathname === '/';
   const [phase, setPhase] = useState<Phase>('checking');
   const dialogRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -57,10 +58,10 @@ export function WelcomeScreen() {
   }, []);
 
   useEffect(() => {
-    if (pathname === '/room') {
+    if (!onHome) {
       document.documentElement.removeAttribute('data-welcome');
-      setPhase('closed');
-      return;
+      const frame = window.requestAnimationFrame(() => setPhase('closed'));
+      return () => window.cancelAnimationFrame(frame);
     }
     if (hasSeenWelcome()) {
       document.documentElement.removeAttribute('data-welcome');
@@ -74,7 +75,7 @@ export function WelcomeScreen() {
       dialogRef.current?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [pathname]);
+  }, [onHome]);
 
   useEffect(
     () => () => {
@@ -126,7 +127,7 @@ export function WelcomeScreen() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [dismiss, phase]);
 
-  if (phase === 'closed' || pathname === '/room') return null;
+  if (phase === 'closed' || !onHome) return null;
 
   return (
     <div

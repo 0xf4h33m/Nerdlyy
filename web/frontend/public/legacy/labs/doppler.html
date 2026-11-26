@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Doppler Effect Lab — a moving source emits circular wavefronts that pile up ahead and stretch behind; apparent frequency meter with formula breakdown and shock cone.">
+<title>Doppler Effect Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Doppler Effect Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Doppler Effect Lab — a moving source emits circular wavefronts that pile up ahead and stretch behind; apparent frequency meter with formula breakdown and shock cone.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Doppler Effect Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Doppler Effect Lab — a moving source emits circular wavefronts that pile up ahead and stretch behind; apparent frequency meter with formula breakdown and shock cone.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/doppler.js"></script>
+<script defer src="../js/labs/doppler.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Doppler Effect Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 7 · Waves and Vibrations</span>
+      </div>
+      <h1>Doppler Effect Lab</h1>
+      <p class="desc">Send a honking source past you at any speed: wavefronts pile up ahead and stretch behind.</p>
+      <div class="meta-row">
+        <span><a href="../topics/doppler.html">Lesson: The Doppler Effect</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Sound moves through still air at a fixed speed v (about 340 m/s) no matter what the source is doing. A moving
+      source therefore <em>chases</em> the wavefronts it emits ahead of itself and runs away from those behind: ahead, the
+      circles crowd together (shorter wavelength, higher pitch); behind, they stretch apart (longer wavelength, lower
+      pitch). That is the Doppler effect — the pitch drop of a siren as an ambulance passes you is the moment the
+      crowding switches to stretching.</p>
+      <p>The arithmetic follows from wavelength. A source emitting f waves per second while moving at v<sub>s</sub>
+      packs them into a distance (v − v<sub>s</sub>) ahead, so the wavelength there is (v − v<sub>s</sub>)/f and the
+      apparent frequency is f′ = f·v/(v − v<sub>s</sub>) (approaching; use + for receding). If instead the
+      <em>observer</em> moves toward a stationary source, the wavelength in the air is untouched — you simply sweep
+      through wavefronts faster: f′ = f(v + v<sub>o</sub>)/v. The two cases give slightly different answers at the same
+      speed (425 Hz vs 423.5 Hz at 20 m/s for a 400 Hz source), which is why the formula you choose must match who is
+      moving.</p>
+      <p>Push the source speed past the speed of sound and something new happens: the source outruns its own wavefronts,
+      which pile up into a <strong>shock cone</strong> with half-angle μ given by sin μ = v/v<sub>s</sub>. The cone
+      sweeping past an observer is the sonic boom. On the grandest scale, the same wave-stretching applied to light
+      makes distant galaxies redshifted — the expanding-Universe fingerprint.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Moving source, stationary observer</span>f′ = f v/(v − v_s) approaching;&nbsp; f′ = f v/(v + v_s) receding</div>
+        <div class="eq"><span class="what">Moving observer, stationary source</span>f′ = f (v + v_o)/v approaching;&nbsp; f′ = f (v − v_o)/v receding</div>
+        <div class="eq"><span class="what">Wavelength around the source</span>λ′ = (v ∓ v_s)/f&nbsp; (compressed ahead, stretched behind)</div>
+        <div class="eq"><span class="what">Shock cone (v_s &gt; v)</span>sin μ = v/v_s</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Point source in uniform, still air with v = 340 m/s (343 m/s at 20 °C —
+        340 keeps the arithmetic tidy); no wind and no attenuation. At 400 Hz a real source emits 400 wavefronts per
+        second, so only a fraction is drawn (the lab tells you which) — the geometry is unchanged. For v_s ≥ v there is
+        no single apparent frequency: the lab switches to the shock-cone display.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap tall" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Moving source emitting circular wavefronts with an observer and optional shock cone"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="scenario"><span class="field-label"><span class="name">Scenario</span></span>
+                <select class="select-input" id="scenario">
+                  <option value="source" selected>Moving source, stationary observer</option>
+                  <option value="observer">Stationary source, moving observer</option>
+                </select></label>
+              <label class="field" for="f"><span class="field-label"><span class="name">Source frequency f</span><span class="val" id="f-val">400 Hz</span></span>
+                <input type="range" id="f" min="200" max="800" step="1" value="400"></label>
+              <label class="field" for="vs" id="vs-field"><span class="field-label"><span class="name">Source speed v_s</span><span class="val" id="vs-val">20 m/s</span></span>
+                <input type="range" id="vs" min="0" max="500" step="1" value="20"></label>
+              <label class="field" for="vo" id="vo-field"><span class="field-label"><span class="name">Observer speed v_o</span><span class="val" id="vo-val">20 m/s</span></span>
+                <input type="range" id="vo" min="0" max="100" step="1" value="20"></label>
+              <label class="field" for="obs-pos"><span class="field-label"><span class="name">Observer stands</span></span>
+                <select class="select-input" id="obs-pos">
+                  <option value="ahead" selected>Ahead of the source (it approaches)</option>
+                  <option value="behind">Behind the source (it recedes)</option>
+                </select></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Apparent-frequency meter</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Apparent frequency f′</div><div class="v" id="m-fp">—</div></div>
+                <div class="kv"><div class="k">Emitted f</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">λ ahead of source</div><div class="v" id="m-la">—</div></div>
+                <div class="kv"><div class="k">λ behind source</div><div class="v" id="m-lb">—</div></div>
+                <div class="kv warn" id="m-mach-kv"><div class="k">Mach cone angle μ</div><div class="v" id="m-mach">—</div></div>
+              </div>
+              <p class="small" id="formula-line" style="margin:12px 0 0;font-family:var(--mono)">—</p>
+              <p class="tiny muted" style="margin:8px 0 0">The meter follows the geometry: while source and observer
+              close in, f′ is the approaching value; once they pass, it flips to the receding value — watch the number
+              step down as the source crosses the observer.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Compare the two scenarios at 20 m/s with f = 400 Hz: a moving <em>source</em>
+            gives 425 Hz, a moving <em>observer</em> only 423.5 Hz. Then push v_s past 340 m/s: the circles pile into a
+            shock cone, the meter reports the regime, and the Mach angle shrinks as you go faster (μ = 30° at 680 m/s).</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Recommended settings: <strong>f = 400 Hz, v = 340 m/s, source
+              approaching at v_s = 20 m/s</strong> (the defaults). Predict the <strong>apparent frequency</strong>
+              f′ = f·v/(v − v_s).</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 425" aria-label="Predicted apparent frequency in hertz">
+                <span class="muted small">Hz</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Watch the pass-by pitch drop, compare moving-source and
+              moving-observer numbers, and break the sound barrier, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/doppler.html">The Doppler Effect lesson</a></li>
+                <li><a href="../labs/beats.html">Beats Lab</a> — two frequencies at one place</li>
+                <li><a href="../labs/ripple-tank.html">Ripple Tank Lab</a> — wavefronts you can watch</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

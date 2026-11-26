@@ -24,7 +24,7 @@
   padding: clamp(1.75rem, 4vw, 3.5rem);
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(44rem 24rem at 90% 0%, rgba(53, 105, 216, 0.2) 0%, rgba(53, 105, 216, 0) 62%),
+    radial-gradient(44rem 24rem at 90% 0%, rgba(141, 181, 244, 0.22) 0%, rgba(141, 181, 244, 0) 62%),
     var(--color-navy-deep);
   color: var(--color-text-inverse);
 }

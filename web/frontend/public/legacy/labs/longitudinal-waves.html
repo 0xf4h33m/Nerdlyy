@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Longitudinal Wave Lab — watch a speaker drive compressions and rarefactions through an air column, with the pressure–distance graph beneath.">
+<title>Longitudinal Wave & Sound Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Longitudinal Wave & Sound Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Longitudinal Wave Lab — watch a speaker drive compressions and rarefactions through an air column, with the pressure–distance graph beneath.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Longitudinal Wave & Sound Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Longitudinal Wave Lab — watch a speaker drive compressions and rarefactions through an air column, with the pressure–distance graph beneath.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.LAB_CONFIG = { mode: 'longitudinal' };</script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/wave.js"></script>
+<script defer src="../js/labs/wave.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Longitudinal Wave & Sound Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 7 · Waves and Vibrations</span>
+      </div>
+      <h1>Longitudinal Wave & Sound Lab</h1>
+      <p class="desc">watch a speaker drive compressions and rarefactions through an air column, with the pressure–distance graph beneath.</p>
+      <div class="meta-row">
+        <span><a href="../topics/longitudinal-waves.html">Lesson: Longitudinal Waves & Sound</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Sound is a longitudinal wave: the air molecules shuffle back and forth along the direction the wave travels, bunched into compressions (higher pressure) and stretched into rarefactions (lower pressure). Nothing moves from speaker to ear except the pattern of squeezing.</p>
+      <p>Because pressure is the handiest thing to measure, sound is usually drawn as a pressure–distance graph — the crests are compressions, the troughs rarefactions, and the wavelength is the compression-to-compression distance shown under the particle view.</p>
+      <p>In air the speed rises with temperature — hotter molecules collide faster — roughly v ≈ (331 + 0.6·T) m/s: about 343 m/s on a 20 °C day. The frequency is set by the source, so wavelength follows from λ = v/f.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Speed of sound in air</span>v ≈ 331 + 0.6 T(°C) m/s</div>
+        <div class="eq"><span class="what">Wavelength</span>λ = v / f</div>
+        <div class="eq"><span class="what">Longitudinal definition</span>oscillation ∥ propagation</div>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium">
+            <canvas id="sim-canvas" style="width:100%;height:300px" aria-label="Particle chain showing compressions and rarefactions"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Pressure variation vs distance</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-p" style="width:100%;height:170px" role="img" aria-label="Pressure variation vs distance"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="temp"><span class="field-label"><span class="name">Air temperature</span><span class="val" id="temp-val">20 °C</span></span>
+                <input type="range" id="temp" min="0" max="40" step="1" value="20"></label>
+              <label class="field" for="f"><span class="field-label"><span class="name">Frequency f</span><span class="val" id="f-val">100 Hz</span></span>
+                <input type="range" id="f" min="20" max="500" step="5" value="100"></label>
+              <label class="field" for="A"><span class="field-label"><span class="name">Particle amplitude</span><span class="val" id="A-val">3.0 mm</span></span>
+                <input type="range" id="A" min="1" max="10" step="0.5" value="3"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="note note-warn"><strong>Try this:</strong> Warm the air from 0 °C to 40 °C and watch λ stretch at fixed f. Then double f and count how the compressions on screen double while their spacing halves.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Measurements</h3></div>
+            <div class="panel-body">
+            <div class="kv"><span>Speed of sound v</span><b id="m-v">—</b></div>
+            <div class="kv"><span>Wavelength λ = v/f</span><b id="m-lam">—</b></div>
+            <div class="kv"><span>Period T</span><b id="m-T">—</b></div>
+            <div class="kv"><span>Compression spacing</span><b id="m-dp">—</b></div>
+            <div class="kv"><span>Compressions on screen</span><b id="m-count">—</b></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Predict before you measure</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Set temperature and frequency, then predict the wavelength λ = v/f in metres.</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="0.001" placeholder="Your prediction">
+                <button class="btn btn-ghost btn-sm" id="predict-btn" type="button">Check</button>
+              </div>
+              <div class="ask-result" id="predict-result" aria-live="polite"></div>
+              <p class="tiny muted" style="margin-bottom:0">λ = v/f, v ≈ 331 + 0.6T</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand what you saw</h2>
+      <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+      <div class="btn-row" style="padding:6px 0 26px"><button class="btn btn-ghost" id="complete-btn" type="button"></button></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

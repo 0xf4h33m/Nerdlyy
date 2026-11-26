@@ -10,18 +10,52 @@ import type {
   StoredTurn,
 } from '@nerdlyy/brain';
 
-export type BrainDb = SupabaseClient<any>;
+export type BrainDb = SupabaseClient;
+
+type DatabaseRow = Record<string, unknown>;
+type ScopedQuery<T> = T & {
+  eq(column: string, value: string): ScopedQuery<T>;
+};
 
 function requireUser(scope: IdentityScope): string {
   if (!scope.userId) throw new Error('Verified learner identity is required.');
   return scope.userId;
 }
 
-function scoped(query: any, scope: IdentityScope) {
-  return query
+function scoped<T>(query: T, scope: IdentityScope): ScopedQuery<T> {
+  const builder = query as ScopedQuery<T>;
+  return builder
     .eq('application_id', scope.applicationId)
     .eq('tenant_id', scope.tenantId)
     .eq('user_id', requireUser(scope));
+}
+
+function rowRecord(value: unknown): DatabaseRow {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error('Supabase returned an invalid database row.');
+  }
+  return value as DatabaseRow;
+}
+
+function rowString(row: DatabaseRow, column: string): string {
+  const value = row[column];
+  if (typeof value !== 'string') throw new Error(`Supabase row is missing string field: ${column}`);
+  return value;
+}
+
+function rowNullableString(row: DatabaseRow, column: string): string | null {
+  const value = row[column];
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string') throw new Error(`Supabase row has an invalid field: ${column}`);
+  return value;
+}
+
+function rowNumber(row: DatabaseRow, column: string): number {
+  const value = row[column];
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`Supabase row is missing numeric field: ${column}`);
+  }
+  return value;
 }
 
 function dbError(error: { message?: string } | null): void {
@@ -54,25 +88,27 @@ function messageRow(scope: SessionScope, message: ConversationMessage) {
   };
 }
 
-function sessionFromRow(row: any): ConversationSession {
+function sessionFromRow(value: unknown): ConversationSession {
+  const row = rowRecord(value);
   return {
-    sessionId: row.session_id,
-    applicationId: row.application_id,
-    tenantId: row.tenant_id,
-    userId: row.user_id,
-    status: row.status,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    sessionId: rowString(row, 'session_id'),
+    applicationId: rowString(row, 'application_id'),
+    tenantId: rowString(row, 'tenant_id'),
+    userId: rowString(row, 'user_id'),
+    status: rowString(row, 'status') as ConversationSession['status'],
+    createdAt: rowString(row, 'created_at'),
+    updatedAt: rowString(row, 'updated_at'),
   };
 }
 
-function messageFromRow(row: any): ConversationMessage {
+function messageFromRow(value: unknown): ConversationMessage {
+  const row = rowRecord(value);
   return {
-    messageId: row.message_id,
-    requestId: row.request_id,
-    role: row.role,
-    content: row.content,
-    createdAt: row.created_at,
+    messageId: rowString(row, 'message_id'),
+    requestId: rowString(row, 'request_id'),
+    role: rowString(row, 'role') as ConversationMessage['role'],
+    content: rowString(row, 'content'),
+    createdAt: rowString(row, 'created_at'),
   };
 }
 
@@ -122,16 +158,19 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
       if (signal) query = query.abortSignal(signal);
       const { data, error } = await query;
       dbError(error);
-      return (data ?? []).map((row: any): LearnerObservation => ({
-        observationId: row.observation_id,
-        kind: row.kind,
-        value: row.value,
-        status: row.status,
-        source: row.source,
-        confidence: row.confidence,
-        createdAt: row.created_at,
-        expiresAt: row.expires_at,
-      }));
+      return (data ?? []).map((value: unknown): LearnerObservation => {
+        const row = rowRecord(value);
+        return {
+          observationId: rowString(row, 'observation_id'),
+          kind: rowString(row, 'kind') as LearnerObservation['kind'],
+          value: row.value as LearnerObservation['value'],
+          status: rowString(row, 'status') as LearnerObservation['status'],
+          source: rowString(row, 'source'),
+          confidence: rowNumber(row, 'confidence'),
+          createdAt: rowString(row, 'created_at'),
+          expiresAt: rowNullableString(row, 'expires_at'),
+        };
+      });
     },
     async addObservation(scope: IdentityScope, observation: LearnerObservation) {
       const { error } = await db.from('nerdlyy_learner_observations').upsert({
@@ -184,13 +223,14 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
       const { data, error } = await query.maybeSingle();
       dbError(error);
       if (!data) return undefined;
+      const row = rowRecord(data);
       return {
-        turnId: data.turn_id,
-        sessionId: data.session_id,
-        requestId: data.request_id,
-        response: data.response,
-        createdAt: data.created_at,
-      } as StoredTurn;
+        turnId: rowString(row, 'turn_id'),
+        sessionId: rowString(row, 'session_id'),
+        requestId: rowString(row, 'request_id'),
+        response: row.response as StoredTurn['response'],
+        createdAt: rowString(row, 'created_at'),
+      };
     },
   };
 

@@ -121,12 +121,18 @@ export class FetchVoiceSynthesisProvider implements VoiceSynthesisProvider {
     if (!mimeType?.toLowerCase().startsWith('audio/')) throw new VoiceError('INVALID_PROVIDER_OUTPUT', 'Synthesis response did not contain an audio media type.');
     if (!response.body) throw new VoiceError('INVALID_PROVIDER_OUTPUT', 'Synthesis response has no streaming body.');
     const reader = response.body.getReader();
+    const cancelRead = (): void => { void reader.cancel().catch(() => { /* Body may already be closed. */ }); };
+    const onAbort = (): void => cancelRead();
+    if (signal.aborted) onAbort();
+    else signal.addEventListener('abort', onAbort, { once: true });
     let sequence = 0;
     let complete = false;
     try {
       while (true) {
         if (signal.aborted) throw new VoiceError('REQUEST_CANCELLED', 'Synthesis request was cancelled.');
         const next = await reader.read();
+        // Cancelling a pending read resolves it as done; surface cancellation instead of silent completion.
+        if (signal.aborted) throw new VoiceError('REQUEST_CANCELLED', 'Synthesis request was cancelled.');
         if (next.done) { complete = true; return; }
         const bytes = next.value;
         for (let offset = 0; offset < bytes.byteLength; offset += 2 * 1024 * 1024) {
@@ -142,8 +148,9 @@ export class FetchVoiceSynthesisProvider implements VoiceSynthesisProvider {
       if (signal.aborted) throw new VoiceError('REQUEST_CANCELLED', 'Synthesis stream was cancelled.', { cause: error });
       throw new VoiceError('PROVIDER_FAILED', 'Synthesis audio stream failed.', { cause: error });
     } finally {
+      signal.removeEventListener('abort', onAbort);
       if (!complete) { try { await reader.cancel(); } catch { /* The response is already failing or cancelled. */ } }
-      reader.releaseLock();
+      try { reader.releaseLock(); } catch { /* The reader may already be released. */ }
     }
   }
 
@@ -160,6 +167,10 @@ export class FetchVoiceSynthesisProvider implements VoiceSynthesisProvider {
 async function* parseEventStream(response: Response, requestId: string, signal: AbortSignal): AsyncGenerator<VoiceRecognitionEvent> {
   if (!response.body) throw new VoiceError('INVALID_PROVIDER_OUTPUT', 'Transcription stream body is missing.');
   const reader = response.body.getReader();
+  const cancelRead = (): void => { void reader.cancel().catch(() => { /* Body may already be closed. */ }); };
+  const onAbort = (): void => cancelRead();
+  if (signal.aborted) onAbort();
+  else signal.addEventListener('abort', onAbort, { once: true });
   const decoder = new TextDecoder();
   let pending = '';
   let finalEvent = false;
@@ -182,6 +193,8 @@ async function* parseEventStream(response: Response, requestId: string, signal: 
     while (true) {
       if (signal.aborted) throw new VoiceError('REQUEST_CANCELLED', 'Transcription stream was cancelled.');
       const next = await reader.read();
+      // Cancelling a pending read resolves it as done; surface cancellation instead of silent completion.
+      if (signal.aborted) throw new VoiceError('REQUEST_CANCELLED', 'Transcription stream was cancelled.');
       if (next.done) { complete = true; break; }
       pending += decoder.decode(next.value, { stream: true });
       let newline = pending.indexOf('\n');
@@ -203,8 +216,9 @@ async function* parseEventStream(response: Response, requestId: string, signal: 
     if (signal.aborted) throw new VoiceError('REQUEST_CANCELLED', 'Transcription stream was cancelled.', { cause: error });
     throw new VoiceError('PROVIDER_FAILED', 'Transcription event stream failed.', { cause: error });
   } finally {
+    signal.removeEventListener('abort', onAbort);
     if (!complete) { try { await reader.cancel(); } catch { /* The response is already failing or cancelled. */ } }
-    reader.releaseLock();
+    try { reader.releaseLock(); } catch { /* The reader may already be released. */ }
   }
 }
 

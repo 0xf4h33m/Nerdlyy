@@ -207,7 +207,8 @@ export class SessionCoordinator {
         try { assertJsonData(event, 'Participant event'); }
         catch { return false; }
         if (child.signal.aborted || this.#active !== task || this.#activeActionId !== action.id || task.controller.signal.aborted) return false;
-        this.#emit({ type: 'participant.event', turnId: task.plan.turnId, actionId: action.id, capability: action.capability, event });
+        try { this.#emit({ type: 'participant.event', turnId: task.plan.turnId, actionId: action.id, capability: action.capability, event }); }
+        catch { return false; }
         return true;
       },
     };

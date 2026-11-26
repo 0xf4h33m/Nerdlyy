@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Private Class</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#FFF0EC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><rect x="16" y="34" width="48" height="34" rx="7" fill="#8DB5F4" stroke="#172747"/><path d="M25 34V25a15 15 0 0 1 30 0v9" stroke="#172747" stroke-width="6" fill="none"/><circle cx="40" cy="50" r="4" fill="#FFD166"/><path d="M40 54v6" stroke="#172747" stroke-width="4"/></g>
+</svg>

@@ -19,7 +19,12 @@ export class TeachingRoomController {
   constructor(adapter: RoomRuntimeAdapter, initialPreferences: unknown = getRoomPreset('studio')) {
     this.#adapter = adapter;
     const preferences = validatePreferences(initialPreferences);
-    this.#capabilities = validateCapabilities(adapter.apply(preferences));
+    let capabilities: RoomCapabilities;
+    try { capabilities = adapter.apply(preferences); }
+    catch (error) {
+      throw new RoomControllerError('APPLY_FAILED', 'Room adapter rejected the initial preferences.', { cause: error });
+    }
+    this.#capabilities = validateCapabilities(capabilities);
     this.#preferences = preferences;
   }
 
@@ -65,10 +70,16 @@ export class TeachingRoomController {
   dispose(): void {
     if (this.#disposed) return;
     if (this.#mutating) throw new RoomControllerError('REENTRANT_UPDATE', 'Cannot dispose while a room preference update is in progress.');
-    this.#adapter.dispose?.();
+    // Mark disposed first so a failing adapter cannot leave a half-usable controller behind.
     this.#disposed = true;
-    this.#emit({ type: 'room.disposed', revision: this.#revision });
-    this.#listeners.clear();
+    try {
+      this.#adapter.dispose?.();
+      this.#emit({ type: 'room.disposed', revision: this.#revision });
+    } catch (error) {
+      throw new RoomControllerError('DISPOSE_FAILED', 'Room adapter failed to dispose cleanly.', { cause: error });
+    } finally {
+      this.#listeners.clear();
+    }
   }
 
   #assertActive(): void {

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Round Eliminated</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F5F8F5"/>
+<circle cx="101" cy="25" r="5" fill="#FF6B50"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="64" cy="64" r="38" fill="#FFE4DE"/><path d="M47 47l34 34M81 47L47 81" stroke="#FF6B50" stroke-width="7"/></g>
+</svg>

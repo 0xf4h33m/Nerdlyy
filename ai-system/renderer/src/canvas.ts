@@ -8,12 +8,16 @@ export function drawSceneToCanvas(context: CanvasRenderingContext2D, value: unkn
   const scene = validateVisualScene(value);
   if (scene.kind === 'three') throw new RendererError('INVALID_SCENE', 'Canvas2D fallback supports diagrams, graphs, and 2D simulations.');
   context.save();
-  context.clearRect(0, 0, scene.width, scene.height);
-  if (scene.background) { context.fillStyle = scene.background; context.fillRect(0, 0, scene.width, scene.height); }
-  if (scene.kind === 'diagram') drawDiagram(context, scene);
-  else if (scene.kind === 'graph') drawGraph(context, scene);
-  else drawSimulation(context, scene, time);
-  context.restore();
+  try {
+    context.clearRect(0, 0, scene.width, scene.height);
+    if (scene.background) { context.fillStyle = scene.background; context.fillRect(0, 0, scene.width, scene.height); }
+    if (scene.kind === 'diagram') drawDiagram(context, scene);
+    else if (scene.kind === 'graph') drawGraph(context, scene);
+    else drawSimulation(context, scene, time);
+  } finally {
+    // Restore caller state even when a custom or platform context throws mid-draw.
+    context.restore();
+  }
 }
 
 function drawDiagram(context: CanvasRenderingContext2D, scene: DiagramScene): void {

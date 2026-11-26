@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="The Nerdlyy Python IDE — a professional in-browser development environment: file explorer, syntax highlighting, resizable terminal, package installer and sandbox safety, all running the bundled CPython engine locally.">
+<title>Python IDE — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Python IDE — Nerdlyy">
+<meta property="og:description" content="A real Python IDE in your browser — file explorer, terminal, packages and a safety sandbox. 100% local.">
+<meta property="og:image" content="assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python IDE — Nerdlyy">
+<meta name="twitter:description" content="A real Python IDE in your browser — file explorer, terminal, packages and a safety sandbox. 100% local.">
+<meta name="twitter:image" content="assets/brand/social-preview.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ide-upgrades.css">
+<link rel="stylesheet" href="css/ide-polish.css">
+<link rel="stylesheet" href="css/ide-modern.css">
+<script defer src="js/core/utils.js"></script>
+<script defer src="js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/lib/supabase.min.js"></script>
+<script defer src="js/core/site-settings.js"></script>
+<script defer src="js/core/subject.js"></script>
+<script defer src="js/core/nav.js"></script>
+<script defer src="js/cs/python-engine.js"></script>
+<script defer src="js/cs/term-input.js"></script>
+<script defer src="js/cs/theme-picker.js"></script>
+<script defer src="js/cs/editor.js"></script>
+<script defer src="js/core/auth.js"></script>
+<script defer src="js/core/cloud.js"></script>
+<script defer src="js/cs/playground.js"></script>
+<link rel="stylesheet" href="./css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="cs-playground" data-subject="computer" data-root="/legacy/">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a><span class="sep">/</span><span>Python IDE</span></div>
+    <div class="page-head" style="margin-bottom:14px">
+      <div class="two-col" style="align-items:center;gap:24px">
+        <div>
+          <h1>Python IDE</h1>
+          <p class="desc">A real development environment running entirely in your browser — the bundled CPython
+          interpreter (WebAssembly) executes your code locally, so nothing you write ever leaves this device.</p>
+          <div class="pg-chip-row" aria-label="IDE capabilities">
+            <span class="pg-chip"><img src="assets/icons/topics/computer/ide.svg" alt="" width="17" height="17">Full IDE workspace</span>
+            <span class="pg-chip"><img src="assets/icons/topics/computer/cpu.svg" alt="" width="17" height="17">CPython · WebAssembly</span>
+            <span class="pg-chip"><img src="assets/icons/topics/computer/linux-terminal.svg" alt="" width="17" height="17">Integrated terminal</span>
+            <span class="pg-chip"><img src="assets/icons/topics/computer/debugger.svg" alt="" width="17" height="17">Line tracer &amp; stdin</span>
+          </div>
+        </div>
+        <div style="text-align:right" class="pg-status">
+          <p class="tiny muted" style="margin:0">
+          <strong>Ctrl/Cmd + Enter</strong> runs · <strong>Ctrl/Cmd + S</strong> saves ·
+          <strong>Stop</strong> kills runaway loops ·
+          system commands &amp; sockets are blocked by the sandbox</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ide" id="pg-ide" data-theme="nerdlyy">
+      <nav class="ide-activitybar" aria-label="IDE views">
+        <button type="button" class="ide-activity-btn active" id="pg-activity-explorer" aria-label="Toggle Explorer" aria-pressed="true" title="Explorer · Ctrl+B"><span aria-hidden="true">▤</span><small>Explorer</small></button>
+        <button type="button" class="ide-activity-btn" id="pg-activity-search" aria-label="Quick Open files" title="Quick Open · Ctrl+P"><span aria-hidden="true">⌕</span><small>Search</small></button>
+        <button type="button" class="ide-activity-btn" id="pg-activity-packages" aria-label="Open Python packages" title="Python packages"><span aria-hidden="true">▧</span><small>Packages</small></button>
+        <span class="ide-activity-spacer"></span>
+      </nav>
+      <aside class="ide-side" aria-label="Explorer file tree">
+        <div class="ide-side-head"><span>Explorer</span><span class="tiny muted" id="pg-filecount" style="letter-spacing:0;text-transform:none"></span></div>
+        <div class="ide-files" id="pg-files"></div>
+        <div class="ide-side-foot">
+          <button type="button" class="btn btn-ghost btn-sm" id="pg-new">+ New file</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="pg-examples-btn" title="Load a ready example">Examples</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="pg-packages" title="Install pure-Python packages">Packages</button>
+        </div>
+      </aside>
+
+      <div class="ide-vgrip" id="pg-side-grip" role="separator" aria-orientation="vertical" tabindex="0"
+           aria-label="Drag to resize the Explorer panel. Left and right arrow keys adjust the width. Double-press Enter to reset."
+           title="Drag to resize · double-click to reset"><span class="ide-vgrip-dots" aria-hidden="true"></span></div>
+
+      <section class="ide-main">
+        <div class="ide-tabbar">
+          <button type="button" class="ide-sidebar-toggle" id="pg-sidebar-toggle" title="Toggle Explorer sidebar (Ctrl+B)" aria-label="Toggle Explorer sidebar" aria-pressed="true">‹</button>
+          <div class="ide-tabs" id="pg-tabs" role="tablist" aria-label="Open Python files"></div>
+          <div class="ide-breadcrumb" id="pg-breadcrumb">main.py</div>
+          <span class="spacer" aria-hidden="true"></span>
+          <button type="button" class="btn btn-icon btn-sm ide-fs-corner" id="pg-fs" title="Fullscreen (Esc to exit)" aria-label="Toggle fullscreen" aria-pressed="false"><span class="ide-fs-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span><span class="ide-fs-label">Fullscreen</span></button>
+        </div>
+        <div class="ide-toolbar">
+          <button type="button" class="btn btn-primary btn-sm" id="pg-run">▶ Run</button>
+          <button type="button" class="btn btn-ibar btn-sm" id="pg-stop" title="Kill the program (stops infinite loops — the engine reboots)">■ Stop</button>
+          <span class="ide-toolbar-separator" aria-hidden="true"></span>
+          <button type="button" class="btn btn-ibar btn-sm" id="pg-debug" title="Run with line tracing and local-variable snapshots">Debug</button>
+          <button type="button" class="btn btn-ibar btn-sm" id="pg-run-cell" title="Run the current Jupyter-style # %% cell">Run Cell</button>
+          <button type="button" class="btn btn-ibar btn-sm" id="pg-clear" title="Clear the terminal">Clear</button>
+          <span class="ide-toolbar-separator" aria-hidden="true"></span>
+          <div class="ide-more" id="pg-more">
+            <button type="button" class="btn btn-ibar btn-sm" id="pg-more-btn" title="More tools" aria-haspopup="true" aria-expanded="false" aria-label="More tools">⋯</button>
+            <div class="ide-more-panel" id="pg-more-panel" hidden role="menu" aria-label="More IDE tools">
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-command" title="Command Palette (Ctrl+Shift+P)" role="menuitem">⌘ Command Palette</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-format" title="Format the code (Shift+Alt+F)" role="menuitem">⤶ Format Code</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-import" title="Import a .py file into the Playground" role="menuitem">⬆ Import .py…</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-quick-open" title="Quick Open (Ctrl+P)" role="menuitem">Quick Open file…</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-split-toggle" title="Open a second editor pane" role="menuitem">Split View</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-outline-toggle" title="Show code outline" role="menuitem">Code Outline</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-wrap-toggle" title="Toggle soft word wrap" aria-pressed="false" role="menuitem">Word Wrap</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pg-download" title="Download the current file as .py" role="menuitem">Download .py</button>
+            </div>
+          </div>
+          <span class="spacer"></span>
+          <select id="pg-theme" class="ide-theme-select" aria-label="Editor theme">
+            <optgroup label="Signature">
+              <option value="nerdlyy">Nerdlyy Dark</option>
+            </optgroup>
+            <optgroup label="Dark">
+              <option value="catppuccin">Catppuccin Mocha</option>
+              <option value="gruvbox">Gruvbox Dark</option>
+              <option value="rose-pine">Rosé Pine</option>
+              <option value="ayu">Ayu Dark</option>
+              <option value="kanagawa">Kanagawa</option>
+              <option value="everforest">Everforest</option>
+              <option value="monokai">Monokai</option>
+              <option value="dracula">Dracula</option>
+              <option value="nord">Nord</option>
+              <option value="one-dark">One Dark Pro</option>
+              <option value="tokyo">Tokyo Night</option>
+              <option value="github-dark">GitHub Dark</option>
+              <option value="solarized">Solarized Dark</option>
+              <option value="high-contrast">High Contrast</option>
+            </optgroup>
+            <optgroup label="Light">
+              <option value="github">GitHub Light</option>
+              <option value="solarized-light">Solarized Light</option>
+            </optgroup>
+          </select>
+          <button type="button" class="btn btn-ibar btn-sm" id="pg-font-minus" title="Smaller editor font" aria-label="Smaller editor font">A−</button>
+          <button type="button" class="btn btn-ibar btn-sm" id="pg-font-plus" title="Bigger editor font" aria-label="Bigger editor font">A+</button>
+          <input type="file" id="pg-import-input" accept=".py,text/x-python" multiple hidden aria-hidden="true" tabindex="-1">
+        </div>
+        <div class="ide-editors" id="pg-editors">
+          <div class="ide-editor" id="pg-editor"><textarea id="pg-code" aria-label="Python code editor"></textarea></div>
+          <div class="ide-editor ide-split-view" id="pg-split-view" hidden>
+            <div class="ide-split-head"><span>Split editor</span><select id="pg-split-file" aria-label="File in split editor"></select><button type="button" class="ide-split-close" id="pg-split-close" title="Close split view">×</button></div>
+            <textarea id="pg-split-code" aria-label="Python code in split editor"></textarea>
+          </div>
+        </div>
+        <div class="ide-outline" id="pg-outline" hidden></div>
+        <div class="ide-split" id="pg-split" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the terminal panel" title="Drag to resize · double-click to reset"></div>
+        <div class="ide-term" id="pg-term" data-tab="terminal">
+          <div class="ide-term-tabs">
+            <button type="button" class="ide-ttab active" data-ttab="terminal">Terminal</button>
+            <button type="button" class="ide-ttab" data-ttab="input">Input (stdin)</button>
+            <button type="button" class="ide-ttab" data-ttab="debug">Debug</button>
+            <span class="spacer" aria-hidden="true"></span>
+            <span class="term-status" id="pg-meta"></span>
+            <button type="button" class="term-act" id="pg-term-copy" title="Copy terminal output" aria-label="Copy terminal output">⧉</button>
+            <button type="button" class="term-act" id="pg-term-clear" title="Clear terminal" aria-label="Clear terminal">⌫</button>
+          </div>
+          <div class="code-console" id="pg-console" data-empty="Output appears here when you press Run — try print(&quot;Hello!&quot;) first." aria-label="Python output" role="log" aria-live="polite"></div>
+          <textarea id="pg-stdin" class="ide-stdin" placeholder="Pre-fed input for input() — one value per line.&#10;Leave this empty and Run to type straight into the Terminal (VS Code style) — or when the browser blocks live input, feed lines here." aria-label="Program input (stdin)"></textarea>
+          <div class="ide-debugger" id="pg-debugger" hidden><div class="ide-debugger-head">Execution trace <span id="pg-debug-count">0 events</span></div><div class="ide-debug-events" id="pg-debug-events"></div></div>
+          <form class="ide-term-command" id="pg-term-form" autocomplete="off"><span class="term-prompt">$</span><input id="pg-term-command" type="text" spellcheck="false" autocomplete="off" placeholder="python main.py · help · ls · clear" aria-label="Terminal command"><button type="submit">Run</button></form>
+        </div>
+        <div class="ide-status">
+          <span class="badge badge-dim" id="pg-engine">engine idle</span>
+          <span class="st-item" id="pg-caret">Ln 1, Col 1</span>
+          <span class="st-sep">|</span>
+          <span class="st-item" id="pg-language">Python</span>
+          <span class="st-item">loop kill
+            <select id="pg-timeout" aria-label="Run time limit before the engine is killed">
+              <option value="10000">10 s</option>
+              <option value="15000" selected>15 s</option>
+              <option value="30000">30 s</option>
+              <option value="60000">60 s</option>
+            </select>
+          </span>
+          <span class="spacer"></span>
+          <span class="st-item mono" id="pg-saved">saved</span>
+          <span class="st-item st-ok" title="Your code never leaves this device">100% local</span>
+        </div>
+      </section>
+    </div>
+
+    <p class="tiny muted" style="margin:12px 2px 0">
+      <strong>Browser Python runtime:</strong> CPython runs in WebAssembly; the core runtime is bundled locally. The package catalog includes libraries built for Pyodide, while compatible pure-Python wheels can be installed online. Native OS processes, arbitrary shell commands and raw system sockets are not available inside a browser sandbox.
+    </p>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<noscript><div style="padding:20px;text-align:center">Nerdlyy needs JavaScript to run the Python engine. Please enable JavaScript.</div></noscript>
+</body>
+</html>

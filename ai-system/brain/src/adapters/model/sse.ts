@@ -40,19 +40,23 @@ export async function* readSseJson(response: Response): AsyncGenerator<unknown> 
     while (true) {
       const { done, value } = await reader.read();
       buffer += decoder.decode(value, { stream: !done });
-      if (buffer.length > 128_000) {
-        throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider stream exceeded the event size limit.');
-      }
       let boundary = /\r?\n\r?\n/.exec(buffer);
       while (boundary) {
         const frame = buffer.slice(0, boundary.index);
         buffer = buffer.slice(boundary.index + boundary[0].length);
+        if (frame.length > 128_000) {
+          throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider stream exceeded the event size limit.');
+        }
         const event = parseFrame(frame);
         if (event !== undefined) {
           if (event === STREAM_DONE) return;
           yield event;
         }
         boundary = /\r?\n\r?\n/.exec(buffer);
+      }
+      // The limit applies to one pending event, not to a batch of complete events.
+      if (buffer.length > 128_000) {
+        throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider stream exceeded the event size limit.');
       }
       if (done) break;
     }
@@ -66,6 +70,8 @@ export async function* readSseJson(response: Response): AsyncGenerator<unknown> 
       cause: error instanceof Error ? error : undefined,
     });
   } finally {
+    // Cancel an unfinished body so early exits release the provider connection instead of leaking it.
+    try { await reader.cancel(); } catch { /* The stream may already be closed or aborted. */ }
     try { reader.releaseLock(); } catch { /* Stream may already be released. */ }
   }
 }

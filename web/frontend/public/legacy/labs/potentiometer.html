@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Potentiometer Lab — slide the jockey along the driver wire to find the null point and compare two EMFs by length ratio, with no current drawn at balance.">
+<title>Potentiometer Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Potentiometer Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Potentiometer Lab — slide the jockey along the driver wire to find the null point and compare two EMFs by length ratio, with no current drawn at balance.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Potentiometer Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Potentiometer Lab — slide the jockey along the driver wire to find the null point and compare two EMFs by length ratio, with no current drawn at balance.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/potentiometer.js"></script>
+<script defer src="../js/labs/potentiometer.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Potentiometer Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Potentiometer Lab</h1>
+      <p class="desc">Slide the jockey along the driver wire to hunt the null point, then compare two EMFs by the
+      simple ratio of two lengths — the null method that draws no current.</p>
+      <div class="meta-row">
+        <span><a href="../topics/potentiometer.html">Lesson: The Potentiometer</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A potentiometer is a uniform wire stretched along a metre rule, driven by a steady voltage. Because the wire
+      is uniform, the potential falls <strong>evenly along its length</strong>: a 2 V driver across a 2 m wire drops
+      exactly 1 volt per metre. Touch a jockey to the wire at distance l and you tap a voltage k·l, where
+      k = V/L is the potential gradient.</p>
+      <p>Connect a cell between the jockey and one end, through a galvanometer. Where the tapped voltage is below the
+      cell\u2019s EMF, current flows one way; above it, the other way. Exactly at the <strong>null point</strong> the
+      two match, the galvanometer reads zero — and, crucially, <strong>no current is drawn from the cell being
+      measured</strong>. That is the potentiometer\u2019s advantage over a voltmeter: a voltmeter always steals a
+      little current and so reads slightly low; the null method reads the true EMF.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Potential gradient</span>k = V<sub>driver</sub> / L</div>
+        <div class="eq"><span class="what">Balance (null) condition</span>E = k l<sub>balance</sub></div>
+        <div class="eq"><span class="what">EMF comparison</span>E₁ / E₂ = l₁ / l₂</div>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium">
+            <canvas id="sim-canvas" style="width:100%;height:300px" aria-label="Potentiometer wire with jockey, driver cell and galvanometer"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="Vd"><span class="field-label"><span class="name">Driver voltage V<sub>d</sub></span><span class="val" id="Vd-val">2.0 V</span></span>
+                <input type="range" id="Vd" min="0.5" max="4" step="0.1" value="2"></label>
+              <label class="field" for="l"><span class="field-label"><span class="name">Jockey position l</span><span class="val" id="l-val">0.50 m</span></span>
+                <input type="range" id="l" min="0.02" max="2" step="0.01" value="0.5"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary btn-sm" id="btn-standard" type="button">Standard cell E₁</button>
+                <button class="btn btn-ghost btn-sm" id="btn-unknown" type="button">Unknown cell E₂</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-ink btn-sm" id="btn-record" type="button">Record balance length</button>
+                <button class="btn btn-ghost btn-sm" id="btn-new" type="button">New unknown cell</button>
+              </div>
+              <div class="note note-warn"><strong>Try this:</strong> with the standard cell (E₁ = 1.5 V) selected,
+              slide the jockey until the galvanometer sits exactly at zero, then record l₁. Switch to the unknown
+              cell, find its null point, record l₂ — and read off E₂ = E₁ · l₂/l₁.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv"><span>Potential gradient k</span><b id="m-k">—</b></div>
+              <div class="kv"><span>Jockey position l</span><b id="m-l">—</b></div>
+              <div class="kv"><span>Tapped voltage k·l</span><b id="m-vl">—</b></div>
+              <div class="kv"><span>Galvanometer current</span><b id="m-ig">—</b></div>
+              <div class="kv"><span>Balance length l₁ (standard)</span><b id="m-l1">—</b></div>
+              <div class="kv"><span>Balance length l₂ (unknown)</span><b id="m-l2">—</b></div>
+              <div class="kv"><span>Unknown EMF E₂ = E₁l₂/l₁</span><b id="m-e2">—</b></div>
+              <div class="kv"><span>Length ratio l₂/l₁</span><b id="m-ratio">—</b></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Predict before you measure</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">With the driver set, predict the balance length for the standard
+              cell: l₁ = E₁/k, in metres.</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="Your prediction (m)">
+                <button class="btn btn-ghost btn-sm" id="predict-btn" type="button">Check</button>
+              </div>
+              <div class="ask-result" id="predict-result" aria-live="polite"></div>
+              <p class="tiny muted" style="margin-bottom:0">l = E / k with k = V<sub>d</sub>/L</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand what you saw</h2>
+      <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+      <div class="btn-row" style="padding:6px 0 26px"><button class="btn btn-ghost" id="complete-btn" type="button"></button></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

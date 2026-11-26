@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Escape Velocity Lab — launch a projectile upward at speeds around 11.2 km/s under real inverse-square gravity and watch the energy bar decide: escape or fall back.">
+<title>Escape Velocity Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Escape Velocity Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Escape Velocity Lab — launch a projectile upward at speeds around 11.2 km/s under real inverse-square gravity and watch the energy bar decide: escape or fall back.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Escape Velocity Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Escape Velocity Lab — launch a projectile upward at speeds around 11.2 km/s under real inverse-square gravity and watch the energy bar decide: escape or fall back.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/escape-velocity.js"></script>
+<script defer src="../js/labs/escape-velocity.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Escape Velocity Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 4 · Work, Energy and Power</span>
+      </div>
+      <h1>Escape Velocity Lab</h1>
+      <p class="desc">Fire a projectile upward at speeds around 11.2 km/s — under real inverse-square gravity — and
+      watch the energy bar decide its fate: negative total energy falls back, positive never returns. Earth, Moon and
+      Jupiter presets included.</p>
+      <div class="meta-row">
+        <span><a href="../topics/escape-velocity.html">Lesson: Escape Velocity</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Escape is an energy problem. A body on a planet’s surface holds potential energy U = −GMm/r, and to reach
+      the “zero at infinity” line it must arrive there with nothing left: ½mv² = GMm/R. Solve and the mass cancels —
+      every object needs the same launch speed from the same planet, v_esc = √(2GM/R), about 11.19 km/s for Earth
+      and just 2.38 km/s for the Moon (which is why the Moon kept no atmosphere). The lab integrates the real
+      inverse-square gravity numerically, so you can watch the borderline cases play out honestly: sub-escape shots
+      rise, stall and fall back; super-escape shots never return.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Escape speed</span>v<sub>esc</sub> = √(2 G M / R) = √(2 g R)</div>
+        <div class="eq"><span class="what">Energy condition</span>E = ½mv² − GMm/r&nbsp; (E &lt; 0 bound, E ≥ 0 escapes)</div>
+        <div class="eq"><span class="what">Benchmark values</span>Earth ≈ 11.19 km/s · Moon ≈ 2.38 km/s · Jupiter ≈ 59.5 km/s</div>
+        <div class="eq"><span class="what">Orbit link</span>v<sub>esc</sub> = √2 × v<sub>circ</sub></div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Straight-up launch, inverse-square gravity only (no air drag, no
+        planetary rotation, no other bodies), integrated with the symplectic velocity-Verlet method at 2 s steps so
+        the energy bar genuinely stays constant. Time runs accelerated (adjustable) because a real borderline shot
+        takes hours; distances and speeds are true. The display cuts off at 12 R — anything crossing it is honestly
+        on its way out.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Projectile launched upward from a planet with an energy bar"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Speed vs time</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of speed against time"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="planet"><span class="field-label"><span class="name">Planet</span></span>
+                <select class="select-input" id="planet" style="width:100%">
+                  <option value="earth" selected>Earth — v_esc = 11.19 km/s</option>
+                  <option value="moon">Moon — v_esc = 2.38 km/s</option>
+                  <option value="jupiter">Jupiter — v_esc = 59.5 km/s</option>
+                </select></label>
+              <label class="field" for="vf"><span class="field-label"><span class="name">Launch speed (% of v_esc)</span><span class="val" id="vf-val">100%</span></span>
+                <input type="range" id="vf" min="40" max="150" step="1" value="100"></label>
+              <label class="field" for="mk"><span class="field-label"><span class="name">Projectile mass</span><span class="val" id="mk-val">1000 kg</span></span>
+                <input type="range" id="mk" min="100" max="5000" step="100" value="1000"></label>
+              <label class="field" for="ts"><span class="field-label"><span class="name">Time acceleration</span><span class="val" id="ts-val">3000×</span></span>
+                <input type="range" id="ts" min="500" max="10000" step="500" value="3000"></label>
+              <p class="tiny muted" style="margin:6px 0 0">Changing the planet or the launch speed re-arms the
+              launcher. The mass changes the energy bill but never the escape speed.</p>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Launch</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Escape speed v_esc</div><div class="v" id="m-vesc">—</div></div>
+                <div class="kv"><div class="k">Launch speed</div><div class="v" id="m-v0">—</div></div>
+                <div class="kv"><div class="k">Speed now</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">Altitude h</div><div class="v" id="m-h">—</div></div>
+                <div class="kv"><div class="k">Predicted apogee</div><div class="v" id="m-apo">—</div></div>
+                <div class="kv"><div class="k">Kinetic KE</div><div class="v" id="m-ke">—</div></div>
+                <div class="kv"><div class="k">Potential U</div><div class="v" id="m-u">—</div></div>
+                <div class="kv ok"><div class="k">Total E = KE+U</div><div class="v" id="m-e">—</div></div>
+                <div class="kv"><div class="k">Flight time</div><div class="v" id="m-t">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Launch at exactly 100% — the total E bar hugs zero and the projectile
+            crawls away forever. Drop to 99% and it eventually falls back; raise to 101% and it leaves with energy
+            to spare. Then switch to the Moon and find the new threshold.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">The Moon has GM = 4.90 × 10¹² m³/s² and R = 1.737 × 10⁶ m. Predict
+          its escape speed in m/s, then check with v_esc = √(2GM/R) — and with the lab’s Moon preset.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. 2375" aria-label="Predicted Moon escape speed in metres per second">
+            <span class="muted small">m/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Probe the 99%–101% borderline, escape from all three
+              worlds, and watch the energy bar’s zero line do the deciding, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/escape-velocity.html">Escape Velocity lesson</a></li>
+                <li><a href="../labs/gravitational-pe.html">Gravitational PE Lab</a> — the U behind the threshold</li>
+                <li><a href="../labs/orbital-motion.html">Orbital Motion Lab</a> — what happens just below escape</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

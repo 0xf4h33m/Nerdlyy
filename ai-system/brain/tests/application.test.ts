@@ -587,4 +587,38 @@ describe('in-process Brain application', () => {
       principal: fixture.principal, sessionId: session.sessionId, message: 'Continue.',
     })).rejects.toMatchObject({ code: 'CONFLICT' });
   });
+
+  it('bounds how long session closure waits for an in-flight turn', async () => {
+    let markStarted = (): void => {};
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const model: ModelProvider = {
+      providerId: 'test', modelId: 'session-close-timeout',
+      async generate(request) {
+        if (request.task === 'response') {
+          markStarted();
+          return new Promise(() => {});
+        }
+        return {
+          text: JSON.stringify({
+            intent: 'explanation', objective: 'Explain inertia', complexity: 'simple', confidence: 0.9,
+            ambiguous: false, needsClarification: false, learnerLevel: 'unknown', candidateStrategies: [],
+          }),
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 10, outputTokens: 5, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const fixture = createTestBrain({ modelProvider: model, configuration: { sessionQueueTimeoutMs: 50 } });
+    const session = await fixture.brain.createSession(fixture.principal);
+    const turn = fixture.brain.processTurn({
+      principal: fixture.principal, turnId: 'turn-close-timeout', sessionId: session.sessionId, message: 'Explain inertia.',
+    });
+    turn.catch(() => { /* Asserted after cancellation. */ });
+    await started;
+    await expect(fixture.brain.closeSession(fixture.principal, session.sessionId))
+      .rejects.toMatchObject({ code: 'PERSISTENCE_UNAVAILABLE', retryable: true });
+    expect(fixture.brain.cancelTurn(fixture.principal, 'turn-close-timeout')).toBe(true);
+    await expect(turn).rejects.toMatchObject({ code: 'REQUEST_CANCELLED' });
+    expect(await fixture.brain.closeSession(fixture.principal, session.sessionId)).toBe(true);
+  });
 });

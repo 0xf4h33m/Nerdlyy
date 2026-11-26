@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy 3D Wire &amp; Motor Lab — see F = BIL in three dimensions: tilt the wire, flip the current, watch the force vector obey the right-hand rule, then run a commutated motor coil.">
+<title>Wire &amp; Motor Lab (3D) — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Wire &amp; Motor Lab (3D) — Nerdlyy">
+<meta property="og:description" content="A genuine 3D experiment: a current-carrying wire between magnet poles, the force vector drawn where the right-hand rule says it must point — plus a spinning commutated motor coil.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wire &amp; Motor Lab (3D) — Nerdlyy">
+<meta name="twitter:description" content="A genuine 3D experiment: F = BIL with a force vector that obeys the right-hand rule, and a motor coil that really spins.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/lib/three.min.js"></script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/physics/force-current.js"></script>
+<script defer src="../js/labs/lab3d/common.js"></script>
+<script defer src="../js/labs/bil3d/scene.js"></script>
+<script defer src="../js/labs/bil3d/app.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Wire &amp; Motor Lab (3D)</span></div>
+
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-flag">3D LABORATORY</span>
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module J · Electromagnetism</span>
+      </div>
+      <h1>Wire &amp; Motor Lab (3D)</h1>
+      <p class="desc">The force on a current-carrying conductor is a <strong>three-dimensional</strong> statement:
+      current, field and force are mutually perpendicular. This is a real 3D experiment — tilt the wire in the
+      gap of a magnet, flip the current, and the coral force vector always lands exactly where
+      F = B I L × B says it must. Then switch to the motor: a commutated coil that genuinely spins.</p>
+      <div class="meta-row">
+        <span><a href="../topics/force-on-conductor.html">Lesson: Force on a Current-Carrying Conductor</a></span>
+        <span><a href="../labs/force-current.html">2D quantitative version</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#analyze">3 · Analyze</a><a href="#understand">4 · Understand</a>
+    </nav>
+
+    <!-- ================= LEARN ================= -->
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Place a wire that carries current I in a magnetic field B and the field pushes it sideways. The
+      magnitude follows <strong>F = B I L sin θ</strong> — the product of the field, the current, the length of
+      wire inside the field, and the sine of the angle between the wire and the field. But the direction is the
+      part students lose on paper: it is given by the right-hand rule (F = I L × B), and all three vectors are
+      perpendicular. The 3D view makes that geometry literal.</p>
+      <div class="two-col">
+        <div>
+          <div class="eq-list">
+            <div class="eq"><span class="what">Force magnitude</span>F = B I L sin θ</div>
+            <div class="eq"><span class="what">Direction</span>F = I L × B (right-hand rule)</div>
+            <div class="eq"><span class="what">Motor torque</span>τ = N B I A sin φ</div>
+          </div>
+          <p style="margin-bottom:0">When the wire is <strong>parallel</strong> to B (θ = 0°) the force vanishes —
+          only the perpendicular component matters. The force is maximum when the wire runs at 90° to the field.</p>
+        </div>
+        <div>
+          <div class="eq-list">
+            <div class="eq"><span class="what">Commutated torque</span>τ = N B I A |sin φ|, one sense</div>
+            <div class="eq"><span class="what">Steady speed (damped)</span>ω<sub>ss</sub> = 2 N B I A / (π c)</div>
+          </div>
+          <p class="small muted" style="margin-bottom:0">A plain coil would rock back and forth: the torque flips
+          sign each half turn. The split-ring commutator reverses the current at φ = 0° and 180°, so the torque
+          always pushes the same way and the coil spins continuously.</p>
+        </div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions matter.</strong>
+        Uniform field in the gap, straight wire, no wire sag, no back-EMF in the motor model, light damping.
+        <button class="btn btn-ghost btn-sm" id="assume-btn" type="button" style="margin-left:8px">Read all assumptions</button></p>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIMENT ================= -->
+    <section class="section" id="experiment">
+      <h2>Experiment — the 3D laboratory</h2>
+      <p class="muted small">Drag to orbit, scroll or pinch to zoom, right-drag or Shift-drag to pan.
+      Blue arrows: the field B (N pole left → S pole right). Dark arrow: conventional current I. Coral arrow: the force F.</p>
+
+      <div class="lab-layout">
+        <!-- left: 3D + graph -->
+        <div>
+          <div class="sim-wrap tall" id="sim-stage" aria-label="Interactive 3D wire-and-magnet scene">
+            <div class="sim-loading" id="sim-loading">
+              <img src="../assets/animations/loading-orbit.svg" width="64" height="64" alt="">
+              <span>Preparing the 3D laboratory…</span>
+            </div>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Force vs wire angle</h3>
+              <span class="tiny muted">the sine curve the 3D scene follows</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:280px" aria-label="Graph of force against wire angle" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- right: controls + measurements -->
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Set-up &amp; controls</h3></div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-group-title">Mode</div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="mode-wire" type="button">Straight wire</button>
+                  <button class="btn btn-ghost" id="mode-motor" type="button">Motor coil</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Field &amp; current</div>
+                <label class="field" for="b"><span class="field-label"><span class="name">Field strength B</span><span class="val" id="b-val">0.50 T</span></span>
+                  <input type="range" id="b" min="0.05" max="0.8" step="0.01" value="0.5"></label>
+                <label class="field" for="i"><span class="field-label"><span class="name">Current I (sign = direction)</span><span class="val" id="i-val">3.0 A</span></span>
+                  <input type="range" id="i" min="-4" max="4" step="0.1" value="3"></label>
+                <div class="btn-row">
+                  <button class="btn btn-ghost btn-sm" id="flip-current" type="button">Flip current direction</button>
+                </div>
+                <label class="field" for="theta"><span class="field-label"><span class="name">Wire angle θ to B</span><span class="val" id="theta-val">90°</span></span>
+                  <input type="range" id="theta" min="0" max="90" step="1" value="90"></label>
+              </div>
+              <div class="control-group hidden" id="motor-panel">
+                <div class="control-group-title">Motor coil</div>
+                <label class="field" for="n-turns"><span class="field-label"><span class="name">Turns N</span><span class="val" id="n-val">40 turns</span></span>
+                  <input type="range" id="n-turns" min="5" max="120" step="5" value="40"></label>
+                <label class="field" for="mi"><span class="field-label"><span class="name">Coil current</span><span class="val" id="mi-val">2.0 A</span></span>
+                  <input type="range" id="mi" min="0.5" max="4" step="0.1" value="2"></label>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="m-run" type="button">Run rotor</button>
+                  <button class="btn btn-ghost" id="m-reset" type="button">Reset</button>
+                </div>
+                <p class="tiny muted" id="motor-note" style="margin:8px 0 0"></p>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Camera</div>
+                <div class="btn-row" role="group" aria-label="Camera presets">
+                  <button class="btn btn-ghost btn-sm" id="cam-free" type="button">Free orbit</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-field" type="button">Along B</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-top" type="button">Top</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-side" type="button">Side</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-reset" type="button" title="Reset the view">Reset view</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Display</div>
+                <div class="switch-row"><span>Field arrows (B)</span><span class="switch"><input type="checkbox" id="t-showb" checked aria-label="Show field arrows"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>Force vector (F)</span><span class="switch"><input type="checkbox" id="t-showf" checked aria-label="Show force vector"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>Labels (B, I, F)</span><span class="switch"><input type="checkbox" id="t-labels" checked aria-label="Show labels"><span class="track"><span class="knob"></span></span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3><span class="tiny muted">SI units · from the model</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Force F = BIL sin θ</div><div class="v" id="m-f">— <span class="unit">mN</span></div></div>
+                <div class="kv"><div class="k">sin θ</div><div class="v" id="m-sin">—</div></div>
+                <div class="kv"><div class="k">Torque τ (motor)</div><div class="v" id="m-tau">— <span class="unit">mN·m</span></div></div>
+                <div class="kv"><div class="k">Rotor speed ω</div><div class="v" id="m-omega">— <span class="unit">rad/s</span></div></div>
+                <div class="kv"><div class="k">…in revolutions</div><div class="v" id="m-omega-rev">— <span class="unit">rev/s</span></div></div>
+              </div>
+              <p class="small" id="m-dir" style="margin:12px 0 0" aria-live="polite"></p>
+              <p class="tiny muted" id="f-note" style="margin:10px 0 0"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANALYZE ================= -->
+    <section class="section" id="analyze">
+      <h2>Analyze — guided investigation</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Investigation: predict the force</h3></div>
+        <div class="panel-body">
+          <p><strong>Objective:</strong> show that F = B I L sin θ predicts the force for any combination of
+          field, current and angle — and that direction follows the right-hand rule, not the magnitude.</p>
+          <p class="small muted"><strong>Recommended settings:</strong> start at B = 0.50 T · I = 3.0 A · θ = 90°,
+          then vary one quantity at a time (try θ = 30°, 60°, 90°; then flip the current). The wire inside the gap
+          is L = 5 cm.</p>
+          <div class="two-col" style="margin-top:14px">
+            <div>
+              <label class="field" for="predict-input" id="predict-label"><span class="field-label"><span class="name">Your prediction — force at the current settings:</span></span></label>
+              <div class="field-input">
+                <input class="num-input" id="predict-input" type="number" min="0.1" max="200" step="0.1" placeholder="e.g. 75.0" aria-describedby="predict-help">
+                <span class="muted small">millinewtons</span>
+                <button class="btn btn-primary" id="run-trial" type="button">Predict &amp; record</button>
+              </div>
+              <p class="tiny muted" id="predict-help" style="margin:6px 0 0">Your prediction is compared with the exact B I L sin θ value — the comparison is where the learning happens.</p>
+            </div>
+            <div>
+              <div class="table-wrap">
+                <table class="data" aria-label="Recorded trials">
+                  <thead><tr><th class="txt">#</th><th>B (T)</th><th>I (A)</th><th>θ</th><th>Predicted (mN)</th><th>Actual (mN)</th><th>Error</th></tr></thead>
+                  <tbody id="guided-body"></tbody>
+                </table>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0" id="guided-summary"></p>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-ghost btn-sm hidden" id="show-why" type="button">Show me the pattern</button>
+          </div>
+          <div class="note note-info hidden" id="why-box" style="margin-top:12px">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+            <p><strong>What your table shows.</strong> F is proportional to each factor: double the current and the
+            force doubles; halve sin θ and the force halves. That is exactly why loudspeakers and lifting magnets
+            control force with current. Direction is separate business — it never depends on how large I or B are,
+            only on their signs: flip the current (or swap the poles) and the force flips, with the magnitude unchanged.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= UNDERSTAND ================= -->
+    <section class="section" id="understand">
+      <h2>Understand — check yourself</h2>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-body" id="quiz-box"></div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Record at least a few prediction trials, then pass the
+              quiz. Completion is recorded locally when you pass — or mark it manually if you studied it your own way.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/force-on-conductor.html">Force on a current-carrying conductor — lesson</a></li>
+                <li><a href="../labs/force-current.html">Force on a conductor (2D quantitative lab)</a></li>
+                <li><a href="../labs/magnetic-flux.html">Magnetic flux lab — Φ = B A cos θ</a></li>
+                <li><a href="../labs.html">Full laboratory catalogue</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- assumptions modal -->
+<div class="modal-back hidden" id="modal-back" role="dialog" aria-modal="true" aria-labelledby="assume-title">
+  <div class="modal">
+    <button class="modal-close" type="button" aria-label="Close">×</button>
+    <h3 id="assume-title">Model assumptions — read before trusting the numbers</h3>
+    <ul class="small muted" style="line-height:1.9">
+      <li><strong>Uniform field:</strong> B is the same everywhere in the gap (true for a well-designed magnet pair; real gaps fringe at the edges).</li>
+      <li><strong>Straight, rigid wire:</strong> no sag, no flexing; only the L = 5 cm inside the gap counts.</li>
+      <li><strong>Conventional current:</strong> I is the direction positive charge moves — electrons drift the other way.</li>
+      <li><strong>Motor without back-EMF:</strong> a spinning coil also generates an opposing EMF; at this level the steady speed is set by torque vs damping alone, which is what the model computes.</li>
+      <li><strong>Light damping:</strong> the one-coil commutated motor has zero torque exactly at φ = k·180°; with light damping the rotor's momentum carries it through — the textbook model's honest behaviour (the 2D lab documents the stall case).</li>
+      <li><strong>Honest visual scale:</strong> the scene shows directions truthfully; arrow LENGTHS are scaled (F relative to B·I_max·L_max) so a 75 mN force is visible at all.</li>
+    </ul>
+    <p class="small" style="margin-bottom:0"><strong>What this model is good for:</strong> the right-hand rule made
+    physical, motor principle, and the sin θ dependence your syllabus examines.</p>
+  </div>
+</div>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

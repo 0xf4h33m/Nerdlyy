@@ -55,37 +55,53 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
   const classroomNovaModel = useMemo(() => ({
     src: studioAssets.novaModel,
     offset: '4.75 0 -4.25',
-    orientation: '0deg 0deg 132deg',
-    scale: '1 1 1',
+    orientation: '0deg 0deg 0deg',
+    scale: '1.45 1.45 1.45',
   }), []);
 
-  const loadSessions = useCallback(async () => {
+  const fetchSessions = useCallback(async () => {
     const response = await fetch('/api/sessions', { cache: 'no-store' });
     const body = await response.json() as { sessions?: SessionRow[]; lessonReady?: boolean; error?: string };
     if (!response.ok) throw new Error(body.error || 'Your lesson list could not be loaded.');
+
     const available = body.sessions ?? [];
-    setSessions(available);
-    setLessonReady(body.lessonReady ?? false);
     const requested = available.find((item) => item.session_id === requestedSessionId);
-    if (requested) setSessionId(requested.session_id);
-    else if (available.find((item) => item.status === 'active')) setSessionId(available.find((item) => item.status === 'active')!.session_id);
-    else {
+    const active = available.find((item) => item.status === 'active');
+    let selectedSessionId = requested?.session_id ?? active?.session_id ?? '';
+    let nextSessions = available;
+
+    if (!selectedSessionId) {
       const created = await fetch('/api/sessions', { method: 'POST' });
       const result = await created.json() as { session?: { sessionId: string }; error?: string };
       if (!created.ok || !result.session) throw new Error(result.error || 'A lesson could not be started.');
-      setSessionId(result.session.sessionId);
-      setSessions([{ session_id: result.session.sessionId, status: 'active', updated_at: new Date().toISOString() }]);
+      selectedSessionId = result.session.sessionId;
+      nextSessions = [{
+        session_id: selectedSessionId,
+        status: 'active',
+        updated_at: new Date().toISOString(),
+      }];
     }
+
+    return {
+      sessions: nextSessions,
+      lessonReady: body.lessonReady ?? false,
+      sessionId: selectedSessionId,
+    };
   }, [requestedSessionId]);
 
   useEffect(() => {
     if (initialNotice) return;
     let mounted = true;
-    void loadSessions().catch((error: unknown) => {
+    void fetchSessions().then((snapshot) => {
+      if (!mounted) return;
+      setSessions(snapshot.sessions);
+      setLessonReady(snapshot.lessonReady);
+      setSessionId(snapshot.sessionId);
+    }).catch((error: unknown) => {
       if (mounted) setPageError(error instanceof Error ? error.message : 'NOVA could not connect to your classroom.');
     });
     return () => { mounted = false; recognition.current?.stop(); };
-  }, [initialNotice, loadSessions]);
+  }, [initialNotice, fetchSessions]);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -219,7 +235,10 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(completed.response.text));
       }
       setStreamText('');
-      void loadSessions().catch(() => {});
+      void fetchSessions().then((snapshot) => {
+        setSessions(snapshot.sessions);
+        setLessonReady(snapshot.lessonReady);
+      }).catch(() => {});
     } catch (error) {
       setMessages((items) => items.filter((item) => item.id !== assistantId));
       setPageError(error instanceof Error ? error.message : 'The message could not be sent.');

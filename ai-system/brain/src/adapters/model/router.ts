@@ -30,7 +30,7 @@ export class ConfiguredModelRouter implements ModelProviderRouter {
     const candidates = this.routes.filter((route) =>
       (!route.tasks || route.tasks.includes(input.task))
       && (!route.maxOutputTokens || route.maxOutputTokens >= input.maxOutputTokens)
-      && (route.available?.() ?? true));
+      && isRouteAvailable(route));
     const weights = input.reasoningDepth === 'deep'
       ? { quality: 0.72, latency: 0.12, costEfficiency: 0.16 }
       : input.reasoningDepth === 'fast'
@@ -40,6 +40,12 @@ export class ConfiguredModelRouter implements ModelProviderRouter {
       .toSorted((left, right) => score(right, weights) - score(left, weights))
       .map((route) => route.provider);
   }
+}
+
+function isRouteAvailable(route: ModelRoute): boolean {
+  if (!route.available) return true;
+  // A failing host health check must remove only its own route, never break routing for every turn.
+  try { return Boolean(route.available()); } catch { return false; }
 }
 
 function score(route: ModelRoute, weights: { quality: number; latency: number; costEfficiency: number }): number {

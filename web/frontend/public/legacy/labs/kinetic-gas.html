@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Kinetic Gas Simulator — bounce 150 molecules in a box: raise temperature, watch the pressure gauge climb from their own collisions.">
+<title>Kinetic Gas Simulator — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Kinetic Gas Simulator — Nerdlyy">
+<meta property="og:description" content="Bounce 150 molecules in a box: raise temperature, watch the pressure gauge climb from their own collisions.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kinetic Gas Simulator — Nerdlyy">
+<meta name="twitter:description" content="Bounce 150 molecules in a box: raise temperature, watch the pressure gauge climb from their own collisions.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/kinetic-gas.js"></script>
+<script defer src="../js/labs/kinetic-gas.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Kinetic Gas Simulator</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 6 · Heat and Thermodynamics</span>
+      </div>
+      <h1>Kinetic Gas Simulator</h1>
+      <p class="desc">Bounce 150 molecules in a box: raise temperature, watch the pressure gauge climb from their own collisions.</p>
+      <div class="meta-row">
+        <span><a href="../topics/kinetic-theory.html">Lesson: Kinetic Theory of Gases</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Pressure is not a substance — it is bookkeeping. Every time a molecule strikes a wall, its momentum
+      reverses and the wall receives an impulse of 2m|v⊥|. Add up countless such taps per second per unit
+      area and you have pressure: the kinetic theory result <strong>P = ⅓ρ⟨v²⟩</strong>, or equivalently
+      <strong>P = NkT/V</strong> for N molecules in volume V. In this lab the gauge is fed <em>only</em> by
+      counted wall impulses from 150 hard-sphere molecules (each carrying a full 3D velocity even though you
+      watch a 2D slice) — the ideal-gas formula is shown only as the target the count converges to.</p>
+      <p>Temperature enters as the agent that fixes the average molecular kinetic energy:
+      <strong>½m⟨v²⟩ = (3/2)kT</strong>, which rearranges into the molar speed
+      <strong>v_rms = √(3RT/M)</strong>. At 300 K that is about 484 m/s for oxygen and a brisk 1934 m/s for
+      hydrogen — same energy each, wildly different speeds, because the masses differ. The speed histogram
+      the molecules paint is the Maxwell–Boltzmann distribution: right-skewed, with its peak below v_rms.
+      The model is honest about its limits: hard spheres, elastic collisions, no intermolecular forces,
+      thermostatted temperature.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Microscopic pressure</span>P = ⅓ ρ ⟨v²⟩ = (1/3)(N m / V) ⟨v²⟩</div>
+        <div class="eq"><span class="what">Temperature link</span>½ m ⟨v²⟩ = (3/2) k T,&nbsp; k = 1.38 × 10⁻²³ J/K</div>
+        <div class="eq"><span class="what">RMS speed</span>v_rms = √(3 R T / M)&nbsp; (M in kg/mol)</div>
+        <div class="eq"><span class="what">Wall impulse</span>J = 2 m |v⊥|&nbsp; per elastic reflection</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> A nanoscale box (32 × 19.2 × 10 nm) holds 150 molecules — with
+        real molecular masses this genuinely sits near atmospheric pressure at 300 K. Time runs at 10 ps per
+        real second. The thermostat rescales speeds when you move the temperature slider; wall collisions are
+        perfectly elastic, so with the thermostat idle the total kinetic energy is conserved exactly.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Box of molecules bouncing with wall collisions, colored by speed"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Speed histogram</h3><span class="tiny muted">Maxwell–Boltzmann, v_rms marked</span></div>
+            <div class="panel-body">
+              <canvas id="hist-canvas" style="width:100%;height:230px" role="img" aria-label="Histogram of molecular speeds with the theoretical v_rms marker"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="gas"><span class="field-label"><span class="name">Gas</span></span>
+                <select class="select-input" id="gas">
+                  <option value="0" selected>Oxygen (O₂, M = 0.032 kg/mol)</option>
+                  <option value="1">Nitrogen (N₂, M = 0.028 kg/mol)</option>
+                  <option value="2">Helium (He, M = 0.004 kg/mol)</option>
+                  <option value="3">Hydrogen (H₂, M = 0.002 kg/mol)</option>
+                  <option value="4">Carbon dioxide (CO₂, M = 0.044 kg/mol)</option>
+                </select></label>
+              <label class="field" for="T"><span class="field-label"><span class="name">Temperature T</span><span class="val" id="T-val">300 K (27 °C)</span></span>
+                <input type="range" id="T" min="75" max="1200" step="5" value="300"></label>
+              <label class="field" for="VOL"><span class="field-label"><span class="name">Box length (volume)</span><span class="val" id="VOL-val">×1.00</span></span>
+                <input type="range" id="VOL" min="0.5" max="2" step="0.05" value="1"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0"><strong>Run</strong> lets the ensemble fly. The
+              pressure gauge needs a few seconds of wall hits to settle — statistics costs patience.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Temperature T</div><div class="v" id="m-t">—</div></div>
+                <div class="kv hl"><div class="k">v_rms measured</div><div class="v" id="m-vrms">—</div></div>
+                <div class="kv hl"><div class="k">v_rms theory</div><div class="v" id="m-vrms-th">—</div></div>
+                <div class="kv"><div class="k">P counted</div><div class="v" id="m-p">—</div></div>
+                <div class="kv"><div class="k">P = NkT/V</div><div class="v" id="m-p-ideal">—</div></div>
+                <div class="kv"><div class="k">Volume V</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">Molecules</div><div class="v" id="m-n">—</div></div>
+                <div class="kv"><div class="k">Sim time</div><div class="v" id="m-time">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> At 300 K confirm oxygen’s v_rms ≈ 484 m/s on both readouts, then switch
+            to hydrogen — four times faster at the same temperature. Slide T from 300 K to 1200 K: speeds and
+            pressure both double-ish (v_rms ∝ √T, P ∝ T). Now halve the volume at fixed T: Boyle from the
+            molecular side — same collisions, twice the crowd at the walls, doubled pressure.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">Oxygen molecules (M = 0.032 kg/mol) at T = 300 K. Predict their
+          root-mean-square speed, v_rms = √(3RT/M) with R = 8.314 J/(mol·K).</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. 300" aria-label="Predicted rms speed in metres per second">
+            <span class="muted small">m/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Match v_rms measured to theory in two gases, watch the
+              counted pressure agree with NkT/V, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/kinetic-theory.html">Kinetic Theory of Gases lesson</a></li>
+                <li><a href="../labs/gas-laws.html">Gas Laws Apparatus</a> — Boyle, Charles, Gay-Lussac as piston moves</li>
+                <li><a href="../labs/internal-energy.html">Internal Energy Lab</a> — where all this KE is bookkept</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

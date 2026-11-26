@@ -16,8 +16,8 @@ export function ClosingCta() {
               Bring a question. Leave with the idea.
             </h2>
             <p className={styles.body}>
-              The teaching room and NOVA are built. Live lessons open when the classroom system is
-              connected end to end.
+              Step into NOVA’s full-screen teaching room, ask a question, and keep your lessons in
+              your learning space.
             </p>
           </div>
 

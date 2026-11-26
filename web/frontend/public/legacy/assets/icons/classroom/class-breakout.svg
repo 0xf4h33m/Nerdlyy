@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Class Breakout</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F7F8FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="23" width="38" height="38" rx="7" fill="#8DB5F4"/><rect x="68" y="23" width="38" height="38" rx="7" fill="#FFD166"/><rect x="22" y="68" width="38" height="38" rx="7" fill="#9DD9C7"/><rect x="68" y="68" width="38" height="38" rx="7" fill="#FFB6A7"/></g>
+</svg>

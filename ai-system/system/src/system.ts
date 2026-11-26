@@ -22,6 +22,8 @@ export interface AiSystemOptions {
   readonly engines?: readonly EngineModule[];
   readonly maxConcurrentCalls?: number;
   readonly defaultTimeoutMs?: number;
+  /** Maximum time one engine start or stop hook may take before the transition fails. */
+  readonly lifecycleTimeoutMs?: number;
   readonly now?: () => number;
 }
 
@@ -33,6 +35,7 @@ export class AiSystem {
   readonly #runtime: SystemRuntime;
   readonly #maxConcurrent: number;
   readonly #defaultTimeout: number;
+  readonly #lifecycleTimeout: number;
   readonly #now: () => number;
   readonly #engines = new Map<EngineId, EngineModule>();
   readonly #capabilities = new Map<string, { readonly engine: EngineModule; readonly binding: CapabilityBinding }>();
@@ -51,6 +54,7 @@ export class AiSystem {
     this.#runtime = options.runtime;
     this.#maxConcurrent = boundedInteger(options.maxConcurrentCalls ?? 32, 1, 256, 'Maximum concurrent calls');
     this.#defaultTimeout = boundedInteger(options.defaultTimeoutMs ?? 30_000, 1, 120_000, 'Default timeout');
+    this.#lifecycleTimeout = boundedInteger(options.lifecycleTimeoutMs ?? 30_000, 1, 120_000, 'Lifecycle timeout');
     this.#now = options.now ?? (() => performance.now());
     if (typeof this.#now !== 'function') throw new AiSystemError('INVALID_CONFIGURATION', 'System clock must be a function.');
     for (const engine of options.engines ?? []) this.registerEngine(engine);
@@ -97,7 +101,7 @@ export class AiSystem {
       const order = this.#resolveOrder();
       for (const engine of order) {
         if (localAbort.signal.aborted) throw new AiSystemError('REQUEST_CANCELLED', 'AI system startup was cancelled.');
-        await engine.start?.(localAbort.signal);
+        await this.#runLifecycleHook(engine, 'start', localAbort.signal);
         this.#started.push(engine.id);
         this.#emit({ type: 'engine.started', engineId: engine.id, packageName: engine.packageName, packageVersion: engine.packageVersion });
       }
@@ -138,12 +142,12 @@ export class AiSystem {
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; controller.abort('timeout'); }, timeoutMs);
     const context = { systemId: this.#systemId, requestId: options.requestId, signal: controller.signal, runtime: this.#runtime };
-    this.#emit({ type: 'capability.started', requestId: options.requestId, capability: capabilityName, engineId: entry.engine.id });
     let rejectAbort!: (error: Error) => void;
     const aborted = new Promise<never>((_resolve, reject) => { rejectAbort = reject; });
     const onAbort = (): void => rejectAbort(new Error('aborted'));
     controller.signal.addEventListener('abort', onAbort, { once: true });
     try {
+      this.#emit({ type: 'capability.started', requestId: options.requestId, capability: capabilityName, engineId: entry.engine.id });
       if (controller.signal.aborted) throw new Error('aborted');
       const invoke = Promise.resolve().then(() => entry.binding.execute(input, context));
       const output = await Promise.race([invoke, aborted]);
@@ -185,13 +189,17 @@ export class AiSystem {
     this.#state = 'stopping';
     for (const active of this.#active.values()) active.controller.abort('request-cancelled');
     this.#closePromise = (async () => {
-      await Promise.all([...this.#active.values()].map((active) => active.done));
-      const errors = await this.#stopStarted();
-      this.#state = 'stopped';
-      this.#emit({ type: 'system.stopped', runtime: this.#runtime });
-      this.#listeners.clear();
-      this.#transitioning = false;
-      if (errors.length > 0) throw new AiSystemError('DISPOSE_FAILED', 'One or more engine modules failed to stop cleanly.', { cause: errors[0] });
+      try {
+        await Promise.all([...this.#active.values()].map((active) => active.done));
+        const errors = await this.#stopStarted();
+        this.#state = 'stopped';
+        this.#emit({ type: 'system.stopped', runtime: this.#runtime });
+        this.#listeners.clear();
+        if (errors.length > 0) throw new AiSystemError('DISPOSE_FAILED', 'One or more engine modules failed to stop cleanly.', { cause: errors[0] });
+      } finally {
+        // A stop hook failure must never leave the system permanently unclosable.
+        this.#transitioning = false;
+      }
     })();
     return this.#closePromise;
   }
@@ -244,7 +252,7 @@ export class AiSystem {
     const errors: unknown[] = [];
     for (const id of [...this.#started].reverse()) {
       const engine = this.#engines.get(id);
-      try { await engine?.stop?.(); }
+      try { await this.#runLifecycleHook(engine, 'stop'); }
       catch (error) { errors.push(error); }
       this.#emit({ type: 'engine.stopped', engineId: id, packageName: engine!.packageName });
     }
@@ -252,8 +260,52 @@ export class AiSystem {
     return errors;
   }
 
+  /** Bounds an injected lifecycle hook so a stalled engine cannot block startup or shutdown forever. */
+  async #runLifecycleHook(engine: EngineModule | undefined, phase: 'start' | 'stop', signal?: AbortSignal): Promise<void> {
+    if (!engine) return;
+    const hook = phase === 'start' ? engine.start : engine.stop;
+    if (!hook) return;
+    const controller = new AbortController();
+    const onAbort = (): void => controller.abort('request-cancelled');
+    if (signal?.aborted) controller.abort('request-cancelled');
+    else signal?.addEventListener('abort', onAbort, { once: true });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
+    const timeout = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort('lifecycle-timeout');
+        reject(new AiSystemError('TIMEOUT', `Engine "${engine.id}" did not ${phase} within the lifecycle timeout.`));
+      }, this.#lifecycleTimeout);
+    });
+    const cancelled = new Promise<never>((_resolve, reject) => {
+      const onCancel = (): void => reject(new AiSystemError(
+        timedOut ? 'TIMEOUT' : 'REQUEST_CANCELLED',
+        timedOut
+          ? `Engine "${engine.id}" did not ${phase} within the lifecycle timeout.`
+          : `Engine "${engine.id}" ${phase} was cancelled.`,
+      ));
+      if (controller.signal.aborted) onCancel();
+      else controller.signal.addEventListener('abort', onCancel, { once: true });
+    });
+    const invocation = Promise.resolve().then(() => phase === 'start'
+      ? engine.start?.(controller.signal)
+      : engine.stop?.());
+    // The losing side of the race may settle later; never let it become an unhandled rejection.
+    invocation.catch(() => { /* Reported through the race or ignored after timeout. */ });
+    cancelled.catch(() => { /* Reported through the race when cancellation or timeout wins. */ });
+    try {
+      await Promise.race([invocation, timeout, cancelled]);
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+
   #emit(value: SystemEventInput): void {
-    const candidate = this.#now();
+    let candidate: number;
+    try { candidate = this.#now(); }
+    catch { candidate = this.#lastAt; }
     const atMs = Number.isFinite(candidate) && candidate >= this.#lastAt ? candidate : this.#lastAt;
     this.#lastAt = atMs;
     const event = { ...value, version: '1' as const, sequence: this.#sequence, systemId: this.#systemId, atMs } as SystemEvent;

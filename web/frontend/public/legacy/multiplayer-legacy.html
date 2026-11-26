@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Arena — real-time Python multiplayer for students. Speed Race, Code Golf, HP Battle and Battle Royale. Create a room, share the room ID, and challenge your friends live.">
+<meta name="robots" content="noindex">
+<title>Arena — Multiplayer Python Challenges — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ide-upgrades.css">
+<link rel="stylesheet" href="css/ide-polish.css">
+<link rel="stylesheet" href="css/ide-modern.css">
+<link rel="stylesheet" href="css/celebrate.css">
+<link rel="stylesheet" href="css/multiplayer.css">
+<script defer src="assets/js/nerdlyy-sound-effects.js"></script>
+<script defer src="js/core/utils.js"></script>
+<script defer src="js/core/progress.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="js/lib/supabase.min.js"></script>
+<script defer src="js/data/cs-challenges/starter.js"></script>
+<script defer src="js/data/cs-challenges/easy-1.js"></script>
+<script defer src="js/data/cs-challenges/easy-2.js"></script>
+<script defer src="js/data/cs-challenges/medium-1.js"></script>
+<script defer src="js/data/cs-challenges/medium-2.js"></script>
+<script defer src="js/data/cs-challenges/hard-1.js"></script>
+<script defer src="js/data/cs-challenges/hard-2.js"></script>
+<script defer src="js/data/cs-challenges/extreme.js"></script>
+<script defer src="js/data/cs-challenges/brutal.js"></script>
+<script defer src="js/data/cs-challenges.js"></script>
+<script defer src="js/data/cs-curriculum-extra.js"></script>
+<script defer src="js/data/cs-curriculum-core.js"></script>
+<script defer src="js/data/cs-curriculum.js"></script>
+<script defer src="js/core/site-settings.js"></script>
+<script defer src="js/core/subject.js"></script>
+<script defer src="js/core/nav.js"></script>
+<script defer src="js/cs/python-engine.js"></script>
+<script defer src="js/cs/term-input.js"></script>
+<script defer src="js/cs/theme-picker.js"></script>
+<script defer src="js/cs/editor.js"></script>
+<script defer src="js/core/celebrate.js"></script>
+<script defer src="js/core/ai-teacher.js"></script>
+<script defer src="js/cs/arena-core.js"></script>
+<script defer src="js/core/auth.js"></script>
+<script defer src="js/core/cloud.js"></script>
+<script defer src="js/pages/multiplayer.js"></script>
+<link rel="stylesheet" href="./css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="arena" data-subject="computer" data-root="/legacy/">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a><span class="sep">/</span><a href="cs-home.html">Computer Science</a><span class="sep">/</span><span>Arena</span></div>
+    <div class="page-head ar-page-head">
+      <h1>Arena</h1>
+      <p class="desc">Real-time Python multiplayer. Create a room, share the room ID, and race your friends on live-judged challenges — every AI-forged challenge is self-tested before a round can start, so a correct solution always wins. Fair play, always.</p>
+    </div>
+
+    <!-- ============================ LOBBY ============================ -->
+    <section id="arena-lobby">
+      <div id="arena-cloud-state" aria-live="polite"></div>
+
+      <div class="arena-grid">
+        <!-- create room -->
+        <div class="panel" id="arena-create-panel">
+          <div class="panel-head"><h2>Create a room</h2></div>
+          <div class="panel-body">
+            <div class="form-row">
+              <label for="ar-mode">Match mode</label>
+              <div class="ar-mode-grid" id="ar-mode-grid"></div>
+            </div>
+            <div class="ar-setting-row">
+              <div class="form-row">
+                <label for="ar-difficulty">Difficulty</label>
+                <select id="ar-difficulty" class="input">
+                  <option value="starter">Starter — very easy</option>
+                  <option value="easy" selected>Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="ar-topic">Topic <span class="tiny muted">(optional)</span></label>
+                <input id="ar-topic" class="input" type="text" maxlength="80" placeholder="e.g. loops, strings, if-else">
+              </div>
+            </div>
+            <div class="ar-setting-row">
+              <div class="form-row">
+                <label for="ar-rounds">Rounds</label>
+                <select id="ar-rounds" class="input">
+                  <option value="1" selected>Best of 1</option>
+                  <option value="3">Best of 3</option>
+                  <option value="5">Best of 5</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="ar-timer">Timer per round</label>
+                <select id="ar-timer" class="input">
+                  <option value="0" selected>No timer</option>
+                  <option value="2">2 minutes</option>
+                  <option value="5">5 minutes</option>
+                  <option value="10">10 minutes</option>
+                </select>
+              </div>
+            </div>
+            <div class="ar-setting-row">
+              <div class="form-row">
+                <label for="ar-stake">XP wager per player</label>
+                <select id="ar-stake" class="input">
+                  <option value="0" selected>Friendly — no stake</option>
+                  <option value="10">10 XP</option>
+                  <option value="25">25 XP</option>
+                  <option value="50">50 XP</option>
+                </select>
+              </div>
+              <div class="form-row" id="ar-maxwrap">
+                <label for="ar-max">Max players</label>
+                <select id="ar-max" class="input">
+                  <option value="2" selected>2 players</option>
+                  <option value="3">3 players</option>
+                  <option value="4">4 players</option>
+                  <option value="6">6 players</option>
+                  <option value="8">8 players</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Visibility</label>
+              <div class="ar-vis-row">
+                <label class="ar-radio"><input type="radio" name="ar-vis" value="public" checked> Public — listed in the lobby</label>
+                <label class="ar-radio"><input type="radio" name="ar-vis" value="private"> Private — room ID only</label>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="ar-source">Challenge source</label>
+              <select id="ar-source" class="input">
+                <option value="ai" selected>AI Teacher forges a fresh challenge</option>
+                <option value="pool">Pick from the 219 existing labs</option>
+                <option value="surprise">Surprise me — random from the pool</option>
+              </select>
+            </div>
+            <div class="form-row" id="ar-pool-row" hidden>
+              <label for="ar-pool">Choose challenge</label>
+              <select id="ar-pool" class="input"></select>
+            </div>
+            <button type="button" class="btn btn-primary" id="ar-create" style="width:100%">Create room</button>
+            <button type="button" class="btn btn-ghost ar-demo-btn" id="ar-demo" style="width:100%">Try a demo match — race friendly bots (no XP)</button>
+            <div class="form-row" id="ar-bot-row" style="margin:10px 0 0">
+              <label for="ar-bot-level">Bot difficulty <span class="tiny muted">(demo matches only)</span></label>
+              <select id="ar-bot-level" class="input">
+                <option value="easy">Easy — slow bots, often stall</option>
+                <option value="normal" selected>Normal — a fair race</option>
+                <option value="brutal">Brutal — fast, rarely gives up</option>
+              </select>
+            </div>
+            <p class="tiny muted" style="margin:8px 0 0">The demo is never on by default — this button only starts a one-off practice room vs bots named <strong>Bot-1, Bot-2, Bot-3</strong>. Nothing is saved and no XP is awarded.</p>
+            <p class="tiny muted" style="margin:10px 0 0">You are the host: you pick the challenge, start the round and the scoreboard follows you. The room ID appears as soon as the room opens.</p>
+          </div>
+        </div>
+
+        <!-- join + public rooms -->
+        <div class="ar-side">
+          <div class="panel">
+            <div class="panel-head"><h2>Join with a room ID</h2></div>
+            <div class="panel-body">
+              <div class="ar-join-row">
+                <input id="ar-join-code" class="input ar-code-input" type="text" maxlength="7" placeholder="ABC123" autocomplete="off" spellcheck="false" aria-label="Room ID">
+                <button type="button" class="btn btn-primary" id="ar-join">Join</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0">Ask a friend for their 6-character room ID — it shows in their room header.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Open rooms</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="ar-lobby-refresh">↻</button>
+            </div>
+            <div class="panel-body" id="ar-rooms">
+              <p class="small muted" style="margin:0">Loading public rooms…</p>
+            </div>
+          </div>
+          <div class="note note-info">
+            <p style="margin:0"><strong>How scoring works.</strong> Speed Race — first to pass every test. Code Golf — shortest passing code. HP Battle — 3 hearts, failed submissions hurt. Battle Royale — slowest is eliminated. Winners take the XP pot when a stake is set.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ ROOM ============================ -->
+    <section id="arena-room" hidden>
+      <div class="ar-room-head panel">
+        <div class="ar-room-head-main">
+          <div class="ar-code-line">
+            <span class="tiny muted">Room ID</span>
+            <button type="button" class="ar-code" id="ar-room-code" title="Copy room ID">······</button>
+            <span class="badge" id="ar-mode-chip">Speed Race</span>
+            <span class="badge" id="ar-count-chip" hidden>1 player</span>
+            <span class="badge ar-conn" id="ar-conn-chip" hidden>Same-browser link</span>
+            <span class="badge" id="ar-stake-chip" hidden>0 XP</span>
+            <span class="badge ar-demo-chip" id="ar-demo-chip" hidden>Demo</span>
+          </div>
+          <div class="tiny muted" id="ar-settings-line"></div>
+        </div>
+        <div class="ar-room-head-actions">
+          <span class="ar-timer" id="ar-timer-live" hidden><img class="ar-chip-ico" src="assets/icons/match-modes/round-timer.svg" alt="" aria-hidden="true"><span id="ar-timer-text">0:00</span></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="ar-sound" aria-pressed="false" title="Turn the arena sound effects on">Sounds off</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ar-copy-link">Copy invite link</button>
+          <button type="button" class="btn btn-ghost btn-sm ar-quit" id="ar-leave">Leave</button>
+        </div>
+      </div>
+
+      <div class="ar-room-grid">
+        <!-- play column -->
+        <div class="ar-play">
+          <div class="panel ar-challenge-panel">
+            <div class="panel-head">
+              <h2 id="ar-ch-title">Waiting for the host…</h2>
+              <span class="badge" id="ar-round-chip">Round 1 / 1</span>
+            </div>
+            <div class="panel-body">
+              <div id="ar-ch-brief" class="ar-brief">The challenge appears here the moment the host starts the round.</div>
+              <div class="ar-hint-row" id="ar-hint-row" hidden>
+                <button type="button" class="btn btn-ghost btn-sm" id="ar-hint-btn">Show hint</button>
+                <span class="tiny muted"><img class="ar-chip-ico" src="assets/icons/match-modes/fair-play-shield.svg" alt="" aria-hidden="true"> Hints cost nothing — but the fair-play lock still hides real solutions.</span>
+              </div>
+              <!-- v5.8: the Arena IDE is now the full Playground workspace
+                   (same tab bar, toolbar, terminal and status bar, same 17
+                   editor themes) minus the file Explorer, Packages and
+                   Debug views — an arena round is one file, judged live. -->
+              <div class="ide ar-ide-workspace" id="ar-ide" data-theme="nerdlyy" hidden>
+                <section class="ide-main">
+                  <div class="ide-tabbar">
+                    <div class="ide-tabs" role="tablist" aria-label="Arena editor">
+                      <span class="ide-tab active" role="tab" aria-selected="true"><span class="t-dot" aria-hidden="true"></span>round.py</span>
+                    </div>
+                    <div class="ide-breadcrumb" id="ar-breadcrumb">Arena round</div>
+                    <span class="spacer" aria-hidden="true"></span>
+                    <button type="button" class="btn btn-icon btn-sm ide-fs-corner" id="ar-fullscreen" title="Fullscreen (Esc to exit)" aria-label="Toggle fullscreen" aria-pressed="false"><span class="ide-fs-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span><span class="ide-fs-label">Fullscreen</span></button>
+                  </div>
+                  <div class="ide-toolbar">
+                    <button type="button" class="btn btn-primary btn-sm" id="ar-run">▶ Run</button>
+                    <button type="button" class="btn btn-ibar btn-sm" id="ar-stop" title="Kill the program (stops infinite loops — the engine reboots)">■ Stop</button>
+                    <button type="button" class="btn btn-ibar btn-sm" id="ar-clear" title="Clear the terminal">Clear</button>
+                    <span class="ide-toolbar-separator" aria-hidden="true"></span>
+                    <button type="button" class="btn btn-primary btn-sm" id="ar-submit" disabled>Submit solution</button>
+                    <button type="button" class="btn btn-ibar btn-sm" id="ar-format" title="Tidy indentation (Ctrl+Z undoes)">⤶ Format</button>
+                    <span class="tiny muted" id="ar-golf-count" hidden>0 chars</span>
+                    <span class="spacer"></span>
+                    <select id="ar-theme" class="ide-theme-select" aria-label="Editor theme">
+                      <optgroup label="Signature">
+                        <option value="nerdlyy">Nerdlyy Dark</option>
+                      </optgroup>
+                      <optgroup label="Dark">
+                        <option value="catppuccin">Catppuccin Mocha</option>
+                        <option value="gruvbox">Gruvbox Dark</option>
+                        <option value="rose-pine">Rosé Pine</option>
+                        <option value="ayu">Ayu Dark</option>
+                        <option value="kanagawa">Kanagawa</option>
+                        <option value="everforest">Everforest</option>
+                        <option value="monokai">Monokai</option>
+                        <option value="dracula">Dracula</option>
+                        <option value="nord">Nord</option>
+                        <option value="one-dark">One Dark Pro</option>
+                        <option value="tokyo">Tokyo Night</option>
+                        <option value="github-dark">GitHub Dark</option>
+                        <option value="solarized">Solarized Dark</option>
+                        <option value="high-contrast">High Contrast</option>
+                      </optgroup>
+                      <optgroup label="Light">
+                        <option value="github">GitHub Light</option>
+                        <option value="solarized-light">Solarized Light</option>
+                      </optgroup>
+                    </select>
+                    <button type="button" class="btn btn-ibar btn-sm" id="ar-font-minus" title="Smaller editor font" aria-label="Smaller editor font">A−</button>
+                    <button type="button" class="btn btn-ibar btn-sm" id="ar-font-plus" title="Bigger editor font" aria-label="Bigger editor font">A+</button>
+                  </div>
+                  <div class="ide-editors">
+                    <div class="ide-editor"><textarea id="ar-code" aria-label="Your Python code"></textarea></div>
+                  </div>
+                  <div class="ide-split" id="ar-term-split" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the terminal panel" title="Drag to resize · double-click to reset"></div>
+                  <div class="ide-term" id="ar-term" data-tab="terminal">
+                    <div class="ide-term-tabs">
+                      <button type="button" class="ide-ttab active" data-ttab="terminal">Terminal</button>
+                      <button type="button" class="ide-ttab" data-ttab="input">Input (stdin)</button>
+                      <span class="spacer" aria-hidden="true"></span>
+                      <span class="term-status" id="ar-meta"></span>
+                      <button type="button" class="term-act" id="ar-term-copy" title="Copy terminal output" aria-label="Copy terminal output">⧉</button>
+                      <button type="button" class="term-act" id="ar-term-clear" title="Clear terminal" aria-label="Clear terminal">⌫</button>
+                    </div>
+                    <div class="code-console" id="ar-out" data-empty="Output appears here when you press Run — Submit sends your code to the judge." aria-label="Program output" role="log" aria-live="polite"></div>
+                    <textarea id="ar-stdin-in" class="ide-stdin" placeholder="Pre-fed input for input() — one value per line.&#10;Or leave empty and press Run to type straight into the Terminal." aria-label="Standard input for the Run button"></textarea>
+                  </div>
+                  <div class="ide-status">
+                    <span class="badge badge-dim" id="ar-engine">engine idle</span>
+                    <span class="st-item" id="ar-caret">Ln 1, Col 1</span>
+                    <span class="st-sep">|</span>
+                    <span class="st-item">Python 3</span>
+                    <span class="st-item">loop kill
+                      <select id="ar-timeout" aria-label="Run time limit before the engine is killed">
+                        <option value="10000">10 s</option>
+                        <option value="15000" selected>15 s</option>
+                        <option value="30000">30 s</option>
+                        <option value="60000">60 s</option>
+                      </select>
+                    </span>
+                    <span class="spacer"></span>
+                    <span class="st-item" id="ar-run-state"></span>
+                    <span class="st-item st-ok" title="The AI Teacher is locked for the whole match — fair play">fair-play locked</span>
+                  </div>
+                </section>
+              </div>
+              <div class="ar-waiting" id="ar-waiting">
+                <p style="margin:0">Players in the room:</p>
+                <div class="ar-players" id="ar-players"></div>
+                <p class="tiny muted" id="ar-lobby-note" style="margin:8px 0 0">Share the room ID — new players can hop in until the round starts. You can also start solo to test the arena.</p>
+              </div>
+              <!-- host controls live OUTSIDE the waiting panel so the End-round
+                   backstop stays reachable while a round is running -->
+              <div class="btn-row" id="ar-host-actions" hidden>
+                <button type="button" class="btn btn-primary" id="ar-start">▶ Start round</button>
+                <button type="button" class="btn btn-ghost" id="ar-endround" hidden title="End a stalled round early — forces the current standings to count">End round</button>
+                <button type="button" class="btn btn-ghost" id="ar-forge">Re-forge challenge</button>
+              </div>
+              <!-- v7 admin super-powers strip (identical spot for host seat or guest) -->
+              <div class="ar-admin" id="ar-admin-strip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- side column: scoreboard + chat -->
+        <div class="ar-side">
+          <div class="panel">
+            <div class="panel-head"><h2>Scoreboard</h2></div>
+            <div class="panel-body" id="ar-scoreboard"><p class="small muted" style="margin:0">No rounds played yet.</p></div>
+          </div>
+          <div class="panel ar-chat-panel">
+            <div class="panel-head"><h2>Room chat</h2><span class="tiny muted" id="ar-chat-note">Messages stay in this room</span></div>
+            <div class="panel-body">
+              <div class="ar-chat ar-teams-chat" id="ar-chat" aria-live="polite"></div>
+              <div class="ar-quick-row" id="ar-emotes" aria-label="Quick reactions">
+                <button type="button" class="ar-emote" data-emote="Nice!">Nice!</button>
+                <button type="button" class="ar-emote" data-emote="Good game">Good game</button>
+                <button type="button" class="ar-emote" data-emote="So close!">So close!</button>
+                <button type="button" class="ar-emote" data-emote="Rematch?">Rematch?</button>
+                <button type="button" class="ar-emote" data-emote="Well played">Well played</button>
+                <button type="button" class="ar-emote" data-emote="Good luck">Good luck</button>
+              </div>
+              <div class="ar-chatbar">
+                <button type="button" class="ar-emoji-btn" id="ar-emoji-btn" title="Emoji picker" aria-label="Insert emoji" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.9 3.5 1.9s2.6-.7 3.5-1.9"/><circle cx="9" cy="9.6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.6" r="1" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <input id="ar-chat-input" class="input" type="text" maxlength="200" placeholder="Type a message…" aria-label="Chat message">
+                <button type="button" class="btn btn-primary btn-sm" id="ar-chat-send">Send</button>
+              </div>
+              <div class="ar-emoji-picker" id="ar-emoji-picker" hidden></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

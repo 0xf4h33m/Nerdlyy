@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Vector Components Lab — rotate a single vector and see its x and y components with the cos θ and sin θ projections drawn live, plus a rebuild-from-components mode.">
+<title>Vector Components Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Vector Components Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Vector Components Lab — rotate a single vector and see its x and y components with the cos θ and sin θ projections drawn live, plus a rebuild-from-components mode.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vector Components Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Vector Components Lab — rotate a single vector and see its x and y components with the cos θ and sin θ projections drawn live, plus a rebuild-from-components mode.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script>window.LAB_CONFIG = { mode: 'components' };</script>
+<script defer src="../js/physics/vectors.js"></script>
+<script defer src="../js/labs/vectors.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Vector Components Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 2 · Force and Motion</span>
+      </div>
+      <h1>Vector Components Lab</h1>
+      <p class="desc">Rotate a single vector and see its x and y components, with the cos θ and sin θ projections drawn live.
+      Switch to rebuild mode and set the components instead — the vector is reconstructed before your eyes.</p>
+      <div class="meta-row">
+        <span><a href="../topics/vector-components.html">Lesson: Vector Components &amp; Resolution</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Every vector is the hypotenuse of its own right triangle. The legs of that triangle are the
+      <strong>components</strong>: A<sub>x</sub> = A cos θ along the x-axis and A<sub>y</sub> = A sin θ along the y-axis,
+      where θ is measured from +x. Shaded projections in this lab show those two “shadows”; dashed guides complete the
+      rectangle, so you can see that the components rebuild the vector exactly.</p>
+      <p>Components are the workhorse of mechanics because they are <strong>ordinary signed numbers</strong>: to add any
+      number of vectors you sum the x-parts, sum the y-parts, and rebuild once at the end. Forces on an inclined plane,
+      projectile motion and fields in later chapters all begin with this move. Choose axes so that one axis lies along
+      the motion you care about and half the trigonometry usually vanishes.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Resolve into components</span>A<sub>x</sub> = A cos θ,&nbsp;&nbsp; A<sub>y</sub> = A sin θ</div>
+        <div class="eq"><span class="what">Rebuild the vector</span>A = √(A<sub>x</sub>² + A<sub>y</sub>²),&nbsp;&nbsp; θ = tan<sup>−1</sup>(A<sub>y</sub> / A<sub>x</sub>)</div>
+        <div class="eq"><span class="what">Addition by components</span>R<sub>x</sub> = ΣA<sub>x</sub>,&nbsp; R<sub>y</sub> = ΣA<sub>y</sub> — plain arithmetic per axis</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The vector here is a force in newtons on a flat 2D grid (+x east, +y north),
+        with θ in degrees counter-clockwise from +x. Angles are read in [0°, 360°), so quadrant signs (negative components)
+        are handled automatically. One grid square = 1 N.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Vector with its x and y components"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+            <div class="sim-hint" id="drag-hint">Drag the white arrowhead</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>The two directions</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0" id="eq-ax">—</p>
+              <p class="small" style="margin:6px 0 0" id="eq-ay">—</p>
+              <p class="small" style="margin:6px 0 0" id="eq-rebuild">—</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="switch-row">
+                <span>Rebuild mode (set A<sub>x</sub>, A<sub>y</sub> instead)</span>
+                <span class="switch"><input type="checkbox" id="rebuild-toggle" aria-label="Rebuild mode: set components instead of magnitude and angle"><span class="track"><span class="knob"></span></span></span>
+              </div>
+              <div id="resolve-group">
+                <label class="field" for="a-mag"><span class="field-label"><span class="name">Magnitude A</span><span class="val" id="a-mag-val">10 N</span></span>
+                  <input type="range" id="a-mag" min="0" max="15" step="0.5" value="10"></label>
+                <label class="field" for="a-deg"><span class="field-label"><span class="name">Direction θ</span><span class="val" id="a-deg-val">37°</span></span>
+                  <input type="range" id="a-deg" min="0" max="360" step="1" value="37"></label>
+              </div>
+              <div id="rebuild-group" style="display:none">
+                <label class="field" for="ax"><span class="field-label"><span class="name">Component A<sub>x</sub></span><span class="val" id="ax-val">8 N</span></span>
+                  <input type="range" id="ax" min="-12" max="12" step="0.5" value="8"></label>
+                <label class="field" for="ay"><span class="field-label"><span class="name">Component A<sub>y</sub></span><span class="val" id="ay-val">6 N</span></span>
+                  <input type="range" id="ay" min="-12" max="12" step="0.5" value="6"></label>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Run sweeps the vector from 0° to θ (or grows it from the components) so you can watch the projections build.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">A<sub>x</sub> = A cos θ</div><div class="v" id="m-ax">—</div></div>
+                <div class="kv hl"><div class="k">A<sub>y</sub> = A sin θ</div><div class="v" id="m-ay">—</div></div>
+                <div class="kv"><div class="k">Magnitude A</div><div class="v" id="m-mag">—</div></div>
+                <div class="kv"><div class="k">Direction θ</div><div class="v" id="m-deg">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">In rebuild mode the readouts follow the polar form reconstructed from your components.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Set A = 10 N at 37°: the components are (8.0 N, 6.0 N) — the 3-4-5 triangle in
+            disguise. Then sweep θ from 0° to 90° and watch A<sub>x</sub> shrink as A<sub>y</sub> grows, the two curves
+            trading places exactly at 45°. Finally, switch to rebuild mode and enter (−6 N, 8 N): the vector lands in the
+            second quadrant at 127°.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">With the default <strong>A = 10 N at 37°</strong> (or your current settings),
+          predict the x-component A<sub>x</sub> = A cos θ.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 8" aria-label="Predicted x-component in newtons">
+            <span class="muted small">N</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Verify the 37° → (8, 6) resolution, explore all four quadrants,
+              and rebuild a vector from components, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/vector-components.html">Vector Components &amp; Resolution lesson</a></li>
+                <li><a href="../labs/vectors-addition.html">Vector Addition Lab</a> — many vectors, one resultant</li>
+                <li><a href="../labs/newtons-laws.html">Newton’s Laws Lab</a> — components at work on a block</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

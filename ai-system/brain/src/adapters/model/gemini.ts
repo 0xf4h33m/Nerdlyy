@@ -56,18 +56,20 @@ export class GeminiProvider implements ModelProvider {
     if (!payload || typeof payload !== 'object') {
       throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned an invalid response.');
     }
-    const candidate = (payload as { candidates?: Array<{ content?: { parts?: Array<{ text?: unknown }> } }> }).candidates?.[0];
-    const content = candidate?.content?.parts?.map((part) => part.text).find((text): text is string => typeof text === 'string');
+    const candidate = (payload as { candidates?: Array<{ content?: { parts?: GeminiPart[] } }> }).candidates?.[0];
+    const content = geminiText(candidate?.content?.parts);
     if (!content) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned no response text.');
-    const usage = (payload as { usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } }).usageMetadata;
+    const usage = (payload as { usageMetadata?: GeminiUsage }).usageMetadata;
     const promptLength = request.messages.reduce((sum, item) => sum + item.content.length, 0);
     return {
       text: content,
       provider: this.providerId,
       model: this.modelId,
       usage: {
-        inputTokens: usage?.promptTokenCount ?? Math.ceil(promptLength / 4),
-        outputTokens: usage?.candidatesTokenCount ?? Math.ceil(content.length / 4),
+        inputTokens: geminiTokens(usage?.promptTokenCount) ?? Math.ceil(promptLength / 4),
+        // Thinking tokens are billed as output even though they are never shown to the learner.
+        outputTokens: (geminiTokens(usage?.candidatesTokenCount) ?? Math.ceil(content.length / 4))
+          + (geminiTokens(usage?.thoughtsTokenCount) ?? 0),
       },
     };
   }
@@ -101,15 +103,18 @@ export class GeminiProvider implements ModelProvider {
     let content = '';
     let inputTokens = 0;
     let outputTokens = 0;
+    let thoughtTokens = 0;
     for await (const event of readSseJson(response)) {
       const providerError = streamedProviderError(event);
       if (providerError) throw providerError;
       if (!event || typeof event !== 'object') continue;
       const payload = event as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: unknown }> } }>;
-        usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown };
+        candidates?: Array<{ content?: { parts?: GeminiPart[] } }>;
+        usageMetadata?: GeminiUsage;
       };
       for (const part of payload.candidates?.[0]?.content?.parts ?? []) {
+        // Gemini thinking parts must never reach the learner or the JSON stream decoder.
+        if (part.thought === true) continue;
         if (typeof part.text !== 'string' || !part.text) continue;
         if (content.length + part.text.length > 48_000) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider response exceeded the output size limit.');
         content += part.text;
@@ -117,6 +122,7 @@ export class GeminiProvider implements ModelProvider {
       }
       if (typeof payload.usageMetadata?.promptTokenCount === 'number') inputTokens = payload.usageMetadata.promptTokenCount;
       if (typeof payload.usageMetadata?.candidatesTokenCount === 'number') outputTokens = payload.usageMetadata.candidatesTokenCount;
+      if (typeof payload.usageMetadata?.thoughtsTokenCount === 'number') thoughtTokens = payload.usageMetadata.thoughtsTokenCount;
     }
     if (!content) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned no response text.');
     const promptLength = request.messages.reduce((sum, item) => sum + item.content.length, 0);
@@ -126,10 +132,34 @@ export class GeminiProvider implements ModelProvider {
       model: this.modelId,
       usage: {
         inputTokens: inputTokens || Math.ceil(promptLength / 4),
-        outputTokens: outputTokens || Math.ceil(content.length / 4),
+        outputTokens: (outputTokens || Math.ceil(content.length / 4)) + thoughtTokens,
       },
     };
   }
+}
+
+interface GeminiPart {
+  readonly text?: unknown;
+  readonly thought?: unknown;
+}
+
+interface GeminiUsage {
+  readonly promptTokenCount?: unknown;
+  readonly candidatesTokenCount?: unknown;
+  readonly thoughtsTokenCount?: unknown;
+}
+
+function geminiText(parts: readonly GeminiPart[] | undefined): string {
+  let text = '';
+  for (const part of parts ?? []) {
+    if (part.thought === true) continue;
+    if (typeof part.text === 'string') text += part.text;
+  }
+  return text;
+}
+
+function geminiTokens(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 }
 
 const GEMINI_SCHEMA_KEYS = new Set(['type', 'properties', 'required', 'additionalProperties', 'items', 'anyOf', 'oneOf', 'enum', 'minimum', 'maximum', 'minItems', 'maxItems', 'format', 'title', 'description']);

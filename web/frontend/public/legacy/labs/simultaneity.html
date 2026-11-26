@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Simultaneity Lab — trigger lightning at both ends of a moving train: the platform observer sees the strikes together, the mid-train rider meets the front flash first. Neither is wrong.">
+<title>Simultaneity Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Simultaneity Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Simultaneity Lab — trigger lightning at both ends of a moving train: the platform observer sees the strikes together, the mid-train rider meets the front flash first. Neither is wrong.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simultaneity Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Simultaneity Lab — trigger lightning at both ends of a moving train: the platform observer sees the strikes together, the mid-train rider meets the front flash first. Neither is wrong.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/simultaneity.js"></script>
+<script defer src="../js/labs/simultaneity.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Simultaneity Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 11 · Special Theory of Relativity</span>
+      </div>
+      <h1>Simultaneity Lab</h1>
+      <p class="desc">Trigger lightning at both ends of a moving train and watch the two observers disagree about &ldquo;same time&rdquo;.</p>
+      <div class="meta-row">
+        <span><a href="../topics/simultaneity.html">Lesson: The Relativity of Simultaneity</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Einstein&rsquo;s sharpest thought experiment needs only a train, a track and two lightning bolts. The bolts strike both
+      ends of the passing train <strong>simultaneously in the ground frame</strong> — that is how the scenario is arranged — at
+      the exact moment the train&rsquo;s midpoint passes a ground observer standing mid-track. Each strike leaves a scorch mark
+      and a flash of light that expands at c. The ground observer stands exactly halfway between the two scorch marks, so the
+      two flashes reach her together and she concludes, correctly: <em>the strikes were simultaneous</em>.</p>
+      <p>The rider sits at the middle of the train, exactly halfway between its ends in the train&rsquo;s own frame. Both flashes
+      must cross equal distances (half the train&rsquo;s length) to reach them — yet they do <strong>not</strong> arrive together.
+      While the light is in flight the rider moves toward the front strike&rsquo;s emission point and away from the rear one, so
+      the <strong>front flash arrives first</strong>. Equal distances at the same speed c but unequal arrival times can only mean
+      one thing in the rider&rsquo;s frame: the front strike happened earlier than the rear strike. Both observers did flawless
+      physics on the same lightning.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Front flash meets the rider (ground frame)</span>t<sub>front</sub> = (L/2)/(c + v)</div>
+        <div class="eq"><span class="what">Rear flash meets the rider (ground frame)</span>t<sub>rear</sub> = (L/2)/(c &minus; v)</div>
+        <div class="eq"><span class="what">Rider&rsquo;s clock between arrivals = strike offset (train frame)</span>&Delta;t&prime; = vL<sub>0</sub>/c&sup2;</div>
+        <div class="eq"><span class="what">Train length in the ground frame</span>L = L<sub>0</sub>/&gamma;</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The strikes are simultaneous in the ground frame by construction; light expands as
+        circles at exactly c in every frame; the train moves at constant v (inertial). The animation is slowed by a factor of a
+        few million so the flight of the light is visible — every time shown in the readouts is the true model value. The verdicts
+        below are computed from the Lorentz transformation, not animated guesses.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Ground-frame view of the train, the track, two expanding lightning flashes and both observers"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>The two verdicts</h3><span class="tiny muted">same lightning, two frames</span></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0"><strong>Ground observer (mid-track).</strong>
+              <span id="verdict-ground">waiting for the flashes&hellip;</span></p>
+              <p class="small"><strong>Mid-train rider.</strong>
+              <span id="verdict-train">waiting for the flashes&hellip;</span></p>
+              <p class="small" style="margin-bottom:0"><strong>Why nobody is wrong.</strong> Each observer measures the arrival
+              times honestly, then corrects for the light&rsquo;s travel using their own distances and the one speed c. The ground
+              observer is equidistant from the strikes <em>and</em> they are simultaneous in her frame, so the flashes arrive
+              together. The rider is equidistant from the train&rsquo;s ends, but the strikes are not simultaneous in the rider&rsquo;s
+              frame — the front one is earlier by vL<sub>0</sub>/c&sup2;. &ldquo;At the same time&rdquo; is a frame-dependent
+              statement, and this experiment is its proof.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="beta"><span class="field-label"><span class="name">Train speed v</span><span class="val" id="beta-val">0.50 c</span></span>
+                <input type="range" id="beta" min="0.1" max="0.9" step="0.05" value="0.5"></label>
+              <label class="field" for="L0"><span class="field-label"><span class="name">Train proper length L<sub>0</sub></span><span class="val" id="L0-val">600 m</span></span>
+                <input type="range" id="L0" min="300" max="1200" step="50" value="600"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Timing readouts</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Lorentz factor &gamma;</div><div class="v" id="m-gamma">—</div></div>
+                <div class="kv"><div class="k">Train length L = L<sub>0</sub>/&gamma;</div><div class="v" id="m-L">—</div></div>
+                <div class="kv"><div class="k">Front flash meets rider</div><div class="v" id="m-tf">—</div></div>
+                <div class="kv"><div class="k">Rear flash meets rider</div><div class="v" id="m-tr">—</div></div>
+                <div class="kv"><div class="k">Ground observer sees both</div><div class="v" id="m-tg">—</div></div>
+                <div class="kv hl"><div class="k">Rider&rsquo;s gap vL<sub>0</sub>/c&sup2;</div><div class="v" id="m-gap">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">All times are ground-frame except the highlighted row, which is the
+              proper time on the rider&rsquo;s own clock. The ground observer&rsquo;s arrival time is a single value because the
+              two strikes are simultaneous in her frame and she is equidistant from both.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With L<sub>0</sub> = 600 m fixed, raise the speed from 0.1c to 0.9c and watch the
+            rider&rsquo;s gap grow from 0.2 &micro;s to 1.8 &micro;s — it scales linearly as vL<sub>0</sub>/c&sup2;. Then double
+            L<sub>0</sub> at fixed speed: the gap doubles too. A longer separation gives relativity more room to disagree in.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Recommended settings: <strong>v = 0.5c, L<sub>0</sub> = 600 m</strong> (the
+              defaults). The rider&rsquo;s own clock shows the two flashes arriving separated by vL<sub>0</sub>/c&sup2;. Predict
+              that separation in microseconds.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 1.5" aria-label="Predicted arrival-time separation on the rider clock in microseconds">
+                <span class="muted small">&micro;s</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Watch the full flight at two speeds, read both verdicts, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/simultaneity.html">The Relativity of Simultaneity lesson</a></li>
+                <li><a href="../labs/light-clock.html">Light Clock Time-Dilation Lab</a> — the next consequence of postulate 2</li>
+                <li><a href="../labs/spacetime-diagram.html">Spacetime Diagram Lab</a> — simultaneity as a tilting slice</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

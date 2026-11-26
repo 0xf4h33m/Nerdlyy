@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Gravitational PE Lab — lift a mass near Earth (mgh) and far from a planet (−GMm/r) on one continuous graph, with the zero-at-infinity convention and the reconciliation inset.">
+<title>Gravitational PE Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Gravitational PE Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Gravitational PE Lab — lift a mass near Earth (mgh) and far from a planet (−GMm/r) on one continuous graph, with the zero-at-infinity convention and the reconciliation inset.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gravitational PE Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Gravitational PE Lab — lift a mass near Earth (mgh) and far from a planet (−GMm/r) on one continuous graph, with the zero-at-infinity convention and the reconciliation inset.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/gravitational-pe.js"></script>
+<script defer src="../js/labs/gravitational-pe.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Gravitational PE Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 4 · Work, Energy and Power</span>
+      </div>
+      <h1>Gravitational PE Lab</h1>
+      <p class="desc">Lift a mass near Earth (mgh) and far from a planet (−GMm/r) on one continuous graph. Watch the
+      near-Earth straight line leave the truth behind, and zoom in to see why mgh is safe while h ≪ R.</p>
+      <div class="meta-row">
+        <span><a href="../topics/gravitational-pe.html">Lesson: Gravitational Potential Energy</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Near the ground, gravity is so nearly constant that the work of lifting depends only on the height change:
+      ΔU = mgh, with the zero level yours to choose. But g weakens as 1/r², and over planetary distances the exact
+      bookkeeping is the <em>absolute</em> potential energy U = −GMm/r, defined with zero at infinite separation —
+      negative everywhere else, because you must <em>pay</em> to climb from any finite r up to that zero line. The two
+      formulas are the same physics at different zoom: for h ≪ R they agree to parts per million, while a full
+      Earth-radius climb exposes mgh overestimating by a factor of two.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Near Earth</span>ΔU = m g h&nbsp; (valid while h ≪ R)</div>
+        <div class="eq"><span class="what">Absolute form</span>U = − G M m / r&nbsp; (U = 0 at infinity)</div>
+        <div class="eq"><span class="what">Exact change</span>ΔU = G M m (1/r₁ − 1/r₂)</div>
+        <div class="eq"><span class="what">Field strength</span>g = G M / r²&nbsp; → 9.8 m/s² at the surface, 2.45 at 2R</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Spherical, non-rotating planet; the lifted mass is a point; Earth uses
+        GM = 3.986 × 10¹⁴ m³/s², R = 6.371 × 10⁶ m and the standard g = 9.8 m/s² (the exact surface value GM/R² is
+        9.82 — the small gap between the two g conventions is itself part of the honest bookkeeping). Energy values
+        are computed analytically; the altitude slider is logarithmic so 20 m and 60 000 km are both reachable.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Mass lifted radially away from a planet"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>U(r) on one graph — near-Earth line vs absolute curve</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:240px" role="img" aria-label="Graph of potential energy against altitude, comparing mgh with minus GMm over r"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="planet"><span class="field-label"><span class="name">Planet</span></span>
+                <select class="select-input" id="planet" style="width:100%">
+                  <option value="earth" selected>Earth — GM = 3.986×10¹⁴ m³/s², R = 6371 km</option>
+                  <option value="moon">Moon — GM = 4.90×10¹² m³/s², R = 1737 km</option>
+                  <option value="mars">Mars — GM = 4.282×10¹³ m³/s², R = 3390 km</option>
+                </select></label>
+              <label class="field" for="m"><span class="field-label"><span class="name">Mass m</span><span class="val" id="m-val">1.0 kg</span></span>
+                <input type="range" id="m" min="1" max="10" step="0.5" value="1"></label>
+              <label class="field" for="alt"><span class="field-label"><span class="name">Target altitude h (log scale)</span><span class="val" id="alt-val">2.0 R</span></span>
+                <input type="range" id="alt" min="0" max="1000" step="1" value="910"></label>
+              <p class="tiny muted" style="margin:6px 0 0">The slider is logarithmic: the left end is 1 m above the
+              surface, the right end is 10 R. Changing planet or mass re-scales everything live.</p>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Lift</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Distance r</div><div class="v" id="m-r">—</div></div>
+                <div class="kv"><div class="k">Altitude h</div><div class="v" id="m-h">—</div></div>
+                <div class="kv"><div class="k">g at r</div><div class="v" id="m-g">—</div></div>
+                <div class="kv hl"><div class="k">U = −GMm/r</div><div class="v" id="m-u">—</div></div>
+                <div class="kv"><div class="k">ΔU exact</div><div class="v" id="m-du">—</div></div>
+                <div class="kv"><div class="k">ΔU via mgh</div><div class="v" id="m-mgh">—</div></div>
+                <div class="kv warn"><div class="k">mgh error</div><div class="v" id="m-err">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Slide the altitude to the far left (a few metres): the mgh error reads a few
+            parts per million. Slide to h = R: the error is a full 100% — mgh claims 62.5 MJ per kilogram for a climb
+            that truly costs 31.3 MJ. Then lift 1 kg from R to 2R and read both ΔU values.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">A <strong>5 kg</strong> mass is lifted <strong>20 m</strong> near
+          Earth’s surface (g = 9.8 m/s²). Predict the gain in gravitational potential energy, then check with
+          ΔU = mgh — and compare with the lab’s exact ΔU readout at that altitude.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 980" aria-label="Predicted energy gain in joules">
+            <span class="muted small">J</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Visit both ends of the altitude slider, lift from R to 2R on
+              Earth and Moon, and watch where the mgh line crosses zero, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/gravitational-pe.html">Gravitational Potential Energy lesson</a></li>
+                <li><a href="../labs/escape-velocity.html">Escape Velocity Lab</a> — spending U to leave the planet</li>
+                <li><a href="../labs/energy.html">Work &amp; Energy Lab</a> — the near-surface story alone</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

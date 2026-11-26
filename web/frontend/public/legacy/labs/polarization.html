@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Polarization Lab — filter unpolarized light through a polarizer and a rotatable analyzer, cross them at 90° for extinction, and insert a third sheet at 45° to let 12.5% through.">
+<title>Polarization Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Polarization Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Polarization Lab — filter unpolarized light through a polarizer and a rotatable analyzer, cross them at 90° for extinction, and insert a third sheet at 45° to let 12.5% through.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Polarization Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Polarization Lab — filter unpolarized light through a polarizer and a rotatable analyzer, cross them at 90° for extinction, and insert a third sheet at 45° to let 12.5% through.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/polarization.js"></script>
+<script defer src="../js/labs/polarization.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Polarization Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 8 · Physical Optics and Gravitational Waves</span>
+      </div>
+      <h1>Polarization Lab</h1>
+      <p class="desc">Filter unpolarized light through one or two polarizers — cross them at 90° and watch it go dark, then insert a third sheet at 45°.</p>
+      <div class="meta-row">
+        <span><a href="../topics/polarization.html">Lesson: Polarization of Light</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Light is a transverse wave: its electric field oscillates <em>across</em> the direction of travel. Sunlight
+      and lamplight are <strong>unpolarized</strong> — the field direction changes randomly every which way in the
+      transverse plane. A <strong>polarizer</strong> is a filter with one preferred direction, its transmission axis:
+      it passes the field component along that axis and absorbs the rest. Averaged over all incoming directions,
+      exactly half the intensity survives: one ideal polarizer transmits <strong>50%</strong> of unpolarized light,
+      now plane-polarized along its axis. That filtering is possible at all is direct evidence that light is
+      transverse — sound, a longitudinal wave, can never be polarized.</p>
+      <p>Put a second sheet — an <strong>analyzer</strong> — after the first, rotated through angle θ. The already
+      polarized field projects onto the analyzer’s axis with amplitude cos θ, and intensity goes as amplitude
+      squared: this is <strong>Malus’s law</strong>, I = I₀cos²θ, the subject of the next lab. At θ = 0 everything
+      passes; at 45°, half; at 90° the pair is <strong>crossed</strong> and the transmission is exactly zero —
+      extinction. The surprise comes from inserting a <em>third</em> sheet at 45° <em>between</em> two crossed ones:
+      far from blocking more light, it lets ½ × cos²45° × cos²45° = <strong>12.5%</strong> of the original through,
+      because each projection re-prepares the polarization for the next sheet. Crossed polarizers under stress, LCD
+      screens and polarizing sunglasses (glare off water is horizontally polarized) all run on this physics.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">One polarizer on unpolarized light</span>I = I₀ / 2</div>
+        <div class="eq"><span class="what">Analyzer at angle θ (Malus)</span>I = I₀ cos² θ</div>
+        <div class="eq"><span class="what">Crossed pair</span>θ = 90° → I = 0 (extinction)</div>
+        <div class="eq"><span class="what">Three sheets (advanced)</span>½ cos²45° · cos²45° = 1/8 = 12.5% of I₀</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Ideal polarizers: no absorption along their own axis, complete
+        absorption across it, and a perfectly uniform beam. Real polaroid sheets lose a few percent even aligned,
+        which is why measured transmissions land slightly below the ideal numbers. The field vectors are drawn as
+        double-headed arrows oscillating along the polarization direction; the animation slows the oscillation by
+        a factor of hundreds of billions.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Optical bench with unpolarized light, a polarizer, an optional middle sheet and a rotatable analyzer, showing field-direction vectors and a transmitted-intensity meter"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Transmission curve</h3><span class="tiny muted">½ cos²θ — and the three-sheet twist</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of transmitted percentage against analyzer angle"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">The dashed blue curve is the two-sheet bench
+              ½ cos²θ; the coral curve appears when the 45° middle sheet is inserted and peaks at just 25%. The
+              marker follows your analyzer slider.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="theta"><span class="field-label"><span class="name">Analyzer angle θ</span><span class="val" id="theta-val">0°</span></span>
+                <input type="range" id="theta" min="0" max="180" step="1" value="0"></label>
+              <div class="btn-row" style="margin-top:6px">
+                <button class="btn btn-ghost btn-sm" id="middle-btn" type="button">Middle sheet at 45°: off</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0">Run animates the field vectors oscillating along their
+              polarization directions. Each sheet’s face-on inset shows its transmission axis.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">After polarizer</div><div class="v" id="m-first">—</div></div>
+                <div class="kv"><div class="k">Analyzer angle θ</div><div class="v" id="m-theta">—</div></div>
+                <div class="kv"><div class="k">cos²θ of polarized light</div><div class="v" id="m-cos2">—</div></div>
+                <div class="kv hl"><div class="k">Transmitted fraction of I₀</div><div class="v" id="m-frac">—</div></div>
+                <div class="kv"><div class="k">Bench status</div><div class="v" id="m-status">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Rotate the analyzer slowly to 90° and watch the beam die to nothing —
+            crossed extinction. Now, with the pair still crossed, insert the middle sheet at 45°: 12.5% of the
+            original light reappears. Finally sweep θ through 45° and confirm the reading is exactly half of the
+            polarized intensity — the checkpoint the next lab measures properly.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Recommended settings: <strong>θ = 60°, middle sheet off</strong>.
+              Unpolarized light of intensity I₀ passes the polarizer, then the analyzer at 60°. Predict the
+              <strong>transmitted fraction of I₀</strong> in percent.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 12.5" aria-label="Predicted transmitted fraction in percent">
+                <span class="muted small">%</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Rotate the analyzer through its whole range, cross the pair,
+              test the middle sheet, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/polarization.html">Polarization of Light lesson</a></li>
+                <li><a href="../labs/malus-law.html">Malus’s Law Lab</a> — measure the cos² curve point by point</li>
+                <li><a href="../labs/brewster.html">Brewster’s Angle Lab</a> — polarization by reflection</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

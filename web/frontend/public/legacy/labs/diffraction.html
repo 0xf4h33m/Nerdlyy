@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Diffraction Lab — compare single-slit and grating patterns: minima at a sinθ = mλ, the central-maximum width marker, grating orders at d sinθ = mλ and the order counter.">
+<title>Diffraction Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Diffraction Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Diffraction Lab — compare single-slit and grating patterns: minima at a sinθ = mλ, the central-maximum width marker, grating orders at d sinθ = mλ and the order counter.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Diffraction Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Diffraction Lab — compare single-slit and grating patterns: minima at a sinθ = mλ, the central-maximum width marker, grating orders at d sinθ = mλ and the order counter.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/diffraction.js"></script>
+<script defer src="../js/labs/diffraction.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Diffraction Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 8 · Physical Optics and Gravitational Waves</span>
+      </div>
+      <h1>Diffraction Lab</h1>
+      <p class="desc">Compare single-slit and grating patterns: widen the slit, add more slits, count the orders — minima at a sinθ = mλ, maxima at d sinθ = mλ.</p>
+      <div class="meta-row">
+        <span><a href="../topics/diffraction.html">Lesson: Diffraction: Single Slit &amp; Diffraction Grating</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Let light pass through <em>one</em> narrow slit and it refuses to travel straight: it spreads. This is
+      <strong>diffraction</strong>, and it matters whenever an opening is comparable in size to the wavelength. Each
+      point across the slit’s width acts as a wavelet, and on a distant screen those wavelets arrive with different
+      path differences. Straight ahead they are all in step — the broad <strong>central maximum</strong>. But at the
+      angle where the two edges of the slit differ by exactly one wavelength, the wavelets cancel in pairs: the first
+      <strong>minimum</strong>, at a sin θ = λ. Further minima follow at a sin θ = mλ for m = 2, 3 …, and between them
+      sit much fainter side bands. The central maximum is twice as wide as any other band: its full angular width is
+      2λ/a — wider for longer wavelengths and for <em>narrower</em> slits.</p>
+      <p>Now repeat the aperture many times: a <strong>diffraction grating</strong> of slit spacing d. Principal maxima
+      appear where every slit contributes in step, d sin θ = mλ — the same condition as two-slit bright fringes — but
+      with N slits working together each order becomes N² times brighter and about N times narrower, so light sorts
+      into razor-sharp lines at precise angles. Because each wavelength has its own angles, a grating is a
+      spectrometer’s heart: it can reveal the composition of a star from the lines it paints. Interference between a
+      few sources and diffraction from one aperture are the same referee — path differences between wavelets —
+      refereeing different matches.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Single-slit minima</span>a sin θ = m λ,&nbsp; m = 1, 2, 3 …</div>
+        <div class="eq"><span class="what">Central-maximum width</span>2 λ / a&nbsp; (angular);&nbsp; 2 λ L / a&nbsp; (on a screen at L)</div>
+        <div class="eq"><span class="what">Grating orders</span>d sin θ = m λ,&nbsp; m = 0, ±1, ±2 … while m λ ≤ d</div>
+        <div class="eq"><span class="what">Slit spacing from lines per mm</span>d = 1 / (lines per mm)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Ideal uniform slits, monochromatic light, and the far field (Fraunhofer)
+        limit — the patterns plotted are the textbook formulas I = I₀[sin β/β]² for one slit and
+        I = I₀[sin(Nx)/(N sin x)]² for the grating, not ray drawings. Real gratings blaze their grooves to favour
+        chosen orders; the screen strip shows positions L tan θ exactly.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Angular intensity profile with minima or order markers, central-maximum width bracket and the pattern on a screen"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Analysis</h3><span class="tiny muted" id="graph-note">central width vs slit width</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Analysis graph"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">Single-slit mode plots the central-maximum width 2λL/a
+              against the slit width; grating mode plots each order’s angle θ<sub>m</sub> against m. The marker follows
+              your sliders.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Aperture</span><span class="val" id="mode-val">single slit</span></span>
+                <select class="select-input" id="mode" style="width:100%">
+                  <option value="single" selected>Single slit (width a)</option>
+                  <option value="grating">Diffraction grating (spacing d)</option>
+                </select>
+              </div>
+              <label class="field" for="lam"><span class="field-label"><span class="name">Wavelength λ</span><span class="val" id="lam-val">550 nm</span></span>
+                <input type="range" id="lam" min="400" max="700" step="5" value="550"></label>
+              <div id="grp-single">
+                <label class="field" for="a"><span class="field-label"><span class="name">Slit width a</span><span class="val" id="a-val">10.0 µm</span></span>
+                  <input type="range" id="a" min="2" max="50" step="0.5" value="10"></label>
+                <label class="field" for="L"><span class="field-label"><span class="name">Screen distance L</span><span class="val" id="L-val">2.00 m</span></span>
+                  <input type="range" id="L" min="0.5" max="2" step="0.05" value="2"></label>
+              </div>
+              <div id="grp-grating" style="display:none">
+                <label class="field" for="lines"><span class="field-label"><span class="name">Grating density</span><span class="val" id="lines-val">500 lines/mm</span></span>
+                  <input type="range" id="lines" min="100" max="1000" step="10" value="500"></label>
+                <label class="field" for="N"><span class="field-label"><span class="name">Illuminated slits N</span><span class="val" id="N-val">10 slits</span></span>
+                  <input type="range" id="N" min="2" max="50" step="1" value="10"></label>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0">Run sweeps a detector across the angular profile from
+              −90° to +90°, tracing the curve as it goes.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid" id="kv-single">
+                <div class="kv hl"><div class="k">First minimum θ₁</div><div class="v" id="m-theta1">—</div></div>
+                <div class="kv"><div class="k">sin θ₁ = λ/a</div><div class="v" id="m-sin1">—</div></div>
+                <div class="kv"><div class="k">Central width 2λ/a</div><div class="v" id="m-wrad">—</div></div>
+                <div class="kv"><div class="k">Central width on screen 2λL/a</div><div class="v" id="m-wlin">—</div></div>
+                <div class="kv"><div class="k">Second minimum θ₂</div><div class="v" id="m-theta2">—</div></div>
+              </div>
+              <div class="kv-grid" id="kv-grating" style="display:none">
+                <div class="kv hl"><div class="k">First-order angle θ₁</div><div class="v" id="m-gtheta1">—</div></div>
+                <div class="kv"><div class="k">Slit spacing d</div><div class="v" id="m-d">—</div></div>
+                <div class="kv"><div class="k">Orders per side (mλ ≤ d)</div><div class="v" id="m-orders">—</div></div>
+                <div class="kv"><div class="k">Peak brightness ∝ N²</div><div class="v" id="m-peak">—</div></div>
+                <div class="kv"><div class="k">Order sharpness</div><div class="v" id="m-sharp">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> In single-slit mode halve the slit width (10 µm → 5 µm): the first minimum
+            doubles its angle from 3.15° to about 6.3°, and the central band on the screen doubles with it. Then
+            switch to the grating, set 500 lines/mm and raise N from 2 to 50 — watch the orders sharpen without
+            moving. Finish by pushing the wavelength to 700 nm and counting how many orders survive.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Recommended settings: <strong>single slit, λ = 550 nm,
+              a = 10 µm</strong> (the defaults). Work out the <strong>first-minimum angle θ₁</strong> from
+              a sin θ = λ, in degrees. In grating mode the same box asks for the first-order angle d sin θ = λ.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 3.15" aria-label="Predicted first minimum or first order angle in degrees">
+                <span class="muted small">°</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Sweep both modes, vary a, λ, density and N, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/diffraction.html">Diffraction: Single Slit &amp; Diffraction Grating lesson</a></li>
+                <li><a href="../labs/double-slit.html">Young’s Double-Slit Lab</a> — the two-slit companion experiment</li>
+                <li><a href="../labs/gw-detector.html">Gravitational-Wave Detector Model Lab</a> — interferometry reading fringes to 10⁻²¹</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

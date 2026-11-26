@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Python Refactor</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 34h45a13 13 0 0 1 0 26H48a13 13 0 0 0 0 26h48"/><path d="M83 74l13 12-13 12"/><circle cx="31" cy="34" r="7" fill="#8DB5F4"/></g>
+</svg>

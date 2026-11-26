@@ -26,5 +26,7 @@ export function createModelProvider(config: ModelProviderOptions): ModelProvider
         apiKey: config.apiKey,
         model: config.model,
       });
+    default:
+      throw new TypeError('Unsupported model provider.');
   }
 }

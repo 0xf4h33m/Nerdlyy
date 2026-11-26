@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Spacetime Diagram Lab — a Minkowski workbench: draw worldlines, fire light pulses, slide the boost and watch the moving frame's axes tilt while the interval s2 = (ct)2 - x2 refuses to change.">
+<title>Spacetime Diagram Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Spacetime Diagram Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Spacetime Diagram Lab — a Minkowski workbench: draw worldlines, fire light pulses, slide the boost and watch the moving frame's axes tilt while the interval s2 = (ct)2 - x2 refuses to change.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Spacetime Diagram Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Spacetime Diagram Lab — a Minkowski workbench: draw worldlines, fire light pulses, slide the boost and watch the moving frame's axes tilt while the interval s2 = (ct)2 - x2 refuses to change.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/spacetime-diagram.js"></script>
+<script defer src="../js/labs/spacetime-diagram.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Spacetime Diagram Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 11 · Special Theory of Relativity</span>
+      </div>
+      <h1>Spacetime Diagram Lab</h1>
+      <p class="desc">Draw worldlines, fire light pulses and slide the boost: watch axes tilt and intervals stay hyperbolic.</p>
+      <div class="meta-row">
+        <span><a href="../topics/spacetime-diagrams.html">Lesson: Spacetime &amp; Minkowski Diagrams</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Time can be an axis. Plot <strong>ct vertically</strong> (time counted in metres of light travel, so one grid step
+      of time equals one grid step of space) and <strong>x horizontally</strong>, and every particle becomes a curve called
+      a <strong>worldline</strong>. A particle at rest draws a vertical line; one drifting at v draws a line tilted by
+      cot&theta; = c/v from the vertical &mdash; the faster it goes, the more it leans. Light itself is the referee: a photon
+      covers exactly one metre of x per metre of ct, so its worldline sits <strong>locked at 45&deg;</strong>, and that
+      sentence is true in every inertial frame, which is the whole content of postulate 2 drawn as a picture.</p>
+      <p>Now boost. The frame that slides by at v does not get its own sheet of graph paper &mdash; it gets tilted axes on
+      yours. Its time axis ct&prime; is simply the worldline of its origin, tilted by <strong>tan&theta; = v/c</strong> from
+      your vertical; its space axis x&prime; tilts <em>up</em> by the same angle, and the pair stays mirror-symmetric about
+      the 45&deg; light line. That symmetry is what keeps the light line at 45&deg; in the prime grid too. Lines of constant
+      t&prime; &mdash; the moving frame&rsquo;s notion of &ldquo;now&rdquo; &mdash; run parallel to x&prime;, so as you slide
+      the boost the slices tilt with it: this is the relativity of simultaneity, visible.</p>
+      <p>What survives every tilt? The <strong>interval</strong> s&sup2; = (ct)&sup2; &minus; x&sup2;. Events with
+      s&sup2; &gt; 0 are <em>timelike</em> (some frame can host both at one place &mdash; a clock can tick between them);
+      s&sup2; &lt; 0 is <em>spacelike</em> (some frame hosts them at one time, and no signal can connect them); s&sup2; = 0
+      is the light cone itself. Read time dilation where the moving worldline pierces the calibration hyperbola, and length
+      contraction where a moving rod&rsquo;s pair of worldlines crosses a horizontal slice &mdash; the diagram computes
+      &gamma; for you, geometrically.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Light worldline</span>x = ct &nbsp;(45&deg; on a ct&ndash;x diagram, every frame)</div>
+        <div class="eq"><span class="what">Axis tilt of the moving frame</span>tan &theta; = &beta; = v/c</div>
+        <div class="eq"><span class="what">Lorentz boost</span>ct&prime; = &gamma;(ct &minus; &beta;x), &nbsp; x&prime; = &gamma;(x &minus; &beta;ct)</div>
+        <div class="eq"><span class="what">Invariant interval</span>s&sup2; = (ct)&sup2; &minus; x&sup2; &nbsp;(same number in every frame)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Both frames are inertial (no acceleration, so worldlines are straight); the
+        boost is along +x only, so transverse axes are omitted. Units are metres of light-travel: &ldquo;ct = 2 m&rdquo;
+        means &ldquo;the time light needs to cover 2 m&rdquo; (&asymp; 6.7 ns). The diagram shows |ct|, |x| &le; 6 m of the
+        model; the three events are draggable, and the photon animation is a visual aid &mdash; every plotted line and
+        number comes from the exact Lorentz transformation.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div style="min-width:0">
+          <div class="sim-wrap tall" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Minkowski diagram with ct and x axes, tilted axes of the moving frame, a 45-degree light cone, worldlines, simultaneity slices and three draggable events"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Events in both frames</h3><span class="tiny muted">drag the markers, or click to select</span></div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table class="data" aria-label="Event coordinates in the lab frame and the moving frame">
+                  <thead><tr><th class="txt">event</th><th>ct (m)</th><th>x (m)</th><th>ct&prime; (m)</th><th>x&prime; (m)</th><th>s&sup2; (m&sup2;)</th><th class="txt">type</th></tr></thead>
+                  <tbody id="events-body"></tbody>
+                </table>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">s&sup2; is identical in the last two columns&rsquo; frames &mdash;
+              drag anywhere: the prime coordinates change, s&sup2; does not. Timelike events sit inside the light cone,
+              lightlike on it, spacelike outside.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="beta"><span class="field-label"><span class="name">Boost speed v of the prime frame</span><span class="val" id="beta-val">0.50 c</span></span>
+                <input type="range" id="beta" min="0" max="0.95" step="0.01" value="0.5"></label>
+              <div class="btn-row" style="margin-top:6px" id="toggles">
+                <button class="btn btn-primary btn-sm" id="tog-cone" type="button">Light cone</button>
+                <button class="btn btn-primary btn-sm" id="tog-prime" type="button">Prime frame</button>
+                <button class="btn btn-primary btn-sm" id="tog-slices" type="button">t&prime; slices</button>
+                <button class="btn btn-ghost btn-sm" id="tog-rod" type="button">Rod</button>
+                <button class="btn btn-ghost btn-sm" id="tog-hyp" type="button">Hyperbolae</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0">Run fires a photon pair (coral) from the origin and sends the
+              prime observer (blue) up the ct&prime; axis at the same moment.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Diagram readouts</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Lorentz factor &gamma;</div><div class="v" id="m-gamma">—</div></div>
+                <div class="kv"><div class="k">Axis tilt &theta; = atan &beta;</div><div class="v" id="m-tilt">—</div></div>
+                <div class="kv"><div class="k">Event ct (lab)</div><div class="v" id="m-ct">—</div></div>
+                <div class="kv"><div class="k">Event x (lab)</div><div class="v" id="m-x">—</div></div>
+                <div class="kv"><div class="k">Event ct&prime; (moving)</div><div class="v" id="m-ctp">—</div></div>
+                <div class="kv"><div class="k">Event x&prime; (moving)</div><div class="v" id="m-xp">—</div></div>
+                <div class="kv hl"><div class="k">Interval s&sup2; = (ct)&sup2; &minus; x&sup2;</div><div class="v" id="m-s2">—</div></div>
+                <div class="kv"><div class="k">Interval type</div><div class="v" id="m-type">—</div></div>
+                <div class="kv"><div class="k">Time dilation: ct&prime; = 2 m reads</div><div class="v" id="m-dil">—</div></div>
+                <div class="kv"><div class="k">Rod L<sub>0</sub> = 2 m measures</div><div class="v" id="m-con">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">The selected event is highlighted on the diagram with dashed
+              projections parallel to the prime axes &mdash; read its ct&prime; on the tilted time axis and its x&prime; on
+              the tilted space axis.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Sweep v from 0 to 0.95c and watch the ct&prime; and x&prime; axes squeeze toward
+            the 45&deg; light line &mdash; at 0.5c the tilt is exactly 26.6&deg;. Then drag E1 onto the light cone: its
+            s&sup2; snaps to 0 and it turns lightlike. Drag E2 outside the cone until the table calls it spacelike, and
+            notice its ct&prime; flip sign somewhere on the way: even the order of two spacelike events is frame-dependent.
+            Finally read the dilation row at 0.6c &mdash; a moving clock logging 2 m of ct&prime; needs 2.5 m of your ct.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">An event lands at <strong>ct = 5 m, x = 3 m</strong> on your diagram
+              (inside the future light cone). Compute the invariant <strong>s&sup2; = (ct)&sup2; &minus; x&sup2;</strong>
+              &mdash; the number every observer will agree on.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 12" aria-label="Predicted interval in square metres">
+                <span class="muted small">m&sup2;</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Sweep the boost, drag all three events, watch one interval refuse
+              to change, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/spacetime-diagrams.html">Spacetime &amp; Minkowski Diagrams lesson</a></li>
+                <li><a href="../labs/length-contraction.html">Length Contraction Lab</a> — the same tilt, read as a ruler</li>
+                <li><a href="../labs/relativistic-energy.html">Relativistic Energy Lab</a> — &gamma; buying energy instead</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

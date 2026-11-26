@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Floating Bodies Lab — set a block's density and watch how deep it sits, down to the 8% of the iceberg you never see.">
+<title>Floating Bodies Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Floating Bodies Lab — Nerdlyy">
+<meta property="og:description" content="Set a block’s density and watch how deep it sits — down to the 8% of the iceberg you never see.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Floating Bodies Lab — Nerdlyy">
+<meta name="twitter:description" content="Set a block’s density and watch how deep it sits — down to the 8% of the iceberg you never see.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/buoyancy.js"></script>
+<script defer src="../js/physics/floating.js"></script>
+<script defer src="../js/labs/floating.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Floating Bodies Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 5 · Solids and Fluid Dynamics</span>
+      </div>
+      <h1>Floating Bodies Lab</h1>
+      <p class="desc">Set a block’s density and watch how deep it sits — down to the 8% of the iceberg you never see.</p>
+      <div class="meta-row">
+        <span><a href="../topics/floating-bodies.html">Lesson: Floating Bodies</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A floating body is doing arithmetic with volumes. It sinks just far enough for the displaced fluid to weigh
+      exactly as much as itself — no more, no less. Cancel the g’s in ρ<sub>body</sub>V<sub>body</sub>g =
+      ρ<sub>fluid</sub>V<sub>sub</sub>g and you get the <strong>law of floatation</strong>:
+      the submerged fraction is the density ratio, V<sub>sub</sub>/V = ρ<sub>body</sub>/ρ<sub>fluid</sub>.
+      Wood at 600 kg/m³ floats 60% under; ice at 920 kg/m³ hides 92% of itself — the proverbial tip of the iceberg.</p>
+      <p>Ships put the law to work. A steel hull encloses air, so the <em>average</em> density of boat + cargo can stay
+      below water’s even though steel is eight times denser. Loading cargo raises the average density, and the hull sits
+      deeper to displace more water. The <strong>critical load</strong> arrives when the average density equals the
+      fluid’s — the deck kisses the waterline, and one more crate swamps her. Stability is a further question: a boat
+      rights itself because its centre of buoyancy shifts under the lean, creating a restoring couple — a property
+      naval architects guard by keeping heavy cargo low.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Floating equilibrium</span>ρ<sub>b</sub> V<sub>total</sub> g = ρ<sub>f</sub> V<sub>sub</sub> g</div>
+        <div class="eq"><span class="what">Fraction submerged</span>V<sub>sub</sub> / V<sub>total</sub> = ρ<sub>b</sub> / ρ<sub>f</sub></div>
+        <div class="eq"><span class="what">Ice in water</span>ρ<sub>ice</sub>/ρ<sub>water</sub> ≈ 0.92 → 92% below</div>
+        <div class="eq"><span class="what">Critical cargo</span>m<sub>max</sub> = ρ<sub>f</sub> V<sub>hull</sub> − m<sub>boat</sub></div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Uniform rectangular block or prism-shaped hull (real hulls are curved),
+        incompressible fluid, linear damping in the settle animation. Stability is treated qualitatively only — the lab
+        moves cargo on the deck, but the model does not tip the hull.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Tank with a block or boat floating at the waterline"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="mode"><span class="field-label"><span class="name">Mode</span></span>
+                <select class="select-input" id="mode">
+                  <option value="block" selected>Block — density explorer</option>
+                  <option value="boat">Boat — load it up</option>
+                </select></label>
+              <label class="field" for="fluid"><span class="field-label"><span class="name">Fluid</span></span>
+                <select class="select-input" id="fluid">
+                  <option value="water" selected>Water (1000 kg/m³)</option>
+                  <option value="seawater">Sea water (1025 kg/m³)</option>
+                  <option value="oil">Oil (850 kg/m³)</option>
+                  <option value="mercury">Mercury (13,600 kg/m³)</option>
+                </select></label>
+              <label class="field" for="rhoB"><span class="field-label"><span class="name">Block density ρ_b</span><span class="val" id="rhoB-val">600 kg/m³</span></span>
+                <input type="range" id="rhoB" min="100" max="1300" step="10" value="600"></label>
+              <label class="field" for="side"><span class="field-label"><span class="name">Block side</span><span class="val" id="side-val">0.30 m</span></span>
+                <input type="range" id="side" min="0.1" max="0.5" step="0.05" value="0.3"></label>
+              <label class="field" for="cargo"><span class="field-label"><span class="name">Cargo mass (boat mode)</span><span class="val" id="cargo-val">0 kg</span></span>
+                <input type="range" id="cargo" min="0" max="3000" step="100" value="0"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="btn-row" style="margin-top:8px">
+                <button class="btn btn-ghost" id="iceberg" type="button">Iceberg preset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0"><strong>Run</strong> drops the body from just above the
+              surface and lets it bob to its equilibrium draft. Boat: hull 1200 kg, V = 3.2 m³.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Submerged fraction</div><div class="v" id="m-frac">—</div></div>
+                <div class="kv"><div class="k">Draft</div><div class="v" id="m-draft">—</div></div>
+                <div class="kv"><div class="k">Freeboard</div><div class="v" id="m-free">—</div></div>
+                <div class="kv"><div class="k">Total mass</div><div class="v" id="m-mass">—</div></div>
+                <div class="kv"><div class="k">Max cargo (boat)</div><div class="v" id="m-maxload">—</div></div>
+              </div>
+              <p class="tiny muted" id="m-status" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Slide the block density from 100 to 1300 kg/m³ and watch the fraction readout
+            track it one-to-one (in water). Then switch to boat mode and add cargo up to the red line: 2000 kg —
+            the deck reaches the waterline exactly. Add one more crate and she swamps.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">A block of density 600 kg/m³ floats in water of density 1000 kg/m³.
+          Predict the percentage of its volume that sits below the waterline.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. 50" aria-label="Predicted submerged percentage">
+            <span class="muted small">%</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Explore three densities, run the iceberg preset, swamp the
+              boat once, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/floating-bodies.html">Floating Bodies lesson</a></li>
+                <li><a href="../labs/buoyancy.html">Buoyancy Lab</a> — weigh the upthrust directly</li>
+                <li><a href="../topics/fluid-pressure.html">Pressure in Fluids lesson</a> — why upthrust exists</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

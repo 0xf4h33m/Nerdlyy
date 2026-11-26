@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Nuclear Reaction Balancer Lab — fire projectiles at nuclei, balance nucleon number and charge live, then settle the energy books with the Q value from the mass table. Fission, fusion and Rutherford's transmutation included.">
+<title>Nuclear Reaction Balancer Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Nuclear Reaction Balancer Lab — Nerdlyy">
+<meta property="og:description" content="Fire projectiles at nuclei, balance A and Z, and compute the Q value — fission and fusion included.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nuclear Reaction Balancer Lab — Nerdlyy">
+<meta name="twitter:description" content="Balance nucleon number and charge live, then compute Q from the mass table. Fission, fusion and Rutherford's 1919 transmutation.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/nuclear-reactions.js"></script>
+<script defer src="../js/labs/nuclear-reactions.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Nuclear Reaction Balancer Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 12 · Nuclear and Particle Physics</span>
+      </div>
+      <h1>Nuclear Reaction Balancer Lab</h1>
+      <p class="desc">Fire projectiles at nuclei, balance A and Z, and compute the Q value — fission and fusion included.</p>
+      <div class="meta-row">
+        <span><a href="../topics/nuclear-reactions.html">Lesson: Nuclear Reactions &amp; Conservation Laws</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Radioactivity changes a nucleus on its own schedule; a <strong>nuclear reaction</strong> changes it on yours. Fire a projectile at a target and, if the books balance, the nuclei rearrange into new products. Two ledgers must be settled exactly. <strong>Nucleon number</strong>: the total count of protons plus neutrons (the mass number A) cannot change — nucleons are neither created nor destroyed in these reactions. <strong>Charge</strong>: the total charge, counted in units of e, is equally untouchable. Balance both, and the reaction is at least legal; fail either, and no amount of energy will make it happen.</p>
+      <p>The third book is energy, settled by the scales. Weigh the reactants, weigh the products, and the difference is paid out as kinetic energy: <strong>Q = (m<sub>initial</sub> − m<sub>final</sub>)c²</strong>. If the products weigh less, Q is positive — the reaction is <em>exothermic</em> and the missing mass flies out as motion. If the products weigh more, Q is negative and the projectile must bring at least |Q| of kinetic energy to pay the bill. With the handy conversion 1 u = 931.5 MeV/c², every Q value in this lab is one multiplication away.</p>
+      <p>Three reactions below tell the whole story of the twentieth century: the <strong>fission</strong> of uranium-235 that powers reactors (and the extra neutrons that chain it), the <strong>deuterium–tritium fusion</strong> that powers stars and tokamaks, and Rutherford's 1919 transmutation of nitrogen into oxygen — the first time a human deliberately changed one element into another.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Q value</span>Q = (Σm_initial − Σm_final) c²,&nbsp; 1 u c² = 931.5 MeV</div>
+        <div class="eq"><span class="what">Conservation laws</span>nucleon number A · charge Z · energy · momentum</div>
+        <div class="eq"><span class="what">Fission example</span>²³⁵U + n → ¹⁴⁴Ba + ⁸⁹Kr + 3n + ~173 MeV (prompt)</div>
+        <div class="eq"><span class="what">Fusion example</span>²H + ³H → ⁴He + n + 17.6 MeV</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Masses are atomic masses in u; for any charge-balanced reaction the electrons cancel exactly, so atomic and nuclear masses give the same Q. For two products the kinetic-energy split shown is the exact momentum-conserving result; for three or more products it is the equal-momentum model — real many-body breaks fill a range of partitions around it. Speeds use the non-relativistic formula, accurate to a few percent at the 0.17c of a D–T neutron.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Collision animation of projectile, target and reaction products with a Q-value energy bar"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Reaction equation</h3><span class="tiny muted" id="m-eq-note">live — green when A and Z balance</span></div>
+            <div class="panel-body">
+              <p style="margin:0;font-family:var(--mono,monospace);font-size:1.05rem;font-weight:700" id="m-eq">—</p>
+              <p class="tiny muted" style="margin:8px 0 0" id="preset-note"></p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="preset-sel"><span class="field-label"><span class="name">Preset reaction</span></span>
+                <select class="select-input" id="preset-sel" style="width:100%">
+                  <option value="fission">Fission — n + ²³⁵U</option>
+                  <option value="fusion" selected>Fusion — ²H + ³H</option>
+                  <option value="rutherford">Rutherford — α + ¹⁴N</option>
+                  <option value="custom">Custom reaction</option>
+                </select></label>
+              <label class="field" for="proj-sel"><span class="field-label"><span class="name">Projectile</span></span>
+                <select class="select-input" id="proj-sel" style="width:100%"></select></label>
+              <label class="field" for="target-sel"><span class="field-label"><span class="name">Target</span></span>
+                <select class="select-input" id="target-sel" style="width:100%"></select></label>
+              <div class="field">
+                <span class="field-label"><span class="name">Products</span><span class="val tiny">add / remove rows</span></span>
+                <div id="product-rows"></div>
+                <button class="btn btn-ghost btn-sm" id="add-product" type="button" style="margin-top:6px">+ Add product</button>
+              </div>
+              <label class="field" for="ke"><span class="field-label"><span class="name">Projectile kinetic energy</span><span class="val" id="ke-val">0.10 MeV</span></span>
+                <input type="range" id="ke" min="0.05" max="20" step="0.05" value="0.1"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Conservation &amp; energy books</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">ΣA initial</div><div class="v" id="m-ia">—</div></div>
+                <div class="kv"><div class="k">ΣA final</div><div class="v" id="m-fa">—</div></div>
+                <div class="kv"><div class="k">ΣZ initial</div><div class="v" id="m-iz">—</div></div>
+                <div class="kv"><div class="k">ΣZ final</div><div class="v" id="m-fz">—</div></div>
+                <div class="kv hl" style="grid-column:1/-1"><div class="k">Balance verdict</div><div class="v" id="m-bal">—</div></div>
+                <div class="kv"><div class="k">Mass difference Δm</div><div class="v" id="m-dm">—</div></div>
+                <div class="kv hl"><div class="k">Q value</div><div class="v" id="m-q">—</div></div>
+                <div class="kv"><div class="k">Threshold KE</div><div class="v" id="m-th">—</div></div>
+                <div class="kv"><div class="k">Available KE</div><div class="v" id="m-av">—</div></div>
+              </div>
+              <div id="share-list" style="margin-top:10px"></div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Load the Rutherford preset and slide the projectile KE below 1.19 MeV: the α now only scatters, because the reaction is endothermic. Then break the fission equation by removing one neutron product and watch ΔA = 1 lock the energy bar. Finally, build n + ²³⁸U → ¹⁴⁰Xe + ⁹⁴Sr + 5n from the custom bench and check its Q against fission's.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Predict the <strong>Q value of deuterium–tritium fusion</strong>: ²H (2.0141 u) + ³H (3.0161 u) → ⁴He (4.0026 u) + n (1.0087 u). Weigh both sides, convert with 1 u = 931.5 MeV.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 15" aria-label="Predicted Q value in MeV">
+                <span class="muted small">MeV</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Run all three presets, break and repair at least one equation, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/nuclear-reactions.html">Nuclear Reactions &amp; Conservation Laws lesson</a></li>
+                <li><a href="../labs/binding-energy.html">Binding Energy Lab</a> — the curve that decides who pays</li>
+                <li><a href="../labs/fundamental-forces.html">Fundamental Forces Lab</a> — what actually glues nuclei</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

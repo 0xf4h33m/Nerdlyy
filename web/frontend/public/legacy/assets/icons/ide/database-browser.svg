@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Database Browser</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#EFF8F4"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><ellipse cx="40" cy="18" rx="27" ry="10" fill="#8DB5F4" stroke="#172747" stroke-width="5"/><path d="M13 18v42c0 6 12 11 27 11s27-5 27-11V18M13 39c0 6 12 11 27 11s27-5 27-11" fill="none" stroke="#172747" stroke-width="5"/><path d="M13 18c0 6 12 11 27 11s27-5 27-11" fill="none" stroke="#FF6B50" stroke-width="4"/></g>
+</svg>

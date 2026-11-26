@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Fair Play Shield</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F5F8F5"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M64 18l36 14v28c0 22-16 38-36 49-20-11-36-27-36-49V32z" fill="#FFFFFF"/><path d="M45 62l13 13 26-29" stroke="#9DD9C7" stroke-width="6"/></g>
+</svg>

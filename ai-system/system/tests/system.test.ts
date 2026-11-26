@@ -130,4 +130,41 @@ describe('AiSystem composition', () => {
     expect(start).not.toHaveBeenCalled();
     expect(system.snapshot.state).toBe('failed');
   });
+
+  it('bounds a stalled lifecycle hook and remains closable', async () => {
+    const system = new AiSystem({
+      systemId: 'stalled-start', runtime: 'server', lifecycleTimeoutMs: 20,
+      engines: [module('brain', { start: () => new Promise(() => {}) })],
+    });
+    await expect(system.start()).rejects.toMatchObject({ code: 'TIMEOUT' });
+    expect(system.snapshot.state).toBe('failed');
+    await system.close();
+    expect(system.snapshot.state).toBe('stopped');
+  });
+
+  it('cancels a stalled lifecycle hook when startup is aborted', async () => {
+    const system = new AiSystem({
+      systemId: 'stalled-cancel', runtime: 'server', lifecycleTimeoutMs: 30_000,
+      engines: [module('brain', { start: () => new Promise(() => {}) })],
+    });
+    const controller = new AbortController();
+    const starting = system.start(controller.signal);
+    controller.abort();
+    await expect(starting).rejects.toMatchObject({ code: 'REQUEST_CANCELLED' });
+    await system.close();
+  });
+
+  it('keeps capability bookkeeping consistent when the event clock throws', async () => {
+    let failClock = true;
+    const system = new AiSystem({
+      systemId: 'clock-failure', runtime: 'server',
+      now: () => { if (failClock) throw new Error('clock offline'); return 1; },
+      engines: [module('text', { capabilities: [stringCapability] })],
+    });
+    await system.start();
+    failClock = false;
+    expect(await system.execute('demo.echo', 'ok', { requestId: 'request-clock' })).toBe('ok');
+    expect(system.snapshot.activeRequests).toBe(0);
+    await system.close();
+  });
 });

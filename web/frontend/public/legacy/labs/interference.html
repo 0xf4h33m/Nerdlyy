@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Interference Lab — two circular wave sources: drag the path-difference probe along the nodal and antinodal lines that mλ versus (m+½)λ draws.">
+<title>Wave Interference Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Wave Interference Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Interference Lab — two circular wave sources: drag the path-difference probe along the nodal and antinodal lines that mλ versus (m+½)λ draws.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wave Interference Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Interference Lab — two circular wave sources: drag the path-difference probe along the nodal and antinodal lines that mλ versus (m+½)λ draws.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.LAB_CONFIG = { mode: 'interference' };</script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/superpose.js"></script>
+<script defer src="../js/labs/superpose.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Wave Interference Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 7 · Waves and Vibrations</span>
+      </div>
+      <h1>Wave Interference Lab</h1>
+      <p class="desc">two circular wave sources: drag the path-difference probe along the nodal and antinodal lines that mλ versus (m+½)λ draws.</p>
+      <div class="meta-row">
+        <span><a href="../topics/interference.html">Lesson: Interference of Waves</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Two sources emitting identical continuous waves paint a fixed pattern on the water: along some directions crest always meets crest (loud ridges), along others crest always meets trough (quiet valleys). The whole geography is decided by one number — the path difference Δ = |r₁ − r₂| from the two sources to the point.</p>
+      <p>If Δ is a whole number of wavelengths, the arrivals are in step: constructive interference, Δ = mλ. If Δ is an odd half number of wavelengths, the arrivals cancel: destructive, Δ = (m + ½)λ. Everything else is in between.</p>
+      <p>Drag the probe in this lab and the readout computes Δ/λ live with a verdict. The nodal lines you trace are exactly the dark fringes that two light slits paint on a screen — the same physics you will meet again in Chapter 8.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Constructive</span>path difference Δ = mλ,  m = 0, 1, 2 …</div>
+        <div class="eq"><span class="what">Destructive</span>Δ = (m + ½)λ</div>
+        <div class="eq"><span class="what">Far-field angles</span>d sinθ = mλ (bright), (m+½)λ (dark)</div>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium">
+            <canvas id="sim-canvas" style="width:100%;height:360px" aria-label="Two-source interference field with path-difference probe"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="lambda"><span class="field-label"><span class="name">Wavelength λ</span><span class="val" id="lambda-val">1.0 m</span></span>
+                <input type="range" id="lambda" min="0.5" max="3" step="0.1" value="1"></label>
+              <label class="field" for="d"><span class="field-label"><span class="name">Source separation d</span><span class="val" id="d-val">4.0 m</span></span>
+                <input type="range" id="d" min="1" max="8" step="0.25" value="4"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="note note-warn"><strong>Try this:</strong> Drag the probe along one antinodal ridge and watch Δ/λ stay a whole number; then cross onto a nodal line and find it locked at half-integers. Widen d and count how the fringes crowd.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Measurements</h3></div>
+            <div class="panel-body">
+            <div class="kv"><span>Wavelength λ</span><b id="m-lam">—</b></div>
+            <div class="kv"><span>Separation d</span><b id="m-d">—</b></div>
+            <div class="kv"><span>Path r₁ to source 1</span><b id="m-r1">—</b></div>
+            <div class="kv"><span>Path r₂ to source 2</span><b id="m-r2">—</b></div>
+            <div class="kv"><span>Path difference |r₁−r₂|</span><b id="m-delta">—</b></div>
+            <div class="kv"><span>Δ/λ</span><b id="m-ratio">—</b></div>
+            <div class="kv"><span>Constructive or destructive</span><b id="m-verdict">—</b></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Predict before you measure</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">From the geometry on screen, estimate the source separation d in metres, then check.</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="0.001" placeholder="Your prediction">
+                <button class="btn btn-ghost btn-sm" id="predict-btn" type="button">Check</button>
+              </div>
+              <div class="ask-result" id="predict-result" aria-live="polite"></div>
+              <p class="tiny muted" style="margin-bottom:0">the slider sets the true d</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand what you saw</h2>
+      <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+      <div class="btn-row" style="padding:6px 0 26px"><button class="btn btn-ghost" id="complete-btn" type="button"></button></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

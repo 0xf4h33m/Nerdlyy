@@ -141,8 +141,10 @@ export class ThreeSceneRenderer {
       this.#scene.add(this.#built.group);
       this.render();
     } catch (error) {
-      built?.dispose();
-      renderer?.dispose();
+      try { built?.dispose(); } catch { /* Preserve the initialization failure. */ }
+      // Three.js dispose() frees GPU resources but not the WebGL context itself.
+      try { renderer?.forceContextLoss?.(); } catch { /* Context may already be lost. */ }
+      try { renderer?.dispose(); } catch { /* Renderer may be partially initialized. */ }
       if (error instanceof RendererError) throw error;
       throw new RendererError('WEBGL_UNAVAILABLE', 'WebGL renderer could not be initialized.', { cause: error });
     }

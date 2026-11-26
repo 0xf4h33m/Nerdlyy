@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Lorentz Force Lab — fire a charge through a magnetic field you aim: watch F = qvB sin θ bend the path, verify the speed never changes and flip the sign of the charge to flip the force.">
+<title>Lorentz Force Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Lorentz Force Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Lorentz Force Lab — fire a charge through a magnetic field you aim: watch F = qvB sin θ bend the path, verify the speed never changes and flip the sign of the charge to flip the force.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lorentz Force Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Lorentz Force Lab — fire a charge through a magnetic field you aim: watch F = qvB sin θ bend the path, verify the speed never changes and flip the sign of the charge to flip the force.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/lorentz.js"></script>
+<script defer src="../js/labs/lorentz-force.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Lorentz Force Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 10 · Electromagnetism</span>
+      </div>
+      <h1>Lorentz Force Lab</h1>
+      <p class="desc">Fire a charge through a field you aim: watch F = qvB sin θ bend it and verify no work is done.</p>
+      <div class="meta-row">
+        <span><a href="../topics/force-on-charge.html">Lesson: Magnetic Force on a Moving Charge</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A charge standing still in a magnetic field feels nothing. Set it moving, and the field pushes sideways with the
+      <strong>Lorentz force</strong> F = q<span class="m">v</span> × <span class="m">B</span>: magnitude F = qvB sin θ, where θ is the angle between the velocity and
+      the field, and direction given by the right-hand rule for the cross product (for a <em>positive</em> charge; a negative charge
+      pushes the opposite way). Maximum push at θ = 90°, nothing at all when v is parallel to B. The 3-D direction of B is
+      handled here the way physicists sketch it on paper: ⊙ means out of the page, ⊗ means into it.</p>
+      <p>The force has one more strange property: because it is always perpendicular to v, its work W = F·v is exactly zero.
+      A magnetic field can turn a charge but never speed it up or slow it down — the kinetic energy, and the speed readout
+      below, are constants of the motion. With v perpendicular to B the path is a circle; with a component of v along B it
+      becomes a <strong>helix</strong>, spiralling around the field lines the way charged particles spiral along Earth's field toward
+      the poles.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Lorentz force (θ = angle between v and B)</span>F = q<span class="m">v</span> × <span class="m">B</span>,&nbsp; F = |q| v B sin θ</div>
+        <div class="eq"><span class="what">Magnetic force does no work</span>W = <span class="m">F</span> · <span class="m">v</span> = 0&nbsp; ⇒ &nbsp;speed constant</div>
+        <div class="eq"><span class="what">Sign of the charge</span>q &lt; 0 flips the force direction</div>
+        <div class="eq"><span class="what">Elementary charge / electron mass</span>e = 1.602×10⁻¹⁹ C,&nbsp; mₑ = 9.11×10⁻³¹ kg</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The field is perfectly uniform and fills the whole view; gravity and any electric fields are
+        ignored (both are utterly negligible next to qvB at these scales). The trajectory is computed in full 3-D with an exact
+        velocity rotation, so the speed is constant to machine precision — but only its projection onto the page is drawn.
+        The animation runs in extreme slow motion (factor shown in the badge): real electrons gyrate tens of billions of times
+        per second.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Charged particle fired through a uniform magnetic field with velocity and force vectors"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Force versus angle</h3><span class="tiny muted">F = |q|vB sin θ</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of force magnitude against the angle between velocity and field"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">The sine curve is the force law itself; the marker shows your current θ.
+              At 0° the field is parallel to the launch velocity — no force, straight line. At 90° the full qvB.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Projectile</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-p-electron" type="button">Electron (−e)</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-p-proton" type="button">Proton (+e)</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-p-alpha" type="button">Alpha (+2e)</button>
+                </div>
+              </div>
+              <label class="field" for="v"><span class="field-label"><span class="name">Speed v</span><span class="val" id="v-val">2.00×10⁶ m/s</span></span>
+                <input type="range" id="v" min="2e5" max="5e6" step="1e5" value="2e6"></label>
+              <label class="field" for="B"><span class="field-label"><span class="name">Field strength B</span><span class="val" id="B-val">0.50 T</span></span>
+                <input type="range" id="B" min="0.05" max="2" step="0.05" value="0.5"></label>
+              <label class="field" for="theta"><span class="field-label"><span class="name">Angle θ between v and B</span><span class="val" id="theta-val">90°</span></span>
+                <input type="range" id="theta" min="0" max="90" step="5" value="90"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-ghost btn-sm" id="btn-bsign" type="button">B out of page (⊙)</button>
+                <button class="btn btn-ghost btn-sm" id="btn-fire" type="button">Fire again</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Force F = |q|vB sin θ</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">Angle θ</div><div class="v" id="m-theta">—</div></div>
+                <div class="kv hl"><div class="k">Speed (never changes)</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">v ⊥ B</div><div class="v" id="m-vperp">—</div></div>
+                <div class="kv"><div class="k">v ∥ B</div><div class="v" id="m-vpar">—</div></div>
+                <div class="kv"><div class="k">Circle radius m v⊥/|q|B</div><div class="v" id="m-r">—</div></div>
+                <div class="kv"><div class="k">Gyration period 2πm/|q|B</div><div class="v" id="m-t">—</div></div>
+                <div class="kv"><div class="k">Work done by B</div><div class="v" id="m-work">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Coral arrow = force (flips with the charge sign), ink arrow = velocity,
+              dashed circle = the orbit the perpendicular motion traces. Click the canvas to re-fire.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Slide θ from 90° to 0°: the force fades as sin θ, the circle stretches into a drifting helix and
+            finally a straight line — while the speed readout never twitches. Then swap the electron for a proton: same |q|, but the
+            curve and the force arrow mirror to the other side.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">With the defaults — charge magnitude e, <strong>v = 2×10⁶ m/s, B = 0.5 T, θ = 90°</strong> —
+              work out F = qvB and predict the force.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.05" placeholder="e.g. 1.6" aria-label="Predicted force in units of 10 to the minus 13 newtons">
+                <span class="muted small">×10⁻¹³ N</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Sweep θ, change v and B, swap the charge sign and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/force-on-charge.html">Magnetic Force on a Moving Charge lesson</a></li>
+                <li><a href="../labs/particle-orbits.html">Charged-Particle Orbits Lab</a> — the full circle, r = mv/qB</li>
+                <li><a href="../labs/velocity-selector.html">Velocity Selector Lab</a> — adding an electric field to sort speeds</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

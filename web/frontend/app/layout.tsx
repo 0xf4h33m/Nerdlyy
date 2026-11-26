@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   icons: { icon: brandAssets.favicon.src },
 };
 
-const welcomeBootstrap = `try{if(location.pathname!=='/room'&&!window.localStorage.getItem('${welcomeStorageKey}')){document.documentElement.setAttribute('data-welcome','pending')}}catch(e){}`;
+const welcomeBootstrap = `try{if(location.pathname==='/'&&!window.localStorage.getItem('${welcomeStorageKey}')){document.documentElement.setAttribute('data-welcome','pending')}}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

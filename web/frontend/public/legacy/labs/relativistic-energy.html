@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Relativistic Energy Lab — accelerate a proton or electron from 0 to 0.995c and watch classical KE fail while K = (gamma - 1)mc2 takes over, with gamma, E_total, rest energy, momentum and a mass-energy converter.">
+<title>Relativistic Energy Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Relativistic Energy Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Relativistic Energy Lab — accelerate a proton or electron from 0 to 0.995c and watch classical KE fail while K = (gamma - 1)mc2 takes over, with gamma, E_total, rest energy, momentum and a mass-energy converter.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Relativistic Energy Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Relativistic Energy Lab — accelerate a proton or electron from 0 to 0.995c and watch classical KE fail while K = (gamma - 1)mc2 takes over, with gamma, E_total, rest energy, momentum and a mass-energy converter.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/relativistic-energy.js"></script>
+<script defer src="../js/labs/relativistic-energy.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Relativistic Energy Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 11 · Special Theory of Relativity</span>
+      </div>
+      <h1>Relativistic Energy Lab</h1>
+      <p class="desc">Accelerate a proton from 0 to 0.99c and watch classical KE fail while (γ−1)mc² takes over.</p>
+      <div class="meta-row">
+        <span><a href="../topics/relativistic-energy.html">Lesson: Relativistic Energy &amp; E = mc²</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Every mass is a bank account of energy. A proton sitting perfectly still carries
+      E<sub>0</sub> = mc² &asymp; 938.3 MeV (1.5 &times; 10<sup>&minus;10</sup> J); a single kilogram of anything holds
+      9.0 &times; 10<sup>16</sup> J. That is the meaning of <strong>E = mc²</strong>: rest mass <em>is</em> energy, available
+      whenever binding or annihilation rearranges it. Flip one milligram of mass into radiation and you release
+      &asymp; 9 &times; 10<sup>10</sup> J &mdash; the energy of about 21 tonnes of TNT from a speck you could barely see.</p>
+      <p>Now accelerate. The moving particle&rsquo;s total energy is <strong>E = &gamma;mc²</strong>, so its kinetic energy
+      is K = (&gamma; &minus; 1)mc², and &gamma; grows without bound as v &rarr; c. At 0.3c the two formulas still agree to
+      7%; at 0.9c classical &frac12;mv² promises 380 MeV for a proton while the true bill is <strong>1214 MeV</strong>;
+      at 0.995c, &gamma; = 10 and every extra joule buys speed only in the fourth decimal. That is why accelerator
+      physicists quote beam energy in MeV and GeV, never in m/s &mdash; and why the LHC&rsquo;s 6.8 TeV protons travel at
+      0.999999991c, a whisker under c forever. Momentum behaves the same way: <strong>p = &gamma;mv</strong> diverges
+      while v saturates, which is what the bending magnets of a synchrotron actually fight.</p>
+      <p>In the workbench below you slide one speed control and watch both energy formulas race. The plot carries your
+      marker, so you can see exactly where &frac12;mv² peels away from reality (near 0.3c) and by how much. The
+      mass-energy converter at the bottom runs E = mc² in both directions &mdash; feed it kilograms or joules.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Rest energy</span>E<sub>0</sub> = mc²</div>
+        <div class="eq"><span class="what">Total energy</span>E = &gamma;mc²</div>
+        <div class="eq"><span class="what">Relativistic kinetic energy</span>K = (&gamma; &minus; 1)mc² &nbsp;(classical limit &frac12;mv²)</div>
+        <div class="eq"><span class="what">Relativistic momentum</span>p = &gamma;mv</div>
+        <div class="eq"><span class="what">Energy&ndash;momentum link</span>E² = (pc)² + (mc²)²</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Constant-speed readouts for a free particle (no acceleration phase, no
+        radiation losses); the tunnel drawing is a schematic of a linac, not a real machine, and its animation slows
+        time by roughly a factor of 10<sup>6</sup> &mdash; a 0.9c proton actually crosses the drawn 100 m in about
+        0.4 &micro;s. The classical curve uses the same rest mass; constants follow the chapter convention
+        c = 2.998 &times; 10<sup>8</sup> m/s, so the proton rest energy reads 938.3 MeV (the exact-c value is
+        938.272 MeV).</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Accelerator tunnel with a particle chasing a reference photon, above two bars comparing relativistic and classical kinetic energy"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Kinetic energy against speed</h3><span class="tiny muted">relativistic (γ−1)mc² vs classical ½mv²</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:210px" role="img" aria-label="Graph of relativistic and classical kinetic energy against speed as a fraction of c"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="particle"><span class="field-label"><span class="name">Accelerated particle</span></span>
+                <select class="select-input" id="particle" style="width:100%">
+                  <option value="proton" selected>Proton &nbsp;(m = 1.673 &times; 10⁻²⁷ kg)</option>
+                  <option value="electron">Electron &nbsp;(m = 9.109 &times; 10⁻³¹ kg)</option>
+                </select></label>
+              <label class="field" for="v"><span class="field-label"><span class="name">Speed v</span><span class="val" id="v-val">0.900 c</span></span>
+                <input type="range" id="v" min="0" max="0.995" step="0.005" value="0.9"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0">The coral reference photon always travels at c; your particle
+              (blue) chases it at the slider speed.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Energy readouts</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Lorentz factor &gamma;</div><div class="v" id="m-gamma">—</div></div>
+                <div class="kv hl"><div class="k">Total energy E = &gamma;mc²</div><div class="v" id="m-etot">—</div></div>
+                <div class="kv"><div class="k">Rest energy E<sub>0</sub> = mc²</div><div class="v" id="m-rest">—</div></div>
+                <div class="kv hl"><div class="k">Relativistic K = (&gamma;−1)mc²</div><div class="v" id="m-k">—</div></div>
+                <div class="kv"><div class="k">Classical &frac12;mv²</div><div class="v" id="m-kclass">—</div></div>
+                <div class="kv"><div class="k">K relativistic / classical</div><div class="v" id="m-ratio">—</div></div>
+                <div class="kv"><div class="k">Momentum p = &gamma;mv</div><div class="v" id="m-p">—</div></div>
+                <div class="kv"><div class="k">Total energy in joules</div><div class="v" id="m-etotj">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Mass–energy converter</h3><span class="tiny muted">E = mc², both directions</span></div>
+            <div class="panel-body">
+              <div class="field-input" style="max-width:100%">
+                <input class="num-input" id="conv-kg" type="number" step="any" min="0" placeholder="e.g. 0.000001" aria-label="Mass in kilograms">
+                <span class="muted small">kg</span>
+                <span class="small" style="min-width:52%;text-align:right" id="conv-kg-out">— J</span>
+              </div>
+              <div class="field-input" style="max-width:100%;margin-top:10px">
+                <input class="num-input" id="conv-j" type="number" step="any" min="0" placeholder="e.g. 90000000000" aria-label="Energy in joules">
+                <span class="muted small">J</span>
+                <span class="small" style="min-width:52%;text-align:right" id="conv-j-out">— kg</span>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Both fields are live. 1 mg of any mass &rarr;
+              8.99 &times; 10<sup>10</sup> J &asymp; 21.5 tonnes of TNT; the Sun converts about 4 million tonnes
+              of itself this way every second.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Slide from 0 to 0.30c and watch the two bars and curves hug each other &mdash;
+            Newton is fine down here. Pass 0.5c and the gap opens; at 0.90c the readouts say 1214 MeV against 380 MeV,
+            a factor of 3.2; at 0.995c, &gamma; = 10. Then switch proton &rarr; electron: both curves shrink by the same
+            factor 1836, because <em>all</em> of the speed-dependence lives in &gamma;. Finally feed 0.001 kg into the
+            converter and compare with the TNT note.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Convert <strong>1.00 mg</strong> of rest mass entirely into energy.
+              How many joules do you get? (1 mg = 10<sup>&minus;6</sup> kg; c² = 9.0 &times; 10<sup>16</sup> m²/s².)</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="any" placeholder="e.g. 10000000000" aria-label="Predicted energy release in joules">
+                <span class="muted small">J</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Race the classical curve at three speeds, switch particles,
+              run the converter both ways, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/relativistic-energy.html">Relativistic Energy &amp; E = mc² lesson</a></li>
+                <li><a href="../labs/spacetime-diagram.html">Spacetime Diagram Lab</a> — &gamma; as tilted geometry</li>
+                <li><a href="../topics/nuclear-structure.html">Nuclear Structure lesson</a> — where mass defects spend this energy</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

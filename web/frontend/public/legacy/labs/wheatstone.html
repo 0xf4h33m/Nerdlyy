@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Wheatstone Bridge Lab — balance four resistors until the galvanometer rests on zero, then measure the unknown from S = QR/P: a four-figure resistance measurement.">
+<title>Wheatstone Bridge Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Wheatstone Bridge Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Wheatstone Bridge Lab — balance four resistors until the galvanometer rests on zero, then measure the unknown from S = QR/P: a four-figure resistance measurement.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wheatstone Bridge Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Wheatstone Bridge Lab — balance four resistors until the galvanometer rests on zero, then measure the unknown from S = QR/P: a four-figure resistance measurement.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/wheatstone.js"></script>
+<script defer src="../js/labs/wheatstone.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Wheatstone Bridge Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Wheatstone Bridge Lab</h1>
+      <p class="desc">Balance the bridge by adjusting R — the galvanometer null is your four-figure measurement.</p>
+      <div class="meta-row">
+        <span><a href="../topics/wheatstone.html">Lesson: The Wheatstone Bridge</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Arrange four resistors as two voltage dividers side by side, bridge their mid-points with a sensitive
+      centre-zero galvanometer, and something remarkable becomes possible. Each divider splits the supply by its own
+      ratio: the left mid-point sits at V·R/(P+R), the right at V·S/(Q+S). When those two ratios match, the
+      mid-points sit at exactly the same potential — zero volts across the galvanometer, zero current through it. The
+      needle rests on centre-zero: the bridge is <strong>balanced</strong>, and the condition is P/Q = R/S.</p>
+      <p>Balance turns measurement inside out. Solve the condition for the unknown, S = QR/P, and notice what is
+      <em>absent</em>: the supply voltage, the galvanometer's resistance, any current anywhere. The answer comes purely
+      from three known resistances — which is why a decade resistance box and two ratio arms deliver a resistance to
+      four significant figures, far beyond a voltmeter–ammeter experiment where every meter error propagates into
+      R = V/I. Hunting the null is an art too: approach from both sides, and let the needle's swing narrow like
+      brackets around the answer.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Balance condition</span>P / Q = R / S&nbsp; (zero galvanometer current)</div>
+        <div class="eq"><span class="what">Unknown at balance</span>S = Q R / P</div>
+        <div class="eq"><span class="what">Mid-point potentials</span>V_L = V·R/(P+R),&nbsp; V_M = V·S/(Q+S);&nbsp; balance ⇔ V_L = V_M</div>
+        <div class="eq"><span class="what">Off-balance meter (Thevenin)</span>I_g = V_th/(R_th + R_g),&nbsp; V_th = V_L − V_M</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Ideal supply, ideal resistor boxes, a 100 Ω galvanometer, and Thevenin's
+        theorem for the off-balance needle current (the real circuit's meter movement is modelled as a linear
+        deflection). The needle range is ±8 mA; |I_g| below 5 µA counts as a null — with 1 Ω steps in R you can land
+        the needle exactly on zero.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Wheatstone bridge with four resistor arms, a supply and a centre-zero galvanometer"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="note note-warn" style="margin-top:16px">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> The default unknown balances at R = 25 Ω with P = 10 Ω and Q = 100 Ω — hunt
+            it: at R = 40 Ω the needle pins left, at R = 10 Ω it pins right. Narrow the swing until the NULL lamp
+            lights, then read S = QR/P = 250 Ω. Raise the supply to 12 V and re-check: the balance point has not
+            moved, but each Ω of error now swings the needle harder. Then press New unknown and do it again.</p>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="P"><span class="field-label"><span class="name">Ratio arm P (left top)</span><span class="val" id="P-val">10 Ω</span></span>
+                <input type="range" id="P" min="1" max="100" step="1" value="10"></label>
+              <label class="field" for="Q"><span class="field-label"><span class="name">Ratio arm Q (right top)</span><span class="val" id="Q-val">100 Ω</span></span>
+                <input type="range" id="Q" min="10" max="1000" step="10" value="100"></label>
+              <label class="field" for="R"><span class="field-label"><span class="name">Decade box R (left bottom)</span><span class="val" id="R-val">40 Ω</span></span>
+                <input type="range" id="R" min="1" max="1000" step="1" value="40"></label>
+              <label class="field" for="V"><span class="field-label"><span class="name">Supply V</span><span class="val" id="V-val">2.0 V</span></span>
+                <input type="range" id="V" min="1" max="12" step="0.5" value="2"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-ghost btn-sm" id="btn-new" type="button">New unknown</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Galvanometer I_g</div><div class="v" id="m-ig">—</div></div>
+                <div class="kv"><div class="k">Ratios P/Q · R/S</div><div class="v" id="m-ratio" style="font-size:.85rem">—</div></div>
+                <div class="kv"><div class="k">Unknown S</div><div class="v" id="m-s">—</div></div>
+                <div class="kv"><div class="k">Null detector</div><div class="v" id="m-null" style="font-size:.85rem">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">With <strong>P = 10 Ω, Q = 100 Ω</strong> and the null found at
+              <strong>R = 25 Ω</strong> (the default unknown), what is the unknown resistance S = Q·R/P?</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. 250" aria-label="Predicted unknown resistance in ohms">
+                <span class="muted small">Ω</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Balance the bridge from both directions, measure at least
+              two different unknowns, explore sensitivity, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/wheatstone.html">The Wheatstone Bridge lesson</a></li>
+                <li><a href="../labs/potentiometer.html">Potentiometer Lab</a> — the null method applied to EMF</li>
+                <li><a href="../labs/resistivity.html">Resistivity Lab</a> — what the bridge is measuring</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Beats Lab — superpose two close frequencies, watch the loudness pulse at f_beat = |f1 − f2| and tune the beats away to zero.">
+<title>Beats Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Beats Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Beats Lab — superpose two close frequencies, watch the loudness pulse at f_beat = |f1 − f2| and tune the beats away to zero.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beats Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Beats Lab — superpose two close frequencies, watch the loudness pulse at f_beat = |f1 − f2| and tune the beats away to zero.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/beats.js"></script>
+<script defer src="../js/labs/beats.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Beats Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 7 · Waves and Vibrations</span>
+      </div>
+      <h1>Beats Lab</h1>
+      <p class="desc">Slide two frequencies together and watch the loudness pulse at f₁ − f₂ — the tuner’s trick.</p>
+      <div class="meta-row">
+        <span><a href="../topics/beats.html">Lesson: Beats &amp; Beat Frequency</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Play two tones of nearly — but not exactly — the same frequency and their crests drift slowly in and out of step.
+      Where they arrive together they reinforce (loud); half a beat later crest meets trough and they cancel (quiet). The
+      sum is a tone at the average frequency whose amplitude is modulated by the envelope 2A cos(π(f₁−f₂)t), so the
+      <strong>loudness pulses at the beat frequency</strong> f_beat = |f₁ − f₂|. Two tuning forks at 440 Hz and 436 Hz
+      wobble four times every second; at 440 and 439.5 Hz, once every two seconds.</p>
+      <p>This is the working tool of every tuner. Hold a reference note against your instrument and listen to the beats:
+      far off, they rattle quickly; as you trim the tuning they slow down; when the beats vanish entirely the two
+      frequencies are identical — in tune. The ear can follow individual beats up to roughly 7–10 per second; faster
+      wobble merges into a sense of roughness, which is why tuning is done by <em>slowing</em> the beats, not counting
+      them forever.</p>
+      <p>Beats are interference in time where the two-source pattern of the ripple tank is interference in space — the
+      same superposition principle, applied to waves that share a place but differ slightly in period.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Sum of two close tones</span>y = 2A cos(π(f₁ − f₂)t) · sin(π(f₁ + f₂)t)</div>
+        <div class="eq"><span class="what">Beat frequency</span>f_beat = |f₁ − f₂|</div>
+        <div class="eq"><span class="what">Beat period</span>T_beat = 1/f_beat</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Both tones have equal unit amplitude and the display is silent by design
+        (a visual lab). The intensity curve is the squared envelope, normalised — real loudness also depends on the ear
+        and the source. At exact unison the beat period diverges to infinity: the two tones simply become one.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Beat waveform with envelope and beat period markers"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Loudness (intensity) vs time</h3><span class="tiny muted">pulses at f_beat</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of intensity against time showing beats"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="f1"><span class="field-label"><span class="name">Reference tone f₁</span><span class="val" id="f1-val">440.00 Hz</span></span>
+                <input type="range" id="f1" min="300" max="600" step="1" value="440"></label>
+              <label class="field" for="f2"><span class="field-label"><span class="name">Second tone f₂</span><span class="val" id="f2-val">436.00 Hz</span></span>
+                <input type="range" id="f2" min="300" max="600" step="0.05" value="436"></label>
+              <div class="btn-row" style="margin-top:6px">
+                <button class="btn btn-ghost" id="challenge-btn" type="button">New tuning challenge</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0">Drag f₂ for big changes; use its arrow keys for 0.05 Hz
+              fine tuning. The challenge detunes f₂ by a hidden amount — tune until the beats almost stop.</p>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Reference f₁</div><div class="v" id="m-f1">—</div></div>
+                <div class="kv"><div class="k">Second tone f₂</div><div class="v" id="m-f2">—</div></div>
+                <div class="kv hl"><div class="k">Beat frequency f_beat</div><div class="v" id="m-fb">—</div></div>
+                <div class="kv"><div class="k">Beat period T_beat</div><div class="v" id="m-tb">—</div></div>
+                <div class="kv"><div class="k">Heard pitch (average)</div><div class="v" id="m-fav">—</div></div>
+                <div class="kv ok" id="m-tune-kv"><div class="k">Tuning state</div><div class="v" id="m-tune">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">f_beat counts the loudness pulses per second; T_beat is the
+              time between successive loud moments (marked on the wave display).</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Watch the waveform while you trim f₂ from 436 Hz toward 440 Hz: the envelope
+            stretches, the beat period grows, and the intensity pulses slow one by one. At f₂ = 440.00 Hz exactly, the
+            pulses stop — that is what "in tune" sounds like.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Recommended settings: <strong>f₁ = 440 Hz, f₂ = 436 Hz</strong>
+              (the defaults). Predict the <strong>beat frequency f_beat = |f₁ − f₂|</strong> — how many loudness pulses
+              you would hear per second.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 4" aria-label="Predicted beat frequency in hertz">
+                <span class="muted small">Hz</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Explore several detunements, win a tuning challenge, then
+              pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/beats.html">Beats &amp; Beat Frequency lesson</a></li>
+                <li><a href="../labs/organ-pipe.html">Organ Pipe Resonance Lab</a> — tune an air column instead</li>
+                <li><a href="../labs/ripple-tank.html">Ripple Tank Lab</a> — interference in space instead of time</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

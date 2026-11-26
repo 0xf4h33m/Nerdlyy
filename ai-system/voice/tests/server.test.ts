@@ -68,6 +68,54 @@ describe('server HTTP provider adapters', () => {
     await expect(consume()).rejects.not.toThrow(/private upstream detail/u);
   });
 
+  it('cancels a pending body read when synthesis is aborted', async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start() { /* Keep the stream open without producing data. */ },
+      cancel() { cancelled = true; },
+    });
+    const provider = new FetchVoiceSynthesisProvider({
+      endpoint: 'https://voice.example.test/speech',
+      fetch: async () => new Response(body, { headers: { 'Content-Type': 'audio/mpeg' } }),
+    });
+    const controller = new AbortController();
+    const consume = (async () => {
+      for await (const chunk of provider.synthesize({ version: '1', requestId: 'req-pending', text: 'hello', signal: controller.signal })) {
+        void chunk;
+        throw new Error('Unexpected chunk.');
+      }
+    })();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    controller.abort();
+    await expect(consume).rejects.toMatchObject({ code: 'REQUEST_CANCELLED' });
+    expect(cancelled).toBe(true);
+  });
+
+  it('cancels a pending transcription read when the request is aborted', async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start() { /* Keep the stream open without producing data. */ },
+      cancel() { cancelled = true; },
+    });
+    const provider = new FetchVoiceRecognitionProvider({
+      endpoint: 'https://voice.example.test/transcriptions',
+      fetch: async () => new Response(body, { headers: { 'Content-Type': 'application/x-ndjson' } }),
+    });
+    const controller = new AbortController();
+    const consume = (async () => {
+      for await (const event of provider.recognize({
+        version: '1', requestId: 'req-pending', locale: 'en-US', audio: audioStream(), signal: controller.signal,
+      })) {
+        void event;
+        throw new Error('Unexpected event.');
+      }
+    })();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    controller.abort();
+    await expect(consume).rejects.toMatchObject({ code: 'REQUEST_CANCELLED' });
+    expect(cancelled).toBe(true);
+  });
+
   it('rejects embedded credentials and non-HTTP endpoints', () => {
     expect(() => new FetchVoiceSynthesisProvider({ endpoint: 'https://user:pass@voice.example.test/speech' })).toThrow();
     expect(() => new FetchVoiceSynthesisProvider({ endpoint: 'file:///tmp/audio' })).toThrow();

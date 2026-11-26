@@ -3,7 +3,7 @@
   overflow: hidden;
   padding-block: var(--section-space);
   background:
-    radial-gradient(60rem 32rem at 82% 0%, rgba(53, 105, 216, 0.17) 0%, rgba(53, 105, 216, 0) 62%),
+    radial-gradient(60rem 32rem at 82% 0%, rgba(141, 181, 244, 0.19) 0%, rgba(141, 181, 244, 0) 62%),
     var(--color-navy-deep);
   color: var(--color-text-inverse);
 }
@@ -180,4 +180,17 @@
     margin: 0;
     order: 2;
   }
+}
+
+.section {
+  background:
+    radial-gradient(52rem 36rem at 88% 5%, rgba(141, 181, 244, 0.2), transparent 65%),
+    radial-gradient(42rem 28rem at 0% 90%, rgba(255, 107, 80, 0.14), transparent 72%),
+    linear-gradient(145deg, #132541 0%, #10213B 100%);
+}
+.planWrap {
+  border-color: rgba(141, 181, 244, 0.28);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(145deg, rgba(141, 181, 244, 0.08), rgba(255, 107, 80, 0.055));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255,255,255,0.035) inset;
 }

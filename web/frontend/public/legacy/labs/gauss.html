@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Gauss's Law Lab — wrap charges in adjustable closed surfaces (sphere, cube, blob) and count the flux Φ = q_enclosed/ε₀; then explore E(r) of charged conducting and insulating spheres.">
+<title>Gauss&rsquo;s Law Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Gauss&rsquo;s Law Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Gauss's Law Lab — wrap charges in adjustable closed surfaces (sphere, cube, blob) and count the flux Φ = q_enclosed/ε₀; then explore E(r) of charged conducting and insulating spheres.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gauss&rsquo;s Law Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Gauss's Law Lab — wrap charges in adjustable closed surfaces (sphere, cube, blob) and count the flux Φ = q_enclosed/ε₀; then explore E(r) of charged conducting and insulating spheres.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/gauss.js"></script>
+<script defer src="../js/physics/efield.js"></script>
+<script defer src="../js/labs/gauss.js"></script>
+<style>
+  body[data-gauss-mode="flux"] .gauss-sphere-only { display: none; }
+  body[data-gauss-mode="sphere"] .gauss-flux-only { display: none; }
+</style>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../" data-gauss-mode="flux">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Gauss&rsquo;s Law Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Gauss&rsquo;s Law Lab</h1>
+      <p class="desc">Wrap charges in adjustable surfaces and count the flux — inside counts, outside cancels.</p>
+      <div class="meta-row">
+        <span><a href="../topics/gauss-law.html">Lesson: Gauss&rsquo;s Law</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Draw any closed surface around a charge and count the electric field lines threading outward through it:
+      that count (formally the flux Φ = E·A·cos θ summed over the surface) depends only on the charge <em>enclosed</em>
+      — Φ = q_enc/ε₀ with ε₀ = 8.854×10⁻¹² C²/(N·m²). Charges outside send exactly as many lines in as come back
+      out, contributing nothing. Drag a charge across the boundary in this lab and watch the flux jump by its full
+      q/ε₀ — 2 µC inside gives Φ = 2.26×10⁵ N·m²/C whether the surface is a sphere, a cube or a lopsided blob,
+      and wherever inside the surface the charge sits.</p>
+      <p>Gauss&rsquo;s law is always true but only <em>useful</em> when symmetry pins the field down. The charged
+      sphere is the classic: outside, a Gaussian sphere of radius r encloses the full Q, so E·4πr² = Q/ε₀ and
+      E = kQ/r² — the sphere behaves as a point charge at its centre. Inside a <strong>conductor</strong> all the
+      excess charge sits on the surface, a Gaussian sphere in the metal encloses nothing, and E = 0. Inside a
+      uniformly charged <strong>insulator</strong> the enclosed charge grows as r³, giving E = kQr/R³ — a straight
+      climb from zero at the centre to the surface value kQ/R².</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Electric flux</span>Φ = E A cos θ&nbsp; (N·m²/C)</div>
+        <div class="eq"><span class="what">Gauss&rsquo;s law</span>Φ_closed = q_enclosed / ε₀,&nbsp; ε₀ = 8.854×10⁻¹² C²/N·m²</div>
+        <div class="eq"><span class="what">Charged sphere, outside (r ≥ R)</span>E = kQ / r²</div>
+        <div class="eq"><span class="what">Inside</span>conductor: E = 0;&nbsp; uniform insulator: E = kQ r / R³</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Point charges, static fields, and field lines traced through the true
+        superposed field (8 lines per 2 µC, so the line census is a coarse cousin of the exact flux — the readout
+        Φ = q_enc/ε₀ is exact). The sphere explorer assumes electrostatic equilibrium for the conductor and uniform
+        volume charge for the insulator.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Charges inside and outside an adjustable closed surface with traced field lines"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Symmetric solution: E(r) of a charged sphere</h3><span class="tiny muted">switch to sphere mode to use</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of field against distance from the centre of a charged sphere"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">In sphere mode the marker rides the Gaussian-sphere
+              radius r you drag; the flux through that sphere is q_enc(r)/ε₀.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Mode</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-flux" type="button">Flux counter</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-sphere" type="button">Charged sphere E(r)</button>
+                </div>
+              </div>
+              <div class="field gauss-flux-only">
+                <span class="field-label"><span class="name">Closed surface</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-shape-sphere" type="button">Sphere</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-shape-cube" type="button">Cube</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-shape-blob" type="button">Blob</button>
+                </div>
+              </div>
+              <label class="field gauss-flux-only" for="size"><span class="field-label"><span class="name">Surface size</span><span class="val" id="size-val">35 cm</span></span>
+                <input type="range" id="size" min="0.15" max="0.5" step="0.01" value="0.35"></label>
+              <div class="field gauss-flux-only">
+                <span class="field-label"><span class="name">Charges (drag in or out)</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-add-pos" type="button">Add +2 µC</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-add-neg" type="button">Add −2 µC</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-remove" type="button">Remove last</button>
+                </div>
+              </div>
+              <label class="field gauss-sphere-only" for="Q"><span class="field-label"><span class="name">Sphere charge Q</span><span class="val" id="Q-val">1.0 µC</span></span>
+                <input type="range" id="Q" min="0.5" max="5" step="0.5" value="1"></label>
+              <label class="field gauss-sphere-only" for="Rs"><span class="field-label"><span class="name">Sphere radius R</span><span class="val" id="Rs-val">10 cm</span></span>
+                <input type="range" id="Rs" min="0.05" max="0.2" step="0.01" value="0.1"></label>
+              <label class="field gauss-sphere-only" for="rg"><span class="field-label"><span class="name">Gaussian-sphere radius r</span><span class="val" id="rg-val">15 cm</span></span>
+                <input type="range" id="rg" min="0.02" max="0.4" step="0.005" value="0.15"></label>
+              <div class="field gauss-sphere-only">
+                <span class="field-label"><span class="name">Material</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-conductor" type="button">Conductor</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-insulator" type="button">Insulator (uniform)</button>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Flux readout</h3><span class="tiny muted">Φ = q_enc/ε₀</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv gauss-flux-only hl"><div class="k">Flux Φ through surface</div><div class="v" id="m-phi">—</div></div>
+                <div class="kv gauss-flux-only"><div class="k">Enclosed charge</div><div class="v" id="m-qenc">—</div></div>
+                <div class="kv gauss-flux-only"><div class="k">Field lines crossing</div><div class="v" id="m-lines">—</div></div>
+                <div class="kv gauss-flux-only"><div class="k">Line census</div><div class="v" id="m-census">—</div></div>
+                <div class="kv gauss-sphere-only hl"><div class="k">E at r (Gaussian sphere)</div><div class="v" id="m-erg">—</div></div>
+                <div class="kv gauss-sphere-only"><div class="k">Flux through it</div><div class="v" id="m-phi-rg">—</div></div>
+                <div class="kv gauss-sphere-only"><div class="k">Charge enclosed</div><div class="v" id="m-qenc-rg">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Drag a charge across the boundary: Φ jumps by that
+              charge&rsquo;s full q/ε₀. In sphere mode, drag the handle on the dashed Gaussian circle to sweep r
+              through R.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Park one +2 µC charge inside and one −2 µC charge outside: Φ counts only the
+            inside one. Now drag the outside charge in — Φ swings to (2 − 2) µC/ε₀ = 0 even though fields rage
+            everywhere. Then switch to sphere mode, set the material to insulator, and slide r from 0 out through R:
+            the E(r) marker climbs the straight line kQr/R³ and joins the kQ/r² curve at the surface without a jump.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">In <strong>flux mode</strong> with exactly <strong>one +2.0 µC
+              charge inside</strong> the surface (the default bench): what is the flux Φ through it?</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="1e4" placeholder="e.g. 226000" aria-label="Predicted flux in N m squared per C">
+                <span class="muted small">N·m²/C</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Test all three surface shapes, cross charges in and out,
+              and sweep the Gaussian radius through both sphere materials.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/gauss-law.html">Gauss&rsquo;s Law lesson</a></li>
+                <li><a href="../labs/efield.html">Electric Field Lab</a> — the field maps Gauss&rsquo;s law is counting</li>
+                <li><a href="../labs/potential-gradient.html">Potential Gradient Lab</a> — from V slopes back to E</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

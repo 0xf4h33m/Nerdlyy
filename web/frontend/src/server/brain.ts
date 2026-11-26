@@ -8,6 +8,7 @@ import {
   type BrainEvent,
   type EventPublisher,
   type Principal,
+  createMemoryRepositories,
 } from '@nerdlyy/brain';
 import type { BrainDb } from './brain-repositories';
 import { createSupabaseBrainRepositories } from './brain-repositories';
@@ -19,9 +20,16 @@ export const nerdlyyPrincipal = (userId: string): Principal => ({
   roles: ['student'],
 });
 
+export const nerdlyyGuestPrincipal = (requestId: string): Principal => ({
+  applicationId: 'nerdlyy-web',
+  tenantId: 'guest',
+  userId: 'guest-' + requestId,
+  roles: ['guest'],
+});
+
 export function createNerdlyyBrain(
   publish?: (event: BrainEvent) => Promise<void>,
-  options: { allowMockProvider?: boolean } = {},
+  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean } = {},
   db?: BrainDb,
 ): Brain {
   const groqKey = process.env.GROQ_API_KEY?.trim();
@@ -46,12 +54,18 @@ export function createNerdlyyBrain(
     groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
     gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-3.8-flash' },
   } as const;
-  const legacy = !groq && !gemini && !useSessionOnlyMock && legacyProvider && legacyKey
+  const legacyProviderName = legacyProvider === 'openai' || legacyProvider === 'groq' || legacyProvider === 'gemini'
+    ? legacyProvider
+    : undefined;
+  if (legacyProvider && !legacyProviderName && !groq && !gemini && !useSessionOnlyMock) {
+    throw new Error('MODEL_PROVIDER must be one of: openai, groq, gemini.');
+  }
+  const legacy = !groq && !gemini && !useSessionOnlyMock && legacyKey && legacyProviderName
     ? createModelProvider({
-      provider: legacyProvider as 'openai' | 'groq' | 'gemini',
+      provider: legacyProviderName,
       apiKey: legacyKey,
-      baseUrl: process.env.MODEL_BASE_URL?.trim() || legacyDefaults[legacyProvider as 'openai' | 'groq' | 'gemini'].baseUrl,
-      model: process.env.MODEL_NAME?.trim() || legacyDefaults[legacyProvider as 'openai' | 'groq' | 'gemini'].model,
+      baseUrl: process.env.MODEL_BASE_URL?.trim() || legacyDefaults[legacyProviderName].baseUrl,
+      model: process.env.MODEL_NAME?.trim() || legacyDefaults[legacyProviderName].model,
     })
     : undefined;
   const providerAdapter = useSessionOnlyMock
@@ -65,12 +79,13 @@ export function createNerdlyyBrain(
   if (!providerAdapter) {
     throw new Error('Set GROQ_API_KEY and GEMINI_API_KEY, or configure a supported MODEL_PROVIDER and MODEL_API_KEY.');
   }
-  if (!db) throw new Error('An authenticated Supabase client is required.');
+  if (!db && !options.ephemeralStorage) throw new Error('An authenticated Supabase client or request-scoped memory store is required.');
   const events: EventPublisher = { publish: async (event) => publish?.(event) };
+  const repositories = db ? createSupabaseBrainRepositories(db) : createMemoryRepositories();
 
   return createBrain({
     modelProvider: providerAdapter,
-    repositories: createSupabaseBrainRepositories(db),
+    repositories,
     configuration: {
       modelGateway: {
         timeoutMs: Number(process.env.BRAIN_TIMEOUT_MS || 30_000),

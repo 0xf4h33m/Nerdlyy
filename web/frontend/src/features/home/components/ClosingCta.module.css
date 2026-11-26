@@ -117,3 +117,13 @@
     display: none;
   }
 }
+
+.panel {
+  border-color: rgba(141, 181, 244, 0.4);
+  background:
+    radial-gradient(28rem 20rem at 4% 110%, rgba(255, 107, 80, 0.17), transparent 72%),
+    radial-gradient(34rem 22rem at 98% -8%, rgba(141, 181, 244, 0.3), transparent 72%),
+    linear-gradient(125deg, #FFF8F5 0%, #F3F7FF 100%);
+  box-shadow: var(--shadow-card);
+}
+.title { max-width: 38rem; }

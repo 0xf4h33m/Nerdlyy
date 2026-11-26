@@ -1,0 +1,293 @@
+.arenaPage {
+  padding-bottom: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.heroBand {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(50rem 26rem at 8% 92%, rgba(255, 107, 80, 0.08) 0%, rgba(255, 107, 80, 0) 68%),
+    radial-gradient(60rem 28rem at 86% 10%, rgba(141, 181, 244, 0.16) 0%, rgba(237, 243, 252, 0) 64%),
+    var(--color-warm-white);
+}
+
+.heroRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.7rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kicker::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+}
+
+.title {
+  color: var(--color-navy);
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
+}
+
+.intro {
+  max-width: 42rem;
+  margin-top: 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-base);
+  line-height: 1.65;
+}
+
+.modeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.modeCard {
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-navy);
+  text-align: left;
+  cursor: pointer;
+}
+
+.modeCardActive {
+  border-color: var(--color-blue);
+  background: var(--color-blue-pale);
+}
+
+.modeTag {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.modeTitle {
+  margin: 0.65rem 0 0.25rem;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.modeDesc {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.matchLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 1.75rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+
+.panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  box-shadow: var(--shadow-soft);
+}
+
+.panelTitle {
+  margin: 0 0 0.75rem;
+  color: var(--color-navy);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.codeInput {
+  width: 100%;
+  min-height: 180px;
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.standingsList {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.playerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-warm-white);
+  font-size: var(--text-sm);
+}
+
+.eliminatedRow {
+  opacity: 0.6;
+  border-color: rgba(255, 107, 80, 0.45);
+}
+
+@media (max-width: 960px) {
+  .modeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .matchLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .modeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.roomActionGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.roomLabel {
+  display: block;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+  color: var(--color-navy);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.roomCodeInput {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-warm-white);
+  color: var(--color-navy);
+  font: inherit;
+  letter-spacing: 0.08em;
+}
+
+.roomHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-navy);
+}
+
+.roomHeader strong {
+  font-size: var(--text-lg);
+  letter-spacing: 0.1em;
+}
+
+.roomNotice {
+  margin-top: 0.8rem;
+  color: var(--color-navy);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.roomSubheading {
+  margin: 1.25rem 0 0.55rem;
+  color: var(--color-navy);
+  font-size: var(--text-sm-plus);
+  font-weight: 600;
+}
+
+.modeCard,
+.panel {
+  box-shadow: var(--shadow-card);
+  transition: transform var(--duration-base) var(--ease-apple), border-color var(--duration-base), box-shadow var(--duration-base);
+}
+.modeCardActive {
+  border-color: rgba(255, 107, 80, 0.62);
+  background: linear-gradient(125deg, var(--color-orange-pale), var(--color-sky-pale));
+  box-shadow: 0 10px 26px -20px rgba(255, 107, 80, 0.75);
+}
+.roomCodeInput:focus,
+.codeInput:focus {
+  border-color: var(--color-sky);
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(141, 181, 244, 0.18);
+}
+@media (hover: hover) and (pointer: fine) {
+  .modeCard:hover { transform: translateY(-3px); box-shadow: var(--shadow-raised); }
+}
+
+.heroBand { position: relative; isolation: isolate; overflow: hidden; }
+.surfaceArt {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.2;
+  pointer-events: none;
+  user-select: none;
+}
+.container { position: relative; z-index: 1; }
+.groupProjectIllustration {
+  display: block;
+  width: min(100%, 14rem);
+  height: 9rem;
+  margin: 0.2rem auto 0.85rem;
+  object-fit: contain;
+}
+@media (max-width: 560px) {
+  .surfaceArt { opacity: 0.13; }
+  .groupProjectIllustration { width: 9.5rem; height: 6.2rem; }
+}

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeminiProvider } from '../src/adapters/model/gemini.js';
 import { OpenAICompatibleProvider } from '../src/adapters/model/openai-compatible.js';
 import { ConfiguredModelRouter } from '../src/adapters/model/router.js';
+import { readSseJson } from '../src/adapters/model/sse.js';
 import { ModelGateway } from '../src/application/model-gateway.js';
 import { BrainError } from '../src/domain/errors.js';
 import { ModelAnswerSchema } from '../src/contracts/index.js';
@@ -253,5 +254,132 @@ describe('model providers and routing', () => {
     controller.abort();
     await expect(output).rejects.toMatchObject({ code: 'REQUEST_CANCELLED' });
     expect(resets).toEqual(['provider-failure']);
+  });
+
+  it('skips a route whose availability check throws instead of failing routing', () => {
+    const healthy: ModelProvider = {
+      providerId: 'healthy', modelId: 'available',
+      async generate() { throw new Error('selection only'); },
+    };
+    const router = new ConfiguredModelRouter([
+      {
+        provider: { providerId: 'broken', modelId: 'health', async generate() { throw new Error('must not run'); } },
+        quality: 1, latency: 1, costEfficiency: 1,
+        available() { throw new Error('health endpoint failed'); },
+      },
+      { provider: healthy, quality: 0.5, latency: 0.5, costEfficiency: 0.5, available: () => true },
+    ]);
+    expect(router.select({ task: 'response', reasoningDepth: 'fast', maxOutputTokens: 100 }).map((item) => item.providerId))
+      .toEqual(['healthy']);
+  });
+
+  it('releases reserved budget when a provider attempt fails before producing usage', async () => {
+    const failing: ModelProvider = {
+      providerId: 'primary', modelId: 'down',
+      async generate() { throw new BrainError('PROVIDER_UNAVAILABLE', 'Unavailable.', true); },
+    };
+    const fallback: ModelProvider = {
+      providerId: 'fallback', modelId: 'available',
+      async generate() {
+        return {
+          text: '{"text":"Recovered.","contextUpdate":{"summary":null},"visuals":[]}',
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 8, outputTokens: 4, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const gateway = new ModelGateway(new ConfiguredModelRouter([
+      { provider: failing, quality: 1, latency: 1, costEfficiency: 1 },
+      { provider: fallback, quality: 0.5, latency: 0.5, costEfficiency: 0.5 },
+    ]), {
+      timeoutMs: 2_000, maxInputTokens: 8_000, maxOutputTokens: 800,
+      maxCostUsd: 0.001, inputUsdPerMillionTokens: 1, outputUsdPerMillionTokens: 1, maxRetries: 0,
+    });
+    const budget = gateway.createTurnBudget();
+    const result = await gateway.generate({ messages: request.messages, maxOutputTokens: 100, reasoningDepth: 'fast' }, budget);
+    expect(result.answer.text).toBe('Recovered.');
+    expect(budget.spentUsd).toBe(0);
+  });
+
+  it('cancels the SSE body when a consumer stops reading early', async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: {"first":true}\n\n'));
+      },
+      cancel() { cancelled = true; },
+    });
+    const events: unknown[] = [];
+    for await (const event of readSseJson(new Response(body))) {
+      events.push(event);
+      break;
+    }
+    expect(events).toEqual([{ first: true }]);
+    expect(cancelled).toBe(true);
+  });
+
+  it('stops at the SSE done sentinel and cancels the remaining body', async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: {"first":true}\n\ndata: [DONE]\n\n'));
+      },
+      cancel() { cancelled = true; },
+    });
+    const events: unknown[] = [];
+    for await (const event of readSseJson(new Response(body))) events.push(event);
+    expect(events).toEqual([{ first: true }]);
+    expect(cancelled).toBe(true);
+  });
+
+  it('excludes Gemini thought parts from the answer and counts thinking tokens', async () => {
+    const visible = '{"text":"Visible answer.","contextUpdate":{"summary":null},"visuals":[]}';
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      candidates: [{ content: { parts: [
+        { text: 'private reasoning', thought: true },
+        { text: visible.slice(0, 25) },
+        { text: visible.slice(25) },
+      ] } }],
+      usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 9, thoughtsTokenCount: 7 },
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new GeminiProvider({ baseUrl: 'https://models.example/v1beta', apiKey: 'gemini-test-key', model: 'gemini-test' });
+    const result = await provider.generate(request);
+    expect(result.text).toBe(visible);
+    expect(result.usage).toEqual({ inputTokens: 10, outputTokens: 16 });
+  });
+
+  it('does not stream Gemini thought parts', async () => {
+    const visible = '{"text":"Shown.","contextUpdate":{"summary":null},"visuals":[]}';
+    const frames = [
+      { candidates: [{ content: { parts: [{ text: 'hidden chain of thought', thought: true }] } }] },
+      { candidates: [{ content: { parts: [{ text: visible.slice(0, 15) }] } }] },
+      {
+        candidates: [{ content: { parts: [{ text: visible.slice(15) }] } }],
+        usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 8, thoughtsTokenCount: 3 },
+      },
+    ].map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 })));
+    const provider = new GeminiProvider({ baseUrl: 'https://models.example/v1beta', apiKey: 'gemini-test-key', model: 'gemini-test' });
+    const chunks: string[] = [];
+    const result = await provider.stream(request, (chunk) => { chunks.push(chunk); });
+    expect(chunks.join('')).toBe(visible);
+    expect(result.text).toBe(visible);
+    expect(result.usage).toEqual({ inputTokens: 5, outputTokens: 11 });
+  });
+
+  it('rejects an invalid output token limit before contacting a provider', async () => {
+    let calls = 0;
+    const provider: ModelProvider = {
+      providerId: 'unused', modelId: 'unused',
+      async generate() { calls += 1; throw new Error('must not run'); },
+    };
+    const gateway = new ModelGateway(provider, {
+      timeoutMs: 2_000, maxInputTokens: 8_000, maxOutputTokens: 800,
+      maxCostUsd: 0, inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0, maxRetries: 0,
+    });
+    await expect(gateway.generate({ messages: request.messages, maxOutputTokens: 0, reasoningDepth: 'fast' }))
+      .rejects.toMatchObject({ code: 'INVALID_REQUEST' });
+    expect(calls).toBe(0);
   });
 });

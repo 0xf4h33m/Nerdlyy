@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Rank Up</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#FFF8DF"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M40 8l7 23 23 9-23 7-7 25-7-25-23-7 23-9z" fill="#FFD166" stroke="#172747" stroke-width="4" stroke-linejoin="round"/><path d="M63 8l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM17 52l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FF6B50"/></g>
+</svg>

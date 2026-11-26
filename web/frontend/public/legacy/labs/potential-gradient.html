@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Potential Gradient Lab — march a probe between parallel plates or out from a point charge, record V step by step and compute E = −ΔV/Δr yourself (plates: E = V/d).">
+<title>Potential Gradient Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Potential Gradient Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Potential Gradient Lab — march a probe between parallel plates or out from a point charge, record V step by step and compute E = −ΔV/Δr yourself (plates: E = V/d).">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Potential Gradient Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Potential Gradient Lab — march a probe between parallel plates or out from a point charge, record V step by step and compute E = −ΔV/Δr yourself (plates: E = V/d).">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.LAB_CONFIG = { mode: 'gradient' };</script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/epot.js"></script>
+<script defer src="../js/labs/epot.js"></script>
+<style>
+  body[data-epot-kind="plates"] .point-only { display: none; }
+  body[data-epot-kind="point"] .plates-only { display: none; }
+</style>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../" data-epot-kind="plates">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Potential Gradient Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Potential Gradient Lab</h1>
+      <p class="desc">March a probe between plates and read E = ΔV/Δr from your own spaced measurements.</p>
+      <div class="meta-row">
+        <span><a href="../topics/potential-gradient.html">Lesson: Potential Gradient &amp; Field–Potential Relation</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>The field and the potential are two views of one landscape: potential is the height of the hill, and the
+      field points straight downhill, with a strength equal to the slope. In symbols, E = −ΔV/Δr — the minus sign
+      saying that V falls in the direction the field pushes a positive charge. Between parallel plates the hill is
+      a straight ramp: V drops uniformly from V₀ to 0 across the gap d, so the slope — and the field — is the same
+      everywhere: E = V/d. A 100 V difference across 2 cm gives a uniform 5000 V/m.</p>
+      <p>You do not need to trust the formula: with a step-probe you can <em>measure</em> it. Record V at evenly
+      spaced positions, subtract consecutive readings, divide by the step: E = −ΔV/Δr. Between the plates every pair
+      gives the same answer (uniform field); around a point charge the drops shrink as you march outward — V = kq/r
+      flattens with distance — and the ratio of consecutive readings falls off as 1/r², rediscovering the Coulomb
+      field without a single force calculation. This is also why conductors are equipotential volumes: any internal
+      slope would drive currents until the slope vanished.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Gradient relation</span>E = −ΔV / Δr&nbsp; (V/m = N/C)</div>
+        <div class="eq"><span class="what">Parallel plates (uniform)</span>E = V / d</div>
+        <div class="eq"><span class="what">Point charge from V</span>V = kq/r&nbsp; →&nbsp; E = kq/r²</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Ideal infinite plates (no fringing at the edges — the field lines are
+        drawn parallel and the potential is exactly linear across the gap), and a point charge whose V is referenced
+        to zero at infinity. Each &ldquo;step&rdquo; records the exact potential at the probe position.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Parallel plates or point charge with a step probe measuring the potential"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Potential profile</h3><span class="tiny muted">theory line + your readings</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of potential against position"></canvas>
+              <div class="table-wrap" style="margin-top:12px">
+                <table class="data" aria-label="Step-probe readings">
+                  <thead><tr><th class="txt">Position</th><th>V (V)</th><th>ΔV (V)</th><th>E = −ΔV/Δr (V/m)</th></tr></thead>
+                  <tbody id="readings-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Field source</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-plates" type="button">Parallel plates</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-point" type="button">Point charge</button>
+                </div>
+              </div>
+              <label class="field plates-only" for="V0"><span class="field-label"><span class="name">Plate voltage V₀</span><span class="val" id="V0-val">100 V</span></span>
+                <input type="range" id="V0" min="10" max="500" step="5" value="100"></label>
+              <label class="field plates-only" for="dgap"><span class="field-label"><span class="name">Plate separation d</span><span class="val" id="dgap-val">2.0 cm</span></span>
+                <input type="range" id="dgap" min="0.01" max="0.10" step="0.001" value="0.02"></label>
+              <label class="field point-only" for="qp"><span class="field-label"><span class="name">Charge q</span><span class="val" id="qp-val">2.0 µC</span></span>
+                <input type="range" id="qp" min="0.5" max="10" step="0.5" value="2"></label>
+              <label class="field" for="xp"><span class="field-label"><span class="name">Probe position</span><span class="val" id="xp-val">2.0 cm</span></span>
+                <input type="range" id="xp" min="0.002" max="0.25" step="0.001" value="0.02"></label>
+              <label class="field" for="step"><span class="field-label"><span class="name">Step size</span><span class="val" id="step-val">0.5 cm</span></span>
+                <input type="range" id="step" min="0.002" max="0.02" step="0.001" value="0.005"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="btn-step" type="button">Step + record</button>
+                <button class="btn btn-ghost btn-sm" id="btn-clear" type="button">Clear readings</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Probe readout</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Probe position</div><div class="v" id="m-x">—</div></div>
+                <div class="kv hl"><div class="k">V at probe</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">ΔV (last two readings)</div><div class="v" id="m-dv">—</div></div>
+                <div class="kv hl"><div class="k">E measured = −ΔV/Δr</div><div class="v" id="m-emeas">—</div></div>
+                <div class="kv"><div class="k">E theory</div><div class="v" id="m-etheory">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Theory: E = V/d for the plates, E = kq/r² at the probe
+              for the point charge. Your stepped measurements should reproduce both.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Set the plates to V₀ = 100 V, d = 2.0 cm, step 0.5 cm, and click
+            <strong>Step + record</strong> across the whole gap: every ΔV is −25 V, every E is 5000 V/m — a straight
+            V(x) line. Then switch to the point charge and step from 2 cm outward: the same arithmetic now yields an
+            E that shrinks with every step, tracking 1/r².</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Recommended settings: <strong>plates, V₀ = 100 V, d = 2.0 cm</strong>
+              (the defaults). What is the field strength between the plates?</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="100" placeholder="e.g. 5000" aria-label="Predicted field strength in V/m">
+                <span class="muted small">V/m</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Step across the plate gap and outward from the point
+              charge, and confirm your measured E matches theory in both modes.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/potential-gradient.html">Potential Gradient &amp; Field–Potential Relation lesson</a></li>
+                <li><a href="../labs/epotential.html">Electric Potential Lab</a> — equipotential maps and W = qΔV</li>
+                <li><a href="../labs/gauss.html">Gauss&rsquo;s Law Lab</a> — flux counting and the symmetric solutions</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

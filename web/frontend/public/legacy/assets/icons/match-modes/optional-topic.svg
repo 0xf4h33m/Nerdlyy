@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Optional Topic</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F4F7FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="24" width="84" height="80" rx="10" fill="#FFFFFF"/><path d="M38 44h52M38 58h36M38 72h44"/><circle cx="90" cy="85" r="14" fill="#9DD9C7"/><path d="M84 85h12M90 79v12"/></g>
+</svg>

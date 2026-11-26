@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Length Contraction Lab — slide an object past two measuring gates at relativistic speed and find the separation that makes them fire simultaneously: that separation is the contracted length L = L0/gamma.">
+<title>Length Contraction Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Length Contraction Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Length Contraction Lab — slide an object past two measuring gates at relativistic speed and find the separation that makes them fire simultaneously: that separation is the contracted length L = L0/gamma.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Length Contraction Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Length Contraction Lab — slide an object past two measuring gates at relativistic speed and find the separation that makes them fire simultaneously: that separation is the contracted length L = L0/gamma.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/length-contraction.js"></script>
+<script defer src="../js/labs/length-contraction.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Length Contraction Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 11 · Special Theory of Relativity</span>
+      </div>
+      <h1>Length Contraction Lab</h1>
+      <p class="desc">Slide an object past at relativistic speed and measure its contracted length against the &gamma; curve.</p>
+      <div class="meta-row">
+        <span><a href="../topics/length-contraction.html">Lesson: Length Contraction</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>How do you measure something that will not hold still? You note where its two ends are <strong>at the same
+      time</strong> — and after the Simultaneity Lab you know that phrase belongs to a frame. The length you measure is
+      therefore frame-dependent, and the arithmetic gives <strong>L = L<sub>0</sub>/&gamma;</strong>: a 100 m object moving at
+      0.8c measures 60 m in the gate frame, while its crew, at rest beside it, still measure the full proper length
+      L<sub>0</sub> = 100 m. Nothing is squeezed — the two frames simply slice spacetime at different angles.</p>
+      <p>This lab makes the measurement operational. Two light-beam gates stand a distance d apart in the laboratory. Gate A
+      (behind) fires when the object&rsquo;s <em>rear edge</em> clears it; gate B (ahead) fires when its <em>front edge</em>
+      arrives. If you choose d larger than the object, gate B fires late; smaller, and B fires early. Exactly one separation
+      makes both gates flash <strong>simultaneously in the lab frame</strong> — and that separation is the contracted length,
+      because the two flashes then mark where both ends sit at a single instant of lab time.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Length contraction (along the motion)</span>L = L<sub>0</sub>/&gamma; = L<sub>0</sub>&radic;(1 &minus; v&sup2;/c&sup2;)</div>
+        <div class="eq"><span class="what">Simultaneous-trigger condition</span>d = L&nbsp;&nbsp;(both gates fire at t = L/v after the nose passes gate A)</div>
+        <div class="eq"><span class="what">Trigger-time difference</span>&Delta;t = (d &minus; L)/v</div>
+        <div class="eq"><span class="what">Transverse dimensions</span>unchanged — contraction acts only along the direction of travel</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions and honesty notes.</strong> The gates read positions instantaneously in the lab frame;
+        the object moves at constant v on a frictionless track. What the gates record is a <em>measurement</em>, not a
+        <em>photograph</em>: a camera gathers light that left different parts of the object at different times, so a snapshot
+        of a near-c object shows it rotated and distorted (Terrell rotation), not simply shortened. The animation slows the
+        motion by a factor of about 10<sup>7</sup>; the readout times are the true model values. The drawn object length is
+        always the exact contracted L = L<sub>0</sub>/&gamma;.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="A contracted object sliding past two measuring gates that flash when its edges cross them"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Contracted length against speed</h3><span class="tiny muted">L = L<sub>0</sub>/&gamma;</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:210px" role="img" aria-label="Graph of contracted length against speed as a fraction of c"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="beta"><span class="field-label"><span class="name">Object speed v</span><span class="val" id="beta-val">0.80 c</span></span>
+                <input type="range" id="beta" min="0.1" max="0.99" step="0.01" value="0.8"></label>
+              <label class="field" for="L0"><span class="field-label"><span class="name">Proper length L<sub>0</sub></span><span class="val" id="L0-val">100 m</span></span>
+                <input type="range" id="L0" min="50" max="200" step="5" value="100"></label>
+              <label class="field" for="d"><span class="field-label"><span class="name">Gate separation d</span><span class="val" id="d-val">100 m</span></span>
+                <input type="range" id="d" min="20" max="200" step="1" value="100"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Gate measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Lorentz factor &gamma;</div><div class="v" id="m-gamma">—</div></div>
+                <div class="kv hl"><div class="k">Contracted length L = L<sub>0</sub>/&gamma;</div><div class="v" id="m-L">—</div></div>
+                <div class="kv"><div class="k">Gate separation d</div><div class="v" id="m-d">—</div></div>
+                <div class="kv"><div class="k">Gate A fires (rear clears)</div><div class="v" id="m-ta">—</div></div>
+                <div class="kv"><div class="k">Gate B fires (front arrives)</div><div class="v" id="m-tb">—</div></div>
+                <div class="kv"><div class="k">Trigger difference &Delta;t</div><div class="v" id="m-dt">—</div></div>
+              </div>
+              <p class="small" id="verdict" style="margin:10px 0 0" aria-live="polite">—</p>
+              <p class="tiny muted" style="margin:8px 0 0">The object&rsquo;s height, perpendicular to the motion, is drawn
+              unchanged at 12 m at every speed — contraction acts only along the direction of travel. And remember: a
+              <em>photograph</em> of the object would look rotated (Terrell), not shortened — gates measure, cameras
+              decorate.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Keep L<sub>0</sub> = 100 m and v = 0.8c. Adjust the gate separation until both gates
+            flash together (&Delta;t = 0) — you should land on d = 60 m, which is exactly 100/&gamma; with &gamma; = 1.667.
+            Then drop the speed to 0.6c: the simultaneous separation moves to 80 m. You are tracing the L<sub>0</sub>/&gamma;
+            curve with your own hands.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">An object of proper length <strong>L<sub>0</sub> = 100 m</strong> slides
+              past your gates at <strong>v = 0.8c</strong>. What contracted length will the simultaneous-trigger measurement
+              return?</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. 75" aria-label="Predicted contracted length in metres">
+                <span class="muted small">m</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Find the simultaneous separation at three speeds, read the height note, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/length-contraction.html">Length Contraction lesson</a></li>
+                <li><a href="../labs/light-clock.html">Light Clock Time-Dilation Lab</a> — the same &gamma; in time</li>
+                <li><a href="../labs/spacetime-diagram.html">Spacetime Diagram Lab</a> — contraction as tilted axes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

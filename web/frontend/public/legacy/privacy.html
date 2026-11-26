@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy privacy policy — what we collect, what we never do, and how you delete your data. Written for students and parents.">
+<title>Privacy — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Privacy — Nerdlyy">
+<meta property="og:description" content="What Nerdlyy collects, what it never does, and how to delete everything. Written for students and parents.">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/core/utils.js"></script>
+<script defer src="js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/lib/supabase.min.js"></script>
+<script defer src="js/data/curriculum.js"></script>
+<script defer src="js/core/site-settings.js"></script>
+<script defer src="js/core/nav.js"></script>
+<script defer src="js/core/ai-teacher.js"></script>
+<script defer src="js/core/auth.js"></script>
+<script defer src="js/core/cloud.js"></script>
+<link rel="stylesheet" href="./css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="privacy" data-root="/legacy/">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Home</a><span class="sep">/</span><span>Privacy</span></div>
+    <div class="page-head">
+      <h1>Privacy policy</h1>
+      <p class="desc">Plain language, no dark patterns. This page explains exactly what Nerdlyy stores, who can see it,
+      and how to erase everything. Last updated: October 2026 (v5).</p>
+    </div>
+
+    <section class="section">
+      <h2>The short version</h2>
+      <p>Nerdlyy works fully without an account: lessons, laboratories, the Python IDE and progress all live in your
+      browser's local storage on your own device. Nothing about a signed-out visitor is sent anywhere — there is no
+      advertising, no analytics and no tracking on the site at all. If you choose to sign in with Google, your progress
+      is synced to a private database row that only you (and, in one narrow, clearly-labelled case, your class teacher)
+      can read. You can delete everything yourself from your profile page at any time.</p>
+    </section>
+
+    <section class="section">
+      <h2>What is collected, and where it lives</h2>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Data</th><th>Where it lives</th><th>Who can read it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Study progress</strong> (lessons read, labs completed, XP, streaks, quiz scores, bookmarks, notes, saved code snippets)</td>
+              <td>Your browser (localStorage). If signed in: mirrored to your private rows in Supabase.</td>
+              <td>You only. Row-level security blocks every other account, including the site owner's normal account.</td></tr>
+          <tr><td><strong>Google account</strong> (name, email, avatar) — only if you sign in</td>
+              <td>Supabase Auth (the project's account provider).</td>
+              <td>You. Display name and avatar only ever appear on the leaderboard and in class boards — never your email.</td></tr>
+          <tr><td><strong>AI Teacher questions</strong></td>
+              <td>Sent through the site's own server endpoint to the Groq API to generate the answer. Not stored in the site database.</td>
+              <td>The AI provider processes the request to answer it. Per its terms, Groq does not train on API data. A daily question counter (per account) is kept — the count, never the content.</td></tr>
+          <tr><td><strong>Class summary</strong> — only if you join a teacher's class</td>
+              <td>One summary row per class: display name, XP, lesson/challenge/lab counts, streak, and up to 3 weak-topic names from your quiz scores.</td>
+              <td>You and the teacher of that class. Your code, notes, quiz answers and predictions are <strong>never</strong> shared — the platform has no way to share them.</td></tr>
+          <tr><td><strong>Feedback reports</strong> — only what you type into the Feedback form</td>
+              <td>The <code>feedback</code> table, readable only by site admins.</td>
+              <td>Admins. Anonymous if you were signed out and left no email.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="section">
+      <h2>What Nerdlyy never does</h2>
+      <ul>
+        <li>No advertising, no ad networks, no third-party analytics, no fingerprinting, no cookie-based tracking.</li>
+        <li>No selling, renting or sharing of personal data — there is no business that would want it.</li>
+        <li>No hidden data collection for signed-out visitors: with no account, there is nothing to identify you.</li>
+        <li>No student content (code, notes, answers) is ever exposed to teachers or classmates — class mode shares counters only, by design and by database policy.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>Students and parents</h2>
+      <p>Nerdlyy is built for school students, so it is designed to be safe by default. Accounts are optional and are
+      created only when a student chooses to sign in with their own Google account. The data collected for a signed-in
+      student is limited to what the learning features genuinely need (progress sync, leaderboard name, class summary).
+      Parents: the fastest way to remove a student's data is described below — it takes one minute and needs no email
+      request. If you have any question, use the Feedback button in the site.</p>
+    </section>
+
+    <section class="section">
+      <h2>Deleting your data</h2>
+      <p>Open <a href="profile.html">your profile</a> while signed in:</p>
+      <ul>
+        <li><strong>Erase cloud data</strong> — deletes every synced progress row immediately.</li>
+        <li><strong>Delete account</strong> — removes your profile, roles and all private rows, then signs you out.</li>
+        <li><strong>Reset local data</strong> — clears everything stored in this browser (works signed-out too).</li>
+      </ul>
+      <p>Leaving a class (Class page → Leave) deletes your membership and removes the summary the teacher sees. Feedback
+      reports cannot be self-deleted (they have no identity attached unless you signed in); contact the site owner if one
+      should be removed.</p>
+    </section>
+
+    <section class="section">
+      <h2>Third parties</h2>
+      <p>Nerdlyy is static files plus two services the operator hosts: <strong>Supabase</strong> (accounts + database,
+      EU/US region chosen at deployment) and <strong>Groq</strong> (AI answers, processed transiently). Fonts and code
+      libraries (Three.js, Pyodide) are bundled locally — the site makes no tracking requests to CDN providers. The
+      Python interpreter runs entirely inside your browser: the code you write never leaves your device.</p>
+    </section>
+
+    <section class="section">
+      <h2>Changes and contact</h2>
+      <p>If this policy ever changes materially, the site will show an announcement banner linking to it. Questions,
+      deletion requests or concerns: use the Feedback button on any page, or the links in the footer.</p>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

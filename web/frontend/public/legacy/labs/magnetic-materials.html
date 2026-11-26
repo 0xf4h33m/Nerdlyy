@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Magnetic Materials Lab — flip iron domains with an external field, heat the block past the Curie point and watch the order dissolve, sweep a hysteresis loop and play with ferrofluid spikes.">
+<title>Magnetic Materials Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Magnetic Materials Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Magnetic Materials Lab — flip iron domains with an external field, heat the block past the Curie point and watch the order dissolve, sweep a hysteresis loop and play with ferrofluid spikes.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Magnetic Materials Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Magnetic Materials Lab — flip iron domains with an external field, heat the block past the Curie point and watch the order dissolve, sweep a hysteresis loop and play with ferrofluid spikes.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/magnetic-materials.js"></script>
+<script defer src="../js/labs/magnetic-materials.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Magnetic Materials Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 10 · Electromagnetism</span>
+      </div>
+      <h1>Magnetic Materials Lab</h1>
+      <p class="desc">Magnetize a block domain by domain, heat it past Curie, and watch order dissolve; then play with ferrofluid spikes.</p>
+      <div class="meta-row">
+        <span><a href="../topics/magnetic-materials.html">Lesson: Magnetic Materials &amp; Ferrofluids</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Put a material in a magnetic field and one of three things happens. <strong>Diamagnetic</strong> substances (bismuth, copper, water) acquire induced
+      moments that <em>oppose</em> the field: χ &lt; 0, μ<sub>r</sub> = 0.999834, so they are pushed out of strong-field regions — feebly.
+      <strong>Paramagnetic</strong> substances (aluminum, platinum) have weak permanent atomic moments that partially line up: χ &gt; 0 but tiny
+      (2.2×10⁻⁵), so they are pulled in — also feebly. Both obey the linear law M = χB/μ<sub>0</sub>, doubling B simply doubles M.</p>
+      <p><strong>Iron</strong> is different because of <strong>domains</strong>: quantum exchange locks neighbouring atoms into blocks whose moments
+      already point the same way. Field energy grows when domains aligned with B expand and others flip over — but each domain resists until the
+      reversed field passes its own <em>coercive threshold</em>. That memory is why iron saturates, keeps a <em>remanence</em> when you remove the
+      field (a permanent magnet!), and needs a <em>coercive field</em> B<sub>c</sub> to demagnetize — the hysteresis loop you will sweep below. Heat
+      fights back: the saturation magnetization dies as M<sub>s</sub>(T) = M<sub>s0</sub>(1 − T/T<sub>c</sub>)<sup>0.365</sup>, hitting zero at
+      iron's Curie point T<sub>c</sub> = 770 °C, above which only the paramagnetic tail survives.</p>
+      <p>A <strong>ferrofluid</strong> is oil carrying nanoscale iron-oxide particles, each a tiny permanent magnet. A strong field pulls the
+      surface into spikes (the Rosensweig instability) — the same domain physics at liquid scale, and the reason it leaps toward a magnet.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Linear materials (dia &amp; para)</span>M = χ·B/μ<sub>0</sub> &nbsp;·&nbsp; μ<sub>r</sub> = 1 + χ</div>
+        <div class="eq"><span class="what">Saturation vs temperature (iron)</span>M<sub>s</sub>(T) = M<sub>s0</sub>·(1 − T/T<sub>c</sub>)<sup>0.365</sup>, T<sub>c</sub> = 770 °C</div>
+        <div class="eq"><span class="what">Force on a linear sample in a gradient</span>F = χ·V·B·(dB/dx)/μ<sub>0</sub></div>
+        <div class="eq"><span class="what">Force on a magnetized (saturated) sample</span>F = V·M·(dB/dx)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The domain grid is a two-dimensional cartoon of a real crystal (real domains are irregular and
+        three-dimensional). Iron constants used: T<sub>c</sub> = 770 °C, M<sub>s0</sub> = 1.70×10⁶ A/m, remanent fraction 0.42, per-domain
+        coercive thresholds spread over 0.02–0.15 T. The ferrofluid dish is an <strong>illustrative display</strong>, not a fluid simulation.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Domain grid of a magnetic sample: arrows point up or down, with an external field, a thermometer and a magnetization meter"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Hysteresis loop — sweep the field</h3><span class="tiny muted">iron only</span></div>
+            <div class="panel-body">
+              <div class="btn-row" style="margin-bottom:10px">
+                <button class="btn btn-primary btn-sm" id="sweep-btn" type="button">Sweep hysteresis loop (+0.3 T → −0.3 T → +0.3 T)</button>
+              </div>
+              <canvas id="loop-canvas" style="width:100%;height:250px" role="img" aria-label="Magnetization M versus applied field B hysteresis loop with remanence and coercive field annotated"></canvas>
+              <div class="kv"><span>Remanence M at B = 0 (descending)</span><b id="m-rem">—</b></div>
+              <div class="kv"><span>Coercive field B<sub>c</sub> (M crosses zero)</span><b id="m-coe">—</b></div>
+              <p class="tiny muted" style="margin:10px 0 0">The sweep runs on a copy of the current domain grid, so your live sample is not disturbed.</p>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Ferrofluid dish — illustrative display</h3></div>
+            <div class="panel-body">
+              <canvas id="ferro-canvas" style="width:100%;height:180px" role="img" aria-label="Stylized ferrofluid pool in a dish with spikes rising above a magnet"></canvas>
+              <label class="field" for="dishB"><span class="field-label"><span class="name">Magnet under the dish</span><span class="val" id="dishB-val">0.80 T</span></span>
+                <input type="range" id="dishB" min="0" max="1.2" step="0.02" value="0.8"></label>
+              <p class="tiny muted" style="margin:8px 0 0">Spikes need |B| &gt; 0.6 T — the main lab field (≤ 0.3 T) leaves the pool flat. Rosensweig
+              spikes stylized for display, not to scale.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="btn-row" style="margin-bottom:10px">
+                <button class="btn btn-ghost btn-sm" id="btn-mat-diamagnetic" type="button">Diamagnetic</button>
+                <button class="btn btn-ghost btn-sm" id="btn-mat-paramagnetic" type="button">Paramagnetic</button>
+                <button class="btn btn-primary btn-sm" id="btn-mat-ferromagnetic" type="button">Ferromagnetic (iron)</button>
+              </div>
+              <label class="field" for="B"><span class="field-label"><span class="name">External field B</span><span class="val" id="B-val">+0.10 T</span></span>
+                <input type="range" id="B" min="-0.3" max="0.3" step="0.01" value="0.1"></label>
+              <label class="field" for="temp" id="row-temp"><span class="field-label"><span class="name">Temperature (iron only)</span><span class="val" id="temp-val">20 °C</span></span>
+                <input type="range" id="temp" min="20" max="900" step="5" value="20"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="note note-warn"><strong>Try this:</strong> saturate the iron at B = +0.3 T, then return the field to zero — the block stays
+              magnetized (remanence). Now heat slowly past 770 °C and watch the domain order dissolve into the "above Curie" state; cool and
+              re-magnetize. Then sweep the hysteresis loop and read off M<sub>r</sub> and B<sub>c</sub>.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv"><span>Material class</span><b id="m-class">—</b></div>
+              <div class="kv"><span>Net magnetization M</span><b id="m-M">—</b></div>
+              <div class="kv"><span>Domain alignment</span><b id="m-align">—</b></div>
+              <div class="kv"><span>Effective μ<sub>r</sub></span><b id="m-mu">—</b></div>
+              <div class="kv"><span>Force on sample (V = 1 cm³, dB/dx = 10 T/m)</span><b id="m-force">—</b></div>
+              <div class="kv"><span>Curie status</span><b id="m-curie">—</b></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Predict before you measure</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Saturate the iron block at <strong>B = +0.3 T</strong>, then set the field back to exactly
+              <strong>zero</strong>. Predict the domain alignment fraction that remains (in percent).</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="1" placeholder="Your prediction (%)">
+                <button class="btn btn-ghost btn-sm" id="predict-btn" type="button">Check</button>
+              </div>
+              <div class="ask-result" id="predict-result" aria-live="polite"></div>
+              <p class="tiny muted" style="margin-bottom:0">alignment = |Σσ| / 48 · each domain keeps m<sub>rem</sub> = 0.42 of its moment at B = 0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand what you saw</h2>
+      <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+      <div class="btn-row" style="padding:6px 0 26px"><button class="btn btn-ghost" id="complete-btn" type="button"></button></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -2,11 +2,22 @@ import type { Logger } from '../../ports/index.js';
 
 const redactedKey = /(^|[_.-])(authorization|cookie|token|access.?token|refresh.?token|secret|api.?key|content|prompt|message.?body)([_.-]|$)/i;
 
-function redact(value: unknown, key = ''): unknown {
+function redact(value: unknown, key = '', ancestors = new WeakSet<object>()): unknown {
   if (redactedKey.test(key)) return '[REDACTED]';
-  if (Array.isArray(value)) return value.map((item) => redact(item));
+  if (typeof value === 'bigint') return value.toString();
+  if (Array.isArray(value)) {
+    if (ancestors.has(value)) return '[Circular]';
+    ancestors.add(value);
+    const items = value.map((item) => redact(item, '', ancestors));
+    ancestors.delete(value);
+    return items;
+  }
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([childKey, child]) => [childKey, redact(child, childKey)]));
+    if (ancestors.has(value)) return '[Circular]';
+    ancestors.add(value);
+    const entries = Object.entries(value).map(([childKey, child]) => [childKey, redact(child, childKey, ancestors)]);
+    ancestors.delete(value);
+    return Object.fromEntries(entries);
   }
   return value;
 }
@@ -18,7 +29,13 @@ export class StructuredConsoleLogger implements Logger {
   error(fields: Record<string, unknown>, message: string): void { this.write('error', fields, message); }
 
   private write(level: string, fields: Record<string, unknown>, message: string): void {
-    const record = JSON.stringify({ level, time: new Date().toISOString(), ...redact(fields) as object, msg: message });
+    const time = new Date().toISOString();
+    let record: string;
+    try {
+      record = JSON.stringify({ level, time, ...redact(fields) as object, msg: message });
+    } catch {
+      record = JSON.stringify({ level, time, msg: message, fields: '[unserializable]' });
+    }
     if (level === 'error') console.error(record);
     else if (level === 'warn') console.warn(record);
     else if (level === 'debug') console.debug(record);

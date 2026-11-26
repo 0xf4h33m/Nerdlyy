@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy 3D Lorentz Force Lab — watch a charged particle spiral in a magnetic field: helix, gyroradius, cyclotron period and pitch, all computed live.">
+<title>Lorentz Force Lab (3D) — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Lorentz Force Lab (3D) — Nerdlyy">
+<meta property="og:description" content="A genuine 3D experiment: send an electron, proton or alpha particle into a magnetic field and watch the helix form. Real SI values, honest model assumptions.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lorentz Force Lab (3D) — Nerdlyy">
+<meta name="twitter:description" content="A genuine 3D experiment: send an electron, proton or alpha particle into a magnetic field and watch the helix form.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/lib/three.min.js"></script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/physics/lorentz3d.js"></script>
+<script defer src="../js/labs/lab3d/common.js"></script>
+<script defer src="../js/labs/lorentz/scene.js"></script>
+<script defer src="../js/labs/lorentz/app.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Lorentz Force Lab</span></div>
+
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-flag">3D LABORATORY</span>
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module J · Electromagnetism</span>
+      </div>
+      <h1>Lorentz Force Lab</h1>
+      <p class="desc">A charged particle entering a uniform magnetic field traces one of physics' most recognisable
+      paths — the helix. This is a real three-dimensional experiment: tilt the velocity, flip the charge,
+      change the field, and every number (radius, period, pitch) comes from the exact analytic model.</p>
+      <div class="meta-row">
+        <span><a href="../topics/force-on-charge.html">Lesson: Force on a Moving Charge</a></span>
+        <span><a href="../topics/particle-motion.html">Lesson: Particle Orbits &amp; Mass Spectrometers</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#analyze">3 · Analyze</a><a href="#understand">4 · Understand</a>
+    </nav>
+
+    <!-- ================= LEARN ================= -->
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A magnetic field never pushes a charge along the field. The force is always perpendicular to
+      <strong>both</strong> the velocity and the field, F = qv×B — which is why it can bend a path into a circle
+      without ever changing the speed. Decompose the velocity into the part perpendicular to B (which circles)
+      and the part parallel to B (which drifts freely): together they make a <strong>helix</strong>.</p>
+      <div class="two-col">
+        <div>
+          <div class="eq-list">
+            <div class="eq"><span class="what">Lorentz force</span>F = q v B sin θ, directed along v × B</div>
+            <div class="eq"><span class="what">Perpendicular velocity component</span>v<sub>⊥</sub> = v sin α</div>
+            <div class="eq"><span class="what">Parallel (drift) component</span>v<sub>∥</sub> = v cos α</div>
+          </div>
+          <p style="margin-bottom:0">Balancing the magnetic force against the required centripetal force gives the
+          <strong>gyroradius</strong>:</p>
+        </div>
+        <div>
+          <div class="eq-list">
+            <div class="eq"><span class="what">Gyroradius</span>r = m v<sub>⊥</sub> / (|q| B)</div>
+            <div class="eq"><span class="what">Cyclotron period (speed-independent!)</span>T = 2π m / (|q| B)</div>
+            <div class="eq"><span class="what">Pitch (advance per turn)</span>p = v<sub>∥</sub> T</div>
+          </div>
+          <p class="small muted" style="margin-bottom:0">The period does not depend on the speed — faster particles
+          ride proportionally bigger circles. That fact is the operating principle of the cyclotron.</p>
+        </div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions matter.</strong>
+        Uniform B, no electric field, no collisions, non-relativistic speeds.
+        <button class="btn btn-ghost btn-sm" id="assume-btn" type="button" style="margin-left:8px">Read all assumptions</button></p>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIMENT ================= -->
+    <section class="section" id="experiment">
+      <h2>Experiment — the 3D laboratory</h2>
+      <p class="muted small">Drag to orbit, scroll or pinch to zoom, right-drag or Shift-drag to pan.
+      The field region is drawn in blue: B points along +z (out of the circle you see from the "along field" camera).</p>
+
+      <div class="lab-layout">
+        <!-- left: 3D + graph -->
+        <div>
+          <div class="sim-wrap tall" id="sim-stage" aria-label="Interactive 3D charged-particle scene">
+            <div class="sim-loading" id="sim-loading">
+              <img src="../assets/animations/loading-orbit.svg" width="64" height="64" alt="">
+              <span>Preparing the 3D laboratory…</span>
+            </div>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Path projected onto the plane ⊥ B</h3>
+              <span class="tiny muted">one full turn, from the same model as the 3D scene</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:280px" aria-label="Graph of the circular projection of the helix" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- right: controls + measurements -->
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Particle &amp; field</h3></div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-group-title">Particle</div>
+                <label class="field" for="particle"><span class="field-label"><span class="name">Charge &amp; mass</span><span class="val" id="particle-val">Proton (p⁺)</span></span>
+                  <select class="select-input" id="particle">
+                    <option value="electron">Electron (e⁻)</option>
+                    <option value="proton" selected>Proton (p⁺)</option>
+                    <option value="alpha">Alpha particle (He²⁺)</option>
+                  </select></label>
+                <label class="field" for="speed"><span class="field-label"><span class="name">Speed v</span><span class="val" id="speed-val">200000 m/s</span></span>
+                  <input type="range" id="speed" min="10000" max="1000000" step="5000" value="200000"></label>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Field &amp; geometry</div>
+                <label class="field" for="bfield"><span class="field-label"><span class="name">Field strength B</span><span class="val" id="bfield-val">0.50 T</span></span>
+                  <input type="range" id="bfield" min="0.01" max="2" step="0.01" value="0.5"></label>
+                <label class="field" for="angle"><span class="field-label"><span class="name">Angle α between v and B</span><span class="val" id="angle-val">65°</span></span>
+                  <input type="range" id="angle" min="0" max="90" step="1" value="65"></label>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Run controls</div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="launch" type="button">Launch</button>
+                  <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                  <button class="btn btn-ghost" id="reset" type="button">Reset</button>
+                  <button class="btn btn-ghost" id="replay" type="button" disabled>Replay</button>
+                </div>
+                <p class="tiny muted" id="launch-note" style="min-height:1.2em;margin:8px 0 4px" aria-live="polite"></p>
+                <label class="field" for="scrub"><span class="field-label"><span class="name">Timeline — inspect any instant</span><span class="val mono" id="scrub-val">real t = 0.00 µs</span></span>
+                  <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Simulation time"></label>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Camera</div>
+                <div class="btn-row" role="group" aria-label="Camera presets">
+                  <button class="btn btn-ghost btn-sm" id="cam-free" type="button">Free orbit</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-field" type="button">Along the field</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-top" type="button">Top</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-side" type="button">Side</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-reset" type="button" title="Reset the view">Reset view</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Display</div>
+                <div class="switch-row"><span>Predicted helix path</span><span class="switch"><input type="checkbox" id="t-trajectory" checked aria-label="Show predicted helix"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>Velocity vector</span><span class="switch"><input type="checkbox" id="t-velocity" checked aria-label="Show velocity vector"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>Velocity components (v<sub>⊥</sub>, v<sub>∥</sub>)</span><span class="switch"><input type="checkbox" id="t-components" aria-label="Show velocity components"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>Field region, radius &amp; guides</span><span class="switch"><input type="checkbox" id="t-guides" checked aria-label="Show measurement guides"><span class="track"><span class="knob"></span></span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3><span class="tiny muted">SI units · from the model</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Real time t</div><div class="v" id="m-t">0.00 <span class="unit">µs</span></div></div>
+                <div class="kv hl"><div class="k">Gyroradius r</div><div class="v" id="m-r">— <span class="unit">mm</span></div></div>
+                <div class="kv"><div class="k">Cyclotron period T</div><div class="v" id="m-T">— <span class="unit">µs</span></div></div>
+                <div class="kv"><div class="k">Pitch per turn</div><div class="v" id="m-pitch">— <span class="unit">mm</span></div></div>
+                <div class="kv"><div class="k">Speed |v| (constant!)</div><div class="v" id="m-v">— <span class="unit">m/s</span></div></div>
+                <div class="kv"><div class="k">v<sub>⊥</sub> (circles)</div><div class="v" id="m-perp">— <span class="unit">m/s</span></div></div>
+                <div class="kv"><div class="k">v<sub>∥</sub> (drifts)</div><div class="v" id="m-par">— <span class="unit">m/s</span></div></div>
+              </div>
+              <p class="tiny muted" id="scale-note" style="margin:10px 0 0"></p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Predicted results (theory)</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Radius r = mv<sub>⊥</sub>/qB</div><div class="v" id="p-r">— <span class="unit">mm</span></div></div>
+                <div class="kv ok"><div class="k">Period T = 2πm/qB</div><div class="v" id="p-T">— <span class="unit">µs</span></div></div>
+                <div class="kv warn"><div class="k">Pitch p = v<sub>∥</sub>T</div><div class="v" id="p-pitch">— <span class="unit">mm</span></div></div>
+              </div>
+              <p class="tiny muted" id="p-status" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANALYZE ================= -->
+    <section class="section" id="analyze">
+      <h2>Analyze — guided investigation</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Investigation: radius vs speed</h3></div>
+        <div class="panel-body">
+          <p><strong>Objective:</strong> show that the gyroradius is proportional to the speed (r = mv<sub>⊥</sub>/qB),
+          while the period does not change at all.</p>
+          <p class="small muted"><strong>Recommended settings:</strong> proton · B = 0.50 T · α = 90°. Keep B and α fixed,
+          change only the speed between trials (50 000, 100 000, 200 000, 400 000 m/s work well). Predict r in millimetres
+          before each trial.</p>
+          <div class="two-col" style="margin-top:14px">
+            <div>
+              <label class="field" for="predict-input"><span class="field-label"><span class="name">Your prediction — radius at v = <span class="mono" id="cur-speed">200000</span> m/s :</span></span></label>
+              <div class="field-input">
+                <input class="num-input" id="predict-input" type="number" min="0.001" max="10000" step="0.01" placeholder="e.g. 4.18" aria-describedby="predict-help">
+                <span class="muted small">millimetres</span>
+                <button class="btn btn-primary" id="run-trial" type="button">Predict &amp; launch</button>
+              </div>
+              <p class="tiny muted" id="predict-help" style="margin:6px 0 0">Your prediction is compared with the exact analytic radius — the comparison is where the learning happens.</p>
+            </div>
+            <div>
+              <div class="table-wrap">
+                <table class="data" aria-label="Recorded trials">
+                  <thead><tr><th class="txt">#</th><th>v (m/s)</th><th>B (T)</th><th>α</th><th>Predicted (mm)</th><th>Actual (mm)</th><th>Error</th></tr></thead>
+                  <tbody id="guided-body"></tbody>
+                </table>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0" id="guided-summary"></p>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-ghost btn-sm hidden" id="show-why" type="button">Show me the pattern</button>
+          </div>
+          <div class="note note-info hidden" id="why-box" style="margin-top:12px">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+            <p><strong>What your table shows.</strong> With B and α fixed, r = mv/(qB) is a straight line through the
+            origin in v: double v, double r. Yet the time per loop, T = 2πm/(qB), never moved — a faster particle
+            travels a proportionally longer circle in exactly the same time. That speed-independence is why cyclotrons
+            can use a fixed-frequency alternating voltage, and it is also why heavier ions need stronger fields in a
+            mass spectrometer. Now try α &lt; 90°: the circle becomes a helix whose pitch p = v<sub>∥</sub>T grows as
+            the path leans toward the field.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= UNDERSTAND ================= -->
+    <section class="section" id="understand">
+      <h2>Understand — check yourself</h2>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-body" id="quiz-box"></div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Run the guided investigation with at least a few speeds, then pass
+              the quiz. Completion is recorded locally when you pass — or mark it manually if you studied it your own way.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/force-on-charge.html">Force on a moving charge — lesson</a></li>
+                <li><a href="../topics/particle-motion.html">Particle orbits &amp; the mass spectrometer — lesson</a></li>
+                <li><a href="../labs/lorentz-force.html">Lorentz force (2D quantitative lab)</a></li>
+                <li><a href="../labs/velocity-selector.html">Velocity selector lab — crossed E × B</a></li>
+                <li><a href="../labs.html">Full laboratory catalogue</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- assumptions modal -->
+<div class="modal-back hidden" id="modal-back" role="dialog" aria-modal="true" aria-labelledby="assume-title">
+  <div class="modal">
+    <button class="modal-close" type="button" aria-label="Close">×</button>
+    <h3 id="assume-title">Model assumptions — read before trusting the numbers</h3>
+    <ul class="small muted" style="line-height:1.9">
+      <li><strong>Uniform magnetic field:</strong> B has the same strength and direction everywhere (true between the poles of a large magnet or inside a solenoid's core region).</li>
+      <li><strong>No electric field:</strong> E = 0, so the speed never changes — a magnetic force alone cannot do work.</li>
+      <li><strong>No collisions:</strong> the particle flies in vacuum; in a real gas it would scatter and lose energy.</li>
+      <li><strong>Non-relativistic:</strong> v ≪ c, so the classical radius r = mv<sub>⊥</sub>/(qB) applies. At 10⁶ m/s a proton is at ~0.1% of c — fine. Near-light speeds need the relativistic mass correction.</li>
+      <li><strong>Point charge:</strong> no self-field effects, no radiation loss (cyclotron radiation is negligible at these energies).</li>
+      <li><strong>Analytic solution:</strong> the helix is evaluated from the exact parametric equations — the 3D scene, the graph and every readout agree exactly.</li>
+      <li><strong>Honest visual scale:</strong> real gyroradii here are fractions of a millimetre, so the 3D view enlarges the path by a fixed, labelled factor while preserving the shape exactly.</li>
+    </ul>
+    <p class="small" style="margin-bottom:0"><strong>What this model is good for:</strong> building correct intuition about
+    circular motion in fields, cyclotron period, mass spectrometers and helical paths — the same idealizations your
+    syllabus examines.</p>
+  </div>
+</div>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

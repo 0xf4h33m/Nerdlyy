@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Ide Settings</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#F2F5FA"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M33 8h14l3 9 8 4 9-3 7 12-7 7v9l7 7-7 12-9-3-8 4-3 9H33l-3-9-8-4-9 3-7-12 7-7v-9l-7-7 7-12 9 3 8-4z" transform="translate(0 0) scale(.82) translate(9 9)" fill="#8DB5F4" stroke="#172747" stroke-width="4"/><circle cx="40" cy="40" r="12" fill="#FAF8F3" stroke="#172747" stroke-width="5"/><circle cx="40" cy="40" r="4" fill="#FF6B50"/></g>
+</svg>

@@ -208,4 +208,11 @@ describe('core teaching modules', () => {
     expect(planVisualRequest('Plot this data', allowGraph)).toEqual([{ name: 'show_graph', version: 1, payload: { topic: 'Plot this data' } }]);
     expect(planVisualRequest('Show a diagram', denyAll)).toEqual([]);
   });
+
+  it('uses the host simulation capability name when it is registered', () => {
+    const allowSimulation = { list: () => ['show_simulation'], allows: (name: string) => name === 'show_simulation' };
+    expect(planVisualRequest('Simulate a falling object', allowSimulation)).toEqual([
+      { name: 'show_simulation', version: 1, payload: { topic: 'Simulate a falling object' } },
+    ]);
+  });
 });

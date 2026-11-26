@@ -1,106 +1,267 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
+import { getSupabasePublicEnv } from '../../lib/supabase/env';
+import { playSfx } from '../../lib/audio/sfx';
+import {
+  forgetAuthNext,
+  rememberAuthNext,
+  safeNextPath,
+} from '../../lib/auth/redirect';
+import { cx } from '../../lib/cx';
 import styles from '../../features/auth/pages/SignInPage.module.css';
 
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'set-password';
+type ResetSessionState = 'idle' | 'checking' | 'ready' | 'missing';
+type BusyProvider = 'google' | 'email' | null;
 
-export function AuthPanel({ mode, nextPath = '/classroom' }: { mode: AuthMode; nextPath?: string }) {
+type AuthErrorLike = {
+  code?: string;
+  message?: string;
+  status?: number;
+};
+
+function friendlyAuthError(error: unknown): string {
+  if (!error || typeof error !== 'object') {
+    return 'Something went wrong. Please try again.';
+  }
+
+  const { code, message } = error as AuthErrorLike;
+  const text = `${code ?? ''} ${message ?? ''}`.toLowerCase();
+
+  if (text.includes('invalid login credentials') || code === 'invalid_credentials') {
+    return 'That email and password do not match. Try again or reset your password.';
+  }
+  if (text.includes('email not confirmed') || code === 'email_not_confirmed') {
+    return 'Confirm your email first. Check your inbox for the confirmation link.';
+  }
+  if (text.includes('user already registered') || code === 'user_already_exists') {
+    return 'An account with that email already exists. Sign in instead.';
+  }
+  if (text.includes('password should be at least') || code === 'weak_password') {
+    return 'Choose a stronger password with at least 8 characters.';
+  }
+  if (text.includes('same password') || code === 'same_password') {
+    return 'Choose a password you have not used before.';
+  }
+  if (
+    text.includes('rate limit') ||
+    text.includes('too many') ||
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit'
+  ) {
+    return 'Too many attempts. Wait a minute, then try again.';
+  }
+  if (text.includes('provider is not enabled') || text.includes('provider_not_enabled')) {
+    return 'Google sign-in is not enabled for this project yet. Use your email and password.';
+  }
+  if (text.includes('auth session missing') || text.includes('session_not_found')) {
+    return 'Your session expired. Sign in again to continue.';
+  }
+  if (text.includes('failed to fetch') || text.includes('networkerror')) {
+    return 'We could not reach the account service. Check your connection and try again.';
+  }
+
+  if (message && message.length <= 160) return message;
+  return 'We could not complete that request. Please try again.';
+}
+
+export function AuthPanel({
+  mode,
+  nextPath = '/classroom',
+  initialMessage = '',
+}: {
+  mode: AuthMode;
+  nextPath?: string;
+  initialMessage?: string;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [customMessage, setCustomMessage] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busyProvider, setBusyProvider] = useState<BusyProvider>(null);
+  const [resetSession, setResetSession] = useState<ResetSessionState>(
+    mode === 'set-password' ? 'checking' : 'idle',
+  );
   const router = useRouter();
+  const configured = Boolean(getSupabasePublicEnv());
+  const resolvedNext = safeNextPath(nextPath, undefined, '/classroom');
+  const nextQuery = resolvedNext === '/classroom' ? '' : `?next=${encodeURIComponent(resolvedNext)}`;
+  const busy = busyProvider !== null;
+  const message = customMessage ?? initialMessage;
+
+  useEffect(() => {
+    const resetFromHistory = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setBusyProvider(null);
+        forgetAuthNext();
+      }
+    };
+    const resetOnFocus = () => {
+      setBusyProvider((current) => (current === 'google' ? null : current));
+    };
+    window.addEventListener('pageshow', resetFromHistory);
+    window.addEventListener('focus', resetOnFocus);
+    return () => {
+      window.removeEventListener('pageshow', resetFromHistory);
+      window.removeEventListener('focus', resetOnFocus);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (mode !== 'set-password') return;
+
+    let active = true;
+
+    void (async () => {
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const { data } = await supabase.auth.getSession();
+        if (active) setResetSession(data.session ? 'ready' : 'missing');
+      } catch {
+        if (active) setResetSession('missing');
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  const destinationFor = (candidate: string): string => {
+    if (typeof window === 'undefined') return '/classroom';
+    return safeNextPath(candidate, window.location.origin, '/classroom');
+  };
+
+  const showTransition = (destination: string) => {
+    router.replace(`/auth/complete?next=${encodeURIComponent(destination)}`);
+  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setMessage('');
+    setCustomMessage('');
     setError('');
-    if (mode !== 'set-password' && mode !== 'forgot' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
+
+    if (
+      mode !== 'set-password' &&
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())
+    ) {
       setError('Enter a valid email address.');
       return;
     }
-    if (mode === 'signup' && password.length < 8) {
+    if (mode === 'signin' && !password) {
+      setError('Enter your password.');
+      return;
+    }
+    if ((mode === 'signup' || mode === 'set-password') && password.length < 8) {
       setError('Use a password with at least 8 characters.');
       return;
     }
-    if (mode === 'set-password' && password.length < 8) {
-      setError('Use a password with at least 8 characters.');
+    if (mode === 'set-password' && resetSession !== 'ready') {
+      setError('This password reset link is no longer valid. Request a new one.');
       return;
     }
-    setBusy(true);
+
+    setBusyProvider('email');
+    let transitioning = false;
+
     try {
       const supabase = createSupabaseBrowserClient();
+
       if (mode === 'signin') {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { error: authError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
         if (authError) throw authError;
-        let destination = '/classroom';
-        try {
-          const candidate = new URL(nextPath, window.location.origin);
-          if (candidate.origin === window.location.origin) destination = `${candidate.pathname}${candidate.search}${candidate.hash}`;
-        } catch { /* Use the classroom fallback for an invalid redirect. */ }
-        router.replace(destination);
-        router.refresh();
+        playSfx('successPing');
+        transitioning = true;
+        showTransition(destinationFor(nextPath));
       } else if (mode === 'signup') {
+        const destination = destinationFor(nextPath);
+        rememberAuthNext(destination);
+
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/classroom` },
+          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
         });
         if (authError) throw authError;
+
         if (data.session) {
-          router.replace('/classroom');
-          router.refresh();
+          forgetAuthNext();
+          playSfx('successPing');
+          transitioning = true;
+          showTransition(destination);
         } else {
-          setMessage('Check your email to confirm your account, then sign in to start a lesson.');
+          setCustomMessage('Check your email to confirm your account, then sign in to start a lesson.');
         }
       } else if (mode === 'forgot') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+          redirectTo: `${window.location.origin}/auth/callback/reset`,
         });
         if (authError) throw authError;
-        setMessage('If an account matches that email, a password reset link is on its way.');
+        setCustomMessage('If an account matches that email, a password reset link is on its way.');
       } else {
         const { error: authError } = await supabase.auth.updateUser({ password });
         if (authError) throw authError;
-        setMessage('Password updated. You can return to your classroom.');
-        router.replace('/classroom');
-        router.refresh();
+        playSfx('successPing');
+        setCustomMessage('Password updated. Opening your classroom…');
+        transitioning = true;
+        showTransition('/classroom');
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Your request could not be completed.');
+      forgetAuthNext();
+      setError(friendlyAuthError(caught));
     } finally {
-      setBusy(false);
+      if (!transitioning) setBusyProvider(null);
     }
   };
 
   const signInWithGoogle = async () => {
-    setMessage('');
+    setCustomMessage('');
     setError('');
-    setBusy(true);
+    setBusyProvider('google');
+    playSfx('clickSoft');
+
     try {
       const supabase = createSupabaseBrowserClient();
-      const redirect = new URL('/auth/callback', window.location.origin);
-      redirect.searchParams.set('next', nextPath);
-      const { error: authError } = await supabase.auth.signInWithOAuth({
+      const safeNext = destinationFor(nextPath);
+      rememberAuthNext(safeNext);
+
+      const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: redirect.toString() },
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: { prompt: 'select_account' },
+        },
       });
-      if (authError) throw authError;
+
+      if (authError) {
+        forgetAuthNext();
+        throw authError;
+      }
+      if (data?.url && typeof window !== 'undefined') {
+        window.location.assign(data.url);
+      }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Google sign-in could not be started.');
-      setBusy(false);
+      forgetAuthNext();
+      setError(friendlyAuthError(caught));
+      setBusyProvider(null);
     }
   };
 
   const titles: Record<AuthMode, string> = {
-    signin: 'Sign in.', signup: 'Create your account.', forgot: 'Reset your password.', 'set-password': 'Choose a new password.',
+    signin: 'Sign in.',
+    signup: 'Create your account.',
+    forgot: 'Reset your password.',
+    'set-password': 'Choose a new password.',
   };
   const descriptions: Record<AuthMode, string> = {
     signin: 'Pick up where you left off and continue learning with NOVA.',
@@ -109,8 +270,20 @@ export function AuthPanel({ mode, nextPath = '/classroom' }: { mode: AuthMode; n
     'set-password': 'Choose a new password for your Nerdlyy account.',
   };
   const buttonText: Record<AuthMode, string> = {
-    signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link', 'set-password': 'Update password',
+    signin: 'Sign in',
+    signup: 'Create account',
+    forgot: 'Send reset link',
+    'set-password': 'Update password',
   };
+  const busyText: Record<AuthMode, string> = {
+    signin: 'Signing in…',
+    signup: 'Creating account…',
+    forgot: 'Sending link…',
+    'set-password': 'Updating password…',
+  };
+
+  const formVisible = mode !== 'set-password' || resetSession === 'ready';
+  const fieldsDisabled = busy || (mode === 'set-password' && resetSession !== 'ready');
 
   return (
     <div className={styles.page}>
@@ -119,45 +292,179 @@ export function AuthPanel({ mode, nextPath = '/classroom' }: { mode: AuthMode; n
           <p className={styles.kicker}>Your learning space</p>
           <h1 className={styles.title}>{titles[mode]}</h1>
           <p className={styles.lede}>{descriptions[mode]}</p>
-          <Link href="/" className={styles.back}>Back to home</Link>
+          <Link href="/" className={styles.back}>
+            Back to home
+          </Link>
         </div>
+
         <div className={styles.card}>
-          {(!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) && <p className={styles.previewNote}>Account services are being configured. Add the Supabase project URL and anon key to enable sign-in.</p>}
-          {(mode === 'signin' || mode === 'signup') && <>
-            <button type="button" className={styles.googleButton} onClick={signInWithGoogle} disabled={busy}>
-              <svg className={styles.googleIcon} viewBox="0 0 48 48" aria-hidden="true">
-                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)" />
-                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94a11.06 11.06 0 0 1-4.8 7.27l7.74 6C44.39 38.18 47 31.95 47 24.55Z" />
-                <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.2a23.9 23.9 0 0 0 0 21.58l7.98-6.2Z" transform="translate(0 4)" />
-                <path fill="#34A853" d="M24 47c6.48 0 11.93-2.13 15.9-5.77l-7.75-6c-2.15 1.45-4.9 2.32-8.15 2.32-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.2C6.51 42.62 14.62 48 24 48Z" transform="translate(0 -4)" />
-              </svg>
-              Continue with Google
-            </button>
-            <div className={styles.oauthDivider}><span>or use your email</span></div>
-          </>}
-          <form className={styles.form} onSubmit={submit}>
-            {mode !== 'set-password' && <div className={styles.field}>
-              <label htmlFor="email" className={styles.label}>Email</label>
-              <input id="email" name="email" type="email" autoComplete="email" required className={styles.input}
-                value={email} onChange={(event) => setEmail(event.target.value)} />
-            </div>}
-            {mode !== 'forgot' && <div className={styles.field}>
-              <label htmlFor="password" className={styles.label}>{mode === 'set-password' ? 'New password' : 'Password'}</label>
-              <input id="password" name="password" type="password" autoComplete={mode === 'signup' || mode === 'set-password' ? 'new-password' : 'current-password'}
-                required minLength={mode === 'signup' || mode === 'set-password' ? 8 : undefined} className={styles.input}
-                value={password} onChange={(event) => setPassword(event.target.value)} />
-              {(mode === 'signup' || mode === 'set-password') && <p className={styles.hint}>At least 8 characters.</p>}
-            </div>}
-            <Button type="submit" size="lg" block icon={busy ? <LoaderCircle aria-hidden="true" className={styles.spinner} /> : <ArrowRight aria-hidden="true" />} disabled={busy}>
-              {busy ? 'Please wait' : buttonText[mode]}
-            </Button>
-          </form>
-          {mode === 'signin' && <p className={styles.authLink}><Link href="/forgot-password">Forgot password?</Link></p>}
-          {mode === 'signin' && <p className={styles.authLink}>New to Nerdlyy? <Link href="/signup">Create an account</Link></p>}
-          {mode === 'signup' && <p className={styles.authLink}>Already have an account? <Link href="/signin">Sign in</Link></p>}
-          {mode === 'forgot' && <p className={styles.authLink}><Link href="/signin">Back to sign in</Link></p>}
-          {error && <p className={styles.errorBox} role="alert">{error}</p>}
-          {message && <p className={styles.status} role="status">{message}</p>}
+          {!configured && (
+            <p className={styles.previewNote}>
+              Account services are being configured. Add the Supabase project URL and anon key to
+              enable sign-in.
+            </p>
+          )}
+
+          {(mode === 'signin' || mode === 'signup') && (
+            <>
+              <button
+                type="button"
+                className={styles.googleButton}
+                onClick={signInWithGoogle}
+                disabled={busy || !configured}
+                aria-busy={busyProvider === 'google'}
+              >
+                {busyProvider === 'google' ? (
+                  <LoaderCircle aria-hidden="true" className={cx(styles.googleIcon, styles.spinner)} />
+                ) : (
+                  <svg className={styles.googleIcon} viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z" />
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z" />
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
+                  </svg>
+                )}
+                {busyProvider === 'google' ? 'Connecting to Google…' : 'Continue with Google'}
+              </button>
+              <div className={styles.oauthDivider}>
+                <span>or use your email</span>
+              </div>
+            </>
+          )}
+
+          {mode === 'set-password' && resetSession === 'checking' && (
+            <p className={styles.status} role="status">
+              Checking your reset link…
+            </p>
+          )}
+
+          {mode === 'set-password' && resetSession === 'missing' && (
+            <div className={styles.errorBox} role="alert">
+              This password reset link is invalid or has expired.{' '}
+              <Link href="/forgot-password">Request a new one</Link>.
+            </div>
+          )}
+
+          {formVisible && (
+            <form
+              className={styles.form}
+              onSubmit={submit}
+              method="post"
+              aria-busy={busy}
+              noValidate
+            >
+              {mode !== 'set-password' && (
+                <div className={styles.field}>
+                  <label htmlFor="email" className={styles.label}>
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    className={styles.input}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    disabled={fieldsDisabled}
+                    aria-describedby={error ? 'auth-error' : undefined}
+                  />
+                </div>
+              )}
+
+              {mode !== 'forgot' && (
+                <div className={styles.field}>
+                  <label htmlFor="password" className={styles.label}>
+                    {mode === 'set-password' ? 'New password' : 'Password'}
+                  </label>
+                  <div className={styles.inputWrap}>
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={
+                        mode === 'signup' || mode === 'set-password'
+                          ? 'new-password'
+                          : 'current-password'
+                      }
+                      required
+                      minLength={mode === 'signup' || mode === 'set-password' ? 8 : undefined}
+                      className={cx(styles.input, styles.inputWithAction)}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      disabled={fieldsDisabled}
+                      aria-describedby={error ? 'auth-error' : undefined}
+                    />
+                    <button
+                      type="button"
+                      className={styles.reveal}
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                      disabled={fieldsDisabled}
+                    >
+                      {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                    </button>
+                  </div>
+                  {(mode === 'signup' || mode === 'set-password') && (
+                    <p className={styles.hint}>At least 8 characters.</p>
+                  )}
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                block
+                icon={
+                  busyProvider === 'email' ? (
+                    <LoaderCircle aria-hidden="true" className={styles.spinner} />
+                  ) : (
+                    <ArrowRight aria-hidden="true" />
+                  )
+                }
+                disabled={fieldsDisabled}
+              >
+                {busyProvider === 'email' ? busyText[mode] : buttonText[mode]}
+              </Button>
+            </form>
+          )}
+
+          {error && (
+            <p id="auth-error" className={styles.errorBox} role="alert">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p className={styles.status} role="status">
+              {message}
+            </p>
+          )}
+
+          {mode === 'signin' && (
+            <p className={styles.authLink}>
+              <Link href="/forgot-password">Forgot password?</Link>
+            </p>
+          )}
+          {mode === 'signin' && (
+            <p className={styles.authLink}>
+              New to Nerdlyy? <Link href={`/signup${nextQuery}`}>Create an account</Link>
+            </p>
+          )}
+          {mode === 'signup' && (
+            <p className={styles.authLink}>
+              Already have an account? <Link href={`/signin${nextQuery}`}>Sign in</Link>
+            </p>
+          )}
+          {mode === 'forgot' && (
+            <p className={styles.authLink}>
+              <Link href="/signin">Back to sign in</Link>
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -182,7 +182,11 @@ function throwIfAborted(signal?: AbortSignal): void {
 }
 
 function freezeProfile(profile: MasteryProfile): MasteryProfile {
-  return { ...profile, misconceptions: profile.misconceptions.map((item) => ({ ...item })) };
+  // Runtime immutability is stronger than the mutable TypeBox static type; callers only read it.
+  return Object.freeze({
+    ...profile,
+    misconceptions: Object.freeze(profile.misconceptions.map((item) => Object.freeze({ ...item }))),
+  }) as unknown as MasteryProfile;
 }
 
 function stableId(value: string): string {

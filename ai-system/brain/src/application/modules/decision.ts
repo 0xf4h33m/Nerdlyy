@@ -59,7 +59,7 @@ export function makeDecision(input: DecisionInput): DecisionResult {
   if (intent === 'visual-request') {
     factors.push({
       factor: 'requested-capability',
-      outcome: input.allowedCapabilities.some((name) => ['show_graph', 'show_diagram', 'show_3d_demonstration', 'run_simulation', 'update_board'].includes(name))
+      outcome: input.allowedCapabilities.some((name) => ['show_graph', 'show_diagram', 'show_simulation', 'run_simulation', 'show_3d_demonstration', 'update_board'].includes(name))
         ? 'supports' : 'limits',
     });
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { createElement, useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './ModelViewer.module.css';
 
 type ModelViewerProps = {
@@ -13,9 +13,12 @@ type ModelViewerProps = {
   cameraControls?: boolean;
   fieldOfView?: string;
   minCameraOrbit?: string;
+  maxCameraOrbit?: string;
   maxFieldOfView?: string;
+  loading?: 'eager' | 'lazy';
   autoRotate?: boolean;
-  extraModel?: { src: string; offset: string; orientation: string; scale: string };
+  extraModel?: { src: string; offset: string; scale: string; orientation?: string };
+  hotspot?: ReactNode;
   posterFit?: 'contain' | 'cover';
 };
 
@@ -36,7 +39,10 @@ type ViewerElement = HTMLElement & {
   cameraTarget: string;
   fieldOfView: string;
   minCameraOrbit: string;
+  maxCameraOrbit: string;
   maxFieldOfView: string;
+  readonly loaded: boolean;
+  getCameraOrbit: () => { theta: number; phi: number; radius: number };
   jumpCameraToGoal: () => void;
 };
 
@@ -47,7 +53,7 @@ type ExtraModelElement = HTMLElement & {
   scale: string;
 };
 
-export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTarget, cameraControls = true, fieldOfView, minCameraOrbit, maxFieldOfView, autoRotate = false, extraModel, posterFit = 'cover' }: ModelViewerProps) {
+export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTarget, cameraControls = true, fieldOfView, minCameraOrbit, maxCameraOrbit, maxFieldOfView, loading = 'lazy', autoRotate = false, extraModel, hotspot, posterFit = 'cover' }: ModelViewerProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLElement>(null);
   const extraRef = useRef<HTMLElement>(null);
@@ -55,8 +61,8 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
   const [modelLoaded, setModelLoaded] = useState(false);
   const extraSrc = extraModel?.src;
   const extraOffset = extraModel?.offset;
-  const extraOrientation = extraModel?.orientation;
   const extraScale = extraModel?.scale;
+  const extraOrientation = extraModel?.orientation;
 
   useEffect(() => {
     const element = host.current;
@@ -65,36 +71,41 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
     let cancelled = false;
     let handleLoad: (() => void) | undefined;
     let handleError: (() => void) | undefined;
+    let handleCameraChange: (() => void) | undefined;
     const loadViewer = async () => {
       try {
-        await import('@google/model-viewer');
+        const modelViewerModule = await import('@google/model-viewer');
         if (cancelled) return;
-        const setCamera = () => {
-          if (minCameraOrbit) viewerElement.minCameraOrbit = minCameraOrbit;
-          if (maxFieldOfView) viewerElement.maxFieldOfView = maxFieldOfView;
-          if (cameraOrbit) viewerElement.cameraOrbit = cameraOrbit;
-          if (cameraTarget) viewerElement.cameraTarget = cameraTarget;
-          if (fieldOfView) viewerElement.fieldOfView = fieldOfView;
-          viewerElement.jumpCameraToGoal();
+        // This pinned model-viewer build bundles MeshoptDecoder internally;
+        // its static location setting opts the loader into EXT_meshopt_compression.
+        modelViewerModule.ModelViewerElement.meshoptDecoderLocation = '/generated/meshopt-decoder.js';
+        const setExtraModel = () => {
+          if (!extraSrc || !extraRef.current) return;
+          const extraElement = extraRef.current as ExtraModelElement;
+          const theta = viewerElement.getCameraOrbit().theta * 180 / Math.PI;
+          extraElement.offset = extraOffset ?? '';
+          extraElement.scale = extraScale ?? '';
+          extraElement.orientation = getFacingOrientation(theta, extraOrientation);
+          extraElement.src = extraSrc;
+        };
+        handleCameraChange = () => {
+          if (!extraRef.current) return;
+          const extraElement = extraRef.current as ExtraModelElement;
+          const theta = viewerElement.getCameraOrbit().theta * 180 / Math.PI;
+          extraElement.orientation = getFacingOrientation(theta, extraOrientation);
         };
         handleLoad = () => {
           if (cancelled) return;
-          setCamera();
           setModelLoaded(true);
+          setExtraModel();
         };
         handleError = () => { if (!cancelled) setLoaderFailed(true); };
         viewerElement.addEventListener('load', handleLoad, { once: true });
         viewerElement.addEventListener('error', handleError);
-        if (extraSrc && extraRef.current) {
-          const extraElement = extraRef.current as ExtraModelElement;
-          extraElement.offset = extraOffset ?? '';
-          extraElement.orientation = extraOrientation ?? '';
-          extraElement.scale = extraScale ?? '';
-          extraElement.src = extraSrc;
-        }
+        viewerElement.addEventListener('camera-change', handleCameraChange);
         viewerElement.alt = alt;
         viewerElement.poster = poster;
-        viewerElement.loading = 'lazy';
+        viewerElement.loading = loading;
         viewerElement.reveal = 'auto';
         viewerElement.cameraControls = cameraControls;
         viewerElement.touchAction = 'pan-y';
@@ -103,11 +114,6 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
         viewerElement.environmentImage = 'neutral';
         viewerElement.autoRotate = autoRotate;
         if (autoRotate) viewerElement.rotationPerSecond = '8deg';
-        if (minCameraOrbit) viewerElement.minCameraOrbit = minCameraOrbit;
-        if (maxFieldOfView) viewerElement.maxFieldOfView = maxFieldOfView;
-        if (cameraOrbit) viewerElement.cameraOrbit = cameraOrbit;
-        if (cameraTarget) viewerElement.cameraTarget = cameraTarget;
-        if (fieldOfView) viewerElement.fieldOfView = fieldOfView;
         viewerElement.src = src;
       } catch {
         if (!cancelled) setLoaderFailed(true);
@@ -119,6 +125,7 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
         cancelled = true;
         if (handleLoad) viewerElement.removeEventListener('load', handleLoad);
         if (handleError) viewerElement.removeEventListener('error', handleError);
+        if (handleCameraChange) viewerElement.removeEventListener('camera-change', handleCameraChange);
       };
     }
     const observer = new IntersectionObserver((entries) => {
@@ -133,11 +140,38 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
       observer.disconnect();
       if (handleLoad) viewerElement.removeEventListener('load', handleLoad);
       if (handleError) viewerElement.removeEventListener('error', handleError);
+      if (handleCameraChange) viewerElement.removeEventListener('camera-change', handleCameraChange);
     };
-  }, [alt, autoRotate, cameraControls, cameraOrbit, cameraTarget, extraOffset, extraOrientation, extraScale, extraSrc, fieldOfView, maxFieldOfView, minCameraOrbit, poster, src]);
+  }, [alt, autoRotate, cameraControls, extraOffset, extraOrientation, extraScale, extraSrc, loading, poster, src]);
 
+  useEffect(() => {
+    const viewerElement = viewerRef.current as ViewerElement | null;
+    if (!viewerElement) return;
+    const applyCamera = (instant: boolean) => {
+      if (minCameraOrbit) viewerElement.minCameraOrbit = minCameraOrbit;
+      if (maxCameraOrbit) viewerElement.maxCameraOrbit = maxCameraOrbit;
+      if (maxFieldOfView) viewerElement.maxFieldOfView = maxFieldOfView;
+      if (cameraOrbit) viewerElement.cameraOrbit = cameraOrbit;
+      if (cameraTarget) viewerElement.cameraTarget = cameraTarget;
+      if (fieldOfView) viewerElement.fieldOfView = fieldOfView;
+      if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        viewerElement.jumpCameraToGoal();
+      }
+    };
+    if (viewerElement.loaded) {
+      applyCamera(false);
+      return;
+    }
+    const handleLoad = () => applyCamera(true);
+    viewerElement.addEventListener('load', handleLoad);
+    return () => viewerElement.removeEventListener('load', handleLoad);
+  }, [cameraOrbit, cameraTarget, fieldOfView, maxCameraOrbit, maxFieldOfView, minCameraOrbit]);
+
+  // Custom elements are attached imperatively; the refs are only read inside effects.
+  // eslint-disable-next-line react-hooks/refs
   const extra = extraSrc ? createElement('extra-model', { ref: extraRef }) : null;
-  const viewer = createElement('model-viewer', { ref: viewerRef, className: `${styles.viewer} ${modelLoaded ? styles.visible : ''}` }, extra);
+  // eslint-disable-next-line react-hooks/refs
+  const viewer = createElement('model-viewer', { ref: viewerRef, className: `${styles.viewer} ${modelLoaded ? styles.visible : ''}` }, extra, hotspot);
 
   return (
     <div
@@ -149,4 +183,13 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
       {loaderFailed && <span className={styles.fallback} role="status">The 3D view could not load; showing its preview.</span>}
     </div>
   );
+}
+
+function getFacingOrientation(cameraThetaDegrees: number, baseOrientation?: string): string {
+  const yaw = baseOrientation?.trim().split(/\s+/u)[2] ?? '0deg';
+  const parsedYaw = Number.parseFloat(yaw);
+  const baseYawDegrees = Number.isFinite(parsedYaw)
+    ? yaw.endsWith('rad') ? parsedYaw * 180 / Math.PI : parsedYaw
+    : 0;
+  return `0deg 0deg ${(cameraThetaDegrees + baseYawDegrees).toFixed(2)}deg`;
 }

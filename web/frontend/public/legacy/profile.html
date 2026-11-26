@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Your Nerdlyy profile — account details, study progress and cloud sync status.">
+<meta name="robots" content="noindex">
+<title>Your profile — Nerdlyy</title>
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="stylesheet" href="css/style.css">
+<script defer src="/api/legacy-config"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/lib/supabase.min.js"></script>
+<script defer src="js/core/utils.js"></script>
+<script defer src="js/core/progress.js"></script>
+<script defer src="js/data/curriculum.js"></script>
+<script defer src="js/core/site-settings.js"></script>
+<script defer src="js/core/nav.js"></script>
+<script defer src="js/core/ai-teacher.js"></script>
+<script defer src="js/core/achievements.js"></script>
+<script defer src="js/core/auth.js"></script>
+<script defer src="js/core/cloud.js"></script>
+<script defer src="js/pages/profile.js"></script>
+<link rel="stylesheet" href="./css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="profile" data-root="/legacy/">
+<header id="site-header"></header>
+<main>
+  <section class="section">
+    <div class="container" style="max-width:860px">
+      <div class="page-head" style="margin-bottom:26px">
+        <div class="badges"><span class="badge badge-dim">Student account</span></div>
+        <h1>Your profile</h1>
+        <p class="desc">Account details, private study data and sync status. Everything here belongs to your account only.</p>
+      </div>
+
+      <div id="profile-signed-out" hidden>
+        <div class="note note-info">
+          <p>You are not signed in. Nerdlyy works fully without an account — progress is stored on this device.
+          Sign in with Google to back up progress, bookmarks and notes across devices.</p>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button type="button" class="btn btn-primary" id="profile-signin">Continue with Google</button>
+          <a class="btn btn-ghost" href="index.html">Back to home</a>
+        </div>
+      </div>
+
+      <div id="profile-loading" hidden>
+        <div class="note"><p>Loading your account…</p></div>
+      </div>
+
+      <div id="profile-content" hidden>
+        <div class="grid-cards" style="grid-template-columns:1fr 1fr">
+          <div class="card" style="padding:20px">
+            <div class="card-top"></div>
+            <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
+              <img id="profile-avatar" class="nav-avatar" width="56" height="56" alt="" referrerpolicy="no-referrer" hidden>
+              <span id="profile-avatar-fallback" class="nav-avatar nav-avatar-fallback" style="width:56px;height:56px;font-size:24px" aria-hidden="true"></span>
+              <div>
+                <h3 style="margin:0" id="profile-name">—</h3>
+                <p class="small muted" style="margin:2px 0 0" id="profile-email">—</p>
+              </div>
+            </div>
+            <div class="kv-grid" style="grid-template-columns:1fr">
+              <div class="kv"><div class="k">Sign-in provider</div><div class="v small" style="font-family:var(--font)" id="profile-provider">Google</div></div>
+              <div class="kv"><div class="k">Member since</div><div class="v small" id="profile-since">—</div></div>
+              <div class="kv"><div class="k">Roles</div><div class="v small" id="profile-roles">student</div></div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:20px">
+            <div class="card-top"><span class="badge badge-info" id="sync-badge">Cloud sync</span></div>
+            <h3 style="margin-top:4px">Study data</h3>
+            <div class="kv-grid" style="grid-template-columns:1fr 1fr">
+              <div class="kv"><div class="k">Lessons studied</div><div class="v" id="stat-topics">0</div></div>
+              <div class="kv"><div class="k">Labs completed</div><div class="v" id="stat-labs">0</div></div>
+              <div class="kv"><div class="k">Quiz attempts</div><div class="v" id="stat-attempts">0</div></div>
+              <div class="kv"><div class="k">Bookmarks</div><div class="v" id="stat-bookmarks">0</div></div>
+              <div class="kv"><div class="k">Notes written</div><div class="v" id="stat-notes">0</div></div>
+              <div class="kv"><div class="k">Last cloud sync</div><div class="v small" id="stat-sync">—</div></div>
+            </div>
+            <div class="btn-row" style="margin-top:14px">
+              <button type="button" class="btn btn-ghost btn-sm" id="sync-now">Sync now</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px">
+          <div class="panel-head"><h3>Study level &amp; streak</h3></div>
+          <div class="panel-body">
+            <div class="stat-hero" id="prof-stats"></div>
+            <div id="prof-level" style="margin-top:14px"></div>
+            <div class="btn-row" style="margin-top:12px">
+              <a class="btn btn-ghost btn-sm" href="achievements.html">View all badges</a>
+              <a class="btn btn-ghost btn-sm" href="practice.html">Take a practice exam</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px">
+          <div class="panel-head"><h3>AI teacher usage (this device)</h3></div>
+          <div class="panel-body">
+            <div class="kv-grid" style="grid-template-columns:1fr 1fr 1fr">
+              <div class="kv"><div class="k">Questions asked</div><div class="v" id="stat-ai-asks">0</div></div>
+              <div class="kv"><div class="k">Last question</div><div class="v small" id="stat-ai-last">—</div></div>
+              <div class="kv"><div class="k">Errors hit</div><div class="v" id="stat-ai-errors">0</div></div>
+            </div>
+            <p class="tiny muted" style="margin:10px 0 0">Counted per device for transparency. The AI chat itself follows you across pages and keeps its history locally.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px">
+          <div class="panel-head"><h3>Data &amp; privacy</h3></div>
+          <div class="panel-body">
+            <p class="small muted" style="margin-top:0">Your progress, bookmarks and notes are private: database policies
+            restrict every row to your account. Deleting data below cannot be undone.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="export-data">Export my data (JSON)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-local">Reset progress on this device</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="wipe-cloud">Erase my cloud data</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="delete-account">Delete my account</button>
+            </div>
+            <p class="tiny muted" id="danger-status" style="margin-bottom:0" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<noscript><div style="padding:20px;text-align:center">Nerdlyy needs JavaScript to show your profile. Please enable JavaScript.</div></noscript>
+</body>
+</html>

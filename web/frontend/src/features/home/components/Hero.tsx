@@ -1,12 +1,12 @@
 import { ArrowRight } from 'lucide-react';
-import { brandAssets, studioAssets } from '../../../assets/assetRegistry';
-import { ModelViewer } from '../../../components/3d/ModelViewer';
+import { brandAssets, uiAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
 import styles from './Hero.module.css';
 
 export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
+      <img className={styles.dotCloud} src={uiAssets.backgrounds.dotCloud} alt="" aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.copy}>
           <p className={styles.eyebrow}>
@@ -44,14 +44,17 @@ export function Hero() {
 
         <div className={styles.stage}>
           <div className={styles.wash} aria-hidden="true" />
-          <ModelViewer
+          <img className={styles.brandHalo} src={uiAssets.vfx.glowHalo} alt="" aria-hidden="true" />
+          <img className={styles.heroBurst} src={uiAssets.vfx.heroBurst} alt="" aria-hidden="true" />
+          <img className={styles.floatingSparkle} src={uiAssets.animations.floatingSparkle} alt="" aria-hidden="true" />
+          <img
             className={styles.nova}
-            src={studioAssets.novaModel}
-            poster={brandAssets.nova.src}
-            alt="NOVA, the Nerdlyy robotic teacher. Drag to rotate the 3D model."
-            posterFit="contain"
-            cameraOrbit="15deg 75deg auto"
-            autoRotate
+            src={brandAssets.nova.src}
+            alt={brandAssets.nova.alt}
+            width={brandAssets.nova.width}
+            height={brandAssets.nova.height}
+            fetchPriority="high"
+            decoding="async"
           />
           <p className={styles.nameplate}>
             <span className={styles.name}>NOVA</span>

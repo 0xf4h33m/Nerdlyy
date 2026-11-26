@@ -44,6 +44,11 @@ export class TurnModelBudget {
       throw new BrainError('BUDGET_EXCEEDED', 'The model response exceeded the configured turn cost budget.');
     }
   }
+
+  /** Returns a reservation for an attempt that produced no billable usage. */
+  release(reservedUsd: number): void {
+    this.totalCostUsd = Math.max(0, this.totalCostUsd - reservedUsd);
+  }
 }
 
 export interface StructuredModelResult<T> {
@@ -178,6 +183,9 @@ export class ModelGateway {
     if (request.signal?.aborted) {
       throw new BrainError(abortCode(request.signal, request.signal), 'The model request was cancelled or timed out.', true);
     }
+    if (!Number.isSafeInteger(request.maxOutputTokens) || request.maxOutputTokens < 1) {
+      throw new BrainError('INVALID_REQUEST', 'The requested output token limit is invalid.');
+    }
     const inputTokens = estimateTokens(request.messages);
     if (inputTokens > this.options.maxInputTokens) {
       throw new BrainError('BUDGET_EXCEEDED', 'The request context exceeds the input token budget.');
@@ -201,6 +209,7 @@ export class ModelGateway {
           throw new BrainError(abortCode(signal, request.signal), 'The model request was cancelled or timed out.', true);
         }
         const reservedUsd = budget.reserve(estimatedUsd, this.options.maxCostUsd);
+        let settled = false;
         const textStream = new JsonTextStreamDecoder();
         let streamedText = false;
         const modelRequest: ModelRequest = {
@@ -242,6 +251,8 @@ export class ModelGateway {
             + raw.usage.outputTokens * this.options.outputUsdPerMillionTokens
           ) / 1_000_000;
           budget.recordUsage(raw.usage);
+          // Usage is billable from this point on, even if later validation rejects the answer.
+          settled = true;
           budget.reconcile(reservedUsd, actualUsd, this.options.maxCostUsd);
           const answer = parseJson(raw.text, request.responseSchema) as Static<S>;
           if (canStream && streamedText && !textStream.isComplete((answer as ModelAnswer).text)) {
@@ -249,6 +260,7 @@ export class ModelGateway {
           }
           return { answer, raw, fallbackUsed: providerIndex > 0 };
         } catch (error) {
+          if (!settled) budget.release(reservedUsd);
           if (signal.aborted) {
             if (streamedText) await request.stream?.onReset('provider-failure');
             const code = abortCode(signal, request.signal);

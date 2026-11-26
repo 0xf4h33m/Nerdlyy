@@ -12,3 +12,4 @@ playwright-report
 .vercel
 *.tsbuildinfo
 public/generated/nova-room.glb
+public/generated/meshopt-decoder.js

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Charged-Particle Orbits Lab — set q, m, v and B and watch the orbit radius obey r = mv/qB, check the speed-independent period T = 2πm/qB, then run the two-isotope mass spectrometer.">
+<title>Charged-Particle Orbits Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Charged-Particle Orbits Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Charged-Particle Orbits Lab — set q, m, v and B and watch the orbit radius obey r = mv/qB, check the speed-independent period T = 2πm/qB, then run the two-isotope mass spectrometer.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Charged-Particle Orbits Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Charged-Particle Orbits Lab — set q, m, v and B and watch the orbit radius obey r = mv/qB, check the speed-independent period T = 2πm/qB, then run the two-isotope mass spectrometer.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/orbits.js"></script>
+<script defer src="../js/labs/particle-orbits.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Charged-Particle Orbits Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 10 · Electromagnetism</span>
+      </div>
+      <h1>Charged-Particle Orbits Lab</h1>
+      <p class="desc">Set q, m, v and B and watch the orbit radius obey r = mv/qB — then run the mass spectrometer.</p>
+      <div class="meta-row">
+        <span><a href="../topics/particle-motion.html">Lesson: Charged Particles in Magnetic Fields</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Fire a charge perpendicular to a uniform magnetic field and the Lorentz force does something remarkable: it always points
+      toward one fixed point. The result is uniform circular motion at constant speed, with the magnetic force supplying the
+      centripetal force. Setting qvB = mv²/r gives the <strong>orbit radius</strong> r = mv/qB: bigger momentum, wider circle; stronger
+      field, tighter turn. Because the magnetic force does no work, the kinetic energy never changes — the field just steers.</p>
+      <p>Divide the circumference by the speed and something surprising falls out: the <strong>period</strong> T = 2πm/qB contains no v at all.
+      Fast particles travel bigger circles in exactly the same time as slow ones. This speed-independence is the operating principle
+      of the cyclotron, and it is why a burst of particles with mixed energies stays bunched as it spirals. Give the charge a velocity
+      component <em>along</em> B and the circle stretches into a <strong>helix</strong> — the parallel part glides freely while the perpendicular
+      part keeps rotating, with pitch p = v∥T.</p>
+      <p>The most beautiful application is the <strong>mass spectrometer</strong>. Two isotopes with the same charge and speed, fired into the
+      same field, circle with radii in exactly the ratio of their masses: r₂/r₁ = m₂/m₁. After half a turn they land 2(r₂ − r₁) apart on
+      a detector strip — a direct measurement of mass difference. Real instruments add a velocity selector upstream so "same speed" is guaranteed.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Orbit radius (force = centripetal)</span>r = mv / |q|B</div>
+        <div class="eq"><span class="what">Cyclotron period — no v in it</span>T = 2πm / |q|B</div>
+        <div class="eq"><span class="what">Helical pitch</span>p = v∥T = 2πm v∥ / |q|B</div>
+        <div class="eq"><span class="what">Mass spectrometer (same v, q, B)</span>r₂ / r₁ = m₂ / m₁,&nbsp; gap = 2(r₂ − r₁)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Uniform field everywhere, no electric fields, no radiation losses, no collisions — an excellent
+        description of an ion in a good vacuum. The orbit is integrated with an exact velocity rotation, so the radius drawn is the
+        analytic r = mv/qB, not a numerical drift. Animation runs in extreme slow motion (factor in the badge): real electron periods
+        are tens of picoseconds.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Charged particle orbiting in a uniform magnetic field with radius ruler, and optional second isotope orbit"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Radius versus speed</h3><span class="tiny muted">r = mv/qB</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of orbit radius against particle speed"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">A straight line through the origin: r ∝ v at fixed q, m, B. The marker is your
+              current speed — and whatever you do to v, remember the period readout does not move.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Particle</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-ghost btn-sm" id="btn-p-electron" type="button">Electron</button>
+                  <button class="btn btn-primary btn-sm" id="btn-p-proton" type="button">Proton</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-p-alpha" type="button">Alpha</button>
+                </div>
+              </div>
+              <label class="field" for="v"><span class="field-label"><span class="name">Speed v (⊥ B)</span><span class="val" id="v-val">2.00×10⁶ m/s</span></span>
+                <input type="range" id="v" min="2e5" max="5e6" step="1e5" value="2e6"></label>
+              <label class="field" for="B"><span class="field-label"><span class="name">Field strength B</span><span class="val" id="B-val">0.50 T</span></span>
+                <input type="range" id="B" min="0.05" max="2" step="0.05" value="0.5"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-ghost btn-sm" id="btn-massspec" type="button">Mass spectrometer (²⁰Ne⁺ vs ²²Ne⁺)</button>
+                <button class="btn btn-ghost btn-sm" id="btn-helical" type="button">Add v ∥ B (helix)</button>
+              </div>
+              <label class="field" for="vpar" id="row-vpar" style="display:none"><span class="field-label"><span class="name">Speed v ∥ B</span><span class="val" id="vpar-val">4.0×10⁵ m/s</span></span>
+                <input type="range" id="vpar" min="0" max="2e6" step="1e5" value="4e5"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Orbit radius r = mv/qB</div><div class="v" id="m-r">—</div></div>
+                <div class="kv hl"><div class="k">Period T = 2πm/qB</div><div class="v" id="m-t">—</div></div>
+                <div class="kv"><div class="k">Cyclotron frequency</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">Charge · mass</div><div class="v" id="m-p">—</div></div>
+                <div class="kv"><div class="k">Kinetic energy</div><div class="v" id="m-ke">—</div></div>
+                <div class="kv"><div class="k">Mass-spec radius ratio</div><div class="v" id="m-ratio">—</div></div>
+                <div class="kv"><div class="k">Detector gap 2(r₂−r₁)</div><div class="v" id="m-sep">—</div></div>
+                <div class="kv"><div class="k">Helix pitch v∥T</div><div class="v" id="m-pitch">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">The dashed circle is the predicted orbit from r = mv/qB; the dot rides the
+              real integrated path. Coral = positive, blue = negative.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Double the speed of the proton: the radius doubles (41.8 mm → 83.5 mm) but the period readout stays
+            frozen at 1.31×10⁻⁷ s. Then hit the mass-spectrometer button: neon-22's circle is exactly 1.100× neon-20's, and the detector
+            gap is twice the radius difference.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">A <strong>proton</strong> at <strong>v = 2×10⁶ m/s</strong> in <strong>B = 0.5 T</strong>
+              (the defaults). Work out r = mv/qB and predict the orbit radius.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 40" aria-label="Predicted orbit radius in millimetres">
+                <span class="muted small">mm</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Try all three particles, sweep v and B, run the mass spectrometer and the helix, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/particle-motion.html">Charged Particles in Magnetic Fields lesson</a></li>
+                <li><a href="../labs/velocity-selector.html">Velocity Selector Lab</a> — how the mass spectrometer guarantees "same v"</li>
+                <li><a href="../labs/lorentz-force.html">Lorentz Force Lab</a> — the force law behind the circle</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -20,6 +20,7 @@ export function ButtonLink({
   size = 'md',
   icon,
   className,
+  style,
   children,
   ...rest
 }: ButtonLinkProps) {
@@ -27,6 +28,7 @@ export function ButtonLink({
     <Link
       href={to}
       className={cx(styles.button, styles[variant], styles[size], className)}
+      style={style}
       {...rest}
     >
       <span>{children}</span>
@@ -48,6 +50,7 @@ export function Button({
   icon,
   block = false,
   className,
+  style,
   children,
   type = 'button',
   ...rest
@@ -62,6 +65,7 @@ export function Button({
         block && styles.block,
         className,
       )}
+      style={style}
       {...rest}
     >
       <span>{children}</span>

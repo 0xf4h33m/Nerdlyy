@@ -8,14 +8,15 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "predev": "node scripts/prepare-nova-room.mjs",
+    "predev": "node scripts/prepare-nova-room.mjs && node scripts/generate-feature-assets.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
-    "prebuild": "node scripts/prepare-nova-room.mjs",
+    "prebuild": "node scripts/prepare-nova-room.mjs && node scripts/generate-feature-assets.mjs",
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "pretypecheck": "node scripts/generate-feature-assets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -34,6 +35,9 @@
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",
     "@eslint/js": "^10.0.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
@@ -42,6 +46,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
+    "meshoptimizer": "^1.2.0",
     "postcss": "^8.5.33",
     "postcss-custom-media": "^12.0.4",
     "prettier": "^3.10.1",

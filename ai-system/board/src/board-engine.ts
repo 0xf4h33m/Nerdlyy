@@ -262,6 +262,10 @@ export class TeachingBoard {
       const signature = JSON.stringify(block);
       const existing = this.#visuals.get(block.id);
       if (existing?.signature === signature) {
+        // A cached figure is reused, so the freshly rendered highlight must be transferred to it.
+        existing.figure.classList.toggle('nerdlyy-board__highlighted', this.#highlightedBlockId === block.id);
+        if (this.#highlightedBlockId === block.id) existing.figure.setAttribute('aria-current', 'true');
+        else existing.figure.removeAttribute('aria-current');
         figure.replaceWith(existing.figure);
         nextVisuals.set(block.id, existing);
       } else {

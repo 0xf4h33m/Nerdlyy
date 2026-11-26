@@ -57,6 +57,22 @@ describe('TeachingRoomController', () => {
     expect(() => controller.setPreset('warm')).toThrowError(RoomControllerError);
   });
 
+  it('wraps initial adapter failures and stays disposed when disposal fails', () => {
+    expect(() => new TeachingRoomController({ apply: () => { throw new Error('host rejected startup'); } }))
+      .toThrowError(expect.objectContaining({ code: 'APPLY_FAILED' }));
+    const listener = vi.fn();
+    const controller = new TeachingRoomController({
+      apply: () => capabilities,
+      dispose: () => { throw new Error('host dispose failed'); },
+    });
+    controller.subscribe(listener);
+    expect(() => controller.dispose()).toThrowError(expect.objectContaining({ code: 'DISPOSE_FAILED' }));
+    expect(controller.snapshot.disposed).toBe(true);
+    expect(() => controller.dispose()).not.toThrow();
+    expect(listener).not.toHaveBeenCalled();
+    expect(() => controller.setPreset('warm')).toThrowError(RoomControllerError);
+  });
+
   it('controls named nodes and host lights on the existing Three.js scene, then restores resources', () => {
     const root = new THREE.Group();
     const addMesh = (name: string, materialName: string, options: { emissive?: string; intensity?: number } = {}) => {

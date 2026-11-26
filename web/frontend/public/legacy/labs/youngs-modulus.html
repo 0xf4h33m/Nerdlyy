@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Young's Modulus Determination Lab — the full Searle-style experiment: micrometer the wire, hang the loads, plot the gradient, extract Y.">
+<title>Young’s Modulus Determination Lab — Nerdlyy</title>
+<meta name="theme-color" content="#192D4F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Young’s Modulus Determination Lab — Nerdlyy">
+<meta property="og:description" content="The full Searle-style experiment: micrometer the wire, hang the loads, plot the gradient, extract Y.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Young’s Modulus Determination Lab — Nerdlyy">
+<meta name="twitter:description" content="The full Searle-style experiment: micrometer the wire, hang the loads, plot the gradient, extract Y.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+<link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+<script defer src="/api/legacy-config"></script>
+<script defer src="../js/config.js"></script>
+<script defer src="../js/lib/supabase.min.js"></script>
+<script defer src="../js/data/curriculum.js"></script>
+<script defer src="../js/core/site-settings.js"></script>
+<script defer src="../js/core/nav.js"></script>
+<script defer src="../js/core/ai-teacher.js"></script>
+<script defer src="../js/core/auth.js"></script>
+<script defer src="../js/core/cloud.js"></script>
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/elasticity.js"></script>
+<script>window.LAB_CONFIG = { mode: 'determine' };</script>
+<script defer src="../js/labs/elasticity.js"></script>
+<link rel="stylesheet" href="../css/nerdlyy-current.css" data-nerdlyy-current-theme>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="../labs.html">Laboratories</a><span class="sep">/</span><span>Young’s Modulus Determination Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 5 · Solids and Fluid Dynamics</span>
+      </div>
+      <h1>Young’s Modulus Determination Lab</h1>
+      <p class="desc">The full Searle-style experiment: micrometer the wire, hang the loads, plot the gradient, extract Y.</p>
+      <div class="meta-row">
+        <span><a href="../topics/youngs-modulus.html">Lesson: Young’s Modulus</a></span>
+        <span><a href="../labs.html">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Young’s modulus Y is the stiffness fingerprint of a material: the gradient of the straight part of its
+      stress–strain curve. Rearranging σ = Yε with σ = F/A and ε = ΔL/L gives the working formula of the classic
+      wire experiment: <strong>Y = FL/(AΔL)</strong>. Hang a known force on a wire of known length and cross-section,
+      measure the tiny extension, and Y falls out — about 2 × 10¹¹ Pa for steel, 7 × 10¹⁰ Pa for aluminium,
+      and barely 10⁶–10⁷ Pa for rubber.</p>
+      <p>The experiment is a lesson in careful measurement. The length L (a metre rule suffices) and the load F (calculated
+      from hung masses, F = mg) are easy; the two hard numbers are small. The diameter d is measured with a
+      <strong>micrometer</strong> at several places and orientations — because A = πd²/4, a 1% error in d becomes a 2% error
+      in A and hence in Y. The extension ΔL (often under a millimetre) is read from a <strong>vernier scale</strong>
+      attached to the wire. Plot σ against ε for every reading: the points should fall on one straight line whose
+      gradient — not any single measurement — is your value of Y.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Young’s modulus</span>Y = σ / ε = F L / (A ΔL)</div>
+        <div class="eq"><span class="what">Cross-section from diameter</span>A = π d² / 4</div>
+        <div class="eq"><span class="what">Graph method</span>plot σ vs ε → gradient = Y (better than one pair of readings)</div>
+        <div class="eq"><span class="what">Typical values</span>steel ≈ 2 × 10¹¹ Pa · aluminium ≈ 7 × 10¹⁰ Pa · copper ≈ 1.1 × 10¹¹ Pa</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Readings are computed exactly from the model material (no scatter), so the
+        least-squares gradient reproduces the true Y — real experiments fight thermal drift, kinks and reading noise.
+        All loads stay in the Hooke region; the apparatus drawing magnifies the extension (the vernier shows the true value).</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Searle apparatus: a wire with a mass hanger and a vernier scale"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Readings table</h3><span class="tiny muted">recorded data</span></div>
+            <div class="panel-body">
+              <div class="table-wrap" style="border:0">
+                <table class="data" aria-label="Recorded readings">
+                  <thead><tr><th class="txt">Mass</th><th>Force F</th><th>Extension ΔL</th><th>Stress σ</th><th>Strain ε</th></tr></thead>
+                  <tbody id="data-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Stress vs strain</h3><span class="tiny muted">gradient = Y</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:220px" role="img" aria-label="Graph of stress against strain with a fitted line"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="mat"><span class="field-label"><span class="name">Wire material (unknown Y)</span></span>
+                <select class="select-input" id="mat">
+                  <option value="steel" selected>Sample A</option>
+                  <option value="copper">Sample B</option>
+                  <option value="aluminium">Sample C</option>
+                </select></label>
+              <label class="field" for="L"><span class="field-label"><span class="name">Wire length L</span><span class="val" id="L-val">2.00 m</span></span>
+                <input type="range" id="L" min="1" max="3" step="0.05" value="2"></label>
+              <label class="field" for="d"><span class="field-label"><span class="name">Micrometer diameter d</span><span class="val" id="d-val">1.13 mm</span></span>
+                <input type="range" id="d" min="0.4" max="1.6" step="0.01" value="1.13"></label>
+              <label class="field" for="m"><span class="field-label"><span class="name">Hanged mass m</span><span class="val" id="m-val">0.0 kg</span></span>
+                <input type="range" id="m" min="0" max="10" step="0.5" value="0"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="btn-row" style="margin-top:8px">
+                <button class="btn btn-ghost" id="record" type="button">Record reading</button>
+                <button class="btn btn-ghost" id="clear" type="button">Clear data</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0"><strong>Run</strong> auto-surveys masses from the current value
+              to 10 kg in 0.5 kg steps, recording as it goes. g = 9.81 m/s².</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Cross-section A</div><div class="v" id="m-a">—</div></div>
+                <div class="kv"><div class="k">Force F = mg</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">Vernier ΔL</div><div class="v" id="m-dl">—</div></div>
+                <div class="kv hl"><div class="k">Y from gradient</div><div class="v" id="m-y">—</div></div>
+                <div class="kv"><div class="k">vs true value</div><div class="v" id="m-yerr">—</div></div>
+              </div>
+              <p class="tiny muted" id="m-note" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Determine sample A with the default wire, then thin the diameter to 0.5 mm:
+            every extension roughly quintuples, yet the σ–ε gradient — and Y — does not move. Stiffness of the
+            <em>material</em> is not stiffness of the <em>wire</em>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">A 2.0 m wire of cross-section 1 mm² stretches 1.0 mm under a 100 N load.
+          Predict Young’s modulus of the material.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. 150" aria-label="Predicted Young's modulus in gigapascals">
+            <span class="muted small">GPa</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Determine all three samples, try at least two wire geometries,
+              then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="../topics/youngs-modulus.html">Young’s Modulus lesson</a></li>
+                <li><a href="../labs/elastic-energy.html">Elastic Energy Lab</a> — what the stored energy is worth</li>
+                <li><a href="../labs/stress-strain.html">Stress–Strain Testing Lab</a> — the full curve to fracture</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>
