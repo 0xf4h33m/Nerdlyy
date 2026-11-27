@@ -34,9 +34,9 @@ export function createNerdlyyBrain(
 ): Brain {
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
-  const legacyProvider = process.env.MODEL_PROVIDER;
-  const legacyKey = process.env.MODEL_API_KEY?.trim();
-  const useSessionOnlyMock = options.allowMockProvider && !groqKey && !geminiKey && (!legacyProvider || !legacyKey);
+  const compatProvider = process.env.MODEL_PROVIDER;
+  const compatKey = process.env.MODEL_API_KEY?.trim();
+  const useSessionOnlyMock = options.allowMockProvider && !groqKey && !geminiKey && (!compatProvider || !compatKey);
   const groq = groqKey ? createModelProvider({
     provider: 'groq',
     apiKey: groqKey,
@@ -49,23 +49,23 @@ export function createNerdlyyBrain(
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
   }) : undefined;
-  const legacyDefaults = {
+  const compatDefaults = {
     openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4.1-mini' },
     groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
     gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-3.8-flash' },
   } as const;
-  const legacyProviderName = legacyProvider === 'openai' || legacyProvider === 'groq' || legacyProvider === 'gemini'
-    ? legacyProvider
+  const compatProviderName = compatProvider === 'openai' || compatProvider === 'groq' || compatProvider === 'gemini'
+    ? compatProvider
     : undefined;
-  if (legacyProvider && !legacyProviderName && !groq && !gemini && !useSessionOnlyMock) {
+  if (compatProvider && !compatProviderName && !groq && !gemini && !useSessionOnlyMock) {
     throw new Error('MODEL_PROVIDER must be one of: openai, groq, gemini.');
   }
-  const legacy = !groq && !gemini && !useSessionOnlyMock && legacyKey && legacyProviderName
+  const compatProviderConfig = !groq && !gemini && !useSessionOnlyMock && compatKey && compatProviderName
     ? createModelProvider({
-      provider: legacyProviderName,
-      apiKey: legacyKey,
-      baseUrl: process.env.MODEL_BASE_URL?.trim() || legacyDefaults[legacyProviderName].baseUrl,
-      model: process.env.MODEL_NAME?.trim() || legacyDefaults[legacyProviderName].model,
+      provider: compatProviderName,
+      apiKey: compatKey,
+      baseUrl: process.env.MODEL_BASE_URL?.trim() || compatDefaults[compatProviderName].baseUrl,
+      model: process.env.MODEL_NAME?.trim() || compatDefaults[compatProviderName].model,
     })
     : undefined;
   const providerAdapter = useSessionOnlyMock
@@ -75,7 +75,7 @@ export function createNerdlyyBrain(
         { provider: gemini, quality: 0.95, latency: 0.80, costEfficiency: 0.70 },
         { provider: groq, quality: 0.88, latency: 0.95, costEfficiency: 0.88 },
       ])
-      : groq || gemini || legacy;
+      : groq || gemini || compatProviderConfig;
   if (!providerAdapter) {
     throw new Error('Set GROQ_API_KEY and GEMINI_API_KEY, or configure a supported MODEL_PROVIDER and MODEL_API_KEY.');
   }

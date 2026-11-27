@@ -23,14 +23,17 @@ const BOARD_FONT_SCALE = 1;
 // and foreshortens exactly as the board does when the POV or zoom changes.
 const BOARD_MATERIAL = 'MAT_BOARD_SCREEN';
 const BOARD_PUBLISH_INTERVAL_MS = 32;
-const BOARD_ATTACH_RETRIES = 60;
-
+const BOARD_ATTACH_RETRIES = 180;
 type BoardTexture = { source: { element?: HTMLCanvasElement; update: () => void } };
 
 type BoardMaterial = {
   name: string;
   setEmissiveFactor: (rgb: [number, number, number]) => void;
-  emissiveTexture: { setTexture: (texture: BoardTexture | null) => void };
+  emissiveTexture: { setTexture: (texture: BoardTexture | null) => void } | null;
+  pbrMetallicRoughness: {
+    baseColorTexture: { setTexture: (texture: BoardTexture | null) => void } | null;
+    setBaseColorFactor: (rgba: [number, number, number, number]) => void;
+  };
 };
 
 type BoardViewer = HTMLElement & {
@@ -162,52 +165,93 @@ export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
     repaint.current();
   }, [text, busy, visuals]);
 
-  // Bind the drawing surface to the board mesh's material once the room model has loaded.
+
+  // Bind the live canvas to the room's board material. The GLB includes a placeholder
+  // emissive texture slot; without it model-viewer exposes a null TextureInfo and the
+  // previous implementation threw before the first lesson could appear.
   useEffect(() => {
     const source = canvas.current;
     const viewer = source?.closest('model-viewer') as BoardViewer | null | undefined;
-    if (!source || !viewer) return;
+    if (!source || !viewer) {
+      return;
+    }
 
     let cancelled = false;
     let attempts = 0;
     let retryFrame = 0;
     let material: BoardMaterial | undefined;
+    let baseColorSlot: BoardMaterial['pbrMetallicRoughness']['baseColorTexture'] = null;
+    let emissiveSlot: BoardMaterial['emissiveTexture'] = null;
     let texture: BoardTexture | undefined;
     let target: HTMLCanvasElement | undefined;
     let targetContext: CanvasRenderingContext2D | null = null;
 
     const publish = () => {
       if (!texture || !target || !targetContext) return;
-      // model-viewer canvas textures keep three.js's flipY=true, but this board's UVs are
-      // glTF-style (origin top-left), so mirror vertically while copying to land upright.
       targetContext.setTransform(1, 0, 0, -1, 0, TEXTURE_HEIGHT);
       targetContext.drawImage(source, 0, 0);
       texture.source.update();
     };
 
-    const attach = () => {
+    let attach: () => void = () => undefined;
+
+    const retryOrFail = (reason: string) => {
       if (cancelled) return;
-      const boardMaterial = viewer.model?.materials.find((item) => item.name === BOARD_MATERIAL);
-      if (!boardMaterial || !viewer.createCanvasTexture) {
-        // The scene graph can lag the load event by a frame, so retry briefly before giving up.
-        if (attempts++ < BOARD_ATTACH_RETRIES) retryFrame = requestAnimationFrame(attach);
-        else console.warn(`[NOVA board] Material "${BOARD_MATERIAL}" was not found in the room model; the lesson stays in the lesson panel.`);
+      if (attempts++ < BOARD_ATTACH_RETRIES) {
+        retryFrame = requestAnimationFrame(attach);
         return;
       }
+      console.warn('[Teacher board] ' + reason + '. The physical board texture could not be attached.');
+    };
+
+    attach = () => {
+      if (cancelled) return;
+      const boardMaterial = viewer.model?.materials.find((item) => item.name === BOARD_MATERIAL);
+      const baseSlot = boardMaterial?.pbrMetallicRoughness.baseColorTexture;
+      const lightSlot = boardMaterial?.emissiveTexture ?? null;
+      if (!boardMaterial || !baseSlot || !viewer.createCanvasTexture) {
+        retryOrFail(!boardMaterial
+          ? 'Material "' + BOARD_MATERIAL + '" was not found'
+          : !baseSlot
+            ? 'Material "' + BOARD_MATERIAL + '" has no base-colour texture slot'
+            : 'Canvas texture support is unavailable');
+        return;
+      }
+
       const boardTexture = viewer.createCanvasTexture();
       const element = boardTexture.source.element;
-      if (!element) return;
+      if (!element) {
+        retryOrFail('The board texture did not expose a canvas source');
+        return;
+      }
+
       element.width = TEXTURE_WIDTH;
       element.height = TEXTURE_HEIGHT;
       const elementContext = element.getContext('2d', { alpha: false });
-      if (!elementContext) return;
+      if (!elementContext) {
+        retryOrFail('A 2D context could not be created for the board texture');
+        return;
+      }
+
+      try {
+        // Base-colour mapping is the primary visible path. Emissive mapping is kept
+        // as a supplementary path so the board remains legible in dark studio lighting.
+        boardMaterial.pbrMetallicRoughness.setBaseColorFactor([1, 1, 1, 1]);
+        baseSlot.setTexture(boardTexture);
+        boardMaterial.setEmissiveFactor([1, 1, 1]);
+        lightSlot?.setTexture(boardTexture);
+      } catch (error) {
+        console.error('[Teacher board] Texture attachment failed:', error);
+        retryOrFail('The board texture could not be attached');
+        return;
+      }
+
       material = boardMaterial;
+      baseColorSlot = baseSlot;
+      emissiveSlot = lightSlot;
       texture = boardTexture;
       target = element;
       targetContext = elementContext;
-      // The screen is lit by the texture itself (like a real display), not by the room lights.
-      boardMaterial.setEmissiveFactor([1, 1, 1]);
-      boardMaterial.emissiveTexture.setTexture(boardTexture);
       publishFrame.current = publish;
       publish();
     };
@@ -221,7 +265,8 @@ export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
       viewer.removeEventListener('load', attach);
       publishFrame.current = () => undefined;
       try {
-        material?.emissiveTexture.setTexture(null);
+        baseColorSlot?.setTexture(null);
+        emissiveSlot?.setTexture(null);
         material?.setEmissiveFactor([0, 0, 0]);
       } catch {
         // The viewer may already be torn down with the page.
@@ -291,7 +336,7 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
   context.shadowBlur = compact ? 10 : 18;
   context.font = '600 ' + titleSize + 'px Inter, system-ui, sans-serif';
   context.fillText(
-    busy ? 'NOVA IS THINKING' : 'What would you like to understand?',
+    busy ? 'Teacher IS THINKING' : 'What would you like to understand?',
     WIDTH / 2,
     titleY,
     WIDTH - (compact ? 160 : 180),
@@ -300,7 +345,7 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
   context.fillStyle = '#9aafc4';
   context.font = subtitleSize + 'px Inter, system-ui, sans-serif';
   context.fillText(
-    busy ? 'Your lesson is on its way' : 'Ask NOVA a question to begin your lesson',
+    busy ? 'Your lesson is on its way' : 'Ask Teacher a question to begin your lesson',
     WIDTH / 2,
     subtitleY,
     WIDTH - 200,

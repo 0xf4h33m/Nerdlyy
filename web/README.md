@@ -1,6 +1,6 @@
 # Nerdlyy web
 
-The website is a Next.js 16 App Router application in `frontend/`. It uses the existing brand and NOVA images directly from `../../assets`, calls `@nerdlyy/brain` inside Node route handlers, renders structured lessons with the existing board and SVG renderer packages, and stores authenticated lesson history in Supabase.
+The website is a Next.js 16 App Router application in `frontend/`. It uses the existing brand and Teacher images directly from `../../assets`, calls `@nerdlyy/brain` inside Node route handlers, renders structured lessons with the existing board and SVG renderer packages, and stores authenticated lesson history in Supabase.
 
 ## Run locally
 

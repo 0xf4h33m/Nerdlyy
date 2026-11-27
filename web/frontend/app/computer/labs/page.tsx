@@ -1,2 +1,11 @@
-import { redirect } from 'next/navigation';
-export default function ComputerLabsAlias() { redirect('/legacy/cs-labs.html'); }
+import type { Metadata } from 'next';
+import { ComputerChallengeBank } from '../../../src/features/computer/components/ComputerChallengeBank';
+
+export const metadata: Metadata = {
+  title: 'Python Challenges — Nerdlyy',
+  description: 'Practice with all 219 ICS Python coding challenges.',
+};
+
+export default function ComputerLabsRoute() {
+  return <ComputerChallengeBank />;
+}

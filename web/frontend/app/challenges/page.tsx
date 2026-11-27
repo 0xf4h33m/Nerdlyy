@@ -1,4 +1,11 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { ComputerChallengeBank } from '../../src/features/computer/components/ComputerChallengeBank';
 
-export const metadata = { title: 'Coding Challenges', description: 'Practice Python with the complete Nerdlyy challenge collection.' };
-export default function ChallengesRoute() { redirect('/legacy/cs-labs.html'); }
+export const metadata: Metadata = {
+  title: 'Coding Challenges — Nerdlyy',
+  description: 'Browse the complete Python challenge bank.',
+};
+
+export default function ChallengesRoute() {
+  return <ComputerChallengeBank />;
+}

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Python Env Select</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="28" width="88" height="74" rx="8" fill="#FFFFFF"/><path d="M20 47h88"/><path d="M32 62h42M32 77h31"/><path d="M80 72l8 8 13-16" stroke="#9DD9C7" stroke-width="5"/></g>
-</svg>

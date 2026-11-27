@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Code Lens</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#FFF0EC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><rect x="8" y="13" width="64" height="54" rx="7" fill="#172747"/><path d="M29 30L18 40l11 10M51 30l11 10-11 10M44 25l-8 30" fill="none" stroke="#9DD9C7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="20" r="2.5" fill="#FF6B50"/><circle cx="27" cy="20" r="2.5" fill="#FFD166"/><circle cx="36" cy="20" r="2.5" fill="#8DB5F4"/></g>
-</svg>

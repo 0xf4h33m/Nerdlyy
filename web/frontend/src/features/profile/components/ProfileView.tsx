@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, GraduationCap, Languages, Mail, UserRound } from 'lucide-react';
-import { brandAssets, profileAssets } from '../../../assets/assetRegistry';
+import { profileAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
 import { cx } from '../../../lib/cx';
 import { SignOutButton } from '../../dashboard/components/SignOutButton';
@@ -36,8 +36,8 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
               Hi, <span className={styles.accent}>{firstName}</span>.
             </h1>
             <p className={styles.lede}>
-              Your profile is how NOVA remembers the shape of your learning — the name to use, the
-              level to aim for, and the language that makes an idea click.
+              Manage the details that shape your learning experience — your preferred name,
+              learning level, and the language that helps ideas click.
             </p>
             <div className={styles.meta}>
               <span className={styles.metaItem}>
@@ -51,23 +51,6 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                 </span>
               ) : null}
             </div>
-          </div>
-
-          <div className={styles.stage}>
-            <div className={styles.wash} aria-hidden="true" />
-            <img
-              className={styles.nova}
-              src={brandAssets.nova.src}
-              alt={brandAssets.nova.alt}
-              width={brandAssets.nova.width}
-              height={brandAssets.nova.height}
-              fetchPriority="high"
-              decoding="async"
-            />
-            <p className={styles.nameplate}>
-              <span className={styles.name}>NOVA</span>
-              <span className={styles.role}>Teaching companion</span>
-            </p>
           </div>
         </div>
       </section>
@@ -119,26 +102,25 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                 </div>
               </section>
 
-              <figure className={styles.novaCard}>
-                <p className={styles.kicker}>Your teacher</p>
-                <blockquote className={styles.novaQuote}>
-                  “Tell me how you like to learn, and I’ll meet you there.”
+              <section className={styles.learningNote} aria-label="Personalized learning">
+                <p className={styles.kicker}>A more personal learning experience</p>
+                <blockquote className={styles.learningQuote}>
+                  “The best explanation is one that makes sense to you.”
                 </blockquote>
-                <figcaption className={styles.novaCaption}>NOVA · Teaching companion</figcaption>
-                <img className={styles.novaImage} src={brandAssets.nova.src} alt="" loading="lazy" decoding="async" />
-              </figure>
+                <p className={styles.learningCaption}>Your preferences shape each lesson.</p>
+              </section>
             </aside>
 
             <div className={styles.formColumn}>
               <ProfileForm initialProfile={profile} />
 
-              <section className={cx(styles.card, styles.guide)} aria-label="How NOVA uses your profile">
-                <p className={styles.kicker}>How NOVA uses this</p>
+              <section className={cx(styles.card, styles.guide)} aria-label="How Teacher uses your profile">
+                <p className={styles.kicker}>How Teacher uses this</p>
                 <div className={styles.guideGrid}>
                   <div className={styles.guideItem}>
                     <span className={styles.guideIcon} aria-hidden="true"><UserRound /></span>
                     <h3 className={styles.guideTitle}>Your name</h3>
-                    <p className={styles.guideText}>NOVA greets you and keeps the conversation personal.</p>
+                    <p className={styles.guideText}>Teacher greets you and keeps the conversation personal.</p>
                   </div>
                   <div className={styles.guideItem}>
                     <span className={styles.guideIcon} aria-hidden="true"><GraduationCap /></span>

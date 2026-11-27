@@ -131,3 +131,9 @@
 @media (--bp-md) {
   .item { min-height: 0; }
 }
+
+:global(:root[data-theme='dark']) .item {
+  border-color: var(--color-border);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}

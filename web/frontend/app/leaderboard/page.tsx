@@ -1,10 +1,11 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import LeaderboardPage from './LeaderboardPage';
 
-export const metadata = {
-  title: 'Leaderboard',
-  description: 'A consent-first view of aggregate Physics and Computer Science learning activity.',
+export const metadata: Metadata = {
+  title: 'Leaderboard — Nerdlyy',
+  description: 'Privacy-first aggregate Physics and Computer Science learning rankings.',
 };
 
 export default function LeaderboardRoute() {
-  redirect('/legacy/leaderboard.html');
+  return <LeaderboardPage />;
 }

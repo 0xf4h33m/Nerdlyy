@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: 'Classroom' };
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  if (!getSupabasePublicEnv()) redirect('/signin?next=%2Fclassroom&message=supabase-not-configured');
+  if (!getSupabasePublicEnv()) redirect('/signin?message=supabase-not-configured');
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/signin?next=/classroom');
+  if (!user) redirect('/signin');
   return <ImmersiveRoom />;
 }

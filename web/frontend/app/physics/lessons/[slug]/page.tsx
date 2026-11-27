@@ -1,6 +1,7 @@
-import { redirect } from 'next/navigation';
-
-export default async function PhysicsLessonAlias({ params }: { params: Promise<{ slug: string }> }) {
+import type { Metadata } from 'next';
+import { PhysicsLessonPage } from '../../../../src/features/physics/components/PhysicsLessonPage';
+export const metadata: Metadata = { title: 'Physics Lesson · Nerdlyy' };
+export default async function PhysicsTopicRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  redirect('/legacy/topics/' + encodeURIComponent(slug) + '.html');
+  return <PhysicsLessonPage key={slug} topicId={slug} />;
 }

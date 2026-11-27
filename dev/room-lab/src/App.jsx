@@ -24,7 +24,7 @@ function App() {
   const [clips, setClips] = useState([]);
   const [clip, setClip] = useState('');
   const [clipLoop, setClipLoop] = useState(false);
-  const [novaStatus, setNovaStatus] = useState('NOVA idle');
+  const [teacherStatus, setTeacherStatus] = useState('Teacher idle');
   const [roomRuntime, setRoomRuntime] = useState(null);
 
   const [boardVisible, setBoardVisible] = useState(true);
@@ -85,10 +85,10 @@ function App() {
     }
   }, [sceneActive]);
 
-  const setNovaClip = useCallback((name, lane = 'auto', loop) => {
+  const setTeacherClip = useCallback((name, lane = 'auto', loop) => {
     if (!name || !sceneApiRef.current?.playClip) return false;
     const okay = sceneApiRef.current.playClip(name, lane, loop);
-    if (okay) setNovaStatus(`Playing ${name}`);
+    if (okay) setTeacherStatus(`Playing ${name}`);
     return okay;
   }, []);
 
@@ -103,10 +103,10 @@ function App() {
     setHoloRotation(0);
     setCameraPreset('overview');
     const idle = registry.idle;
-    if (idle) setNovaClip(idle, 'body', true);
+    if (idle) setTeacherClip(idle, 'body', true);
     const faceIdle = sceneApiRef.current?.clipNames?.find((name) => name === 'NOVA_Idle_Loop_HandDynamics_Face' || name === 'NOVA_Idle_Loop_Face');
-    if (faceIdle) setNovaClip(faceIdle, 'face', true);
-  }, [registry, setNovaClip]);
+    if (faceIdle) setTeacherClip(faceIdle, 'face', true);
+  }, [registry, setTeacherClip]);
 
   const applyTimelineEvent = useCallback((event) => {
     setCurrentEvent(event.label);
@@ -118,7 +118,7 @@ function App() {
         setCameraPreset('overview');
         break;
       case 'animation':
-        setNovaClip(event.clip, event.lane, event.loop);
+        setTeacherClip(event.clip, event.lane, event.loop);
         break;
       case 'board':
         setBoardVisible(true);
@@ -135,13 +135,13 @@ function App() {
       case 'highlight':
         setSlideIndex(event.slide);
         setHighlight(true);
-        setNovaClip(registry.pointing, 'body', false);
+        setTeacherClip(registry.pointing, 'body', false);
         break;
       case 'paired-animation': {
         const body = sceneApiRef.current?.clipNames?.includes(event.bodyClip) ? event.bodyClip : registry.speaking;
         const face = sceneApiRef.current?.clipNames?.includes(event.faceClip) ? event.faceClip : registry.faceSpeaking;
-        if (body) setNovaClip(body, 'body', true);
-        if (face) setNovaClip(face, 'face', true);
+        if (body) setTeacherClip(body, 'body', true);
+        if (face) setTeacherClip(face, 'face', true);
         break;
       }
       case 'hologram-on':
@@ -162,17 +162,17 @@ function App() {
       case 'reset-motion':
         setBoardMotion(false);
         setHighlight(false);
-        if (registry.idle) setNovaClip(registry.idle, 'body', true);
+        if (registry.idle) setTeacherClip(registry.idle, 'body', true);
         if (registry.idle) {
           const idleFace = sceneApiRef.current?.clipNames?.find((name) => name === 'NOVA_Idle_Loop_HandDynamics_Face' || name === 'NOVA_Idle_Loop_Face');
-          if (idleFace) setNovaClip(idleFace, 'face', true);
+          if (idleFace) setTeacherClip(idleFace, 'face', true);
         }
         setCameraPreset('overview');
         break;
       default:
         break;
     }
-  }, [registry, setNovaClip]);
+  }, [registry, setTeacherClip]);
 
   const beginDemo = useCallback(() => {
     resetLessonState();
@@ -239,9 +239,9 @@ function App() {
   const resetScene = () => {
     stopDemo();
     sceneApiRef.current?.stopAll?.();
-    if (registry.idle) setNovaClip(registry.idle, 'body', true);
+    if (registry.idle) setTeacherClip(registry.idle, 'body', true);
     const faceIdle = sceneApiRef.current?.clipNames?.find((name) => name === 'NOVA_Idle_Loop_HandDynamics_Face' || name === 'NOVA_Idle_Loop_Face');
-    if (faceIdle) setNovaClip(faceIdle, 'face', true);
+    if (faceIdle) setTeacherClip(faceIdle, 'face', true);
     setSceneReady(Boolean(sceneApiRef.current));
   };
 
@@ -256,7 +256,7 @@ function App() {
         <div className="lab-mark"><span className="mark-orbit">✦</span><span>NERDLLY <b>ROOM LAB</b></span></div>
         <div className="dev-ribbon">DEVELOPMENT TEST LAB — NOT FOR PRODUCTION</div>
         <div className={`top-status ${sceneReady ? 'is-ready' : ''}`} data-testid="scene-status">
-          <i /> {sceneReady ? 'ROOM + NOVA READY' : sceneActive ? `${Math.round(progress)}% LOADING` : 'SCENE NOT LOADED'}
+          <i /> {sceneReady ? 'ROOM + Teacher READY' : sceneActive ? `${Math.round(progress)}% LOADING` : 'SCENE NOT LOADED'}
         </div>
       </header>
 
@@ -286,7 +286,7 @@ function App() {
             onReady={handleSceneReady}
             onProgress={handleProgress}
             onRoomRuntime={handleRoomRuntime}
-            onNovaStatus={setNovaStatus}
+            onTeacherStatus={setTeacherStatus}
             onRegistry={handleRegistry}
           />
 
@@ -296,9 +296,9 @@ function App() {
                 <div className="load-orbit"><span /><i /></div>
                 <p className="eyebrow">ISOLATED ASSET CHECK</p>
                 <h1>Room integration lab</h1>
-                <p className="load-copy">Load the existing NOVA and teaching room GLBs, then run the deterministic projectile-motion demo.</p>
+                <p className="load-copy">Load the existing Teacher and teaching room GLBs, then run the deterministic projectile-motion demo.</p>
                 <button className="button button-primary button-large" onClick={loadRoom} data-testid="load-room">Load room</button>
-                <div className="asset-pair"><span>ROOM GLB · 3.2 MB</span><span>NOVA GLB · 35.8 MB · 164 CLIPS</span></div>
+                <div className="asset-pair"><span>ROOM GLB · 3.2 MB</span><span>Teacher GLB · 35.8 MB · 164 CLIPS</span></div>
               </div>
             </div>
           )}
@@ -311,21 +311,21 @@ function App() {
           <div className="canvas-bottomline">
             <div className="camera-group" aria-label="Camera presets">
               {[
-                ['overview', 'Overview'], ['board', 'Board'], ['nova', 'NOVA'], ['table', 'Table'],
+                ['overview', 'Overview'], ['board', 'Board'], ['teacher', 'Teacher'], ['table', 'Table'],
               ].map(([value, label]) => (
                 <button key={value} className={cameraPreset === value ? 'camera-button active' : 'camera-button'} onClick={() => setCameraPreset(value)} disabled={!sceneReady}>
                   {label}
                 </button>
               ))}
             </div>
-            {sceneReady && <span className="scene-info">{roomRuntime?.meshCount ?? 154} room meshes <b>·</b> {clips.length} NOVA clips <b>·</b> 1 skin</span>}
+            {sceneReady && <span className="scene-info">{roomRuntime?.meshCount ?? 154} room meshes <b>·</b> {clips.length} Teacher clips <b>·</b> 1 skin</span>}
           </div>
         </div>
 
         <aside className="lab-controls" aria-label="Developer test controls">
           <div className="panel-heading">
             <div><p className="eyebrow">CONTROL DECK</p><h2>Integration controls</h2></div>
-            <button className="icon-button" onClick={loadRoom} title={sceneActive ? 'Reload room and NOVA' : 'Load room'} aria-label={sceneActive ? 'Reload scene' : 'Load room'}>↻</button>
+            <button className="icon-button" onClick={loadRoom} title={sceneActive ? 'Reload room and Teacher' : 'Load room'} aria-label={sceneActive ? 'Reload scene' : 'Load room'}>↻</button>
           </div>
 
           <section className="control-section demo-section">
@@ -342,15 +342,15 @@ function App() {
           </section>
 
           <section className="control-section">
-            <div className="section-title"><span className="section-icon blue">◈</span><div><h3>NOVA animation</h3><p>{clips.length ? `${clips.length} clips discovered from GLB` : 'Loads from the character GLB'}</p></div></div>
+            <div className="section-title"><span className="section-icon blue">◈</span><div><h3>Teacher animation</h3><p>{clips.length ? `${clips.length} clips discovered from GLB` : 'Loads from the character GLB'}</p></div></div>
             <div className="clip-row">
-              <select aria-label="Available NOVA animation" value={clip} onChange={(event) => setClip(event.target.value)} disabled={!sceneReady} data-testid="clip-select">
+              <select aria-label="Available Teacher animation" value={clip} onChange={(event) => setClip(event.target.value)} disabled={!sceneReady} data-testid="clip-select">
                 {clips.map((item) => <option key={item.name} value={item.name}>[{item.lane.toUpperCase()}] {item.name}</option>)}
               </select>
-              <button className="button button-small" onClick={() => setNovaClip(clip, selectedMeta?.lane ?? 'auto', clipLoop)} disabled={!sceneReady || !clip}>Play</button>
+              <button className="button button-small" onClick={() => setTeacherClip(clip, selectedMeta?.lane ?? 'auto', clipLoop)} disabled={!sceneReady || !clip}>Play</button>
             </div>
             <label className="check-line"><input type="checkbox" checked={clipLoop} onChange={(event) => setClipLoop(event.target.checked)} /> Loop selected clip</label>
-            <div className="micro-status" data-testid="nova-status">{novaStatus}</div>
+            <div className="micro-status" data-testid="teacher-status">{teacherStatus}</div>
           </section>
 
           <section className="control-section">
@@ -398,7 +398,7 @@ function App() {
               <button className="button button-quiet" onClick={resetScene}>Reset scene</button>
               <button className="button button-quiet" onClick={() => { setHologramOn(false); setHologramMotion(false); setBoardVisible(false); }}>Hide overlays</button>
             </div>
-            {sceneReady && <div className="runtime-foot">{sceneApi?.modelHeight?.toFixed(2)} m NOVA <b>·</b> {runtimeLightNames.length} room lights <b>·</b> prefs saved locally</div>}
+            {sceneReady && <div className="runtime-foot">{sceneApi?.modelHeight?.toFixed(2)} m Teacher <b>·</b> {runtimeLightNames.length} room lights <b>·</b> prefs saved locally</div>}
           </section>
         </aside>
       </section>

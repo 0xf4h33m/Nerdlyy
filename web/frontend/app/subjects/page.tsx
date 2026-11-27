@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Atom, Code2, FlaskConical, GraduationCap, Layers3 } from 'lucide-react';
+import { ArrowRight, Atom, Code2, GraduationCap, Layers3 } from 'lucide-react';
 import { ButtonLink } from '../../src/components/ui/Button';
 import styles from './Subjects.module.css';
 
@@ -18,14 +18,14 @@ export default function SubjectsPage() {
           <h1>Choose what you want to understand.</h1>
           <p>
             Full Physics and Computer Science learning environments, with interactive lessons,
-            practical labs, a 3D sandbox and a browser-based Python IDE.
+            practical labs and a browser-based Python IDE.
           </p>
         </header>
 
         <div className={styles.subjectGrid}>
           <article className={styles.subjectCard}>
             <div className={styles.artwork}>
-              <img src="/legacy/assets/illustrations/projectile-motion.svg" alt="" />
+              <img src="/nerdlyy/illustrations/projectile-motion.svg" alt="" />
               <span className={styles.icon}><Atom size={22} /></span>
             </div>
             <div className={styles.cardBody}>
@@ -44,7 +44,6 @@ export default function SubjectsPage() {
                 Explore Physics
               </ButtonLink>
               <div className={styles.subLinks}>
-                <Link href="/playground"><FlaskConical size={15} /> 3D Physics Playground</Link>
                 <Link href="/physics/labs">Interactive laboratories</Link>
                 <Link href="/physics/curriculum">Full curriculum</Link>
               </div>
@@ -53,7 +52,7 @@ export default function SubjectsPage() {
 
           <article className={styles.subjectCard}>
             <div className={styles.artwork + ' ' + styles.artworkBlue}>
-              <img src="/legacy/assets/illustrations/computer-science.svg" alt="" />
+              <img src="/nerdlyy/illustrations/computer-science.svg" alt="" />
               <span className={styles.icon}><Code2 size={22} /></span>
             </div>
             <div className={styles.cardBody}>
@@ -84,11 +83,11 @@ export default function SubjectsPage() {
           <div className={styles.sharedCopy}>
             <span className={styles.eyebrow}>Learn together</span>
             <h2>Both subjects connect to the same Nerdlyy ecosystem.</h2>
-            <p>Use NOVA, keep your learning streak, and compete with other learners.</p>
+            <p>Use Teacher, keep your learning streak, and compete with other learners.</p>
           </div>
           <div className={styles.sharedLinks}>
             <ButtonLink to="/arena" variant="secondary" icon={<GraduationCap size={16} />}>Live Arena</ButtonLink>
-            <ButtonLink to="/room" variant="secondary" icon={<Layers3 size={16} />}>NOVA Classroom</ButtonLink>
+            <ButtonLink to="/room" variant="secondary" icon={<Layers3 size={16} />}>Teacher Classroom</ButtonLink>
             <ButtonLink to="/arena/classic" variant="secondary" icon={<Code2 size={16} />}>Classic Arena</ButtonLink>
             <ButtonLink to="/leaderboard" variant="secondary" icon={<GraduationCap size={16} />}>Leaderboard</ButtonLink>
           </div>

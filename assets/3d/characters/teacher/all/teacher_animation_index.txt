@@ -1,0 +1,173 @@
+Teacher TEACHER ROBOT — ANIMATION LIBRARY
+131 teacher actions (120 original cues plus 11 non-destructive variants); 12 original actions preserved; 153 total actions including ten dedicated face-only morph clips.
+The 120 original teacher cues are 96-frame clips at 24 fps (about 4 seconds) with eased pose transitions.
+Added one courteous-bow V2 and ten V2 facial-speaking variants without replacing original actions, plus ten dedicated face-only morph clips. Pair the body V2_Facial speaking loop with the matching NOVA_Face_Teacher_* clip during speech. The original NOVA_Speaking_Loop already contains facial visemes.
+Open the rig action list and search NOVA_Teacher_ to browse.
+The startup action remains NOVA_Idle_Loop_HandDynamics. Press Space to play the timeline.
+
+Welcome
+  NOVA_Teacher_Welcome_Welcome_Class
+  NOVA_Teacher_Welcome_Good_Morning
+  NOVA_Teacher_Welcome_Good_Afternoon
+  NOVA_Teacher_Welcome_Gentle_Hello_Wave
+  NOVA_Teacher_Welcome_Enthusiastic_Hello_Wave
+  NOVA_Teacher_Welcome_Both_Hands_Welcome
+  NOVA_Teacher_Welcome_Introduce_Teacher
+  NOVA_Teacher_Welcome_Meet_The_Class
+  NOVA_Teacher_Welcome_Settle_In
+  NOVA_Teacher_Welcome_Begin_Lesson
+
+Board Pointing
+  NOVA_Teacher_Board_Pointing_Point_Upper_Left
+  NOVA_Teacher_Board_Pointing_Point_Upper_Center
+  NOVA_Teacher_Board_Pointing_Point_Upper_Right
+  NOVA_Teacher_Board_Pointing_Point_Middle_Left
+  NOVA_Teacher_Board_Pointing_Point_Middle_Right
+  NOVA_Teacher_Board_Pointing_Point_Lower_Left
+  NOVA_Teacher_Board_Pointing_Point_Lower_Center
+  NOVA_Teacher_Board_Pointing_Point_Lower_Right
+  NOVA_Teacher_Board_Pointing_Underline_Key_Line
+  NOVA_Teacher_Board_Pointing_Circle_Key_Idea
+
+Explaining
+  NOVA_Teacher_Explaining_Present_Open_Palm
+  NOVA_Teacher_Explaining_Explain_With_Both_Hands
+  NOVA_Teacher_Explaining_Compare_Two_Ideas
+  NOVA_Teacher_Explaining_Cause_And_Effect
+  NOVA_Teacher_Explaining_Show_First_Step
+  NOVA_Teacher_Explaining_Show_Next_Step
+  NOVA_Teacher_Explaining_Emphasize_Key_Idea
+  NOVA_Teacher_Explaining_Summarize_Concept
+  NOVA_Teacher_Explaining_Elaborate_Left
+  NOVA_Teacher_Explaining_Elaborate_Right
+
+Questions
+  NOVA_Teacher_Questions_Pose_Class_Question
+  NOVA_Teacher_Questions_Invite_Hands_Up
+  NOVA_Teacher_Questions_Invite_Answer_Left
+  NOVA_Teacher_Questions_Invite_Answer_Right
+  NOVA_Teacher_Questions_Call_On_Student
+  NOVA_Teacher_Questions_Wait_For_Answer
+  NOVA_Teacher_Questions_Ask_Follow_Up
+  NOVA_Teacher_Questions_Check_Understanding
+  NOVA_Teacher_Questions_Think_Pair_Share
+  NOVA_Teacher_Questions_Return_To_Lesson
+
+Feedback
+  NOVA_Teacher_Feedback_Approve_Answer
+  NOVA_Teacher_Feedback_Great_Work
+  NOVA_Teacher_Feedback_Correct_Answer
+  NOVA_Teacher_Feedback_Encourage_Student
+  NOVA_Teacher_Feedback_Gentle_Correction
+  NOVA_Teacher_Feedback_Try_Again
+  NOVA_Teacher_Feedback_Reassure_Class
+  NOVA_Teacher_Feedback_Celebrate_Success
+  NOVA_Teacher_Feedback_High_Five_Invitation
+  NOVA_Teacher_Feedback_Thank_You_Gesture
+
+Counting
+  NOVA_Teacher_Counting_Count_One
+  NOVA_Teacher_Counting_Count_Two
+  NOVA_Teacher_Counting_Count_Three
+  NOVA_Teacher_Counting_Count_Four
+  NOVA_Teacher_Counting_Count_Five
+  NOVA_Teacher_Counting_Count_Six
+  NOVA_Teacher_Counting_Count_Seven
+  NOVA_Teacher_Counting_Count_Eight
+  NOVA_Teacher_Counting_Count_Nine
+  NOVA_Teacher_Counting_Count_Ten
+
+Demonstration
+  NOVA_Teacher_Demonstration_Show_Small_Object
+  NOVA_Teacher_Demonstration_Show_Large_Object
+  NOVA_Teacher_Demonstration_Measure_Width
+  NOVA_Teacher_Demonstration_Measure_Height
+  NOVA_Teacher_Demonstration_Compare_Sizes
+  NOVA_Teacher_Demonstration_Trace_Circle
+  NOVA_Teacher_Demonstration_Trace_Triangle
+  NOVA_Teacher_Demonstration_Show_Angle
+  NOVA_Teacher_Demonstration_Hold_Imaginary_Object
+  NOVA_Teacher_Demonstration_Rotate_Imaginary_Object
+
+Board Work
+  NOVA_Teacher_Board_Work_Write_Left_To_Right
+  NOVA_Teacher_Board_Work_Write_Right_To_Left
+  NOVA_Teacher_Board_Work_Draw_Underline
+  NOVA_Teacher_Board_Work_Draw_Arrow
+  NOVA_Teacher_Board_Work_Draw_Upward_Axis
+  NOVA_Teacher_Board_Work_Draw_Downward_Axis
+  NOVA_Teacher_Board_Work_Sketch_Curve
+  NOVA_Teacher_Board_Work_Erase_Board
+  NOVA_Teacher_Board_Work_Point_To_Equation
+  NOVA_Teacher_Board_Work_Step_Back_And_Review
+
+Listening Thinking
+  NOVA_Teacher_Listening_Thinking_Listen_Attentively
+  NOVA_Teacher_Listening_Thinking_Listen_And_Nod
+  NOVA_Teacher_Listening_Thinking_Think_Hand_To_Head
+  NOVA_Teacher_Listening_Thinking_Ponder_An_Answer
+  NOVA_Teacher_Listening_Thinking_Recall_An_Example
+  NOVA_Teacher_Listening_Thinking_Curious_Head_Tilt
+  NOVA_Teacher_Listening_Thinking_Wait_Thoughtfully
+  NOVA_Teacher_Listening_Thinking_Consider_Another_View
+  NOVA_Teacher_Listening_Thinking_Confused_Question
+  NOVA_Teacher_Listening_Thinking_Reconsider_An_Idea
+
+Classroom Management
+  NOVA_Teacher_Classroom_Management_Attention_Please
+  NOVA_Teacher_Classroom_Management_Quiet_Down
+  NOVA_Teacher_Classroom_Management_Eyes_Forward
+  NOVA_Teacher_Classroom_Management_Stop_Safely
+  NOVA_Teacher_Classroom_Management_Please_Wait
+  NOVA_Teacher_Classroom_Management_Take_Your_Seats
+  NOVA_Teacher_Classroom_Management_Stand_And_Stretch
+  NOVA_Teacher_Classroom_Management_Form_Groups
+  NOVA_Teacher_Classroom_Management_Refocus_Class
+  NOVA_Teacher_Classroom_Management_Transition_Activity
+
+Speaking Loops
+  NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Concept_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Concept_Beat_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Example_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Example_Beat_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Contrast_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Contrast_Beat_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Story_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Story_Beat_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Slow_Emphasis_Loop
+  NOVA_Teacher_Speaking_Loops_Slow_Emphasis_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Quick_Emphasis_Loop
+  NOVA_Teacher_Speaking_Loops_Quick_Emphasis_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Transition_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Transition_Beat_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Recap_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Recap_Beat_Loop_V2_Facial
+  NOVA_Teacher_Speaking_Loops_Instruction_Beat_Loop
+  NOVA_Teacher_Speaking_Loops_Instruction_Beat_Loop_V2_Facial
+
+Lesson Closure
+  NOVA_Teacher_Lesson_Closure_Review_Together
+  NOVA_Teacher_Lesson_Closure_Key_Takeaway
+  NOVA_Teacher_Lesson_Closure_Open_Floor_For_Questions
+  NOVA_Teacher_Lesson_Closure_Invite_Final_Questions
+  NOVA_Teacher_Lesson_Closure_Homework_Reminder
+  NOVA_Teacher_Lesson_Closure_Reflection_Prompt
+  NOVA_Teacher_Lesson_Closure_Farewell_Wave
+  NOVA_Teacher_Lesson_Closure_Thank_The_Class
+  NOVA_Teacher_Lesson_Closure_See_You_Next_Time
+  NOVA_Teacher_Lesson_Closure_End_Of_Lesson_Bow
+  NOVA_Teacher_Lesson_Closure_End_Of_Lesson_Bow_V2_Courteous_Bow
+
+Dedicated face-only morph clips (play with matching body speaking loop)
+  NOVA_Face_Teacher_Definition
+  NOVA_Face_Teacher_Concept
+  NOVA_Face_Teacher_Example
+  NOVA_Face_Teacher_Contrast
+  NOVA_Face_Teacher_Story
+  NOVA_Face_Teacher_Slow_Emphasis
+  NOVA_Face_Teacher_Quick_Emphasis
+  NOVA_Face_Teacher_Transition
+  NOVA_Face_Teacher_Recap
+  NOVA_Face_Teacher_Instruction

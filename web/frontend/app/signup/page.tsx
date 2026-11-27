@@ -14,7 +14,7 @@ export default async function Page({
   searchParams: Promise<{ next?: string }>;
 }) {
   const query = await searchParams;
-  const next = safeNextPath(query.next, undefined, '/classroom');
+  const next = safeNextPath(query.next, undefined, '/');
 
   if (getSupabasePublicEnv()) {
     let signedIn = false;

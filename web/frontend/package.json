@@ -8,9 +8,9 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "predev": "node scripts/prepare-nova-room.mjs && node scripts/generate-feature-assets.mjs",
+    "predev": "node scripts/prepare-teacher-room.mjs && node scripts/generate-feature-assets.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
-    "prebuild": "node scripts/prepare-nova-room.mjs && node scripts/generate-feature-assets.mjs",
+    "prebuild": "node scripts/prepare-teacher-room.mjs && node scripts/generate-feature-assets.mjs",
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint .",

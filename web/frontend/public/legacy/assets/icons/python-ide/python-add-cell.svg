@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Python Add Cell</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="21" width="84" height="61" rx="8" fill="#FFFFFF"/><path d="M35 38h47M35 51h34M35 64h25"/><circle cx="82" cy="84" r="21" fill="#9DD9C7"/><path d="M82 72v24M70 84h24"/></g>
-</svg>

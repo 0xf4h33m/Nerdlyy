@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Solo Mode</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#F0F5FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="40" cy="25" r="13" fill="#FFD166" stroke="#172747"/><path d="M15 67c0-17 10-27 25-27s25 10 25 27" fill="#8DB5F4" stroke="#172747" stroke-linecap="round"/></g>
-</svg>

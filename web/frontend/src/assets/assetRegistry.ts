@@ -1,7 +1,8 @@
 /** Canonical brand, UI, illustration, audio, animation, and 3D assets imported directly from `assets/`. */
 import logo from '../../../../assets/branding/nerdlyy/logos/primary/nerdlyy-logo-primary.png';
 import logoDark from '../../../../assets/branding/nerdlyy/logos/dark-mode/nerdlyy-logo-dark.png';
-import nova from '../../../../assets/branding/nerdlyy/nova_posture.jpeg';
+import teacher from '../../../../assets/branding/nerdlyy/teacher_posture.jpeg';
+import teacherCutout from '../../../../assets/branding/nerdlyy/teacher_posture_cutout.webp';
 import favicon from '../../../../assets/branding/nerdlyy/icons/favicon/nerdlyy-favicon.png';
 
 import roomModel from '../../../../assets/3d/room/room.glb';
@@ -25,7 +26,12 @@ import iconQuizChecklist from '../../../../assets/icons/ui/nerdlyy-icon-quiz-che
 import iconSparkles from '../../../../assets/icons/ui/nerdlyy-icon-sparkles.svg';
 import iconStudentCap from '../../../../assets/icons/ui/nerdlyy-icon-student-cap.svg';
 import iconVolumeHigh from '../../../../assets/icons/ui/nerdlyy-icon-volume-high.svg';
+import iconSpeaker from '../../../../assets/icons/ui/nerdlyy-icon-speaker.svg';
+import iconVolumeMute from '../../../../assets/icons/ui/nerdlyy-icon-volume-mute.svg';
+import iconThemeDark from '../../../../assets/icons/ui/nerdlyy-icon-theme-dark.svg';
+import iconThemeLight from '../../../../assets/icons/ui/nerdlyy-icon-theme-light.svg';
 import iconAtom from '../../../../assets/icons/ui/nerdlyy-icon-atom.svg';
+import iconCodeBrackets from '../../../../assets/icons/ui/nerdlyy-icon-code-brackets.svg';
 
 import profileIllustration from '../../../../assets/illustrations/onboarding/nerdlyy-illustration-step-profile.svg';
 import classroomIllustration from '../../../../assets/illustrations/onboarding/nerdlyy-illustration-step-classroom.svg';
@@ -34,6 +40,7 @@ import assistantVoice from '../../../../assets/illustrations/ai-assistant/nerdly
 import assistantStepByStep from '../../../../assets/illustrations/ai-assistant/nerdlyy-illustration-assistant-step-by-step.svg';
 import emptyMessagesIllustration from '../../../../assets/illustrations/empty-states/nerdlyy-illustration-empty-messages.svg';
 import successStateIllustration from '../../../../assets/illustrations/states/nerdlyy-illustration-success-state.svg';
+import noSearchResultsIllustration from '../../../../assets/illustrations/empty-states/nerdlyy-illustration-no-search-results.svg';
 
 import welcomeHalo from '../../../../assets/animations/svg/nerdlyy-anim-expanding-halo-svg.svg';
 import welcomeSparkle from '../../../../assets/animations/svg/nerdlyy-anim-floating-sparkle-svg.svg';
@@ -54,6 +61,7 @@ import glowHalo from '../../../../assets/vfx/emphasis/nerdlyy-vfx-emphasis-glow-
 import heroBurst from '../../../../assets/vfx/sparkles/nerdlyy-vfx-sparkle-hero-burst.svg';
 import dotCloud from '../../../../assets/backgrounds/abstract/nerdlyy-bg-dot-cloud.svg';
 import floatingSparkle from '../../../../assets/animations/svg/nerdlyy-anim-floating-sparkle-svg.svg';
+import pulseBarsWave from '../../../../assets/animations/svg/nerdlyy-anim-css-pulse-bars-wave-svg.svg';
 
 import sfxClickSoft from '../../../../assets/audio/ogg/nerdlyy-sfx-click-soft.ogg';
 import sfxSessionStart from '../../../../assets/audio/ogg/nerdlyy-sfx-session-start.ogg';
@@ -63,15 +71,24 @@ import sfxTaskSaved from '../../../../assets/audio/ogg/nerdlyy-sfx-task-saved.og
 import sfxDrawerOpen from '../../../../assets/audio/ogg/nerdlyy-sfx-transition-drawer-open.ogg';
 import sfxButtonPress from '../../../../assets/audio/ogg/nerdlyy-sfx-button-press.ogg';
 import sfxButtonHoverTick from '../../../../assets/audio/ogg/nerdlyy-sfx-button-hover-tick.ogg';
+import sfxButtonToggleOn from '../../../../assets/audio/ogg/nerdlyy-sfx-button-toggle-on.ogg';
+import sfxButtonToggleOff from '../../../../assets/audio/ogg/nerdlyy-sfx-button-toggle-off.ogg';
 
 export const brandAssets = {
   logo: { src: logo.src, width: logo.width, height: logo.height, alt: 'Nerdlyy' },
   logoDark: { src: logoDark.src, width: logoDark.width, height: logoDark.height, alt: 'Nerdlyy' },
-  nova: {
-    src: nova.src,
-    width: nova.width,
-    height: nova.height,
-    alt: 'NOVA, the Nerdlyy robotic teacher, standing with arms open',
+  teacher: {
+    src: teacher.src,
+    width: teacher.width,
+    height: teacher.height,
+    alt: 'Teacher, the Nerdlyy robotic teacher, standing with arms open',
+  },
+  // Same render with a real transparent background (no baked white box, no blend-mode tricks).
+  teacherCutout: {
+    src: teacherCutout.src,
+    width: teacherCutout.width,
+    height: teacherCutout.height,
+    alt: 'Teacher, the Nerdlyy robotic teacher, standing with arms open',
   },
   favicon: { src: favicon.src },
 } as const;
@@ -91,7 +108,7 @@ export const profileAssets = {
     src: assistantExplaining.src,
     width: 480,
     height: 360,
-    alt: 'NOVA teaching illustration',
+    alt: 'Teacher teaching illustration',
   },
   profileCardIcon: { src: iconProfileCard.src },
   studentCapIcon: { src: iconStudentCap.src },
@@ -114,7 +131,12 @@ export const uiAssets = {
     quizChecklist: iconQuizChecklist.src,
     sparkles: iconSparkles.src,
     volumeHigh: iconVolumeHigh.src,
+    speaker: iconSpeaker.src,
+    volumeMute: iconVolumeMute.src,
+    themeDark: iconThemeDark.src,
+    themeLight: iconThemeLight.src,
     atom: iconAtom.src,
+    codeBrackets: iconCodeBrackets.src,
   },
   illustrations: {
     classroom: classroomIllustration.src,
@@ -122,6 +144,7 @@ export const uiAssets = {
     assistantStepByStep: assistantStepByStep.src,
     emptyMessages: emptyMessagesIllustration.src,
     successState: successStateIllustration.src,
+    noSearchResults: noSearchResultsIllustration.src,
   },
   backgrounds: {
     warmCornerGlow: warmCornerGlow.src,
@@ -136,6 +159,7 @@ export const uiAssets = {
     pulsingDotRing: pulsingDotRing.src,
     sparkleCornerPair: sparkleCornerPair.src,
     floatingSparkle: floatingSparkle.src,
+    pulseBarsWave: pulseBarsWave.src,
   },
   vfx: {
     edgeGlow: edgeGlow.src,
@@ -154,6 +178,8 @@ export const audioAssets = {
   drawerOpen: sfxDrawerOpen,
   buttonPress: sfxButtonPress,
   buttonHoverTick: sfxButtonHoverTick,
+  buttonToggleOn: sfxButtonToggleOn,
+  buttonToggleOff: sfxButtonToggleOff,
 } as const;
 
 export const hologramPropAssets = [
@@ -168,8 +194,8 @@ export const hologramPropAssets = [
 export type HologramPropId = (typeof hologramPropAssets)[number]['id'];
 
 export const studioAssets = {
-  novaModel: '/generated/nova-room.glb',
-  novaRoomModel: '/generated/nova-room.glb',
+  teacherModel: '/generated/teacher-room.glb',
+  teacherRoomModel: '/generated/teacher-room.glb',
   roomModel: roomModel as string,
   roomPoster: roomPoster.src,
   roomPosterCompact: roomPosterCompact.src,

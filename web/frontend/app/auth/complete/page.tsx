@@ -10,5 +10,5 @@ export default async function Page({
   searchParams: Promise<{ next?: string; mode?: string }>;
 }) {
   const query = await searchParams;
-  return <AuthComplete nextPath={query.next ?? '/classroom'} mode={query.mode} />;
+  return <AuthComplete nextPath={query.next ?? '/'} mode={query.mode} />;
 }

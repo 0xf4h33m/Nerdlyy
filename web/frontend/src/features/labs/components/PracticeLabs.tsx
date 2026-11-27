@@ -131,8 +131,8 @@ export function PracticeLabs() {
               <p className={styles.progressStatus} aria-live="polite">{progressMessage}</p>
             </div>
             <img className={styles.heroIllustration} src={labsFeatureAssets.practiceQuestion} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-            <ButtonLink to="/studio" variant="secondary" icon={<Code2 aria-hidden="true" />}>
-              Open Code Studio
+            <ButtonLink to="/ide" variant="secondary" icon={<Code2 aria-hidden="true" />}>
+              Open Python IDE
             </ButtonLink>
           </div>
 

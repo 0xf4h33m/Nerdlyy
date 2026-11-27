@@ -64,7 +64,7 @@
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-white);
+  background: var(--surface-raised);
   box-shadow: var(--shadow-raised);
   animation: card-in 0.55s var(--ease-out) both;
 }
@@ -78,7 +78,7 @@
   gap: 0.75rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--surface-raised);
   color: var(--color-navy);
   font: inherit;
   font-size: var(--text-sm-plus);
@@ -159,7 +159,7 @@
   padding: 0 0.85rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--surface-raised);
   color: var(--color-navy);
   font-size: var(--text-base);
   transition:
@@ -351,4 +351,31 @@
 .googleButton:hover:not(:disabled) {
   border-color: var(--color-sky);
   box-shadow: 0 6px 18px -14px rgba(19, 37, 65, 0.25);
+}
+
+:global(:root[data-theme='dark']) .page {
+  background:
+    radial-gradient(50rem 28rem at 90% 0%, rgba(35, 64, 99, 0.42), transparent 66%),
+    radial-gradient(34rem 24rem at 2% 100%, rgba(255, 107, 80, 0.075), transparent 70%),
+    var(--color-warm-white);
+}
+:global(:root[data-theme='dark']) .googleButton:hover:not(:disabled),
+:global(:root[data-theme='dark']) .input:disabled {
+  background: var(--color-blue-pale);
+  color: var(--color-text);
+}
+:global(:root[data-theme='dark']) .previewNote {
+  border-color: rgba(255, 155, 134, 0.24);
+  background: rgba(255, 107, 80, 0.1);
+  color: #ffc0ad;
+}
+:global(:root[data-theme='dark']) .status {
+  border-color: rgba(141, 181, 244, 0.24);
+  background: var(--color-blue-pale);
+  color: #b9d4ff;
+}
+:global(:root[data-theme='dark']) .errorBox {
+  border-color: rgba(255, 170, 164, 0.28);
+  background: var(--semantic-danger-surface);
+  color: var(--semantic-danger);
 }

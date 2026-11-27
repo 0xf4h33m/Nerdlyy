@@ -6,7 +6,7 @@ import { RoomPlan } from '../../home/components/RoomPlan';
 import styles from './ClassroomPage.module.css';
 
 const states = [
-  { label: 'Ready', tone: 'ready', title: 'NOVA character', body: 'Modelled, rigged, and animated.' },
+  { label: 'Ready', tone: 'ready', title: 'Teacher character', body: 'Modelled, rigged, and animated.' },
   {
     label: 'Ready',
     tone: 'ready',
@@ -43,7 +43,7 @@ export default function ClassroomPage() {
           <PageHeader
             kicker="Classroom access"
             title="The room is built. The lesson is next."
-            intro="NOVA, the teaching room, and the lesson engines exist as working components. The live classroom opens when they are connected end to end."
+            intro="Teacher, the teaching room, and the lesson engines exist as working components. The live classroom opens when they are connected end to end."
           />
         </div>
       </div>

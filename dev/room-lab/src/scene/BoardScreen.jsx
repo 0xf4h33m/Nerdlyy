@@ -98,7 +98,7 @@ export default function BoardScreen({ visible, slide, slideIndex, brightness, mo
           <div className="board-live"><i /> PREDEFINED LESSON</div>
         </div>
         <SlideContent slide={slide} index={slideIndex} motion={motion} highlight={highlight} />
-        <div className="board-screen-footer"><span>NOVA / INTEGRATION TEST</span><span>{String(slideIndex + 1).padStart(2, '0')} — 05</span></div>
+        <div className="board-screen-footer"><span>Teacher / INTEGRATION TEST</span><span>{String(slideIndex + 1).padStart(2, '0')} — 05</span></div>
       </div>
     </Html>
   );

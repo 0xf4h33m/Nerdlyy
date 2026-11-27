@@ -49,7 +49,7 @@ export default async function Page({
     } catch {
       // A transient auth outage should not take the sign-in page down.
     }
-    if (signedIn) redirect(safeNextPath(query.next, undefined, '/classroom'));
+    if (signedIn) redirect(safeNextPath(query.next, undefined, '/'));
   }
 
   return <SignInPage nextPath={query.next} initialMessage={initialMessage} />;

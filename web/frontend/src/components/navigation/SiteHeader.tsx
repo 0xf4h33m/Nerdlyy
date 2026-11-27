@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, ChevronDown, LogOut, Menu, X } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Swords, Trophy, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -11,7 +11,25 @@ import { primaryNavigation } from '../../lib/navigation';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { ButtonLink } from '../ui/Button';
 import { Logo } from '../ui/Logo';
+import { ThemeToggle } from '../layout/ThemeToggle';
+import { SoundToggle } from '../layout/SoundToggle';
+import { playSfx } from '../../lib/audio/sfx';
 import styles from './SiteHeader.module.css';
+
+const SIDEBAR_EVENT = 'nerdlyy:sidebar-change';
+
+function subscribeSidebar(onChange: () => void) {
+  window.addEventListener(SIDEBAR_EVENT, onChange);
+  return () => window.removeEventListener(SIDEBAR_EVENT, onChange);
+}
+
+function getSidebarSnapshot(): boolean {
+  return document.documentElement.dataset.sidebarHidden === 'true';
+}
+
+function getServerSidebarSnapshot(): boolean {
+  return false;
+}
 
 type Account = {
   name: string;
@@ -57,6 +75,7 @@ function accountFrom(user: User, preferredName?: string): Account {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const sidebarHidden = useSyncExternalStore(subscribeSidebar, getSidebarSnapshot, getServerSidebarSnapshot);
   const [scrolled, setScrolled] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -71,6 +90,20 @@ export function SiteHeader() {
   const currentUserRef = useRef<User | null>(null);
 
   useLockBodyScroll(open);
+
+  const toggleSidebar = () => {
+    const next = !sidebarHidden;
+    const root = document.documentElement;
+    if (next) root.dataset.sidebarHidden = 'true';
+    else delete root.dataset.sidebarHidden;
+    try {
+      window.localStorage.setItem('nerdlyy-sidebar-hidden', next ? 'true' : 'false');
+    } catch {
+      // The current-tab layout still updates if storage is unavailable.
+    }
+    playSfx('buttonPress', 0.14);
+    window.dispatchEvent(new Event(SIDEBAR_EVENT));
+  };
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -197,9 +230,9 @@ export function SiteHeader() {
     return pathname === to;
   };
 
-  const navigation = account
-    ? [...primaryNavigation, { label: 'Profile', to: '/profile' }]
-    : primaryNavigation;
+  // Profile actions live in the top-right account control, not in the sidebar list.
+  const navigation = primaryNavigation;
+  const navigationIcons = [House, BookOpen, Code2, Swords, Trophy, DoorOpen, Info];
 
   const signOut = async () => {
     if (signingOut) return;
@@ -226,23 +259,61 @@ export function SiteHeader() {
 
   return (
     <header className={cx(styles.header, scrolled && styles.scrolled)}>
-      <div className={styles.inner}>
-        <Logo onClick={() => setOpen(false)} />
+      <aside
+        className={styles.sidebar}
+        aria-label="Nerdlyy navigation"
+        aria-hidden={sidebarHidden}
+        inert={sidebarHidden}
+      >
+        <Logo className={styles.sidebarLogo} onClick={() => setOpen(false)} />
 
         <nav className={styles.desktopNav} aria-label="Primary">
-          {navigation.map((item) => (
-            <Link
-              key={item.to}
-              href={item.to}
-              className={cx(styles.navLink, isActive(item.to) && styles.navLinkActive)}
-              aria-current={isActive(item.to) ? 'page' : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navigation.map((item, index) => {
+            const Icon = navigationIcons[index] ?? BookOpen;
+            return (
+              <Link
+                key={item.to}
+                href={item.to}
+                className={cx(styles.navLink, isActive(item.to) && styles.navLinkActive)}
+                aria-current={isActive(item.to) ? 'page' : undefined}
+              >
+                <Icon aria-hidden="true" className={styles.navIcon} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
+        <div className={styles.sidebarFoot}>
+          <span>LEARN · BUILD · EXPLORE</span>
+          <span className={styles.sidebarFootMark}>NERDLYY LEARNING SPACE</span>
+        </div>
+      </aside>
+
+      <div className={styles.topbar}>
+        <button
+          type="button"
+          className={styles.sidebarToggle}
+          onClick={toggleSidebar}
+          aria-label={sidebarHidden ? 'Show navigation sidebar' : 'Hide navigation sidebar'}
+          aria-pressed={sidebarHidden}
+          title={sidebarHidden ? 'Show navigation' : 'Hide navigation'}
+        >
+          {sidebarHidden ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+        </button>
+        <Logo className={styles.mobileBrand} onClick={() => setOpen(false)} />
+
         <div className={styles.actions}>
+          <ButtonLink
+            to="/classroom"
+            size="md"
+            icon={account ? <ArrowRight aria-hidden="true" /> : undefined}
+          >
+            {account ? 'Open classroom' : 'Start learning'}
+          </ButtonLink>
+          <SoundToggle compact />
+          <ThemeToggle compact />
+
           {account ? (
             <div className={styles.account} ref={accountRef}>
               <button
@@ -305,14 +376,6 @@ export function SiteHeader() {
               Sign in
             </Link>
           )}
-
-          <ButtonLink
-            to="/classroom"
-            size="md"
-            icon={account ? <ArrowRight aria-hidden="true" /> : undefined}
-          >
-            {account ? 'Open classroom' : 'Start learning'}
-          </ButtonLink>
         </div>
 
         <button
@@ -353,21 +416,27 @@ export function SiteHeader() {
           ) : null}
 
           <nav className={styles.mobileNav} aria-label="Mobile">
-            {navigation.map((item, index) => (
-              <Link
-                key={item.to}
-                href={item.to}
-                ref={index === 0 ? firstLinkRef : undefined}
-                className={cx(styles.mobileLink, isActive(item.to) && styles.mobileLinkActive)}
-                aria-current={isActive(item.to) ? 'page' : undefined}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navigation.map((item, index) => {
+              const Icon = navigationIcons[index] ?? BookOpen;
+              return (
+                <Link
+                  key={item.to}
+                  href={item.to}
+                  ref={index === 0 ? firstLinkRef : undefined}
+                  className={cx(styles.mobileLink, isActive(item.to) && styles.mobileLinkActive)}
+                  aria-current={isActive(item.to) ? 'page' : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
 
           <div className={styles.mobileActions}>
+            <SoundToggle />
+            <ThemeToggle />
             {account ? (
               <button
                 type="button"
@@ -392,7 +461,7 @@ export function SiteHeader() {
             </ButtonLink>
           </div>
 
-          <p className={styles.mobileNote}>NOVA is ready for your questions.</p>
+          <p className={styles.mobileNote}>Teacher is ready for your questions.</p>
         </div>
       ) : null}
     </header>

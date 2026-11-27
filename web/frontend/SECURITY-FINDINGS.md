@@ -1,67 +1,50 @@
-# Nerdlyy security findings — integration review
+# Nerdlyy security findings — current implementation
 
-Review date: 2026-11-26
-Scope: current local Nerdlyy integration, especially imported Physics/CS runtime, progress API, current Supabase migrations, NOVA API and classic Arena.
+Review date: 2026-11-27
+Scope: native Next.js learning routes, Physics/Computer Science content migration, Python runtime, Arena transport, Supabase-backed APIs and Teacher endpoints.
 
-This is an internal engineering review, not a claim of a formal penetration test. The tests in `scripts/legacy-audit/` use synthetic identities and data. No production learner data was accessed, and no migration was applied to the remote Supabase project.
+This is an engineering review, not a claim of a formal penetration test. The regression scripts use synthetic identities and data. No production learner data was accessed and no remote Supabase migration was applied during this migration.
 
-## High — classic Arena trusts unauthenticated room broadcasts
+## High — Arena sender identity and host authority are not server-bound
 
-**Affected:** `public/legacy/js/pages/multiplayer.js`, public Supabase Realtime channel `arena:<room-code>`.
+**Affected:** `src/features/arena/roomTransport.ts`, `src/features/arena/components/LiveArena.tsx`, and the Supabase Realtime room channel.
 
-**Evidence:** The classic Arena opens a public broadcast channel using the project publishable key. A room participant can publish application message types such as `host-change`, `room-close`, `kick`, `start`, `sync`, `round-end`, `match-end` and `submit`. The envelope contains a client-generated `from` identifier. The receiver can validate the syntax of that identifier, but cannot establish that the sender actually owns it or is the host.
+**Evidence:** The room channel name is derived from a six-character room code. Realtime envelopes contain a client-supplied `from` identifier, and the browser constructs that identifier from its own local player ID. The transport does not cryptographically bind the envelope to an authenticated room participant. The host accepts `hello` and `submit` payloads using client-supplied player IDs; non-host clients also process room snapshots without a server-verifiable host identity.
 
-**Impact:** A malicious participant who knows a room code can forge other participants, impersonate host control, kick/close a match for other clients, inject false scores/results, or manipulate client-side XP payout decisions. The server-side public lobby table protects room metadata ownership, but that does not authenticate the separate Realtime broadcast stream. Client-side message checks are not an authorization boundary.
+**Impact:** A participant who knows a room code may be able to forge another participant, submit on their behalf, or inject a forged host snapshot. Client-side roster checks and sanitisation are not an authorization boundary.
 
-**Current mitigation:** The client now validates message types and identifier syntax, sanitizes names/avatars/scores and snapshots, ignores remote admin claims, uses prototype-free state maps, and no longer broadcasts live source code. These changes reduce malformed-message, UI-injection and accidental data-leak risk; they do **not** solve sender/host authenticity.
+**Mitigations currently present:** `snapshotRoom()` projects submissions to bounded score/status fields and omits source code, solutions and probes. `applySubmission()` derives display names from the local roster, clamps test counts and recomputes code length. These reduce accidental disclosure and malformed values, but do not authenticate the sender.
 
-**Required architectural fix:** Move authoritative room membership, host role, round state, judging and payout calculation to a trusted server. Authenticate each participant using a short-lived room-scoped token or a private channel with server-enforced RLS. The server must bind transport identity to the authenticated participant and reject host-only events from non-hosts. The server must own round sequence numbers and result finalization; never award XP from a client-supplied payout. Keep the guest-by-room-code UX only if the server validates an explicit guest capability and rate-limits room joins.
+**Required fix:** Move membership, host identity, round state, judging and result finalization to a trusted server. Bind every event to a verified Supabase user or short-lived room-scoped capability. The server must own room sequence numbers and payout decisions. Do not treat client-supplied `from`, `player.id`, host flags or snapshots as proof of identity.
 
-**Release status:** Open. Do not describe classic Arena wagers or competitive results as cheat-proof until this is redesigned.
+**Release status:** Open. Do not describe competitive Arena results or XP wagers as cheat-proof. The current-browser Arena is functional, but its peer authority is not yet secure.
 
-## Fixed — cross-player source-code disclosure during a live round
+## Verified Arena protocol protections
 
-The submit object kept the source code locally for post-round reveal, but the client sent the entire object over the live broadcast. The wire serializer now sends only the score/status summary. Incoming submissions and placements are projected into bounded numeric summaries bound to the current peer roster; arbitrary properties and client-supplied names are discarded. Regressions: `arena-source-privacy.cjs` and `arena-wire-validation.cjs`.
+- Room snapshots omit source code, reference solutions and probe payloads.
+- Submission projection binds names to the room roster and bounds score/time fields.
+- Unknown player IDs are ignored by the local match reducer.
+- Pure match rules keep race, golf, HP and royale calculations deterministic.
 
-## Fixed — cross-participant XSS through Arena reactions
+Regression coverage: `scripts/security-regression/arena-protocol-regression.cjs` and `arena-payout-unit.cjs`. These cover data projection and local match rules; they do not prove remote sender authenticity.
 
-The `react` event accepted an arbitrary emote and rendered it inside `innerHTML`. A participant could use markup/event-handler text as a reaction. The accepted emote set is now restricted to the six built-in reactions; output is escaped, message IDs are validated before map/selector use, names are clipped, and reaction maps have null prototypes. Regressions: `arena-reaction-security.cjs` and `arena-reaction-xss.cjs`.
+## Verified request and cost controls
 
-## Fixed — account-crossing progress sync
+- Mutating API routes use the shared same-origin guard. It compares Origin/Referer to the direct Host authority, rejects cross-site Fetch Metadata and fails closed when origin metadata is absent.
+- Bearer-only room APIs verify presented Supabase tokens and do not fall back to a different SSR cookie identity. Other routes may explicitly opt into the SSR cookie session.
+- Both model-execution entry points consume the server-side AI quota before Brain creation/execution. Guest quotas are IP-keyed and process-local, so they are best-effort rather than a distributed hard limit.
+- Public leaderboard entries are opt-in and rankings are computed by the Supabase RPC, not by client-submitted score claims.
+- Subject-progress data is served through authenticated native learning endpoints.
 
-The legacy progress document was global to the browser origin. Switching between signed-in accounts could upload the prior account's private notes/bookmarks to the next account. Local snapshots are now separated by authenticated user ID. The write/delete APIs require the expected user ID to match the validated bearer-token identity. Regression: `progress-sync-regression.cjs` and `request-supabase-regression.cjs`.
+Regression coverage: `request-origin-regression.cjs`, `request-supabase-regression.cjs`, `ai-entrypoint-quota-regression.cjs`, and `guest-ai-quota-regression.cjs`.
 
-## Fixed — local reset/cloud wipe being undone by automatic sync
+## Migration / activation status
 
-A cloud wipe could be followed by a focus/visibility sync that uploaded the same local document again. A local reset could similarly be repopulated by the monotonic merge. Automatic sync is paused after these operations; the user must deliberately invoke Sync Now to resume. Regression: `progress-sync-regression.cjs`.
-
-## Fixed — cross-device deletions resurrected
-
-The monotonic merge used to preserve additions but also resurrected deleted lesson marks, lab completions, bookmarks and saved snippets. Timestamped tombstones now carry intentional deletions across devices and allow a later re-add to win. The server RPC also checks the final merged document size (1 MiB) so individually valid incoming/local documents cannot merge into an oversized row. Regressions: `progress-sync-regression.cjs` plus the isolated PostgreSQL progress-size test.
-
-## Fixed — leaderboard subject ranks calculated from the wrong subset
-
-The client previously sorted Physics and Computer rankings from the global top-300 subset, which could give incorrect ranks. The pending SQL migration now computes independent Global/Physics/CS rank windows and returns each tab's own top 300 plus the viewer's true personal rank.
-
-## Fixed — legacy static-client authentication did not match Next SSR cookies
-
-Imported HTML pages stored their Supabase session in a separate localStorage session. API routes originally looked only for Next.js SSR cookies, producing 401 for a learner who appeared signed in to an imported page. Static pages now load current public config and send the Supabase access token; the server verifies that token with the public project key and continues to rely on RLS. Legacy routes do not fall back to a stale SSR cookie from another signed-in account. Regression: `request-supabase-regression.cjs`.
-
-## Fixed — cross-origin request checks trusted forwarded host metadata
-
-The CSRF helper formerly expanded its allow-list using forwarded headers. The helper now compares Origin/Referer to the direct Host authority and effective scheme (without trusting client-supplied forwarded-host), rejects cross-site Fetch Metadata, and fails closed when no origin metadata is supplied. The real-browser same-origin local POST regression was reproduced and corrected. Regression: `request-origin-regression.cjs`.
-
-## Fixed — client-only AI quota could be bypassed
-
-The local browser counter was not an authoritative cost control. A new pending migration adds server-side, per-account, serialized quotas of 6/minute, 40/hour and 80/day for signed-in learners. Concurrent PostgreSQL tests allowed exactly six of twelve simultaneous requests, and the quota log is not directly readable by anon/authenticated users. Guests have a separate 6/minute and 30/day IP-keyed in-memory bucket; it is process-local and can reset or be split across serverless instances, so it is best-effort rather than a hard distributed cost ceiling. The account quota migration is pending remote apply. Regression: `guest-ai-quota-regression.cjs`.
-
-## Remaining activation / validation
-
-Four migrations are present in the local repository and were tested on a temporary PostgreSQL 18 database, not on the user's remote Supabase project:
+The following migrations are in the local repository and were tested on a temporary PostgreSQL 18 database, not on the remote Supabase project:
 
 1. `20261126160000_subject_progress_sync.sql`
 2. `20261126173000_classic_arena_lobby.sql`
 3. `20261126180000_subject_leaderboard_optin.sql`
 4. `20261126190000_ai_request_quota.sql`
 
-Remote deployment and live signed-in end-to-end tests remain unperformed. The classic Arena authorization flaw remains open regardless of these migrations.
+Remote deployment and signed-in end-to-end verification remain separate tasks. The Arena sender-authentication issue remains open regardless of these migrations.

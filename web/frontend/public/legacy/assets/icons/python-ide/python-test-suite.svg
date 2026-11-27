@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Python Test Suite</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 23h52v17H38z" fill="#FFD166"/><rect x="25" y="40" width="78" height="66" rx="8" fill="#FFFFFF"/><path d="M38 57l5 5 8-9M59 58h28M38 78l5 5 8-9M59 79h28"/></g>
-</svg>

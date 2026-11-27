@@ -1,4 +1,11 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { LiveArena } from '../../../src/features/arena/components/LiveArena';
 
-export const metadata = { title: 'Classic Arena — Nerdlyy', description: 'Open the preserved classic Nerdlyy multiplayer Arena experience.' };
-export default function ClassicArenaRoute() { redirect('/legacy/multiplayer-legacy.html'); }
+export const metadata: Metadata = {
+  title: 'Classic Arena — Nerdlyy',
+  description: 'The classic Nerdlyy Python Arena modes in the current Nerdlyy interface.',
+};
+
+export default function ClassicArenaRoute() {
+  return <LiveArena />;
+}

@@ -1,4 +1,11 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { NerdlyyIDE } from '../../src/features/ide/components/NerdlyyIDE';
 
-export const metadata = { title: 'Python IDE', description: 'A full browser-based Python IDE with files, terminal, debugging and package support.' };
-export default function IdeRoute() { redirect('/legacy/cs-playground.html'); }
+export const metadata: Metadata = {
+  title: 'Python IDE — Nerdlyy',
+  description: 'A full browser-based Python IDE with files, terminal, debugging and package support.',
+};
+
+export default function IdeRoute() {
+  return <NerdlyyIDE />;
+}

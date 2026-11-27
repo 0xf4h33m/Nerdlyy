@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Breadcrumbs</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#F2F5FA"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M10 22h60M10 40h60M10 58h60" stroke="#172747" stroke-width="4" stroke-linecap="round"/><path d="M26 14l8 8-8 8M46 32l8 8-8 8" fill="none" stroke="#FF6B50" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="50" width="24" height="16" rx="3" fill="#8DB5F4"/></g>
-</svg>

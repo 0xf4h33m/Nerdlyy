@@ -11,7 +11,7 @@ export function Hero() {
         <div className={styles.copy}>
           <p className={styles.eyebrow}>
             <span className={styles.dot} aria-hidden="true" />
-            Meet NOVA — your teaching companion
+            Meet Teacher — your teaching companion
           </p>
 
           <h1 id="hero-title" className={styles.title}>
@@ -22,7 +22,7 @@ export function Hero() {
           </h1>
 
           <p className={styles.lede}>
-            NOVA teaches through conversation — listening, explaining, and working through the
+            Teacher teaches through conversation — listening, explaining, and working through the
             idea on the board until it lands.
           </p>
 
@@ -30,8 +30,8 @@ export function Hero() {
             <ButtonLink to="/classroom" size="lg" icon={<ArrowRight aria-hidden="true" />}>
               Start learning
             </ButtonLink>
-            <ButtonLink to="/about#nova" variant="secondary" size="lg">
-              Meet NOVA
+            <ButtonLink to="/about#teacher" variant="secondary" size="lg">
+              Meet Teacher
             </ButtonLink>
           </div>
 
@@ -48,16 +48,16 @@ export function Hero() {
           <img className={styles.heroBurst} src={uiAssets.vfx.heroBurst} alt="" aria-hidden="true" />
           <img className={styles.floatingSparkle} src={uiAssets.animations.floatingSparkle} alt="" aria-hidden="true" />
           <img
-            className={styles.nova}
-            src={brandAssets.nova.src}
-            alt={brandAssets.nova.alt}
-            width={brandAssets.nova.width}
-            height={brandAssets.nova.height}
+            className={styles.teacher}
+            src={brandAssets.teacherCutout.src}
+            alt={brandAssets.teacherCutout.alt}
+            width={brandAssets.teacherCutout.width}
+            height={brandAssets.teacherCutout.height}
             fetchPriority="high"
             decoding="async"
           />
           <p className={styles.nameplate}>
-            <span className={styles.name}>NOVA</span>
+            <span className={styles.name}>Teacher</span>
             <span className={styles.role}>Teaching companion</span>
           </p>
         </div>

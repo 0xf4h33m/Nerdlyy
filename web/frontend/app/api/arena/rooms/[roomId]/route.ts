@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../../../src/lib/supabase/server';
+import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,8 +13,7 @@ function response(body: unknown, status = 200) {
 }
 
 function hasSafeOrigin(request: NextRequest) {
-  const origin = request.headers.get('origin');
-  return !origin || new URL(origin).origin === request.nextUrl.origin;
+  return isSameOriginRequest(request);
 }
 
 export async function GET(

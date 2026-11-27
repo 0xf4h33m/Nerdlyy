@@ -9,7 +9,7 @@
     "@nerdlyy/voice": "file:../../../voice",
     "@nerdlyy/renderer": "file:../../../renderer",
     "@nerdlyy/board": "file:../../../board",
-    "@nerdlyy/nova-animation": "file:../../../nova-animation",
+    "@nerdlyy/teacher-animation": "file:../../../teacher-animation",
     "@nerdlyy/session-sync": "file:../../../session-sync",
     "@nerdlyy/room-controller": "file:../../../room-controller",
     "@nerdlyy/learning": "file:../../../learning",

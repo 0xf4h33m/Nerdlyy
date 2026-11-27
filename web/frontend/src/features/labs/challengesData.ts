@@ -1,4 +1,4 @@
-import { runPythonCode } from '../studio/pythonRunner';
+import { runPythonCode } from '../ide/pythonRunner';
 import { type PracticeChallenge, type TestCaseOutcome } from './challengeCatalog';
 
 export { PRACTICE_CHALLENGES } from './challengeCatalog';

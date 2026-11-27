@@ -1,11 +1,20 @@
 .site {
+  --sidebar-width: 15rem;
   display: flex;
   min-height: 100vh;
   flex-direction: column;
 }
 
 .main {
+  min-width: 0;
   flex: 1;
+  margin-left: var(--sidebar-width);
+  padding-top: var(--header-height);
+}
+
+.standaloneMain {
+  width: 100%;
+  min-height: 100vh;
 }
 
 .main:focus,
@@ -26,7 +35,7 @@
   z-index: 100;
   padding: 0.65rem 1rem;
   border-radius: var(--radius-sm);
-  background: var(--color-navy);
+  background: var(--color-navy-deep);
   color: var(--color-white);
   font-size: var(--text-sm-plus);
   font-weight: 600;
@@ -36,4 +45,29 @@
 
 .skipLink:focus {
   transform: translateY(0);
+}
+
+@media (max-width: 1120px) and (min-width: 920px) {
+  .site {
+    --sidebar-width: 13.5rem;
+  }
+}
+
+@media (max-width: 919px) {
+  .site {
+    --sidebar-width: 0px;
+  }
+
+  .main {
+    margin-left: 0;
+    padding-top: var(--header-height);
+  }
+}
+
+:global(html[data-sidebar-hidden='true']) .main {
+  margin-left: 0;
+}
+
+.main {
+  transition: margin-left 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }

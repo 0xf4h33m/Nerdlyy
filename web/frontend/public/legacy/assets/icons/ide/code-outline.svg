@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Code Outline</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#F2F5FA"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M40 9L70 25 40 41 10 25z" fill="#8DB5F4" stroke="#172747" stroke-width="5" stroke-linejoin="round"/><path d="M10 40l30 16 30-16M10 54l30 16 30-16" fill="none" stroke="#172747" stroke-width="5" stroke-linejoin="round"/><path d="M25 33l15 8 15-8" stroke="#FF6B50" stroke-width="5"/></g>
-</svg>

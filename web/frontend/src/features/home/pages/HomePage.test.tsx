@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import HomePage from './HomePage';
 
 describe('HomePage', () => {
-  it('presents the hero, NOVA, and the primary route into the classroom', () => {
+  it('presents the hero, Teacher, and the primary route into the classroom', () => {
     render(
       <MemoryRouter>
         <HomePage />
@@ -16,7 +16,7 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByAltText(/NOVA, the Nerdlyy robotic teacher, standing with arms open/i),
+      screen.getByAltText(/Teacher, the Nerdlyy robotic teacher, standing with arms open/i),
     ).toBeInTheDocument();
 
     const startLinks = screen.getAllByRole('link', { name: /start learning/i });

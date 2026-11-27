@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Challenge Complete</title>
-<style>
-.complete{transform-origin:210px 140px;animation:complete-in 1.5s cubic-bezier(.2,.8,.2,1) infinite}@keyframes complete-in{0%,100%{transform:translateY(4px) scale(.98)}50%{transform:translateY(-4px) scale(1.015)}}
-@media (prefers-reduced-motion: reduce) { .motion { animation: none !important; transform: none !important; opacity: 1 !important; } }
-</style><g class="motion complete"><rect x="92" y="57" width="236" height="169" rx="23" fill="#FFFFFF" stroke="#172747" stroke-width="5"/><rect x="116" y="82" width="188" height="18" rx="9" fill="#DCE6F4"/><rect x="116" y="113" width="139" height="13" rx="6" fill="#DCE6F4"/><circle cx="210" cy="170" r="31" fill="#9DD9C7" stroke="#172747" stroke-width="4"/><path d="M193 170l12 12 23-27" fill="none" stroke="#172747" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M356 49l8 17 19 3-14 13 3 19-16-9-17 9 4-19-14-13 19-3z" fill="#FFD166" stroke="#172747" stroke-width="3"/><circle cx="78" cy="205" r="8" fill="#FF6B50"/><circle cx="345" cy="232" r="7" fill="#8DB5F4"/></g></svg>

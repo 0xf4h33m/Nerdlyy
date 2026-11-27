@@ -82,3 +82,28 @@
     gap: 0.35rem;
   }
 }
+
+@media (min-width: 920px) {
+  .footer {
+    margin-left: var(--sidebar-width, 15rem);
+  }
+}
+
+@media (max-width: 919px) {
+  .footer {
+    margin-left: 0;
+  }
+}
+
+:global(html[data-sidebar-hidden='true']) .footer {
+  margin-left: 0;
+}
+
+@media (min-width: 920px) {
+  .footer {
+    transition: margin-left 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer { transition: none; }
+}

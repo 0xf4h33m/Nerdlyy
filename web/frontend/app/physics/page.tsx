@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
-
-export const metadata = { title: 'Physics', description: 'The complete Nerdlyy Physics learning environment.' };
-export default function PhysicsRoute() { redirect('/legacy/physics.html'); }
+import type { Metadata } from 'next';
+import { PhysicsCatalogPage } from '../../src/features/physics/components/PhysicsCatalogPage';
+export const metadata: Metadata = { title: 'Physics · Nerdlyy', description: 'The complete Intermediate Physics syllabus and interactive laboratories.' };
+export default function PhysicsPage() { return <PhysicsCatalogPage />; }

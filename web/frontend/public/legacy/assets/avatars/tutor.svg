@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
-<title>Tutor Avatar</title>
-<circle cx="256" cy="256" r="246" fill="#F0F5FC"/><circle cx="256" cy="256" r="185" fill="#8DB5F4" fill-opacity=".35"/><path d="M132 440C145 350 192 323 256 323C320 323 367 350 380 440" fill="#FF6B50"/><path d="M171 216C171 143 213 106 256 106C299 106 341 143 341 216V250C341 303 304 343 256 343C208 343 171 303 171 250V216Z" fill="#F3C7A5"/><path d="M165 218C151 133 203 78 265 85C324 91 361 142 344 224L326 198L304 153C264 180 219 187 177 178Z" fill="#172747"/><circle cx="219" cy="235" r="9" fill="#172747"/><circle cx="293" cy="235" r="9" fill="#172747"/><path d="M228 278Q256 298 284 278" stroke="#172747" stroke-width="8" stroke-linecap="round"/><path d="M116 154l9 20 21 9-21 9-9 20-9-20-21-9 21-9 9-20Z" fill="#FFD166"/>
-</svg>

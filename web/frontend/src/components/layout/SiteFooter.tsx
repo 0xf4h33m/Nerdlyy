@@ -23,7 +23,7 @@ export function SiteFooter() {
 
       <div className={styles.bottom}>
         <p>© {new Date().getFullYear()} Nerdlyy</p>
-        <p>Learn at your own pace with NOVA.</p>
+        <p>Learn at your own pace with Teacher.</p>
       </div>
     </footer>
   );

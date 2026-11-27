@@ -9,7 +9,7 @@ export const PROJECTILE_LESSON = {
       eyebrow: 'PHYSICS · KINEMATICS',
       title: 'Projectile Motion',
       body: 'One launch. Two independent directions. One curved path.',
-      tag: 'NOVA · TEACHING LAB',
+      tag: 'Teacher · TEACHING LAB',
     },
     {
       type: 'intro',
@@ -45,22 +45,22 @@ export const PROJECTILE_LESSON = {
     },
   ],
   timeline: [
-    { at: 0, id: 'room-loaded', label: 'Load room and position NOVA', kind: 'loaded' },
-    { at: 1100, id: 'nova-greeting', label: 'NOVA greeting wave', kind: 'animation', lane: 'body', clip: 'NOVA_Teacher_Welcome_Gentle_Hello_Wave', loop: false },
+    { at: 0, id: 'room-loaded', label: 'Load room and position Teacher', kind: 'loaded' },
+    { at: 1100, id: 'teacher-greeting', label: 'Teacher greeting wave', kind: 'animation', lane: 'body', clip: 'NOVA_Teacher_Welcome_Gentle_Hello_Wave', loop: false },
     { at: 2800, id: 'board-title', label: 'Show lesson title', kind: 'board', slide: 0 },
     { at: 5600, id: 'board-introduction', label: 'Display the introduction', kind: 'board', slide: 1 },
     { at: 9100, id: 'board-projectile-diagram', label: 'Display projectile diagram', kind: 'diagram', slide: 2 },
     { at: 12800, id: 'highlight-velocity', label: 'Highlight velocity vectors', kind: 'highlight', slide: 3, target: 'velocity' },
-    { at: 17000, id: 'nova-explains', label: 'NOVA explains with facial animation', kind: 'paired-animation', bodyClip: 'NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop_V2_Facial', faceClip: 'NOVA_Face_Teacher_Definition' },
+    { at: 17000, id: 'teacher-explains', label: 'Teacher explains with facial animation', kind: 'paired-animation', bodyClip: 'NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop_V2_Facial', faceClip: 'NOVA_Face_Teacher_Definition' },
     { at: 23500, id: 'hologram-activate', label: 'Activate projectile hologram', kind: 'hologram-on' },
     { at: 26400, id: 'hologram-demonstration', label: 'Animate the 3D trajectory', kind: 'hologram-motion' },
     { at: 33500, id: 'hologram-deactivate', label: 'Deactivate and reset hologram', kind: 'hologram-off' },
     { at: 36500, id: 'board-completion', label: 'Show completion message', kind: 'board', slide: 4 },
-    { at: 40200, id: 'nova-idle', label: 'Return NOVA to idle', kind: 'reset-motion' },
+    { at: 40200, id: 'teacher-idle', label: 'Return Teacher to idle', kind: 'reset-motion' },
   ],
 };
 
-export const NOVA_ROLE_CANDIDATES = {
+export const TEACHER_ROLE_CANDIDATES = {
   idle: ['NOVA_Idle_Loop_HandDynamics', 'NOVA_Idle_Loop'],
   greeting: ['NOVA_Teacher_Welcome_Gentle_Hello_Wave', 'NOVA_Greeting_Wave'],
   listening: ['NOVA_Listening', 'NOVA_Teacher_Listening_Thinking_Listen_Attentively'],
@@ -71,9 +71,9 @@ export const NOVA_ROLE_CANDIDATES = {
   faceSpeaking: ['NOVA_Face_Teacher_Definition', 'NOVA_Speaking_Loop_Face'],
 };
 
-export function makeAvailableNovaRegistry(clips) {
+export function makeAvailableTeacherRegistry(clips) {
   const names = new Set(clips.map((clip) => clip.name));
   return Object.fromEntries(
-    Object.entries(NOVA_ROLE_CANDIDATES).map(([role, candidates]) => [role, candidates.find((name) => names.has(name)) ?? null]),
+    Object.entries(TEACHER_ROLE_CANDIDATES).map(([role, candidates]) => [role, candidates.find((name) => names.has(name)) ?? null]),
   );
 }

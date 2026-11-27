@@ -8,13 +8,13 @@
 
 The project remains a collection of independently useful component work, not a single application repository. The AI-system organization task moved the existing Brain package into `ai-system/brain/`, preserving its embedded Git repository and uncommitted work. Text, Voice, Renderer, and Shared locations are responsibility documentation only; no engines or shared contracts were fabricated.
 
-The project root still has no Git repository or production backend. `ai-system/brain/` remains an independent Git repository, not a root monorepo. The move was explicitly requested and did not flatten or replace Git history. Assets, NOVA, Teaching Room, and room-lab remain in their original locations.
+The project root still has no Git repository or production backend. `ai-system/brain/` remains an independent Git repository, not a root monorepo. The move was explicitly requested and did not flatten or replace Git history. Assets, Teacher, Teaching Room, and room-lab remain in their original locations.
 
 ## Top-level inventory
 
 | Path | Purpose and current status |
 |---|---|
-| assets/ | Canonical asset library (about 148 MB). Includes the manifest, audit reports, integration guide, reusable 2D/3D/audio/motion assets, and NOVA/room source and runtime artifacts. |
+| assets/ | Canonical asset library (about 148 MB). Includes the manifest, audit reports, integration guide, reusable 2D/3D/audio/motion assets, and Teacher/room source and runtime artifacts. |
 | ai-system/ | AI-system organization root with the independent `brain/` package, docs-only Text/Voice/Renderer boundaries, and workspace documentation. |
 | ai-system/brain/ | Standalone Git repository for @nerdlyy/brain (about 101 MB including dependencies and dist). TypeScript source, tests, examples, docs, and package metadata are present. |
 | dev/room-lab/ | Private Vite/React/Three development prototype (about 298 MB including dependencies, build output, and test artifacts). It is not the production web app. |
@@ -57,9 +57,9 @@ The current validator checked 1,207 asset files. It reported zero missing manife
 
 The manifest is the library lookup contract. Product code should resolve assets by stable ID or taxonomy, preferably through a build-time typed index, rather than hardcoding library paths.
 
-## NOVA source and runtime inventory
+## Teacher source and runtime inventory
 
-Canonical NOVA location: assets/3d/characters/nova/all/
+Canonical Teacher location: assets/3d/characters/teacher/all/
 
 | Artifact | Verified structure |
 |---|---|
@@ -77,7 +77,7 @@ Canonical room location: assets/3d/room/
 
 | Artifact | Verified structure |
 |---|---|
-| room.blend | Editable Blender source with 132 meshes, nine lights, 26 room materials, nine cameras, board collections, table collections, NOVA instance data, and stage architecture. |
+| room.blend | Editable Blender source with 132 meshes, nine lights, 26 room materials, nine cameras, board collections, table collections, Teacher instance data, and stage architecture. |
 | nerdlly_teaching_room_v2.glb | glTF 2.0 runtime export with 58 nodes/meshes, 26 materials, 10 textures, and four images. |
 | textures/ | Room logo and floor/wall material maps. |
 | renders_v2/ | Rendered QA/reference images, not runtime inputs. |
@@ -107,7 +107,7 @@ The lab is useful evidence of intended integration, but its current failed healt
 | dev/room-lab/test-results/ | Generated test output; currently contains a failed trace/video/screenshot context | Retain while diagnosing; clean only through the owning test workflow. |
 | .playwright-mcp/ | Historical diagnostic capture | Preserve until its retention policy is agreed; do not ship. |
 | nova_export_full_glb.py.bak | Historical script backup | Keep pending source-control/retention decision; do not execute as canonical exporter. |
-| Download-directory NOVA .blend files | Out-of-project candidates | Not treated as canonical because their relationship to the current assets has not been verified. |
+| Download-directory Teacher .blend files | Out-of-project candidates | Not treated as canonical because their relationship to the current assets has not been verified. |
 
 ## Duplicates and preservation
 
@@ -140,7 +140,7 @@ In particular:
 ## Completion criteria for the initial discovery and follow-up organization
 
 - Root documentation added without moving or regenerating assets: complete.
-- Asset, NOVA, room, Brain, tests, and configuration located: complete.
+- Asset, Teacher, room, Brain, tests, and configuration located: complete.
 - Actual broken references and documentation drift identified: complete; the verified room-lab symlink is repaired and its build is green.
 - AI-system organization: complete by explicit user request; Brain history and in-progress work were preserved during relocation.
 - Root monorepo conversion: still deferred; the project root remains outside Git.

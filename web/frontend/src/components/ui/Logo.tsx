@@ -18,10 +18,19 @@ export function Logo({ className, onClick }: LogoProps) {
       onClick={onClick}
     >
       <img
+        className={styles.logoLight}
         src={brandAssets.logo.src}
         alt=""
         width={brandAssets.logo.width}
         height={brandAssets.logo.height}
+        decoding="async"
+      />
+      <img
+        className={styles.logoDark}
+        src={brandAssets.logoDark.src}
+        alt=""
+        width={brandAssets.logoDark.width}
+        height={brandAssets.logoDark.height}
         decoding="async"
       />
     </Link>

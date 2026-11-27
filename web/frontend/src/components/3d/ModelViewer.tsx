@@ -19,10 +19,33 @@ type ModelViewerProps = {
   autoRotate?: boolean;
   extraModel?: { src: string; offset: string; scale: string; orientation?: string };
   hotspot?: ReactNode;
+  onViewerReady?: (viewer: ModelViewerAnimationHost) => void;
+  loadingOverlay?: ReactNode;
   posterFit?: 'contain' | 'cover';
+  environmentImage?: string;
+  exposure?: number;
+  toneMapping?: 'auto' | 'aces' | 'agx' | 'commerce' | 'neutral' | 'reinhard' | 'cineon' | 'linear' | 'none';
+  shadowIntensity?: number;
+  shadowSoftness?: number;
 };
 
-type ViewerElement = HTMLElement & {
+export type ModelViewerAnimationHost = HTMLElement & {
+  readonly availableAnimations: string[];
+  readonly appendedAnimations: string[];
+  appendAnimation: (name: string, options?: {
+    modelIndex?: number;
+    repetitions?: number | null;
+    weight?: number;
+    timeScale?: number;
+    fade?: boolean | number;
+  }) => void;
+  detachAnimation: (name: string, options?: {
+    modelIndex?: number;
+    fade?: boolean | number;
+  }) => void;
+};
+
+type ViewerElement = ModelViewerAnimationHost & {
   src: string;
   poster: string;
   alt: string;
@@ -33,6 +56,9 @@ type ViewerElement = HTMLElement & {
   interactionPrompt: string;
   shadowIntensity: number;
   environmentImage: string;
+  exposure: number;
+  toneMapping: 'auto' | 'aces' | 'agx' | 'commerce' | 'neutral' | 'reinhard' | 'cineon' | 'linear' | 'none';
+  shadowSoftness: number;
   autoRotate: boolean;
   rotationPerSecond: string;
   cameraOrbit: string;
@@ -53,13 +79,38 @@ type ExtraModelElement = HTMLElement & {
   scale: string;
 };
 
-export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTarget, cameraControls = true, fieldOfView, minCameraOrbit, maxCameraOrbit, maxFieldOfView, loading = 'lazy', autoRotate = false, extraModel, hotspot, posterFit = 'cover' }: ModelViewerProps) {
+export function ModelViewer({
+  src,
+  poster,
+  alt,
+  className,
+  cameraOrbit,
+  cameraTarget,
+  cameraControls = true,
+  fieldOfView,
+  minCameraOrbit,
+  maxCameraOrbit,
+  maxFieldOfView,
+  loading = 'lazy',
+  autoRotate = false,
+  extraModel,
+  hotspot,
+  onViewerReady,
+  loadingOverlay,
+  posterFit = 'cover',
+  environmentImage = 'neutral',
+  exposure = 1,
+  toneMapping = 'auto',
+  shadowIntensity = 0.7,
+  shadowSoftness = 0.9,
+}: ModelViewerProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLElement>(null);
   const extraRef = useRef<HTMLElement>(null);
   const [loaderFailed, setLoaderFailed] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
   const extraSrc = extraModel?.src;
+  const initialCameraOrbit = useRef(cameraOrbit);
   const extraOffset = extraModel?.offset;
   const extraScale = extraModel?.scale;
   const extraOrientation = extraModel?.orientation;
@@ -68,41 +119,75 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
     const element = host.current;
     const viewerElement = viewerRef.current as ViewerElement | null;
     if (!element || !viewerElement) return;
+
     let cancelled = false;
     let handleLoad: (() => void) | undefined;
     let handleError: (() => void) | undefined;
     let handleCameraChange: (() => void) | undefined;
+    let handleEnvironmentChange: (() => void) | undefined;
+    let environmentFallbackTimer: number | undefined;
+    let modelReady = false;
+    let environmentReady = environmentImage === 'neutral';
+    let readyNotified = false;
+
+    const revealWhenReady = (viewerElement: ViewerElement) => {
+      if (cancelled || readyNotified || !modelReady || !environmentReady) return;
+      readyNotified = true;
+      if (environmentFallbackTimer !== undefined) {
+        window.clearTimeout(environmentFallbackTimer);
+        environmentFallbackTimer = undefined;
+      }
+      setModelLoaded(true);
+      onViewerReady?.(viewerElement);
+    };
+
     const loadViewer = async () => {
       try {
         const modelViewerModule = await import('@google/model-viewer');
         if (cancelled) return;
-        // This pinned model-viewer build bundles MeshoptDecoder internally;
-        // its static location setting opts the loader into EXT_meshopt_compression.
+
+        // Configure Meshopt before any GLB source is assigned.
         modelViewerModule.ModelViewerElement.meshoptDecoderLocation = '/generated/meshopt-decoder.js';
-        const setExtraModel = () => {
+
+        const prepareExtraModel = () => {
           if (!extraSrc || !extraRef.current) return;
           const extraElement = extraRef.current as ExtraModelElement;
-          const theta = viewerElement.getCameraOrbit().theta * 180 / Math.PI;
           extraElement.offset = extraOffset ?? '';
           extraElement.scale = extraScale ?? '';
-          extraElement.orientation = getFacingOrientation(theta, extraOrientation);
+          extraElement.orientation = getFacingOrientation(getOrbitThetaDegrees(initialCameraOrbit.current), extraOrientation);
           extraElement.src = extraSrc;
         };
+
         handleCameraChange = () => {
           if (!extraRef.current) return;
           const extraElement = extraRef.current as ExtraModelElement;
           const theta = viewerElement.getCameraOrbit().theta * 180 / Math.PI;
           extraElement.orientation = getFacingOrientation(theta, extraOrientation);
         };
+
         handleLoad = () => {
           if (cancelled) return;
-          setModelLoaded(true);
-          setExtraModel();
+          // Wait for both GLBs and the requested HDR environment. Revealing the
+          // model with model-viewer's temporary neutral map causes a visible
+          // blue/orange colour shift when the custom environment replaces it.
+          modelReady = true;
+          revealWhenReady(viewerElement);
         };
-        handleError = () => { if (!cancelled) setLoaderFailed(true); };
+        handleEnvironmentChange = () => {
+          environmentReady = true;
+          revealWhenReady(viewerElement);
+        };
+        handleError = () => {
+          if (!cancelled) setLoaderFailed(true);
+        };
+
         viewerElement.addEventListener('load', handleLoad, { once: true });
         viewerElement.addEventListener('error', handleError);
         viewerElement.addEventListener('camera-change', handleCameraChange);
+        if (environmentImage !== 'neutral') {
+          viewerElement.addEventListener('environment-change', handleEnvironmentChange);
+        }
+
         viewerElement.alt = alt;
         viewerElement.poster = poster;
         viewerElement.loading = loading;
@@ -110,15 +195,33 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
         viewerElement.cameraControls = cameraControls;
         viewerElement.touchAction = 'pan-y';
         viewerElement.interactionPrompt = 'none';
-        viewerElement.shadowIntensity = 0.7;
-        viewerElement.environmentImage = 'neutral';
+        viewerElement.shadowIntensity = shadowIntensity;
+        viewerElement.shadowSoftness = shadowSoftness;
+        viewerElement.environmentImage = environmentImage;
+        viewerElement.exposure = exposure;
+        viewerElement.toneMapping = toneMapping;
+        if (environmentImage !== 'neutral') {
+          // If the environment map cannot load, fall back to the built-in neutral
+          // map rather than leaving the learner on an endless loading screen.
+          environmentFallbackTimer = window.setTimeout(() => {
+            if (cancelled || environmentReady) return;
+            viewerElement.environmentImage = 'neutral';
+            environmentReady = true;
+            revealWhenReady(viewerElement);
+          }, 12_000);
+        }
         viewerElement.autoRotate = autoRotate;
         if (autoRotate) viewerElement.rotationPerSecond = '8deg';
+        // Set both sources in the same update turn. The room is set first so the
+        // parent update sees the extra-model child already configured; model-viewer
+        // then fetches the room and Teacher GLBs together as one multi-model scene.
         viewerElement.src = src;
+        prepareExtraModel();
       } catch {
         if (!cancelled) setLoaderFailed(true);
       }
     };
+
     if (!('IntersectionObserver' in window)) {
       void loadViewer();
       return () => {
@@ -126,8 +229,11 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
         if (handleLoad) viewerElement.removeEventListener('load', handleLoad);
         if (handleError) viewerElement.removeEventListener('error', handleError);
         if (handleCameraChange) viewerElement.removeEventListener('camera-change', handleCameraChange);
+        if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
+        if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
       };
     }
+
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         observer.disconnect();
@@ -135,18 +241,39 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
       }
     }, { rootMargin: '280px' });
     observer.observe(element);
+
     return () => {
       cancelled = true;
       observer.disconnect();
       if (handleLoad) viewerElement.removeEventListener('load', handleLoad);
       if (handleError) viewerElement.removeEventListener('error', handleError);
       if (handleCameraChange) viewerElement.removeEventListener('camera-change', handleCameraChange);
+      if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
+      if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
     };
-  }, [alt, autoRotate, cameraControls, extraOffset, extraOrientation, extraScale, extraSrc, loading, poster, src]);
+  }, [
+    alt,
+    autoRotate,
+    cameraControls,
+    extraOffset,
+    extraOrientation,
+    extraScale,
+    extraSrc,
+    environmentImage,
+    exposure,
+    toneMapping,
+    shadowIntensity,
+    shadowSoftness,
+    loading,
+    onViewerReady,
+    poster,
+    src,
+  ]);
 
   useEffect(() => {
     const viewerElement = viewerRef.current as ViewerElement | null;
     if (!viewerElement) return;
+
     const applyCamera = (instant: boolean) => {
       if (minCameraOrbit) viewerElement.minCameraOrbit = minCameraOrbit;
       if (maxCameraOrbit) viewerElement.maxCameraOrbit = maxCameraOrbit;
@@ -158,31 +285,61 @@ export function ModelViewer({ src, poster, alt, className, cameraOrbit, cameraTa
         viewerElement.jumpCameraToGoal();
       }
     };
+
     if (viewerElement.loaded) {
       applyCamera(false);
       return;
     }
+
     const handleLoad = () => applyCamera(true);
     viewerElement.addEventListener('load', handleLoad);
     return () => viewerElement.removeEventListener('load', handleLoad);
   }, [cameraOrbit, cameraTarget, fieldOfView, maxCameraOrbit, maxFieldOfView, minCameraOrbit]);
 
-  // Custom elements are attached imperatively; the refs are only read inside effects.
-  // eslint-disable-next-line react-hooks/refs
+  // Custom elements are attached imperatively; React refs are consumed by the custom-element host.
+  /* eslint-disable react-hooks/refs */
   const extra = extraSrc ? createElement('extra-model', { ref: extraRef }) : null;
-  // eslint-disable-next-line react-hooks/refs
-  const viewer = createElement('model-viewer', { ref: viewerRef, className: `${styles.viewer} ${modelLoaded ? styles.visible : ''}` }, extra, hotspot);
+  const viewer = createElement(
+    'model-viewer',
+    { ref: viewerRef, className: `${styles.viewer} ${modelLoaded ? styles.visible : ''}` },
+    extra,
+    hotspot,
+  );
+  /* eslint-enable react-hooks/refs */
 
   return (
-    <div
-      ref={host}
-      className={`${styles.container} ${modelLoaded ? styles.loaded : ''} ${className ?? ''}`}
-    >
-      <img className={`${styles.poster} ${posterFit === 'contain' ? styles.contain : ''}`} src={poster} alt="" aria-hidden="true" />
-      {viewer}
-      {loaderFailed && <span className={styles.fallback} role="status">The 3D view could not load; showing its preview.</span>}
-    </div>
+    <>
+      {loading === 'eager' ? (
+        <>
+          <link rel="preload" as="fetch" href={src} crossOrigin="anonymous" />
+          {extraSrc ? <link rel="preload" as="fetch" href={extraSrc} crossOrigin="anonymous" /> : null}
+        </>
+      ) : null}
+      <div
+        ref={host}
+        className={`${styles.container} ${modelLoaded ? styles.loaded : ''} ${className ?? ''}`}
+      >
+        <img
+          className={`${styles.poster} ${posterFit === 'contain' ? styles.contain : ''}`}
+          src={poster}
+          alt=""
+          aria-hidden="true"
+        />
+        {viewer}
+        {!modelLoaded && !loaderFailed ? loadingOverlay : null}
+          {loaderFailed && (
+          <span className={styles.fallback} role="status">
+            The 3D view could not load; showing its preview.
+          </span>
+        )}
+      </div>
+    </>
   );
+}
+
+function getOrbitThetaDegrees(cameraOrbit?: string): number {
+  const theta = Number.parseFloat(cameraOrbit?.trim().split(' ')[0] ?? '0');
+  return Number.isFinite(theta) ? theta : 0;
 }
 
 function getFacingOrientation(cameraThetaDegrees: number, baseOrientation?: string): string {

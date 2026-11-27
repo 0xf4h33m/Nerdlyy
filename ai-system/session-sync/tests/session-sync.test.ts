@@ -5,7 +5,7 @@ function plan(turnId: string, actions: SessionTurnPlan['actions']): SessionTurnP
   return { version: '1', turnId, requestId: `request-${turnId}`, actions };
 }
 
-function action(id: string, capability: 'text' | 'voice' | 'visual' | 'board' | 'nova' | 'room', command = 'present', failurePolicy: 'continue' | 'stop-turn' = 'continue') {
+function action(id: string, capability: 'text' | 'voice' | 'visual' | 'board' | 'teacher' | 'room', command = 'present', failurePolicy: 'continue' | 'stop-turn' = 'continue') {
   return { version: '1' as const, id, capability, command, payload: { value: id }, failurePolicy };
 }
 

@@ -16,7 +16,7 @@ These principles apply to all future Nerdlyy engines and integration work.
 | Brain | Intent, context, learner-memory logic, strategy, decisions, prompt/model orchestration, semantic capability and behaviour planning | HTTP, auth, database deployment, graphics rendering, audio playback |
 | Visual engine | Declarative diagrams, graphs, simulations, 3D demonstration interpretation and rendering | Teaching policy or direct model calls |
 | Board engine | Structured lesson slides, equations, diagrams, presentation transitions, interaction state | Static Blender textures or provider orchestration |
-| NOVA animation engine | Semantic clip mapping, idle/speech/gesture/face state, blending, viseme execution | Intent classification or voice synthesis |
+| Teacher animation engine | Semantic clip mapping, idle/speech/gesture/face state, blending, viseme execution | Intent classification or voice synthesis |
 | Voice engine | Audio capture, STT/TTS, streaming, interruption, audio timing | Teaching strategy |
 | Synchronization engine | Event sequencing, cancellation, timing, acknowledgements, stale-event suppression | Domain teaching decisions |
 | Room controller | Room anchors, materials/lights/presets, graphics-quality preferences | Lesson-content generation |
@@ -42,11 +42,11 @@ Cross-component communication should use data contracts, not imports of another 
 - Resolve reusable assets through the manifest and stable IDs; do not duplicate the library into application folders.
 - Prefer declarative scene specifications, predefined primitives, reusable assets, and safe procedural geometry.
 - Render only what is needed; use 2D fallback, LOD/quality presets, lazy loading, instancing, material reuse, and on-demand frame rendering.
-- Treat every named room/NOVA node and material used by runtime code as a contract verified at export time.
+- Treat every named room/teacher character node and material used by runtime code as a contract verified at export time.
 
 ## 5. Synchronization rules
 
-Every externally observable lesson event needs a session ID, monotonically increasing sequence ID, capability version, lifecycle state, and cancellation behavior. The synchronizer must reject stale events, stop or replace conflicting actions, and wait for executor acknowledgements where ordering matters. Text, TTS, NOVA animation, board updates, and demonstrations must all be interruptible.
+Every externally observable lesson event needs a session ID, monotonically increasing sequence ID, capability version, lifecycle state, and cancellation behavior. The synchronizer must reject stale events, stop or replace conflicting actions, and wait for executor acknowledgements where ordering matters. Text, TTS, Teacher animation, board updates, and demonstrations must all be interruptible.
 
 ## 6. Reliability and privacy
 

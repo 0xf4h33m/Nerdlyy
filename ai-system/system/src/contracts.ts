@@ -4,7 +4,7 @@ export const SYSTEM_VERSION = '1.0.0' as const;
 
 export const EngineIdSchema = Type.Union([
   Type.Literal('brain'), Type.Literal('text'), Type.Literal('voice'), Type.Literal('renderer'),
-  Type.Literal('board'), Type.Literal('nova-animation'), Type.Literal('session-sync'),
+  Type.Literal('board'), Type.Literal('teacher-animation'), Type.Literal('session-sync'),
   Type.Literal('room-controller'), Type.Literal('learning'),
 ]);
 export const SystemRuntimeSchema = Type.Union([Type.Literal('server'), Type.Literal('browser')]);
@@ -72,7 +72,7 @@ export const ENGINE_PACKAGE_MANIFEST: Readonly<Record<EngineId, { readonly packa
   voice: { packageName: '@nerdlyy/voice', defaultRuntime: 'shared' },
   renderer: { packageName: '@nerdlyy/renderer', defaultRuntime: 'browser' },
   board: { packageName: '@nerdlyy/board', defaultRuntime: 'browser' },
-  'nova-animation': { packageName: '@nerdlyy/nova-animation', defaultRuntime: 'browser' },
+  'teacher-animation': { packageName: '@nerdlyy/teacher-animation', defaultRuntime: 'browser' },
   'session-sync': { packageName: '@nerdlyy/session-sync', defaultRuntime: 'shared' },
   'room-controller': { packageName: '@nerdlyy/room-controller', defaultRuntime: 'browser' },
   learning: { packageName: '@nerdlyy/learning', defaultRuntime: 'server' },

@@ -2,7 +2,7 @@ import { Type, type Static } from 'typebox';
 
 export const SessionCapabilitySchema = Type.Union([
   Type.Literal('text'), Type.Literal('voice'), Type.Literal('visual'),
-  Type.Literal('board'), Type.Literal('nova'), Type.Literal('room'),
+  Type.Literal('board'), Type.Literal('teacher'), Type.Literal('room'),
 ]);
 
 const id = Type.String({ minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$' });

@@ -1,6 +1,6 @@
 # Nerdlyy web
 
-Next.js App Router website for Nerdlyy. It keeps the existing React pages and imports brand/NOVA art from the shared `../../assets` library. The classroom calls `@nerdlyy/brain` inside Next.js route handlers and stores user-scoped sessions, turns, messages, and learner observations in Supabase.
+Next.js App Router website for Nerdlyy. It keeps the existing React pages and imports Teacher character art from the shared `../../assets` library. The classroom calls `@nerdlyy/brain` inside Next.js route handlers and stores user-scoped sessions, turns, messages, and learner observations in Supabase.
 
 ## Run
 

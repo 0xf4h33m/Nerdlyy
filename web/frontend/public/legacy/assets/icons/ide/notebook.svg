@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Notebook</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#EFF8F4"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><rect x="18" y="9" width="49" height="62" rx="5" fill="#FAF8F3" stroke="#172747" stroke-width="5"/><path d="M18 23h49M28 34h27M28 44h27M28 54h19" stroke="#8DB5F4" stroke-width="4" stroke-linecap="round"/><path d="M10 18h8M10 29h8M10 40h8M10 51h8M10 62h8" stroke="#FF6B50" stroke-width="4" stroke-linecap="round"/></g>
-</svg>

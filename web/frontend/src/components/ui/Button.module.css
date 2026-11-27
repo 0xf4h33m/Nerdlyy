@@ -45,21 +45,21 @@
 }
 
 .secondary {
-  border-color: #d8e2ef;
-  background: #fff;
-  color: #203650;
+  border-color: var(--color-border-strong);
+  background: var(--surface-raised);
+  color: var(--color-text);
 }
 
 .inverse {
-  border-color: rgba(255, 255, 255, 0.72);
-  background: #fff;
-  color: #132541;
+  border-color: var(--color-border-strong);
+  background: var(--surface-raised);
+  color: var(--color-text);
 }
 
 .ghost {
   min-height: 2.5rem;
   padding: 0 0.15rem;
-  color: #416b9e;
+  color: var(--color-blue);
 }
 
 .block {
@@ -84,16 +84,16 @@
   }
 
   .secondary:hover {
-    border-color: #c5d6eb;
-    background: #f4f7fc;
+    border-color: var(--color-sky);
+    background: var(--color-sky-pale);
   }
 
   .inverse:hover {
-    background: #f4f7fc;
+    background: var(--color-sky-pale);
   }
 
   .ghost:hover {
-    color: #294f7d;
+    color: var(--color-blue-hover);
   }
 }
 

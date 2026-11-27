@@ -2,7 +2,7 @@
   padding: clamp(1.4rem, 3vw, 2.25rem);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-white);
+  background: var(--surface-raised);
   box-shadow: var(--shadow-soft);
 }
 
@@ -78,7 +78,7 @@
   padding: 0 0.95rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--surface-raised);
   color: var(--color-navy);
   font: inherit;
   font-size: var(--text-sm-plus);
@@ -162,4 +162,11 @@
   .card {
     padding: 1.2rem 1.15rem 1.35rem;
   }
+}
+
+:global(:root[data-theme='dark']) .status {
+  color: var(--semantic-success);
+}
+:global(:root[data-theme='dark']) .field input::placeholder {
+  color: #8296ad;
 }

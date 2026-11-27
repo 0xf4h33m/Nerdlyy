@@ -10,7 +10,7 @@ export function RoomPlan() {
       fill="none"
     >
       <title id="room-plan-title">
-        Front elevation of the Nerdlyy teaching room: a large board, a hologram table, and NOVA on
+        Front elevation of the Nerdlyy teaching room: a large board, a hologram table, and Teacher on
         stage
       </title>
 
@@ -44,7 +44,7 @@ export function RoomPlan() {
         14 m
       </text>
       <text x="470" y="284" textAnchor="middle" className={styles.label}>
-        Nova
+        Teacher
       </text>
       <text x="320" y="338" textAnchor="middle" className={styles.label}>
         Table

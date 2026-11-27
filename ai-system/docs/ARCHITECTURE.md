@@ -34,4 +34,4 @@ The host sends a validated request and trusted principal to Brain. Brain returns
 - Cross-module contracts are owned by `shared/` only after multiple implemented consumers establish a real need.
 - The host integrates modules through explicit contracts/adapters; modules do not launch servers just because they have separate directories.
 
-NOVA, Teaching Room, and the asset library stay under `assets/`. Their future controllers/engines belong to their roadmap modules; their source assets do not move into this workspace.
+Teacher, Teaching Room, and the asset library stay under `assets/`. Their future controllers/engines belong to their roadmap modules; their source assets do not move into this workspace.

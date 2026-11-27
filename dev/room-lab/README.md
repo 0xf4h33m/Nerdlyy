@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open `http://127.0.0.1:4173/dev/room-lab`. Click **Load room** to load the production room and animated NOVA GLBs. The assets are symlinked from `~/Nerdlyy/assets`, so the source files remain in their original locations.
+Open `http://127.0.0.1:4173/dev/room-lab`. Click **Load room** to load the production room and animated Teacher GLBs. The assets are symlinked from `~/Nerdlyy/assets`, so the source files remain in their original locations.
 
 ## Playwright QA
 

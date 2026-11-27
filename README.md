@@ -1,6 +1,6 @@
 # Nerdlyy
 
-Nerdlyy is an in-progress browser-based AI teaching platform centred on NOVA, a custom robotic teacher. This workspace contains preserved visual assets, NOVA and teaching-room Blender/GLB deliverables, an in-process TypeScript Brain, and independently packaged Brain and eight execution engines, plus an optional reusable AI-system composer. It is not yet a complete application.
+Nerdlyy is an in-progress browser-based AI teaching platform centred on Teacher, a custom robotic teacher. This workspace contains preserved visual assets, Teacher and teaching-room Blender/GLB deliverables, an in-process TypeScript Brain, and independently packaged Brain and eight execution engines, plus an optional reusable AI-system composer. It is not yet a complete application.
 
 ## Start here
 
@@ -18,14 +18,14 @@ Nerdlyy is an in-progress browser-based AI teaching platform centred on NOVA, a 
 | Area | State | Evidence |
 |---|---|---|
 | Asset library | Present; 1,100 approved manifest records | assets/ASSET_MANIFEST.json |
-| NOVA | Editable Blender master and animated runtime GLB present | assets/3d/characters/nova/all/ |
+| Teacher | Editable Blender master and animated runtime GLB present | assets/3d/characters/teacher/all/ |
 | Teaching room | Editable Blender source and room GLB present | assets/3d/room/ |
 | Brain | Independent in-process TypeScript library, package milestone complete | ai-system/brain/ |
 | Text | Independent package complete | ai-system/text/ passed Node typecheck, lint, 14 tests, build/example, and package dry-run. |
 | Voice | Independent package complete | ai-system/voice/ passed Node checks, 17 tests, performance/package gates, and Chromium capture/VAD/playback smoke. |
 | Renderer | Independent package complete | ai-system/renderer/ passed Node checks, 12 tests, build/example/performance/package gates, plus Chromium WebGL and SVG-fallback smoke. |
 | Digital Board | Independent package complete | `ai-system/board/` passed Node checks, 9 tests, build/example/package gates, and Chromium interaction/security/resource checks. |
-| NOVA Animation | Independent package complete | `ai-system/nova-animation/` passed Node checks, 8 tests, build/example/performance/package gates, plus Chromium playback and viseme checks against the actual animated GLB. |
+| Teacher Animation | Independent package complete | `ai-system/teacher-animation/` passed Node checks, 8 tests, build/example/performance/package gates, plus Chromium playback and viseme checks against the actual animated GLB. |
 | Session Synchronization | Independent package complete | `ai-system/session-sync/` passed Node.js 24.21.0 typecheck, lint, 9 tests, build/example, 1,000-turn performance check (396 ms), and package dry-run. It sequences registered adapters, with the separate consumer exercising the Brain/Text/Learning flow. |
 | Teaching Room Controller | Independent package complete | `ai-system/room-controller/` passed typecheck, lint, 6 tests, build/example, 10,000-update performance check (1.14 s), package dry-run, and Chromium verification against the actual room GLB. |
 | Learning | Independent package complete | `ai-system/learning/` passed typecheck, lint, 7 tests, build/example, package dry-run, and a 2,000-assessment performance check (406 ms). The separate consumer verified its Brain observation bridge. |
@@ -39,8 +39,8 @@ The 2026-11-23 Brain milestone verification passed typecheck, lint, 51 tests, bu
 ## Canonical component locations
 
 - Asset manifest and integration guidance: assets/ASSET_MANIFEST.json and assets/ASSET_INTEGRATION_GUIDE.md
-- NOVA editable source: assets/3d/characters/nova/all/teacher.blend
-- NOVA runtime delivery: assets/3d/characters/nova/all/nova_character_full_animated.glb
+- Teacher editable source: assets/3d/characters/teacher/all/teacher.blend
+- Teacher runtime delivery: assets/3d/characters/teacher/all/nova_character_full_animated.glb
 - Teaching-room editable source: assets/3d/room/room.blend
 - Teaching-room runtime delivery: assets/3d/room/nerdlly_teaching_room_v2.glb
 - AI system and independent engine packages: ai-system/ (including ai-system/brain/)

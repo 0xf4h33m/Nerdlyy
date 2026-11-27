@@ -6,7 +6,7 @@ import NotFoundPage from '../features/not-found/pages/NotFoundPage';
 
 const AboutPage = lazy(() => import('../features/about/pages/AboutPage'));
 const ClassroomPage = lazy(() => import('../features/classroom/pages/ClassroomPage'));
-const StudioPage = lazy(() => import('../features/studio/pages/StudioPage'));
+const IdePage = lazy(() => import('../features/ide/pages/IdePage'));
 const PythonTrackPage = lazy(() => import('../features/python/pages/PythonTrackPage'));
 const PracticeLabsPage = lazy(() => import('../features/labs/pages/PracticeLabsPage'));
 const ArenaPage = lazy(() => import('../features/arena/pages/ArenaPage'));
@@ -19,7 +19,7 @@ export function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="classroom" element={<ClassroomPage />} />
-        <Route path="studio" element={<StudioPage />} />
+        <Route path="ide" element={<IdePage />} />
         <Route path="python" element={<PythonTrackPage />} />
         <Route path="labs" element={<PracticeLabsPage />} />
         <Route path="arena" element={<ArenaPage />} />

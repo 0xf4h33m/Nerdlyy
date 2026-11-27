@@ -1,6 +1,6 @@
 .section {
   padding-block: var(--section-space);
-  background: var(--color-white);
+  background: var(--surface-raised);
 }
 
 .inner {

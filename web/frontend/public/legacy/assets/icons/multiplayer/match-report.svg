@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Match Report</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F4F7FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="23" y="20" width="82" height="87" rx="9" fill="#FFFFFF"/><path d="M38 37h47M38 52h35"/><path d="M37 87V70h12v17M56 87V62h12v25M75 87V48h12v39" fill="#8DB5F4" stroke="none"/><path d="M35 94h58"/></g>
-</svg>

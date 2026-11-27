@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Room Privacy Toggle</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F4F7FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="42" width="84" height="44" rx="22" fill="#8DB5F4"/><circle cx="84" cy="64" r="17" fill="#FFFFFF"/><path d="M78 64h12M84 58v12" stroke="#9DD9C7" stroke-width="3"/></g>
-</svg>

@@ -1,2 +1,7 @@
 import { redirect } from 'next/navigation';
-export default function ComputerPlaygroundAlias() { redirect('/legacy/cs-playground.html'); }
+
+export const metadata = { title: 'Python IDE — Nerdlyy' };
+
+export default function ComputerPlaygroundAlias() {
+  redirect('/computer/ide');
+}

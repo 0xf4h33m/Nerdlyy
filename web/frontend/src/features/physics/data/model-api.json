@@ -1,0 +1,7344 @@
+{
+  "accuracy": {
+    "functions": {
+      "makeRng": {
+        "params": [
+          "seed"
+        ],
+        "arity": 1
+      },
+      "gauss": {
+        "params": [
+          "rng"
+        ],
+        "arity": 1
+      },
+      "genShots": {
+        "params": [
+          "n",
+          "biasX",
+          "biasY",
+          "sigma",
+          "rng"
+        ],
+        "arity": 5
+      },
+      "mean": {
+        "params": [
+          "xs"
+        ],
+        "arity": 1
+      },
+      "spread": {
+        "params": [
+          "xs"
+        ],
+        "arity": 1
+      },
+      "stats": {
+        "params": [
+          "xs"
+        ],
+        "arity": 1
+      },
+      "classify": {
+        "params": [
+          "meanX",
+          "spreadX",
+          "tolAcc",
+          "tolPrec",
+          "trueVal"
+        ],
+        "arity": 5
+      },
+      "distanceFromCentre": {
+        "params": [
+          "shot"
+        ],
+        "arity": 1
+      },
+      "ringScore": {
+        "params": [
+          "d",
+          "ringStep"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "angularKinematics": {
+    "functions": {
+      "omegaAt": {
+        "params": [
+          "w0",
+          "alpha",
+          "t"
+        ],
+        "arity": 3
+      },
+      "thetaAt": {
+        "params": [
+          "w0",
+          "alpha",
+          "t"
+        ],
+        "arity": 3
+      },
+      "omegaSquaredFromTheta": {
+        "params": [
+          "w0",
+          "alpha",
+          "theta"
+        ],
+        "arity": 3
+      },
+      "omegaFromTheta": {
+        "params": [
+          "w0",
+          "alpha",
+          "theta"
+        ],
+        "arity": 3
+      },
+      "avgOmega": {
+        "params": [
+          "w0",
+          "w"
+        ],
+        "arity": 2
+      },
+      "thetaFromAvg": {
+        "params": [
+          "w0",
+          "w",
+          "t"
+        ],
+        "arity": 3
+      },
+      "spinUpTime": {
+        "params": [
+          "w0",
+          "wTarget",
+          "alpha"
+        ],
+        "arity": 3
+      },
+      "rpmToOmega": {
+        "params": [
+          "rpm"
+        ],
+        "arity": 1
+      },
+      "omegaToRpm": {
+        "params": [
+          "w"
+        ],
+        "arity": 1
+      },
+      "aTangential": {
+        "params": [
+          "alpha",
+          "r"
+        ],
+        "arity": 2
+      },
+      "aCentripetal": {
+        "params": [
+          "w",
+          "r"
+        ],
+        "arity": 2
+      },
+      "totalAcceleration": {
+        "params": [
+          "aT",
+          "aC"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "angularMomentum": {
+    "functions": {
+      "momentum": {
+        "params": [
+          "I",
+          "w"
+        ],
+        "arity": 2
+      },
+      "pointL": {
+        "params": [
+          "m",
+          "v",
+          "r"
+        ],
+        "arity": 3
+      },
+      "conserveOmega": {
+        "params": [
+          "I1",
+          "w1",
+          "I2"
+        ],
+        "arity": 3
+      },
+      "coupleOmega": {
+        "params": [
+          "I1",
+          "w1",
+          "I2",
+          "w2"
+        ],
+        "arity": 4
+      },
+      "rotKE": {
+        "params": [
+          "I",
+          "w"
+        ],
+        "arity": 2
+      },
+      "coupleEnergyLost": {
+        "params": [
+          "I1",
+          "w1",
+          "I2",
+          "w2"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "angularMotion": {
+    "functions": {
+      "degToRad": {
+        "params": [
+          "d"
+        ],
+        "arity": 1
+      },
+      "radToDeg": {
+        "params": [
+          "r"
+        ],
+        "arity": 1
+      },
+      "revToRad": {
+        "params": [
+          "rev"
+        ],
+        "arity": 1
+      },
+      "radToRev": {
+        "params": [
+          "rad"
+        ],
+        "arity": 1
+      },
+      "omegaFromPeriod": {
+        "params": [
+          "T"
+        ],
+        "arity": 1
+      },
+      "periodFromOmega": {
+        "params": [
+          "w"
+        ],
+        "arity": 1
+      },
+      "omegaFromFrequency": {
+        "params": [
+          "f"
+        ],
+        "arity": 1
+      },
+      "frequencyFromOmega": {
+        "params": [
+          "w"
+        ],
+        "arity": 1
+      },
+      "rpmToOmega": {
+        "params": [
+          "rpm"
+        ],
+        "arity": 1
+      },
+      "linearSpeed": {
+        "params": [
+          "w",
+          "r"
+        ],
+        "arity": 2
+      },
+      "omegaFromLinear": {
+        "params": [
+          "v",
+          "r"
+        ],
+        "arity": 2
+      },
+      "arcLength": {
+        "params": [
+          "theta",
+          "r"
+        ],
+        "arity": 2
+      },
+      "thetaAfter": {
+        "params": [
+          "w",
+          "t",
+          "theta0"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "antimatter": {
+    "functions": {
+      "photonMomentum": {
+        "params": [
+          "E"
+        ],
+        "arity": 1
+      },
+      "annihilationPhotons": {
+        "params": [
+          "keEach"
+        ],
+        "arity": 1
+      },
+      "pairProduction": {
+        "params": [
+          "E"
+        ],
+        "arity": 1
+      },
+      "singlePhotonPairPossible": {
+        "params": [],
+        "arity": 0
+      },
+      "betaFromKE": {
+        "params": [
+          "K"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "artificialGravity": {
+    "functions": {
+      "gArtFromOmega": {
+        "params": [
+          "w",
+          "r"
+        ],
+        "arity": 2
+      },
+      "gArtFromPeriod": {
+        "params": [
+          "T",
+          "r"
+        ],
+        "arity": 2
+      },
+      "omegaFromPeriod": {
+        "params": [
+          "T"
+        ],
+        "arity": 1
+      },
+      "periodFromOmega": {
+        "params": [
+          "w"
+        ],
+        "arity": 1
+      },
+      "rimSpeed": {
+        "params": [
+          "w",
+          "r"
+        ],
+        "arity": 2
+      },
+      "periodForG": {
+        "params": [
+          "r",
+          "g"
+        ],
+        "arity": 2
+      },
+      "omegaForG": {
+        "params": [
+          "r",
+          "g"
+        ],
+        "arity": 2
+      },
+      "coriolisAccel": {
+        "params": [
+          "w",
+          "u"
+        ],
+        "arity": 2
+      },
+      "headFootGradient": {
+        "params": [
+          "w",
+          "height"
+        ],
+        "arity": 2
+      },
+      "dropTest": {
+        "params": [
+          "omega",
+          "r0",
+          "R"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "beats": {
+    "functions": {
+      "beatFrequency": {
+        "params": [
+          "f1",
+          "f2"
+        ],
+        "arity": 2
+      },
+      "beatPeriod": {
+        "params": [
+          "f1",
+          "f2"
+        ],
+        "arity": 2
+      },
+      "sumWave": {
+        "params": [
+          "f1",
+          "f2",
+          "A",
+          "t"
+        ],
+        "arity": 4
+      },
+      "envelope": {
+        "params": [
+          "f1",
+          "f2",
+          "A",
+          "t"
+        ],
+        "arity": 4
+      },
+      "modulation": {
+        "params": [
+          "f1",
+          "f2",
+          "A",
+          "t"
+        ],
+        "arity": 4
+      },
+      "intensity": {
+        "params": [
+          "f1",
+          "f2",
+          "t"
+        ],
+        "arity": 3
+      },
+      "averageFrequency": {
+        "params": [
+          "f1",
+          "f2"
+        ],
+        "arity": 2
+      },
+      "inTune": {
+        "params": [
+          "f1",
+          "f2",
+          "tol"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "bernoulli": {
+    "functions": {
+      "dynamicPressure": {
+        "params": [
+          "rho",
+          "v"
+        ],
+        "arity": 2
+      },
+      "velocityOut": {
+        "params": [
+          "A1",
+          "v1",
+          "A2"
+        ],
+        "arity": 3
+      },
+      "flowRate": {
+        "params": [
+          "A",
+          "v"
+        ],
+        "arity": 2
+      },
+      "bernoulliSum": {
+        "params": [
+          "P",
+          "rho",
+          "v",
+          "h",
+          "g"
+        ],
+        "arity": 5
+      },
+      "venturi": {
+        "params": [
+          "A1",
+          "v1",
+          "A2",
+          "rho",
+          "P1"
+        ],
+        "arity": 5
+      },
+      "torricelli": {
+        "params": [
+          "h",
+          "g"
+        ],
+        "arity": 2
+      },
+      "jetRange": {
+        "params": [
+          "h",
+          "yHole",
+          "g"
+        ],
+        "arity": 3
+      },
+      "drainStep": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "bfield": {
+    "functions": {
+      "wireField": {
+        "params": [
+          "I",
+          "r"
+        ],
+        "arity": 2
+      },
+      "wireFieldAt": {
+        "params": [
+          "I",
+          "xw",
+          "yw",
+          "x",
+          "y"
+        ],
+        "arity": 5
+      },
+      "loopAxisField": {
+        "params": [
+          "I",
+          "R",
+          "z"
+        ],
+        "arity": 3
+      },
+      "loopFieldAt": {
+        "params": [
+          "I",
+          "R",
+          "xc",
+          "yc",
+          "x",
+          "y",
+          "segs"
+        ],
+        "arity": 7
+      },
+      "solenoidField": {
+        "params": [
+          "I",
+          "n"
+        ],
+        "arity": 2
+      },
+      "solenoidAxis": {
+        "params": [
+          "I",
+          "n",
+          "L",
+          "R",
+          "x"
+        ],
+        "arity": 5
+      },
+      "solenoidFieldAt": {
+        "params": [
+          "I",
+          "n",
+          "L",
+          "R",
+          "xc",
+          "yc",
+          "x",
+          "y",
+          "macro",
+          "segs"
+        ],
+        "arity": 10
+      },
+      "poleField": {
+        "params": [
+          "p",
+          "d"
+        ],
+        "arity": 2
+      },
+      "magnetFieldAt": {
+        "params": [
+          "p",
+          "xn",
+          "yn",
+          "xs",
+          "ys",
+          "x",
+          "y"
+        ],
+        "arity": 7
+      },
+      "fieldAt": {
+        "params": [
+          "src",
+          "x",
+          "y"
+        ],
+        "arity": 3
+      },
+      "traceLine": {
+        "params": [
+          "src",
+          "x0",
+          "y0",
+          "step",
+          "maxSteps",
+          "dir"
+        ],
+        "arity": 6
+      }
+    }
+  },
+  "bindingEnergy": {
+    "functions": {
+      "nuclide": {
+        "params": [
+          "Z",
+          "N"
+        ],
+        "arity": 2
+      },
+      "analyse": {
+        "params": [
+          "Z",
+          "N",
+          "M_atom"
+        ],
+        "arity": 3
+      },
+      "analyseById": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "curve": {
+        "params": [],
+        "arity": 0
+      },
+      "peak": {
+        "params": [],
+        "arity": 0
+      },
+      "energyToPeak": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "brewster": {
+    "functions": {
+      "brewsterAngle": {
+        "params": [
+          "n2",
+          "n1"
+        ],
+        "arity": 2
+      },
+      "refractionAngle": {
+        "params": [
+          "thetaIncDeg",
+          "n1",
+          "n2"
+        ],
+        "arity": 3
+      },
+      "reflectedRefractedAngle": {
+        "params": [
+          "thetaIncDeg",
+          "thetaRefrDeg"
+        ],
+        "arity": 2
+      },
+      "fresnelReflectances": {
+        "params": [
+          "thetaIncDeg",
+          "n1",
+          "n2"
+        ],
+        "arity": 3
+      },
+      "reflectedPolarization": {
+        "params": [
+          "thetaIncDeg",
+          "n1",
+          "n2"
+        ],
+        "arity": 3
+      },
+      "indexFromAngle": {
+        "params": [
+          "thetaPDeg"
+        ],
+        "arity": 1
+      },
+      "isBrewster": {
+        "params": [
+          "thetaIncDeg",
+          "n2",
+          "n1",
+          "tol"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "buoyancy": {
+    "functions": {
+      "upthrust": {
+        "params": [
+          "rhoF",
+          "Vdisp",
+          "g"
+        ],
+        "arity": 3
+      },
+      "displacedVolume": {
+        "params": [
+          "V",
+          "fraction"
+        ],
+        "arity": 2
+      },
+      "weight": {
+        "params": [
+          "rhoB",
+          "V",
+          "g"
+        ],
+        "arity": 3
+      },
+      "immersion": {
+        "params": [
+          "rhoB",
+          "V",
+          "g",
+          "rhoF",
+          "fraction"
+        ],
+        "arity": 5
+      },
+      "densityFromWeighing": {
+        "params": [
+          "Wair",
+          "Wfl",
+          "rhoF"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "carnot": {
+    "functions": {
+      "carnotEfficiency": {
+        "params": [
+          "Th",
+          "Tc"
+        ],
+        "arity": 2
+      },
+      "isothermPoints": {
+        "params": [
+          "n",
+          "T",
+          "Va",
+          "Vb",
+          "count"
+        ],
+        "arity": 5
+      },
+      "adiabatPoints": {
+        "params": [
+          "n",
+          "Ta",
+          "Va",
+          "Vb",
+          "gamma",
+          "count"
+        ],
+        "arity": 6
+      },
+      "carnotCycle": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "centripetalForce": {
+    "functions": {
+      "fCentripetal": {
+        "params": [
+          "m",
+          "v",
+          "r"
+        ],
+        "arity": 3
+      },
+      "muRequired": {
+        "params": [
+          "v",
+          "r",
+          "g"
+        ],
+        "arity": 3
+      },
+      "vMaxFlat": {
+        "params": [
+          "mu",
+          "r",
+          "g"
+        ],
+        "arity": 3
+      },
+      "vMinTop": {
+        "params": [
+          "r",
+          "g"
+        ],
+        "arity": 2
+      },
+      "tensionAt": {
+        "params": [
+          "m",
+          "v",
+          "r",
+          "phi",
+          "g"
+        ],
+        "arity": 5
+      },
+      "tensionTop": {
+        "params": [
+          "m",
+          "v",
+          "r",
+          "g"
+        ],
+        "arity": 4
+      },
+      "tensionBottom": {
+        "params": [
+          "m",
+          "v",
+          "r",
+          "g"
+        ],
+        "arity": 4
+      },
+      "breakSpeed": {
+        "params": [
+          "fMax",
+          "m",
+          "r"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "charge": {
+    "functions": {
+      "chargeToElectrons": {
+        "params": [
+          "q"
+        ],
+        "arity": 1
+      },
+      "electronsToCharge": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "rub": {
+        "params": [
+          "qFrom",
+          "qTo",
+          "quantum"
+        ],
+        "arity": 3
+      },
+      "shareEqually": {
+        "params": [
+          "qa",
+          "qb"
+        ],
+        "arity": 2
+      },
+      "inducedCharge": {
+        "params": [
+          "qRod",
+          "R",
+          "d"
+        ],
+        "arity": 3
+      },
+      "runInduction": {
+        "params": [
+          "qSphere",
+          "qRod",
+          "R",
+          "d"
+        ],
+        "arity": 4
+      },
+      "groundFlow": {
+        "params": [
+          "qBefore",
+          "qAfter"
+        ],
+        "arity": 2
+      },
+      "totalCharge": {
+        "params": [
+          "bodies"
+        ],
+        "arity": 1
+      },
+      "electroscopeAngle": {
+        "params": [
+          "q",
+          "qRef"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "circuits": {
+    "functions": {
+      "solveSeries": {
+        "params": [
+          "V",
+          "rs"
+        ],
+        "arity": 2
+      },
+      "solveParallel": {
+        "params": [
+          "V",
+          "rs"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "circular": {
+    "functions": {
+      "period": {
+        "params": [
+          "r",
+          "v"
+        ],
+        "arity": 2
+      },
+      "frequency": {
+        "params": [
+          "r",
+          "v"
+        ],
+        "arity": 2
+      },
+      "omega": {
+        "params": [
+          "v",
+          "r"
+        ],
+        "arity": 2
+      },
+      "aCentripetal": {
+        "params": [
+          "v",
+          "r"
+        ],
+        "arity": 2
+      },
+      "fCentripetal": {
+        "params": [
+          "m",
+          "v",
+          "r"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "collisions": {
+    "functions": {
+      "solve": {
+        "params": [
+          "m1",
+          "m2",
+          "u1",
+          "u2",
+          "e"
+        ],
+        "arity": 5
+      },
+      "ke": {
+        "params": [
+          "m",
+          "v"
+        ],
+        "arity": 2
+      },
+      "ledger": {
+        "params": [
+          "m1",
+          "m2",
+          "u1",
+          "u2",
+          "e"
+        ],
+        "arity": 5
+      },
+      "step": {
+        "params": [
+          "carts",
+          "dt",
+          "e"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "components": {
+    "functions": {
+      "thermistorR": {
+        "params": [
+          "tc"
+        ],
+        "arity": 1
+      },
+      "ldrR": {
+        "params": [
+          "lux"
+        ],
+        "arity": 1
+      },
+      "dividerV": {
+        "params": [
+          "V",
+          "R1",
+          "R2"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "conservative-forces": {
+    "functions": {
+      "gravityWork": {
+        "params": [
+          "m",
+          "g",
+          "h0",
+          "h1"
+        ],
+        "arity": 4
+      },
+      "frictionForce": {
+        "params": [
+          "mu",
+          "m",
+          "g",
+          "cosA"
+        ],
+        "arity": 4
+      },
+      "frictionWorkSegment": {
+        "params": [
+          "mu",
+          "m",
+          "g",
+          "cosA",
+          "len"
+        ],
+        "arity": 5
+      },
+      "geometry": {
+        "params": [
+          "b1",
+          "b2",
+          "h"
+        ],
+        "arity": 3
+      },
+      "analyze": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "loopLegs": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "heightAt": {
+        "params": [
+          "st",
+          "legs",
+          "p"
+        ],
+        "arity": 3
+      },
+      "step": {
+        "params": [
+          "st",
+          "legs",
+          "p",
+          "dt"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "continuity": {
+    "functions": {
+      "velocityOut": {
+        "params": [
+          "A1",
+          "v1",
+          "A2"
+        ],
+        "arity": 3
+      },
+      "speedInSection": {
+        "params": [
+          "A",
+          "Q"
+        ],
+        "arity": 2
+      },
+      "flowRate": {
+        "params": [
+          "A",
+          "v"
+        ],
+        "arity": 2
+      },
+      "massFlowRate": {
+        "params": [
+          "rho",
+          "A",
+          "v"
+        ],
+        "arity": 3
+      },
+      "diameterForArea": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "coulomb": {
+    "functions": {
+      "forceSigned": {
+        "params": [
+          "q1",
+          "q2",
+          "r"
+        ],
+        "arity": 3
+      },
+      "forceMag": {
+        "params": [
+          "q1",
+          "q2",
+          "r"
+        ],
+        "arity": 3
+      },
+      "forceOnTarget": {
+        "params": [
+          "qTarget",
+          "x",
+          "y",
+          "qSource",
+          "sx",
+          "sy"
+        ],
+        "arity": 6
+      },
+      "netForce": {
+        "params": [
+          "charges",
+          "idx"
+        ],
+        "arity": 2
+      },
+      "gravityMag": {
+        "params": [
+          "m1",
+          "m2",
+          "r"
+        ],
+        "arity": 3
+      },
+      "forceRatio": {
+        "params": [
+          "q1",
+          "m1",
+          "q2",
+          "m2"
+        ],
+        "arity": 4
+      },
+      "logSample": {
+        "params": [
+          "q1",
+          "q2",
+          "r0",
+          "r1",
+          "n"
+        ],
+        "arity": 5
+      },
+      "acceleration": {
+        "params": [
+          "fx",
+          "fy",
+          "m"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "diffraction": {
+    "functions": {
+      "singleSlitIntensity": {
+        "params": [
+          "sinT",
+          "lambda",
+          "a",
+          "I0"
+        ],
+        "arity": 4
+      },
+      "minimaAngle": {
+        "params": [
+          "m",
+          "lambda",
+          "a"
+        ],
+        "arity": 3
+      },
+      "centralWidthRad": {
+        "params": [
+          "lambda",
+          "a"
+        ],
+        "arity": 2
+      },
+      "centralWidthOnScreen": {
+        "params": [
+          "lambda",
+          "a",
+          "L"
+        ],
+        "arity": 3
+      },
+      "gratingIntensity": {
+        "params": [
+          "sinT",
+          "lambda",
+          "d",
+          "Nslits",
+          "I0"
+        ],
+        "arity": 5
+      },
+      "gratingOrderAngle": {
+        "params": [
+          "m",
+          "lambda",
+          "d"
+        ],
+        "arity": 3
+      },
+      "gratingOrdersVisible": {
+        "params": [
+          "lambda",
+          "d"
+        ],
+        "arity": 2
+      },
+      "angularProfile": {
+        "params": [
+          "lambda",
+          "size",
+          "mode",
+          "Nslits",
+          "maxDeg",
+          "n",
+          "I0"
+        ],
+        "arity": 7
+      }
+    }
+  },
+  "dimensional": {
+    "functions": {
+      "mul": {
+        "params": [],
+        "arity": 0
+      },
+      "pow": {
+        "params": [
+          "d",
+          "n"
+        ],
+        "arity": 2
+      },
+      "div": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "equal": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "clean": {
+        "params": [
+          "d"
+        ],
+        "arity": 1
+      },
+      "dimOf": {
+        "params": [
+          "sym"
+        ],
+        "arity": 1
+      },
+      "equationById": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "derivationById": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "homogeneous": {
+        "params": [
+          "eq"
+        ],
+        "arity": 1
+      },
+      "checkAssigned": {
+        "params": [
+          "eq",
+          "assigned"
+        ],
+        "arity": 2
+      },
+      "solveExponents": {
+        "params": [
+          "vars",
+          "target"
+        ],
+        "arity": 2
+      },
+      "describe": {
+        "params": [
+          "dim"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "doppler": {
+    "functions": {
+      "sourceFrequency": {
+        "params": [
+          "f",
+          "v",
+          "vs",
+          "approaching"
+        ],
+        "arity": 4
+      },
+      "observerFrequency": {
+        "params": [
+          "f",
+          "v",
+          "vo",
+          "toward"
+        ],
+        "arity": 4
+      },
+      "wavelengthAhead": {
+        "params": [
+          "f",
+          "v",
+          "vs"
+        ],
+        "arity": 3
+      },
+      "wavelengthBehind": {
+        "params": [
+          "f",
+          "v",
+          "vs"
+        ],
+        "arity": 3
+      },
+      "machAngleDeg": {
+        "params": [
+          "vs",
+          "v"
+        ],
+        "arity": 2
+      },
+      "breakdown": {
+        "params": [
+          "f",
+          "v",
+          "vs",
+          "approaching"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "efield": {
+    "functions": {
+      "fieldOfCharge": {
+        "params": [
+          "q",
+          "sx",
+          "sy",
+          "x",
+          "y"
+        ],
+        "arity": 5
+      },
+      "fieldAt": {
+        "params": [
+          "charges",
+          "x",
+          "y",
+          "wantContributions"
+        ],
+        "arity": 4
+      },
+      "dipoleOnAxis": {
+        "params": [
+          "q",
+          "d",
+          "x"
+        ],
+        "arity": 3
+      },
+      "neutralPoint": {
+        "params": [
+          "charges",
+          "x0",
+          "y0",
+          "x1",
+          "y1",
+          "res"
+        ],
+        "arity": 6
+      },
+      "stepTestCharge": {
+        "params": [
+          "state",
+          "charges",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "elasticity": {
+    "functions": {
+      "stress": {
+        "params": [
+          "F",
+          "A"
+        ],
+        "arity": 2
+      },
+      "strain": {
+        "params": [
+          "dL",
+          "L"
+        ],
+        "arity": 2
+      },
+      "area": {
+        "params": [
+          "d"
+        ],
+        "arity": 1
+      },
+      "youngsModulus": {
+        "params": [
+          "F",
+          "L",
+          "A",
+          "dL"
+        ],
+        "arity": 4
+      },
+      "elasticExtension": {
+        "params": [
+          "F",
+          "L",
+          "A",
+          "Y"
+        ],
+        "arity": 4
+      },
+      "stiffness": {
+        "params": [
+          "A",
+          "Y",
+          "L"
+        ],
+        "arity": 3
+      },
+      "loadingResponse": {
+        "params": [
+          "F",
+          "L",
+          "A",
+          "mat"
+        ],
+        "arity": 4
+      },
+      "unloadingResponse": {
+        "params": [
+          "F",
+          "maxLoad",
+          "L",
+          "A",
+          "mat"
+        ],
+        "arity": 5
+      },
+      "keyStrains": {
+        "params": [
+          "mat"
+        ],
+        "arity": 1
+      },
+      "stressStrainCurve": {
+        "params": [
+          "mat"
+        ],
+        "arity": 1
+      },
+      "stressAtStrain": {
+        "params": [
+          "e",
+          "mat"
+        ],
+        "arity": 2
+      },
+      "regionAtStrain": {
+        "params": [
+          "e",
+          "mat"
+        ],
+        "arity": 2
+      },
+      "leastSquares": {
+        "params": [
+          "points"
+        ],
+        "arity": 1
+      },
+      "springEnergy": {
+        "params": [
+          "k",
+          "x"
+        ],
+        "arity": 2
+      },
+      "wireEnergy": {
+        "params": [
+          "F",
+          "dL"
+        ],
+        "arity": 2
+      },
+      "resilience": {
+        "params": [
+          "mat"
+        ],
+        "arity": 1
+      },
+      "energyDensity": {
+        "params": [
+          "s",
+          "mat"
+        ],
+        "arity": 2
+      },
+      "loadingWork": {
+        "params": [
+          "F",
+          "L",
+          "A",
+          "mat"
+        ],
+        "arity": 4
+      },
+      "storedEnergy": {
+        "params": [
+          "F",
+          "L",
+          "A",
+          "mat"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "electricCurrent": {
+    "functions": {
+      "current": {
+        "params": [
+          "n",
+          "q",
+          "A",
+          "vd"
+        ],
+        "arity": 4
+      },
+      "charge": {
+        "params": [
+          "I",
+          "t"
+        ],
+        "arity": 2
+      },
+      "electronsPerSecond": {
+        "params": [
+          "I",
+          "q"
+        ],
+        "arity": 2
+      },
+      "carriersInWire": {
+        "params": [
+          "n",
+          "A",
+          "L"
+        ],
+        "arity": 3
+      },
+      "crossingTime": {
+        "params": [
+          "L",
+          "vd"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "dissipation": {
+    "functions": {
+      "bottomSpeed": {
+        "params": [
+          "h",
+          "g"
+        ],
+        "arity": 2
+      },
+      "bottomKE": {
+        "params": [
+          "m",
+          "h",
+          "g"
+        ],
+        "arity": 3
+      },
+      "frictionForce": {
+        "params": [
+          "mu",
+          "m",
+          "g"
+        ],
+        "arity": 3
+      },
+      "flatDistance": {
+        "params": [
+          "h",
+          "mu"
+        ],
+        "arity": 2
+      },
+      "dissipated": {
+        "params": [
+          "mu",
+          "m",
+          "g",
+          "d"
+        ],
+        "arity": 4
+      },
+      "trackState": {
+        "params": [
+          "params",
+          "sTotal"
+        ],
+        "arity": 2
+      },
+      "vTerm": {
+        "params": [
+          "m",
+          "k",
+          "g"
+        ],
+        "arity": 3
+      },
+      "vAt": {
+        "params": [
+          "m",
+          "k",
+          "g",
+          "t"
+        ],
+        "arity": 4
+      },
+      "yAt": {
+        "params": [
+          "m",
+          "k",
+          "g",
+          "t"
+        ],
+        "arity": 4
+      },
+      "fallEnergies": {
+        "params": [
+          "m",
+          "k",
+          "g",
+          "t"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "energy": {
+    "functions": {
+      "flightTime": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "positionAt": {
+        "params": [
+          "p",
+          "t"
+        ],
+        "arity": 2
+      },
+      "velocityAt": {
+        "params": [
+          "p",
+          "t"
+        ],
+        "arity": 2
+      },
+      "landingSpeed": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "kinetic": {
+        "params": [
+          "m",
+          "v"
+        ],
+        "arity": 2
+      },
+      "potential": {
+        "params": [
+          "m",
+          "g",
+          "y"
+        ],
+        "arity": 3
+      },
+      "total": {
+        "params": [
+          "m",
+          "g",
+          "y",
+          "v"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "entropy": {
+    "functions": {
+      "entropyChange": {
+        "params": [
+          "Q",
+          "T"
+        ],
+        "arity": 2
+      },
+      "meltEntropy": {
+        "params": [
+          "m",
+          "Lf",
+          "T"
+        ],
+        "arity": 3
+      },
+      "heatingEntropy": {
+        "params": [
+          "m",
+          "c",
+          "T1",
+          "T2"
+        ],
+        "arity": 4
+      },
+      "lnChoose": {
+        "params": [
+          "n",
+          "k"
+        ],
+        "arity": 2
+      },
+      "choose": {
+        "params": [
+          "n",
+          "k"
+        ],
+        "arity": 2
+      },
+      "microstates": {
+        "params": [
+          "nL",
+          "nR",
+          "N",
+          "k"
+        ],
+        "arity": 4
+      },
+      "entropyOfState": {
+        "params": [
+          "nL",
+          "nR",
+          "N",
+          "k"
+        ],
+        "arity": 4
+      },
+      "mixingDeltaS": {
+        "params": [
+          "nCells",
+          "N"
+        ],
+        "arity": 2
+      },
+      "returnProbability": {
+        "params": [
+          "nCells",
+          "N"
+        ],
+        "arity": 2
+      },
+      "createLattice": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      },
+      "stepLattice": {
+        "params": [
+          "s"
+        ],
+        "arity": 1
+      },
+      "countLeft": {
+        "params": [
+          "s"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "epot": {
+    "functions": {
+      "potentialOfCharge": {
+        "params": [
+          "q",
+          "sx",
+          "sy",
+          "x",
+          "y"
+        ],
+        "arity": 5
+      },
+      "potentialAt": {
+        "params": [
+          "charges",
+          "x",
+          "y"
+        ],
+        "arity": 3
+      },
+      "workDone": {
+        "params": [
+          "qTest",
+          "charges",
+          "x1",
+          "y1",
+          "x2",
+          "y2"
+        ],
+        "arity": 6
+      },
+      "platesPotential": {
+        "params": [
+          "x",
+          "V0",
+          "d"
+        ],
+        "arity": 3
+      },
+      "platesField": {
+        "params": [
+          "V0",
+          "d"
+        ],
+        "arity": 2
+      },
+      "gradientFromReadings": {
+        "params": [
+          "v1",
+          "v2",
+          "dr"
+        ],
+        "arity": 3
+      },
+      "fieldFromPotential": {
+        "params": [
+          "charges",
+          "x",
+          "y",
+          "h"
+        ],
+        "arity": 4
+      },
+      "profilePoints": {
+        "params": [
+          "charges",
+          "y",
+          "x0",
+          "x1",
+          "n"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "eom": {
+    "functions": {
+      "finalV": {
+        "params": [
+          "v0",
+          "a",
+          "t"
+        ],
+        "arity": 3
+      },
+      "displacement": {
+        "params": [
+          "v0",
+          "a",
+          "t"
+        ],
+        "arity": 3
+      },
+      "vSquared": {
+        "params": [
+          "v0",
+          "a",
+          "S"
+        ],
+        "arity": 3
+      },
+      "stopDistance": {
+        "params": [
+          "v0",
+          "a"
+        ],
+        "arity": 2
+      },
+      "stopTime": {
+        "params": [
+          "v0",
+          "a"
+        ],
+        "arity": 2
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "escape": {
+    "functions": {
+      "escapeSpeed": {
+        "params": [
+          "GM",
+          "R"
+        ],
+        "arity": 2
+      },
+      "circularSpeed": {
+        "params": [
+          "GM",
+          "r"
+        ],
+        "arity": 2
+      },
+      "specificEnergy": {
+        "params": [
+          "v",
+          "GM",
+          "r"
+        ],
+        "arity": 3
+      },
+      "totalEnergy": {
+        "params": [
+          "m",
+          "v",
+          "GM",
+          "r"
+        ],
+        "arity": 4
+      },
+      "energies": {
+        "params": [
+          "m",
+          "v",
+          "GM",
+          "r"
+        ],
+        "arity": 4
+      },
+      "apogee": {
+        "params": [
+          "r0",
+          "v0",
+          "GM"
+        ],
+        "arity": 3
+      },
+      "step": {
+        "params": [
+          "state",
+          "GM",
+          "R",
+          "dt"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "fermi": {
+    "functions": {
+      "problemById": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "defaults": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "accepted": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "partials": {
+        "params": [
+          "id",
+          "values"
+        ],
+        "arity": 2
+      },
+      "verdict": {
+        "params": [
+          "estimate",
+          "acceptedValue"
+        ],
+        "arity": 2
+      },
+      "order": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "fmtNum": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "faraday": {
+    "functions": {
+      "emf": {
+        "params": [
+          "Nturns",
+          "dPhi",
+          "dt"
+        ],
+        "arity": 3
+      },
+      "emfMag": {
+        "params": [
+          "Nturns",
+          "dPhi",
+          "dt"
+        ],
+        "arity": 3
+      },
+      "motionalEmf": {
+        "params": [
+          "B",
+          "L",
+          "v"
+        ],
+        "arity": 3
+      },
+      "fluxChange": {
+        "params": [
+          "B",
+          "A",
+          "theta0Deg",
+          "theta1Deg"
+        ],
+        "arity": 4
+      },
+      "magnetFlux": {
+        "params": [
+          "peak",
+          "a",
+          "x"
+        ],
+        "arity": 3
+      },
+      "magnetFluxGradient": {
+        "params": [
+          "peak",
+          "a",
+          "x"
+        ],
+        "arity": 3
+      },
+      "magnetFluxRate": {
+        "params": [
+          "peak",
+          "a",
+          "x",
+          "v"
+        ],
+        "arity": 4
+      },
+      "magnetEmf": {
+        "params": [
+          "Nturns",
+          "peak",
+          "a",
+          "x",
+          "v"
+        ],
+        "arity": 5
+      },
+      "inducedCurrent": {
+        "params": [
+          "eps",
+          "R"
+        ],
+        "arity": 2
+      },
+      "dissipatedPower": {
+        "params": [
+          "eps",
+          "R"
+        ],
+        "arity": 2
+      },
+      "rodBrakingForce": {
+        "params": [
+          "B",
+          "I",
+          "L"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "floating": {
+    "functions": {
+      "submergedFraction": {
+        "params": [
+          "rhoB",
+          "rhoF"
+        ],
+        "arity": 2
+      },
+      "floats": {
+        "params": [
+          "rhoB",
+          "rhoF"
+        ],
+        "arity": 2
+      },
+      "draftDepth": {
+        "params": [
+          "rhoB",
+          "rhoF",
+          "h"
+        ],
+        "arity": 3
+      },
+      "criticalCargo": {
+        "params": [
+          "mBoat",
+          "V",
+          "rhoF"
+        ],
+        "arity": 3
+      },
+      "loadedFraction": {
+        "params": [
+          "mTotal",
+          "V",
+          "rhoF"
+        ],
+        "arity": 3
+      },
+      "settleStep": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "flowtypes": {
+    "functions": {
+      "reynolds": {
+        "params": [
+          "rho",
+          "v",
+          "d",
+          "eta"
+        ],
+        "arity": 4
+      },
+      "regime": {
+        "params": [
+          "Re"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "flywheel": {
+    "functions": {
+      "energy": {
+        "params": [
+          "I",
+          "w"
+        ],
+        "arity": 2
+      },
+      "inertia": {
+        "params": [
+          "m",
+          "r",
+          "c"
+        ],
+        "arity": 3
+      },
+      "spinUpOmega": {
+        "params": [
+          "I",
+          "P",
+          "t"
+        ],
+        "arity": 3
+      },
+      "chargeTime": {
+        "params": [
+          "I",
+          "P",
+          "wTarget"
+        ],
+        "arity": 3
+      },
+      "dischargeOmega": {
+        "params": [
+          "w0",
+          "tau",
+          "I",
+          "t"
+        ],
+        "arity": 4
+      },
+      "dischargeTime": {
+        "params": [
+          "w0",
+          "tau",
+          "I"
+        ],
+        "arity": 3
+      },
+      "powerOut": {
+        "params": [
+          "tau",
+          "w"
+        ],
+        "arity": 2
+      },
+      "gyroTorque": {
+        "params": [
+          "m",
+          "d",
+          "g"
+        ],
+        "arity": 3
+      },
+      "precessionRate": {
+        "params": [
+          "I",
+          "w",
+          "m",
+          "d",
+          "g"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "forceCurrent": {
+    "functions": {
+      "wireForce": {
+        "params": [
+          "B",
+          "I",
+          "L",
+          "thetaDeg"
+        ],
+        "arity": 4
+      },
+      "wireForceSense": {
+        "params": [
+          "currentSign",
+          "bSign",
+          "thetaDeg"
+        ],
+        "arity": 3
+      },
+      "motorTorque": {
+        "params": [
+          "turns",
+          "I",
+          "B",
+          "A",
+          "phiRad"
+        ],
+        "arity": 5
+      },
+      "commutatedTorque": {
+        "params": [
+          "turns",
+          "I",
+          "B",
+          "A",
+          "phiRad",
+          "dir"
+        ],
+        "arity": 6
+      },
+      "stepMotor": {
+        "params": [
+          "st",
+          "turns",
+          "I",
+          "B",
+          "A",
+          "Irot",
+          "c",
+          "dt"
+        ],
+        "arity": 8
+      },
+      "coilFlux": {
+        "params": [
+          "B",
+          "A",
+          "phiRad"
+        ],
+        "arity": 3
+      },
+      "motorSteadyOmega": {
+        "params": [
+          "turns",
+          "I",
+          "B",
+          "A",
+          "c"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "freeFall": {
+    "functions": {
+      "fallTime": {
+        "params": [
+          "h",
+          "g"
+        ],
+        "arity": 2
+      },
+      "impactSpeed": {
+        "params": [
+          "h",
+          "g"
+        ],
+        "arity": 2
+      },
+      "apex": {
+        "params": [
+          "v0",
+          "g"
+        ],
+        "arity": 2
+      },
+      "terminalSpeed": {
+        "params": [
+          "m",
+          "g",
+          "k"
+        ],
+        "arity": 3
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "friction": {
+    "functions": {
+      "reposeDeg": {
+        "params": [
+          "mus"
+        ],
+        "arity": 1
+      },
+      "analyze": {
+        "params": [
+          "v",
+          "p"
+        ],
+        "arity": 2
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "fundamentalForces": {
+    "functions": {
+      "ranking": {
+        "params": [],
+        "arity": 0
+      },
+      "ordersOfMagnitude": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "isLongRange": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "governs": {
+        "params": [
+          "phenId"
+        ],
+        "arity": 1
+      },
+      "phenomenonDeck": {
+        "params": [],
+        "arity": 0
+      }
+    }
+  },
+  "gasLaws": {
+    "functions": {
+      "toKelvin": {
+        "params": [
+          "celsius"
+        ],
+        "arity": 1
+      },
+      "toCelsius": {
+        "params": [
+          "kelvin"
+        ],
+        "arity": 1
+      },
+      "boylePressure": {
+        "params": [
+          "P1",
+          "V1",
+          "V2"
+        ],
+        "arity": 3
+      },
+      "charlesVolume": {
+        "params": [
+          "V1",
+          "T1",
+          "T2"
+        ],
+        "arity": 3
+      },
+      "gayLussacPressure": {
+        "params": [
+          "P1",
+          "T1",
+          "T2"
+        ],
+        "arity": 3
+      },
+      "combined": {
+        "params": [
+          "P1",
+          "V1",
+          "T1",
+          "P2",
+          "V2",
+          "T2"
+        ],
+        "arity": 6
+      },
+      "idealPressure": {
+        "params": [
+          "n",
+          "T",
+          "V"
+        ],
+        "arity": 3
+      },
+      "idealVolume": {
+        "params": [
+          "n",
+          "T",
+          "P"
+        ],
+        "arity": 3
+      },
+      "idealTemperature": {
+        "params": [
+          "n",
+          "P",
+          "V"
+        ],
+        "arity": 3
+      },
+      "moles": {
+        "params": [
+          "P",
+          "V",
+          "T"
+        ],
+        "arity": 3
+      },
+      "charlesVolumeAtCelsius": {
+        "params": [
+          "V1",
+          "T1",
+          "tC"
+        ],
+        "arity": 3
+      },
+      "absoluteZeroCelsius": {
+        "params": [],
+        "arity": 0
+      }
+    }
+  },
+  "gauss": {
+    "functions": {
+      "flux": {
+        "params": [
+          "qEnclosed"
+        ],
+        "arity": 1
+      },
+      "blobRadius": {
+        "params": [
+          "theta"
+        ],
+        "arity": 1
+      },
+      "pointInside": {
+        "params": [
+          "surface",
+          "x",
+          "y"
+        ],
+        "arity": 3
+      },
+      "enclosedCharge": {
+        "params": [
+          "charges",
+          "surface"
+        ],
+        "arity": 2
+      },
+      "fluxThrough": {
+        "params": [
+          "charges",
+          "surface"
+        ],
+        "arity": 2
+      },
+      "conductorSphereField": {
+        "params": [
+          "r",
+          "Q",
+          "R"
+        ],
+        "arity": 3
+      },
+      "insulatorSphereField": {
+        "params": [
+          "r",
+          "Q",
+          "R"
+        ],
+        "arity": 3
+      },
+      "sphereField": {
+        "params": [
+          "r",
+          "Q",
+          "R",
+          "type"
+        ],
+        "arity": 4
+      },
+      "sphereFieldProfile": {
+        "params": [
+          "Q",
+          "R",
+          "type",
+          "rMax",
+          "n"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "gravitation": {
+    "functions": {
+      "force": {
+        "params": [
+          "m1",
+          "m2",
+          "r"
+        ],
+        "arity": 3
+      },
+      "field": {
+        "params": [
+          "m",
+          "r"
+        ],
+        "arity": 2
+      },
+      "surfaceGravity": {
+        "params": [
+          "M",
+          "R"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "gravPE": {
+    "functions": {
+      "nearEarth": {
+        "params": [
+          "m",
+          "g",
+          "h"
+        ],
+        "arity": 3
+      },
+      "absoluteU": {
+        "params": [
+          "GM",
+          "m",
+          "r"
+        ],
+        "arity": 3
+      },
+      "deltaUExact": {
+        "params": [
+          "GM",
+          "m",
+          "r1",
+          "r2"
+        ],
+        "arity": 4
+      },
+      "gAt": {
+        "params": [
+          "GM",
+          "r"
+        ],
+        "arity": 2
+      },
+      "mghLineU": {
+        "params": [
+          "GM",
+          "m",
+          "R",
+          "g",
+          "h"
+        ],
+        "arity": 5
+      },
+      "mghError": {
+        "params": [
+          "GM",
+          "m",
+          "R",
+          "h"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "gwDetector": {
+    "functions": {
+      "armDisplacement": {
+        "params": [
+          "h",
+          "L"
+        ],
+        "arity": 2
+      },
+      "strainFromDisplacement": {
+        "params": [
+          "dL",
+          "L"
+        ],
+        "arity": 2
+      },
+      "opticalPathDifference": {
+        "params": [
+          "dL"
+        ],
+        "arity": 1
+      },
+      "fringeShift": {
+        "params": [
+          "dL",
+          "lambda"
+        ],
+        "arity": 2
+      },
+      "detectorIntensity": {
+        "params": [
+          "dL",
+          "lambda",
+          "I0"
+        ],
+        "arity": 3
+      },
+      "snr": {
+        "params": [
+          "h",
+          "noiseFloor"
+        ],
+        "arity": 2
+      },
+      "isDetectable": {
+        "params": [
+          "h",
+          "noiseFloor"
+        ],
+        "arity": 2
+      },
+      "protonRadii": {
+        "params": [
+          "dL"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "gwSources": {
+    "functions": {
+      "orbitalFrequency": {
+        "params": [
+          "M",
+          "r"
+        ],
+        "arity": 2
+      },
+      "gwFrequency": {
+        "params": [
+          "M",
+          "r"
+        ],
+        "arity": 2
+      },
+      "chirpMass": {
+        "params": [
+          "m1",
+          "m2"
+        ],
+        "arity": 2
+      },
+      "strainAmplitude": {
+        "params": [
+          "Mc",
+          "fGw",
+          "D"
+        ],
+        "arity": 3
+      },
+      "drdt": {
+        "params": [
+          "m1",
+          "m2",
+          "r"
+        ],
+        "arity": 3
+      },
+      "coalescenceTime": {
+        "params": [
+          "m1",
+          "m2",
+          "r0"
+        ],
+        "arity": 3
+      },
+      "radiusAt": {
+        "params": [
+          "m1",
+          "m2",
+          "r0",
+          "t"
+        ],
+        "arity": 4
+      },
+      "orbitalPhase": {
+        "params": [
+          "m1",
+          "m2",
+          "r0",
+          "t"
+        ],
+        "arity": 4
+      },
+      "mergeRadius": {
+        "params": [
+          "M"
+        ],
+        "arity": 1
+      },
+      "advance": {
+        "params": [
+          "state",
+          "dt"
+        ],
+        "arity": 2
+      },
+      "waveform": {
+        "params": [
+          "m1",
+          "m2",
+          "r0",
+          "t",
+          "D"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "gyro3d": {
+    "functions": {
+      "analyze": {
+        "params": [
+          "params"
+        ],
+        "arity": 1
+      },
+      "precessionAt": {
+        "params": [
+          "params",
+          "t"
+        ],
+        "arity": 2
+      },
+      "poseAt": {
+        "params": [
+          "params",
+          "t"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "heatEngine": {
+    "functions": {
+      "engineFlows": {
+        "params": [
+          "Qh",
+          "Qc"
+        ],
+        "arity": 2
+      },
+      "carnotEfficiency": {
+        "params": [
+          "Th",
+          "Tc"
+        ],
+        "arity": 2
+      },
+      "validReservoirs": {
+        "params": [
+          "Th",
+          "Tc"
+        ],
+        "arity": 2
+      },
+      "engineModel": {
+        "params": [
+          "Th",
+          "Tc",
+          "quality",
+          "Qh"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "instruments": {
+    "functions": {
+      "makeRng": {
+        "params": [
+          "seed"
+        ],
+        "arity": 1
+      },
+      "vernierParts": {
+        "params": [
+          "rawCm"
+        ],
+        "arity": 1
+      },
+      "vernierFromParts": {
+        "params": [
+          "mainCm",
+          "div"
+        ],
+        "arity": 2
+      },
+      "microParts": {
+        "params": [
+          "rawMm"
+        ],
+        "arity": 1
+      },
+      "microFromParts": {
+        "params": [
+          "sleeveMm",
+          "thimble"
+        ],
+        "arity": 2
+      },
+      "applyZeroError": {
+        "params": [
+          "raw",
+          "zeroError"
+        ],
+        "arity": 2
+      },
+      "cylinderReading": {
+        "params": [
+          "levelMl"
+        ],
+        "arity": 1
+      },
+      "checkAnswer": {
+        "params": [
+          "student",
+          "truth",
+          "tol"
+        ],
+        "arity": 3
+      },
+      "randomVernier": {
+        "params": [
+          "opts"
+        ],
+        "arity": 1
+      },
+      "randomMicrometer": {
+        "params": [
+          "opts"
+        ],
+        "arity": 1
+      },
+      "randomCylinder": {
+        "params": [
+          "opts"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "interferometry": {
+    "functions": {
+      "fringeSpacing": {
+        "params": [
+          "lambda",
+          "L",
+          "d"
+        ],
+        "arity": 3
+      },
+      "yBright": {
+        "params": [
+          "m",
+          "lambda",
+          "L",
+          "d"
+        ],
+        "arity": 4
+      },
+      "yDark": {
+        "params": [
+          "m",
+          "lambda",
+          "L",
+          "d"
+        ],
+        "arity": 4
+      },
+      "sinThetaAtY": {
+        "params": [
+          "y",
+          "L"
+        ],
+        "arity": 2
+      },
+      "pathDifferenceAtY": {
+        "params": [
+          "y",
+          "L",
+          "d"
+        ],
+        "arity": 3
+      },
+      "fringeOrderAtY": {
+        "params": [
+          "y",
+          "L",
+          "d",
+          "lambda"
+        ],
+        "arity": 4
+      },
+      "intensityAtSinTheta": {
+        "params": [
+          "sinT",
+          "lambda",
+          "d",
+          "I0"
+        ],
+        "arity": 4
+      },
+      "intensityAtY": {
+        "params": [
+          "y",
+          "L",
+          "d",
+          "lambda",
+          "I0"
+        ],
+        "arity": 5
+      },
+      "brightOrderAngle": {
+        "params": [
+          "m",
+          "lambda",
+          "d"
+        ],
+        "arity": 3
+      },
+      "darkOrderAngle": {
+        "params": [
+          "m",
+          "lambda",
+          "d"
+        ],
+        "arity": 3
+      },
+      "wavelengthFromSpacing": {
+        "params": [
+          "dy",
+          "L",
+          "d"
+        ],
+        "arity": 3
+      },
+      "visibleOrders": {
+        "params": [
+          "lambda",
+          "d"
+        ],
+        "arity": 2
+      },
+      "screenProfile": {
+        "params": [
+          "L",
+          "d",
+          "lambda",
+          "yMax",
+          "n",
+          "I0"
+        ],
+        "arity": 6
+      }
+    }
+  },
+  "internalEnergy": {
+    "functions": {
+      "internalEnergy": {
+        "params": [
+          "n",
+          "T"
+        ],
+        "arity": 2
+      },
+      "deltaU": {
+        "params": [
+          "n",
+          "dT"
+        ],
+        "arity": 2
+      },
+      "temperatureFromU": {
+        "params": [
+          "n",
+          "U"
+        ],
+        "arity": 2
+      },
+      "createGas": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      },
+      "pressure": {
+        "params": [
+          "g"
+        ],
+        "arity": 1
+      },
+      "energy": {
+        "params": [
+          "g"
+        ],
+        "arity": 1
+      },
+      "applyStep": {
+        "params": [
+          "g",
+          "Q",
+          "W"
+        ],
+        "arity": 3
+      },
+      "pathDeltaU": {
+        "params": [
+          "path"
+        ],
+        "arity": 1
+      },
+      "stateDeltaU": {
+        "params": [
+          "n",
+          "T1",
+          "T2"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "kineticGas": {
+    "functions": {
+      "vrms": {
+        "params": [
+          "T",
+          "M"
+        ],
+        "arity": 2
+      },
+      "meanSquareSpeed": {
+        "params": [
+          "T",
+          "M"
+        ],
+        "arity": 2
+      },
+      "pressureKinetic": {
+        "params": [
+          "rho",
+          "v2mean"
+        ],
+        "arity": 2
+      },
+      "idealPressure": {
+        "params": [
+          "count",
+          "T",
+          "V"
+        ],
+        "arity": 3
+      },
+      "moleculeMass": {
+        "params": [
+          "M"
+        ],
+        "arity": 1
+      },
+      "createSim": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      },
+      "setTemperature": {
+        "params": [
+          "sim",
+          "Tnew"
+        ],
+        "arity": 2
+      },
+      "setVolumeLength": {
+        "params": [
+          "sim",
+          "LxNew"
+        ],
+        "arity": 2
+      },
+      "step": {
+        "params": [
+          "sim",
+          "dt"
+        ],
+        "arity": 2
+      },
+      "volume": {
+        "params": [
+          "sim"
+        ],
+        "arity": 1
+      },
+      "measuredPressure": {
+        "params": [
+          "sim"
+        ],
+        "arity": 1
+      },
+      "simMeanSquare": {
+        "params": [
+          "sim"
+        ],
+        "arity": 1
+      },
+      "simVrms": {
+        "params": [
+          "sim"
+        ],
+        "arity": 1
+      },
+      "totalKE": {
+        "params": [
+          "sim"
+        ],
+        "arity": 1
+      },
+      "histogram": {
+        "params": [
+          "sim",
+          "nbins",
+          "vmax"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "kirchhoff": {
+    "functions": {
+      "solve": {
+        "params": [
+          "E1",
+          "E2",
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "lengthContraction": {
+    "functions": {
+      "gamma": {
+        "params": [
+          "beta"
+        ],
+        "arity": 1
+      },
+      "clampBeta": {
+        "params": [
+          "b"
+        ],
+        "arity": 1
+      },
+      "contracted": {
+        "params": [
+          "L0",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "simultaneousSeparation": {
+        "params": [
+          "L0",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "triggerTimes": {
+        "params": [
+          "L0",
+          "d",
+          "beta"
+        ],
+        "arity": 3
+      },
+      "passageTime": {
+        "params": [
+          "L0",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "transverseHeight": {
+        "params": [
+          "h"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "lenz": {
+    "functions": {
+      "flipPole": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "facingPole": {
+        "params": [
+          "approaching",
+          "magnetPole"
+        ],
+        "arity": 2
+      },
+      "frontCurrentDir": {
+        "params": [
+          "face",
+          "pole"
+        ],
+        "arity": 2
+      },
+      "loopFlux": {
+        "params": [
+          "peak",
+          "a",
+          "x"
+        ],
+        "arity": 3
+      },
+      "loopFluxGradient": {
+        "params": [
+          "peak",
+          "a",
+          "x"
+        ],
+        "arity": 3
+      },
+      "inducedEmf": {
+        "params": [
+          "Nturns",
+          "dPhi",
+          "dt"
+        ],
+        "arity": 3
+      },
+      "inducedCurrent": {
+        "params": [
+          "eps",
+          "R"
+        ],
+        "arity": 2
+      },
+      "dragForce": {
+        "params": [
+          "Nturns",
+          "fluxGradient",
+          "v",
+          "R"
+        ],
+        "arity": 4
+      },
+      "dissipatedPower": {
+        "params": [
+          "Nturns",
+          "fluxGradient",
+          "v",
+          "R"
+        ],
+        "arity": 4
+      },
+      "eddyDrag": {
+        "params": [
+          "k",
+          "v"
+        ],
+        "arity": 2
+      },
+      "terminalVelocity": {
+        "params": [
+          "m",
+          "g",
+          "k"
+        ],
+        "arity": 3
+      },
+      "freeFallVelocity": {
+        "params": [
+          "v0",
+          "g",
+          "t"
+        ],
+        "arity": 3
+      },
+      "freeFallDistance": {
+        "params": [
+          "g",
+          "t"
+        ],
+        "arity": 2
+      },
+      "stepFall": {
+        "params": [
+          "st",
+          "m",
+          "g",
+          "k",
+          "dt"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "lightClock": {
+    "functions": {
+      "gamma": {
+        "params": [
+          "beta"
+        ],
+        "arity": 1
+      },
+      "clampBeta": {
+        "params": [
+          "b"
+        ],
+        "arity": 1
+      },
+      "properTick": {
+        "params": [
+          "D"
+        ],
+        "arity": 1
+      },
+      "groundTick": {
+        "params": [
+          "beta",
+          "D"
+        ],
+        "arity": 2
+      },
+      "halfTickGround": {
+        "params": [
+          "beta",
+          "D"
+        ],
+        "arity": 2
+      },
+      "diagonalLength": {
+        "params": [
+          "beta",
+          "D"
+        ],
+        "arity": 2
+      },
+      "photonY": {
+        "params": [
+          "t",
+          "D"
+        ],
+        "arity": 2
+      },
+      "cartTicks": {
+        "params": [
+          "t",
+          "D"
+        ],
+        "arity": 2
+      },
+      "groundSeesCartTicks": {
+        "params": [
+          "t",
+          "beta",
+          "D"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "lorentz": {
+    "functions": {
+      "cross": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "forceOnCharge": {
+        "params": [
+          "q",
+          "v",
+          "B"
+        ],
+        "arity": 3
+      },
+      "forceMag": {
+        "params": [
+          "q",
+          "v",
+          "B",
+          "thetaDeg"
+        ],
+        "arity": 4
+      },
+      "acceleration": {
+        "params": [
+          "q",
+          "m",
+          "v",
+          "B"
+        ],
+        "arity": 4
+      },
+      "gyroOmega": {
+        "params": [
+          "q",
+          "m",
+          "Bmag"
+        ],
+        "arity": 3
+      },
+      "rotate": {
+        "params": [
+          "v",
+          "u",
+          "phi"
+        ],
+        "arity": 3
+      },
+      "stepParticle": {
+        "params": [
+          "st",
+          "q",
+          "m",
+          "B",
+          "dt"
+        ],
+        "arity": 5
+      },
+      "speed": {
+        "params": [
+          "st"
+        ],
+        "arity": 1
+      },
+      "kineticEnergy": {
+        "params": [
+          "m",
+          "st"
+        ],
+        "arity": 2
+      },
+      "orbitRadius": {
+        "params": [
+          "m",
+          "v",
+          "q",
+          "B",
+          "thetaDeg"
+        ],
+        "arity": 5
+      },
+      "period": {
+        "params": [
+          "m",
+          "q",
+          "B"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "lorentz3d": {
+    "functions": {
+      "analyze": {
+        "params": [
+          "params"
+        ],
+        "arity": 1
+      },
+      "positionAt": {
+        "params": [
+          "params",
+          "t"
+        ],
+        "arity": 2
+      },
+      "velocityAt": {
+        "params": [
+          "params",
+          "t"
+        ],
+        "arity": 2
+      },
+      "samplePath": {
+        "params": [
+          "params",
+          "turnsShown",
+          "n"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "magflux": {
+    "functions": {
+      "flux": {
+        "params": [
+          "B",
+          "A",
+          "thetaDeg"
+        ],
+        "arity": 3
+      },
+      "linkage": {
+        "params": [
+          "B",
+          "A",
+          "thetaDeg",
+          "N"
+        ],
+        "arity": 4
+      },
+      "projectedArea": {
+        "params": [
+          "A",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "rectArea": {
+        "params": [
+          "w",
+          "h"
+        ],
+        "arity": 2
+      },
+      "linesThrough": {
+        "params": [
+          "total",
+          "thetaDeg"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "magMaterials": {
+    "functions": {
+      "celsiusToKelvin": {
+        "params": [
+          "c"
+        ],
+        "arity": 1
+      },
+      "curieFactor": {
+        "params": [
+          "tempC",
+          "curieC"
+        ],
+        "arity": 2
+      },
+      "saturationM": {
+        "params": [
+          "tempC",
+          "curieC",
+          "ms0"
+        ],
+        "arity": 3
+      },
+      "linearMagnetization": {
+        "params": [
+          "chiV",
+          "B"
+        ],
+        "arity": 2
+      },
+      "forceOnSample": {
+        "params": [
+          "chiV",
+          "volume",
+          "B",
+          "gradB"
+        ],
+        "arity": 4
+      },
+      "ferroForce": {
+        "params": [
+          "volume",
+          "M",
+          "gradB"
+        ],
+        "arity": 3
+      },
+      "domainFlipSigma": {
+        "params": [
+          "sigma",
+          "B",
+          "bc"
+        ],
+        "arity": 3
+      },
+      "domainMagnitude": {
+        "params": [
+          "B",
+          "mRem",
+          "bSat"
+        ],
+        "arity": 3
+      },
+      "meanDomainMoment": {
+        "params": [
+          "domains",
+          "B",
+          "mRem",
+          "bSat"
+        ],
+        "arity": 4
+      },
+      "alignmentFraction": {
+        "params": [
+          "domains"
+        ],
+        "arity": 1
+      },
+      "netMagnetization": {
+        "params": [
+          "domains",
+          "B",
+          "tempC",
+          "mat"
+        ],
+        "arity": 4
+      },
+      "sampleForce": {
+        "params": [
+          "domains",
+          "B",
+          "tempC",
+          "mat",
+          "volume",
+          "gradB"
+        ],
+        "arity": 6
+      },
+      "mulberry32": {
+        "params": [
+          "a"
+        ],
+        "arity": 1
+      },
+      "makeDomainGrid": {
+        "params": [
+          "rows",
+          "cols",
+          "seed"
+        ],
+        "arity": 3
+      },
+      "thermalFlipProb": {
+        "params": [
+          "tempC",
+          "curieC"
+        ],
+        "arity": 2
+      },
+      "stepDomains": {
+        "params": [
+          "domains",
+          "B",
+          "tempC",
+          "mat",
+          "dt",
+          "rnd"
+        ],
+        "arity": 6
+      },
+      "hysteresisLoop": {
+        "params": [
+          "domains",
+          "tempC",
+          "mat",
+          "bMax",
+          "nSteps"
+        ],
+        "arity": 5
+      },
+      "spikeCount": {
+        "params": [
+          "B"
+        ],
+        "arity": 1
+      },
+      "muEffective": {
+        "params": [
+          "M",
+          "B"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "malus": {
+    "functions": {
+      "transmittedFraction": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "intensity": {
+        "params": [
+          "I0",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "measurementTable": {
+        "params": [
+          "stepDeg"
+        ],
+        "arity": 1
+      },
+      "fitResult": {
+        "params": [
+          "points"
+        ],
+        "arity": 1
+      },
+      "deduceAngle": {
+        "params": [
+          "frac"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "momentOfInertia": {
+    "functions": {
+      "inertiaOfShape": {
+        "params": [
+          "kind",
+          "m",
+          "r"
+        ],
+        "arity": 3
+      },
+      "customInertia": {
+        "params": [
+          "masses"
+        ],
+        "arity": 1
+      },
+      "customC": {
+        "params": [
+          "masses",
+          "rollRadius"
+        ],
+        "arity": 2
+      },
+      "rollingAcceleration": {
+        "params": [
+          "thetaDeg",
+          "c",
+          "g"
+        ],
+        "arity": 3
+      },
+      "rollingSpeed": {
+        "params": [
+          "h",
+          "c",
+          "g"
+        ],
+        "arity": 3
+      },
+      "timeAlongTrack": {
+        "params": [
+          "trackLength",
+          "thetaDeg",
+          "c",
+          "g"
+        ],
+        "arity": 4
+      },
+      "energyFractions": {
+        "params": [
+          "c"
+        ],
+        "arity": 1
+      },
+      "omegaFromSpeed": {
+        "params": [
+          "v",
+          "r"
+        ],
+        "arity": 2
+      },
+      "raceOrder": {
+        "params": [
+          "kinds"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "momentumImpulse": {
+    "functions": {
+      "momentum": {
+        "params": [
+          "m",
+          "v"
+        ],
+        "arity": 2
+      },
+      "kineticEnergy": {
+        "params": [
+          "m",
+          "v"
+        ],
+        "arity": 2
+      },
+      "impulseRect": {
+        "params": [
+          "F",
+          "T"
+        ],
+        "arity": 2
+      },
+      "impulseHalfSine": {
+        "params": [
+          "Fpeak",
+          "T"
+        ],
+        "arity": 2
+      },
+      "impulseOf": {
+        "params": [
+          "shape",
+          "F",
+          "T"
+        ],
+        "arity": 3
+      },
+      "forceAt": {
+        "params": [
+          "shape",
+          "F",
+          "T",
+          "t"
+        ],
+        "arity": 4
+      },
+      "velocityAfter": {
+        "params": [
+          "m",
+          "v0",
+          "J"
+        ],
+        "arity": 3
+      },
+      "avgForce": {
+        "params": [
+          "dp",
+          "dt"
+        ],
+        "arity": 2
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "motionGraphs": {
+    "functions": {
+      "phaseAccel": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "phaseDisp": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "totals": {
+        "params": [
+          "phases"
+        ],
+        "arity": 1
+      },
+      "vAt": {
+        "params": [
+          "phases",
+          "t"
+        ],
+        "arity": 2
+      },
+      "aAt": {
+        "params": [
+          "phases",
+          "t"
+        ],
+        "arity": 2
+      },
+      "xAt": {
+        "params": [
+          "phases",
+          "t"
+        ],
+        "arity": 2
+      },
+      "samples": {
+        "params": [
+          "phases",
+          "dt"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "motionQuantities": {
+    "functions": {
+      "leg": {
+        "params": [
+          "dx",
+          "dy",
+          "dur"
+        ],
+        "arity": 3
+      },
+      "legLen": {
+        "params": [
+          "l"
+        ],
+        "arity": 1
+      },
+      "totals": {
+        "params": [
+          "legs"
+        ],
+        "arity": 1
+      },
+      "positionAt": {
+        "params": [
+          "legs",
+          "t"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "newton": {
+    "functions": {
+      "normal": {
+        "params": [
+          "m",
+          "g"
+        ],
+        "arity": 2
+      },
+      "frictionMax": {
+        "params": [
+          "mu",
+          "m",
+          "g"
+        ],
+        "arity": 3
+      },
+      "acceleration": {
+        "params": [
+          "v",
+          "p"
+        ],
+        "arity": 2
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "nuclearDecay": {
+    "functions": {
+      "decayProbability": {
+        "params": [
+          "lambda",
+          "dt"
+        ],
+        "arity": 2
+      },
+      "remaining": {
+        "params": [
+          "N0",
+          "lambda",
+          "t"
+        ],
+        "arity": 3
+      },
+      "fraction": {
+        "params": [
+          "lambda",
+          "t"
+        ],
+        "arity": 2
+      },
+      "activity": {
+        "params": [
+          "lambda",
+          "N"
+        ],
+        "arity": 2
+      },
+      "halfLife": {
+        "params": [
+          "lambda"
+        ],
+        "arity": 1
+      },
+      "lambdaFromHalfLife": {
+        "params": [
+          "t12"
+        ],
+        "arity": 1
+      },
+      "fractionAfterHalfLives": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "halfLivesIn": {
+        "params": [
+          "f"
+        ],
+        "arity": 1
+      },
+      "ageFromFraction": {
+        "params": [
+          "t12",
+          "f"
+        ],
+        "arity": 2
+      },
+      "createSim": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      },
+      "stepInterval": {
+        "params": [
+          "sim"
+        ],
+        "arity": 1
+      },
+      "theoryCurve": {
+        "params": [
+          "N0",
+          "lambda",
+          "tMax",
+          "n"
+        ],
+        "arity": 4
+      },
+      "halfLifeCrossings": {
+        "params": [
+          "sim",
+          "maxN"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "nuclearReactions": {
+    "functions": {
+      "sums": {
+        "params": [
+          "keys"
+        ],
+        "arity": 1
+      },
+      "checkBalance": {
+        "params": [
+          "initKeys",
+          "finalKeys"
+        ],
+        "arity": 2
+      },
+      "qValue": {
+        "params": [
+          "initKeys",
+          "finalKeys"
+        ],
+        "arity": 2
+      },
+      "massDifference": {
+        "params": [
+          "initKeys",
+          "finalKeys"
+        ],
+        "arity": 2
+      },
+      "thresholdKE": {
+        "params": [
+          "Q"
+        ],
+        "arity": 1
+      },
+      "energyShares": {
+        "params": [
+          "finalKeys",
+          "Q",
+          "projKE"
+        ],
+        "arity": 3
+      },
+      "reactionState": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "nuclearStructure": {
+    "functions": {
+      "radius": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "nucleonDensity": {
+        "params": [],
+        "arity": 0
+      },
+      "massDensity": {
+        "params": [],
+        "arity": 0
+      },
+      "semfBinding": {
+        "params": [
+          "A",
+          "Z"
+        ],
+        "arity": 2
+      },
+      "semfMass": {
+        "params": [
+          "Z",
+          "N"
+        ],
+        "arity": 2
+      },
+      "atomicMass": {
+        "params": [
+          "Z",
+          "N"
+        ],
+        "arity": 2
+      },
+      "zBeta": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "betaEnergetics": {
+        "params": [
+          "Z",
+          "N"
+        ],
+        "arity": 2
+      },
+      "verdict": {
+        "params": [
+          "Z",
+          "N"
+        ],
+        "arity": 2
+      },
+      "symbol": {
+        "params": [
+          "Z"
+        ],
+        "arity": 1
+      },
+      "notation": {
+        "params": [
+          "Z",
+          "N"
+        ],
+        "arity": 2
+      },
+      "isotopes": {
+        "params": [
+          "Z"
+        ],
+        "arity": 1
+      },
+      "stableBand": {
+        "params": [
+          "zMax",
+          "nMax"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "ohmsLaw": {
+    "functions": {
+      "resistorCurrent": {
+        "params": [
+          "V"
+        ],
+        "arity": 1
+      },
+      "lampResistance": {
+        "params": [
+          "V"
+        ],
+        "arity": 1
+      },
+      "lampCurrent": {
+        "params": [
+          "V"
+        ],
+        "arity": 1
+      },
+      "diodeCurrent": {
+        "params": [
+          "V"
+        ],
+        "arity": 1
+      },
+      "componentCurrent": {
+        "params": [
+          "type",
+          "V"
+        ],
+        "arity": 2
+      },
+      "resistanceFromVI": {
+        "params": [
+          "V",
+          "I"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "optics": {
+    "functions": {
+      "solve": {
+        "params": [
+          "f",
+          "do_",
+          "ho"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "orbit3d": {
+    "functions": {
+      "analyze": {
+        "params": [
+          "params"
+        ],
+        "arity": 1
+      },
+      "positionAt": {
+        "params": [
+          "params",
+          "t"
+        ],
+        "arity": 2
+      },
+      "velocityAt": {
+        "params": [
+          "params",
+          "t"
+        ],
+        "arity": 2
+      },
+      "sampleOrbit": {
+        "params": [
+          "params",
+          "n"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "orbitalMotion": {
+    "functions": {
+      "vCirc": {
+        "params": [
+          "GM",
+          "r"
+        ],
+        "arity": 2
+      },
+      "periodCirc": {
+        "params": [
+          "GM",
+          "r"
+        ],
+        "arity": 2
+      },
+      "gravityAt": {
+        "params": [
+          "GM",
+          "r"
+        ],
+        "arity": 2
+      },
+      "radiusForPeriod": {
+        "params": [
+          "GM",
+          "T"
+        ],
+        "arity": 2
+      },
+      "geoRadius": {
+        "params": [],
+        "arity": 0
+      },
+      "accel": {
+        "params": [
+          "GM",
+          "x",
+          "y"
+        ],
+        "arity": 3
+      },
+      "step": {
+        "params": [
+          "GM",
+          "s",
+          "dt"
+        ],
+        "arity": 3
+      },
+      "specificEnergy": {
+        "params": [
+          "GM",
+          "s"
+        ],
+        "arity": 2
+      },
+      "specificAngularMomentum": {
+        "params": [
+          "s"
+        ],
+        "arity": 1
+      },
+      "semiMajorAxis": {
+        "params": [
+          "GM",
+          "s"
+        ],
+        "arity": 2
+      },
+      "eccentricity": {
+        "params": [
+          "GM",
+          "s"
+        ],
+        "arity": 2
+      },
+      "periodFromState": {
+        "params": [
+          "GM",
+          "s"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "orbits": {
+    "functions": {
+      "radius": {
+        "params": [
+          "m",
+          "v",
+          "q",
+          "B"
+        ],
+        "arity": 4
+      },
+      "period": {
+        "params": [
+          "m",
+          "q",
+          "B"
+        ],
+        "arity": 3
+      },
+      "frequency": {
+        "params": [
+          "m",
+          "q",
+          "B"
+        ],
+        "arity": 3
+      },
+      "speedFromRadius": {
+        "params": [
+          "r",
+          "m",
+          "q",
+          "B"
+        ],
+        "arity": 4
+      },
+      "pitch": {
+        "params": [
+          "vPar",
+          "m",
+          "q",
+          "B"
+        ],
+        "arity": 4
+      },
+      "stepParticle": {
+        "params": [
+          "st",
+          "q",
+          "m",
+          "B",
+          "dt"
+        ],
+        "arity": 5
+      },
+      "speed": {
+        "params": [
+          "st"
+        ],
+        "arity": 1
+      },
+      "massSpec": {
+        "params": [
+          "m1",
+          "m2",
+          "v",
+          "q",
+          "B"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "organPipe": {
+    "functions": {
+      "harmonicFrequency": {
+        "params": [
+          "n",
+          "v",
+          "L",
+          "closed"
+        ],
+        "arity": 4
+      },
+      "harmonicList": {
+        "params": [
+          "v",
+          "L",
+          "closed",
+          "count"
+        ],
+        "arity": 4
+      },
+      "omega": {
+        "params": [
+          "n",
+          "L",
+          "v",
+          "closed"
+        ],
+        "arity": 4
+      },
+      "displacement": {
+        "params": [
+          "x",
+          "t",
+          "n",
+          "L",
+          "v",
+          "closed",
+          "A"
+        ],
+        "arity": 7
+      },
+      "pressure": {
+        "params": [
+          "x",
+          "t",
+          "n",
+          "L",
+          "v",
+          "closed",
+          "P0"
+        ],
+        "arity": 7
+      },
+      "resonanceLengths": {
+        "params": [
+          "f",
+          "v",
+          "closed",
+          "maxL"
+        ],
+        "arity": 4
+      },
+      "resonanceMismatch": {
+        "params": [
+          "fork",
+          "v",
+          "L",
+          "closed",
+          "modes"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "particleZoo": {
+    "functions": {
+      "cageOf": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "sortableIds": {
+        "params": [],
+        "arity": 0
+      },
+      "counts": {
+        "params": [],
+        "arity": 0
+      },
+      "totals": {
+        "params": [
+          "ids"
+        ],
+        "arity": 1
+      },
+      "checkDecay": {
+        "params": [
+          "before",
+          "after"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "pendulum": {
+    "functions": {
+      "periodSmall": {
+        "params": [
+          "L",
+          "g"
+        ],
+        "arity": 2
+      },
+      "periodSeries": {
+        "params": [
+          "L",
+          "g",
+          "theta0deg"
+        ],
+        "arity": 3
+      },
+      "frequency": {
+        "params": [
+          "L",
+          "g"
+        ],
+        "arity": 2
+      },
+      "stepRK4": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      },
+      "energy": {
+        "params": [
+          "state",
+          "p"
+        ],
+        "arity": 2
+      },
+      "vMax": {
+        "params": [
+          "L",
+          "g",
+          "theta0deg"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "polarization": {
+    "functions": {
+      "polarizerOnUnpolarized": {
+        "params": [
+          "I"
+        ],
+        "arity": 1
+      },
+      "analyzerTransmission": {
+        "params": [
+          "Ip",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "twoPolarizerChain": {
+        "params": [
+          "Iun",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "threePolarizerChain": {
+        "params": [
+          "Iun",
+          "thetaMidDeg"
+        ],
+        "arity": 2
+      },
+      "chainTransmission": {
+        "params": [
+          "Iun",
+          "axesDeg"
+        ],
+        "arity": 2
+      },
+      "isCrossed": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "benchFraction": {
+        "params": [
+          "thetaDeg",
+          "middleSheet"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "potentiometer": {
+    "functions": {
+      "gradient": {
+        "params": [
+          "Vd",
+          "L"
+        ],
+        "arity": 2
+      },
+      "balanceLength": {
+        "params": [
+          "E",
+          "k"
+        ],
+        "arity": 2
+      },
+      "emfFromLength": {
+        "params": [
+          "k",
+          "l"
+        ],
+        "arity": 2
+      },
+      "galvanometerCurrent": {
+        "params": [
+          "E",
+          "k",
+          "l",
+          "rTotal"
+        ],
+        "arity": 4
+      },
+      "internalResistance": {
+        "params": [
+          "R",
+          "l1",
+          "l"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "powerLab": {
+    "functions": {
+      "power": {
+        "params": [
+          "F",
+          "v"
+        ],
+        "arity": 2
+      },
+      "hp": {
+        "params": [
+          "watts"
+        ],
+        "arity": 1
+      },
+      "inputPower": {
+        "params": [
+          "pOut",
+          "eta"
+        ],
+        "arity": 2
+      },
+      "weight": {
+        "params": [
+          "m",
+          "g"
+        ],
+        "arity": 2
+      },
+      "liftWork": {
+        "params": [
+          "m",
+          "g",
+          "h"
+        ],
+        "arity": 3
+      },
+      "stairPower": {
+        "params": [
+          "m",
+          "g",
+          "h",
+          "t"
+        ],
+        "arity": 4
+      },
+      "kWh": {
+        "params": [
+          "joules"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "pressure": {
+    "functions": {
+      "pressure": {
+        "params": [
+          "F",
+          "A"
+        ],
+        "arity": 2
+      },
+      "gaugePressure": {
+        "params": [
+          "rho",
+          "h",
+          "g"
+        ],
+        "arity": 3
+      },
+      "absolutePressure": {
+        "params": [
+          "rho",
+          "h",
+          "g",
+          "P0"
+        ],
+        "arity": 4
+      },
+      "depthFromPressure": {
+        "params": [
+          "P",
+          "rho",
+          "g"
+        ],
+        "arity": 3
+      },
+      "hydraulicForce": {
+        "params": [
+          "F1",
+          "A1",
+          "A2"
+        ],
+        "arity": 3
+      },
+      "hydraulicDistance": {
+        "params": [
+          "d1",
+          "A1",
+          "A2"
+        ],
+        "arity": 3
+      },
+      "manometerHeight": {
+        "params": [
+          "dP",
+          "rho",
+          "g"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "projectile": {
+    "functions": {
+      "normalize": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "launch": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "positionAt": {
+        "params": [
+          "p",
+          "t"
+        ],
+        "arity": 2
+      },
+      "velocityAt": {
+        "params": [
+          "p",
+          "t"
+        ],
+        "arity": 2
+      },
+      "analyze": {
+        "params": [
+          "raw"
+        ],
+        "arity": 1
+      },
+      "sampleTrajectory": {
+        "params": [
+          "raw",
+          "n",
+          "maxT"
+        ],
+        "arity": 3
+      },
+      "horizDistance": {
+        "params": [
+          "p",
+          "t"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "pvWork": {
+    "functions": {
+      "workConstantP": {
+        "params": [
+          "P",
+          "dV"
+        ],
+        "arity": 2
+      },
+      "trapezoidWork": {
+        "params": [
+          "points"
+        ],
+        "arity": 1
+      },
+      "isothermalWork": {
+        "params": [
+          "nRT",
+          "V1",
+          "V2"
+        ],
+        "arity": 3
+      },
+      "isothermPoints": {
+        "params": [
+          "nRT",
+          "V1",
+          "V2",
+          "n"
+        ],
+        "arity": 4
+      },
+      "createPiston": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      },
+      "setPressure": {
+        "params": [
+          "s",
+          "Pnew"
+        ],
+        "arity": 2
+      },
+      "moveTo": {
+        "params": [
+          "s",
+          "Vnew"
+        ],
+        "arity": 2
+      },
+      "netDV": {
+        "params": [
+          "s"
+        ],
+        "arity": 1
+      },
+      "describe": {
+        "params": [
+          "W",
+          "eps"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "quantities": {
+    "functions": {
+      "mul": {
+        "params": [],
+        "arity": 0
+      },
+      "pow": {
+        "params": [
+          "d",
+          "n"
+        ],
+        "arity": 2
+      },
+      "div": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "equal": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "decompose": {
+        "params": [
+          "sym"
+        ],
+        "arity": 1
+      },
+      "buildFrom": {
+        "params": [
+          "exp"
+        ],
+        "arity": 1
+      },
+      "checkHomogeneity": {
+        "params": [
+          "equation"
+        ],
+        "arity": 1
+      },
+      "describe": {
+        "params": [
+          "dim"
+        ],
+        "arity": 1
+      },
+      "describeDims": {
+        "params": [
+          "dim"
+        ],
+        "arity": 1
+      },
+      "equationById": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "quarkBuilder": {
+    "functions": {
+      "antiquark": {
+        "params": [
+          "f"
+        ],
+        "arity": 1
+      },
+      "chipMenu": {
+        "params": [],
+        "arity": 0
+      },
+      "chip": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "chargeThirds": {
+        "params": [
+          "slots"
+        ],
+        "arity": 1
+      },
+      "chargeLabel": {
+        "params": [
+          "thirds"
+        ],
+        "arity": 1
+      },
+      "isIntegerCharge": {
+        "params": [
+          "thirds"
+        ],
+        "arity": 1
+      },
+      "classify": {
+        "params": [
+          "slots"
+        ],
+        "arity": 1
+      },
+      "identify": {
+        "params": [
+          "slots"
+        ],
+        "arity": 1
+      },
+      "keyOf": {
+        "params": [
+          "slots"
+        ],
+        "arity": 1
+      },
+      "challengeDone": {
+        "params": [
+          "challenge",
+          "slots"
+        ],
+        "arity": 2
+      },
+      "isUnstable": {
+        "params": [
+          "slots"
+        ],
+        "arity": 1
+      },
+      "verdict": {
+        "params": [
+          "slots"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "referenceFrames": {
+    "functions": {
+      "gamma": {
+        "params": [
+          "beta"
+        ],
+        "arity": 1
+      },
+      "clampBeta": {
+        "params": [
+          "b"
+        ],
+        "arity": 1
+      },
+      "galileanToGround": {
+        "params": [
+          "uPrime",
+          "v"
+        ],
+        "arity": 2
+      },
+      "galileanToTrain": {
+        "params": [
+          "u",
+          "v"
+        ],
+        "arity": 2
+      },
+      "einsteinToGround": {
+        "params": [
+          "uPrime",
+          "v"
+        ],
+        "arity": 2
+      },
+      "einsteinToTrain": {
+        "params": [
+          "u",
+          "v"
+        ],
+        "arity": 2
+      },
+      "galileanError": {
+        "params": [
+          "uPrime",
+          "v"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "fridge": {
+    "functions": {
+      "cop": {
+        "params": [
+          "Qc",
+          "W"
+        ],
+        "arity": 2
+      },
+      "carnotCop": {
+        "params": [
+          "Tc",
+          "Th"
+        ],
+        "arity": 2
+      },
+      "heatPumpCop": {
+        "params": [
+          "Th",
+          "Tc"
+        ],
+        "arity": 2
+      },
+      "validTemps": {
+        "params": [
+          "Tc",
+          "Th"
+        ],
+        "arity": 2
+      },
+      "fridgeModel": {
+        "params": [
+          "Tc",
+          "Th",
+          "quality",
+          "Qc"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "relativisticEnergy": {
+    "functions": {
+      "clampBeta": {
+        "params": [
+          "b"
+        ],
+        "arity": 1
+      },
+      "gamma": {
+        "params": [
+          "beta"
+        ],
+        "arity": 1
+      },
+      "particle": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "restEnergy": {
+        "params": [
+          "mKg"
+        ],
+        "arity": 1
+      },
+      "totalEnergy": {
+        "params": [
+          "mKg",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "kinetic": {
+        "params": [
+          "mKg",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "classicalKE": {
+        "params": [
+          "mKg",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "momentum": {
+        "params": [
+          "mKg",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "toMeV": {
+        "params": [
+          "J"
+        ],
+        "arity": 1
+      },
+      "toJ": {
+        "params": [
+          "MeV"
+        ],
+        "arity": 1
+      },
+      "massEnergy": {
+        "params": [
+          "mKg"
+        ],
+        "arity": 1
+      },
+      "energyMass": {
+        "params": [
+          "EJ"
+        ],
+        "arity": 1
+      },
+      "ratioKE": {
+        "params": [
+          "mKg",
+          "beta"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "resistivity": {
+    "functions": {
+      "area": {
+        "params": [
+          "d"
+        ],
+        "arity": 1
+      },
+      "resistance": {
+        "params": [
+          "rho",
+          "L",
+          "d"
+        ],
+        "arity": 3
+      },
+      "extractRho": {
+        "params": [
+          "R",
+          "L",
+          "d"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "resonance": {
+    "functions": {
+      "naturalFrequency": {
+        "params": [
+          "k",
+          "m"
+        ],
+        "arity": 2
+      },
+      "steadyAmplitude": {
+        "params": [
+          "fd",
+          "F0",
+          "k",
+          "m",
+          "c"
+        ],
+        "arity": 5
+      },
+      "phaseLag": {
+        "params": [
+          "fd",
+          "k",
+          "m",
+          "c"
+        ],
+        "arity": 4
+      },
+      "peakFrequency": {
+        "params": [
+          "k",
+          "m",
+          "c"
+        ],
+        "arity": 3
+      },
+      "responseCurve": {
+        "params": [
+          "F0",
+          "k",
+          "m",
+          "c",
+          "fMin",
+          "fMax",
+          "n"
+        ],
+        "arity": 7
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "rippleTank": {
+    "functions": {
+      "slitSpread": {
+        "params": [
+          "d",
+          "lambda"
+        ],
+        "arity": 2
+      },
+      "nodalAngle": {
+        "params": [
+          "m",
+          "lambda",
+          "d"
+        ],
+        "arity": 3
+      },
+      "antinodalAngle": {
+        "params": [
+          "m",
+          "lambda",
+          "d"
+        ],
+        "arity": 3
+      },
+      "nodalAnglesDeg": {
+        "params": [
+          "lambda",
+          "d",
+          "count"
+        ],
+        "arity": 3
+      },
+      "snellAngle": {
+        "params": [
+          "thetaInc",
+          "vRatio"
+        ],
+        "arity": 2
+      },
+      "refractedWavelength": {
+        "params": [
+          "lambda",
+          "vRatio"
+        ],
+        "arity": 2
+      },
+      "pathDifference": {
+        "params": [
+          "x",
+          "y",
+          "s1",
+          "s2"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "rocket": {
+    "functions": {
+      "thrust": {
+        "params": [
+          "u",
+          "burn"
+        ],
+        "arity": 2
+      },
+      "finalMass": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "burnTime": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "massAt": {
+        "params": [
+          "p",
+          "t"
+        ],
+        "arity": 2
+      },
+      "tsiolkovsky": {
+        "params": [
+          "u",
+          "m0",
+          "mf"
+        ],
+        "arity": 3
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "sci": {
+    "functions": {
+      "toSci": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "fromSci": {
+        "params": [
+          "mant",
+          "exp"
+        ],
+        "arity": 2
+      },
+      "mulSci": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "divSci": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "addSci": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "orderOfMagnitude": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "ordersApart": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "convertProblem": {
+        "params": [
+          "rng",
+          "unit"
+        ],
+        "arity": 2
+      },
+      "productProblem": {
+        "params": [
+          "rng"
+        ],
+        "arity": 1
+      },
+      "quotientProblem": {
+        "params": [
+          "rng"
+        ],
+        "arity": 1
+      },
+      "compareProblem": {
+        "params": [
+          "rng"
+        ],
+        "arity": 1
+      },
+      "plainString": {
+        "params": [
+          "mant",
+          "exp"
+        ],
+        "arity": 2
+      },
+      "sup": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "seismo": {
+    "functions": {
+      "naturalFreq": {
+        "params": [
+          "m",
+          "k"
+        ],
+        "arity": 2
+      },
+      "naturalAngFreq": {
+        "params": [
+          "m",
+          "k"
+        ],
+        "arity": 2
+      },
+      "criticalDamping": {
+        "params": [
+          "m",
+          "k"
+        ],
+        "arity": 2
+      },
+      "dampingRatio": {
+        "params": [
+          "m",
+          "k",
+          "c"
+        ],
+        "arity": 3
+      },
+      "groundDisplacement": {
+        "params": [
+          "t",
+          "A",
+          "f"
+        ],
+        "arity": 3
+      },
+      "groundVelocity": {
+        "params": [
+          "t",
+          "A",
+          "f"
+        ],
+        "arity": 3
+      },
+      "groundAccel": {
+        "params": [
+          "t",
+          "A",
+          "f"
+        ],
+        "arity": 3
+      },
+      "relativeResponseAmp": {
+        "params": [
+          "A",
+          "fDrive",
+          "m",
+          "k",
+          "c"
+        ],
+        "arity": 5
+      },
+      "relativeResponsePhase": {
+        "params": [
+          "fDrive",
+          "m",
+          "k",
+          "c"
+        ],
+        "arity": 4
+      },
+      "relativeVelocityAmp": {
+        "params": [
+          "A",
+          "fDrive",
+          "m",
+          "k",
+          "c"
+        ],
+        "arity": 5
+      },
+      "relativeVelocity": {
+        "params": [
+          "vMass",
+          "vCase"
+        ],
+        "arity": 2
+      },
+      "outputVoltage": {
+        "params": [
+          "G",
+          "relVel"
+        ],
+        "arity": 2
+      },
+      "peakVoltage": {
+        "params": [
+          "G",
+          "A",
+          "fDrive",
+          "m",
+          "k",
+          "c"
+        ],
+        "arity": 6
+      },
+      "stepSeismo": {
+        "params": [
+          "st",
+          "m",
+          "k",
+          "c",
+          "A",
+          "fDrive",
+          "dt"
+        ],
+        "arity": 7
+      },
+      "responseSeries": {
+        "params": [
+          "m",
+          "k",
+          "c",
+          "fMin",
+          "fMax",
+          "n"
+        ],
+        "arity": 6
+      },
+      "peakFrequency": {
+        "params": [
+          "m",
+          "k",
+          "c",
+          "fMin",
+          "fMax"
+        ],
+        "arity": 5
+      },
+      "dampingLabel": {
+        "params": [
+          "zeta"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "shm": {
+    "functions": {
+      "omega": {
+        "params": [
+          "k",
+          "m"
+        ],
+        "arity": 2
+      },
+      "period": {
+        "params": [
+          "k",
+          "m"
+        ],
+        "arity": 2
+      },
+      "frequency": {
+        "params": [
+          "k",
+          "m"
+        ],
+        "arity": 2
+      },
+      "vMax": {
+        "params": [
+          "A",
+          "w"
+        ],
+        "arity": 2
+      },
+      "xAt": {
+        "params": [
+          "A",
+          "w",
+          "t",
+          "phi"
+        ],
+        "arity": 4
+      },
+      "vAt": {
+        "params": [
+          "A",
+          "w",
+          "t",
+          "phi"
+        ],
+        "arity": 4
+      },
+      "vFromX": {
+        "params": [
+          "A",
+          "w",
+          "x"
+        ],
+        "arity": 3
+      },
+      "step": {
+        "params": [
+          "state",
+          "k",
+          "m",
+          "dt"
+        ],
+        "arity": 4
+      },
+      "stepDamped": {
+        "params": [
+          "state",
+          "k",
+          "m",
+          "b",
+          "dt"
+        ],
+        "arity": 5
+      },
+      "energies": {
+        "params": [
+          "state",
+          "k",
+          "m"
+        ],
+        "arity": 3
+      },
+      "energyFromAmplitude": {
+        "params": [
+          "k",
+          "A"
+        ],
+        "arity": 2
+      },
+      "splitAtX": {
+        "params": [
+          "k",
+          "E",
+          "x"
+        ],
+        "arity": 3
+      },
+      "periodFromCrossings": {
+        "params": [
+          "samples"
+        ],
+        "arity": 1
+      },
+      "measurePeriod": {
+        "params": [
+          "k",
+          "m",
+          "seconds",
+          "A"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "sigfigs": {
+    "functions": {
+      "countSF": {
+        "params": [
+          "str"
+        ],
+        "arity": 1
+      },
+      "decimalsOf": {
+        "params": [
+          "str"
+        ],
+        "arity": 1
+      },
+      "roundTo": {
+        "params": [
+          "v",
+          "dp"
+        ],
+        "arity": 2
+      },
+      "roundSFStr": {
+        "params": [
+          "v",
+          "n"
+        ],
+        "arity": 2
+      },
+      "classifyZeros": {
+        "params": [
+          "str"
+        ],
+        "arity": 1
+      },
+      "mulRule": {
+        "params": [
+          "aStr",
+          "bStr"
+        ],
+        "arity": 2
+      },
+      "divRule": {
+        "params": [
+          "aStr",
+          "bStr"
+        ],
+        "arity": 2
+      },
+      "addRule": {
+        "params": [
+          "aStr",
+          "bStr"
+        ],
+        "arity": 2
+      },
+      "makeRng": {
+        "params": [
+          "seed"
+        ],
+        "arity": 1
+      },
+      "genValue": {
+        "params": [
+          "rng"
+        ],
+        "arity": 1
+      },
+      "genRoundProblem": {
+        "params": [
+          "rng"
+        ],
+        "arity": 1
+      },
+      "genArithProblem": {
+        "params": [
+          "rng"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "simultaneity": {
+    "functions": {
+      "gamma": {
+        "params": [
+          "beta"
+        ],
+        "arity": 1
+      },
+      "clampBeta": {
+        "params": [
+          "b"
+        ],
+        "arity": 1
+      },
+      "contractedLength": {
+        "params": [
+          "L0",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "frontArrival": {
+        "params": [
+          "beta",
+          "L"
+        ],
+        "arity": 2
+      },
+      "rearArrival": {
+        "params": [
+          "beta",
+          "L"
+        ],
+        "arity": 2
+      },
+      "groundObserverArrival": {
+        "params": [
+          "L"
+        ],
+        "arity": 1
+      },
+      "groundArrivalGap": {
+        "params": [
+          "beta",
+          "L"
+        ],
+        "arity": 2
+      },
+      "trainArrivalGap": {
+        "params": [
+          "beta",
+          "L0"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "spacetimeDiagram": {
+    "functions": {
+      "clampBeta": {
+        "params": [
+          "b"
+        ],
+        "arity": 1
+      },
+      "gamma": {
+        "params": [
+          "beta"
+        ],
+        "arity": 1
+      },
+      "axisTiltDeg": {
+        "params": [
+          "beta"
+        ],
+        "arity": 1
+      },
+      "lightCT": {
+        "params": [
+          "x",
+          "dir"
+        ],
+        "arity": 2
+      },
+      "lightSlope": {
+        "params": [],
+        "arity": 0
+      },
+      "boost": {
+        "params": [
+          "ev",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "inverse": {
+        "params": [
+          "ev",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "interval2": {
+        "params": [
+          "ev"
+        ],
+        "arity": 1
+      },
+      "interval2Prime": {
+        "params": [
+          "ev",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "classify": {
+        "params": [
+          "ev"
+        ],
+        "arity": 1
+      },
+      "worldlineX": {
+        "params": [
+          "ct",
+          "x0",
+          "beta"
+        ],
+        "arity": 3
+      },
+      "ctPrimeX": {
+        "params": [
+          "ct",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "xPrimeCT": {
+        "params": [
+          "x",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "sliceCT": {
+        "params": [
+          "x",
+          "ctp",
+          "beta"
+        ],
+        "arity": 3
+      },
+      "dilationCT": {
+        "params": [
+          "ctp",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "contractionL": {
+        "params": [
+          "L0",
+          "beta"
+        ],
+        "arity": 2
+      },
+      "rodFrontX": {
+        "params": [
+          "ct",
+          "L0",
+          "beta"
+        ],
+        "arity": 3
+      },
+      "hyperbolaTimelikeCT": {
+        "params": [
+          "x"
+        ],
+        "arity": 1
+      },
+      "hyperbolaSpacelikeCT": {
+        "params": [
+          "x"
+        ],
+        "arity": 1
+      },
+      "eventFromTime": {
+        "params": [
+          "t",
+          "x"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "standardModel": {
+    "functions": {
+      "counts": {
+        "params": [],
+        "arity": 0
+      },
+      "byId": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "byClass": {
+        "params": [
+          "cls"
+        ],
+        "arity": 1
+      },
+      "chargeInE": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "chargeLabel": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "chartLayout": {
+        "params": [],
+        "arity": 0
+      },
+      "higgsFacts": {
+        "params": [],
+        "arity": 0
+      },
+      "gaps": {
+        "params": [],
+        "arity": 0
+      }
+    }
+  },
+  "standingWaves": {
+    "functions": {
+      "waveSpeed": {
+        "params": [
+          "T",
+          "mu"
+        ],
+        "arity": 2
+      },
+      "harmonic": {
+        "params": [
+          "n",
+          "L",
+          "v"
+        ],
+        "arity": 3
+      },
+      "displacement": {
+        "params": [
+          "x",
+          "t",
+          "n",
+          "L",
+          "v",
+          "A"
+        ],
+        "arity": 6
+      },
+      "envelope": {
+        "params": [
+          "x",
+          "n",
+          "L",
+          "A"
+        ],
+        "arity": 4
+      },
+      "frequencyLadder": {
+        "params": [
+          "v",
+          "L",
+          "count"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "superpose": {
+    "functions": {
+      "yOf": {
+        "params": [
+          "wv",
+          "x",
+          "t"
+        ],
+        "arity": 3
+      },
+      "ySum": {
+        "params": [
+          "w1",
+          "w2",
+          "x",
+          "t"
+        ],
+        "arity": 4
+      },
+      "sumPoints": {
+        "params": [
+          "w1",
+          "w2",
+          "t",
+          "x0",
+          "x1",
+          "n"
+        ],
+        "arity": 6
+      },
+      "resultantAmplitude": {
+        "params": [
+          "A1",
+          "A2",
+          "dphi"
+        ],
+        "arity": 3
+      },
+      "pathDifference": {
+        "params": [
+          "s1x",
+          "s1y",
+          "s2x",
+          "s2y",
+          "px",
+          "py"
+        ],
+        "arity": 6
+      },
+      "verdict": {
+        "params": [
+          "delta",
+          "lambda",
+          "tol"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "thermalMix": {
+    "functions": {
+      "specificHeat": {
+        "params": [
+          "id"
+        ],
+        "arity": 1
+      },
+      "mixTemperature": {
+        "params": [
+          "m1",
+          "c1",
+          "T1",
+          "m2",
+          "c2",
+          "T2"
+        ],
+        "arity": 6
+      },
+      "heatToChange": {
+        "params": [
+          "m",
+          "c",
+          "dT"
+        ],
+        "arity": 3
+      },
+      "createMix": {
+        "params": [
+          "cfg"
+        ],
+        "arity": 1
+      },
+      "stepMix": {
+        "params": [
+          "s",
+          "dt"
+        ],
+        "arity": 2
+      },
+      "heatBalance": {
+        "params": [
+          "m1",
+          "c1",
+          "T1",
+          "m2",
+          "c2",
+          "T2"
+        ],
+        "arity": 6
+      }
+    }
+  },
+  "thermo": {
+    "functions": {
+      "cvMolar": {
+        "params": [
+          "gamma"
+        ],
+        "arity": 1
+      },
+      "workConstantP": {
+        "params": [
+          "P",
+          "dV"
+        ],
+        "arity": 2
+      },
+      "workIntegral": {
+        "params": [
+          "points"
+        ],
+        "arity": 1
+      },
+      "isothermalWork": {
+        "params": [
+          "n",
+          "T",
+          "V1",
+          "V2"
+        ],
+        "arity": 4
+      },
+      "isothermPoints": {
+        "params": [
+          "n",
+          "T",
+          "V1",
+          "V2",
+          "count"
+        ],
+        "arity": 5
+      },
+      "firstLaw": {
+        "params": [
+          "Q",
+          "W"
+        ],
+        "arity": 2
+      },
+      "applyLedgerStep": {
+        "params": [
+          "g",
+          "Q",
+          "W"
+        ],
+        "arity": 3
+      },
+      "scriptedCycle": {
+        "params": [
+          "n",
+          "Th",
+          "Tc",
+          "ratio"
+        ],
+        "arity": 4
+      },
+      "processPath": {
+        "params": [
+          "type",
+          "P1",
+          "V1",
+          "T1",
+          "n",
+          "gamma",
+          "r"
+        ],
+        "arity": 7
+      },
+      "allProcesses": {
+        "params": [
+          "P1",
+          "V1",
+          "T1",
+          "n",
+          "gamma",
+          "r"
+        ],
+        "arity": 6
+      }
+    }
+  },
+  "torqueBalance": {
+    "functions": {
+      "torque": {
+        "params": [
+          "r",
+          "F",
+          "thetaDeg"
+        ],
+        "arity": 3
+      },
+      "leverArm": {
+        "params": [
+          "r",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "massTorque": {
+        "params": [
+          "m",
+          "r",
+          "g"
+        ],
+        "arity": 3
+      },
+      "netTorque": {
+        "params": [
+          "masses",
+          "g"
+        ],
+        "arity": 2
+      },
+      "isBalanced": {
+        "params": [
+          "net",
+          "tol"
+        ],
+        "arity": 2
+      },
+      "balanceMass": {
+        "params": [
+          "masses",
+          "r",
+          "g"
+        ],
+        "arity": 3
+      },
+      "beamInertia": {
+        "params": [
+          "masses",
+          "beamM",
+          "beamL"
+        ],
+        "arity": 3
+      },
+      "stepTilt": {
+        "params": [
+          "state",
+          "net",
+          "I",
+          "dt",
+          "maxAngle"
+        ],
+        "arity": 5
+      }
+    }
+  },
+  "uncertainty": {
+    "functions": {
+      "pctU": {
+        "params": [
+          "x",
+          "dx"
+        ],
+        "arity": 2
+      },
+      "absU": {
+        "params": [
+          "x",
+          "pct"
+        ],
+        "arity": 2
+      },
+      "roundTo": {
+        "params": [
+          "v",
+          "dp"
+        ],
+        "arity": 2
+      },
+      "roundDelta": {
+        "params": [
+          "d"
+        ],
+        "arity": 1
+      },
+      "report": {
+        "params": [
+          "value",
+          "delta"
+        ],
+        "arity": 2
+      },
+      "decimalsOf": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "propagate": {
+        "params": [
+          "op",
+          "A",
+          "B",
+          "k"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "units": {
+    "functions": {
+      "convert": {
+        "params": [
+          "catId",
+          "value",
+          "fromSym",
+          "toSym"
+        ],
+        "arity": 4
+      },
+      "unitOf": {
+        "params": [
+          "catId",
+          "sym"
+        ],
+        "arity": 2
+      },
+      "fmtFactor": {
+        "params": [
+          "f"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "variable-force": {
+    "functions": {
+      "forceAt": {
+        "params": [
+          "k",
+          "x",
+          "xL"
+        ],
+        "arity": 3
+      },
+      "hookeWork": {
+        "params": [
+          "k",
+          "x"
+        ],
+        "arity": 2
+      },
+      "workTo": {
+        "params": [
+          "k",
+          "x",
+          "xL"
+        ],
+        "arity": 3
+      },
+      "workNumerical": {
+        "params": [
+          "k",
+          "x",
+          "xL",
+          "n"
+        ],
+        "arity": 4
+      },
+      "averageForce": {
+        "params": [
+          "k",
+          "x",
+          "xL"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "vectors": {
+    "functions": {
+      "fromPolar": {
+        "params": [
+          "mag",
+          "deg"
+        ],
+        "arity": 2
+      },
+      "mag": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "angleOf": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "toPolar": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "add": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "addAll": {
+        "params": [
+          "list"
+        ],
+        "arity": 1
+      },
+      "dot": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "crossZ": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "crossDir": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "crossMag": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "scalarProjection": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "angleBetween": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "unit": {
+        "params": [
+          "v"
+        ],
+        "arity": 1
+      },
+      "isPerpendicular": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "resultant": {
+        "params": [
+          "list"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "velsel": {
+    "functions": {
+      "selectedSpeed": {
+        "params": [
+          "E",
+          "B"
+        ],
+        "arity": 2
+      },
+      "netForceY": {
+        "params": [
+          "q",
+          "v",
+          "E",
+          "B"
+        ],
+        "arity": 4
+      },
+      "electricForce": {
+        "params": [
+          "q",
+          "E"
+        ],
+        "arity": 2
+      },
+      "magneticForce": {
+        "params": [
+          "q",
+          "v",
+          "B"
+        ],
+        "arity": 3
+      },
+      "deflectionSide": {
+        "params": [
+          "q",
+          "v",
+          "E",
+          "B"
+        ],
+        "arity": 4
+      },
+      "bendRadius": {
+        "params": [
+          "m",
+          "v",
+          "q",
+          "B"
+        ],
+        "arity": 4
+      },
+      "stepParticle": {
+        "params": [
+          "st",
+          "q",
+          "m",
+          "E",
+          "B",
+          "dt"
+        ],
+        "arity": 6
+      }
+    }
+  },
+  "viscosity": {
+    "functions": {
+      "stokesForce": {
+        "params": [
+          "eta",
+          "r",
+          "v"
+        ],
+        "arity": 3
+      },
+      "sphereMass": {
+        "params": [
+          "r",
+          "rhoS"
+        ],
+        "arity": 2
+      },
+      "effectiveWeight": {
+        "params": [
+          "r",
+          "rhoS",
+          "rhoF",
+          "g"
+        ],
+        "arity": 4
+      },
+      "terminalVelocity": {
+        "params": [
+          "r",
+          "rhoS",
+          "rhoF",
+          "g",
+          "eta"
+        ],
+        "arity": 5
+      },
+      "etaFromTerminal": {
+        "params": [
+          "r",
+          "rhoS",
+          "rhoF",
+          "g",
+          "vt"
+        ],
+        "arity": 5
+      },
+      "sphereReynolds": {
+        "params": [
+          "rhoF",
+          "v",
+          "r",
+          "eta"
+        ],
+        "arity": 4
+      },
+      "step": {
+        "params": [
+          "state",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "wave": {
+    "functions": {
+      "waveNumber": {
+        "params": [
+          "lambda"
+        ],
+        "arity": 1
+      },
+      "angularFrequency": {
+        "params": [
+          "f"
+        ],
+        "arity": 1
+      },
+      "speedFromFL": {
+        "params": [
+          "f",
+          "lambda"
+        ],
+        "arity": 2
+      },
+      "lambdaFromVF": {
+        "params": [
+          "v",
+          "f"
+        ],
+        "arity": 2
+      },
+      "periodFromF": {
+        "params": [
+          "f"
+        ],
+        "arity": 1
+      },
+      "stringSpeed": {
+        "params": [
+          "tension",
+          "mu"
+        ],
+        "arity": 2
+      },
+      "soundSpeed": {
+        "params": [
+          "tempC"
+        ],
+        "arity": 1
+      },
+      "y": {
+        "params": [
+          "A",
+          "k",
+          "w",
+          "x",
+          "t",
+          "phi"
+        ],
+        "arity": 6
+      },
+      "snapshot": {
+        "params": [
+          "A",
+          "k",
+          "w",
+          "t",
+          "x0",
+          "x1",
+          "n",
+          "phi"
+        ],
+        "arity": 8
+      },
+      "history": {
+        "params": [
+          "A",
+          "k",
+          "w",
+          "x",
+          "t",
+          "span",
+          "n",
+          "phi"
+        ],
+        "arity": 8
+      },
+      "chain": {
+        "params": [
+          "n",
+          "spacing",
+          "A",
+          "k",
+          "w",
+          "t"
+        ],
+        "arity": 6
+      },
+      "pressureExcess": {
+        "params": [
+          "A",
+          "k",
+          "w",
+          "x",
+          "t",
+          "B"
+        ],
+        "arity": 6
+      },
+      "pressureAmplitude": {
+        "params": [
+          "A",
+          "k",
+          "B"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "wheatstone": {
+    "functions": {
+      "balanceS": {
+        "params": [
+          "P",
+          "Q",
+          "R"
+        ],
+        "arity": 3
+      },
+      "isBalanced": {
+        "params": [
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "arity": 4
+      },
+      "thevenin": {
+        "params": [
+          "P",
+          "Q",
+          "R",
+          "S",
+          "V"
+        ],
+        "arity": 5
+      },
+      "galvanometerCurrent": {
+        "params": [
+          "P",
+          "Q",
+          "R",
+          "S",
+          "V",
+          "Rg"
+        ],
+        "arity": 6
+      }
+    }
+  },
+  "work-lab": {
+    "functions": {
+      "work": {
+        "params": [
+          "F",
+          "d",
+          "thetaDeg"
+        ],
+        "arity": 3
+      },
+      "components": {
+        "params": [
+          "F",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "cosTheta": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "power": {
+        "params": [
+          "F",
+          "v",
+          "thetaDeg"
+        ],
+        "arity": 3
+      },
+      "positionAt": {
+        "params": [
+          "v",
+          "d",
+          "t"
+        ],
+        "arity": 3
+      },
+      "workSoFar": {
+        "params": [
+          "F",
+          "x",
+          "thetaDeg"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "workenergy": {
+    "functions": {
+      "kinetic": {
+        "params": [
+          "m",
+          "v"
+        ],
+        "arity": 2
+      },
+      "speedFromWork": {
+        "params": [
+          "W",
+          "m"
+        ],
+        "arity": 2
+      },
+      "workByForce": {
+        "params": [
+          "F",
+          "d"
+        ],
+        "arity": 2
+      },
+      "frictionForce": {
+        "params": [
+          "mu",
+          "m",
+          "g"
+        ],
+        "arity": 3
+      },
+      "frictionWork": {
+        "params": [
+          "mu",
+          "m",
+          "g",
+          "d"
+        ],
+        "arity": 4
+      },
+      "netWork": {
+        "params": [
+          "wApp",
+          "wFric"
+        ],
+        "arity": 2
+      },
+      "stoppingDistance": {
+        "params": [
+          "v",
+          "mu",
+          "g"
+        ],
+        "arity": 3
+      },
+      "audit": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "step": {
+        "params": [
+          "st",
+          "p",
+          "dt"
+        ],
+        "arity": 3
+      }
+    }
+  }
+}

@@ -52,7 +52,7 @@ function destinationCopy(path: string): string {
   if (path.startsWith('/profile')) return 'Opening your learner profile.';
   if (path.startsWith('/dashboard')) return 'Opening your learning space.';
   if (path.startsWith('/room')) return 'Stepping into the teaching studio.';
-  return 'NOVA is opening your classroom.';
+  return 'Taking you to the Nerdlyy home page.';
 }
 
 async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
@@ -142,11 +142,11 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [statusText, setStatusText] = useState('Checking your session');
   const resolvedTarget = useMemo(
-    () => safeNextPath(nextPath, undefined, '/classroom'),
+    () => safeNextPath(nextPath, undefined, '/'),
     [nextPath],
   );
   const router = useRouter();
-  const destination = useRef('/classroom');
+  const destination = useRef('/');
   const leaving = useRef(false);
   const playTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
@@ -168,7 +168,7 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
 
   useEffect(() => {
     let active = true;
-    const safeTarget = safeNextPath(nextPath, window.location.origin, '/classroom');
+    const safeTarget = safeNextPath(nextPath, window.location.origin, '/');
     destination.current = safeTarget;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -183,7 +183,7 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
       if (outcome.status === 'anonymous') {
         const errorCode = outcome.code ?? 'session-missing';
         const nextQuery =
-          safeTarget !== '/classroom' ? `&next=${encodeURIComponent(safeTarget)}` : '';
+          safeTarget !== '/' ? `&next=${encodeURIComponent(safeTarget)}` : '';
         router.replace(`/signin?message=${encodeURIComponent(errorCode)}${nextQuery}`);
         return;
       }
@@ -228,14 +228,24 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
       <span className={styles.orbSky} aria-hidden="true" />
 
       <main className={styles.stage}>
-        <img
-          className={styles.logo}
-          src={brandAssets.logo.src}
-          alt="Nerdlyy"
-          width={brandAssets.logo.width}
-          height={brandAssets.logo.height}
-          decoding="async"
-        />
+        <div className={styles.logo} aria-label="Nerdlyy">
+          <img
+            className={styles.logoLight}
+            src={brandAssets.logo.src}
+            alt=""
+            width={brandAssets.logo.width}
+            height={brandAssets.logo.height}
+            decoding="async"
+          />
+          <img
+            className={styles.logoDark}
+            src={brandAssets.logoDark.src}
+            alt=""
+            width={brandAssets.logoDark.width}
+            height={brandAssets.logoDark.height}
+            decoding="async"
+          />
+        </div>
 
         <div className={styles.portrait}>
           <img

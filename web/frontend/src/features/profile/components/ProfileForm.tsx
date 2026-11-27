@@ -74,7 +74,7 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
             maxLength={80}
             value={profile.displayName}
             onChange={(event) => update('displayName', event.target.value)}
-            placeholder="What should NOVA call you?"
+            placeholder="What should Teacher call you?"
           />
         </label>
 

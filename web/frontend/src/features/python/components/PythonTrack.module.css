@@ -77,7 +77,7 @@
 }
 
 .moduleSidebar {
-  background: var(--color-white);
+  background: var(--surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1rem;
@@ -134,7 +134,7 @@
 }
 
 .lessonCard {
-  background: var(--color-white);
+  background: var(--surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: clamp(1.5rem, 3vw, 2.25rem);
@@ -313,4 +313,27 @@
   .surfaceArt { opacity: 0.12; }
   .conceptVisual { padding: 0.65rem; }
   .conceptVisual img { max-height: 10rem; }
+}
+
+:global(:root[data-theme='dark']) .heroStrip {
+  background:
+    radial-gradient(50rem 26rem at 8% 92%, rgba(255, 107, 80, 0.06), transparent 68%),
+    radial-gradient(60rem 28rem at 86% 10%, rgba(141, 181, 244, 0.1), transparent 64%),
+    var(--color-warm-white);
+}
+:global(:root[data-theme='dark']) .moduleSidebar,
+:global(:root[data-theme='dark']) .lessonCard {
+  border-color: var(--color-border);
+}
+:global(:root[data-theme='dark']) .moduleBtnActive {
+  border-color: rgba(141, 181, 244, 0.28);
+  background: linear-gradient(120deg, #2b2531, #1b304b);
+}
+:global(:root[data-theme='dark']) .exampleBox {
+  border-color: rgba(141, 181, 244, 0.24);
+  background: linear-gradient(125deg, rgba(255, 107, 80, 0.07), rgba(141, 181, 244, 0.09));
+}
+:global(:root[data-theme='dark']) .conceptVisual {
+  border-color: rgba(141, 181, 244, 0.22);
+  background: linear-gradient(135deg, #172a42, #13243a);
 }

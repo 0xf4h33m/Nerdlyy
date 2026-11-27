@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
+import Link from 'next/link';
 import {
+  ArrowLeft,
   ArrowUp,
   AudioLines,
   Camera,
@@ -20,16 +22,18 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { BrainResponse, LessonVisual } from '@nerdlyy/brain';
-import { studioAssets } from '../../assets/assetRegistry';
-import { roomFeatureAssets } from '../../assets/generated/feature-assets/roomAssets.generated';
-import { ModelViewer } from '../../components/3d/ModelViewer';
+import { studioAssets, uiAssets } from '../../assets/assetRegistry';
+import { playSfx } from '../../lib/audio/sfx';
+import { SoundToggle } from '../../components/layout/SoundToggle';
+import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
 import { TeachingBoardCanvas } from './TeachingBoardCanvas';
+import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
 import styles from './ImmersiveRoom.module.css';
 
 type Session = { sessionId: string };
 type RoomEvent = { event: string; data: unknown };
 type RoomMode = 'text' | 'voice' | 'text-to-voice';
-type PovId = 'front' | 'close' | 'wide' | 'left' | 'right';
+type PovId = 'front' | 'close' | 'wide' | 'left' | 'right' | 'cinematic' | 'teacher';
 
 type ModeOption = {
   id: RoomMode;
@@ -73,24 +77,28 @@ const MODES: ModeOption[] = [
   { id: 'text-to-voice', label: 'Text to voice', hint: 'Type & listen', io: 'Text in · Text + voice out', icon: AudioLines },
 ];
 
-const ROOM_TARGET = '2.25m 2.4m -4.25m';
-const ROOM_CAMERA_TARGET = { x: 2.25, y: 2.4, z: -4.25 };
+const ROOM_TARGET = '1.45m 2.55m -5m';
+const ROOM_CAMERA_TARGET = { x: 1.45, y: 2.55, z: -5 };
 const BOARD_CENTER = { x: 0, y: 2.595, z: -6.01 };
 const BOARD_WIDTH_METERS = 7.6;
 
-const ZOOM_MIN_RADIUS = 8.8;
+const ZOOM_MIN_RADIUS = 5.2;
 const ZOOM_MAX_RADIUS = 12.2;
+const ZOOM_SLIDER_MAX = 150;
 
 function zoomToRadius(zoom: number) {
-  return ZOOM_MAX_RADIUS - (zoom / 100) * (ZOOM_MAX_RADIUS - ZOOM_MIN_RADIUS);
+  const normalizedZoom = Math.min(ZOOM_SLIDER_MAX, Math.max(0, zoom)) / ZOOM_SLIDER_MAX;
+  return ZOOM_MAX_RADIUS - normalizedZoom * (ZOOM_MAX_RADIUS - ZOOM_MIN_RADIUS);
 }
 
 const POV_PRESETS: PovPreset[] = [
-  { id: 'front', label: 'Front', hint: 'NOVA and the board', theta: 0, phi: 84, zoom: 50, fov: '55deg', icon: User },
-  { id: 'close', label: 'Close', hint: 'Closer to NOVA', theta: 0, phi: 83, zoom: 100, fov: '52deg', icon: Focus },
-  { id: 'wide', label: 'Wide', hint: 'The whole studio', theta: 0, phi: 86, zoom: 0, fov: '58deg', icon: Maximize2 },
-  { id: 'left', label: 'Left', hint: 'From the left side', theta: -7, phi: 84, zoom: 50, fov: '55deg', icon: ChevronLeft },
-  { id: 'right', label: 'Right', hint: 'From the right side', theta: 7, phi: 84, zoom: 50, fov: '55deg', icon: ChevronRight },
+  { id: 'front', label: 'Front', hint: 'Teacher and the board', theta: 0, phi: 84, zoom: 75, fov: '55deg', icon: User },
+  { id: 'close', label: 'Close', hint: 'Closer to Teacher', theta: 0, phi: 83, zoom: 125, fov: '52deg', icon: Focus },
+  { id: 'wide', label: 'Wide', hint: 'The whole studio', theta: 0, phi: 86, zoom: 25, fov: '58deg', icon: Maximize2 },
+  { id: 'left', label: 'Left', hint: 'From the left side', theta: -7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronLeft },
+  { id: 'right', label: 'Right', hint: 'From the right side', theta: 7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronRight },
+  { id: 'cinematic', label: 'Cinema', hint: 'Compressed cinematic framing', theta: -5, phi: 79, zoom: 100, fov: '42deg', icon: Focus },
+  { id: 'teacher', label: 'Teacher', hint: 'Portrait framing of Teacher', theta: 4, phi: 82, zoom: 125, fov: '38deg', icon: User },
 ];
 
 function parseEvent(frame: string): RoomEvent | null {
@@ -116,10 +124,12 @@ export function ImmersiveRoom() {
   const [zoom, setZoom] = useState(POV_PRESETS[0].zoom);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('Teacher is loading');
   const [voiceNotice, setVoiceNotice] = useState('');
   const [roomSize, setRoomSize] = useState({ width: 0, height: 0 });
 
   const roomElement = useRef<HTMLDivElement>(null);
+  const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
   const sessionIdRef = useRef('');
   const questionRef = useRef('');
   const busyRef = useRef(false);
@@ -151,27 +161,62 @@ export function ImmersiveRoom() {
     return () => observer.disconnect();
   }, []);
 
+  const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
+    teacherAnimationControllerRef.current?.dispose();
+    const controller = createTeacherAnimationController(viewer, setTeacherAnimationStatus);
+    teacherAnimationControllerRef.current = controller;
+    // Greet the learner once, then the one-shot finished event returns the body to
+    // its idle loop while the independent face idle loop continues.
+    controller.playGreeting();
+  }, []);
+
+  useEffect(() => () => {
+    teacherAnimationControllerRef.current?.dispose();
+    teacherAnimationControllerRef.current = null;
+  }, []);
+
   const stopSpeaking = () => {
     speechTokenRef.current += 1;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeaking(false);
+    if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
   };
 
   const speak = (text: string) => {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      // Keep Teacher animated even where browser speech synthesis is unavailable.
+      teacherAnimationControllerRef.current?.playExplaining();
+      return;
+    }
     const token = speechTokenRef.current + 1;
     speechTokenRef.current = token;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = navigator.language || 'en-US';
     utterance.rate = 0.98;
-    utterance.onend = () => { if (speechTokenRef.current === token) setSpeaking(false); };
-    utterance.onerror = () => { if (speechTokenRef.current === token) setSpeaking(false); };
-    setSpeaking(true);
+    utterance.onstart = () => {
+      if (speechTokenRef.current !== token) return;
+      // Start the body/face speaking lanes on the browser's actual audio start,
+      // rather than when the utterance is merely queued.
+      teacherAnimationControllerRef.current?.playSpeaking();
+      setSpeaking(true);
+    };
+    utterance.onend = () => {
+      if (speechTokenRef.current !== token) return;
+      setSpeaking(false);
+      teacherAnimationControllerRef.current?.playIdle();
+    };
+    utterance.onerror = () => {
+      if (speechTokenRef.current !== token) return;
+      setSpeaking(false);
+      teacherAnimationControllerRef.current?.playIdle();
+    };
+    setSpeaking(false);
     try {
       window.speechSynthesis.speak(utterance);
     } catch {
       setSpeaking(false);
+      teacherAnimationControllerRef.current?.playIdle();
     }
   };
 
@@ -187,7 +232,7 @@ export function ImmersiveRoom() {
     el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
   };
 
-  const askNova = async (message: string) => {
+  const askTeacher = async (message: string) => {
     const prompt = message.trim();
     if (!prompt) return;
 
@@ -208,6 +253,7 @@ export function ImmersiveRoom() {
     setVisuals([]);
     stopSpeaking();
     stopListening();
+    teacherAnimationControllerRef.current?.playThinking();
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
     }
@@ -219,7 +265,7 @@ export function ImmersiveRoom() {
       if (!activeSession) {
         const sessionsResponse = await fetch('/api/sessions', { cache: 'no-store', signal: abort.signal });
         const sessionsBody = await sessionsResponse.json() as { sessions?: Array<{ session_id: string; status: string }>; error?: string };
-        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson with NOVA.');
+        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson with Teacher.');
         activeSession = sessionsBody.sessions?.find((item) => item.status === 'active')?.session_id ?? '';
         if (!activeSession) {
           const created = await fetch('/api/sessions', { method: 'POST', signal: abort.signal });
@@ -246,7 +292,7 @@ export function ImmersiveRoom() {
       });
       if (!response.ok || !response.body) {
         const body = await response.json().catch(() => ({})) as { error?: string };
-        throw new Error(body.error || 'NOVA could not answer right now.');
+        throw new Error(body.error || 'Teacher could not answer right now.');
       }
 
       const reader = response.body.getReader();
@@ -266,7 +312,7 @@ export function ImmersiveRoom() {
         } else if (parsed.event === 'lesson.completed') {
           completed = parsed.data as BrainResponse;
         } else if (parsed.event === 'lesson.error') {
-          streamError = (parsed.data as { message?: string }).message || 'NOVA could not finish the lesson.';
+          streamError = (parsed.data as { message?: string }).message || 'Teacher could not finish the lesson.';
         }
       };
 
@@ -285,20 +331,27 @@ export function ImmersiveRoom() {
       // The stream callback assigns this value asynchronously; the cast preserves
       // the runtime guard while avoiding TypeScript's closure-mutation false negative.
       const completedResponse = completed as BrainResponse | null;
-      if (!completedResponse) throw new Error('The lesson ended before NOVA completed her explanation.');
+      if (!completedResponse) throw new Error('The lesson ended before Teacher completed her explanation.');
 
       const finalText = completedResponse.response?.text ?? '';
       const finalVisuals = completedResponse.response?.presentation?.visuals ?? [];
       setAnswer(finalText);
       setVisuals(Array.isArray(finalVisuals) ? finalVisuals : []);
       setStreamText('');
-      if (modeRef.current !== 'text' && finalText) speak(finalText);
+      if (finalText && modeRef.current !== 'text') {
+        speak(finalText);
+      } else if (finalText) {
+        teacherAnimationControllerRef.current?.playExplaining();
+      } else {
+        teacherAnimationControllerRef.current?.playIdle();
+      }
     } catch (reason) {
       if (abort.signal.aborted || !isCurrent()) return;
       const message = reason instanceof Error ? reason.message : 'The lesson could not be started.';
       if (message.toLowerCase().includes('abort')) return;
       setError(message);
       setStreamText('');
+      teacherAnimationControllerRef.current?.playIdle();
     } finally {
       if (lessonTokenRef.current === token) {
         busyRef.current = false;
@@ -318,6 +371,7 @@ export function ImmersiveRoom() {
       try { instance.abort(); } catch { /* The browser may already have stopped it. */ }
     }
     setListening(false);
+    if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
   };
 
   const startListening = () => {
@@ -363,15 +417,17 @@ export function ImmersiveRoom() {
       recognitionRef.current = null;
       setListening(false);
       try { instance.stop(); } catch { /* The browser may already have stopped it. */ }
-      void askNova(message);
+      void askTeacher(message);
     };
     instance.onend = () => {
       if (recognitionRef.current === instance) recognitionRef.current = null;
       setListening(false);
+      if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
     };
     instance.onerror = (event) => {
       if (recognitionRef.current === instance) recognitionRef.current = null;
       setListening(false);
+      if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         setVoiceNotice('Microphone access was blocked. Allow microphone access or type your question instead.');
       } else if (event.error === 'no-speech') {
@@ -385,9 +441,11 @@ export function ImmersiveRoom() {
     try {
       instance.start();
       setListening(true);
+      teacherAnimationControllerRef.current?.playListening();
     } catch {
       recognitionRef.current = null;
       setListening(false);
+      teacherAnimationControllerRef.current?.playIdle();
       setVoiceNotice('Voice input could not start. Check your microphone and try again.');
     }
   };
@@ -411,7 +469,7 @@ export function ImmersiveRoom() {
     const message = question.trim();
     if (!message) return;
     stopListening();
-    void askNova(message);
+    void askTeacher(message);
   };
 
   const handleComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -466,7 +524,8 @@ export function ImmersiveRoom() {
     requiredBoardDepth + targetToBoardDot,
   );
   const cameraRadius = compactViewport
-    ? mobileFitRadius + (1 - zoom / 100) * 3.2
+    ? mobileFitRadius - (Math.min(ZOOM_SLIDER_MAX, zoom) / ZOOM_SLIDER_MAX) *
+      (mobileFitRadius - ZOOM_MIN_RADIUS)
     : zoomToRadius(zoom);
   const cameraOrbit = `${pov.theta}deg ${pov.phi}deg ${cameraRadius.toFixed(2)}m`;
   const maxCameraRadius = Math.max(ZOOM_MAX_RADIUS, cameraRadius + 0.5);
@@ -478,30 +537,81 @@ export function ImmersiveRoom() {
         loading="eager"
         src={studioAssets.roomModel}
         poster={studioAssets.roomPoster}
-        alt="NOVA stands inside the Nerdlyy teaching studio, facing the learner with the digital board behind her."
+        alt="Teacher stands inside the Nerdlyy teaching studio, facing the learner with the digital board behind her."
         cameraTarget={cameraTarget}
         cameraOrbit={cameraOrbit}
         fieldOfView={pov.fov}
         cameraControls={false}
+        environmentImage="/nerdlyy/studio/spruit-sunrise-1k.hdr"
+        exposure={1.22}
+        toneMapping="aces"
+        shadowIntensity={1}
+        shadowSoftness={1}
         minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
         maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}
         maxFieldOfView="62deg"
         extraModel={{
-          src: studioAssets.novaRoomModel,
+          src: studioAssets.teacherRoomModel,
           offset: '4.75 0 -4.25',
           scale: '1.45 1.45 1.45',
         }}
+        onViewerReady={handleTeacherViewerReady}
+        loadingOverlay={(
+          <div
+            className={styles.studioLoader}
+            role="status"
+            aria-live="polite"
+            aria-label="Loading the Nerdlyy classroom"
+          >
+            <img
+              className={styles.loaderLogo}
+              src="/nerdlyy/branding/nerdlyy-logo-monochrome.png"
+              alt="Nerdlyy"
+              width={2172}
+              height={724}
+              decoding="async"
+            />
+            <img
+              className={styles.loaderWave}
+              src={uiAssets.animations.pulseBarsWave}
+              alt=""
+              width={76}
+              height={76}
+              decoding="async"
+            />
+            <span className={styles.loaderStatic} aria-hidden="true">
+              <LoaderCircle size={42} />
+            </span>
+            <div className={styles.loaderCopy}>
+              <strong>Preparing your classroom</strong>
+              <span>Loading Teacher and the teaching studio…</span>
+            </div>
+          </div>
+        )}
         // Not an overlay: this renders the lesson onto the room model's board mesh (see TeachingBoardCanvas).
         hotspot={<TeachingBoardCanvas text={streamText || answer} busy={busy} visuals={visuals} />}
       />
-      <img className={styles.roomTexture} src={roomFeatureAssets.navyRadial} alt="" aria-hidden="true" />
       <div className={styles.atmosphere} aria-hidden="true" />
       <div className={styles.identity}>
+        <Link href="/" className={styles.backButton}>
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Go back</span>
+        </Link>
+        <img
+          className={styles.identityLogo}
+          src="/nerdlyy/branding/nerdlyy-logo-monochrome.png"
+          alt=""
+          width={108}
+          height={36}
+          decoding="async"
+        />
         <span className={styles.liveDot} aria-hidden="true" />
+        <span className={styles.srOnly} role="status" aria-live="polite">{teacherAnimationStatus}</span>
         NERDLYY TEACHING STUDIO
         <span className={styles.divider} aria-hidden="true">/</span>
-        NOVA
-        {busy ? <span className={styles.srOnly} role="status">NOVA is preparing a lesson</span> : null}
+        Teacher
+        <SoundToggle compact />
+        {busy ? <span className={styles.srOnly} role="status">Teacher is preparing a lesson</span> : null}
       </div>
 
       <div className={styles.povStack}>
@@ -519,6 +629,7 @@ export function ImmersiveRoom() {
                 aria-label={`${preset.label} view — ${preset.hint}`}
                 title={`${preset.label} — ${preset.hint}`}
                 onClick={() => {
+                  playSfx('buttonPress', 0.16);
                   setPovId(preset.id);
                   setZoom(preset.zoom);
                 }}
@@ -537,26 +648,25 @@ export function ImmersiveRoom() {
             className={styles.zoomSlider}
             type="range"
             min={0}
-            max={100}
+            max={ZOOM_SLIDER_MAX}
             step={1}
             value={zoom}
             aria-label="Camera zoom"
-            aria-valuetext={`${zoom}% zoomed in`}
-            style={{ '--zoom-fill': `${zoom}%` } as CSSProperties}
+            aria-valuetext={`${zoom} of ${ZOOM_SLIDER_MAX} zoom level`}
+            style={{ '--zoom-fill': `${(zoom / ZOOM_SLIDER_MAX) * 100}%` } as CSSProperties}
             onChange={(event) => setZoom(Number(event.target.value))}
           />
           <ZoomIn className={styles.zoomIcon} size={14} aria-hidden="true" />
-          <span className={styles.zoomValue} aria-hidden="true">{zoom}%</span>
+          <span className={styles.zoomValue} aria-hidden="true">{Math.round((zoom / ZOOM_SLIDER_MAX) * 100)}%</span>
         </div>
       </div>
 
       <div className={styles.teacherCue}>
         <span className={styles.teacherSpark} aria-hidden="true">✳</span>
-        <div><strong>NOVA</strong><span>Your teaching companion</span></div>
-        {busy && <img className={styles.activityWave} src={roomFeatureAssets.activityWave} alt="" aria-hidden="true" />}
+        <div><strong>Teacher</strong><span>Your teaching companion</span></div>
       </div>
 
-      <section className={styles.lesson} aria-label="Ask NOVA">
+      <section className={styles.lesson} aria-label="Ask Teacher">
         <div className={styles.lessonHeader}><span>YOUR LESSON</span><span>Private · One to one</span></div>
 
         <div className={styles.modeBar} role="group" aria-label="Classroom mode">
@@ -582,7 +692,7 @@ export function ImmersiveRoom() {
         {(streamText || answer || busy) && (
           <div className={styles.answer}>
             <div className={styles.answerHead}>
-              <span>NOVA</span>
+              <span>Teacher</span>
               {busy ? (
                 <span className={styles.answerStatus} role="status"><LoaderCircle size={13} className={styles.spinner} aria-hidden="true" /> Preparing</span>
               ) : speaking ? (
@@ -593,7 +703,7 @@ export function ImmersiveRoom() {
                 <span className={styles.answerStatus}>{mode === 'text' ? 'Text answer' : 'Text + voice'}</span>
               )}
             </div>
-            <p className={styles.answerText} tabIndex={0} aria-live="polite">{streamText || answer || 'NOVA is preparing her explanation…'}</p>
+            <p className={styles.answerText} tabIndex={0} aria-live="polite">{streamText || answer || 'Teacher is preparing her explanation…'}</p>
           </div>
         )}
 
@@ -605,11 +715,11 @@ export function ImmersiveRoom() {
             value={question}
             onChange={(event) => handleQuestionChange(event.target.value)}
             onKeyDown={handleComposerKeyDown}
-            placeholder={mode === 'voice' ? 'Speak your question, or type it here…' : 'Ask NOVA anything you’re learning…'}
+            placeholder={mode === 'voice' ? 'Speak your question, or type it here…' : 'Ask Teacher anything you’re learning…'}
             maxLength={12000}
             rows={1}
             disabled={busy}
-            aria-label="Your question for NOVA"
+            aria-label="Your question for Teacher"
             autoComplete="off"
             spellCheck
           />
@@ -633,7 +743,7 @@ export function ImmersiveRoom() {
             <button
               type="submit"
               className={styles.sendButton}
-              aria-label="Ask NOVA"
+              aria-label="Ask Teacher"
               disabled={busy || !question.trim()}
             >
               {busy ? <LoaderCircle size={19} className={styles.spinner} aria-hidden="true" /> : <ArrowUp size={19} aria-hidden="true" />}

@@ -13,8 +13,8 @@ The “Current state” and “Existing Brain layout” sections record the pre-
 - No active Brain build, test, or install process was present during inspection. Git reports only its main worktree; there are no linked worktrees.
 - Brain contains TypeScript source, five Vitest files, package and TypeScript configuration, documentation, examples, build scripts, generated `dist/`, and installed `node_modules/`. The package is independently installable and its consumer uses the relative `file:../..` reference, which remains valid after relocating the whole package directory.
 - The root workspace has no Git repository, package manager workspace, root build, or CI configuration. Brain's build, tests, TypeScript alias, and exports are local to its package.
-- `dev/room-lab/` contains a deterministic browser-side room prototype, explicitly marked “no AI services”; it is not the AI Renderer or a backend. Its NOVA and room GLB symlinks point into `assets/`, not Brain.
-- `assets/` contains AI/voice UI resources and source generators. These are product assets, not AI engines, and remain in place. NOVA sources/exports remain under `assets/3d/characters/nova/all/`; room sources/exports remain under `assets/3d/room/`.
+- `dev/room-lab/` contains a deterministic browser-side room prototype, explicitly marked “no AI services”; it is not the AI Renderer or a backend. Its Teacher and room GLB symlinks point into `assets/`, not Brain.
+- `assets/` contains AI/voice UI resources and source generators. These are product assets, not AI engines, and remain in place. Teacher sources/exports remain under `assets/3d/characters/teacher/all/`; room sources/exports remain under `assets/3d/room/`.
 - No Text or Voice engine source directory or generic Renderer implementation was found. The room prototype's fixed visual demo does not qualify as a reusable Renderer.
 
 ## Existing Brain layout and package boundaries
@@ -39,7 +39,7 @@ Relocate the complete existing `brain/` directory, including its `.git/` and cur
 
 - Moving the package must keep its embedded `.git/` directory on the same filesystem so its history, branch, and all uncommitted modifications survive intact. The parent remains non-Git; this relocation does not create a monorepo.
 - A consumer may have relied on the old path; update all discovered project docs/scripts and verify no live code/config references remain.
-- Do not move `assets/`, NOVA, the Teaching Room, `dev/room-lab/`, or any GLB symlink target. Do not copy Brain to make a second package.
+- Do not move `assets/`, Teacher, the Teaching Room, `dev/room-lab/`, or any GLB symlink target. Do not copy Brain to make a second package.
 - Keep package-local `node_modules/` and `dist/` with Brain for a faithful relocation; they remain ignored/generated state, not new engine implementations.
 - Avoid introducing npm workspaces or dependencies from Brain to future modules.
 
@@ -49,7 +49,7 @@ Relocate the complete existing `brain/` directory, including its `.git/` and cur
 2. Confirm exactly one Brain source/package exists at `ai-system/brain/` and its embedded Git history remains usable.
 3. Search root docs, scripts, package/config files, and source for stale `brain/` paths; retain only package names/imports and historical audit references where appropriate.
 4. Run Brain typecheck, lint, all tests, build, installed-consumer check, and package dry-run from the new package path.
-5. Confirm asset manifest, NOVA/room source and exports, and both room-lab symlinks remain at their original paths and resolve.
+5. Confirm asset manifest, Teacher/room source and exports, and both room-lab symlinks remain at their original paths and resolve.
 
 ## Organization result
 
@@ -57,5 +57,5 @@ Relocate the complete existing `brain/` directory, including its `.git/` and cur
 - Brain typecheck, lint, 51 tests, build, installed consumer check, and package dry-run all passed from the new path on Node.js 24.21.0.
 - Root project documentation now points to `ai-system/brain/`. The Brain package's own relative build/test/import paths required no edits.
 - Text, Voice, and Renderer have boundary READMEs only. Shared directories are reserved with no duplicated Brain types or fake implementations.
-- The original asset manifest and NOVA/room sources/exports remain outside `ai-system/`. The two room-lab symlinks still point to those canonical GLBs.
+- The original asset manifest and Teacher/room sources/exports remain outside `ai-system/`. The two room-lab symlinks still point to those canonical GLBs.
 - The parent remains outside Git and has no root package/workspace configuration. No repository-wide migration or package-manager change was made.

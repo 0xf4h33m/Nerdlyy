@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
+import { isSameOriginRequest } from '../../../src/server/request-origin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,8 +38,7 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const origin = request.headers.get('origin');
-    if (origin && new URL(origin).origin !== request.nextUrl.origin) {
+    if (!isSameOriginRequest(request)) {
       return response({ error: 'Cross-origin requests are not allowed.' }, 403);
     }
     const { supabase, user } = await currentUser();

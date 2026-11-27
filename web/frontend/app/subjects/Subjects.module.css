@@ -199,3 +199,48 @@
   .artwork { min-height: 12rem; }
   .shared { align-items: flex-start; flex-direction: column; }
 }
+
+:global(:root[data-theme='dark']) .page {
+  background:
+    radial-gradient(42rem 24rem at 96% 0%, rgba(141, 181, 244, 0.1), transparent 70%),
+    var(--color-warm-white);
+}
+:global(:root[data-theme='dark']) .eyebrow,
+:global(:root[data-theme='dark']) .cardKicker { color: #a9cbff; }
+:global(:root[data-theme='dark']) .heading h1,
+:global(:root[data-theme='dark']) .cardBody h2,
+:global(:root[data-theme='dark']) .sharedCopy h2 { color: var(--color-navy); }
+:global(:root[data-theme='dark']) .heading p,
+:global(:root[data-theme='dark']) .cardBody > p,
+:global(:root[data-theme='dark']) .sharedCopy p { color: var(--color-text-secondary); }
+:global(:root[data-theme='dark']) .subjectCard {
+  border-color: var(--color-border);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+:global(:root[data-theme='dark']) .artwork {
+  background: linear-gradient(135deg, #2b2531, #172a42 64%, #14243a);
+}
+:global(:root[data-theme='dark']) .artworkBlue {
+  background: linear-gradient(135deg, #1b304b, #14243a 64%, #2b2531);
+}
+:global(:root[data-theme='dark']) .icon {
+  border-color: rgba(141, 181, 244, 0.24);
+  background: #172a42;
+  color: #a9cbff;
+}
+:global(:root[data-theme='dark']) .stats {
+  border-color: var(--color-border);
+  background: #13243a;
+}
+:global(:root[data-theme='dark']) .stats > div + div {
+  border-left-color: var(--color-border);
+}
+:global(:root[data-theme='dark']) .stats strong { color: var(--color-navy); }
+:global(:root[data-theme='dark']) .stats span { color: var(--color-text-muted); }
+:global(:root[data-theme='dark']) .subLinks a { color: #a9cbff; }
+:global(:root[data-theme='dark']) .subLinks a:hover { color: #ffad9b; }
+:global(:root[data-theme='dark']) .shared {
+  border-color: rgba(141, 181, 244, 0.22);
+  background: linear-gradient(110deg, rgba(141, 181, 244, 0.1), rgba(17, 31, 49, 0.9) 60%);
+}

@@ -2,12 +2,12 @@
 
 ## Product purpose
 
-Nerdlyy aims to be a browser-based AI teaching environment. NOVA, the robotic teacher, teaches through structured conversation, board content, visual explanations, and demonstrations inside a futuristic teaching room. The intended experience is broader than a chat interface, but the production application that joins those capabilities does not yet exist in this workspace.
+Nerdlyy aims to be a browser-based AI teaching environment. Teacher, the robotic teacher, teaches through structured conversation, board content, visual explanations, and demonstrations inside a futuristic teaching room. The intended experience is broader than a chat interface, but the production application that joins those capabilities does not yet exist in this workspace.
 
 ## Verified implementation map
 
     Browser application (not yet established)
-      ├─ text / voice / renderer / board / NOVA engines (independently packaged)
+      ├─ text / voice / renderer / board / Teacher engines (independently packaged)
       └─ uses session-sync adapters (not yet wired to a production app)
 
     Host backend (not yet established)
@@ -22,7 +22,7 @@ Nerdlyy aims to be a browser-based AI teaching environment. NOVA, the robotic te
 
     Existing asset layer
       ├─ manifest-driven reusable asset library
-      ├─ NOVA Blender source and animated GLB
+      ├─ Teacher Blender source and animated GLB
       └─ teaching-room Blender source and GLB
 
 ## What is already available
@@ -31,9 +31,9 @@ Nerdlyy aims to be a browser-based AI teaching environment. NOVA, the robotic te
 
 The assets/ directory is the canonical, manifest-driven library. It has 1,100 approved records across UI icons, educational figures, backgrounds, illustrations, audio, motion, animation, VFX, and 3D teaching models. Use the asset manifest and its stable IDs as the selection contract. The library should be served or indexed once; do not copy it into each future engine.
 
-### NOVA
+### Teacher
 
-NOVA is established as a custom robot character. The editable master is teacher.blend and the runtime delivery is nova_character_full_animated.glb. The GLB has a 60-joint skin and 164 named clips: 143 body/skeleton clips and 21 morph-target face clips. The independent `ai-system/nova-animation/` package maps semantic behavior onto these clips and was exercised in Chromium with the actual GLB. Production room and live Voice synchronization remain unverified.
+Teacher is established as a custom robot character. The editable master is teacher.blend and the runtime delivery is nova_character_full_animated.glb. The GLB has a 60-joint skin and 164 named clips: 143 body/skeleton clips and 21 morph-target face clips. The independent `ai-system/teacher-animation/` package maps semantic behavior onto these clips and was exercised in Chromium with the actual GLB. Production room and live Voice synchronization remain unverified.
 
 ### Teaching room
 
@@ -41,7 +41,7 @@ The existing white/futuristic teaching room is delivered as room.blend and nerdl
 
 ### Brain
 
-ai-system/brain/ is an independently versioned TypeScript library, not a service. A host backend supplies authenticated principals, repository ports, configuration, providers, capability registry, logger, clock, and events. Brain owns intent/context/memory/strategy/decision and provider orchestration. Package version 0.5.0 validates turn-input v1 and BrainResponse v3, and can publish provisional streamed text events before the validated final response. Text, Voice, Renderer, Board, NOVA Animation, Session Sync, Room Controller, Learning, and the optional AI-system composer have independent package gates. A separate consumer smoke composes all nine engines using injected public APIs; no production host workflow exists yet. See the [AI-system architecture](../ai-system/docs/ARCHITECTURE.md) and [engine status](../ai-system/docs/ENGINE_COMPLETION_STATUS.md).
+ai-system/brain/ is an independently versioned TypeScript library, not a service. A host backend supplies authenticated principals, repository ports, configuration, providers, capability registry, logger, clock, and events. Brain owns intent/context/memory/strategy/decision and provider orchestration. Package version 0.5.0 validates turn-input v1 and BrainResponse v3, and can publish provisional streamed text events before the validated final response. Text, Voice, Renderer, Board, Teacher Animation, Session Sync, Room Controller, Learning, and the optional AI-system composer have independent package gates. A separate consumer smoke composes all nine engines using injected public APIs; no production host workflow exists yet. See the [AI-system architecture](../ai-system/docs/ARCHITECTURE.md) and [engine status](../ai-system/docs/ENGINE_COMPLETION_STATUS.md).
 
 ## Not yet established
 

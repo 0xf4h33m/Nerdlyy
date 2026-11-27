@@ -16,7 +16,7 @@ Text and Voice communicate with Brain through the host boundary, not by implemen
 
 ## Renderer and future visual engines
 
-Renderer is an execution module for validated visual specifications. It must not import live Brain internals or treat model text as executable code. Digital Board, NOVA Animation, Session Synchronization, Teaching Room Controller, and Learning Engine remain distinct modules in the project roadmap.
+Renderer is an execution module for validated visual specifications. It must not import live Brain internals or treat model text as executable code. Digital Board, Teacher Animation, Session Synchronization, Teaching Room Controller, and Learning Engine remain distinct modules in the project roadmap.
 
 ## Shared contracts
 

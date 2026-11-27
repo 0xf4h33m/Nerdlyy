@@ -127,15 +127,18 @@
   transform: translate(-50%, -50%);
 }
 
-.nova {
+.teacher {
   position: relative;
   z-index: 1;
   display: block;
   width: min(100%, 34rem);
   height: auto;
-  filter: brightness(1.02) contrast(1.005);
-  mix-blend-mode: multiply;
-  animation: nova-in 900ms 120ms var(--ease-apple) both;
+  /* The image has a real transparent background, so it blends normally: the halo, ring and
+     glow stay strictly behind Teacher instead of multiplying through his body. */
+  /* The render is cropped at the knees; dissolve the legs rather than show a hard edge. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 99%);
+  animation: teacher-in 900ms 120ms var(--ease-apple) both;
 }
 
 .nameplate {
@@ -203,7 +206,7 @@
   }
 }
 
-@keyframes nova-in {
+@keyframes teacher-in {
   from {
     opacity: 0;
     transform: translateY(1rem) scale(0.97);
@@ -229,7 +232,7 @@
     margin-top: 1.5rem;
   }
 
-  .nova {
+  .teacher {
     width: min(100%, 32rem);
   }
 
@@ -283,7 +286,7 @@
     font-size: 0.75rem;
   }
 
-  .nova {
+  .teacher {
     width: 100%;
   }
 
@@ -300,7 +303,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .copy > *,
-  .nova {
+  .teacher {
     animation: none;
   }
 }

@@ -11,9 +11,9 @@ export interface RequestSupabaseAuth {
 }
 
 /**
- * Verify a Supabase access token from a static browser page or an SSR cookie.
- * Legacy pages use their own localStorage session, so their bearer token must
- * be verified instead of assuming it exists in the Next.js cookie jar.
+ * Resolve the request's authenticated Supabase identity.
+ * API callers may use a bearer token or opt into the normal SSR cookie session.
+ * Bearer tokens are verified with Supabase before the user identity is returned.
  */
 export async function getRequestSupabase(
   request: NextRequest,
@@ -52,9 +52,8 @@ export async function getRequestSupabase(
     return { supabase, user };
   }
 
-  // Static legacy clients sign out independently of Next's SSR cookie. These
-  // APIs must not silently fall back to a stale cookie belonging to a former
-  // account. Cookie auth remains available only to routes that opt in.
+  // Routes that explicitly disable cookie fallback must not silently inherit
+  // an SSR session from a different browser account.
   if (!allowCookieFallback) return null;
 
   const supabase = await createSupabaseServerClient();

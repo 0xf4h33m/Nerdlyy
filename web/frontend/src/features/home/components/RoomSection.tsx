@@ -20,7 +20,7 @@ export function RoomSection() {
             A room built for attention.
           </h2>
           <p className={styles.body}>
-            NOVA teaches from a studio, not a chat window. A wall-sized board, a hologram table, and
+            Teacher teaches from a studio, not a chat window. A wall-sized board, a hologram table, and
             a stage — everything in the room exists to keep one explanation in view.
           </p>
 
@@ -42,10 +42,10 @@ export function RoomSection() {
             className={styles.roomViewer}
             src={studioAssets.roomModel}
             poster={studioAssets.roomPoster}
-            alt="Interactive 3D view of the Nerdlyy teaching room, including its digital board, hologram table, and NOVA stage."
+            alt="Interactive 3D view of the Nerdlyy teaching room, including its digital board, hologram table, and Teacher stage."
             cameraOrbit="15deg 72deg auto"
             extraModel={{
-              src: studioAssets.novaModel,
+              src: studioAssets.teacherModel,
               offset: '4.75 0 -4.25',
               orientation: '0deg 0deg 0deg',
               scale: '1.45 1.45 1.45',

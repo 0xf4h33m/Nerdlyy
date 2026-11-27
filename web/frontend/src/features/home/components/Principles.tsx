@@ -5,7 +5,7 @@ const principles = [
   {
     icon: AudioLines,
     title: 'Spoken first',
-    body: 'Ask out loud. NOVA answers in conversation, with the timing of a person rather than a page of text.',
+    body: 'Ask out loud. Teacher answers in conversation, with the timing of a person rather than a page of text.',
   },
   {
     icon: Presentation,
@@ -15,7 +15,7 @@ const principles = [
   {
     icon: Gauge,
     title: 'Your pace, kept',
-    body: 'NOVA notices when an idea needs another pass and stays with it before moving on.',
+    body: 'Teacher notices when an idea needs another pass and stays with it before moving on.',
   },
 ];
 
@@ -31,7 +31,7 @@ export function Principles() {
             </h2>
           </div>
           <p className={styles.intro}>
-            Three decisions shape every lesson — what NOVA sounds like, what you can see, and how
+            Three decisions shape every lesson — what Teacher sounds like, what you can see, and how
             long an idea is allowed to take.
           </p>
         </div>

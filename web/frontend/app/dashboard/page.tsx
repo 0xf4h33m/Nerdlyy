@@ -5,6 +5,7 @@ import { BookOpen, Clock3, MessageSquareText, Sparkles } from 'lucide-react';
 import { getSupabasePublicEnv } from '../../src/lib/supabase/env';
 import { createSupabaseServerClient } from '../../src/lib/supabase/server';
 import { SignOutButton } from '../../src/features/dashboard/components/SignOutButton';
+import { ThemeToggle } from '../../src/components/layout/ThemeToggle';
 import styles from './dashboard.module.css';
 
 export const metadata: Metadata = { title: 'My learning' };
@@ -29,7 +30,7 @@ export default async function Page() {
   const recent = (recentQuery.data ?? []) as RecentTurn[];
   const shortName = profileQuery.data?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Learner';
   return <main className={styles.page}>
-    <header className={styles.header}><div><span className={styles.kicker}>YOUR LEARNING SPACE</span><h1>Welcome back, {shortName}.</h1><p>Your lessons stay here so you can pick up where you left off.</p></div><div className={styles.headerActions}><Link href="/classroom" className={styles.primaryLink}>Continue learning <Sparkles size={16} /></Link><Link href="/profile" className={styles.profileLink}>Profile</Link><SignOutButton /></div></header>
+    <header className={styles.header}><div><span className={styles.kicker}>YOUR LEARNING SPACE</span><h1>Welcome back, {shortName}.</h1><p>Your lessons stay here so you can pick up where you left off.</p></div><div className={styles.headerActions}><ThemeToggle /><Link href="/classroom" className={styles.primaryLink}>Continue learning <Sparkles size={16} /></Link><Link href="/profile" className={styles.profileLink}>Profile</Link><SignOutButton /></div></header>
     <section className={styles.stats} aria-label="Learning summary">
       <article className={styles.stat}><span className={styles.statIcon}><MessageSquareText size={18} /></span><span className={styles.statLabel}>Lesson turns</span><strong>{turnsQuery.count ?? 0}</strong><span className={styles.statCaption}>Saved explanations and questions</span></article>
       <article className={styles.stat}><span className={styles.statIcon}><BookOpen size={18} /></span><span className={styles.statLabel}>Classroom sessions</span><strong>{sessions.length}</strong><span className={styles.statCaption}>Your learning conversations</span></article>
@@ -39,7 +40,7 @@ export default async function Page() {
       {recent.length ? <div className={styles.turnList}>{recent.map((turn) => {
         const responseText = turn.response?.response?.text || 'Lesson response saved.';
         return <article className={styles.turn} key={turn.turn_id}><span className={styles.turnMark}><BookOpen size={17} /></span><div className={styles.turnCopy}><h3>{turn.response?.teaching?.intent?.replaceAll('-', ' ') || 'Lesson turn'}</h3><p>{responseText.length > 180 ? `${responseText.slice(0, 180)}…` : responseText}</p><time dateTime={turn.created_at}>{new Date(turn.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time></div><Link className={styles.openTurn} href={`/classroom?session=${encodeURIComponent(turn.session_id)}`} aria-label="Continue lesson">→</Link></article>;
-      })}</div> : <div className={styles.emptyHistory}><div className={styles.emptyIcon}><Sparkles size={22} /></div><h3>Your first lesson is waiting.</h3><p>Ask NOVA to explain something, work through an example, or help you revise.</p><Link href="/classroom" className={styles.primaryLink}>Start a lesson <Sparkles size={16} /></Link></div>}
+      })}</div> : <div className={styles.emptyHistory}><div className={styles.emptyIcon}><Sparkles size={22} /></div><h3>Your first lesson is waiting.</h3><p>Ask Teacher to explain something, work through an example, or help you revise.</p><Link href="/classroom" className={styles.primaryLink}>Start a lesson <Sparkles size={16} /></Link></div>}
     </section>
   </main>;
 }

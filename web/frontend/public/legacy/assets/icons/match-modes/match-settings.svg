@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Match Settings</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F5F8F5"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="64" cy="64" r="14" fill="#FFD166"/><path d="M64 22v14M64 92v14M22 64h14M92 64h14M34 34l10 10M84 84l10 10M94 34L84 44M44 84L34 94"/><circle cx="64" cy="64" r="31"/></g>
-</svg>

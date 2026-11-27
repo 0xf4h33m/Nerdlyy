@@ -13,7 +13,7 @@ const INTERNAL_BASE = 'https://nerdlyy.internal';
 export function safeNextPath(
   raw: string | null | undefined,
   origin?: string,
-  fallback = '/classroom',
+  fallback = '/',
 ): string {
   if (!raw) return fallback;
 

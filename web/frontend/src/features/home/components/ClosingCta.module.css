@@ -127,3 +127,46 @@
   box-shadow: var(--shadow-card);
 }
 .title { max-width: 38rem; }
+
+/* Dark theme: preserve the classroom-access card's brand atmosphere without
+   carrying its light-only paper gradient into the dark interface. */
+:global(:root[data-theme='dark']) .panel {
+  border-color: rgba(116, 151, 198, 0.28);
+  background:
+    radial-gradient(30rem 20rem at 2% 112%, rgba(255, 107, 80, 0.11), transparent 72%),
+    radial-gradient(36rem 24rem at 100% -10%, rgba(141, 181, 244, 0.15), transparent 72%),
+    linear-gradient(125deg, #101e31 0%, #14243a 54%, #101d30 100%);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(224, 237, 255, 0.035);
+}
+
+:global(:root[data-theme='dark']) .kicker {
+  color: #a9bbd2;
+}
+
+:global(:root[data-theme='dark']) .title {
+  color: #f0f5fc;
+}
+
+:global(:root[data-theme='dark']) .body {
+  color: #bdcadd;
+}
+
+:global(:root[data-theme='dark']) .note {
+  color: #91a5bf;
+}
+
+:global(:root[data-theme='dark']) .ring {
+  border-color: rgba(141, 181, 244, 0.2);
+}
+
+:global(:root[data-theme='dark']) .ringSmall {
+  border-color: rgba(255, 139, 119, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-theme='dark']) .panel {
+    transition: none;
+  }
+}

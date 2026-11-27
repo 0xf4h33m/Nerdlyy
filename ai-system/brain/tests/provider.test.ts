@@ -153,6 +153,40 @@ describe('model providers and routing', () => {
     expect(result.fallbackUsed).toBe(true);
   });
 
+  it('fails over when the primary provider rejects its key or model configuration', async () => {
+    const primary: ModelProvider = {
+      providerId: 'primary', modelId: 'misconfigured',
+      async generate() {
+        throw new BrainError('PROVIDER_UNAVAILABLE', 'Provider rejected its configuration.', false);
+      },
+    };
+    const fallback: ModelProvider = {
+      providerId: 'fallback', modelId: 'healthy',
+      async generate() {
+        return {
+          text: JSON.stringify({ text: 'Secondary provider recovered the lesson.', contextUpdate: { summary: null }, visuals: [] }),
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 12, outputTokens: 9, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const gateway = new ModelGateway(new ConfiguredModelRouter([
+      { provider: primary, quality: 1, latency: 1, costEfficiency: 1 },
+      { provider: fallback, quality: 0.5, latency: 0.5, costEfficiency: 0.5 },
+    ]), {
+      timeoutMs: 2_000, maxInputTokens: 8_000, maxOutputTokens: 800,
+      maxCostUsd: 0, inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0, maxRetries: 0,
+    });
+
+    await expect(gateway.generate({
+      messages: request.messages, maxOutputTokens: 100, reasoningDepth: 'fast',
+    })).resolves.toMatchObject({
+      answer: { text: 'Secondary provider recovered the lesson.' },
+      raw: { provider: 'fallback' },
+      fallbackUsed: true,
+    });
+  });
+
   it('fails over when a provider returns a schema-valid JSON object with a blank answer', async () => {
     const blank: ModelProvider = {
       providerId: 'primary', modelId: 'blank',

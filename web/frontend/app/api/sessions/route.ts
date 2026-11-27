@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../src/server/brain';
+import { isSameOriginRequest } from '../../../src/server/request-origin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,8 +30,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const origin = request.headers.get('origin');
-    if (origin && new URL(origin).origin !== request.nextUrl.origin) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
+    if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
     const auth = await createSupabaseServerClient();
     const { data: { user }, error } = await auth.auth.getUser();
     if (error || !user) return NextResponse.json({ error: 'Sign in to start a lesson.' }, { status: 401 });

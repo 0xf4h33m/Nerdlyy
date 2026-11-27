@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Split Editor</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#EFF8F4"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><rect x="9" y="13" width="62" height="54" rx="6" fill="#FAF8F3" stroke="#172747" stroke-width="5"/><path d="M40 14v52" stroke="#172747" stroke-width="4"/><rect x="17" y="23" width="15" height="32" rx="3" fill="#8DB5F4"/><rect x="48" y="23" width="15" height="32" rx="3" fill="#9DD9C7"/></g>
-</svg>

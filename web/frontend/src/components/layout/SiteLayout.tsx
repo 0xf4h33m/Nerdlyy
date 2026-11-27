@@ -25,7 +25,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       {!bare && <SiteHeader />}
       <main
         id="main"
-        className={immersiveRoom || authTransition ? styles.immersiveMain : styles.main}
+        className={immersiveRoom || authTransition ? styles.immersiveMain : classroomApp ? styles.standaloneMain : styles.main}
         tabIndex={-1}
       >
         {children}

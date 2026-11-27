@@ -23,9 +23,28 @@
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 50% at 50% 18%, #1a3a5e55 0%, transparent 55%),
-    linear-gradient(180deg, #08132655 0%, transparent 22%, transparent 58%, #06101f99 100%),
-    linear-gradient(90deg, #08132640, transparent 40%, transparent 60%, #08132630);
+    radial-gradient(ellipse 58% 38% at 50% 24%, #7fb7ef24 0%, transparent 68%),
+    radial-gradient(ellipse 34% 22% at 72% 58%, #f0a56c12 0%, transparent 72%),
+    linear-gradient(180deg, #08132638 0%, transparent 18%, transparent 58%, #06101f9c 100%),
+    linear-gradient(90deg, #08132640, transparent 34%, transparent 66%, #08132638);
+}
+.atmosphere::before,
+.atmosphere::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+.atmosphere::before {
+  background:
+    linear-gradient(112deg, transparent 27%, #a8d4ff0b 39%, transparent 51%),
+    linear-gradient(72deg, transparent 49%, #f7c58a09 58%, transparent 68%);
+  mix-blend-mode: screen;
+  opacity: .85;
+}
+.atmosphere::after {
+  background: radial-gradient(ellipse at center, transparent 48%, #02091455 100%);
+  box-shadow: inset 0 0 100px #02091440;
 }
 
 /* —— Top chrome —— */
@@ -228,7 +247,7 @@
   box-shadow: 0 1px 4px #00000059;
 }
 
-/* —— NOVA status chip —— */
+/* —— Teacher status chip —— */
 .teacherCue {
   position: absolute;
   left: clamp(0.75rem, 2.5vw, 2.5rem);
@@ -853,30 +872,6 @@
   border: 1px solid rgba(255, 107, 80, 0.78);
   box-shadow: 0 0 0 1px rgba(255, 107, 80, 0.12), 0 7px 18px -12px rgba(255, 107, 80, 0.82);
 }
-.roomTexture {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.11;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  user-select: none;
-}
-.activityWave {
-  display: block;
-  width: 1.8rem;
-  height: 1.8rem;
-  flex: none;
-  object-fit: contain;
-}
-@media (prefers-reduced-motion: reduce) {
-  .activityWave { display: none; }
-  .roomTexture { opacity: 0.07; }
-}
-
 .modeActive,
 .modeActive:hover {
   border-color: #8DB5F4;
@@ -912,4 +907,370 @@
 
 .boardSource {
   display: none;
+}
+
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 0.35rem;
+  padding: 0.38rem 0.58rem;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #dce8f7;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.backButton:hover {
+  border-color: rgba(141, 181, 244, 0.55);
+  background: rgba(141, 181, 244, 0.16);
+}
+.backButton:focus-visible {
+  outline: 2px solid #8db5f4;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .identity {
+    gap: 0.32rem;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.52rem;
+  }
+  .backButton {
+    padding: 0.32rem 0.45rem;
+    font-size: 0.62rem;
+  }
+}
+
+/* Stable dark studio loading state: never switch palette after hydration. */
+.studioLoader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 58% 42% at 50% 28%, #24486c 0%, transparent 72%),
+    radial-gradient(ellipse 42% 30% at 50% 72%, #172e49 0%, transparent 75%),
+    #0a1526;
+  color: #f2f6fc;
+  text-align: center;
+}
+.loaderLogo {
+  display: block;
+  width: min(11rem, 62vw);
+  height: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: .96;
+}
+.loaderWave {
+  display: block;
+  width: 3.4rem;
+  height: 3.4rem;
+  object-fit: contain;
+  filter: grayscale(1) brightness(0) invert(1);
+  opacity: .78;
+}
+.loaderStatic {
+  display: none;
+  color: #d8e8f7;
+}
+.loaderCopy {
+  display: grid;
+  gap: 0.25rem;
+}
+.loaderCopy strong {
+  color: #f2f6fc;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.loaderCopy span {
+  color: #b5c9e1;
+  font-size: 0.75rem;
+}
+.identityLogo {
+  display: block;
+  flex: none;
+  width: 5.35rem;
+  height: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: .95;
+  margin-right: .15rem;
+}
+@media (max-width: 700px) {
+  .identityLogo { width: 4.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loaderWave { display: none; }
+  .loaderStatic { display: grid; }
+}
+
+/* Classroom control buttons only. The room scene, model, camera and lighting remain untouched. */
+.povButton,
+.modeButton,
+.stopVoice,
+.micButton,
+.sendButton,
+.backButton {
+  min-height: 2.4rem;
+  border-width: 1px;
+  border-style: solid;
+  font-family: inherit;
+  letter-spacing: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 120ms ease;
+}
+
+.povButton {
+  justify-content: center;
+  min-width: 2.55rem;
+  padding: 0.48rem 0.62rem;
+  border-color: transparent;
+  border-radius: 0.62rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+.modeButton {
+  min-height: 3.15rem;
+  padding: 0.55rem 0.62rem;
+  border-color: transparent;
+  border-radius: 0.68rem;
+  font-size: 0.72rem;
+}
+
+.modeIcon {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 0.55rem;
+}
+
+.modeCopy strong {
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.modeCopy small {
+  font-size: 0.58rem;
+}
+
+.stopVoice,
+.micButton,
+.backButton {
+  justify-content: center;
+  min-height: 2.35rem;
+  padding: 0.48rem 0.72rem;
+  border-radius: 0.62rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.sendButton {
+  width: 2.55rem;
+  height: 2.55rem;
+  min-height: 2.55rem;
+  border-radius: 0.78rem;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.povButton:active:not(:disabled),
+.modeButton:active:not(:disabled),
+.stopVoice:active:not(:disabled),
+.micButton:active:not(:disabled),
+.backButton:active {
+  transform: translateY(1px);
+}
+
+.povButton:focus-visible,
+.modeButton:focus-visible,
+.stopVoice:focus-visible,
+.micButton:focus-visible,
+.sendButton:focus-visible,
+.backButton:focus-visible {
+  outline: 2px solid #8db5f4;
+  outline-offset: 2px;
+}
+
+:global(html:not([data-theme='dark'])) .povButton,
+:global(html:not([data-theme='dark'])) .modeButton,
+:global(html:not([data-theme='dark'])) .stopVoice,
+:global(html:not([data-theme='dark'])) .micButton,
+:global(html:not([data-theme='dark'])) .backButton {
+  border-color: rgba(214, 226, 241, 0.9);
+  background: rgba(249, 251, 254, 0.96);
+  color: #263c55;
+  box-shadow: 0 1px 2px rgba(5, 20, 39, 0.08);
+}
+
+:global(html:not([data-theme='dark'])) .povButton:hover:not(.povActive),
+:global(html:not([data-theme='dark'])) .modeButton:hover:not(.modeActive),
+:global(html:not([data-theme='dark'])) .stopVoice:hover,
+:global(html:not([data-theme='dark'])) .micButton:hover:not(.micListening),
+:global(html:not([data-theme='dark'])) .backButton:hover {
+  border-color: #a9c7ef;
+  background: #eef5ff;
+  color: #18395f;
+  box-shadow: 0 2px 6px rgba(8, 35, 65, 0.1);
+}
+
+:global(html:not([data-theme='dark'])) .povActive,
+:global(html:not([data-theme='dark'])) .povActive:hover,
+:global(html:not([data-theme='dark'])) .modeActive,
+:global(html:not([data-theme='dark'])) .modeActive:hover {
+  border-color: #78a6e8;
+  background: #8db5f4;
+  color: #132541;
+  box-shadow: 0 2px 7px rgba(35, 79, 135, 0.18);
+}
+
+:global(html:not([data-theme='dark'])) .modeActive .modeIcon {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+:global(html:not([data-theme='dark'])) .modeActive .modeCopy small {
+  color: #29466c;
+}
+
+:global(html:not([data-theme='dark'])) .micListening {
+  border-color: #e18a7b;
+  background: #fff0ec;
+  color: #9a3f31;
+  box-shadow: 0 0 0 2px rgba(225, 138, 123, 0.16);
+}
+
+:global(html:not([data-theme='dark'])) .sendButton {
+  border-color: #78a6e8;
+  background: #8db5f4;
+  color: #132541;
+}
+
+:global(html:not([data-theme='dark'])) .sendButton:hover:not(:disabled) {
+  border-color: #6697df;
+  background: #7ea9ef;
+  box-shadow: 0 3px 8px rgba(35, 79, 135, 0.2);
+}
+
+:global(html[data-theme='dark']) .povButton,
+:global(html[data-theme='dark']) .modeButton,
+:global(html[data-theme='dark']) .stopVoice,
+:global(html[data-theme='dark']) .micButton,
+:global(html[data-theme='dark']) .backButton {
+  border-color: rgba(167, 190, 219, 0.2);
+  background: rgba(15, 30, 49, 0.76);
+  color: #d8e4f2;
+  box-shadow: none;
+}
+
+:global(html[data-theme='dark']) .povButton:hover:not(.povActive),
+:global(html[data-theme='dark']) .modeButton:hover:not(.modeActive),
+:global(html[data-theme='dark']) .stopVoice:hover,
+:global(html[data-theme='dark']) .micButton:hover:not(.micListening),
+:global(html[data-theme='dark']) .backButton:hover {
+  border-color: rgba(141, 181, 244, 0.48);
+  background: #1b304b;
+  color: #f3f7fc;
+}
+
+:global(html[data-theme='dark']) .povActive,
+:global(html[data-theme='dark']) .povActive:hover,
+:global(html[data-theme='dark']) .modeActive,
+:global(html[data-theme='dark']) .modeActive:hover {
+  border-color: #8db5f4;
+  background: #8db5f4;
+  color: #132541;
+  box-shadow: 0 2px 8px rgba(9, 21, 37, 0.24);
+}
+
+:global(html[data-theme='dark']) .modeActive .modeIcon {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+:global(html[data-theme='dark']) .modeActive .modeCopy small {
+  color: #29466c;
+}
+
+:global(html[data-theme='dark']) .micListening {
+  border-color: #df877b;
+  background: rgba(115, 43, 39, 0.42);
+  color: #ffc1b7;
+  box-shadow: 0 0 0 2px rgba(255, 107, 80, 0.12);
+}
+
+:global(html[data-theme='dark']) .sendButton {
+  border-color: #8db5f4;
+  background: #8db5f4;
+  color: #132541;
+}
+
+:global(html[data-theme='dark']) .sendButton:hover:not(:disabled) {
+  border-color: #a8c8f8;
+  background: #a8c8f8;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.22);
+}
+
+.povButton:disabled,
+.modeButton:disabled,
+.stopVoice:disabled,
+.micButton:disabled,
+.sendButton:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 700px) {
+  .povButton {
+    min-width: 2.7rem;
+    min-height: 2.7rem;
+  }
+
+  .modeButton {
+    min-height: 3rem;
+  }
+
+  .micButton {
+    min-height: 2.7rem;
+    padding-inline: 0.7rem;
+  }
+
+  .sendButton {
+    width: 2.7rem;
+    height: 2.7rem;
+    min-height: 2.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .povButton,
+  .modeButton,
+  .stopVoice,
+  .micButton,
+  .sendButton,
+  .backButton {
+    transition: none;
+  }
+
+  .povButton:active:not(:disabled),
+  .modeButton:active:not(:disabled),
+  .stopVoice:active:not(:disabled),
+  .micButton:active:not(:disabled),
+  .backButton:active {
+    transform: none;
+  }
 }

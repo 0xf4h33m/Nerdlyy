@@ -1,19 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, X } from 'lucide-react';
-import { brandAssets, welcomeAssets } from '../../assets/assetRegistry';
+import { ArrowRight } from 'lucide-react';
+import { brandAssets, uiAssets } from '../../assets/assetRegistry';
+import { playSfx } from '../../lib/audio/sfx';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
 import { welcomeStorageKey } from '../../lib/welcome';
 import { Button } from '../ui/Button';
+import { SoundToggle } from '../layout/SoundToggle';
 import styles from './WelcomeScreen.module.css';
 
 type Phase = 'checking' | 'open' | 'leaving' | 'closed';
 
-const EXIT_MS = 760;
+const EXIT_MS = 320;
 const REDUCED_EXIT_MS = 20;
+
+const welcomeThemeBackgrounds = {
+  '--welcome-bg-light': `url("${uiAssets.backgrounds.paperDots}")`,
+  '--welcome-bg-dark': `url("${uiAssets.backgrounds.navyGrid}")`,
+} as CSSProperties;
 
 function hasSeenWelcome(): boolean {
   try {
@@ -36,34 +44,25 @@ export function WelcomeScreen() {
   const dismiss = useCallback(() => {
     if (dismissedRef.current) return;
     dismissedRef.current = true;
+    playSfx('buttonPress', 0.2);
 
     try {
       window.localStorage.setItem(welcomeStorageKey, 'seen');
     } catch {
-      /* Storage can be unavailable; the intro still closes for this visit. */
+      // The intro still closes for this visit when storage is unavailable.
     }
 
     setPhase('leaving');
-
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    timerRef.current = window.setTimeout(
-      () => {
-        document.documentElement.removeAttribute('data-welcome');
-        setPhase('closed');
-        const main = document.getElementById('main');
-        main?.focus({ preventScroll: true });
-      },
-      reducedMotion ? REDUCED_EXIT_MS : EXIT_MS,
-    );
+    timerRef.current = window.setTimeout(() => {
+      document.documentElement.removeAttribute('data-welcome');
+      setPhase('closed');
+      document.getElementById('main')?.focus({ preventScroll: true });
+    }, reducedMotion ? REDUCED_EXIT_MS : EXIT_MS);
   }, []);
 
   useEffect(() => {
-    if (!onHome) {
-      document.documentElement.removeAttribute('data-welcome');
-      const frame = window.requestAnimationFrame(() => setPhase('closed'));
-      return () => window.cancelAnimationFrame(frame);
-    }
-    if (hasSeenWelcome()) {
+    if (!onHome || hasSeenWelcome()) {
       document.documentElement.removeAttribute('data-welcome');
       const frame = window.requestAnimationFrame(() => setPhase('closed'));
       return () => window.cancelAnimationFrame(frame);
@@ -95,14 +94,11 @@ export function WelcomeScreen() {
       }
 
       if (event.key !== 'Tab') return;
-
       const root = dialogRef.current;
       if (!root) return;
 
       const focusable = Array.from(
-        root.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-        ),
+        root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'),
       );
       if (focusable.length === 0) {
         event.preventDefault();
@@ -113,7 +109,6 @@ export function WelcomeScreen() {
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       const active = document.activeElement;
-
       if (event.shiftKey && (active === first || active === root)) {
         event.preventDefault();
         last.focus();
@@ -133,95 +128,67 @@ export function WelcomeScreen() {
     <div
       ref={dialogRef}
       className={cx(styles.overlay, phase === 'leaving' && styles.leaving)}
+      style={welcomeThemeBackgrounds}
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-title"
       aria-describedby="welcome-lede"
       tabIndex={-1}
     >
-      <div
-        className={styles.backdrop}
-        style={{ backgroundImage: `url(${welcomeAssets.backdrop.src})` }}
-        aria-hidden="true"
-      >
-        <span className={styles.glowCoral} />
-        <span className={styles.glowSky} />
-        <span className={styles.vignette} />
-      </div>
-
       <header className={styles.topbar}>
-        <img
-          className={styles.logo}
-          src={brandAssets.logo.src}
-          alt="Nerdlyy"
-          width={brandAssets.logo.width}
-          height={brandAssets.logo.height}
-          decoding="async"
-        />
-        <button
-          type="button"
-          className={styles.skip}
-          onClick={dismiss}
-          aria-label="Skip intro"
-        >
-          <span>Skip intro</span>
-          <X aria-hidden="true" />
-        </button>
+        <div className={styles.logo} aria-label="Nerdlyy">
+          <img
+            className={styles.logoLight}
+            src={brandAssets.logo.src}
+            alt=""
+            width={brandAssets.logo.width}
+            height={brandAssets.logo.height}
+            decoding="async"
+          />
+          <img
+            className={styles.logoDark}
+            src={brandAssets.logoDark.src}
+            alt=""
+            width={brandAssets.logoDark.width}
+            height={brandAssets.logoDark.height}
+            decoding="async"
+          />
+        </div>
+        <div className={styles.topbarActions}>
+          <SoundToggle compact />
+          <button type="button" className={styles.skip} onClick={dismiss}>
+            Skip intro
+          </button>
+        </div>
       </header>
 
-      <div className={styles.stage}>
+      <main className={styles.stage}>
         <div className={styles.content}>
-          <div className={styles.portraitScene} aria-hidden="true">
+          <div className={styles.companion} aria-hidden="true">
             <img
-              className={styles.halo}
-              src={welcomeAssets.halo.src}
+              className={styles.teacherPortrait}
+              src={brandAssets.teacherCutout.src}
               alt=""
-              width={welcomeAssets.halo.width}
-              height={welcomeAssets.halo.height}
-              loading="lazy"
+              width={brandAssets.teacherCutout.width}
+              height={brandAssets.teacherCutout.height}
               decoding="async"
             />
-            <div className={styles.portraitEntrance}>
-              <div className={styles.portraitFloat}>
-                <div className={styles.portraitRing}>
-                  <div className={styles.portraitFrame}>
-                    <img
-                      className={styles.nova}
-                      src={brandAssets.nova.src}
-                      alt=""
-                      width={brandAssets.nova.width}
-                      height={brandAssets.nova.height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                </div>
-                <span className={styles.status}>
-                  <span className={styles.statusDot} />
-                  NOVA · ready
-                </span>
-              </div>
-            </div>
             <img
-              className={styles.sparkle}
-              src={welcomeAssets.sparkle.src}
+              className={styles.companionSparkle}
+              src={uiAssets.animations.floatingSparkle}
               alt=""
-              width={welcomeAssets.sparkle.width}
-              height={welcomeAssets.sparkle.height}
-              loading="lazy"
+              width={64}
+              height={64}
               decoding="async"
             />
           </div>
-
-          <p className={styles.kicker}>Welcome to Nerdlyy</p>
+          <p className={styles.kicker}>WELCOME TO NERDLYY</p>
           <h1 id="welcome-title" className={styles.title}>
             A classroom that <span className={styles.accent}>answers back.</span>
           </h1>
           <p id="welcome-lede" className={styles.lede}>
-            Meet NOVA, your robotic AI teacher. Ask anything, see it explained, and learn at
-            your own pace.
+            Meet Teacher, your AI teacher. Ask questions, explore ideas, and learn at your own pace.
           </p>
-
           <div className={styles.actions}>
             <Button
               size="lg"
@@ -232,20 +199,9 @@ export function WelcomeScreen() {
               Enter Nerdlyy
             </Button>
           </div>
-
-          <p className={styles.note}>
-            <span className={styles.noteItem}>Conversational lessons</span>
-            <span className={styles.noteItem}>Visual explanations</span>
-            <span className={styles.noteItem}>Your own pace</span>
-          </p>
+          <p className={styles.note}>Visual lessons · Interactive learning · Your own pace</p>
         </div>
-      </div>
-
-      <p className={styles.signature} aria-hidden="true">
-        <span>Nerdlyy</span>
-        <span className={styles.signatureRule} />
-        <span>Learn with NOVA</span>
-      </p>
+      </main>
     </div>
   );
 }

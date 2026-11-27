@@ -8,4 +8,4 @@
 | [Renderer](../renderer/README.md) | Documentation only | Future diagrams, graphs, simulations, illustrations, procedural 3D, playback, and cleanup. | Brain reasoning, arbitrary generated-code execution, Teaching Room asset ownership, or Digital Board lesson state. |
 | [Shared](../shared/README.md) | No shared definitions | Future stable contracts consumed by multiple real modules. | Brain-only schemas or speculative common utilities. |
 
-The Digital Board, NOVA Animation, Session Synchronization, Teaching Room Controller, and Learning Engine remain separate roadmap milestones, not submodules silently folded into Renderer or Brain.
+The Digital Board, Teacher Animation, Session Synchronization, Teaching Room Controller, and Learning Engine remain separate roadmap milestones, not submodules silently folded into Renderer or Brain.

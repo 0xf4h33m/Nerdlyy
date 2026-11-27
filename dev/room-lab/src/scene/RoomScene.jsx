@@ -4,18 +4,18 @@ import { Html, OrbitControls } from '@react-three/drei';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as THREE from 'three';
-import { makeAvailableNovaRegistry } from '../data/projectileLesson.js';
+import { makeAvailableTeacherRegistry } from '../data/projectileLesson.js';
 import BoardScreen from './BoardScreen.jsx';
 import HologramProjectile from './HologramProjectile.jsx';
 
 const ROOM_URL = '/assets/teaching-room.glb';
-const NOVA_URL = '/assets/nova-animated.glb';
+const TEACHER_URL = '/assets/teacher-animated.glb';
 const DEFAULT_BOUNDS = { minimum: [-29.5, 1, -26], maximum: [29.5, 27.5, 26], radius: 0.85 };
 
 const CAMERA_PRESETS = {
   overview: { position: [18, 12, 24], target: [0, 9, -5], fov: 53, label: 'Hall overview' },
   board: { position: [0, 15.5, -8], target: [0, 14, -24.7], fov: 52, label: 'Teaching board' },
-  nova: { position: [0, 4.8, -10.7], target: [0, 3.4, -18.5], fov: 42, label: 'NOVA stage' },
+  teacher: { position: [0, 4.8, -10.7], target: [0, 3.4, -18.5], fov: 42, label: 'Teacher stage' },
   table: { position: [7, 7, 1], target: [0, 2.4, -8], fov: 50, label: 'Hologram table' },
 };
 
@@ -76,7 +76,7 @@ function LoadingCard() {
     <Html center>
       <div className="scene-loading-card" role="status" data-testid="asset-loading">
         <span className="spinner" />
-        <strong>Loading NOVA + room</strong>
+        <strong>Loading Teacher + room</strong>
         <span>Reading local GLB assets</span>
       </div>
     </Html>
@@ -130,14 +130,14 @@ function CameraRig({ preset, bounds }) {
   );
 }
 
-function NovaActor({ source, animations, onReady, onStatus, onRegistry }) {
+function TeacherActor({ source, animations, onReady, onStatus, onRegistry }) {
   const { invalidate } = useThree();
   const actor = useMemo(() => cloneSkinned(source), [source]);
   const mixer = useMemo(() => new THREE.AnimationMixer(actor), [actor]);
   const activeActions = useRef({ body: null, face: null });
   const shouldUpdate = useRef(false);
   const byName = useMemo(() => new Map(animations.map((clip) => [clip.name, clip])), [animations]);
-  const registry = useMemo(() => makeAvailableNovaRegistry(animations), [animations]);
+  const registry = useMemo(() => makeAvailableTeacherRegistry(animations), [animations]);
   const actorBox = useMemo(() => {
     actor.updateMatrixWorld(true);
     return new THREE.Box3().setFromObject(actor);
@@ -227,9 +227,9 @@ function NovaActor({ source, animations, onReady, onStatus, onRegistry }) {
 function RoomContent(props) {
   const { invalidate } = useThree();
   const roomAsset = useLoader(GLTFLoader, ROOM_URL);
-  const novaAsset = useLoader(GLTFLoader, NOVA_URL);
+  const teacherAsset = useLoader(GLTFLoader, TEACHER_URL);
   const room = useMemo(() => cloneRoomScene(roomAsset.scene), [roomAsset.scene, props.epoch]);
-  const novaApi = useRef(null);
+  const teacherApi = useRef(null);
   const lightObjects = useMemo(() => {
     const found = [];
     room.traverse((object) => {
@@ -299,25 +299,25 @@ function RoomContent(props) {
   }, [accentColorKey(props.accentColor), bounds, effectsOnKey(props.effectsOn), hologramOnKey(props.hologramOn), individualKey(props.individualLights), invalidate, lightNames, lightObjects, lightingKey(props.lightingOn), masterKey(props.masterLight), paletteKey(props.palette), props.holoIntensity, props.onRoomRuntime, room]);
 
   useEffect(() => {
-    if (!novaApi.current) return;
+    if (!teacherApi.current) return;
     props.onReady?.({
-      ...novaApi.current,
+      ...teacherApi.current,
       lightNames,
       bounds,
       roomObject: room,
-      animationCount: novaAsset.animations.length,
+      animationCount: teacherAsset.animations.length,
     });
-  }, [bounds, lightNames, novaAsset.animations.length, props.onReady, room]);
+  }, [bounds, lightNames, teacherAsset.animations.length, props.onReady, room]);
 
-  const readyNova = useCallback((api) => {
-    novaApi.current = api;
-    props.onReady?.({ ...api, lightNames, bounds, roomObject: room, animationCount: novaAsset.animations.length });
-  }, [bounds, lightNames, novaAsset.animations.length, props.onReady, room]);
+  const readyTeacher = useCallback((api) => {
+    teacherApi.current = api;
+    props.onReady?.({ ...api, lightNames, bounds, roomObject: room, animationCount: teacherAsset.animations.length });
+  }, [bounds, lightNames, teacherAsset.animations.length, props.onReady, room]);
 
   return (
     <>
       <primitive object={room} />
-      <NovaActor source={novaAsset.scene} animations={novaAsset.animations} onReady={readyNova} onStatus={props.onNovaStatus} onRegistry={props.onRegistry} />
+      <TeacherActor source={teacherAsset.scene} animations={teacherAsset.animations} onReady={readyTeacher} onStatus={props.onTeacherStatus} onRegistry={props.onRegistry} />
       <BoardScreen visible={props.boardVisible} slide={props.slide} slideIndex={props.slideIndex} brightness={props.boardBrightness} motion={props.boardMotion} highlight={props.highlight} />
       <HologramProjectile visible={props.hologramOn} motion={props.hologramMotion} scale={props.holoScale} rotation={props.holoRotation} intensity={props.holoIntensity} />
       <CameraRig preset={props.cameraPreset} bounds={bounds} />

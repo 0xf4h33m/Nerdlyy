@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Code2, Play } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
-import { runPythonCode } from '../../studio/pythonRunner';
+import { runPythonCode } from '../../ide/pythonRunner';
 import { PYTHON_MODULES, PYTHON_TOPICS, type PythonTopic } from '../curriculumData';
 import { pythonFeatureAssets } from '../../../assets/generated/feature-assets/pythonAssets.generated';
 import styles from './PythonTrack.module.css';
@@ -171,8 +171,8 @@ export function PythonTrack() {
               <ButtonLink to="/labs" icon={<ArrowRight aria-hidden="true" />}>
                 Open Practice Labs
               </ButtonLink>
-              <ButtonLink to="/studio" variant="secondary" icon={<Code2 aria-hidden="true" />}>
-                Code Studio
+              <ButtonLink to="/ide" variant="secondary" icon={<Code2 aria-hidden="true" />}>
+                Python IDE
               </ButtonLink>
             </div>
           </div>

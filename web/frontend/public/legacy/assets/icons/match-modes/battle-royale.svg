@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Battle Royale</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F5F8F5"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M64 20l34 15v26c0 22-14 35-34 46-20-11-34-24-34-46V35z" fill="#FFFFFF"/><path d="M47 64l11 11 24-27" stroke="#9DD9C7" stroke-width="6"/><path d="M18 41h14M96 41h14M21 87h13M94 87h13" stroke="#FF6B50" stroke-width="4"/></g>
-</svg>

@@ -3,6 +3,7 @@ import { Value } from 'typebox/value';
 import { TeachingTurnRequestSchema } from '@nerdlyy/brain';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../src/server/brain';
+import { isSameOriginRequest } from '../../../src/server/request-origin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,8 +17,7 @@ function sse(event: string, data: unknown): Uint8Array {
 export async function POST(request: NextRequest) {
   let payload: unknown;
   try {
-    const origin = request.headers.get('origin');
-    if (origin && new URL(origin).origin !== request.nextUrl.origin) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
+    if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
     const auth = await createSupabaseServerClient();
     const { data: { user }, error } = await auth.auth.getUser();
     if (error || !user) return NextResponse.json({ error: 'Sign in to continue this lesson.' }, { status: 401 });
@@ -28,6 +28,32 @@ export async function POST(request: NextRequest) {
     if (!Value.Check(TeachingTurnRequestSchema, payload)) {
       return NextResponse.json({ error: 'Add a lesson message and choose a valid session.' }, { status: 400 });
     }
+
+    // Every server-side Brain entry point consumes the same account quota;
+    // otherwise the SSE lesson route would bypass /api/ai-teacher limits.
+    const { data: quotaData, error: quotaError } = await auth.rpc('consume_nerdlyy_ai_quota');
+    if (quotaError) throw quotaError;
+    const quota = quotaData && typeof quotaData === 'object'
+      ? quotaData as Record<string, unknown>
+      : null;
+    if (!quota || quota.allowed !== true) {
+      const retryAfter = Math.min(86_400, Math.max(1, Number(quota?.retryAfterSeconds) || 60));
+      const reason = quota?.reason === 'day' ? 'daily'
+        : quota?.reason === 'hour' ? 'hourly' : 'per-minute';
+      return NextResponse.json({
+        ok: false,
+        quota: true,
+        reason,
+        retryAfterSeconds: retryAfter,
+        used: Number(quota?.dayUsed) || 0,
+        limit: Number(quota?.dayLimit) || 80,
+        error: 'Your server-side AI ' + reason + ' limit has been reached. Please try again after the reset.',
+      }, {
+        status: 429,
+        headers: { 'Cache-Control': 'no-store', 'Retry-After': String(retryAfter) },
+      });
+    }
+
     const { data: learnerProfile, error: profileError } = await auth.from('nerdlyy_profiles')
       .select('preferred_language').eq('user_id', user.id).maybeSingle();
     if (profileError) throw profileError;
@@ -52,7 +78,7 @@ export async function POST(request: NextRequest) {
             try { controller.enqueue(sse('lesson.completed', response)); } catch { /* client disconnected */ }
           } catch (error) {
             console.error('lesson.turn_failed', error);
-            try { controller.enqueue(sse('lesson.error', { message: 'NOVA could not finish that lesson turn. Your message may be retried.' })); } catch { /* client disconnected */ }
+            try { controller.enqueue(sse('lesson.error', { message: 'Teacher could not finish that lesson turn. Your message may be retried.' })); } catch { /* client disconnected */ }
           } finally {
             try { controller.close(); } catch { /* client disconnected */ }
           }

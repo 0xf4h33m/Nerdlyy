@@ -7,7 +7,7 @@ This is the current directory index after the explicitly requested AI-system rel
     │   ├── ASSET_MANIFEST.json        Stable asset catalogue
     │   ├── ASSET_*.md                 Audit, taxonomy, licence, pipeline, and usage docs
     │   ├── 3d/
-    │   │   ├── characters/nova/all/   NOVA Blender source, GLBs, textures, QA, tooling
+    │   │   ├── characters/teacher/all/   Teacher Blender source, GLBs, textures, QA, tooling
     │   │   └── room/                  Teaching-room Blender source, GLB, textures, QA
     │   ├── models3d/                  75 reusable educational GLBs and generator source
     │   ├── educational/, icons/, illustrations/, backgrounds/
@@ -25,7 +25,7 @@ This is the current directory index after the explicitly requested AI-system rel
     │   ├── voice/                     Independent browser/server voice package
     │   ├── renderer/                  Independent SVG/Canvas/Three renderer
     │   ├── board/                     Independent browser teaching-board package
-    │   ├── nova-animation/            Semantic controller for existing NOVA GLB
+    │   ├── teacher-animation/            Semantic controller for existing Teacher GLB
     │   ├── session-sync/              Bounded coordinator and replay contracts
     │   ├── room-controller/           Controls for existing room GLB
     │   ├── shared/                    No shared types yet; Brain schemas stay package-local
@@ -51,8 +51,8 @@ This is the current directory index after the explicitly requested AI-system rel
 | Need | Canonical place | Do not use instead |
 |---|---|---|
 | Reusable product asset | assets/ plus ASSET_MANIFEST.json | A copied app-public asset folder |
-| NOVA editable master | assets/3d/characters/nova/all/teacher.blend | A GLB or unverified file outside this project |
-| NOVA runtime character | assets/3d/characters/nova/all/nova_character_full_animated.glb | baked/nova_character_baked_atlas.glb |
+| Teacher editable master | assets/3d/characters/teacher/all/teacher.blend | A GLB or unverified file outside this project |
+| Teacher runtime character | assets/3d/characters/teacher/all/nova_character_full_animated.glb | baked/nova_character_baked_atlas.glb |
 | Teaching-room editable master | assets/3d/room/room.blend | GLB or render reference |
 | Teaching-room runtime export | assets/3d/room/nerdlly_teaching_room_v2.glb | A copied room GLB in an application folder |
 | Brain implementation and package history | ai-system/brain/ | A duplicate package outside the AI system |

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Intellisense</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#F2F5FA"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><rect x="8" y="15" width="46" height="50" rx="5" fill="#FAF8F3" stroke="#172747" stroke-width="5"/><path d="M19 28h24M19 39h19M19 50h15" stroke="#8DB5F4" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="54" r="16" fill="#9DD9C7" stroke="#172747" stroke-width="4"/><path d="M50 54l6 6 11-13" stroke="#172747" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
-</svg>

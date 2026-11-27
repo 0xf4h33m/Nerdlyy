@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Call Stack</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#F2F5FA"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M10 12v58h62" fill="none" stroke="#172747" stroke-width="5" stroke-linecap="round"/><path d="M18 54l14-14 12 7 20-25" fill="none" stroke="#FF6B50" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="54" r="4" fill="#8DB5F4"/><circle cx="32" cy="40" r="4" fill="#8DB5F4"/><circle cx="44" cy="47" r="4" fill="#FFD166"/><circle cx="64" cy="22" r="4" fill="#9DD9C7"/></g>
-</svg>

@@ -73,7 +73,7 @@ function friendlyAuthError(error: unknown): string {
 
 export function AuthPanel({
   mode,
-  nextPath = '/classroom',
+  nextPath = '/',
   initialMessage = '',
 }: {
   mode: AuthMode;
@@ -91,8 +91,8 @@ export function AuthPanel({
   );
   const router = useRouter();
   const configured = Boolean(getSupabasePublicEnv());
-  const resolvedNext = safeNextPath(nextPath, undefined, '/classroom');
-  const nextQuery = resolvedNext === '/classroom' ? '' : `?next=${encodeURIComponent(resolvedNext)}`;
+  const resolvedNext = safeNextPath(nextPath, undefined, '/');
+  const nextQuery = resolvedNext === '/' ? '' : `?next=${encodeURIComponent(resolvedNext)}`;
   const busy = busyProvider !== null;
   const message = customMessage ?? initialMessage;
 
@@ -135,8 +135,8 @@ export function AuthPanel({
   }, [mode]);
 
   const destinationFor = (candidate: string): string => {
-    if (typeof window === 'undefined') return '/classroom';
-    return safeNextPath(candidate, window.location.origin, '/classroom');
+    if (typeof window === 'undefined') return '/';
+    return safeNextPath(candidate, window.location.origin, '/');
   };
 
   const showTransition = (destination: string) => {
@@ -212,9 +212,9 @@ export function AuthPanel({
         const { error: authError } = await supabase.auth.updateUser({ password });
         if (authError) throw authError;
         playSfx('successPing');
-        setCustomMessage('Password updated. Opening your classroom…');
+        setCustomMessage('Password updated. Returning to Nerdlyy…');
         transitioning = true;
-        showTransition('/classroom');
+        showTransition('/');
       }
     } catch (caught) {
       forgetAuthNext();
@@ -264,7 +264,7 @@ export function AuthPanel({
     'set-password': 'Choose a new password.',
   };
   const descriptions: Record<AuthMode, string> = {
-    signin: 'Pick up where you left off and continue learning with NOVA.',
+    signin: 'Pick up where you left off and continue learning with Teacher.',
     signup: 'Create a learner account to save lessons and build your progress over time.',
     forgot: 'We’ll send a secure reset link if an account matches your email.',
     'set-password': 'Choose a new password for your Nerdlyy account.',

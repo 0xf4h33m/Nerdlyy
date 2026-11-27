@@ -6,19 +6,19 @@ const steps = [
     number: '01',
     illustration: homeFeatureAssets.assistantChat,
     title: 'Ask',
-    body: 'Say what you are stuck on, in your own words. NOVA listens and replies in plain conversation.',
+    body: 'Say what you are stuck on, in your own words. Teacher listens and replies in plain conversation.',
   },
   {
     number: '02',
     illustration: homeFeatureAssets.assistantExplaining,
     title: 'See',
-    body: 'The board picks up the idea. Diagrams, steps, and worked examples appear as NOVA talks.',
+    body: 'The board picks up the idea. Diagrams, steps, and worked examples appear as Teacher talks.',
   },
   {
     number: '03',
     illustration: homeFeatureAssets.assistantStepByStep,
     title: 'Stay',
-    body: 'If it has not landed, NOVA comes at it another way. When it has, the lesson moves on.',
+    body: 'If it has not landed, Teacher comes at it another way. When it has, the lesson moves on.',
   },
 ];
 
@@ -35,7 +35,7 @@ export function Approach() {
             </h2>
           </div>
           <p className={styles.intro}>
-            A lesson is a conversation, not a playlist. NOVA follows the question wherever it goes.
+            A lesson is a conversation, not a playlist. Teacher follows the question wherever it goes.
           </p>
         </div>
 

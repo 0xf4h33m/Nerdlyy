@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('NOVA, board, hologram, room controls and deterministic demo work together', async ({ page }) => {
+test('Teacher, board, hologram, room controls and deterministic demo work together', async ({ page }) => {
   const pageErrors = [];
   const failedRequests = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -9,13 +9,13 @@ test('NOVA, board, hologram, room controls and deterministic demo work together'
   await page.goto('/dev/room-lab');
   await expect(page.getByText('DEVELOPMENT TEST LAB — NOT FOR PRODUCTION')).toBeVisible();
   await page.getByTestId('load-room').click();
-  await expect(page.getByTestId('scene-status')).toContainText('ROOM + NOVA READY', { timeout: 60000 });
+  await expect(page.getByTestId('scene-status')).toContainText('ROOM + Teacher READY', { timeout: 60000 });
   await expect(page.getByTestId('clip-select').locator('option')).toHaveCount(164);
   await expect(page.getByTestId('board-screen')).toContainText('Projectile Motion');
 
-  await page.getByLabel('Available NOVA animation').selectOption('NOVA_Teacher_Explaining_Explain_With_Both_Hands');
+  await page.getByLabel('Available Teacher animation').selectOption('NOVA_Teacher_Explaining_Explain_With_Both_Hands');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(page.getByTestId('nova-status')).toContainText('NOVA_Teacher_Explaining_Explain_With_Both_Hands');
+  await expect(page.getByTestId('teacher-status')).toContainText('NOVA_Teacher_Explaining_Explain_With_Both_Hands');
 
   await page.getByRole('button', { name: 'Activate table' }).click();
   await expect(page.getByRole('button', { name: 'Deactivate table' })).toBeVisible();

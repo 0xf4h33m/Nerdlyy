@@ -15,7 +15,7 @@
 | `application/modules/decision` | Deterministic action policy and explainable public decision factors. |
 | `application/modules/prompt-composer` | Layered teaching prompt with untrusted context boundaries. |
 | `application/modules/capability-planner` | Capability requests constrained by the host registry. |
-| `application/modules/behaviour-planner` | Semantic avatar/agent intents without a NOVA asset dependency. |
+| `application/modules/behaviour-planner` | Semantic avatar/agent intents without a Teacher asset dependency. |
 | `application/modules/safety` | Model answer parsing, constrained Markdown-to-block conversion, and complete response validation. |
 | `adapters/model` | Mock, Gemini, OpenAI-compatible, and configurable provider router. |
 | `adapters/storage/memory` | Ephemeral scoped repository implementation and no-op host utilities. |

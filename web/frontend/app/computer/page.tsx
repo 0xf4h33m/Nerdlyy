@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
-
-export const metadata = { title: 'Computer Science', description: 'The complete Nerdlyy Computer Science and Python learning environment.' };
-export default function ComputerRoute() { redirect('/legacy/cs-home.html'); }
+import type { Metadata } from 'next';
+import { ComputerCatalogPage } from '../../src/features/computer/components/ComputerCatalogPage';
+export const metadata: Metadata = { title: 'Computer Science · Nerdlyy', description: 'The complete ICS Part-I Python curriculum.' };
+export default function ComputerPage() { return <ComputerCatalogPage />; }

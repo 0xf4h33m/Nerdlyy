@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Invite Classmate</title>
-<rect x="7" y="7" width="114" height="114" rx="28" fill="#F0F5FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="28" cy="24" r="11" fill="#FFD166" stroke="#172747"/><path d="M9 63c0-14 7-23 19-23 8 0 14 4 17 12" fill="#8DB5F4" stroke="#172747" stroke-linecap="round"/><circle cx="57" cy="49" r="16" fill="#9DD9C7" stroke="#172747"/><path d="M57 40v18M48 49h18" stroke="#172747" stroke-width="5" stroke-linecap="round"/></g>
-</svg>

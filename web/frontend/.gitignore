@@ -11,5 +11,5 @@ playwright-report
 .next-stale-*/
 .vercel
 *.tsbuildinfo
-public/generated/nova-room.glb
+public/generated/teacher-room.glb
 public/generated/meshopt-decoder.js

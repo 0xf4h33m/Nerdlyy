@@ -4,7 +4,7 @@ All nine engine gates and the optional reusable composition consumer gate are co
 
 ## Existing foundation
 
-The asset library, NOVA Blender/GLB resources, and Teaching Room Blender/GLB are existing project components. They remain outside `ai-system/` and must not be rebuilt or regenerated.
+The asset library, Teacher Blender/GLB resources, and Teaching Room Blender/GLB are existing project components. They remain outside `ai-system/` and must not be rebuilt or regenerated.
 
 ## Stage 1 — Complete the engines
 
@@ -15,7 +15,7 @@ The asset library, NOVA Blender/GLB resources, and Teaching Room Blender/GLB are
 | 3 | Voice | Complete | `@nerdlyy/voice` passed Node.js typecheck, lint, 17 tests, build/example, performance check, package dry-run, and Chromium fake-audio capture/VAD/streamed-playback smoke. No live upstream provider or physical device was used. |
 | 4 | Visual Rendering | Complete | `@nerdlyy/renderer` passed Node typecheck/lint, 12 tests, build/example, bounded performance, and package dry-run; Chromium 156 / SwiftShader verified WebGL animation and SVG fallback. Runtime limits are in `ENGINE_COMPLETION_STATUS.md`. |
 | 5 | Digital Board | Complete | `@nerdlyy/board` passed Node typecheck/lint, 9 tests, build/example, package dry-run, and Chromium DOM/MathML/security/stream/update/resource checks. Renderer and live provider integration remains deferred. |
-| 6 | NOVA Animation | Complete | `@nerdlyy/nova-animation` passed Node typecheck/lint, 8 tests, build/example/performance/package gates; Chromium 156 verified the actual GLB's mapped clips, face morphs, semantic playback, visemes, interruption, and cleanup. Limits are in `ENGINE_COMPLETION_STATUS.md`. |
+| 6 | Teacher Animation | Complete | `@nerdlyy/teacher-animation` passed Node typecheck/lint, 8 tests, build/example/performance/package gates; Chromium 156 verified the actual GLB's mapped clips, face morphs, semantic playback, visemes, interruption, and cleanup. Limits are in `ENGINE_COMPLETION_STATUS.md`. |
 | 7 | Session Synchronization | Complete | `@nerdlyy/session-sync` passed typecheck, lint, 9 tests, build/example, performance, and package dry-run; live adapters remain for Stage 3. |
 | 8 | Teaching Room Controller | Complete | `@nerdlyy/room-controller` passed typecheck, lint, 6 tests, build/example, performance/package gates, and Chromium verification against the actual room GLB. Its absent punctual lights are reported rather than assumed. |
 | 9 | Learning Engine | Complete | @nerdlyy/learning passed typecheck, lint, 7 tests, build/example/package gates, performance check, and Brain bridge consumer validation. |
@@ -34,6 +34,6 @@ Stage 1 contracts should be versioned and minimal. Keep engines independent, avo
 
 ## Stage 3 — End-to-end teaching pipeline — in progress
 
-There is no production host or provider credential in this workspace. Continue with deterministic provider fixtures and the actual public APIs: external-model output → Brain validation → Text/Voice/Renderer/Board adapters, plus cancellation and independent partial failure. Treat live-provider and host verification as pending until those resources exist. Existing assets, NOVA, and Teaching Room remain intact.
+There is no production host or provider credential in this workspace. Continue with deterministic provider fixtures and the actual public APIs: external-model output → Brain validation → Text/Voice/Renderer/Board adapters, plus cancellation and independent partial failure. Treat live-provider and host verification as pending until those resources exist. Existing assets, Teacher, and Teaching Room remain intact.
 
 Current per-engine evidence and limitations live only in [`ENGINE_COMPLETION_STATUS.md`](ENGINE_COMPLETION_STATUS.md).

@@ -65,7 +65,7 @@ function clearNextCookie(response: NextResponse, origin: string): NextResponse {
 function failure(origin: string, message: string, next: string): NextResponse {
   const url = new URL('/signin', origin);
   url.searchParams.set('message', message);
-  if (next !== '/classroom' && next !== '/reset-password') url.searchParams.set('next', next);
+  if (next !== '/' && next !== '/reset-password') url.searchParams.set('next', next);
   return clearNextCookie(noStoreRedirect(url.toString(), origin), origin);
 }
 
@@ -96,7 +96,7 @@ function classifyVerificationError(error: { code?: string; message?: string }, e
 
 export async function handleAuthCallback(
   request: NextRequest,
-  defaultNext = '/classroom',
+  defaultNext = '/',
 ): Promise<NextResponse> {
   const origin = requestOrigin(request);
   const params = request.nextUrl.searchParams;

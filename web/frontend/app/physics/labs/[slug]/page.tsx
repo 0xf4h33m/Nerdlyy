@@ -1,6 +1,7 @@
-import { redirect } from 'next/navigation';
-
-export default async function PhysicsLabAlias({ params }: { params: Promise<{ slug: string }> }) {
+import type { Metadata } from 'next';
+import { PhysicsLabPage } from '../../../../src/features/physics/components/PhysicsLabPage';
+export const metadata: Metadata = { title: 'Physics Laboratory · Nerdlyy' };
+export default async function PhysicsLabRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  redirect('/legacy/labs/' + encodeURIComponent(slug) + '.html');
+  return <PhysicsLabPage key={slug} labId={slug} />;
 }

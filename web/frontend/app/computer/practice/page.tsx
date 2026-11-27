@@ -1,2 +1,2 @@
 import { redirect } from 'next/navigation';
-export default function ComputerPracticeAlias() { redirect('/legacy/cs-practice.html'); }
+export default function ComputerPracticeRoute() { redirect('/computer/labs'); }

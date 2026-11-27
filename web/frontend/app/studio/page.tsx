@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
-import { CodeStudio } from '../../src/features/studio/components/CodeStudio';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Code Studio',
-  description: 'Write, run, and manage Python scripts in the Nerdlyy browser workspace.',
-};
+export const metadata = { title: 'Python IDE — Nerdlyy' };
 
-export default function StudioRoute() {
-  return <CodeStudio />;
+export default function StudioAlias() {
+  redirect('/ide');
 }

@@ -14,6 +14,10 @@ html {
   color-scheme: light;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -129,5 +133,63 @@ select {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Coordinated theme-change transition: animate the surfaces, then reveal a soft brand glow. */
+:root[data-theme-transition='true'] *,
+:root[data-theme-transition='true'] *::before,
+:root[data-theme-transition='true'] *::after {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke, outline-color, opacity, transform !important;
+  transition-duration: 420ms !important;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+:root[data-theme-transition='true']::after {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--theme-origin, 92% 6%), var(--theme-transition-glow), transparent 58%);
+  content: '';
+  animation: nerdlyy-theme-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nerdlyy-theme-reveal {
+  0% { opacity: 0; transform: scale(0.86); }
+  22% { opacity: 0.72; }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+
+:root[data-theme='dark'] {
+  --theme-transition-glow: rgba(141, 181, 244, 0.22);
+  --semantic-success: #78d9ad;
+  --semantic-success-surface: rgba(44, 150, 108, 0.16);
+  --semantic-warning: #f4ca7b;
+  --semantic-warning-surface: rgba(196, 143, 53, 0.16);
+  --semantic-danger: #ffaaa4;
+  --semantic-danger-surface: rgba(190, 67, 60, 0.16);
+}
+
+:root:not([data-theme='dark']) {
+  --theme-transition-glow: rgba(255, 107, 80, 0.17);
+  --semantic-success: #176e59;
+  --semantic-success-surface: #effaf6;
+  --semantic-warning: #8b5d19;
+  --semantic-warning-surface: #fff7e7;
+  --semantic-danger: #a43d2d;
+  --semantic-danger-surface: #fff3f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme-transition='true'] *,
+  :root[data-theme-transition='true'] *::before,
+  :root[data-theme-transition='true'] *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  :root[data-theme-transition='true']::after {
+    animation-duration: 0.01ms !important;
   }
 }

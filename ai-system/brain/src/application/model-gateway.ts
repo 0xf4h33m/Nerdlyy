@@ -274,7 +274,13 @@ export class ModelGateway {
           lastError = normalized;
           const hasAnotherProvider = providerIndex + 1 < providers.length;
           const canRetry = normalized.retryable && attempt < this.options.maxRetries;
-          const canFallback = hasAnotherProvider && (normalized.retryable || normalized.code === 'INVALID_MODEL_OUTPUT');
+          // HTTP 401/403/404 are terminal upstream errors but must still fail over
+          // to the independently configured secondary provider.
+          const canFallback = hasAnotherProvider && (
+            normalized.retryable
+            || normalized.code === 'PROVIDER_UNAVAILABLE'
+            || normalized.code === 'INVALID_MODEL_OUTPUT'
+          );
           if (streamedText) {
             await request.stream?.onReset(canRetry || canFallback
               ? 'provider-fallback'

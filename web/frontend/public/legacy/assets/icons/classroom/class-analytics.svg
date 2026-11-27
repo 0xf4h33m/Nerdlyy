@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
-<title id="title">Nerdlyy Class Analytics</title>
-<rect x="6" y="6" width="116" height="116" rx="29" fill="#F7F8FC"/>
-<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
-<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 103V24M24 103h82"/><rect x="37" y="73" width="14" height="30" rx="3" fill="#8DB5F4" stroke="none"/><rect x="60" y="52" width="14" height="51" rx="3" fill="#9DD9C7" stroke="none"/><rect x="83" y="34" width="14" height="69" rx="3" fill="#FFD166" stroke="none"/></g>
-</svg>

@@ -7,7 +7,7 @@ import { normalizeTextInput, adaptBrainResponse, streamTextChunks, TextInputSche
 import { calculateRms, VoiceSession } from '@nerdlyy/voice';
 import { renderSceneToSvg, simulateAt, VisualSceneSchema } from '@nerdlyy/renderer';
 import { BoardPresentationSchema, presentationFromBrainResponse, validateBoardPresentation } from '@nerdlyy/board';
-import { adaptBrainBehaviour, resolveNovaClipPlan } from '@nerdlyy/nova-animation';
+import { adaptBrainBehaviour, resolveTeacherClipPlan } from '@nerdlyy/teacher-animation';
 import { SessionCoordinator, SessionTurnPlanSchema } from '@nerdlyy/session-sync';
 import { getRoomPreset, RoomPreferencesSchema } from '@nerdlyy/room-controller';
 import { LearningEngine, LearningPlanSchema, MemoryLearningRepository, AssessmentResultSchema, BrainObservationBatchSchema, MasteryProfileSchema } from '@nerdlyy/learning';
@@ -101,7 +101,7 @@ const sessionSync = new SessionCoordinator({ sessionId: 'external-session', part
   visual: { execute: async (action, context) => { const svg = await browser.execute('renderer.svg', action.payload.scene, { requestId: context.actionId, signal: context.signal }); return { rendered: true, svgCharacters: String(svg).length }; } },
   board: { execute: async (action, context) => { const board = await browser.execute('board.validate', action.payload.presentation, { requestId: context.actionId, signal: context.signal }); return { presented: true, title: board.title, blockCount: board.steps.reduce((total, step) => total + step.blocks.length, 0) }; } },
   voice: { execute: (action, context) => browser.execute('voice.synthesize', { version: '1', requestId: context.actionId, text: action.payload.text, locale: 'en' }, { requestId: context.actionId, signal: context.signal }) },
-  nova: { execute: (action, context) => browser.execute('nova.map-behaviour', action.payload.behaviour, { requestId: context.actionId, signal: context.signal }) },
+  teacher: { execute: (action, context) => browser.execute('teacher.map-behaviour', action.payload.behaviour, { requestId: context.actionId, signal: context.signal }) },
   room: { execute: (action, context) => browser.execute('room.preset', action.payload.preset, { requestId: context.actionId, signal: context.signal }) },
 } });
 const sharedModule = (id, capabilities, extra = {}) => ({
@@ -131,14 +131,14 @@ browser = createAiSystem({ systemId: 'consumer-browser-model', runtime: 'browser
   ]),
   sharedModule('renderer', [{ name: 'renderer.svg', inputSchema: VisualSceneSchema, outputSchema: Type.String(), execute: (scene) => renderSceneToSvg(scene) }]),
   sharedModule('board', [{ name: 'board.validate', inputSchema: BoardPresentationSchema, outputSchema: BoardPresentationSchema, execute: (presentation) => validateBoardPresentation(presentation) }]),
-  sharedModule('nova-animation', [{ name: 'nova.map-behaviour', inputSchema: Type.Object({ kind: Type.String(), intensity: Type.Optional(Type.Number()) }, { additionalProperties: false }), outputSchema: Type.Unknown(), execute: (input) => resolveNovaClipPlan(adaptBrainBehaviour(input, 'consumer-event-0001')) }]),
+  sharedModule('teacher-animation', [{ name: 'teacher.map-behaviour', inputSchema: Type.Object({ kind: Type.String(), intensity: Type.Optional(Type.Number()) }, { additionalProperties: false }), outputSchema: Type.Unknown(), execute: (input) => resolveTeacherClipPlan(adaptBrainBehaviour(input, 'consumer-event-0001')) }]),
   sharedModule('room-controller', [{ name: 'room.preset', inputSchema: Type.Union([Type.Literal('studio'), Type.Literal('cool'), Type.Literal('warm')]), outputSchema: RoomPreferencesSchema, execute: (preset) => getRoomPreset(preset) }]),
 ] });
 
 const serverSnapshot = await server.start();
 const browserSnapshot = await browser.start();
 assert.deepEqual(serverSnapshot.engines.map((engine) => engine.id).sort(), ['brain', 'learning', 'session-sync', 'text']);
-assert.deepEqual(browserSnapshot.engines.map((engine) => engine.id).sort(), ['board', 'nova-animation', 'renderer', 'room-controller', 'text', 'voice']);
+assert.deepEqual(browserSnapshot.engines.map((engine) => engine.id).sort(), ['board', 'renderer', 'room-controller', 'teacher-animation', 'text', 'voice']);
 
 const normalized = await browser.execute('text.normalize', { version: '1', text: '  Explain inertia.  ', requestId: 'student-req-1' }, { requestId: 'call-text-1' });
 assert.equal(normalized.text, 'Explain inertia.');
@@ -147,7 +147,7 @@ const diagram = { version: '1', kind: 'diagram', width: 640, height: 360, elemen
 assert.match(String(await browser.execute('renderer.svg', diagram, { requestId: 'call-renderer-1' })), /<svg/u);
 const presentation = { version: '1', id: 'lesson-1', title: 'Inertia', steps: [{ id: 'step-1', blocks: [{ id: 'heading-1', type: 'heading', level: 1, text: 'Inertia' }] }] };
 assert.equal((await browser.execute('board.validate', presentation, { requestId: 'call-board-1' })).title, 'Inertia');
-assert.ok((await browser.execute('nova.map-behaviour', { kind: 'explain', intensity: 0.8 }, { requestId: 'call-nova-1' })).bodyClip);
+assert.ok((await browser.execute('teacher.map-behaviour', { kind: 'explain', intensity: 0.8 }, { requestId: 'call-teacher-1' })).bodyClip);
 assert.equal((await browser.execute('room.preset', 'cool', { requestId: 'call-room-1' })).preset, 'cool');
 
 const assessment = await server.execute('learning.assess', { scopeId: 'learner-scope-a', result: {
@@ -204,7 +204,7 @@ const coordinated = await server.execute('session.execute', {
     { version: '1', id: 'lesson-visual', capability: 'visual', command: 'visual.render', payload: { scene: visualBlock.scene }, failurePolicy: 'continue' },
     { version: '1', id: 'lesson-board', capability: 'board', command: 'board.present', payload: { presentation: lessonBoard }, failurePolicy: 'continue' },
     { version: '1', id: 'lesson-voice', capability: 'voice', command: 'voice.speak', payload: { text: textDocument.text }, failurePolicy: 'continue' },
-    { version: '1', id: 'lesson-nova', capability: 'nova', command: 'nova.react', payload: { behaviour: brainTurn.behaviours[0] }, failurePolicy: 'continue' },
+    { version: '1', id: 'lesson-teacher', capability: 'teacher', command: 'teacher.react', payload: { behaviour: brainTurn.behaviours[0] ?? { kind: 'explain', intensity: 0.8 } }, failurePolicy: 'continue' },
     { version: '1', id: 'lesson-room', capability: 'room', command: 'room.preset', payload: { preset: 'cool' }, failurePolicy: 'continue' },
   ],
 }, { requestId: 'call-session-1' });

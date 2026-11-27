@@ -84,7 +84,7 @@
   padding: 0.85rem 1rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
-  background: var(--color-white);
+  background: var(--surface-raised);
   color: var(--color-navy);
   text-align: left;
   cursor: pointer;
@@ -105,7 +105,7 @@
 }
 
 .judgeCard {
-  background: var(--color-white);
+  background: var(--surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: clamp(1.5rem, 3vw, 2.25rem);
@@ -266,4 +266,15 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .successCheck { display: none; }
+}
+
+:global(:root[data-theme='dark']) .heroBand {
+  background:
+    radial-gradient(50rem 26rem at 8% 92%, rgba(255, 107, 80, 0.06), transparent 68%),
+    radial-gradient(60rem 28rem at 86% 10%, rgba(141, 181, 244, 0.1), transparent 64%),
+    var(--color-warm-white);
+}
+:global(:root[data-theme='dark']) .conceptVisual {
+  border-color: rgba(141, 181, 244, 0.22);
+  background: linear-gradient(135deg, #172a42, #13243a);
 }
