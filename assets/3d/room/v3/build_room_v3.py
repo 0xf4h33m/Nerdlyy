@@ -3,7 +3,7 @@ polish hard-surface edges without changing any material/color, and export the
 same runtime mesh set as the current room GLB.
 """
 from pathlib import Path
-import bpy, json, struct, math, hashlib
+import bpy, json, struct, math, hashlib, subprocess
 from mathutils import Vector
 
 ROOT=Path('/home/kali/Nerdlyy/assets/3d/room')
@@ -131,6 +131,10 @@ bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND))
 bpy.ops.export_scene.gltf(filepath=str(OUT_GLB),export_format='GLB',use_selection=True,
     export_apply=True,export_texcoords=True,export_normals=True,export_materials='EXPORT',
     export_cameras=False,export_lights=False,export_animations=False)
+# Convert the freshly exported authoring GLB into the one runtime asset before
+# computing its report/hash. The helper also installs the exact file in frontend.
+subprocess.run(['/usr/bin/python3', str(V3/'prepare_room_runtime.py')], check=True)
+print('[ROOM_V3] One adaptive runtime GLB installed for all hardware tiers/themes')
 blob=OUT_GLB.read_bytes(); glen=struct.unpack_from('<I',blob,12)[0]
 gltf=json.loads(blob[20:20+glen])
 node_names={n.get('name') for n in gltf.get('nodes',[])}

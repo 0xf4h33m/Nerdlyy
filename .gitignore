@@ -26,3 +26,6 @@ dev/room-lab/dist/
 **/.temp/
 *.blend1
 assets/3d/room/renders_v2/qa_*.png
+
+# Local safety copies of the adaptive classroom runtime GLB.
+assets/3d/room/v3/backups/

@@ -29,6 +29,7 @@ type ModelViewerProps = {
   shadowIntensity?: number;
   shadowSoftness?: number;
   performanceProfile?: ClassroomPerformanceProfile;
+  roomTheme?: 'light' | 'dark';
   /** Slowly animate one named room emissive material without live lights or frame loops. */
   rgbStrip?: boolean;
 };
@@ -36,6 +37,10 @@ type ModelViewerProps = {
 type RgbStripMaterial = {
   ensureLoaded: () => Promise<void>;
   setEmissiveFactor: (rgb: [number, number, number]) => void;
+  setAlphaMode: (mode: 'OPAQUE' | 'MASK' | 'BLEND') => void;
+  pbrMetallicRoughness: {
+    setBaseColorFactor: (rgba: [number, number, number, number]) => void;
+  };
 };
 
 type RgbStripModel = {
@@ -150,6 +155,7 @@ export function ModelViewer({
   shadowIntensity = 0.7,
   shadowSoftness = 0.9,
   performanceProfile: requestedPerformanceProfile,
+  roomTheme = 'light',
   rgbStrip = false,
 }: ModelViewerProps) {
   const host = useRef<HTMLDivElement>(null);
@@ -405,6 +411,35 @@ export function ModelViewer({
       originalMinimumRenderScaleRef.current = null;
     }
   }, []);
+
+  useEffect(() => {
+    if (!modelLoaded) return;
+    const viewerElement = viewerRef.current as ViewerElement | null;
+    const model = viewerElement?.model;
+    const material = model?.getMaterialByName('MAT_ROOM_BAKED_BEAST');
+    const logoBackplate = model?.getMaterialByName('MAT_NERDLLY_LOGO_BACKPLATE');
+    if (!material) return;
+    let active = true;
+    void Promise.all([material.ensureLoaded(), logoBackplate?.ensureLoaded() ?? Promise.resolve()]).then(() => {
+      if (!active) return;
+      // The same GLB/lightmap is used for both themes. Change only the static-room
+      // material's diffuse/emissive factors; logo, board and separate Teacher stay untouched.
+      if (roomTheme === 'dark') {
+        material.pbrMetallicRoughness.setBaseColorFactor([0.035, 0.045, 0.06, 1]);
+        material.setEmissiveFactor([0.035, 0.035, 0.035]);
+        logoBackplate?.setAlphaMode('BLEND');
+        logoBackplate?.pbrMetallicRoughness.setBaseColorFactor([0.88, 0.90, 0.94, 0.94]);
+      } else {
+        material.pbrMetallicRoughness.setBaseColorFactor([0.34, 0.38, 0.45, 1]);
+        material.setEmissiveFactor([0.08, 0.08, 0.08]);
+        logoBackplate?.setAlphaMode('BLEND');
+        logoBackplate?.pbrMetallicRoughness.setBaseColorFactor([0.88, 0.90, 0.94, 0]);
+      }
+    }).catch(() => {
+      // Keep the baked GLB's authored light level if the material is unavailable.
+    });
+    return () => { active = false; };
+  }, [modelLoaded, roomTheme]);
 
   useEffect(() => {
     performanceProfileRef.current = performanceProfile;

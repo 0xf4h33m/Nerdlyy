@@ -195,16 +195,7 @@ export type HologramPropId = (typeof hologramPropAssets)[number]['id'];
 export const studioAssets = {
   teacherModel: '/generated/teacher-room-v2.glb',
   teacherRoomModel: '/generated/teacher-room-v2.glb',
-  roomModel: '/generated/room-beast.glb',
-  roomModels: {
-    light: '/generated/room-light.glb',
-    dark: '/generated/room-dark.glb',
-    beast: '/generated/room-beast.glb',
-    high: '/generated/room-high.glb',
-    medium: '/generated/room-medium.glb',
-    low: '/generated/room-low.glb',
-    cheap: '/generated/room-cheap.glb',
-  },
+  roomModel: '/generated/room-v3.glb',
   roomPoster: roomPoster.src,
   roomPosterCompact: roomPosterCompact.src,
 } as const;

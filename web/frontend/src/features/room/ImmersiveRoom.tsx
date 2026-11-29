@@ -855,9 +855,7 @@ export function ImmersiveRoom() {
   // Keep the model LOD stable for the lifetime of this room session. A runtime
   // profile downgrade changes renderer budgets immediately; the remembered LOD
   // is selected on the next visit rather than reloading the entire live classroom.
-  const roomModelSource = roomTheme === 'dark'
-    ? studioAssets.roomModels.dark
-    : studioAssets.roomModels.light;
+  const roomModelSource = studioAssets.roomModel;
   // Keep the full V2 animation library available on every device tier.
   // Renderer budgets (DPR/HDR/shadows) adapt independently; the teacher source
   // does not silently fall back to the older 143-clip character on low settings.
@@ -871,7 +869,6 @@ export function ImmersiveRoom() {
   return (
     <div ref={roomElement} className={styles.room} data-nerdlyy-room>
       <ModelViewer
-        key={roomModelSource}
         className={styles.scene}
         loading="eager"
         src={roomModelSource}
@@ -887,6 +884,7 @@ export function ImmersiveRoom() {
         shadowIntensity={1}
         shadowSoftness={1}
         performanceProfile={performanceProfile}
+        roomTheme={roomTheme}
         rgbStrip
         minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
         maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}

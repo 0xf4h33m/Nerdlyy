@@ -414,7 +414,7 @@ export function createClassroomPerformanceProfile(
       minimumRenderScale: 0.4,
       shadowIntensity: 0,
       shadowSoftness: 1,
-      useHdrEnvironment: true,
+      useHdrEnvironment: false,
       faceAnimationRoles: ['greeting', 'speaking'],
       ambientIdleAnimation: true,
       boardRevealGraphemesPerSecond: 430,
