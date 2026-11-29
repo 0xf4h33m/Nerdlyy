@@ -3,13 +3,13 @@
   "sourceBlend": "/home/kali/Nerdlyy/assets/3d/room/v3/room-v3-working.blend",
   "outputBlend": "/home/kali/Nerdlyy/assets/3d/room/v3/room-v3.blend",
   "outputGLB": "/home/kali/Nerdlyy/assets/3d/room/v3/room-v3.glb",
-  "glbBytes": 3599256,
-  "sha256": "d4c80a68e008aae0deeb47207d62ee8c4a7e703e5c1d8c13e2a082cb285e2d7f",
-  "nodes": 63,
-  "meshes": 63,
-  "materials": 28,
-  "images": 4,
-  "triangles": 63902,
+  "glbBytes": 5074828,
+  "sha256": "7d98d49db807f0d70146210d4fa9ab624e913cdd58fc0b0478e985e3d6675f5d",
+  "nodes": 4,
+  "meshes": 4,
+  "materials": 4,
+  "images": 2,
+  "triangles": 60058,
   "runtimeNodeNamesPreserved": 63,
   "logoOldDimensions": [
     1.4500000476837158,
@@ -58,5 +58,23 @@
   "boardMaterialPreserved": true,
   "monochromeLogoMaterialPreserved": true,
   "novaMeshHandling": "NOVA remains supplied by the separate teacher-room GLB, as in the existing production pipeline",
-  "validation": "passed"
+  "validation": "passed: final optimized GLB hash matches all five public room tier assets.",
+  "unoptimizedSourceGLB": {
+    "bytes": 3599256,
+    "sha256": "d4c80a68e008aae0deeb47207d62ee8c4a7e703e5c1d8c13e2a082cb285e2d7f",
+    "nodes": 63,
+    "meshes": 63,
+    "materials": 28,
+    "images": 4
+  },
+  "finalRuntimeGLB": {
+    "bytes": 5074828,
+    "sha256": "7d98d49db807f0d70146210d4fa9ab624e913cdd58fc0b0478e985e3d6675f5d",
+    "nodes": 4,
+    "meshes": 4,
+    "materials": 4,
+    "images": 2
+  },
+  "optimizedRuntime": true,
+  "runtimeTierPolicy": "All five public performance-tier files are byte-identical to finalRuntimeGLB, as requested."
 }

@@ -25,3 +25,4 @@ dev/room-lab/dist/
 /session.sh
 **/.temp/
 *.blend1
+assets/3d/room/renders_v2/qa_*.png
