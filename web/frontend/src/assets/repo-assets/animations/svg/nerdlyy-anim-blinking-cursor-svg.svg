@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Blinking Cursor</title>
+<desc>Placeholder lines sit still while a hard-stepped caret blinks at the end of the text.</desc>
+<rect x="62" y="116" width="120" height="14" rx="7" fill="#DDE3EE"/><rect x="62" y="146" width="92" height="14" rx="7" fill="#DDE3EE"/><rect x="62" y="176" width="140" height="14" rx="7" fill="#DDE3EE"/><rect x="62" y="206" width="54" height="14" rx="7" fill="#DDE3EE"/><rect x="122" y="198" width="12" height="30" rx="3" fill="#FF6B50"><animate attributeName="opacity" values="1;0;1" dur="1.1s" begin="0s" repeatCount="indefinite" calcMode="discrete"/></rect>
+</svg>

@@ -2,7 +2,7 @@ import { createSeoMetadata } from '../../src/lib/seo';
 import Link from 'next/link';
 import { ArrowRight, Atom, Code2, GraduationCap, Layers3, Medal, Sigma } from 'lucide-react';
 import { ButtonLink } from '../../src/components/ui/Button';
-import mathsArtwork from '../../../../assets/educational/equations/nerdlyy-edu-eq-quadratic-formula.svg';
+import mathsArtwork from '../../src/assets/repo-assets/educational/equations/nerdlyy-edu-eq-quadratic-formula.svg';
 import styles from './Subjects.module.css';
 
 export const metadata = createSeoMetadata({ title: 'Explore Subjects', description: 'Explore interactive Physics, Mathematics, and Computer Science learning tracks, with visual lessons, practical labs, and coding challenges.', path: '/subjects' });

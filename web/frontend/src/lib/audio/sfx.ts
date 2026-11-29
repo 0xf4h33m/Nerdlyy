@@ -1,17 +1,17 @@
 'use client';
 
-import sfxClickSoft from '../../../../../assets/audio/ogg/nerdlyy-sfx-click-soft.ogg';
-import sfxSessionStart from '../../../../../assets/audio/ogg/nerdlyy-sfx-session-start.ogg';
-import sfxAnswerReveal from '../../../../../assets/audio/ogg/nerdlyy-sfx-answer-reveal.ogg';
-import sfxAnswerCorrect from '../../../../../assets/audio/wav/nerdlyy-sfx-answer-correct.wav';
-import sfxAnswerIncorrect from '../../../../../assets/audio/wav/nerdlyy-sfx-answer-incorrect.wav';
-import sfxSuccessPing from '../../../../../assets/audio/ogg/nerdlyy-sfx-notif-success-ping.ogg';
-import sfxTaskSaved from '../../../../../assets/audio/ogg/nerdlyy-sfx-task-saved.ogg';
-import sfxDrawerOpen from '../../../../../assets/audio/ogg/nerdlyy-sfx-transition-drawer-open.ogg';
-import sfxButtonPress from '../../../../../assets/audio/ogg/nerdlyy-sfx-button-press.ogg';
-import sfxButtonHoverTick from '../../../../../assets/audio/ogg/nerdlyy-sfx-button-hover-tick.ogg';
-import sfxToggleOn from '../../../../../assets/audio/ogg/nerdlyy-sfx-button-toggle-on.ogg';
-import sfxToggleOff from '../../../../../assets/audio/ogg/nerdlyy-sfx-button-toggle-off.ogg';
+import sfxClickSoft from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-click-soft.ogg';
+import sfxSessionStart from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-session-start.ogg';
+import sfxAnswerReveal from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-answer-reveal.ogg';
+import sfxAnswerCorrect from '../../assets/repo-assets/audio/wav/nerdlyy-sfx-answer-correct.wav';
+import sfxAnswerIncorrect from '../../assets/repo-assets/audio/wav/nerdlyy-sfx-answer-incorrect.wav';
+import sfxSuccessPing from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-notif-success-ping.ogg';
+import sfxTaskSaved from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-task-saved.ogg';
+import sfxDrawerOpen from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-transition-drawer-open.ogg';
+import sfxButtonPress from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-button-press.ogg';
+import sfxButtonHoverTick from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-button-hover-tick.ogg';
+import sfxToggleOn from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-button-toggle-on.ogg';
+import sfxToggleOff from '../../assets/repo-assets/audio/ogg/nerdlyy-sfx-button-toggle-off.ogg';
 
 const SFX_STORAGE_KEY = 'nerdlyy-sound-effects';
 const SFX_EVENT = 'nerdlyy:sound-change';

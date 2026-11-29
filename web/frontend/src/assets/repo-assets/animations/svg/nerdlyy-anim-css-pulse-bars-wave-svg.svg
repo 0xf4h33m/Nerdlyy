@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>CSS Pulse Bars Wave</title>
+<desc>Five bars ride a CSS keyframe wave, each offset by a fraction of a beat.</desc>
+<defs><style>
+@keyframes nrd-bar { 0%,100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.nrd-bar-0 { animation: nrd-bar 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 82px 200px; animation-delay: -0s; }
+.nrd-bar-1 { animation: nrd-bar 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 116px 200px; animation-delay: -0.14s; }
+.nrd-bar-2 { animation: nrd-bar 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 150px 200px; animation-delay: -0.28s; }
+.nrd-bar-3 { animation: nrd-bar 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 184px 200px; animation-delay: -0.42s; }
+.nrd-bar-4 { animation: nrd-bar 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 218px 200px; animation-delay: -0.56s; }
+</style></defs>
+<rect x="58" y="198" width="184" height="4" rx="2" fill="#DDE3EE"/><rect class="nrd-bar-0" x="69" y="120" width="26" height="80" rx="13" fill="#FF6B50"/><rect class="nrd-bar-1" x="103" y="120" width="26" height="80" rx="13" fill="#8DB5F4"/><rect class="nrd-bar-2" x="137" y="120" width="26" height="80" rx="13" fill="#001E4E"/><rect class="nrd-bar-3" x="171" y="120" width="26" height="80" rx="13" fill="#8DB5F4"/><rect class="nrd-bar-4" x="205" y="120" width="26" height="80" rx="13" fill="#FF6B50"/>
+</svg>

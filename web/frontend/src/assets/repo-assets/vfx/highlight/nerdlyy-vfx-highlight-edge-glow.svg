@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img">
+<title>Edge glow</title>
+<desc>Gradient band glowing and fading to transparent.</desc>
+<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B50" stop-opacity="0"/><stop offset="0.5" stop-color="#FF6B50" stop-opacity="0.55"/><stop offset="1" stop-color="#FF6B50" stop-opacity="0"/></linearGradient></defs><rect x="40" y="66" width="400" height="30" rx="15" fill="url(#hg)"/>
+</svg>

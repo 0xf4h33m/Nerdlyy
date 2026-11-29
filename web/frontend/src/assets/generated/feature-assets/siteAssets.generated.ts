@@ -1,24 +1,24 @@
 // Generated from assets/ASSET_MANIFEST.json. Do not edit by hand.
-import asset0 from '../../../../../../assets/backgrounds/light/nerdlyy-bg-paper-dots.svg';
-import asset1 from '../../../../../../assets/backgrounds/dark/nerdlyy-bg-navy-dots.svg';
-import asset2 from '../../../../../../assets/backgrounds/abstract/nerdlyy-bg-soft-blobs.svg';
-import asset3 from '../../../../../../assets/backgrounds/dark/nerdlyy-bg-navy-arcs.svg';
-import asset4 from '../../../../../../assets/backgrounds/gradients/nerdlyy-bg-dual-tone-soft.svg';
-import asset5 from '../../../../../../assets/backgrounds/dark/nerdlyy-bg-navy-gradient-surface.svg';
-import asset6 from '../../../../../../assets/backgrounds/educational/nerdlyy-bg-graph-paper-fine.svg';
-import asset7 from '../../../../../../assets/backgrounds/dark/nerdlyy-bg-navy-grid.svg';
-import asset8 from '../../../../../../assets/backgrounds/educational/nerdlyy-bg-graph-paper.svg';
-import asset9 from '../../../../../../assets/backgrounds/geometric/nerdlyy-bg-wave-lines.svg';
-import asset10 from '../../../../../../assets/backgrounds/educational/nerdlyy-bg-code-braces.svg';
-import asset11 from '../../../../../../assets/backgrounds/dark/nerdlyy-bg-navy-waves.svg';
-import asset12 from '../../../../../../assets/backgrounds/light/nerdlyy-bg-warm-corner-glow.svg';
-import asset13 from '../../../../../../assets/backgrounds/dark/nerdlyy-bg-navy-glow.svg';
-import asset14 from '../../../../../../assets/backgrounds/light/nerdlyy-bg-pale-dots.svg';
-import asset15 from '../../../../../../assets/backgrounds/abstract/nerdlyy-bg-ring-scatter.svg';
-import asset16 from '../../../../../../assets/backgrounds/abstract/nerdlyy-bg-layered-curves.svg';
-import asset17 from '../../../../../../assets/backgrounds/educational/nerdlyy-bg-binary-grid.svg';
-import asset18 from '../../../../../../assets/backgrounds/geometric/nerdlyy-bg-plus-grid-blue.svg';
-import asset19 from '../../../../../../assets/backgrounds/dark/nerdlyy-bg-deep-navy-surface.svg';
+import asset0 from '../../repo-assets/backgrounds/light/nerdlyy-bg-paper-dots.svg';
+import asset1 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-navy-dots.svg';
+import asset2 from '../../repo-assets/backgrounds/abstract/nerdlyy-bg-soft-blobs.svg';
+import asset3 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-navy-arcs.svg';
+import asset4 from '../../repo-assets/backgrounds/gradients/nerdlyy-bg-dual-tone-soft.svg';
+import asset5 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-navy-gradient-surface.svg';
+import asset6 from '../../repo-assets/backgrounds/educational/nerdlyy-bg-graph-paper-fine.svg';
+import asset7 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-navy-grid.svg';
+import asset8 from '../../repo-assets/backgrounds/educational/nerdlyy-bg-graph-paper.svg';
+import asset9 from '../../repo-assets/backgrounds/geometric/nerdlyy-bg-wave-lines.svg';
+import asset10 from '../../repo-assets/backgrounds/educational/nerdlyy-bg-code-braces.svg';
+import asset11 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-navy-waves.svg';
+import asset12 from '../../repo-assets/backgrounds/light/nerdlyy-bg-warm-corner-glow.svg';
+import asset13 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-navy-glow.svg';
+import asset14 from '../../repo-assets/backgrounds/light/nerdlyy-bg-pale-dots.svg';
+import asset15 from '../../repo-assets/backgrounds/abstract/nerdlyy-bg-ring-scatter.svg';
+import asset16 from '../../repo-assets/backgrounds/abstract/nerdlyy-bg-layered-curves.svg';
+import asset17 from '../../repo-assets/backgrounds/educational/nerdlyy-bg-binary-grid.svg';
+import asset18 from '../../repo-assets/backgrounds/geometric/nerdlyy-bg-plus-grid-blue.svg';
+import asset19 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-deep-navy-surface.svg';
 
 export const siteFeatureAssets = {
   pageLight: asset0.src,

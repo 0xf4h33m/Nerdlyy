@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" role="img">
+<title>Glow halo</title>
+<desc>Radial orange halo glow for emphasis.</desc>
+<defs><radialGradient id="gh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF6B50" stop-opacity="0.5"/><stop offset="1" stop-color="#FF6B50" stop-opacity="0"/></radialGradient></defs><circle cx="160" cy="160" r="140" fill="url(#gh)"/><circle cx="160" cy="160" r="64" fill="none" stroke="#FF6B50" stroke-width="4" opacity="0.8"/>
+</svg>

@@ -6,6 +6,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(scriptDir, '..');
 const repoRoot = path.resolve(frontendRoot, '../..');
 const assetsRoot = path.join(repoRoot, 'assets');
+const frontendAssetRoot = path.join(frontendRoot, 'src/assets/repo-assets');
 const manifest = JSON.parse(readFileSync(path.join(assetsRoot, 'ASSET_MANIFEST.json'), 'utf8'));
 const records = new Map(manifest.assets.map((asset) => [asset.id, asset]));
 
@@ -84,7 +85,7 @@ for (const [feature, names] of Object.entries(selections)) {
     const asset = records.get(assetId);
     if (!asset) throw new Error(`Unknown asset ID: ${assetId}`);
     if (asset.status !== 'approved') throw new Error(`Asset is not approved: ${assetId}`);
-    const absolutePath = path.join(assetsRoot, asset.path);
+    const absolutePath = path.join(frontendAssetRoot, asset.path.replace(/^\/?assets\//, ''));
     if (!existsSync(absolutePath)) throw new Error(`Missing asset file for ${assetId}: ${absolutePath}`);
 
     const importName = `asset${imports.length}`;

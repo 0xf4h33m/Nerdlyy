@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img">
+<title>Corner pair</title>
+<desc>Two sparkles for corner decoration, large and small.</desc>
+<path d="M 170,24 181.06,58.94 216,70 181.06,81.06 170,116 158.94,81.06 124,70 158.94,58.94 Z" fill="#FF6B50"/><path d="M 170,50.68 174.88,65.12 189.32,70 174.88,74.88 170,89.32 165.12,74.88 150.68,70 165.12,65.12 Z" fill="#ffffff" opacity="0.85"/><path d="M 84,128 89.29,144.71 106,150 89.29,155.29 84,172 78.71,155.29 62,150 78.71,144.71 Z" fill="#001E4E"/><path d="M 84,140.76 86.33,147.67 93.24,150 86.33,152.33 84,159.24 81.67,152.33 74.76,150 81.67,147.67 Z" fill="#ffffff" opacity="0.85"/><circle cx="64" cy="96" r="5" fill="#8DB5F4" opacity="1"/>
+</svg>

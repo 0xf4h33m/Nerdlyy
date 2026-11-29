@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Expanding Halo</title>
+<desc>A bright halo grows out of a solid hub, thinning as it dissolves.</desc>
+<circle cx="150" cy="150" r="96" fill="none" stroke="#8DB5F4" stroke-width="5" opacity="0.2"/><circle cx="150" cy="150" r="96" fill="none" stroke="#FF6B50" stroke-width="5" opacity="0.9"><animate attributeName="r" values="40;104" dur="2.4s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" /><animate attributeName="opacity" values="0.9;0" dur="2.4s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" /><animate attributeName="stroke-width" values="8;2" dur="2.4s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" /></circle><circle cx="150" cy="150" r="30" fill="#001E4E"/>
+</svg>
