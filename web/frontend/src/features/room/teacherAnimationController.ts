@@ -1,4 +1,5 @@
 import type { ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
+import type { ClassroomPerformanceProfile, TeacherFaceRole } from './classroomPerformance';
 
 export type TeacherAnimationLane = 'body' | 'face';
 export type TeacherAnimationRole =
@@ -26,15 +27,16 @@ const TEACHER_ROLE_CANDIDATES: Record<TeacherAnimationRole, {
   face?: string[];
 }> = {
   idle: {
-    body: ['NOVA_Idle_Loop_HandDynamics', 'NOVA_Idle_Loop'],
-    face: ['NOVA_Idle_Loop_HandDynamics_Face', 'NOVA_Idle_Loop_Face'],
+    body: ['NOVA_Human_Idle_Breathing_Sway_Loop', 'NOVA_Human_Idle_Weight_Shift_Left_Right', 'NOVA_Idle_Loop_HandDynamics', 'NOVA_Idle_Loop'],
+    face: ['NOVA_Human_Idle_Breathing_Sway_Loop_Face', 'NOVA_Idle_Loop_HandDynamics_Face', 'NOVA_Idle_Loop_Face'],
   },
   greeting: {
-    body: ['NOVA_Teacher_Welcome_Gentle_Hello_Wave', 'NOVA_Greeting_Wave'],
+    body: ['NOVA_Teacher_Human_Warm_Greeting_Wave', 'NOVA_Teacher_Welcome_Gentle_Hello_Wave', 'NOVA_Greeting_Wave'],
+    face: ['NOVA_Teacher_Human_Warm_Greeting_Wave_Face'],
   },
   listening: {
-    body: ['NOVA_Listening', 'NOVA_Teacher_Listening_Thinking_Listen_Attentively'],
-    face: ['NOVA_Listening_Face'],
+    body: ['NOVA_Teacher_Human_Listen_Attentive_Loop', 'NOVA_Listening', 'NOVA_Teacher_Listening_Thinking_Listen_Attentively'],
+    face: ['NOVA_Teacher_Human_Listen_Attentive_Loop_Face', 'NOVA_Listening_Face'],
   },
   thinking: {
     body: ['NOVA_Thinking', 'NOVA_Teacher_Listening_Thinking_Ponder_An_Answer'],
@@ -42,22 +44,31 @@ const TEACHER_ROLE_CANDIDATES: Record<TeacherAnimationRole, {
   },
   speaking: {
     body: [
+      'NOVA_Teacher_Human_Explain_Conversational_Loop',
       'NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop_V2_Facial',
       'NOVA_Speaking_Loop',
     ],
-    face: ['NOVA_Face_Teacher_Definition', 'NOVA_Speaking_Loop_Face'],
+    face: ['NOVA_Teacher_Human_Explain_Conversational_Loop_Face', 'NOVA_Face_Teacher_Definition', 'NOVA_Speaking_Loop_Face'],
   },
   explaining: {
-    body: ['NOVA_Teacher_Explaining_Explain_With_Both_Hands', 'NOVA_Explain_Gesture'],
-    face: ['NOVA_Face_Teacher_Definition'],
+    body: ['NOVA_Teacher_Human_Explain_Conversational_Loop', 'NOVA_Teacher_Human_Emphasize_Key_Point', 'NOVA_Teacher_Explaining_Explain_With_Both_Hands', 'NOVA_Explain_Gesture'],
+    face: ['NOVA_Teacher_Human_Explain_Conversational_Loop_Face', 'NOVA_Face_Teacher_Definition'],
   },
   pointing: {
-    body: ['NOVA_Teacher_Board_Pointing_Point_Upper_Center', 'NOVA_Point_Right'],
+    body: ['NOVA_Teacher_Human_Point_Board_Upper_Right', 'NOVA_Teacher_Board_Pointing_Point_Upper_Center', 'NOVA_Point_Right'],
+    face: ['NOVA_Teacher_Human_Point_Board_Upper_Right_Face'],
   },
   happy: {
-    body: ['NOVA_Happy_Reaction', 'NOVA_Teacher_Feedback_Celebrate_Success'],
-    face: ['NOVA_Happy_Reaction_Face'],
+    body: ['NOVA_Teacher_Human_Encourage_And_Nod', 'NOVA_Happy_Reaction', 'NOVA_Teacher_Feedback_Celebrate_Success'],
+    face: ['NOVA_Teacher_Human_Encourage_And_Nod_Face', 'NOVA_Happy_Reaction_Face'],
   },
+};
+
+const TEACHER_FACE_CLIP_ALIASES: Record<string, string> = {
+  NOVA_Human_Step_Side_Left: 'NOVA_Human_Step_Side_Right_Face',
+  NOVA_Human_Turn_InPlace_Left_90: 'NOVA_Human_Turn_InPlace_Right_90_Face',
+  NOVA_Human_Walk_InPlace_Loop: 'NOVA_Human_Walk_Forward_Cycle_Face',
+  NOVA_Teacher_Human_Point_Board_Middle_Left: 'NOVA_Teacher_Human_Point_Board_Upper_Right_Face',
 };
 
 function isFaceClip(name: string): boolean {
@@ -84,6 +95,18 @@ export type TeacherAnimationController = {
   playExplaining: () => void;
   playPointing: () => void;
   playHappy: () => void;
+  playWalk: () => boolean;
+  playWalkStart: () => boolean;
+  playWalkStop: () => boolean;
+  playTurnLeft: () => boolean;
+  playTurnRight: () => boolean;
+  playStepLeft: () => boolean;
+  playStepRight: () => boolean;
+  playSitDown: () => boolean;
+  playSeatedIdle: () => boolean;
+  playStandUp: () => boolean;
+  playWriteBoard: () => boolean;
+  setPerformanceProfile: (profile: ClassroomPerformanceProfile) => void;
   stop: () => void;
   dispose: () => void;
 };
@@ -96,6 +119,7 @@ export type TeacherAnimationController = {
 export function createTeacherAnimationController(
   viewer: ModelViewerAnimationHost,
   onStatus?: TeacherAnimationStatus,
+  initialProfile?: ClassroomPerformanceProfile,
 ): TeacherAnimationController {
   const availableAnimations = [...viewer.availableAnimations];
   const available = new Set(availableAnimations);
@@ -104,6 +128,10 @@ export function createTeacherAnimationController(
     face: null,
   };
   let disposed = false;
+  let performanceProfile = initialProfile;
+  let activeFaceRole: TeacherFaceRole | null = null;
+  let bodyContinuation: { trigger: string; next: string; loop: boolean } | null = null;
+  let isSeated = false;
 
   const playClip = (
     name: string,
@@ -118,6 +146,7 @@ export function createTeacherAnimationController(
     const lane: TeacherAnimationLane = requestedLane === 'auto'
       ? (isFaceClip(name) ? 'face' : 'body')
       : requestedLane;
+    if (lane === 'body' && bodyContinuation?.trigger !== name) bodyContinuation = null;
     const previous = active[lane];
     const loop = requestedLoop ?? isLoopClip(name);
 
@@ -138,28 +167,81 @@ export function createTeacherAnimationController(
       weight: 1,
     });
     active[lane] = { name, loop };
+    if (lane === 'face') activeFaceRole = null;
     onStatus?.(`Teacher · ${lane} · ${name}`);
     return true;
   };
 
   const playRole = (role: TeacherAnimationRole, loop?: boolean): boolean => {
+    if (isSeated && role === 'idle') return playSeatedIdle();
     const candidates = TEACHER_ROLE_CANDIDATES[role];
     const body = firstAvailable(candidates.body, available);
     const face = firstAvailable(candidates.face, available);
     let played = false;
 
+    // A request for a new classroom role while seated first performs a proper
+    // stand-up transition, then chains into the requested role's matching body/face clips.
+    if (isSeated && body) {
+      isSeated = false;
+      return playBodySequence(
+        'NOVA_Human_Stand_Up_Transition',
+        body,
+        false,
+        loop ?? isLoopClip(body),
+      );
+    }
+
     if (body) {
       played = playClip(body, 'body', loop) || played;
     }
-    if (face) {
-      played = playClip(face, 'face', loop) || played;
+    const faceEnabled = Boolean(performanceProfile?.faceAnimationRoles.includes(role));
+    if (face && faceEnabled) {
+      const facePlayed = playClip(face, 'face', loop);
+      played = facePlayed || played;
+      if (facePlayed) activeFaceRole = role;
+    } else if (active.face) {
+      viewer.detachAnimation(active.face.name, {
+        modelIndex: TEACHER_MODEL_INDEX,
+        fade: CROSSFADE_SECONDS,
+      });
+      active.face = null;
+      activeFaceRole = null;
     }
 
     if (!played) onStatus?.(`Teacher animation role unavailable: ${role}`);
     return played;
   };
 
+  const playPairedBody = (name: string, loop: boolean): boolean => {
+    const bodyPlayed = playClip(name, 'body', loop);
+    if (!bodyPlayed) return false;
+    // Exact duplicate facial clips are stored once in V2. Alias the removed
+    // names to their canonical morph clips so distinct body motions still work.
+    const faceName = TEACHER_FACE_CLIP_ALIASES[name] ?? name + '_Face';
+    if (available.has(faceName) && (performanceProfile?.faceAnimationRoles.length ?? 0) > 0) {
+      if (playClip(faceName, 'face', loop)) activeFaceRole = 'speaking';
+    }
+    return true;
+  };
+
+  const playSeatedIdle = (): boolean => {
+    isSeated = true;
+    return playPairedBody('NOVA_Human_Seated_Idle_Loop', true);
+  };
+
+  const playBodySequence = (trigger: string, next: string | null, triggerLoop = false, nextLoop = false): boolean => {
+    bodyContinuation = next ? { trigger, next, loop: nextLoop } : null;
+    const played = playPairedBody(trigger, triggerLoop);
+    if (!played) bodyContinuation = null;
+    return played;
+  };
+
   const returnLaneToIdle = (lane: TeacherAnimationLane) => {
+    if (lane === 'body' && isSeated) {
+      active.body = null;
+      if (!disposed) playPairedBody('NOVA_Human_Seated_Idle_Loop', true);
+      return;
+    }
     const idle = firstAvailable(
       lane === 'body'
         ? TEACHER_ROLE_CANDIDATES.idle.body
@@ -167,7 +249,15 @@ export function createTeacherAnimationController(
       available,
     );
     active[lane] = null;
-    if (idle && !disposed) playClip(idle, lane, true);
+    if (lane === 'body' && performanceProfile?.ambientIdleAnimation === false) return;
+    if (lane === 'face') {
+      activeFaceRole = null;
+      if (!performanceProfile?.faceAnimationRoles.includes('idle')) return;
+    }
+    if (idle && !disposed) {
+      playClip(idle, lane, true);
+      if (lane === 'face') activeFaceRole = 'idle';
+    }
   };
 
   // model-viewer emits one "finished" event for each one-shot action. Restore
@@ -177,6 +267,12 @@ export function createTeacherAnimationController(
       const current = active[lane];
       if (!current || current.loop) continue;
       if (!viewer.appendedAnimations.includes(current.name)) {
+        if (lane === 'body' && bodyContinuation?.trigger === current.name) {
+          const continuation = bodyContinuation;
+          bodyContinuation = null;
+          active.body = null;
+          if (playPairedBody(continuation.next, continuation.loop)) continue;
+        }
         returnLaneToIdle(lane);
       }
     }
@@ -184,14 +280,22 @@ export function createTeacherAnimationController(
 
   viewer.addEventListener('finished', handleFinished);
 
-  const playIdle = () => { playRole('idle', true); };
-  const playGreeting = () => {
-    const faceIdle = firstAvailable(TEACHER_ROLE_CANDIDATES.idle.face, available);
-    if (faceIdle) playClip(faceIdle, 'face', true);
-    const greeting = firstAvailable(TEACHER_ROLE_CANDIDATES.greeting.body, available);
-    if (greeting) playClip(greeting, 'body', false);
-    else playIdle();
+  const playIdle = () => {
+    if (performanceProfile?.ambientIdleAnimation === false) {
+      for (const lane of ['body', 'face'] as const) {
+        const current = active[lane];
+        if (current) {
+          viewer.detachAnimation(current.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
+          active[lane] = null;
+        }
+      }
+      activeFaceRole = null;
+      return;
+    }
+    if (isSeated) playSeatedIdle();
+    else playRole('idle', true);
   };
+  const playGreeting = () => { playRole('greeting', false); };
 
   return {
     availableAnimations,
@@ -202,9 +306,84 @@ export function createTeacherAnimationController(
     playListening: () => { playRole('listening', true); },
     playThinking: () => { playRole('thinking', true); },
     playSpeaking: () => { playRole('speaking', true); },
-    playExplaining: () => { playRole('explaining', false); },
+    playExplaining: () => { playRole('explaining', true); },
     playPointing: () => { playRole('pointing', false); },
     playHappy: () => { playRole('happy', false); },
+    playWalk: () => {
+      if (isSeated) {
+        isSeated = false;
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Human_Walk_InPlace_Loop', false, true);
+      }
+      return playClip('NOVA_Human_Walk_InPlace_Loop', 'body', true);
+    },
+    playWalkStart: () => {
+      if (isSeated) {
+        isSeated = false;
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Human_Walk_InPlace_Loop', false, true);
+      }
+      return playBodySequence('NOVA_Human_Walk_Start_Transition', 'NOVA_Human_Walk_InPlace_Loop', false, true);
+    },
+    playWalkStop: () => { isSeated = false; return playPairedBody('NOVA_Human_Walk_Stop_Settle', false); },
+    playTurnLeft: () => {
+      if (isSeated) {
+        isSeated = false;
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Human_Turn_InPlace_Left_90', false, false);
+      }
+      return playPairedBody('NOVA_Human_Turn_InPlace_Left_90', false);
+    },
+    playTurnRight: () => {
+      if (isSeated) {
+        isSeated = false;
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Human_Turn_InPlace_Right_90', false, false);
+      }
+      return playPairedBody('NOVA_Human_Turn_InPlace_Right_90', false);
+    },
+    playStepLeft: () => {
+      if (isSeated) {
+        isSeated = false;
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Human_Step_Side_Left', false, false);
+      }
+      return playPairedBody('NOVA_Human_Step_Side_Left', false);
+    },
+    playStepRight: () => {
+      if (isSeated) {
+        isSeated = false;
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Human_Step_Side_Right', false, false);
+      }
+      return playPairedBody('NOVA_Human_Step_Side_Right', false);
+    },
+    playSitDown: () => {
+      isSeated = true;
+      return playBodySequence('NOVA_Human_Sit_Down_Transition', 'NOVA_Human_Seated_Idle_Loop', false, true);
+    },
+    playSeatedIdle,
+    playStandUp: () => {
+      isSeated = false;
+      return playPairedBody('NOVA_Human_Stand_Up_Transition', false);
+    },
+    playWriteBoard: () => {
+      if (isSeated) {
+        isSeated = false;
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Teacher_Human_Write_Board_Phrase', false, false);
+      }
+      return playPairedBody('NOVA_Teacher_Human_Write_Board_Phrase', false);
+    },
+    setPerformanceProfile: (profile) => {
+      const wasAmbientIdleEnabled = performanceProfile?.ambientIdleAnimation ?? true;
+      performanceProfile = profile;
+      if (!wasAmbientIdleEnabled && profile.ambientIdleAnimation && !active.body) {
+        playRole('idle', true);
+      }
+      if (active.body && !profile.ambientIdleAnimation && TEACHER_ROLE_CANDIDATES.idle.body.includes(active.body.name)) {
+        viewer.detachAnimation(active.body.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
+        active.body = null;
+      }
+      if (active.face && activeFaceRole && !profile.faceAnimationRoles.includes(activeFaceRole)) {
+        viewer.detachAnimation(active.face.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
+        active.face = null;
+        activeFaceRole = null;
+      }
+    },
     stop: () => {
       for (const lane of ['body', 'face'] as const) {
         const current = active[lane];
@@ -213,6 +392,8 @@ export function createTeacherAnimationController(
           active[lane] = null;
         }
       }
+      activeFaceRole = null;
+      bodyContinuation = null;
     },
     dispose: () => {
       if (disposed) return;
@@ -225,6 +406,8 @@ export function createTeacherAnimationController(
           active[lane] = null;
         }
       }
+      activeFaceRole = null;
+      bodyContinuation = null;
     },
   };
 }

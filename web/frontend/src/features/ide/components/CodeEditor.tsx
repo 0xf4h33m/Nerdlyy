@@ -41,6 +41,7 @@ export function CodeEditor({
 }: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<EditorApi | null>(null);
+  const syncingValueRef = useRef(false);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   const onRunRef = useRef(onRun);
@@ -71,7 +72,12 @@ export function CodeEditor({
         host.replaceChildren(textarea);
 
         const editor = module.default.create(textarea, {
-          onChange: (next) => onChangeRef.current(next),
+          onChange: (next) => {
+            // Programmatic prop-to-editor sync is not a learner edit. Without
+            // this guard editor.set() feeds its own value back into React,
+            // causing duplicate parent updates/draft writes on reset/restore.
+            if (!syncingValueRef.current) onChangeRef.current(next);
+          },
           onRun: () => onRunRef.current?.(),
           onSave: () => onSaveRef.current?.(),
           onCaret: (caret) => onCaretRef.current?.(caret),
@@ -98,8 +104,13 @@ export function CodeEditor({
 
   useEffect(() => {
     const editor = editorRef.current;
-    if (!editor) return;
-    if (editor.get() !== value) editor.set(value);
+    if (!editor || editor.get() === value) return;
+    syncingValueRef.current = true;
+    try {
+      editor.set(value);
+    } finally {
+      syncingValueRef.current = false;
+    }
   }, [value]);
 
   useEffect(() => {

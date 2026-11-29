@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Electric Potential Lab — drag charges to redraw the equipotential map, park a voltmeter probe anywhere to read V = Σkq/r, and compute W = qΔV between two probe points.">
+<title>Electric Potential Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Electric Potential Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Electric Potential Lab — drag charges to redraw the equipotential map, park a voltmeter probe anywhere to read V = Σkq/r, and compute W = qΔV between two probe points.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Electric Potential Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Electric Potential Lab — drag charges to redraw the equipotential map, park a voltmeter probe anywhere to read V = Σkq/r, and compute W = qΔV between two probe points.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script>window.LAB_CONFIG = { mode: 'potential' };</script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/epot.js"></script>
+<script defer src="../js/labs/epot.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Electric Potential Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Electric Potential Lab</h1>
+      <p class="desc">Draw the potential hill: equipotential rings around charges, with a voltmeter probe you drag anywhere.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/electric-potential">Lesson: Electric Potential &amp; Potential Difference</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Potential is energy per charge: the work-volts a field offers to every coulomb placed in it. For a point
+      charge, V = kq/r — one power of r, not two, because potential is a <strong>scalar</strong>: no direction to
+      resolve, no components to add. Where several charges overlap, their potentials simply add as numbers.
+      Two equal positive charges each reading 1.80×10⁵ V at their midpoint give 3.60×10⁵ V there — even though the
+      <em>field</em> at that same point is exactly zero. Zero field with non-zero potential is the classic
+      superposition surprise.</p>
+      <p>The map makes this visible. The mint dashed curves are <strong>equipotentials</strong> — contours of constant
+      V drawn every 0.5/1/2/5…×10⁴ V. Moving a charge q from point A to point B across them costs (or releases)
+      W = qΔV with ΔV = V_A − V_B, the same energy bookkeeping a voltmeter does. For tiny charges like the electron
+      the joules are awkwardly small, so we quote electron-volts: 1 eV = 1.602×10⁻¹⁹ J, exactly the energy one
+      electron gains falling through 1 V.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Point-charge potential</span>V = k q / r&nbsp; (volts = J/C)</div>
+        <div class="eq"><span class="what">Superposition (scalar!)</span>V = Σ k qᵢ / rᵢ</div>
+        <div class="eq"><span class="what">Work and potential difference</span>W = q ΔV,&nbsp; ΔV = V_A − V_B</div>
+        <div class="eq"><span class="what">Electron-volt</span>1 eV = 1.602×10⁻¹⁹ J</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Point charges, potential defined relative to V → 0 at infinity, and a
+        washed potential tint (coral positive, blue negative) whose strength is log-scaled for readability. The map
+        redraws a moment after you drop a charge.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Equipotential map around draggable charges with a voltmeter probe"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Charges on the bench</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-add-pos" type="button">Add +2 µC</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-add-neg" type="button">Add −2 µC</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-remove" type="button">Remove last</button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label"><span class="name">Work measurement (W = qΔV)</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-ghost btn-sm" id="btn-set-a" type="button">Set point A at probe</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-set-b" type="button">Set point B at probe</button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label"><span class="name">Test charge for W</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-ghost btn-sm" id="btn-tc-e" type="button">Electron</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-tc-p" type="button">Proton</button>
+                  <button class="btn btn-primary btn-sm" id="btn-tc-u" type="button">+1 µC</button>
+                </div>
+              </div>
+              <p class="tiny muted" style="margin:6px 0 0">Drag the probe to a point, set A; drag elsewhere, set B —
+              the panel below computes ΔV and W for the chosen test charge.</p>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Voltmeter</h3><span class="tiny muted">scalar sum, live</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">V at probe = Σkqᵢ/rᵢ</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">V₁ from charge 1</div><div class="v" id="m-v1">—</div></div>
+                <div class="kv"><div class="k">V₂ from charge 2</div><div class="v" id="m-v2">—</div></div>
+                <div class="kv"><div class="k">V₃ from charge 3</div><div class="v" id="m-v3">—</div></div>
+                <div class="kv"><div class="k">V at point A</div><div class="v" id="m-va">—</div></div>
+                <div class="kv"><div class="k">V at point B</div><div class="v" id="m-vb">—</div></div>
+                <div class="kv"><div class="k">ΔV = V_A − V_B</div><div class="v" id="m-dv">—</div></div>
+                <div class="kv hl"><div class="k">W = qΔV</div><div class="v" id="m-w">—</div></div>
+                <div class="kv"><div class="k">|W| in electron-volts</div><div class="v" id="m-ev">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Add a second +2.0 µC charge 20 cm from the first and park the probe at the
+            midpoint: V doubles to 3.60×10⁵ V — even though the <em>field</em> there is zero. Then swap the second
+            charge to −2.0 µC (remove, add negative) and watch the midpoint potential fall to zero while the field
+            grows. Scalar sum, vector sum: same charges, different books.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">With exactly <strong>one +2.0 µC charge</strong> on the bench and
+              the probe <strong>10 cm</strong> away (one grid square), what does the voltmeter read?</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="1e4" placeholder="e.g. 180000" aria-label="Predicted potential in volts">
+                <span class="muted small">V</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Build mixed-sign arrangements, trace the equipotentials,
+              and measure W = qΔV for an electron and a +1 µC charge.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/electric-potential">Electric Potential &amp; Potential Difference lesson</a></li>
+                <li><a href="../labs/potential-gradient.html">Potential Gradient Lab</a> — turn V readings into the field E</li>
+                <li><a href="../labs/field-superposition.html">Field Superposition Lab</a> — the vector counterpart of this sum</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -25,7 +25,7 @@ const steps = [
 export function Approach() {
   return (
     <section id="approach" className={styles.section} aria-labelledby="approach-title">
-      <img className={styles.surfaceArt} src={homeFeatureAssets.paperDots} alt="" aria-hidden="true" />
+      <img className={styles.surfaceArt} src={homeFeatureAssets.sectionCurves} alt="" aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.head}>
           <div>

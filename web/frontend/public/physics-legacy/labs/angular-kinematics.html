@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Angular Acceleration Lab — spin a wheel up from rest with constant α and verify the angular equations of motion on live ω–t and θ–t graphs, with tangential vs centripetal acceleration vectors.">
+<title>Angular Acceleration Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Angular Acceleration Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Angular Acceleration Lab — spin a wheel up from rest with constant α and verify the angular equations of motion on live ω–t and θ–t graphs, with tangential vs centripetal acceleration vectors.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular Acceleration Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Angular Acceleration Lab — spin a wheel up from rest with constant α and verify the angular equations of motion on live ω–t and θ–t graphs, with tangential vs centripetal acceleration vectors.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/angular-kinematics.js"></script>
+<script defer src="../js/labs/angular-kinematics.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Angular Acceleration Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 3 · Circular &amp; Rotational Motion</span>
+      </div>
+      <h1>Angular Acceleration Lab</h1>
+      <p class="desc">Spin a wheel up from rest with constant α and verify the angular equations of motion number by
+      number — on the readouts, on the ω–t and θ–t graphs, and through the two acceleration vectors a rim point
+      actually feels.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/angular-kinematics">Lesson: Angular Acceleration &amp; Angular Equations</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>When a motor drives a wheel from rest, the rotation rate grows linearly while the angle swept grows
+      quadratically — the rotational twins of straight-line kinematics. A point on the rim feels two accelerations at
+      once: a tangential one, a<sub>t</sub> = αr, changing its <em>speed</em>, and a centripetal one,
+      a<sub>c</sub> = ω²r, turning its <em>direction</em>. The centripetal part grows as ω², so it quietly takes over
+      as the wheel speeds up — and once the motor holds its target speed, a<sub>t</sub> vanishes and only uniform
+      circular motion remains.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Velocity–time</span>ω = ω₀ + αt</div>
+        <div class="eq"><span class="what">Displacement–time</span>θ = ω₀t + ½αt²</div>
+        <div class="eq"><span class="what">Velocity–displacement</span>2αθ = ω² − ω₀²</div>
+        <div class="eq"><span class="what">Average velocity</span>θ = ½ (ω₀ + ω) t</div>
+        <div class="eq"><span class="what">Two rim accelerations</span>a<sub>t</sub> = α r (tangential),&nbsp; a<sub>c</sub> = ω² r (centripetal)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The motor applies constant torque until its target speed, then holds
+        ω exactly (α = 0 afterwards). The wheel is rigid, so every radius shares the same θ, ω and α; only the linear
+        quantities depend on r. Vector lengths are scaled for visibility (1 m/s² ≈ 1.6 px), not to a common axis.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Wheel spinning up with acceleration vectors"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Angular velocity vs time</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-omega" style="width:100%;height:200px" role="img" aria-label="Graph of angular velocity against time"></canvas>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Angular displacement vs time</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-theta" style="width:100%;height:200px" role="img" aria-label="Graph of angular displacement against time"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="alpha"><span class="field-label"><span class="name">Angular acceleration α</span><span class="val" id="alpha-val">2.0 rad/s²</span></span>
+                <input type="range" id="alpha" min="0.5" max="6" step="0.1" value="2"></label>
+              <label class="field" for="wTarget"><span class="field-label"><span class="name">Motor target ω</span><span class="val" id="wTarget-val">12 rad/s</span></span>
+                <input type="range" id="wTarget" min="6" max="30" step="1" value="12"></label>
+              <label class="field" for="r"><span class="field-label"><span class="name">Rim point radius r</span><span class="val" id="r-val">0.40 m</span></span>
+                <input type="range" id="r" min="0.1" max="1" step="0.05" value="0.4"></label>
+              <p class="tiny muted" style="margin:6px 0 0">Changing α or the target restarts the run from rest.</p>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Time t</div><div class="v" id="m-t">—</div></div>
+                <div class="kv"><div class="k">Phase</div><div class="v" id="m-phase">—</div></div>
+                <div class="kv hl"><div class="k">Angular velocity ω</div><div class="v" id="m-omega">—</div></div>
+                <div class="kv"><div class="k">ω in rpm</div><div class="v" id="m-rpm">—</div></div>
+                <div class="kv"><div class="k">Angle θ</div><div class="v" id="m-theta">—</div></div>
+                <div class="kv"><div class="k">Revolutions</div><div class="v" id="m-rev">—</div></div>
+                <div class="kv hl"><div class="k">Tangential a_t</div><div class="v" id="m-at">—</div></div>
+                <div class="kv hl"><div class="k">Centripetal a_c</div><div class="v" id="m-ac">—</div></div>
+                <div class="kv"><div class="k">Total |a|</div><div class="v" id="m-atot">—</div></div>
+              </div>
+              <p class="tiny" id="m-check" style="margin:10px 0 0;color:var(--text-2)">Equation check 2αθ = ω² − ω₀²: run to complete.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Set α = 2.0 rad/s² and read the values at t = 3.0 s (pause there):
+              ω = 6.0 rad/s and θ = 9.0 rad, exactly as the equations predict. Then watch a<sub>c</sub> overtake
+              a<sub>t</sub> during the spin-up, and note a<sub>t</sub> = 0 once the motor cruises.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">With the defaults (<strong>α = 2.0 rad/s²</strong>, target
+          <strong>ω = 12 rad/s</strong>), predict how long the spin-up from rest takes — then check with t = ω/α.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 5" aria-label="Predicted spin-up time in seconds">
+            <span class="muted small">s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Verify all three angular equations at t = 3 s, watch the
+              a<sub>t</sub>-to-a<sub>c</sub> handover, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/angular-kinematics">Angular Acceleration &amp; Angular Equations lesson</a></li>
+                <li><a href="../labs/angular-motion.html">Angular Motion Lab</a> — uniform rotation and v = ωr</li>
+                <li><a href="../labs/centripetal-force.html">Centripetal Force Lab</a> — the forces behind a_c</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

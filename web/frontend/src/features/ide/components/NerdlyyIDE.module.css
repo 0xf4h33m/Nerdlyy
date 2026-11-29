@@ -1481,3 +1481,1289 @@
 @media (max-width: 600px) {
   .variableList > div { grid-template-columns: minmax(5rem, 0.45fr) minmax(0, 1fr); }
 }
+
+/* ---------- refreshed Python workbench UI ---------- */
+
+.workbench {
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.introBand {
+  padding: 1.1rem 0 0.55rem;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.surfaceArt {
+  display: none;
+}
+
+.introTop {
+  align-items: center;
+  gap: 1rem;
+}
+
+.kicker {
+  margin-bottom: 0.35rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+}
+
+.title {
+  max-width: 48rem;
+  font-size: clamp(1.75rem, 2.6vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 680;
+}
+
+.subtitle {
+  max-width: 48rem;
+  margin-top: 0.42rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.quickActions {
+  flex: none;
+  align-items: center;
+}
+
+.ideShell {
+  margin-top: 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 18px 44px rgba(19, 37, 65, 0.12),
+    0 2px 7px rgba(19, 37, 65, 0.05);
+}
+
+.ideToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse-raised);
+}
+
+.toolbarGroup {
+  gap: 0.32rem;
+}
+
+.toolbarGroup:first-child {
+  display: flex;
+  width: 100%;
+  flex: 1 1 100%;
+  padding-bottom: 0.48rem;
+  border-bottom: 1px solid var(--color-border-inverse);
+}
+
+.toolbarGroup + .toolbarGroup {
+  display: flex;
+  width: 100%;
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  gap: 0.32rem;
+  padding-top: 0.45rem;
+}
+
+.ideToolbar :global(button) {
+  min-height: 2.05rem;
+  padding: 0.36rem 0.58rem;
+  border-radius: 7px;
+  font-size: 0.71rem;
+  font-weight: 620;
+  letter-spacing: 0;
+  box-shadow: none;
+  transition:
+    background-color 130ms ease,
+    border-color 130ms ease,
+    color 130ms ease,
+    transform 130ms ease;
+}
+
+.ideToolbar :global(button:active:not(:disabled)) {
+  transform: translateY(1px);
+}
+
+.toolbarGroup:first-child :global(button:nth-child(n + 6)) {
+  min-height: 1.9rem;
+  padding-inline: 0.48rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-inverse-muted);
+}
+
+.toolbarGroup:first-child :global(button:nth-child(n + 6):hover:not(:disabled)) {
+  border-color: var(--color-border-inverse);
+  background: var(--color-blue-pale);
+  color: var(--color-text-inverse);
+}
+
+.toolbarGroup + .toolbarGroup :global(button) {
+  min-height: 1.9rem;
+  padding-inline: 0.48rem;
+  border-color: var(--color-border-inverse);
+  background: transparent;
+  color: var(--color-text-inverse-muted);
+}
+
+.toolbarGroup + .toolbarGroup :global(button:hover:not(:disabled)) {
+  border-color: var(--color-blue);
+  background: var(--color-blue-pale);
+  color: var(--color-text-inverse);
+}
+
+.controlSelect {
+  height: 1.95rem;
+  min-width: 6.1rem;
+  padding-inline: 0.55rem;
+  border-radius: 7px;
+  font-size: 0.7rem;
+}
+
+.statusPill {
+  min-height: 1.9rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--color-border-inverse);
+  border-radius: 7px;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.workspaceGrid {
+  grid-template-columns: 218px minmax(0, 1fr);
+  min-height: 35rem;
+  align-items: stretch;
+}
+
+.explorerPane {
+  min-width: 0;
+  border-right: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse);
+}
+
+.paneHeader {
+  min-height: 2.5rem;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--color-border-inverse);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+}
+
+.fileList {
+  gap: 0.22rem;
+  padding: 0.5rem;
+}
+
+.fileItemBtn {
+  min-height: 2.15rem;
+  padding: 0.45rem 0.58rem;
+  border-radius: 7px;
+  font-size: 0.73rem;
+}
+
+.fileItemBtn:hover {
+  background: var(--color-blue-pale);
+  color: var(--color-text-inverse);
+}
+
+.fileItemBtnActive {
+  border-color: color-mix(in srgb, var(--color-blue) 42%, transparent);
+  border-left: 2px solid var(--color-blue);
+  background: var(--color-blue-pale);
+}
+
+.newFileRow {
+  gap: 0.35rem;
+  padding: 0.55rem;
+  border-top: 1px solid var(--color-border-inverse);
+}
+
+.newFileInput {
+  height: 2rem;
+  border-radius: 7px;
+  font-size: 0.7rem;
+}
+
+.editorPane {
+  min-width: 0;
+  border: 0;
+  background: var(--color-surface-inverse);
+}
+
+.tabStrip {
+  min-height: 2.7rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.55rem;
+  border-bottom: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse-raised);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tabItem {
+  min-height: 2.1rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  flex: none;
+}
+
+.tabItem:has(.tabBtnActive) {
+  border-color: var(--color-border-inverse);
+  background: var(--color-surface-inverse);
+  box-shadow: inset 0 2px 0 var(--color-blue);
+}
+
+.tabItem .tabBtn {
+  min-height: 2rem;
+  padding: 0.4rem 0.72rem;
+  color: var(--color-text-inverse-muted);
+  font-size: 0.7rem;
+}
+
+.tabItem:has(.tabBtnActive) .tabBtn {
+  color: var(--color-text-inverse);
+}
+
+.tabClose {
+  height: 2rem;
+  color: var(--color-text-inverse-muted);
+}
+
+.savedChip {
+  font-size: 0.64rem;
+}
+
+.breadcrumb {
+  min-height: 1.9rem;
+  padding: 0.35rem 0.8rem;
+  border-bottom: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse);
+  font-size: 0.66rem;
+}
+
+.editorCanvas {
+  min-height: 35rem;
+  background: var(--color-surface-inverse);
+}
+
+.editorHost {
+  min-height: 35rem;
+  background: var(--color-surface-inverse);
+}
+
+.terminalDock {
+  border-top: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse);
+}
+
+.terminalHeader {
+  min-height: 2.7rem;
+  padding: 0.35rem 0.65rem;
+  border-bottom: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse-raised);
+}
+
+.terminalTabs {
+  gap: 0.25rem;
+}
+
+.terminalTab {
+  min-height: 2rem;
+  padding: 0.38rem 0.68rem;
+  border-radius: 6px;
+  color: var(--color-text-inverse-muted);
+  font-size: 0.69rem;
+  font-weight: 620;
+}
+
+.terminalTabActive {
+  border-color: var(--color-border-inverse);
+  background: var(--color-blue-pale);
+  color: var(--color-text-inverse);
+}
+
+.terminalActions {
+  gap: 0.3rem;
+}
+
+.terminalMeta {
+  margin-right: 0.4rem;
+  font-size: 0.65rem;
+}
+
+.terminalIconBtn {
+  padding: 0.28rem 0.52rem;
+  border: 1px solid var(--color-border-inverse);
+  border-radius: 6px;
+  font-size: 0.65rem;
+}
+
+.terminalBody {
+  min-height: 9rem;
+  max-height: 15rem;
+}
+
+.consoleOutput {
+  min-height: 9rem;
+  max-height: 15rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--color-surface-inverse);
+  font-size: 0.75rem;
+  line-height: 1.58;
+}
+
+.stdinPanel,
+.debugPanel,
+.variablesPanel {
+  min-height: 9rem;
+  max-height: 15rem;
+  background: var(--color-surface-inverse);
+}
+
+.terminalForm,
+.liveInputRow {
+  padding: 0.48rem 0.7rem;
+  border-top: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse-raised);
+}
+
+.terminalInput,
+.liveInput {
+  height: 2.15rem;
+  border-radius: 7px;
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  border-color: var(--color-border-inverse);
+  font-size: 0.73rem;
+}
+
+.statusBar {
+  min-height: 2rem;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse-raised);
+  gap: 0.35rem 0.9rem;
+  font-size: 0.64rem;
+}
+
+.statusItem {
+  font-size: 0.65rem;
+}
+
+.statusSelect {
+  height: 1.45rem;
+  border-color: var(--color-border-inverse);
+  border-radius: 5px;
+  background: var(--color-surface-inverse);
+  font-size: 0.64rem;
+}
+
+.examplesBar {
+  min-height: 2.65rem;
+  padding: 0.42rem 0.7rem;
+  gap: 0.35rem;
+  border-top: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse-raised);
+}
+
+.examplesLabel {
+  color: var(--color-text-inverse-muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+}
+
+.exampleChip {
+  padding: 0.28rem 0.55rem;
+  border-color: var(--color-border-inverse);
+  border-radius: 6px;
+  color: var(--color-text-inverse-muted);
+  font-size: 0.65rem;
+}
+
+.exampleChip:hover {
+  border-color: var(--color-blue);
+  background: var(--color-blue-pale);
+  color: var(--color-text-inverse);
+}
+
+@media (max-width: 1050px) {
+  .workspaceGrid {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .toolbarGroup:first-child :global(button:nth-child(n + 6)) {
+    display: none;
+  }
+
+  .toolbarGroup + .toolbarGroup {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .container {
+    padding-inline: 0.85rem;
+  }
+
+  .introBand {
+    padding-top: 0.8rem;
+  }
+
+  .introTop {
+    align-items: flex-start;
+  }
+
+  .title {
+    font-size: 1.55rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  .quickActions {
+    width: 100%;
+  }
+
+  .quickActions :global(button) {
+    width: 100%;
+  }
+
+  .ideShell {
+    margin-top: 0.65rem;
+    border-radius: 11px;
+  }
+
+  .ideToolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.45rem;
+  }
+
+  .toolbarGroup:first-child {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.42rem;
+    scrollbar-width: thin;
+  }
+
+  .toolbarGroup + .toolbarGroup {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-top: 0.42rem;
+    scrollbar-width: thin;
+  }
+
+  .workspaceGrid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .explorerPane {
+    max-height: 10.5rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border-inverse);
+  }
+
+  .fileList {
+    overflow: auto;
+  }
+
+  .editorCanvas,
+  .editorHost {
+    min-height: 27rem;
+  }
+
+  .terminalBody,
+  .consoleOutput {
+    min-height: 8rem;
+    max-height: 13rem;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ideToolbar :global(button) {
+    transition: none;
+  }
+}
+
+.compactControlLabel {
+  align-self: center;
+  color: var(--color-text-inverse-muted);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ideToolbar :global(button),
+.ideToolbar select,
+.ideToolbar label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .toolbarGroup:first-child,
+  .toolbarGroup + .toolbarGroup {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+
+  .toolbarGroup:first-child :global(button:nth-child(n + 6)) {
+    display: inline-flex;
+  }
+
+  .toolbarGroup + .toolbarGroup .compactControlLabel {
+    font-size: 0.6rem;
+  }
+
+  .toolbarGroup + .toolbarGroup :global(button) {
+    flex: 0 0 auto;
+  }
+
+  .toolbarGroup + .toolbarGroup .controlSelect {
+    min-width: 5.7rem;
+  }
+
+}
+
+@media (max-width: 1050px) {
+  .toolbarGroup:first-child {
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+
+  .toolbarGroup:first-child :global(button:nth-child(n + 6)) {
+    display: inline-flex;
+  }
+
+  .toolbarGroup + .toolbarGroup {
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+}
+
+@media (min-width: 761px) {
+  .workspaceGrid {
+    min-height: 28rem;
+  }
+
+  .editorCanvas,
+  .editorHost {
+    min-height: 28rem;
+  }
+}
+
+/* VS Code-style activity rail and embedded workspace mode. */
+.workspaceGrid {
+  grid-template-columns: 42px 218px minmax(0, 1fr);
+}
+
+.workspaceGridExplorerClosed {
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+
+.activityBar {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.25rem;
+  border-right: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse-raised);
+}
+
+.activityBar button {
+  display: grid;
+  width: 2.2rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-inverse-muted);
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+
+.activityBar button:hover {
+  background: var(--color-blue-pale);
+  color: var(--color-text-inverse);
+}
+
+.activityBar button[aria-pressed='true'] {
+  border-left-color: var(--color-blue);
+  color: var(--color-text-inverse);
+  background: color-mix(in srgb, var(--color-blue) 12%, transparent);
+}
+
+.activityBar button:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 1px;
+}
+
+.ideShell[data-studio-theme='warm-light'] .activityBar {
+  border-right-color: var(--color-border);
+}
+
+.ideShell[data-studio-theme='warm-light'] .activityBar button {
+  color: var(--color-text-secondary);
+}
+
+.ideShell[data-studio-theme='warm-light'] .activityBar button[aria-pressed='true'] {
+  color: var(--color-navy);
+}
+
+.workbenchEmbedded {
+  padding: 0;
+}
+
+.workbenchEmbedded .introBand {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.workbenchEmbedded .introTop {
+  display: none;
+}
+
+.workbenchEmbedded .container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.workbenchEmbedded .ideShell {
+  margin: 0;
+  border-radius: 14px;
+}
+
+@media (max-width: 1050px) {
+  .workspaceGrid {
+    grid-template-columns: 42px 190px minmax(0, 1fr);
+  }
+
+  .workspaceGridExplorerClosed {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .workspaceGrid,
+  .workspaceGridExplorerClosed {
+    grid-template-columns: 38px minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .activityBar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    gap: 0.3rem;
+    padding-inline: 0.15rem;
+  }
+
+  .activityBar button {
+    width: 2.05rem;
+    height: 2.15rem;
+  }
+
+  .explorerPane {
+    grid-column: 2;
+    grid-row: 1;
+    max-height: 9rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border-inverse);
+  }
+
+  .editorPane {
+    grid-column: 2;
+    grid-row: 2;
+    border-bottom: 0;
+  }
+
+  .workspaceGridExplorerClosed .editorPane {
+    grid-row: 1;
+  }
+
+  .workbenchEmbedded .workspaceGrid,
+  .workbenchEmbedded .workspaceGridExplorerClosed {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+}
+
+.workbench {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.7), rgba(247, 245, 240, 0.7)),
+    var(--asset-developer-light);
+  background-size: cover;
+}
+
+.introBand {
+  background-image:
+    radial-gradient(50rem 26rem at 8% 92%, rgba(255, 107, 80, 0.07), transparent 68%),
+    linear-gradient(rgba(247, 245, 240, 0.68), rgba(247, 245, 240, 0.68)),
+    var(--asset-developer-light);
+  background-size: cover;
+}
+
+:global(html[data-theme='dark']) .workbench {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.48), rgba(10, 20, 34, 0.48)),
+    var(--asset-developer-dark);
+}
+
+:global(html[data-theme='dark']) .introBand {
+  border-bottom-color: #2b4059;
+  background-image:
+    radial-gradient(50rem 26rem at 8% 92%, rgba(255, 107, 80, 0.06), transparent 68%),
+    linear-gradient(rgba(10, 20, 34, 0.6), rgba(10, 20, 34, 0.6)),
+    var(--asset-developer-dark);
+}
+
+.consoleEmpty {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.38rem;
+  padding: 1.25rem;
+  color: var(--color-text-inverse-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.consoleEmpty img {
+  display: block;
+  width: clamp(4.25rem, 8vw, 5.5rem);
+  height: 4.25rem;
+  margin-bottom: 0.25rem;
+  object-fit: contain;
+  opacity: 0.82;
+}
+
+.consoleEmpty strong {
+  color: var(--color-text-inverse);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.consoleEmpty span {
+  max-width: 26rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+
+/* Single-baseline, VS Code-inspired command bar. Keep the frequently used
+   actions together; secondary commands collapse to clearly titled icon targets. */
+.ideToolbar {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-height: 3.15rem;
+  padding: 0.34rem 0.55rem;
+  overflow: hidden;
+}
+
+.ideToolbar .toolbarGroup {
+  display: flex;
+  min-width: 0;
+  min-height: 2.1rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0;
+  border: 0;
+}
+
+.ideToolbar .toolbarGroup:first-child {
+  width: auto;
+  flex: 1 1 auto;
+  overflow: visible;
+  justify-content: flex-start;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup {
+  width: auto;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  overflow: visible;
+  gap: 0.2rem;
+}
+
+.ideToolbar :global(button):not(.toolbarIconAction) {
+  display: inline-flex;
+  height: 2rem;
+  min-height: 2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.48rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ideToolbar .toolbarIconAction {
+  display: inline-flex;
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  min-height: 2rem;
+  flex: 0 0 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 !important;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+.ideToolbar .toolbarIconAction > span:first-child {
+  display: none;
+}
+
+.ideToolbar .toolbarIconAction > span:last-child {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  place-items: center;
+}
+
+.ideToolbar .toolbarIconAction svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.ideToolbar .compactControlLabel {
+  display: inline-flex;
+  height: 2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-inline: 0.12rem 0;
+  font-size: 0.61rem;
+  line-height: 1;
+}
+
+.ideToolbar .controlSelect {
+  width: 6.8rem;
+  min-width: 0;
+  max-width: 6.8rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  padding-inline: 0.4rem;
+  border-radius: 6px;
+  font-size: 0.66rem;
+  line-height: 1;
+}
+
+.ideToolbar #studio-font-select {
+  width: 4.25rem;
+  max-width: 4.25rem;
+}
+
+.ideToolbar .statusPill {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.42rem;
+  border-radius: 6px;
+  font-size: 0.63rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ideToolbar .statusPill > span {
+  max-width: 6.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ideToolbar .runningAnimation {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.ideToolbar :global(button:focus-visible),
+.ideToolbar select:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1150px) {
+  .ideToolbar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 0.24rem;
+  }
+
+  .ideToolbar .toolbarGroup:first-child,
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    padding-top: 0.24rem;
+    border-top: 1px solid var(--color-border-inverse);
+  }
+}
+
+@media (max-width: 760px) {
+  .ideToolbar {
+    align-items: stretch;
+    gap: 0.2rem;
+    padding: 0.36rem;
+  }
+
+  .ideToolbar .toolbarGroup:first-child,
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    overflow: visible;
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+    max-width: 100%;
+  }
+
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    border-top: 0;
+    padding-top: 0.15rem;
+  }
+}
+
+
+/* Keep the right-side settings group at its intrinsic width on one line. */
+.ideToolbar .toolbarGroup + .toolbarGroup {
+  flex: 0 0 auto;
+  max-width: max-content;
+  gap: 0.16rem;
+}
+
+.ideToolbar .controlSelect {
+  width: 6rem !important;
+  min-width: 6rem !important;
+  max-width: 6rem !important;
+  padding-inline: 0.3rem;
+}
+
+.ideToolbar #studio-font-select {
+  width: 4rem !important;
+  min-width: 4rem !important;
+  max-width: 4rem !important;
+}
+
+.ideToolbar .statusPill {
+  max-width: 7.2rem;
+  padding-inline: 0.35rem;
+}
+
+
+/* Native selects need explicit global-ID sizing inside the CSS module. */
+.ideToolbar :global(#studio-theme-select) {
+  width: 5.5rem !important;
+  min-width: 5.5rem !important;
+  max-width: 5.5rem !important;
+}
+
+.ideToolbar :global(#studio-font-select) {
+  width: 4rem !important;
+  min-width: 4rem !important;
+  max-width: 4rem !important;
+}
+
+.ideToolbar .toolbarGroup:first-child {
+  gap: 0.13rem;
+}
+
+/* Minimal command bar: primary execution first, panel controls second,
+   preferences tucked into one compact disclosure. */
+.ideToolbar {
+  position: relative;
+  display: flex;
+  min-height: 3.35rem;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  overflow: visible;
+  background: var(--color-surface-inverse-raised);
+}
+
+.ideToolbar .toolbarGroup,
+.ideToolbar .toolbarGroup:first-child,
+.ideToolbar .toolbarGroup + .toolbarGroup {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  min-height: 2.15rem;
+  flex: 0 0 auto;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.28rem;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup {
+  margin-left: auto;
+  gap: 0.2rem;
+}
+
+.ideToolbar :global(button) {
+  display: inline-flex;
+  height: 2.15rem;
+  min-height: 2.15rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 0.72rem;
+  border-radius: 0.48rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+.ideToolbar .toolbarIconAction {
+  width: 2.15rem;
+  min-width: 2.15rem;
+  height: 2.15rem;
+  min-height: 2.15rem;
+  flex: 0 0 2.15rem;
+  gap: 0;
+  padding: 0 !important;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-inverse-muted);
+}
+
+.ideToolbar .toolbarIconAction > span:first-child {
+  display: none;
+}
+
+.ideToolbar .toolbarIconAction > span:last-child {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.ideToolbar .toolbarIconAction svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.8;
+}
+
+.ideToolbar .toolbarIconAction:hover:not(:disabled),
+.ideToolbar .toolbarIconActive {
+  border-color: var(--color-border-inverse);
+  background: rgba(141, 181, 244, 0.12);
+  color: var(--color-text-inverse);
+}
+
+.ideToolbar .editorSettings {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.ideToolbar .settingsTrigger {
+  display: inline-flex;
+  height: 2.15rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 0.48rem;
+  color: var(--color-text-inverse-muted);
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 600;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.ideToolbar .settingsTrigger::-webkit-details-marker {
+  display: none;
+}
+
+.ideToolbar .settingsTrigger:hover,
+.ideToolbar .editorSettings[open] .settingsTrigger {
+  border-color: var(--color-border-inverse);
+  background: rgba(141, 181, 244, 0.12);
+  color: var(--color-text-inverse);
+}
+
+.ideToolbar .settingsPopover {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  z-index: 80;
+  display: grid;
+  width: min(17rem, calc(100vw - 2rem));
+  gap: 0.8rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border-inverse);
+  border-radius: 0.7rem;
+  background: var(--color-surface-inverse-raised);
+  color: var(--color-text-inverse);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.ideToolbar .settingsField {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--color-text-inverse-muted);
+  font-size: 0.69rem;
+  font-weight: 600;
+}
+
+.ideToolbar .settingsField .controlSelect {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 2.15rem;
+  border: 1px solid var(--color-border-inverse);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: 0.75rem;
+}
+
+.ideToolbar .settingsToggle {
+  display: flex;
+  width: 100%;
+  height: 2.1rem;
+  min-height: 2.1rem;
+  justify-content: space-between;
+  padding: 0 0.6rem;
+  border: 1px solid var(--color-border-inverse);
+  background: transparent;
+  color: var(--color-text-inverse);
+  font-size: 0.73rem;
+}
+
+.ideToolbar .settingsToggle > span:last-child {
+  color: var(--color-sky);
+}
+
+.ideShell[data-studio-theme='warm-light'] .ideToolbar .settingsPopover {
+  border-color: var(--color-border-strong);
+  background: var(--surface-raised);
+  color: var(--color-navy);
+  box-shadow: 0 14px 36px rgba(19, 37, 65, 0.16);
+}
+
+.ideShell[data-studio-theme='warm-light'] .ideToolbar .settingsField,
+.ideShell[data-studio-theme='warm-light'] .ideToolbar .settingsTrigger {
+  color: var(--color-text-secondary);
+}
+
+.ideShell[data-studio-theme='warm-light'] .ideToolbar .settingsField .controlSelect {
+  border-color: var(--color-border-strong);
+  background: var(--color-warm-white);
+  color: var(--color-navy);
+}
+
+.ideShell[data-studio-theme='warm-light'] .ideToolbar .settingsToggle {
+  border-color: var(--color-border-strong);
+  color: var(--color-navy);
+}
+
+.ideToolbar :global(button:focus-visible),
+.ideToolbar .settingsTrigger:focus-visible,
+.ideToolbar select:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .ideToolbar {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.45rem;
+  }
+
+  .ideToolbar .toolbarGroup,
+  .ideToolbar .toolbarGroup:first-child,
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    max-width: 100%;
+    flex: 0 0 auto;
+    gap: 0.12rem;
+  }
+
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    margin-left: 0;
+  }
+  .ideToolbar .toolbarGroup:first-child {
+    flex: 1 1 auto;
+  }
+}
+
+/* Override legacy fixed select widths now that editor preferences live in a popover. */
+.ideToolbar .settingsPopover :global(#studio-theme-select),
+.ideToolbar .settingsPopover :global(#studio-font-select) {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}

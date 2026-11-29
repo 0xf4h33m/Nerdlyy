@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Thin Lens Optics Lab — build ray diagrams for converging and diverging lenses with live image characterization.">
+<title>Thin Lens Optics Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Thin Lens Optics Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Thin Lens Optics Lab — build ray diagrams for converging and diverging lenses with live image characterization.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Thin Lens Optics Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Thin Lens Optics Lab — build ray diagrams for converging and diverging lenses with live image characterization.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/optics.js"></script>
+<script defer src="../js/labs/optics.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Thin Lens Optics Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module H · Optics</span>
+      </div>
+      <h1>Thin Lens Optics Lab</h1>
+      <p class="desc">Move the object, change the focal length, switch between converging and diverging lenses — and
+      watch all three principal rays rebuild the image instantly, with its position, size and character computed from
+      the thin-lens equation.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/wave-nature-light">Lesson: Wave nature of light</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Three rays are enough to locate any thin-lens image, because each one has a completely predictable path: a
+      ray parallel to the axis passes through the far focus (or appears to come from it), a ray through the optical
+      centre goes straight, and a ray through the near focus emerges parallel. Where the rays — or their backward
+      extensions — cross, the image forms.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Thin lens equation (signs: f &gt; 0 converging, d<sub>i</sub> &gt; 0 real)</span>1/f = 1/d<sub>o</sub> + 1/d<sub>i</sub></div>
+        <div class="eq"><span class="what">Image distance solved</span>d<sub>i</sub> = f d<sub>o</sub> / (d<sub>o</sub> − f)</div>
+        <div class="eq"><span class="what">Magnification</span>m = −d<sub>i</sub>/d<sub>o</sub> = h<sub>i</sub>/h<sub>o</sub></div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Thin lens (thickness ≪ f), paraxial rays (small angles), uniform medium
+        (air), ideal lens with no aberrations. The special case d<sub>o</sub> = f is detected and reported honestly as
+        “image at infinity” instead of producing a division by zero.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Ray diagram of the thin lens"></canvas>
+            <div class="sim-badge" id="sim-badge">—</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="type"><span class="field-label"><span class="name">Lens type</span></span>
+                <select class="select-input" id="type">
+                  <option value="converging" selected>Converging (f &gt; 0)</option>
+                  <option value="diverging">Diverging (f &lt; 0)</option>
+                </select></label>
+              <label class="field" for="f"><span class="field-label"><span class="name">Focal length |f|</span><span class="val" id="f-val">10 cm</span></span>
+                <input type="range" id="f" min="5" max="50" step="1" value="10"></label>
+              <label class="field" for="do"><span class="field-label"><span class="name">Object distance d<sub>o</sub></span><span class="val" id="do-val">15 cm</span></span>
+                <input type="range" id="do" min="5" max="100" step="1" value="15"></label>
+              <label class="field" for="h"><span class="field-label"><span class="name">Object height</span><span class="val" id="h-val">4.0 cm</span></span>
+                <input type="range" id="h" min="1" max="10" step="0.5" value="4"></label>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Image (computed)</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Image distance d<sub>i</sub></div><div class="v" id="m-di">—</div></div>
+                <div class="kv"><div class="k">Magnification m</div><div class="v" id="m-m">—</div></div>
+                <div class="kv"><div class="k">Image height</div><div class="v" id="m-hi">—</div></div>
+              </div>
+              <p class="small" id="m-nature" style="margin:10px 0 0" aria-live="polite">—</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Try these five setups</h3></div>
+            <div class="panel-body">
+              <ol class="small muted" style="margin:0;padding-left:18px;display:grid;gap:7px">
+                <li>d<sub>o</sub> = 25 cm &gt; 2f → real, inverted, reduced (the camera)</li>
+                <li>d<sub>o</sub> = 15 cm (between f and 2f) → real, inverted, magnified (the projector)</li>
+                <li>d<sub>o</sub> = 10 cm = f → image at infinity (watch the parallel rays)</li>
+                <li>d<sub>o</sub> = 5 cm &lt; f → virtual, upright, magnified (the magnifying glass)</li>
+                <li>Diverging lens, any d<sub>o</sub> → virtual, upright, reduced (the peephole)</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">Set a converging lens with <strong>f = 10 cm</strong> and the object at
+          <strong>d<sub>o</sub> = 15 cm</strong>. Predict the magnification |m| = d<sub>i</sub>/d<sub>o</sub>, then check.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 2" aria-label="Predicted magnification">
+            <span class="muted small">×</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Walk through all five setups listed beside the diagram, then
+              pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/wave-nature-light">Wave nature of light lesson</a> — interference, diffraction, polarization</li>
+                <li><a href="/physics/lessons/wave-propagation">Waves &amp; vibrations lesson</a> — the wave side of light</li>
+                <li><a href="/physics/labs">Full laboratory catalogue</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

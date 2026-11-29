@@ -1,23 +1,21 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../src/lib/seo';
 import Link from 'next/link';
-import { ArrowRight, Atom, Code2, GraduationCap, Layers3 } from 'lucide-react';
+import { ArrowRight, Atom, Code2, GraduationCap, Layers3, Sigma } from 'lucide-react';
 import { ButtonLink } from '../../src/components/ui/Button';
+import mathsArtwork from '../../../../assets/educational/equations/nerdlyy-edu-eq-quadratic-formula.svg';
 import styles from './Subjects.module.css';
 
-export const metadata: Metadata = {
-  title: 'Subjects',
-  description: 'Explore the complete Physics and Computer Science learning tracks in Nerdlyy.',
-};
+export const metadata = createSeoMetadata({ title: 'Explore Subjects', description: 'Explore interactive Physics, Mathematics, and Computer Science learning tracks, with visual lessons, practical labs, and coding challenges.', path: '/subjects' });
 
 export default function SubjectsPage() {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
         <header className={styles.heading}>
-          <span className={styles.eyebrow}>Two subjects · One learning platform</span>
+          <span className={styles.eyebrow}>Three subjects · One learning platform</span>
           <h1>Choose what you want to understand.</h1>
           <p>
-            Full Physics and Computer Science learning environments, with interactive lessons,
+            Full Physics, Maths and Computer Science learning environments, with interactive lessons,
             practical labs and a browser-based Python IDE.
           </p>
         </header>
@@ -46,6 +44,34 @@ export default function SubjectsPage() {
               <div className={styles.subLinks}>
                 <Link href="/physics/labs">Interactive laboratories</Link>
                 <Link href="/physics/curriculum">Full curriculum</Link>
+              </div>
+            </div>
+          </article>
+
+          <article className={styles.subjectCard}>
+            <div className={styles.artwork + ' ' + styles.artworkMaths}>
+              <img src={mathsArtwork.src} alt="" />
+              <span className={styles.icon}><Sigma size={22} /></span>
+            </div>
+            <div className={styles.cardBody}>
+              <span className={styles.cardKicker}>Reason, model and prove</span>
+              <h2>Maths</h2>
+              <p>
+                A complete Class 11 Punjab Board path through number systems, matrices, sequences,
+                trigonometry and inverse trigonometry, with worked examples and interactive models.
+              </p>
+              <div className={styles.stats}>
+                <div><strong>14</strong><span>Chapters</span></div>
+                <div><strong>70</strong><span>Lessons</span></div>
+                <div><strong>30</strong><span>Lab models</span></div>
+              </div>
+              <ButtonLink to="/maths" size="lg" icon={<ArrowRight size={17} />}>
+                Explore Maths
+              </ButtonLink>
+              <div className={styles.subLinks}>
+                <Link href="/maths/labs">Maths Labs · 30 experiments</Link>
+                <Link href="/maths/formulas">Formula library</Link>
+                <Link href="/maths/curriculum">Full curriculum</Link>
               </div>
             </div>
           </article>
@@ -82,7 +108,7 @@ export default function SubjectsPage() {
         <section className={styles.shared}>
           <div className={styles.sharedCopy}>
             <span className={styles.eyebrow}>Learn together</span>
-            <h2>Both subjects connect to the same Nerdlyy ecosystem.</h2>
+            <h2>All three subjects connect to the same Nerdlyy ecosystem.</h2>
             <p>Use Teacher, keep your learning streak, and compete with other learners.</p>
           </div>
           <div className={styles.sharedLinks}>

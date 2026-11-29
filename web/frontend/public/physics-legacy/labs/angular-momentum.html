@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Angular Momentum Lab — a skater pulls their arms in and ω rises so L = Iω stays constant; drop a spinning disc on another and check I₁ω₁ = (I₁+I₂)ω₂.">
+<title>Angular Momentum Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Angular Momentum Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Angular Momentum Lab — a skater pulls their arms in and ω rises so L = Iω stays constant; drop a spinning disc on another and check I₁ω₁ = (I₁+I₂)ω₂.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular Momentum Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Angular Momentum Lab — a skater pulls their arms in and ω rises so L = Iω stays constant; drop a spinning disc on another and check I₁ω₁ = (I₁+I₂)ω₂.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/angular-momentum.js"></script>
+<script defer src="../js/labs/angular-momentum.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Angular Momentum Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 3 · Circular &amp; Rotational Motion</span>
+      </div>
+      <h1>Angular Momentum Lab</h1>
+      <p class="desc">A spinning skater pulls their arms in: watch I fall and ω rise so that L = Iω stays perfectly
+      constant. Then drop one spinning disc onto another and check the rotating collision rule
+      I₁ω₁ = (I₁+I₂)ω₂ — with the energy audit that goes with it.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/angular-momentum">Lesson: Angular Momentum &amp; Its Conservation</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Angular momentum L = Iω is the rotational twin of linear momentum, and like it, L is conserved whenever no
+      <em>external torque</em> acts — a weaker demand than “no force”. A skater who pulls her arms in changes her own
+      moment of inertia; with L locked, halving I must double ω. The same law runs the disc drop: one spinning disc
+      falls onto another, friction welds them into a single rotator, and the shared final speed follows from
+      conservation of L. In both cases angular momentum is the banker you can trust — kinetic energy is not, and must
+      be audited separately.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Angular momentum</span>L = I ω&nbsp; (kg·m²/s)&nbsp;·&nbsp; L = m v r for a point mass</div>
+        <div class="eq"><span class="what">Conservation (Στ_ext = 0)</span>I₁ ω₁ = I₂ ω₂</div>
+        <div class="eq"><span class="what">Rotating collision (coupled discs)</span>ω' = (I₁ω₁ + I₂ω₂) / (I₁ + I₂)</div>
+        <div class="eq"><span class="what">Energy audit</span>KE = ½Iω² — changes when L does not (muscles pay, or friction heats)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Frictionless pivot and bearings (zero external torque about the spin
+        axis), rigid bodies, all rotation about one fixed axis. The skater’s I is modelled as sliding smoothly between
+        2.4 kg·m² (arms wrapped in) and 4.8 kg·m² (arms fully out) — the lesson’s worked values. The disc coupling is
+        the rotational twin of a perfectly inelastic collision: L conserved, KE not.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Spinning skater or coupled discs with conserved L readout"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>The conservation ledger</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of I, omega and L against event time"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="btn-row" style="margin-bottom:8px">
+                <button class="btn btn-primary btn-sm" id="mode-skater" type="button">Skater</button>
+                <button class="btn btn-ghost btn-sm" id="mode-drop" type="button">Disc drop</button>
+              </div>
+              <div id="skater-controls">
+                <label class="field" for="w0"><span class="field-label"><span class="name">Initial spin ω₀</span><span class="val" id="w0-val">10 rad/s</span></span>
+                  <input type="range" id="w0" min="2" max="20" step="0.5" value="10"></label>
+                <label class="field" for="arm"><span class="field-label"><span class="name">Arms (I follows)</span><span class="val" id="arm-val">out — I = 4.8 kg·m²</span></span>
+                  <input type="range" id="arm" min="0" max="1" step="0.01" value="1"></label>
+                <p class="tiny muted" style="margin:6px 0 0">Press Run to lock L, then drag the arms slider live:
+                pulling in halves I (4.8 → 2.4 kg·m²) and ω answers.</p>
+              </div>
+              <div id="drop-controls" style="display:none">
+                <label class="field" for="I1"><span class="field-label"><span class="name">Lower disc inertia I₁</span><span class="val" id="I1-val">2.0 kg·m²</span></span>
+                  <input type="range" id="I1" min="0.5" max="5" step="0.1" value="2"></label>
+                <label class="field" for="w1"><span class="field-label"><span class="name">Lower disc spin ω₁</span><span class="val" id="w1-val">8.0 rad/s</span></span>
+                  <input type="range" id="w1" min="1" max="15" step="0.5" value="8"></label>
+                <label class="field" for="I2"><span class="field-label"><span class="name">Dropped disc inertia I₂</span><span class="val" id="I2-val">3.0 kg·m²</span></span>
+                  <input type="range" id="I2" min="0.5" max="5" step="0.1" value="3"></label>
+                <p class="tiny muted" style="margin:6px 0 0">Run drops the upper disc (at rest) onto the spinning
+                one; friction couples them into a single rotator.</p>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Moment of inertia I</div><div class="v" id="m-i">—</div></div>
+                <div class="kv hl"><div class="k">Angular velocity ω</div><div class="v" id="m-w">—</div></div>
+                <div class="kv ok"><div class="k">Angular momentum L</div><div class="v" id="m-l">—</div></div>
+                <div class="kv"><div class="k">Rotational KE</div><div class="v" id="m-ke">—</div></div>
+                <div class="kv"><div class="k">Spin period T</div><div class="v" id="m-t">—</div></div>
+                <div class="kv warn" id="m-dke-row" style="display:none"><div class="k">KE lost to heat</div><div class="v" id="m-dke">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Skater mode: run at ω₀ = 10 rad/s with arms out, then pull in slowly and
+            watch the L readout hold at 48 kg·m²/s while ω climbs to 20 rad/s — and KE double from 240 J to 480 J.
+            Whose muscles paid for that? Then try the disc drop with I₁ = I₂.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">A skater spins at <strong>ω = 10 rad/s</strong> with
+          <strong>I = 4.8 kg·m²</strong>, then pulls in to <strong>I = 2.4 kg·m²</strong>. Predict her new angular
+          velocity, then check with I₁ω₁ = I₂ω₂.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 20" aria-label="Predicted new angular velocity in radians per second">
+            <span class="muted small">rad/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Do the arms-in doubling, verify the disc-drop rule with two
+              different I₂ values, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/angular-momentum">Angular Momentum &amp; Its Conservation lesson</a></li>
+                <li><a href="../labs/flywheel.html">Flywheel &amp; Gyroscope Lab</a> — L put to work</li>
+                <li><a href="../labs/moment-of-inertia.html">Moment of Inertia Lab</a> — where I comes from</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

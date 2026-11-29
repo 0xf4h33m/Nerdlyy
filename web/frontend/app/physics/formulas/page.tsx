@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../../src/lib/seo';
 import { PhysicsFormulaReference } from '../../../src/features/physics/components/PhysicsFormulaReference';
 
-export const metadata: Metadata = {
-  title: 'Physics Formula Sheet — Nerdlyy',
-  description: 'Search equations from the complete Intermediate Physics syllabus.',
-};
+export const metadata = createSeoMetadata({ title: 'Physics Formula Sheet', description: 'Find and understand equations from the Intermediate Physics syllabus, with a searchable formula reference.', path: '/physics/formulas' });
 
 export default function PhysicsFormulasRoute() {
   return <PhysicsFormulaReference />;

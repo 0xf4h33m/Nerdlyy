@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Countdown Pulse</title>
+<style>
+.ring{transform-origin:210px 140px;animation:ring-pulse 1.3s ease-out infinite}@keyframes ring-pulse{0%,100%{transform:scale(.97);opacity:.8}50%{transform:scale(1.03);opacity:1}}
+@media (prefers-reduced-motion: reduce) { .motion { animation: none !important; transform: none !important; opacity: 1 !important; } }
+</style><circle class="motion ring" cx="210" cy="140" r="91" fill="#F0F5FC" stroke="#8DB5F4" stroke-width="7"/><circle cx="210" cy="140" r="67" fill="#FFFFFF" stroke="#172747" stroke-width="5"/><path d="M210 94v49l31 18" fill="none" stroke="#FF6B50" stroke-width="9" stroke-linecap="round"/><path d="M186 26h48M210 26v16" stroke="#172747" stroke-width="7" stroke-linecap="round"/></svg>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Thermistor & LDR Lab — heat a thermistor, shine on an LDR and watch resistance curves bend, then wire either sensor into a potential divider.">
+<title>Thermistor &amp; LDR Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Thermistor &amp; LDR Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Thermistor & LDR Lab — heat a thermistor, shine on an LDR and watch resistance curves bend, then wire either sensor into a potential divider.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Thermistor &amp; LDR Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Thermistor & LDR Lab — heat a thermistor, shine on an LDR and watch resistance curves bend, then wire either sensor into a potential divider.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/components.js"></script>
+<script defer src="../js/labs/components.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Thermistor &amp; LDR Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Thermistor &amp; LDR Lab</h1>
+      <p class="desc">Heat a thermistor, shine light on an LDR and watch their resistance curves bend — then wire
+      either sensor into a potential divider and read the output voltage.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/thermistor-ldr">Lesson: Thermistors, LDRs &amp; Non-Ohmic Components</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Some components refuse to sit on a straight V–I line — and two of them are so useful that they anchor the
+      whole sensor industry. The <strong>NTC thermistor</strong> is a semiconductor whose resistance <em>falls</em>
+      steeply as temperature rises: warmth shakes loose far more charge carriers than the lattice scattering removes.
+      The <strong>LDR</strong> (light-dependent resistor) does the same trick with photons: bright light frees
+      carriers and the resistance drops from megohms in the dark to a few hundred ohms in daylight.</p>
+      <p>A changing resistance becomes useful the moment you put it in a <strong>potential divider</strong>: fix
+      resistor R₁ in one arm, the sensor in the other, and the output voltage across the sensor becomes
+      V<sub>out</sub> = V·R<sub>sensor</sub>/(R₁ + R<sub>sensor</sub>). Warm the thermistor, R<sub>sensor</sub> falls,
+      V<sub>out</sub> falls — a temperature-to-voltage converter that a computer or alarm circuit can read.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">NTC thermistor</span>R falls as T rises (steeply, non-linearly)</div>
+        <div class="eq"><span class="what">LDR</span>R falls as light level (lux) rises</div>
+        <div class="eq"><span class="what">Potential divider</span>V<sub>out</sub> = V · R<sub>2</sub> / (R₁ + R₂)</div>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium">
+            <canvas id="sim-canvas" style="width:100%;height:280px" aria-label="Sensor on the bench with heat or light applied"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Resistance curve</h3><span class="tiny muted" id="graph-cap">R versus temperature</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Sensor resistance curve"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="btn-row" style="margin-bottom:10px">
+                <button class="btn btn-primary btn-sm" id="btn-thermistor" type="button">Thermistor</button>
+                <button class="btn btn-ghost btn-sm" id="btn-ldr" type="button">LDR</button>
+                <button class="btn btn-ghost btn-sm" id="btn-divider" type="button">Divider circuit</button>
+              </div>
+              <div class="field" id="field-T">
+                <span class="field-label"><span class="name">Temperature</span><span class="val" id="T-val">25 °C</span></span>
+                <input type="range" id="T" min="0" max="100" step="1" value="25" style="width:100%">
+              </div>
+              <div class="field" id="field-lux">
+                <span class="field-label"><span class="name">Light level</span><span class="val" id="lux-val">10 lux</span></span>
+                <input type="range" id="lux" min="-1" max="5" step="0.25" value="1" style="width:100%">
+              </div>
+              <div class="field" id="field-R1">
+                <span class="field-label"><span class="name">Fixed resistor R₁</span><span class="val" id="R1-val">10 kΩ</span></span>
+                <input type="range" id="R1" min="1" max="100" step="1" value="10" style="width:100%">
+              </div>
+              <div class="field" id="field-V">
+                <span class="field-label"><span class="name">Supply voltage V</span><span class="val" id="V-val">9 V</span></span>
+                <input type="range" id="V" min="1" max="12" step="0.5" value="9" style="width:100%">
+              </div>
+              <div class="field" id="field-sensor">
+                <span class="field-label"><span class="name">Sensor in divider</span></span>
+                <select class="num-input" id="sensor" style="width:100%">
+                  <option value="thermistor" selected>Thermistor</option>
+                  <option value="ldr">LDR</option>
+                </select>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="note note-warn"><strong>Try this:</strong> in divider mode with the thermistor, sweep the
+              temperature from 0 °C to 100 °C and watch V<sub>out</sub> fall. Then pick R₁ to centre the swing around
+              mid-range temperatures — that is the whole art of divider design.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv"><span>Temperature</span><b id="m-t">—</b></div>
+              <div class="kv"><span>Light level</span><b id="m-lux">—</b></div>
+              <div class="kv"><span>Sensor resistance</span><b id="m-r">—</b></div>
+              <div class="kv"><span>Divider output V<sub>out</sub></span><b id="m-vout">—</b></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Predict before you measure</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Set up the divider, then predict the output voltage
+              V<sub>out</sub> = V·R<sub>sensor</sub>/(R₁+R<sub>sensor</sub>) in volts.</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="Your prediction (V)">
+                <button class="btn btn-ghost btn-sm" id="predict-btn" type="button">Check</button>
+              </div>
+              <div class="ask-result" id="predict-result" aria-live="polite"></div>
+              <p class="tiny muted" style="margin-bottom:0">V<sub>out</sub> = V · R₂/(R₁ + R₂)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand what you saw</h2>
+      <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+      <div class="btn-row" style="padding:6px 0 26px"><button class="btn btn-ghost" id="complete-btn" type="button"></button></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -6,6 +6,9 @@ export type BrainErrorCode =
   | 'REQUEST_CANCELLED'
   | 'BUDGET_EXCEEDED'
   | 'PROVIDER_UNAVAILABLE'
+  | 'PROVIDER_AUTH_FAILED'
+  | 'PROVIDER_MODEL_NOT_FOUND'
+  | 'PROVIDER_REQUEST_REJECTED'
   | 'PROVIDER_TIMEOUT'
   | 'RATE_LIMITED'
   | 'INVALID_MODEL_OUTPUT'
@@ -14,15 +17,23 @@ export type BrainErrorCode =
   | 'PERSISTENCE_UNAVAILABLE'
   | 'INTERNAL_ERROR';
 
+export interface BrainErrorOptions extends ErrorOptions {
+  /** Safe, structured diagnostics only. Never store prompts, credentials, or provider response bodies here. */
+  readonly details?: Readonly<Record<string, string | number | boolean | null>>;
+}
+
 export class BrainError extends Error {
+  readonly details: Readonly<Record<string, string | number | boolean | null>>;
+
   constructor(
     readonly code: BrainErrorCode,
     message: string,
     readonly retryable = false,
-    options?: ErrorOptions,
+    options?: BrainErrorOptions,
   ) {
     super(message, options);
     this.name = 'BrainError';
+    this.details = options?.details ?? {};
   }
 }
 

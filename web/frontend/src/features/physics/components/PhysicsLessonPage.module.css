@@ -164,3 +164,16 @@
   .lessonVisualPair { grid-template-columns: minmax(0, 1fr); }
   .lessonVisualPair img { max-height: 13rem; }
 }
+
+.hero {
+  background-image:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.9), rgba(238, 245, 255, 0.86) 72%, rgba(255, 240, 236, 0.8)),
+    var(--asset-physics-light);
+  background-size: cover;
+}
+:global(html[data-theme='dark']) .hero {
+  border-color: #2b4059;
+  background-image:
+    linear-gradient(120deg, rgba(19, 36, 58, 0.91), rgba(14, 29, 48, 0.93)),
+    var(--asset-developer-dark);
+}

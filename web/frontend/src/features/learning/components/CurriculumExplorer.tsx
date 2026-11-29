@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
+import { plainText, RichText } from '../../../components/ui/RichText';
 import { uiAssets } from '../../../assets/assetRegistry';
 import styles from './CurriculumExplorer.module.css';
 
@@ -21,6 +22,9 @@ export interface CatalogTopic {
   name: string;
   short: string;
   supplemental?: boolean;
+  examStatus?: 'included' | 'excluded';
+  examNote?: string;
+  examYear?: number;
 }
 
 interface CurriculumExplorerProps {
@@ -33,6 +37,7 @@ interface CurriculumExplorerProps {
   extraHref?: string;
   extraLabel?: string;
   extraDescription?: string;
+  examSummary?: string;
 }
 
 export function CurriculumExplorer({
@@ -45,17 +50,23 @@ export function CurriculumExplorer({
   extraHref,
   extraLabel,
   extraDescription,
+  examSummary,
 }: CurriculumExplorerProps) {
   const [activeModule, setActiveModule] = useState<string>(modules[0]?.id ?? '');
   const [query, setQuery] = useState('');
-  const subjectIcon = subject.toLowerCase() === 'physics' ? uiAssets.icons.atom : uiAssets.icons.codeBrackets;
+  const subjectKey = subject.toLowerCase();
+  const subjectIcon = subjectKey === 'physics'
+    ? uiAssets.icons.atom
+    : subjectKey === 'maths'
+      ? uiAssets.icons.formula
+      : uiAssets.icons.codeBrackets;
 
   const active = modules.find((module) => module.id === activeModule) ?? modules[0];
   const visibleTopics = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
     return topics.filter((topic) => {
       const inModule = !activeModule || topic.module === activeModule;
-      const matches = !q || (topic.name + ' ' + topic.short + ' ' + (topic.num ?? '')).toLocaleLowerCase().includes(q);
+      const matches = !q || plainText(topic.name + ' ' + topic.short + ' ' + (topic.num ?? '')).toLocaleLowerCase().includes(q);
       return inModule && matches;
     });
   }, [topics, activeModule, query]);
@@ -73,6 +84,7 @@ export function CurriculumExplorer({
               <div><strong>{topics.length}</strong><span>Lessons</span></div>
               <div><strong>Structured</strong><span>Learning path</span></div>
             </div>
+            {examSummary ? <p className={styles.examSummary}>{examSummary}</p> : null}
             {extraHref && extraLabel ? (
               <Link className={styles.heroAction} href={extraHref}>
                 <span className={styles.heroActionIcon}>LABS</span>
@@ -110,7 +122,7 @@ export function CurriculumExplorer({
                   >
                     <span className={styles.moduleNumber}>{String(module.num).padStart(2, '0')}</span>
                     <span className={styles.moduleText}>
-                      <strong>{module.name}</strong>
+                      <strong><RichText value={module.name} /></strong>
                       <small>{count} lessons</small>
                     </span>
                     <ArrowRight size={15} />
@@ -124,8 +136,8 @@ export function CurriculumExplorer({
             <div className={styles.contentHead}>
               <div>
                 <p className={styles.eyebrow}>Chapter {active?.code ?? active?.num ?? ''}</p>
-                <h2>{active?.name ?? 'Explore the curriculum'}</h2>
-                <p>{active?.blurb}</p>
+                <h2><RichText value={active?.name ?? 'Explore the curriculum'} /></h2>
+                <p><RichText value={active?.blurb ?? ''} /></p>
               </div>
               <label className={styles.search}>
                 <Search size={17} />
@@ -143,10 +155,20 @@ export function CurriculumExplorer({
                 <Link className={styles.topicCard} href={topicBaseHref + '/' + topic.id} key={topic.id}>
                   <div className={styles.topicMeta}>
                     <span>{topic.num ?? 'Lesson'}</span>
-                    {topic.supplemental ? <span className={styles.supplemental}>Supplemental</span> : null}
+                    <span className={styles.topicBadges}>
+                      {topic.examStatus && !topic.supplemental ? (
+                        <span
+                          className={topic.examStatus === 'excluded' ? styles.examExcluded : styles.examIncluded}
+                          title={topic.examNote ?? (topic.examStatus === 'excluded' ? 'Not included in the 2027 Grade 11 board examination.' : 'Included in the 2027 Grade 11 board examination.')}
+                        >
+                          {topic.examStatus === 'excluded' ? 'Not in 2027 exam' : '2027 exam'}
+                        </span>
+                      ) : null}
+                      {topic.supplemental ? <span className={styles.supplemental}>Supplemental</span> : null}
+                    </span>
                   </div>
-                  <h3>{topic.name}</h3>
-                  <p>{topic.short}</p>
+                  <h3><RichText value={topic.name} /></h3>
+                  <p><RichText value={topic.short} /></p>
                   <span className={styles.topicLink}>Open lesson <ArrowRight size={15} /></span>
                 </Link>
               ))}

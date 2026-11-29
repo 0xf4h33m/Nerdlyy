@@ -4,6 +4,8 @@ export interface ModelRoute {
   readonly provider: ModelProvider;
   readonly tasks?: readonly ModelRequest['task'][];
   readonly maxOutputTokens?: number;
+  /** Explicit preference; higher values are tried before lower ones. */
+  readonly priority?: number;
   readonly quality: number;
   readonly latency: number;
   readonly costEfficiency: number;
@@ -18,6 +20,9 @@ export class ConfiguredModelRouter implements ModelProviderRouter {
         if (!Number.isFinite(factor) || factor < 0 || factor > 1) {
           throw new TypeError('Model route quality, latency, and cost scores must be between 0 and 1.');
         }
+      }
+      if (route.priority !== undefined && (!Number.isFinite(route.priority) || route.priority < 0 || route.priority > 100)) {
+        throw new TypeError('Model route priority must be a finite number between 0 and 100.');
       }
     }
   }
@@ -37,7 +42,8 @@ export class ConfiguredModelRouter implements ModelProviderRouter {
         ? { quality: 0.14, latency: 0.43, costEfficiency: 0.43 }
         : { quality: 0.48, latency: 0.24, costEfficiency: 0.28 };
     return candidates
-      .toSorted((left, right) => score(right, weights) - score(left, weights))
+      .toSorted((left, right) => (right.priority ?? 0) - (left.priority ?? 0)
+        || score(right, weights) - score(left, weights))
       .map((route) => route.provider);
   }
 }

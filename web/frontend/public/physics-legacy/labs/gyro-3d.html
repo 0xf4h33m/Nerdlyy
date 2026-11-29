@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy 3D Gyroscope Lab — spin a wheel and watch steady precession: Ω = τ/L, mass-independence, and the honest slow-spin limit, all live in 3D.">
+<title>Gyroscope Lab (3D) — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Gyroscope Lab (3D) — Nerdlyy">
+<meta property="og:description" content="A genuine 3D experiment: balance a spinning wheel on one pivot and watch precession. Change spin, radius, axle and mass — Ω = 2gd/(R²ω) predicts every swing.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gyroscope Lab (3D) — Nerdlyy">
+<meta name="twitter:description" content="A genuine 3D experiment: balance a spinning wheel on one pivot and watch precession.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/lib/three.min.js"></script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/physics/gyro3d.js"></script>
+<script defer src="../js/labs/lab3d/common.js"></script>
+<script defer src="../js/labs/gyro/scene.js"></script>
+<script defer src="../js/labs/gyro/app.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Gyroscope Lab</span></div>
+
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-flag">3D LABORATORY</span>
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module C · Circular &amp; Rotational Motion</span>
+      </div>
+      <h1>Gyroscope Lab</h1>
+      <p class="desc">Stand a spinning wheel on one end of its axle and it refuses to fall — it swings sideways in
+      <strong>steady precession</strong>. This is the most counter-intuitive, most three-dimensional result in rotational
+      dynamics, and here it runs in real time: the torque, the angular momentum and the precession rate are all
+      computed exactly, and the arrows show you why it works.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/angular-momentum">Lesson: Angular Momentum</a></span>
+        <span><a href="/physics/lessons/torque">Lesson: Torque</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#analyze">3 · Analyze</a><a href="#understand">4 · Understand</a>
+    </nav>
+
+    <!-- ================= LEARN ================= -->
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Newton's second law for rotation is <strong>τ = dL/dt</strong>: a torque changes the angular momentum vector.
+      For a spinning wheel, L points along the axle and is large. Gravity's torque about the pivot is horizontal and
+      <em>perpendicular</em> to the axle — so instead of tipping L downward, it slowly rotates it around the vertical.
+      The wheel stays nearly level and precesses.</p>
+      <div class="two-col">
+        <div>
+          <div class="eq-list">
+            <div class="eq"><span class="what">Gravity torque about the pivot</span>τ = m g d (small tilt)</div>
+            <div class="eq"><span class="what">Angular momentum of the rotor</span>L = I ω, &nbsp; I = ½ m R² (disc)</div>
+            <div class="eq"><span class="what">Precession rate</span>Ω = τ / L = m g d / (I ω)</div>
+          </div>
+          <p style="margin-bottom:0">Substitute I = ½mR² and the mass cancels completely:</p>
+        </div>
+        <div>
+          <div class="eq-list">
+            <div class="eq"><span class="what">Disc result — mass-free</span>Ω = 2 g d / (R² ω)</div>
+            <div class="eq"><span class="what">Validity</span>steady only when ω ≫ Ω</div>
+            <div class="eq"><span class="what">Precession period</span>T<sub>prec</sub> = 2π / Ω</div>
+          </div>
+          <p class="small muted" style="margin-bottom:0">Ω grows as the spin slows (Ω ∝ 1/ω) — a dying gyroscope
+          precesses faster and faster, starts to wobble (nutation), and finally falls. The lab labels that regime
+          honestly instead of hiding it.</p>
+        </div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions matter.</strong>
+        Steady precession (ω ≫ Ω), light rigid axle, small tilt, no friction.
+        <button class="btn btn-ghost btn-sm" id="assume-btn" type="button" style="margin-left:8px">Read all assumptions</button></p>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIMENT ================= -->
+    <section class="section" id="experiment">
+      <h2>Experiment — the 3D laboratory</h2>
+      <p class="muted small">Drag to orbit, scroll or pinch to zoom, right-drag or Shift-drag to pan.
+      The green arrow is L (along the axle), the coral arrow is τ = dL/dt (horizontal) — L swings toward τ,
+      which is precession in one sentence.</p>
+
+      <div class="lab-layout">
+        <!-- left: 3D + graph -->
+        <div>
+          <div class="sim-wrap tall" id="sim-stage" aria-label="Interactive 3D gyroscope scene">
+            <div class="sim-loading" id="sim-loading">
+              <img src="../assets/animations/loading-orbit.svg" width="64" height="64" alt="">
+              <span>Preparing the 3D laboratory…</span>
+            </div>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Precession vs spin — Ω ∝ 1/ω</h3>
+              <span class="tiny muted">from the same model as the 3D scene</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:280px" aria-label="Graph of precession rate against spin rate" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- right: controls + measurements -->
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Gyroscope parameters</h3></div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-group-title">Rotor</div>
+                <label class="field" for="mass"><span class="field-label"><span class="name">Rotor mass m (won't matter!)</span><span class="val" id="mass-val">0.35 kg</span></span>
+                  <input type="range" id="mass" min="0.1" max="2" step="0.05" value="0.35"></label>
+                <label class="field" for="radius"><span class="field-label"><span class="name">Rotor radius R</span><span class="val" id="radius-val">6 cm</span></span>
+                  <input type="range" id="radius" min="3" max="15" step="0.5" value="6"></label>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Geometry &amp; spin</div>
+                <label class="field" for="axle"><span class="field-label"><span class="name">Pivot-to-rotor distance d</span><span class="val" id="axle-val">9 cm</span></span>
+                  <input type="range" id="axle" min="3" max="20" step="0.5" value="9"></label>
+                <label class="field" for="spin"><span class="field-label"><span class="name">Spin rate ω</span><span class="val" id="spin-val">1800 rpm</span></span>
+                  <input type="range" id="spin" min="0" max="3600" step="30" value="1800"></label>
+                <label class="field" for="tilt"><span class="field-label"><span class="name">Axle tilt</span><span class="val" id="tilt-val">4°</span></span>
+                  <input type="range" id="tilt" min="0" max="12" step="0.5" value="4"></label>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Run controls</div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="launch" type="button">Release</button>
+                  <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                  <button class="btn btn-ghost" id="reset" type="button">Reset</button>
+                </div>
+                <p class="tiny muted" id="launch-note" style="min-height:1.2em;margin:8px 0 4px" aria-live="polite"></p>
+                <label class="field" for="scrub"><span class="field-label"><span class="name">Timeline — inspect any instant</span><span class="val mono" id="scrub-val">t = 0.0 s</span></span>
+                  <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Simulation time"></label>
+                <label class="field" for="timescale"><span class="field-label"><span class="name">Time scale</span></span>
+                  <select class="select-input" id="timescale">
+                    <option value="1">1× — real time</option>
+                    <option value="2" selected>2×</option>
+                    <option value="4">4×</option>
+                    <option value="8">8×</option>
+                  </select></label>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Camera</div>
+                <div class="btn-row" role="group" aria-label="Camera presets">
+                  <button class="btn btn-ghost btn-sm" id="cam-free" type="button">Free orbit</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-top" type="button">Top</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-side" type="button">Side</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-reset" type="button" title="Reset the view">Reset view</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Display</div>
+                <div class="switch-row"><span>Ground ring &amp; drop line</span><span class="switch"><input type="checkbox" id="t-guides" checked aria-label="Show guides"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>L, τ and mg vectors</span><span class="switch"><input type="checkbox" id="t-vectors" checked aria-label="Show vectors"><span class="track"><span class="knob"></span></span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3><span class="tiny muted">SI units · from the model</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Angular momentum L = Iω</div><div class="v" id="m-L">— <span class="unit">kg·m²/s</span></div></div>
+                <div class="kv"><div class="k">Torque τ = mgd</div><div class="v" id="m-tau">— <span class="unit">N·m</span></div></div>
+                <div class="kv hl"><div class="k">Precession Ω = τ/L</div><div class="v" id="m-Omega">— <span class="unit">rad/s</span></div></div>
+                <div class="kv"><div class="k">Time per swing 2π/Ω</div><div class="v" id="m-period">— <span class="unit">s</span></div></div>
+                <div class="kv"><div class="k">Regime</div><div class="v" id="m-regime" style="font-size:.8em">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Predicted results (theory)</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">L = ½mR²ω</div><div class="v" id="p-L">— <span class="unit">kg·m²/s</span></div></div>
+                <div class="kv ok"><div class="k">Ω = 2gd/(R²ω)</div><div class="v" id="p-Omega">— <span class="unit">rad/s</span></div></div>
+                <div class="kv warn"><div class="k">Swing period 2π/Ω</div><div class="v" id="p-period">— <span class="unit">s</span></div></div>
+              </div>
+              <p class="tiny muted" id="p-status" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANALYZE ================= -->
+    <section class="section" id="analyze">
+      <h2>Analyze — guided investigation</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Investigation: two surprising predictions</h3></div>
+        <div class="panel-body">
+          <p><strong>Objective:</strong> verify that Ω ∝ 1/ω (halve the spin, double the precession) and that the
+          rotor's mass does not appear in Ω = 2gd/(R²ω) at all.</p>
+          <p class="small muted"><strong>Recommended settings:</strong> R = 6 cm · d = 9 cm · tilt 4°. First vary the spin
+          (3600, 1800, 900, 450 rpm) predicting Ω each time; then change only the mass (0.2, 0.5, 1.0 kg) and watch the
+          theory column refuse to move.</p>
+          <div class="two-col" style="margin-top:14px">
+            <div>
+              <label class="field" for="predict-input"><span class="field-label"><span class="name">Your prediction — Ω at ω = <span class="mono" id="cur-spin">1800</span> rpm :</span></span></label>
+              <div class="field-input">
+                <input class="num-input" id="predict-input" type="number" min="0.0001" max="100" step="0.001" placeholder="e.g. 0.161" aria-describedby="predict-help">
+                <span class="muted small">rad/s</span>
+                <button class="btn btn-primary" id="run-trial" type="button">Predict &amp; release</button>
+              </div>
+              <p class="tiny muted" id="predict-help" style="margin:6px 0 0">The comparison against Ω = τ/L is recorded — halving ω should double every actual value.</p>
+            </div>
+            <div>
+              <div class="table-wrap">
+                <table class="data" aria-label="Recorded trials">
+                  <thead><tr><th class="txt">#</th><th>ω (rpm)</th><th>m (kg)</th><th>Predicted (rad/s)</th><th>Actual (rad/s)</th><th>Error</th></tr></thead>
+                  <tbody id="guided-body"></tbody>
+                </table>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0" id="guided-summary"></p>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-ghost btn-sm hidden" id="show-why" type="button">Show me the pattern</button>
+          </div>
+          <div class="note note-info hidden" id="why-box" style="margin-top:12px">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+            <p><strong>What your table shows.</strong> Rows with the spin halved have Ω doubled: gravity supplies a fixed
+            torque, and a smaller L is easier to swing. Rows where only the mass changed are identical to three decimal
+            places — heavier rotors also carry proportionally more angular momentum, and the two effects cancel exactly.
+            This is why toy gyroscopes and metres-wide ship stabilisers obey the same scaling law. Finally, push ω below
+            a few hundred rpm: the model warns you that real motion would wobble — steady precession needs ω ≫ Ω.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= UNDERSTAND ================= -->
+    <section class="section" id="understand">
+      <h2>Understand — check yourself</h2>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-body" id="quiz-box"></div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Run the guided investigation with at least a few spin rates, then pass
+              the quiz. Completion is recorded locally when you pass — or mark it manually if you studied it your own way.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/angular-momentum">Angular momentum — lesson</a></li>
+                <li><a href="/physics/lessons/rotational-applications">Rotational applications — lesson</a></li>
+                <li><a href="../labs/angular-momentum.html">Angular momentum (2D quantitative lab)</a></li>
+                <li><a href="../labs/flywheel.html">Flywheel energy lab</a></li>
+                <li><a href="/physics/labs">Full laboratory catalogue</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- assumptions modal -->
+<div class="modal-back hidden" id="modal-back" role="dialog" aria-modal="true" aria-labelledby="assume-title">
+  <div class="modal">
+    <button class="modal-close" type="button" aria-label="Close">×</button>
+    <h3 id="assume-title">Model assumptions — read before trusting the numbers</h3>
+    <ul class="small muted" style="line-height:1.9">
+      <li><strong>Steady precession:</strong> the classic Ω = mgd/(Iω) assumes ω ≫ Ω. The lab checks this and prints an honest warning in the slow-spin regime, where real gyroscopes show fast wobble (nutation) on top of the mean swing.</li>
+      <li><strong>Disc rotor:</strong> I = ½mR² (solid disc about its symmetry axis). A hoop (I = mR²) would precess half as fast; the scaling laws Ω ∝ 1/ω, Ω ∝ d, Ω ∝ 1/R² are unchanged.</li>
+      <li><strong>Light rigid axle:</strong> the axle's own inertia is neglected next to the rotor's.</li>
+      <li><strong>Small tilt:</strong> τ = mgd·sin(tilt) ≈ mgd for a few degrees; the tilt slider still uses the exact sine, the displayed formula is the small-tilt simplification.</li>
+      <li><strong>No friction:</strong> spin and precession persist forever. Real bearings slow ω, which raises Ω — the death spiral described in the quiz.</li>
+      <li><strong>No nutation plotted:</strong> the scene shows the steady-precession solution only; adding nutation is a numerical (not analytic) problem, and this lab keeps to exact closed-form motion.</li>
+      <li><strong>Analytic solution:</strong> φ(t) = Ωt and ψ(t) = ωt are evaluated exactly — the 3D scene, the graph and every readout agree.</li>
+    </ul>
+    <p class="small" style="margin-bottom:0"><strong>What this model is good for:</strong> understanding why torque rotates
+    angular momentum, the τ/L scaling law, mass-independence and the limits of the steady-precession approximation —
+    the same idealizations your syllabus examines.</p>
+  </div>
+</div>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

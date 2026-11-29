@@ -1,13 +1,17 @@
-import { BrainError } from '../../domain/errors.js';
+import { BrainError, type BrainErrorCode } from '../../domain/errors.js';
 
 const STREAM_DONE = Symbol('sse-done');
 
-export function providerStatusError(status: number): BrainError {
-  const code = status === 429 ? 'RATE_LIMITED'
-    : status === 408 || status === 504 ? 'PROVIDER_TIMEOUT'
-      : 'PROVIDER_UNAVAILABLE';
-  return new BrainError(code, 'The model provider returned status ' + status + '.',
-    status === 429 || status === 408 || status === 504 || status >= 500);
+export function providerStatusError(status: number, provider = 'unknown'): BrainError {
+  const code: BrainErrorCode = status === 401 || status === 403 ? 'PROVIDER_AUTH_FAILED'
+    : status === 404 ? 'PROVIDER_MODEL_NOT_FOUND'
+      : status === 400 || status === 413 || status === 422 ? 'PROVIDER_REQUEST_REJECTED'
+        : status === 429 ? 'RATE_LIMITED'
+          : status === 408 || status === 504 ? 'PROVIDER_TIMEOUT'
+            : 'PROVIDER_UNAVAILABLE';
+  const retryable = status === 429 || status === 408 || status === 504 || status >= 500;
+  return new BrainError(code, 'The model provider returned an unsuccessful response.',
+    retryable, { details: { provider, upstreamStatus: status } });
 }
 
 export async function* readSseJson(response: Response): AsyncGenerator<unknown> {

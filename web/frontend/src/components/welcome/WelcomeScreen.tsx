@@ -1,10 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
-import { brandAssets, uiAssets } from '../../assets/assetRegistry';
+import { brandAssets } from '../../assets/assetRegistry';
 import { playSfx } from '../../lib/audio/sfx';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -15,13 +14,13 @@ import styles from './WelcomeScreen.module.css';
 
 type Phase = 'checking' | 'open' | 'leaving' | 'closed';
 
-const EXIT_MS = 320;
+const EXIT_MS = 420;
 const REDUCED_EXIT_MS = 20;
 
-const welcomeThemeBackgrounds = {
-  '--welcome-bg-light': `url("${uiAssets.backgrounds.paperDots}")`,
-  '--welcome-bg-dark': `url("${uiAssets.backgrounds.navyGrid}")`,
-} as CSSProperties;
+// useLayoutEffect runs before paint, which keeps the welcome overlay from
+// appearing one frame after the homepage on client-side navigation. The
+// isomorphic fallback avoids React's server-render warning.
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function hasSeenWelcome(): boolean {
   try {
@@ -49,28 +48,37 @@ export function WelcomeScreen() {
     try {
       window.localStorage.setItem(welcomeStorageKey, 'seen');
     } catch {
-      // The intro still closes for this visit when storage is unavailable.
+      // The welcome still closes for this visit when storage is unavailable.
     }
 
     setPhase('leaving');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     timerRef.current = window.setTimeout(() => {
-      document.documentElement.removeAttribute('data-welcome');
+      document.documentElement.setAttribute('data-welcome', 'seen');
       setPhase('closed');
       document.getElementById('main')?.focus({ preventScroll: true });
     }, reducedMotion ? REDUCED_EXIT_MS : EXIT_MS);
   }, []);
 
-  useEffect(() => {
-    if (!onHome || hasSeenWelcome()) {
-      document.documentElement.removeAttribute('data-welcome');
-      const frame = window.requestAnimationFrame(() => setPhase('closed'));
-      return () => window.cancelAnimationFrame(frame);
+  useIsomorphicLayoutEffect(() => {
+    dismissedRef.current = false;
+    if (!onHome) {
+      setPhase('closed');
+      return;
+    }
+
+    if (hasSeenWelcome()) {
+      document.documentElement.setAttribute('data-welcome', 'seen');
+      setPhase('closed');
+      return;
     }
 
     document.documentElement.setAttribute('data-welcome', 'pending');
+    // Show the overlay in this commit, before the route underneath paints.
+    // Deferring this to requestAnimationFrame caused a one-frame homepage
+    // flash whenever the user navigated back to '/' from another route.
+    setPhase('open');
     const frame = window.requestAnimationFrame(() => {
-      setPhase('open');
       dialogRef.current?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
@@ -127,14 +135,19 @@ export function WelcomeScreen() {
   return (
     <div
       ref={dialogRef}
-      className={cx(styles.overlay, phase === 'leaving' && styles.leaving)}
-      style={welcomeThemeBackgrounds}
+      className={cx(styles.overlay, (phase === 'checking' || phase === 'open') && styles.entering, phase === 'leaving' && styles.leaving)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-title"
       aria-describedby="welcome-lede"
       tabIndex={-1}
     >
+      <div className={styles.ambient} aria-hidden="true">
+        <span className={cx(styles.ambientGlow, styles.glowOne)} />
+        <span className={cx(styles.ambientGlow, styles.glowTwo)} />
+        <span className={styles.ambientGrid} />
+      </div>
+
       <header className={styles.topbar}>
         <div className={styles.logo} aria-label="Nerdlyy">
           <img
@@ -164,30 +177,35 @@ export function WelcomeScreen() {
 
       <main className={styles.stage}>
         <div className={styles.content}>
-          <div className={styles.companion} aria-hidden="true">
-            <img
-              className={styles.teacherPortrait}
-              src={brandAssets.teacherCutout.src}
-              alt=""
-              width={brandAssets.teacherCutout.width}
-              height={brandAssets.teacherCutout.height}
-              decoding="async"
-            />
-            <img
-              className={styles.companionSparkle}
-              src={uiAssets.animations.floatingSparkle}
-              alt=""
-              width={64}
-              height={64}
-              decoding="async"
-            />
+          <div className={styles.visualSpacer} aria-hidden="true">
+            <div className={styles.orbitSystem}>
+              <span className={cx(styles.orbit, styles.orbitOuter)} />
+              <span className={cx(styles.orbit, styles.orbitMiddle)} />
+              <span className={cx(styles.orbit, styles.orbitInner)} />
+              <span className={cx(styles.orbitDot, styles.dotOne)} />
+              <span className={cx(styles.orbitDot, styles.dotTwo)} />
+              <span className={cx(styles.orbitDot, styles.dotThree)} />
+              <span className={styles.coreAura} />
+              <span className={styles.core}>
+                <img className={styles.coreMark} src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="96" height="96" decoding="async" />
+                <span className={styles.coreShine} />
+              </span>
+              <span className={cx(styles.floatLabel, styles.labelPhysics)}><i />Physics</span>
+              <span className={cx(styles.floatLabel, styles.labelMaths)}><i />Maths</span>
+              <span className={cx(styles.floatLabel, styles.labelCode)}><i />Computer science</span>
+              <span className={cx(styles.spark, styles.sparkOne)} />
+              <span className={cx(styles.spark, styles.sparkTwo)} />
+              <span className={cx(styles.spark, styles.sparkThree)} />
+              <span className={cx(styles.spark, styles.sparkFour)} />
+            </div>
           </div>
-          <p className={styles.kicker}>WELCOME TO NERDLYY</p>
+          <p className={styles.kicker}><span className={styles.kickerDot} /> A NEW WAY TO LEARN</p>
           <h1 id="welcome-title" className={styles.title}>
-            A classroom that <span className={styles.accent}>answers back.</span>
+            <span className={styles.titleLine}>Make room for</span>
+            <span className={styles.titleLine}><span className={styles.titleAccent}>curiosity.</span></span>
           </h1>
           <p id="welcome-lede" className={styles.lede}>
-            Meet Teacher, your AI teacher. Ask questions, explore ideas, and learn at your own pace.
+            Explore big ideas, build real understanding, and move at your own pace. Your next discovery starts here.
           </p>
           <div className={styles.actions}>
             <Button
@@ -199,9 +217,16 @@ export function WelcomeScreen() {
               Enter Nerdlyy
             </Button>
           </div>
-          <p className={styles.note}>Visual lessons · Interactive learning · Your own pace</p>
+          <div className={styles.principles} aria-label="Explore, understand, create">
+            <span>Explore</span>
+            <i />
+            <span>Understand</span>
+            <i />
+            <span>Create</span>
+          </div>
         </div>
       </main>
+      <div className={styles.bottomNote} aria-hidden="true">A little more curious. A lot more capable.</div>
     </div>
   );
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Python Debug Step Over</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M25 36h60l-12-12M85 36L73 48"/><path d="M25 68h60l-12-12M85 68L73 80"/><rect x="35" y="84" width="58" height="20" rx="5" fill="#FFD166"/></g>
+</svg>

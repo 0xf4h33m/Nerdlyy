@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../src/lib/seo';
 import { PracticeLabs } from '../../src/features/labs/components/PracticeLabs';
 
-export const metadata: Metadata = {
-  title: 'Practice Labs',
-  description: 'Practice Python problem solving with guided challenges and test cases.',
-};
+export const metadata = createSeoMetadata({ title: 'Python Practice Labs', description: 'Build practical Python problem-solving skills with guided exercises, coding tasks, and test cases.', path: '/labs' });
 
 export default function LabsRoute() {
   return <PracticeLabs />;

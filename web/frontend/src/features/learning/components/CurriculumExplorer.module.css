@@ -330,3 +330,62 @@
 :global(:root[data-theme='dark']) .empty p {
   color: #aebed1;
 }
+
+.examSummary {
+  max-width: 58rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgba(141, 181, 244, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(238, 245, 255, 0.72);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+.topicBadges { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.3rem; }
+.examIncluded, .examExcluded {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+.examIncluded { background: #eaf6f1; color: #17694f; }
+.examExcluded { background: #fff0e9; color: #9b4b2b; }
+:global(:root[data-theme='dark']) .examSummary {
+  border-color: #344a63;
+  background: #17283d;
+  color: #bccce0;
+}
+:global(:root[data-theme='dark']) .examIncluded { background: #173c34; color: #a0e3c7; }
+:global(:root[data-theme='dark']) .examExcluded { background: #4a3029; color: #ffc2a9; }
+
+.hero {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82)),
+    var(--asset-plus-grid);
+  background-size: cover, 24rem 24rem;
+  background-position: center;
+}
+:global(html[data-theme='dark']) .hero {
+  border-color: #2b4059;
+  background-image:
+    linear-gradient(rgba(16, 30, 49, 0.78), rgba(16, 30, 49, 0.78)),
+    var(--asset-learning-dark);
+  background-size: cover;
+}
+
+.page {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.72), rgba(247, 245, 240, 0.72)),
+    var(--asset-learning-light);
+  background-size: cover;
+}
+:global(html[data-theme='dark']) .page {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.58), rgba(10, 20, 34, 0.58)),
+    var(--asset-learning-dark);
+}

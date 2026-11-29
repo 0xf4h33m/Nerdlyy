@@ -38,9 +38,11 @@ export function planReasoning(input: {
       ? 'balanced'
       : 'fast';
   const missingHistory = input.intent.kind === 'continuation' && input.historyCount === 0;
-  const analyzeIntent = depth === 'deep' || input.intent.ambiguous || input.intent.candidates.length > 1 || missingHistory;
+  // Every teaching request is classified before response generation. This is a bounded
+  // structured-analysis call, not hidden reasoning: it selects answer scope and board layout.
+  const analyzeIntent = true;
   const reasonCodes = [
-    depth === 'fast' ? 'single-stage-low-complexity' : depth === 'balanced' ? 'bounded-contextual-response' : 'multi-factor-reasoning',
+    depth === 'fast' ? 'pre-generation-board-scope-classification' : depth === 'balanced' ? 'bounded-contextual-response' : 'multi-factor-reasoning',
     ...(input.intent.ambiguous ? ['intent-ambiguity-check'] : []),
     ...(input.intent.candidates.length > 1 ? ['multiple-intent-signals'] : []),
     ...(missingHistory ? ['continuation-without-session-context'] : []),
@@ -48,7 +50,7 @@ export function planReasoning(input: {
   return {
     depth,
     analyzeIntent,
-    analysisTokenLimit: Math.min(320, input.maxOutputTokens),
+    analysisTokenLimit: Math.min(800, input.maxOutputTokens),
     responseTokenLimit: depth === 'fast'
       ? Math.min(512, input.maxOutputTokens)
       : depth === 'balanced' ? Math.min(900, input.maxOutputTokens) : input.maxOutputTokens,

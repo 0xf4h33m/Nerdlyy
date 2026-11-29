@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../../src/lib/seo';
 import { PhysicsCatalogPage } from '../../../src/features/physics/components/PhysicsCatalogPage';
-export const metadata: Metadata = { title: 'Physics Curriculum · Nerdlyy', description: '12 chapters and 129 Physics lessons.' };
+export const metadata = createSeoMetadata({ title: 'Physics Curriculum', description: 'Explore the complete Intermediate Physics curriculum with 12 chapters, 129 structured lessons, and practical experiments.', path: '/physics' });
 export default function PhysicsCurriculumPage() { return <PhysicsCatalogPage />; }

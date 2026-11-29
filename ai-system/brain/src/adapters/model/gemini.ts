@@ -1,3 +1,4 @@
+import { Value } from 'typebox/value';
 import { BrainError } from '../../domain/errors.js';
 import type { ModelProvider, ModelRequest } from '../../ports/index.js';
 import type { TSchema } from 'typebox';
@@ -33,20 +34,14 @@ export class GeminiProvider implements ModelProvider {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents,
-          generationConfig: { responseMimeType: 'application/json', responseJsonSchema: toGeminiJsonSchema(request.responseSchema), maxOutputTokens: request.maxOutputTokens, temperature: 0.3 },
+          generationConfig: geminiGenerationConfig(request),
         }),
       });
     } catch (error) {
       if (request.signal.aborted) throw error;
       throw new BrainError('PROVIDER_UNAVAILABLE', 'The model provider could not be reached.', true, { cause: error });
     }
-    if (!response.ok) {
-      const code = response.status === 429 ? 'RATE_LIMITED'
-        : response.status === 408 || response.status === 504 ? 'PROVIDER_TIMEOUT'
-          : 'PROVIDER_UNAVAILABLE';
-      throw new BrainError(code, 'The model provider returned status ' + response.status + '.',
-        response.status === 429 || response.status === 408 || response.status === 504 || response.status >= 500);
-    }
+    if (!response.ok) throw providerStatusError(response.status, this.providerId);
     let payload: unknown;
     try {
       payload = await response.json() as unknown;
@@ -62,7 +57,7 @@ export class GeminiProvider implements ModelProvider {
     const usage = (payload as { usageMetadata?: GeminiUsage }).usageMetadata;
     const promptLength = request.messages.reduce((sum, item) => sum + item.content.length, 0);
     return {
-      text: content,
+      text: normalizeGeminiAnswer(content, request),
       provider: this.providerId,
       model: this.modelId,
       usage: {
@@ -92,14 +87,14 @@ export class GeminiProvider implements ModelProvider {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents,
-          generationConfig: { responseMimeType: 'application/json', responseJsonSchema: toGeminiJsonSchema(request.responseSchema), maxOutputTokens: request.maxOutputTokens, temperature: 0.3 },
+          generationConfig: geminiGenerationConfig(request),
         }),
       });
     } catch (error) {
       if (request.signal.aborted) throw error;
       throw new BrainError('PROVIDER_UNAVAILABLE', 'The model provider could not be reached.', true, { cause: error });
     }
-    if (!response.ok) throw providerStatusError(response.status);
+    if (!response.ok) throw providerStatusError(response.status, this.providerId);
     let content = '';
     let inputTokens = 0;
     let outputTokens = 0;
@@ -127,7 +122,7 @@ export class GeminiProvider implements ModelProvider {
     if (!content) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned no response text.');
     const promptLength = request.messages.reduce((sum, item) => sum + item.content.length, 0);
     return {
-      text: content,
+      text: normalizeGeminiAnswer(content, request),
       provider: this.providerId,
       model: this.modelId,
       usage: {
@@ -160,6 +155,45 @@ function geminiText(parts: readonly GeminiPart[] | undefined): string {
 
 function geminiTokens(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+}
+
+function geminiGenerationConfig(request: ModelRequest): Record<string, unknown> {
+  return {
+    responseMimeType: 'application/json',
+    // The full response schema includes a deeply nested visual-scene union.
+    // Gemini's constrained decoder rejects that schema as too complex. Keep
+    // constrained decoding for compact intent analysis, and use JSON mode for
+    // the teaching response; ModelGateway still validates the complete result.
+    ...(request.task === 'analysis' ? { responseJsonSchema: toGeminiJsonSchema(request.responseSchema) } : {}),
+    maxOutputTokens: request.maxOutputTokens,
+    temperature: 0.3,
+  };
+}
+
+function normalizeGeminiAnswer(text: string, request: ModelRequest): string {
+  if (request.task !== 'response') return text;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return text;
+    const source = parsed as Record<string, unknown>;
+    const normalized: Record<string, unknown> = {
+      ...source,
+      visuals: Array.isArray(source.visuals) ? source.visuals : [],
+    };
+
+    // Visuals are optional teaching enhancements, not a reason to discard a
+    // valid explanation. Keep only a complete ModelAnswer; otherwise retry
+    // with text/context only. ModelGateway validates this result afterwards.
+    const isValidAnswer = (candidate: unknown): boolean => Value.Check(request.responseSchema, candidate);
+    if (isValidAnswer(normalized)) return JSON.stringify(normalized);
+    normalized.visuals = [];
+    if (isValidAnswer(normalized)) return JSON.stringify(normalized);
+    const textOnly = { text: source.text, visuals: [] };
+    if (isValidAnswer(textOnly)) return JSON.stringify(textOnly);
+  } catch {
+    // The gateway owns the final JSON/schema error and provider failover.
+  }
+  return text;
 }
 
 const GEMINI_SCHEMA_KEYS = new Set(['type', 'properties', 'required', 'additionalProperties', 'items', 'anyOf', 'oneOf', 'enum', 'minimum', 'maximum', 'minItems', 'maxItems', 'format', 'title', 'description']);

@@ -26,7 +26,7 @@ describe('public in-process API', () => {
       principal, sessionId: session.sessionId, message: 'Explain projectile motion.',
     });
     expect(response.response.text).toContain('projectile motion');
-    expect(response.decisionTrace.reasonCodes).toContain('single-stage-low-complexity');
+    expect(response.decisionTrace.reasonCodes).toContain('pre-generation-board-scope-classification');
     expect(brain.diagnostics()).toMatchObject({ version: '0.5.0', capabilities: ['show_graph'], persistence: 'host-supplied' });
   });
 });

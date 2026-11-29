@@ -14,6 +14,12 @@ export interface IDEFile {
   updatedAt: string;
 }
 
+export interface IDEWorkspace {
+  files: IDEFile[];
+  activeFileId: string;
+  openTabIds: string[];
+}
+
 export const IDE_STORAGE_KEYS = {
   files: 'nerdlyy-studio-files-v1',
   activeFileId: 'nerdlyy-studio-active-file-v1',

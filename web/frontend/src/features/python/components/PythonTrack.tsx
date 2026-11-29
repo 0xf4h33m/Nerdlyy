@@ -137,12 +137,21 @@ export function PythonTrack() {
   const handleRunExample = async () => {
     if (!primaryExample || runningExample) return;
     setRunningExample(true);
-    const result = await runPythonCode(primaryExample.code, {
-      stdin: primaryExample.stdin ?? '',
-      timeoutMs: 6000,
-    });
-    setRunningExample(false);
-    setExampleOutput(result.ok ? result.output : result.error);
+    setExampleOutput('');
+    try {
+      const result = await runPythonCode(primaryExample.code, {
+        stdin: primaryExample.stdin ?? '',
+        timeoutMs: 6000,
+      });
+      const output = result.output.trim();
+      setExampleOutput(output || result.error || (result.ok
+        ? 'The program finished without producing output.'
+        : 'The program could not be completed. Please try again.'));
+    } catch (error) {
+      setExampleOutput(error instanceof Error ? error.message : 'The Python example could not be run.');
+    } finally {
+      setRunningExample(false);
+    }
   };
 
   const handleSelectOption = (index: number) => {

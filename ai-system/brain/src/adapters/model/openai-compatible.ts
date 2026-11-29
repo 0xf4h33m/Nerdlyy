@@ -1,3 +1,4 @@
+import { Value } from 'typebox/value';
 import { BrainError } from '../../domain/errors.js';
 import type { ModelProvider, ModelRequest, ModelResult, ProviderMessage } from '../../ports/index.js';
 import { providerStatusError, readSseJson, streamedProviderError } from './sse.js';
@@ -14,6 +15,50 @@ function toPrompt(messages: readonly ProviderMessage[]): string {
   return messages.map((message) => `${message.role.toUpperCase()}:\n${message.content}`).join('\n\n');
 }
 
+
+function structuredOutputMode(options: OpenAICompatibleOptions, task: ModelRequest['task']): 'json-schema' | 'json-object' {
+  if (options.structuredOutputMode) return options.structuredOutputMode;
+  // The GPT-OSS analysis schema is small enough for constrained decoding; keep
+  // the larger teaching response on JSON-object mode so it remains streamable.
+  return options.providerId === 'groq' ? (task === 'analysis' ? 'json-schema' : 'json-object') : 'json-schema';
+}
+
+function completionParameters(options: OpenAICompatibleOptions, request: ModelRequest): Record<string, unknown> {
+  if (options.providerId !== 'groq') return { max_tokens: request.maxOutputTokens };
+  const isGptOss = /^openai\/gpt-oss-(?:20b|120b)$/i.test(options.model);
+  return {
+    max_completion_tokens: request.maxOutputTokens,
+    ...(isGptOss ? { reasoning_effort: 'low', include_reasoning: false } : {}),
+  };
+}
+
+function normalizeGroqResponse(text: string, options: OpenAICompatibleOptions, request: ModelRequest): string {
+  if (options.providerId !== 'groq' || request.task !== 'response') return text;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return text;
+    const response = parsed as Record<string, unknown>;
+    const normalized = {
+      ...response,
+      // GPT-OSS occasionally omits the optional visual enhancement field or
+      // emits an unrenderable scene. Preserve the explanation and let the
+      // application fall back to text-only after strict contract validation.
+      visuals: Array.isArray(response.visuals) ? response.visuals : [],
+    };
+    const isValidAnswer = (candidate: unknown): boolean => Value.Check(request.responseSchema, candidate);
+    if (isValidAnswer(normalized)) return JSON.stringify(normalized);
+
+    normalized.visuals = [];
+    if (isValidAnswer(normalized)) return JSON.stringify(normalized);
+
+    const textOnly = { text: response.text, visuals: [] };
+    if (isValidAnswer(textOnly)) return JSON.stringify(textOnly);
+    return text;
+  } catch {
+    return text;
+  }
+}
+
 export class OpenAICompatibleProvider implements ModelProvider {
   readonly providerId: string;
   readonly modelId: string;
@@ -23,15 +68,15 @@ export class OpenAICompatibleProvider implements ModelProvider {
     this.modelId = options.model;
   }
 
-  supportsStreaming(): boolean {
-    const mode = this.options.structuredOutputMode ?? (this.options.providerId === 'groq' ? 'json-object' : 'json-schema');
-    // Groq currently rejects streaming combined with its JSON Schema structured-output mode.
+  supportsStreaming(request?: ModelRequest): boolean {
+    const mode = structuredOutputMode(this.options, request?.task ?? 'response');
+    // Groq rejects streaming combined with JSON Schema structured output.
     return this.options.providerId !== 'groq' || mode !== 'json-schema';
   }
 
   async generate(request: ModelRequest): Promise<ModelResult> {
     const url = `${this.options.baseUrl.replace(/\/$/, '')}/chat/completions`;
-    const mode = this.options.structuredOutputMode ?? (this.options.providerId === 'groq' ? 'json-object' : 'json-schema');
+    const mode = structuredOutputMode(this.options, request.task);
     const responseFormat = mode === 'json-schema'
       ? { type: 'json_schema', json_schema: { name: request.task === 'analysis' ? 'nerdlyy_analysis' : 'nerdlyy_teaching_response', strict: false, schema: request.responseSchema } }
       : { type: 'json_object' };
@@ -44,7 +89,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
         body: JSON.stringify({
           model: this.options.model,
           messages: request.messages.map(({ role, content }) => ({ role, content })),
-          max_tokens: request.maxOutputTokens,
+          ...completionParameters(this.options, request),
           response_format: responseFormat,
           temperature: 0.3,
         }),
@@ -53,13 +98,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
       if (request.signal.aborted) throw error;
       throw new BrainError('PROVIDER_UNAVAILABLE', 'The model provider could not be reached.', true, { cause: error });
     }
-    if (!response.ok) {
-      const code = response.status === 429 ? 'RATE_LIMITED'
-        : response.status === 408 || response.status === 504 ? 'PROVIDER_TIMEOUT'
-          : 'PROVIDER_UNAVAILABLE';
-      throw new BrainError(code, 'The model provider returned status ' + response.status + '.',
-        response.status === 429 || response.status === 408 || response.status === 504 || response.status >= 500);
-    }
+    if (!response.ok) throw providerStatusError(response.status, this.providerId);
     let payload: unknown;
     try {
       payload = await response.json() as unknown;
@@ -72,7 +111,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
     if (typeof content !== 'string') throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned no response text.');
     const usage = (payload as { usage?: { prompt_tokens?: number; completion_tokens?: number } }).usage;
     return {
-      text: content,
+      text: normalizeGroqResponse(content, this.options, request),
       provider: this.providerId,
       model: this.modelId,
       usage: {
@@ -85,7 +124,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
   async stream(request: ModelRequest, onDelta: (text: string) => void | Promise<void>): Promise<ModelResult> {
     if (!this.supportsStreaming()) return this.generate(request);
     const url = `${this.options.baseUrl.replace(/\/$/, '')}/chat/completions`;
-    const mode = this.options.structuredOutputMode ?? (this.options.providerId === 'groq' ? 'json-object' : 'json-schema');
+    const mode = structuredOutputMode(this.options, request.task);
     const responseFormat = mode === 'json-schema'
       ? { type: 'json_schema', json_schema: { name: request.task === 'analysis' ? 'nerdlyy_analysis' : 'nerdlyy_teaching_response', strict: false, schema: request.responseSchema } }
       : { type: 'json_object' };
@@ -98,7 +137,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
         body: JSON.stringify({
           model: this.options.model,
           messages: request.messages.map(({ role, content }) => ({ role, content })),
-          max_tokens: request.maxOutputTokens,
+          ...completionParameters(this.options, request),
           response_format: responseFormat,
           temperature: 0.3,
           stream: true,
@@ -109,7 +148,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
       if (request.signal.aborted) throw error;
       throw new BrainError('PROVIDER_UNAVAILABLE', 'The model provider could not be reached.', true, { cause: error });
     }
-    if (!response.ok) throw providerStatusError(response.status);
+    if (!response.ok) throw providerStatusError(response.status, this.providerId);
     let content = '';
     let inputTokens = 0;
     let outputTokens = 0;
@@ -132,7 +171,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
     }
     if (!content) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned no response text.');
     return {
-      text: content,
+      text: normalizeGroqResponse(content, this.options, request),
       provider: this.providerId,
       model: this.modelId,
       usage: {

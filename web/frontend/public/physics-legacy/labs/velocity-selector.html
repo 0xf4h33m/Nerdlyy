@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Velocity Selector Lab — aim crossed E and B fields at a beam of mixed speeds and watch only v = E/B sail straight through the slit gate: the gatekeeper of the mass spectrometer.">
+<title>Velocity Selector Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Velocity Selector Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Velocity Selector Lab — aim crossed E and B fields at a beam of mixed speeds and watch only v = E/B sail straight through the slit gate: the gatekeeper of the mass spectrometer.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Velocity Selector Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Velocity Selector Lab — aim crossed E and B fields at a beam of mixed speeds and watch only v = E/B sail straight through the slit gate: the gatekeeper of the mass spectrometer.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/velocity-selector.js"></script>
+<script defer src="../js/labs/velocity-selector.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Velocity Selector Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 10 · Electromagnetism</span>
+      </div>
+      <h1>Velocity Selector Lab</h1>
+      <p class="desc">Aim E and B at a beam of mixed speeds and watch only v = E/B sail straight through the slit.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/velocity-selector">Lesson: The Velocity Selector</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Fire a positive charge along +x through a region where an electric field points up and a magnetic field points out of the page,
+      and the two forces pull in opposite directions across the beam: the electric force qE (constant) and the magnetic force qvB
+      (growing with speed). Set them against each other and only <strong>one speed</strong> cancels them exactly — qE = qvB gives
+      <strong>v = E/B</strong>. Anything faster has qvB &gt; qE and drifts toward the magnetic side; anything slower drifts toward the
+      electric side. Put a slit at the far end and the crossed fields become a <strong>speed filter</strong>.</p>
+      <p>That filter is the front door of a <strong>mass spectrometer</strong>. Ions leaving the selector all have the same known speed;
+      they then enter a region of B alone, where they bend into semicircles of radius r = mv/qB. With v and q fixed, the landing point
+      depends only on mass — heavier isotopes trace wider arcs. Notice a beautiful detail: the balance condition divides through by q,
+      so it works whatever the charge, and even its sign is irrelevant — flip the charge and <em>both</em> forces reverse, leaving the
+      selected speed untouched.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Selection condition (forces cancel)</span>qE = qvB → v = E / B</div>
+        <div class="eq"><span class="what">Too fast</span>qvB &gt; qE → bends to the magnetic side</div>
+        <div class="eq"><span class="what">Too slow</span>qE &gt; qvB → bends to the electric side</div>
+        <div class="eq"><span class="what">After the gate (mass spectrometer)</span>r = m v / (q B)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The beam particles here are macroscopic model charges (q = 2.5×10⁻⁴ C, m = 10⁻¹² kg) so the
+        bending is visible at real laboratory fields — real ions at 6×10⁵ m/s would drift only microns. The balance condition v = E/B
+        itself is exact and independent of q, m and the sign of q. Fields are perfectly uniform and confined to the plate region; the
+        slit is ideal (no fringing, no collimation losses).</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="A beam of charged particles passing through crossed electric and magnetic fields toward a slit gate"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Transverse force versus speed</h3><span class="tiny muted">the crossing point is the gate</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of transverse force against particle speed, a straight line crossing zero at the selected speed"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">F<sub>y</sub> = q(E − vB) falls as v grows. Where it crosses zero, the two
+              forces cancel — that speed (marked) is the only one the slit lets through.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="E"><span class="field-label"><span class="name">Electric field E</span><span class="val" id="E-val">3000 V/m</span></span>
+                <input type="range" id="E" min="500" max="8000" step="100" value="3000"></label>
+              <label class="field" for="B"><span class="field-label"><span class="name">Magnetic field B</span><span class="val" id="B-val">5.0 mT</span></span>
+                <input type="range" id="B" min="0.001" max="0.02" step="0.0005" value="0.005"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-ghost btn-sm" id="btn-sign" type="button">Charge sign: positive (+q)</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Selected-speed readout</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Selected speed v = E/B</div><div class="v" id="m-vsel">—</div></div>
+                <div class="kv"><div class="k">Electric force qE (model charge)</div><div class="v" id="m-eforce">—</div></div>
+                <div class="kv"><div class="k">Magnetic force qvB at v<sub>s</sub></div><div class="v" id="m-bforce">—</div></div>
+                <div class="kv"><div class="k">Tally</div><div class="v" id="m-counts">—</div></div>
+                <div class="kv"><div class="k">Beam speed classes</div><div class="v" id="m-spread">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">E points up (from the + plate below to the − plate above); B is out of the
+              page. Coral dots are too fast, blue too slow, mint within a whisker of v<sub>s</sub>.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With the defaults (E = 3000 V/m, B = 5.0 mT) only the 6×10⁵ m/s class threads the slit —
+            everything else rains onto the plates or the wall. Now raise E to 4500 V/m: the 6×10⁵ m/s class becomes "too slow" and the
+            7.5×10⁵ m/s class starts passing. Then flip the charge sign and watch every deflection mirror — while the selected speed
+            stays exactly where it was.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Set <strong>E = 3000 V/m</strong> and <strong>B = 5.0 mT</strong> (the defaults).
+              Work out the selected speed v = E/B and predict it in units of 10⁵ m/s.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 6" aria-label="Predicted selected speed in units of 10 to the 5 metres per second">
+                <span class="muted small">×10⁵ m/s</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Retune E and B to catch different beam classes, flip the charge sign, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/velocity-selector">The Velocity Selector lesson</a></li>
+                <li><a href="../labs/particle-orbits.html">Charged-Particle Orbits Lab</a> — the r = mv/qB sector that follows the gate</li>
+                <li><a href="../labs/magnetic-flux.html">Magnetic Flux Lab</a> — the quantity the fields are threading</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

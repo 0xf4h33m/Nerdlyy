@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../src/lib/seo';
 import { PythonTrack } from '../../src/features/python/components/PythonTrack';
 
-export const metadata: Metadata = {
-  title: 'Python Track',
-  description: 'Build Python knowledge through structured modules, worked examples, and concept checks.',
-};
+export const metadata = createSeoMetadata({ title: 'Learn Python', description: 'Build Python programming skills through structured modules, worked examples, and concept checks for beginners.', path: '/python' });
 
 export default function PythonRoute() {
   return <PythonTrack />;

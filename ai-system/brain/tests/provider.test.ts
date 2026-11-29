@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeminiProvider } from '../src/adapters/model/gemini.js';
 import { OpenAICompatibleProvider } from '../src/adapters/model/openai-compatible.js';
 import { ConfiguredModelRouter } from '../src/adapters/model/router.js';
-import { readSseJson } from '../src/adapters/model/sse.js';
+import { providerStatusError, readSseJson } from '../src/adapters/model/sse.js';
 import { ModelGateway } from '../src/application/model-gateway.js';
 import { BrainError } from '../src/domain/errors.js';
-import { ModelAnswerSchema } from '../src/contracts/index.js';
+import { IntentAnalysisSchema, ModelAnswerSchema } from '../src/contracts/index.js';
 import type { ModelProvider, ModelRequest } from '../src/ports/index.js';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -73,9 +73,31 @@ describe('model providers and routing', () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({
       systemInstruction: { parts: [{ text: 'Answer as JSON.' }] },
       contents: [{ role: 'user', parts: [{ text: 'Explain inertia.' }] }],
-      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: expect.objectContaining({ properties: expect.objectContaining({ visuals: expect.objectContaining({ type: 'array' }) }) }), maxOutputTokens: 200 },
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 200 },
+    });
+    expect(JSON.parse(result.text)).toMatchObject({
+      text: 'Inertia resists a change in motion.',
+      visuals: [],
     });
     expect(result).toMatchObject({ provider: 'gemini', model: 'gemini-test', usage: { inputTokens: 10, outputTokens: 11 } });
+  });
+
+  it('keeps constrained JSON schema for Gemini intent analysis', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: '{"intent":"explanation","objective":"Explain inertia","complexity":"simple","confidence":0.9,"ambiguous":false,"needsClarification":false,"learnerLevel":"unknown","candidateStrategies":[]}' }] } }],
+      usageMetadata: { promptTokenCount: 8, candidatesTokenCount: 12 },
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new GeminiProvider({ baseUrl: 'https://models.example/v1beta', apiKey: 'gemini-test-key', model: 'gemini-test' });
+    const analysisRequest: ModelRequest = {
+      ...request,
+      task: 'analysis',
+      responseSchema: IntentAnalysisSchema,
+    };
+    await provider.generate(analysisRequest);
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.generationConfig.responseJsonSchema).toBeDefined();
+    expect(body.generationConfig.responseMimeType).toBe('application/json');
   });
 
   it('streams Gemini structured output and normalizes the stream endpoint', async () => {
@@ -94,6 +116,22 @@ describe('model providers and routing', () => {
     expect(result.usage).toEqual({ inputTokens: 7, outputTokens: 10 });
   });
 
+  it('keeps valid GPT-OSS text when optional visuals are omitted', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: '{"text":"The net force changes an object’s motion."}' } }],
+      usage: { prompt_tokens: 12, completion_tokens: 16 },
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAICompatibleProvider({
+      providerId: 'groq', baseUrl: 'https://models.example/openai/v1', apiKey: 'groq-test-key', model: 'openai/gpt-oss-120b',
+    });
+    const result = await provider.generate(request);
+    expect(JSON.parse(result.text)).toEqual({
+      text: 'The net force changes an object’s motion.',
+      visuals: [],
+    });
+  });
+
   it('normalizes malformed provider JSON without exposing the provider response body', async () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response('secret provider error details', { status: 200 })));
     const provider = new OpenAICompatibleProvider({
@@ -104,7 +142,17 @@ describe('model providers and routing', () => {
     });
   });
 
-  it('normalizes rate limits and transient provider timeouts to typed retryable errors', async () => {
+  it('classifies provider auth, model, request, rate-limit, and timeout failures without exposing bodies', async () => {
+    expect(providerStatusError(401, 'groq')).toMatchObject({
+      code: 'PROVIDER_AUTH_FAILED', retryable: false,
+      details: { provider: 'groq', upstreamStatus: 401 },
+    });
+    expect(providerStatusError(404, 'gemini')).toMatchObject({
+      code: 'PROVIDER_MODEL_NOT_FOUND', retryable: false,
+      details: { provider: 'gemini', upstreamStatus: 404 },
+    });
+    expect(providerStatusError(422)).toMatchObject({ code: 'PROVIDER_REQUEST_REJECTED', retryable: false });
+
     const provider = new OpenAICompatibleProvider({
       providerId: 'openai', baseUrl: 'https://models.example/v1', apiKey: 'server-side-test-key', model: 'model-test',
     });
@@ -157,7 +205,9 @@ describe('model providers and routing', () => {
     const primary: ModelProvider = {
       providerId: 'primary', modelId: 'misconfigured',
       async generate() {
-        throw new BrainError('PROVIDER_UNAVAILABLE', 'Provider rejected its configuration.', false);
+        throw new BrainError('PROVIDER_AUTH_FAILED', 'Provider rejected its configuration.', false, {
+          details: { provider: 'primary', upstreamStatus: 401 },
+        });
       },
     };
     const fallback: ModelProvider = {
@@ -182,6 +232,44 @@ describe('model providers and routing', () => {
       messages: request.messages, maxOutputTokens: 100, reasoningDepth: 'fast',
     })).resolves.toMatchObject({
       answer: { text: 'Secondary provider recovered the lesson.' },
+      raw: { provider: 'fallback' },
+      fallbackUsed: true,
+    });
+  });
+
+  it('fails over when the primary provider exceeds its per-attempt timeout', async () => {
+    const slow: ModelProvider = {
+      providerId: 'primary', modelId: 'slow-primary',
+      async generate(modelRequest) {
+        await new Promise<void>((_resolve, reject) => {
+          modelRequest.signal.addEventListener('abort', () => reject(modelRequest.signal.reason), { once: true });
+        });
+        throw new Error('unreachable');
+      },
+    };
+    const fallback: ModelProvider = {
+      providerId: 'fallback', modelId: 'responsive-secondary',
+      async generate() {
+        return {
+          text: JSON.stringify({ text: 'The secondary provider completed the lesson.', contextUpdate: { summary: null }, visuals: [] }),
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 10, outputTokens: 9, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const gateway = new ModelGateway(new ConfiguredModelRouter([
+      { provider: slow, quality: 1, latency: 1, costEfficiency: 1 },
+      { provider: fallback, quality: 0.5, latency: 0.5, costEfficiency: 0.5 },
+    ]), {
+      timeoutMs: 300, providerAttemptTimeoutMs: 25,
+      maxInputTokens: 8_000, maxOutputTokens: 800,
+      maxCostUsd: 0, inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0, maxRetries: 0,
+    });
+
+    await expect(gateway.generate({
+      messages: request.messages, maxOutputTokens: 100, reasoningDepth: 'fast',
+    })).resolves.toMatchObject({
+      answer: { text: 'The secondary provider completed the lesson.' },
       raw: { provider: 'fallback' },
       fallbackUsed: true,
     });
@@ -251,6 +339,94 @@ describe('model providers and routing', () => {
     expect(result.answer.text).toBe('Fallback answer.');
     expect(deltas.join('')).toBe('Partial "quote" answer.');
     expect(resets).toEqual(['provider-fallback']);
+  });
+
+  it('uses constrained Groq analysis and low-effort JSON-object streaming for GPT-OSS', async () => {
+    const provider = new OpenAICompatibleProvider({
+      providerId: 'groq', baseUrl: 'https://models.example/openai/v1',
+      apiKey: 'groq-test-key', model: 'openai/gpt-oss-120b',
+    });
+    const analysisRequest: ModelRequest = { ...request, task: 'analysis', responseSchema: IntentAnalysisSchema };
+    expect(provider.supportsStreaming(analysisRequest)).toBe(false);
+    expect(provider.supportsStreaming(request)).toBe(true);
+
+    const analysisFetch = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({
+        intent: 'explanation', objective: 'Explain inertia', complexity: 'simple', confidence: 0.95,
+        ambiguous: false, needsClarification: false, learnerLevel: 'unknown', candidateStrategies: [],
+      }) } }], usage: { prompt_tokens: 10, completion_tokens: 20 },
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', analysisFetch);
+    await provider.generate(analysisRequest);
+    const analysisBody = JSON.parse(String(analysisFetch.mock.calls[0]?.[1]?.body));
+    expect(analysisBody).toMatchObject({ response_format: { type: 'json_schema' }, max_completion_tokens: 200, reasoning_effort: 'low', include_reasoning: false });
+    expect(analysisBody).not.toHaveProperty('max_tokens');
+
+    const streamed = JSON.stringify({ text: 'Inertia resists a change in motion.', contextUpdate: { summary: null }, visuals: [] });
+    const frames = [
+      { choices: [{ delta: { content: streamed } }] },
+      { choices: [], usage: { prompt_tokens: 10, completion_tokens: 20 } },
+    ].map((event) => 'data: ' + JSON.stringify(event) + '\n\n').join('') + 'data: [DONE]\n\n';
+    const responseFetch = vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 }));
+    vi.stubGlobal('fetch', responseFetch);
+    const chunks: string[] = [];
+    await provider.stream(request, (chunk) => { chunks.push(chunk); });
+    expect(chunks.join('')).toBe(streamed);
+    const responseBody = JSON.parse(String(responseFetch.mock.calls[0]?.[1]?.body));
+    expect(responseBody).toMatchObject({
+      response_format: { type: 'json_object' }, max_completion_tokens: 200,
+      reasoning_effort: 'low', include_reasoning: false, stream: true,
+    });
+  });
+
+  it('preserves Groq teaching text while discarding only invalid optional visual scenes', async () => {
+    const provider = new OpenAICompatibleProvider({
+      providerId: 'groq', baseUrl: 'https://models.example/openai/v1',
+      apiKey: 'groq-test-key', model: 'openai/gpt-oss-120b',
+    });
+    const malformedVisual = {
+      id: 'inertia-scene', educationalPurpose: 'Show inertia', altText: 'A moving ball',
+      relatedBlockIds: [], scene: { elements: [{ id: 'ball', type: 'sphere' }] },
+    };
+    const modelContent = JSON.stringify({
+      text: 'Inertia is resistance to a change in motion.',
+      visuals: [malformedVisual],
+    });
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: modelContent } }],
+      usage: { prompt_tokens: 12, completion_tokens: 20 },
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await provider.generate(request);
+    const normalized = JSON.parse(result.text) as { text: string; visuals: unknown[] };
+    expect(normalized.text).toBe('Inertia is resistance to a change in motion.');
+    expect(normalized.visuals).toEqual([]);
+  });
+
+  it('normalizes malformed GPT-OSS visuals on the streamed Classroom response path', async () => {
+    const provider = new OpenAICompatibleProvider({
+      providerId: 'groq', baseUrl: 'https://models.example/openai/v1',
+      apiKey: 'groq-test-key', model: 'openai/gpt-oss-120b',
+    });
+    const streamedContent = JSON.stringify({
+      text: 'Inertia is resistance to a change in motion.',
+      visuals: [{
+        id: 'inertia-scene', educationalPurpose: 'Show inertia', altText: 'A moving ball',
+        relatedBlockIds: [], scene: { elements: [{ id: 'ball', type: 'sphere' }] },
+      }],
+    });
+    const frames = 'data: ' + JSON.stringify({
+      choices: [{ delta: { content: streamedContent } }],
+    }) + '\n\n' + 'data: [DONE]\n\n';
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 })));
+
+    const deltas: string[] = [];
+    const result = await provider.stream(request, (chunk) => { deltas.push(chunk); });
+    const normalized = JSON.parse(result.text) as { text: string; visuals: unknown[] };
+    expect(deltas.join('')).toBe(streamedContent);
+    expect(normalized.text).toBe('Inertia is resistance to a change in motion.');
+    expect(normalized.visuals).toEqual([]);
   });
 
   it('keeps Groq on its non-streaming path when configured for JSON Schema mode', async () => {

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Python Memory Inspector</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="25" y="28" width="78" height="70" rx="9" fill="#FFFFFF"/><path d="M25 48h78M25 68h78M25 88h78M49 28v70M75 28v70"/><rect x="50" y="49" width="24" height="18" fill="#8DB5F4" stroke="none"/><circle cx="90" cy="29" r="11" fill="#9DD9C7"/></g>
+</svg>

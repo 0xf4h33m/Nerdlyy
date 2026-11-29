@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -24,10 +24,20 @@ import {
 import type { BrainResponse, LessonVisual } from '@nerdlyy/brain';
 import { studioAssets, uiAssets } from '../../assets/assetRegistry';
 import { playSfx } from '../../lib/audio/sfx';
+import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
 import { SoundToggle } from '../../components/layout/SoundToggle';
 import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
 import { TeachingBoardCanvas } from './TeachingBoardCanvas';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
+import {
+  createClassroomPerformanceProfile,
+  detectClassroomHardware,
+  getRememberedClassroomTier,
+  rememberClassroomTier,
+  tierAt,
+  tierIndex,
+  type ClassroomPerformanceProfile,
+} from './classroomPerformance';
 import styles from './ImmersiveRoom.module.css';
 
 type Session = { sessionId: string };
@@ -80,7 +90,7 @@ const MODES: ModeOption[] = [
 const ROOM_TARGET = '1.45m 2.55m -5m';
 const ROOM_CAMERA_TARGET = { x: 1.45, y: 2.55, z: -5 };
 const BOARD_CENTER = { x: 0, y: 2.595, z: -6.01 };
-const BOARD_WIDTH_METERS = 7.6;
+const BOARD_WIDTH_METERS = 8.208;
 
 const ZOOM_MIN_RADIUS = 5.2;
 const ZOOM_MAX_RADIUS = 12.2;
@@ -120,16 +130,32 @@ export function ImmersiveRoom() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [mode, setMode] = useState<RoomMode>('text');
-  const [povId, setPovId] = useState<PovId>('front');
-  const [zoom, setZoom] = useState(POV_PRESETS[0].zoom);
+  const defaultPovId = useSyncExternalStore(subscribeUserPreferences, getRoomDefaultPovPreference, () => 'front');
+  const [povOverride, setPovOverride] = useState<PovId | null>(null);
+  const [zoomOverride, setZoomOverride] = useState<number | null>(null);
+  const povId = povOverride ?? defaultPovId;
+  const zoom = zoomOverride ?? POV_PRESETS.find((preset) => preset.id === povId)?.zoom ?? POV_PRESETS[0].zoom;
+  const setPovId = (value: PovId) => setPovOverride(value);
+  const setZoom = (value: number) => setZoomOverride(value);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('Teacher is loading');
   const [voiceNotice, setVoiceNotice] = useState('');
   const [roomSize, setRoomSize] = useState({ width: 0, height: 0 });
+  const [boardPage, setBoardPage] = useState(0);
+  const [boardPageCount, setBoardPageCount] = useState(1);
+  const [hardwareAssessment] = useState(() => detectClassroomHardware());
+  const [performanceProfile, setPerformanceProfile] = useState<ClassroomPerformanceProfile>(
+    () => createClassroomPerformanceProfile(getRememberedClassroomTier(hardwareAssessment), hardwareAssessment),
+  );
+  const [initialPerformanceTier] = useState(() => performanceProfile.tier);
+  const [classroomReady, setClassroomReady] = useState(false);
 
   const roomElement = useRef<HTMLDivElement>(null);
   const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
+  const pendingStreamTextRef = useRef('');
+  const streamFlushTimerRef = useRef<number | null>(null);
+  const performanceProfileRef = useRef(performanceProfile);
   const sessionIdRef = useRef('');
   const questionRef = useRef('');
   const busyRef = useRef(false);
@@ -163,8 +189,13 @@ export function ImmersiveRoom() {
 
   const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
     teacherAnimationControllerRef.current?.dispose();
-    const controller = createTeacherAnimationController(viewer, setTeacherAnimationStatus);
+    const controller = createTeacherAnimationController(
+      viewer,
+      setTeacherAnimationStatus,
+      performanceProfileRef.current,
+    );
     teacherAnimationControllerRef.current = controller;
+    setClassroomReady(true);
     // Greet the learner once, then the one-shot finished event returns the body to
     // its idle loop while the independent face idle loop continues.
     controller.playGreeting();
@@ -174,6 +205,225 @@ export function ImmersiveRoom() {
     teacherAnimationControllerRef.current?.dispose();
     teacherAnimationControllerRef.current = null;
   }, []);
+
+  useEffect(() => {
+    performanceProfileRef.current = performanceProfile;
+    teacherAnimationControllerRef.current?.setPerformanceProfile(performanceProfile);
+    roomElement.current?.setAttribute('data-performance-tier', performanceProfile.tier);
+  }, [performanceProfile]);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'development') return;
+    console.info('[Nerdlyy Classroom] Device capability assessment', {
+      tier: performanceProfile.tier,
+      score: performanceProfile.score,
+      logicalCores: hardwareAssessment.signals.logicalCores,
+      deviceMemoryGb: hardwareAssessment.signals.deviceMemoryGb,
+      renderer: hardwareAssessment.signals.renderer,
+      webgl2: hardwareAssessment.signals.webgl2,
+      acceleratedWebgl: hardwareAssessment.signals.acceleratedWebgl,
+      devicePixelRatio: hardwareAssessment.signals.devicePixelRatio,
+      viewportMegapixels: Number((hardwareAssessment.signals.viewportPixels / 1_000_000).toFixed(2)),
+      maxTextureSize: hardwareAssessment.signals.maxTextureSize,
+      networkConstrained: performanceProfile.networkConstrained,
+      minimumRenderScale: performanceProfile.minimumRenderScale,
+    });
+  }, [hardwareAssessment, performanceProfile, performanceProfile.tier]);
+
+  // Hardware hints choose the starting quality. Runtime adaptation waits for
+  // cold-start work to finish, distinguishes main-thread long tasks from likely
+  // GPU pressure, and uses hysteresis in both directions.
+  useEffect(() => {
+    if (!classroomReady) return;
+
+    let animationFrame = 0;
+    let lastFrameAt = 0;
+    let windowStartedAt = 0;
+    let frameDurations: number[] = [];
+    let longTaskMilliseconds = 0;
+    let boardWorkMilliseconds = 0;
+    let lastBoardFrameAt = 0;
+    let slowGpuWindows = 0;
+    let healthyGpuWindows = 0;
+    let slowCpuWindows = 0;
+    let healthyCpuWindows = 0;
+    let cpuBudgetLevel = 0;
+    const monitorStartedAt = performance.now();
+    const warmupDurationMs = 7_000;
+    const baseTierIndex = tierIndex(hardwareAssessment.tier);
+    let activeTierIndex = tierIndex(getRememberedClassroomTier(hardwareAssessment));
+
+    let longTaskObserver: PerformanceObserver | null = null;
+    if (typeof PerformanceObserver !== 'undefined') {
+      try {
+        const supported = PerformanceObserver.supportedEntryTypes;
+        if (supported.includes('longtask')) {
+          longTaskObserver = new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              if (entry.startTime >= windowStartedAt) longTaskMilliseconds += entry.duration;
+            }
+          });
+          longTaskObserver.observe({ type: 'longtask', buffered: false });
+        }
+      } catch {
+        longTaskObserver = null;
+      }
+    }
+
+    const applyProfile = (tierIndexValue: number, budgetLevel: number) => {
+      const tier = tierAt(tierIndexValue);
+      const baseProfile = createClassroomPerformanceProfile(tier, hardwareAssessment);
+      const nextProfile = budgetLevel > 0
+        ? {
+            ...baseProfile,
+            boardPublishIntervalMs: Math.min(100, baseProfile.boardPublishIntervalMs + budgetLevel * 16),
+            boardLayoutIntervalMs: Math.min(900, baseProfile.boardLayoutIntervalMs + budgetLevel * 120),
+          }
+        : baseProfile;
+      setPerformanceProfile(nextProfile);
+      rememberClassroomTier(hardwareAssessment, tier);
+      return nextProfile;
+    };
+
+    const sample = (now: number) => {
+      if (document.visibilityState !== 'visible') {
+        lastFrameAt = 0;
+        windowStartedAt = now;
+        frameDurations = [];
+        longTaskMilliseconds = 0;
+        boardWorkMilliseconds = 0;
+        lastBoardFrameAt = 0;
+        animationFrame = requestAnimationFrame(sample);
+        return;
+      }
+
+      // GLB upload, HDR conversion and initial shader compilation are not steady-state performance.
+      if (now - monitorStartedAt < warmupDurationMs) {
+        lastFrameAt = now;
+        windowStartedAt = now;
+        frameDurations = [];
+        longTaskMilliseconds = 0;
+        boardWorkMilliseconds = 0;
+        lastBoardFrameAt = 0;
+        animationFrame = requestAnimationFrame(sample);
+        return;
+      }
+
+      if (lastFrameAt > 0) frameDurations.push(now - lastFrameAt);
+      lastFrameAt = now;
+      if (!windowStartedAt || windowStartedAt < monitorStartedAt + warmupDurationMs) {
+        windowStartedAt = now;
+      }
+
+      const room = roomElement.current;
+      const boardFrameAt = Number(room?.dataset.boardFrameAt ?? 0);
+      if (boardFrameAt > lastBoardFrameAt && boardFrameAt >= windowStartedAt) {
+        boardWorkMilliseconds += Number(room?.dataset.boardFrameMs ?? 0);
+        lastBoardFrameAt = boardFrameAt;
+      }
+
+      const sampleWindowMs = now - windowStartedAt;
+      if (sampleWindowMs >= 3_000 && frameDurations.length >= 30) {
+        const sorted = [...frameDurations].sort((a, b) => a - b);
+        const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? 0;
+        const slowFrameRatio = frameDurations.filter((duration) => duration > 38).length / frameDurations.length;
+        const longTaskRatio = Math.min(1, longTaskMilliseconds / sampleWindowMs);
+        const boardWorkRatio = Math.min(1, boardWorkMilliseconds / sampleWindowMs);
+        const cpuBound = longTaskRatio >= 0.12 || boardWorkRatio >= 0.12;
+        const gpuBound = room?.querySelector('model-viewer')?.getAttribute('data-gpu-pressure') === 'true';
+        const healthyFrames = p95 < 24 && slowFrameRatio < 0.08;
+
+        if (cpuBound) {
+          slowCpuWindows += 1;
+          healthyCpuWindows = 0;
+          // Main-thread long tasks indicate CPU contention. Lower the board's
+          // repagination and texture-upload cadence first; don't blur the 3D scene
+          // to compensate for a JavaScript/Canvas bottleneck.
+          if (slowCpuWindows >= 2 && cpuBudgetLevel < 3) {
+            cpuBudgetLevel += 1;
+            slowCpuWindows = 0;
+            const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
+            if (process.env.NODE_ENV === 'development') {
+              console.info('[Nerdlyy Classroom] Reduced board workload for main-thread contention', {
+                tier: nextProfile.tier,
+                longTaskRatio: Number(longTaskRatio.toFixed(2)),
+                boardWorkRatio: Number(boardWorkRatio.toFixed(2)),
+                boardPublishIntervalMs: nextProfile.boardPublishIntervalMs,
+                boardLayoutIntervalMs: nextProfile.boardLayoutIntervalMs,
+              });
+            }
+          }
+        } else {
+          slowCpuWindows = 0;
+          if (healthyFrames) healthyCpuWindows += 1;
+          else healthyCpuWindows = 0;
+
+          if (healthyCpuWindows >= 3 && cpuBudgetLevel > 0) {
+            cpuBudgetLevel -= 1;
+            healthyCpuWindows = 0;
+            const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
+            if (process.env.NODE_ENV === 'development') {
+              console.info('[Nerdlyy Classroom] Restored board update cadence', {
+                boardPublishIntervalMs: nextProfile.boardPublishIntervalMs,
+                boardLayoutIntervalMs: nextProfile.boardLayoutIntervalMs,
+              });
+            }
+          }
+        }
+
+        // Only model-viewer's own GPU-throttling event can lower 3D quality.
+        // Page rAF gaps alone are not sufficient evidence: they can be caused by JavaScript or canvas work.
+        if (!cpuBound && gpuBound) {
+          slowGpuWindows += 1;
+          healthyGpuWindows = 0;
+        } else if (!cpuBound && !gpuBound && healthyFrames) {
+          healthyGpuWindows += 1;
+          slowGpuWindows = 0;
+        } else {
+          slowGpuWindows = Math.max(0, slowGpuWindows - 1);
+          healthyGpuWindows = 0;
+        }
+
+        if (slowGpuWindows >= 3 && activeTierIndex < 4) {
+          activeTierIndex += 1;
+          slowGpuWindows = 0;
+          const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
+          if (process.env.NODE_ENV === 'development') {
+            console.info('[Nerdlyy Classroom] Reduced 3D workload after sustained render pressure', {
+              tier: nextProfile.tier,
+              p95FrameMs: Number(p95.toFixed(1)),
+              slowFrameRatio: Number(slowFrameRatio.toFixed(2)),
+              longTaskRatio: Number(longTaskRatio.toFixed(2)),
+              boardWorkRatio: Number(boardWorkRatio.toFixed(2)),
+            });
+          }
+        } else if (healthyGpuWindows >= 4 && activeTierIndex > baseTierIndex) {
+          activeTierIndex -= 1;
+          healthyGpuWindows = 0;
+          const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
+          if (process.env.NODE_ENV === 'development') {
+            console.info('[Nerdlyy Classroom] Restored 3D quality after sustained smooth frames', {
+              tier: nextProfile.tier,
+              p95FrameMs: Number(p95.toFixed(1)),
+            });
+          }
+        }
+
+        frameDurations = [];
+        longTaskMilliseconds = 0;
+        boardWorkMilliseconds = 0;
+        windowStartedAt = now;
+      }
+
+      animationFrame = requestAnimationFrame(sample);
+    };
+
+    animationFrame = requestAnimationFrame(sample);
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      longTaskObserver?.disconnect();
+    };
+  }, [classroomReady, hardwareAssessment]);
 
   const stopSpeaking = () => {
     speechTokenRef.current += 1;
@@ -225,6 +475,24 @@ export function ImmersiveRoom() {
     setQuestion(value);
   };
 
+  const clearQueuedStreamText = () => {
+    if (streamFlushTimerRef.current !== null) {
+      window.clearTimeout(streamFlushTimerRef.current);
+      streamFlushTimerRef.current = null;
+    }
+    pendingStreamTextRef.current = '';
+  };
+
+  const handleBoardPageCountChange = useCallback((pageCount: number, writing: boolean) => {
+    const safeCount = Math.max(1, pageCount);
+    setBoardPageCount(safeCount);
+    setBoardPage((current) => writing ? safeCount - 1 : Math.min(current, safeCount - 1));
+  }, []);
+
+  const changeBoardPage = (nextPage: number) => {
+    setBoardPage(Math.min(Math.max(0, nextPage), boardPageCount - 1));
+  };
+
   const resizeComposer = () => {
     const el = textareaRef.current;
     if (!el) return;
@@ -238,6 +506,7 @@ export function ImmersiveRoom() {
 
     // Cancel any in-flight lesson so rapid submits cannot interleave state.
     lessonAbortRef.current?.abort();
+    clearQueuedStreamText();
     const abort = new AbortController();
     lessonAbortRef.current = abort;
     const token = lessonTokenRef.current + 1;
@@ -251,6 +520,8 @@ export function ImmersiveRoom() {
     setAnswer('');
     setStreamText('');
     setVisuals([]);
+    setBoardPage(0);
+    setBoardPageCount(1);
     stopSpeaking();
     stopListening();
     teacherAnimationControllerRef.current?.playThinking();
@@ -259,6 +530,25 @@ export function ImmersiveRoom() {
     }
 
     const isCurrent = () => lessonTokenRef.current === token && !abort.signal.aborted;
+    const queueStreamDelta = (delta: string) => {
+      pendingStreamTextRef.current += delta;
+      if (streamFlushTimerRef.current !== null) return;
+      streamFlushTimerRef.current = window.setTimeout(() => {
+        streamFlushTimerRef.current = null;
+        const queued = pendingStreamTextRef.current;
+        pendingStreamTextRef.current = '';
+        if (queued && isCurrent()) setStreamText((current) => current + queued);
+      }, 32);
+    };
+    const flushQueuedStreamDelta = () => {
+      if (streamFlushTimerRef.current !== null) {
+        window.clearTimeout(streamFlushTimerRef.current);
+        streamFlushTimerRef.current = null;
+      }
+      const queued = pendingStreamTextRef.current;
+      pendingStreamTextRef.current = '';
+      if (queued && isCurrent()) setStreamText((current) => current + queued);
+    };
 
     try {
       let activeSession = sessionIdRef.current;
@@ -306,9 +596,12 @@ export function ImmersiveRoom() {
         if (!parsed || typeof parsed.data !== 'object' || parsed.data === null) return;
         if (parsed.event === 'content.text.delta') {
           const delta = (parsed.data as { data?: { text?: string } }).data?.text;
-          if (delta && isCurrent()) setStreamText((current) => current + delta);
+          if (delta && isCurrent()) queueStreamDelta(delta);
         } else if (parsed.event === 'content.text.reset') {
-          if (isCurrent()) setStreamText('');
+          if (isCurrent()) {
+            clearQueuedStreamText();
+            setStreamText('');
+          }
         } else if (parsed.event === 'lesson.completed') {
           completed = parsed.data as BrainResponse;
         } else if (parsed.event === 'lesson.error') {
@@ -328,6 +621,7 @@ export function ImmersiveRoom() {
       if (buffer.trim()) handleFrame(buffer);
       if (streamError) throw new Error(streamError);
       if (!isCurrent()) return;
+      flushQueuedStreamDelta();
       // The stream callback assigns this value asynchronously; the cast preserves
       // the runtime guard while avoiding TypeScript's closure-mutation false negative.
       const completedResponse = completed as BrainResponse | null;
@@ -347,9 +641,13 @@ export function ImmersiveRoom() {
       }
     } catch (reason) {
       if (abort.signal.aborted || !isCurrent()) return;
-      const message = reason instanceof Error ? reason.message : 'The lesson could not be started.';
-      if (message.toLowerCase().includes('abort')) return;
-      setError(message);
+      clearQueuedStreamText();
+      const internalMessage = reason instanceof Error ? reason.message : '';
+      if (internalMessage.toLowerCase().includes('abort')) return;
+      const requiresSignIn = internalMessage.toLowerCase().includes('sign in');
+      setError(requiresSignIn
+        ? 'Please sign in to continue your lesson.'
+        : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
       setStreamText('');
       teacherAnimationControllerRef.current?.playIdle();
     } finally {
@@ -481,6 +779,9 @@ export function ImmersiveRoom() {
 
   useEffect(() => () => {
     lessonAbortRef.current?.abort();
+    if (streamFlushTimerRef.current !== null) window.clearTimeout(streamFlushTimerRef.current);
+    streamFlushTimerRef.current = null;
+    pendingStreamTextRef.current = '';
     lessonTokenRef.current += 1;
     const instance = recognitionRef.current;
     if (instance) {
@@ -529,13 +830,33 @@ export function ImmersiveRoom() {
     : zoomToRadius(zoom);
   const cameraOrbit = `${pov.theta}deg ${pov.phi}deg ${cameraRadius.toFixed(2)}m`;
   const maxCameraRadius = Math.max(ZOOM_MAX_RADIUS, cameraRadius + 0.5);
+  // Keep the model LOD stable for the lifetime of this room session. A runtime
+  // profile downgrade changes renderer budgets immediately; the remembered LOD
+  // is selected on the next visit rather than reloading the entire live classroom.
+  const roomModelSource = initialPerformanceTier === 'cinematic'
+    ? studioAssets.roomModels.beast
+    : initialPerformanceTier === 'high'
+      ? studioAssets.roomModels.high
+      : initialPerformanceTier === 'balanced'
+        ? studioAssets.roomModels.medium
+        : initialPerformanceTier === 'efficient'
+          ? studioAssets.roomModels.low
+          : studioAssets.roomModels.cheap;
+  const teacherModelSource = initialPerformanceTier === 'efficient' || initialPerformanceTier === 'minimal'
+    ? '/generated/teacher-room-efficient.glb'
+    : studioAssets.teacherRoomModel;
+  const teacherExtraModel = useMemo(() => ({
+    src: teacherModelSource,
+    offset: '4.75 0 -4.25',
+    scale: '1.45 1.45 1.45',
+  }), [teacherModelSource]);
 
   return (
-    <div ref={roomElement} className={styles.room}>
+    <div ref={roomElement} className={styles.room} data-nerdlyy-room>
       <ModelViewer
         className={styles.scene}
         loading="eager"
-        src={studioAssets.roomModel}
+        src={roomModelSource}
         poster={studioAssets.roomPoster}
         alt="Teacher stands inside the Nerdlyy teaching studio, facing the learner with the digital board behind her."
         cameraTarget={cameraTarget}
@@ -547,14 +868,11 @@ export function ImmersiveRoom() {
         toneMapping="aces"
         shadowIntensity={1}
         shadowSoftness={1}
+        performanceProfile={performanceProfile}
         minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
         maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}
         maxFieldOfView="62deg"
-        extraModel={{
-          src: studioAssets.teacherRoomModel,
-          offset: '4.75 0 -4.25',
-          scale: '1.45 1.45 1.45',
-        }}
+        extraModel={teacherExtraModel}
         onViewerReady={handleTeacherViewerReady}
         loadingOverlay={(
           <div
@@ -589,7 +907,16 @@ export function ImmersiveRoom() {
           </div>
         )}
         // Not an overlay: this renders the lesson onto the room model's board mesh (see TeachingBoardCanvas).
-        hotspot={<TeachingBoardCanvas text={streamText || answer} busy={busy} visuals={visuals} />}
+        hotspot={(
+          <TeachingBoardCanvas
+            text={streamText || answer}
+            busy={busy}
+            visuals={visuals}
+            performanceProfile={performanceProfile}
+            pageIndex={boardPage}
+            onPageCountChange={handleBoardPageCountChange}
+          />
+        )}
       />
       <div className={styles.atmosphere} aria-hidden="true" />
       <div className={styles.identity}>
@@ -613,6 +940,35 @@ export function ImmersiveRoom() {
         <SoundToggle compact />
         {busy ? <span className={styles.srOnly} role="status">Teacher is preparing a lesson</span> : null}
       </div>
+
+      {boardPageCount > 1 ? (
+        <div className={styles.boardPager} role="group" aria-label="Classroom board pages">
+          <button
+            type="button"
+            className={styles.boardPageButton}
+            onClick={() => changeBoardPage(boardPage - 1)}
+            disabled={boardPage <= 0}
+            aria-label="Previous board page"
+            title="Previous page"
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+          </button>
+          <span className={styles.boardPageLabel} aria-live="polite">
+            Board <strong>{boardPage + 1}</strong> / {boardPageCount}
+            {busy ? <small>Writing</small> : null}
+          </span>
+          <button
+            type="button"
+            className={styles.boardPageButton}
+            onClick={() => changeBoardPage(boardPage + 1)}
+            disabled={boardPage >= boardPageCount - 1}
+            aria-label="Next board page"
+            title="Next page"
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
 
       <div className={styles.povStack}>
         <div className={styles.povBar} role="group" aria-label="Camera angle">
@@ -659,11 +1015,6 @@ export function ImmersiveRoom() {
           <ZoomIn className={styles.zoomIcon} size={14} aria-hidden="true" />
           <span className={styles.zoomValue} aria-hidden="true">{Math.round((zoom / ZOOM_SLIDER_MAX) * 100)}%</span>
         </div>
-      </div>
-
-      <div className={styles.teacherCue}>
-        <span className={styles.teacherSpark} aria-hidden="true">✳</span>
-        <div><strong>Teacher</strong><span>Your teaching companion</span></div>
       </div>
 
       <section className={styles.lesson} aria-label="Ask Teacher">

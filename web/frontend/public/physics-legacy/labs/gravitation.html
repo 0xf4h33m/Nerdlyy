@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Universal Gravitation Lab — vary masses and separation with log sliders; see gravitational force and field strength computed separately.">
+<title>Universal Gravitation Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Universal Gravitation Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Universal Gravitation Lab — vary masses and separation with log sliders; see gravitational force and field strength computed separately.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Universal Gravitation Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Universal Gravitation Lab — vary masses and separation with log sliders; see gravitational force and field strength computed separately.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/gravitation.js"></script>
+<script defer src="../js/labs/gravitation.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Universal Gravitation Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module B · Motion &amp; Force</span>
+      </div>
+      <h1>Universal Gravitation Lab</h1>
+      <p class="desc">Vary the two masses and their separation and watch Newton’s law compute the force — with the
+      gravitational <em>field strength</em> shown separately, because confusing newtons with metres per second squared
+      is the classic mistake this lab exists to cure.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/gravitation">Lesson: Motion &amp; Force</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Newton’s law of universal gravitation says that every two masses attract along the line joining them, with a
+      force proportional to both masses and to the inverse square of their separation. It is the same law that holds
+      the Moon in orbit and pulls an apple from a tree.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Gravitational force between two masses</span>F = G m₁ m₂ / r²,&nbsp;&nbsp; G = 6.674 × 10⁻¹¹ N·m²/kg²</div>
+        <div class="eq"><span class="what">Gravitational field strength at distance r from mass m</span>g = G m / r²</div>
+        <div class="eq"><span class="what">They are related by</span>F = m₂ g&nbsp;&nbsp;(force = mass × field strength)</div>
+        <div class="eq"><span class="what">Surface gravity of a planet</span>g = G M / R²</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Spherical, uniform bodies treated as point masses (exactly right for
+        spheres, by the shell theorem), separation measured centre-to-centre, no other forces. Body sizes in the
+        picture hint at mass but are <em>not to scale</em>; the sliders are logarithmic because the law spans many
+        powers of ten.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Two masses with mutual gravitational force arrows"></canvas>
+            <div class="sim-badge" id="sim-badge">—</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Force vs separation (inverse square)</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:220px" role="img" aria-label="Graph of force against log of separation"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="body"><span class="field-label"><span class="name">Quick body presets</span></span>
+                <select class="select-input" id="body">
+                  <option value="earth" selected>Earth (5.97 × 10²⁴ kg, R = 6.371 × 10⁶ m)</option>
+                  <option value="moon">Moon (7.35 × 10²² kg, R = 1.737 × 10⁶ m)</option>
+                  <option value="mars">Mars (6.42 × 10²³ kg, R = 3.39 × 10⁶ m)</option>
+                  <option value="jupiter">Jupiter (1.898 × 10²⁷ kg, R = 6.99 × 10⁷ m)</option>
+                  <option value="custom">Custom</option>
+                </select></label>
+              <label class="field" for="m1"><span class="field-label"><span class="name">Mass 1 (log slider)</span><span class="val" id="m1-val">—</span></span>
+                <input type="range" id="m1" min="20" max="27" step="0.0001" value="24.7757"></label>
+              <label class="field" for="m2"><span class="field-label"><span class="name">Mass 2 (test mass)</span><span class="val" id="m2-val">75 kg</span></span>
+                <input type="range" id="m2" min="1" max="1000" step="1" value="75"></label>
+              <label class="field" for="r"><span class="field-label"><span class="name">Separation r (log slider)</span><span class="val" id="r-val">—</span></span>
+                <input type="range" id="r" min="6" max="10" step="0.0001" value="6.8042"></label>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Force F (on each body)</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">Field strength g</div><div class="v" id="m-g">—</div></div>
+                <div class="kv"><div class="k">Separation r</div><div class="v" id="m-r">—</div></div>
+                <div class="kv"><div class="k">Mass 1</div><div class="v" id="m-m1">—</div></div>
+                <div class="kv"><div class="k">Mass 2</div><div class="v" id="m-m2">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">F is a force in newtons acting between the two bodies;
+              g is the field in m/s² that mass 1 creates at that location. Multiply g by mass 2 and you get F back —
+              verify it with the numbers above.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you calculate</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">First, the inverse-square question: if the separation r doubles, the
+          force becomes… (a) F/2, (b) F/4, (c) F, (d) 2F — answer it in your head, then slide r one full unit on the
+          log slider (a factor of 10) and watch the force fall by 100×.</p>
+          <p class="small" style="margin-bottom:6px">Second, a number: for Earth (M = 5.97 × 10²⁴ kg,
+          R = 6.371 × 10⁶ m), predict the surface field strength g = GM/R²:</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 9.8" aria-label="Predicted surface gravity in metres per second squared">
+            <span class="muted small">m/s²</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Explore the presets, halve and double r on the log slider,
+              verify F = m₂g, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/gravitation">Motion &amp; Force lesson</a></li>
+                <li><a href="../labs/circular-motion.html">Circular Motion Lab</a> — orbits are circular motion + gravity</li>
+                <li><a href="/physics/lessons/gravitation">Modern &amp; Nuclear Physics lesson</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

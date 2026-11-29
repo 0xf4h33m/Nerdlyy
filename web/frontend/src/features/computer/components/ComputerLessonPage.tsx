@@ -29,7 +29,7 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
   const examples = useMemo(() => topic?.codeExamples ?? [], [topic]);
   const lessonVisual = computerLessonVisuals[topicId];
   if (!topic) {
-    return <div className={styles.missing}><h1>Lesson not found</h1><p>This lesson is not in the current Computer Science curriculum.</p><ButtonLink to="/computer/curriculum">Back to curriculum</ButtonLink></div>;
+    return <div className={styles.missing}><h1>Lesson not found</h1><p>This lesson is not in the current Computer Science and Entrepreneurship curriculum.</p><ButtonLink to="/computer/curriculum">Back to curriculum</ButtonLink></div>;
   }
 
   const runExample = async (exampleIndex: number) => {
@@ -53,7 +53,7 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        <div className={styles.crumbs}><Link href="/computer">Computer Science</Link><span>/</span><Link href="/computer/curriculum">Curriculum</Link><span>/</span><span>{topic.num}</span></div>
+        <div className={styles.crumbs}><Link href="/computer">Computer Science &amp; Entrepreneurship</Link><span>/</span><Link href="/computer/curriculum">Curriculum</Link><span>/</span><span>{topic.num}</span></div>
         <header className={styles.hero}>
           <div>
             <p className={styles.eyebrow}>{module?.name ?? 'Python'} · Lesson {topic.num}</p>
@@ -62,6 +62,23 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
           </div>
           <Button variant={completed ? 'secondary' : 'primary'} onClick={toggleComplete} icon={<CheckCircle2 size={16} />}>{completed ? 'Studied' : 'Mark as studied'}</Button>
         </header>
+        {topic.supplemental ? (
+          <aside className={styles.examNotice} data-status="supplemental" aria-label="Supplemental learning content">
+            <div>
+              <strong>Supplemental enrichment</strong>
+              <p>This lesson extends the core PECTAA textbook topics with additional practice. It is labelled separately so it is not confused with a numbered textbook section or a 2027 exam exclusion.</p>
+              {topic.sourceSection ? <small>{topic.sourceSection}</small> : null}
+            </div>
+          </aside>
+        ) : topic.examStatus ? (
+          <aside className={styles.examNotice} data-status={topic.examStatus} aria-label="2027 board examination syllabus status">
+            <div>
+              <strong>{topic.examStatus === 'excluded' ? 'For learning · not included in the 2027 board exam' : 'Included in the 2027 board exam syllabus'}</strong>
+              <p>{topic.examNote}</p>
+              {topic.sourceSection ? <small>{topic.sourceSection} · PECTAA Smart Syllabus 2026–27</small> : null}
+            </div>
+          </aside>
+        ) : null}
 
         <div className={styles.layout}>
           <main className={styles.main}>

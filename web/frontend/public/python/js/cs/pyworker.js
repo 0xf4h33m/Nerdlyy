@@ -119,6 +119,47 @@ var stdinLines = [];
 var stdinIdx = 0;
 var currentId = null;
 var startTime = 0;
+var outputChars = 0;
+var outputLines = 0;
+var outputLimited = false;
+var outputLimitNoticeSent = false;
+var MAX_RUN_OUTPUT_CHARS = 200000;
+var MAX_RUN_OUTPUT_LINES = 5000;
+
+function emitRunOutput(text, stream) {
+  if (currentId == null || outputLimited) return;
+  var value = String(text == null ? '' : text);
+  if (outputLines >= MAX_RUN_OUTPUT_LINES || outputChars >= MAX_RUN_OUTPUT_CHARS) {
+    outputLimited = true;
+    if (!outputLimitNoticeSent) {
+      outputLimitNoticeSent = true;
+      send({
+        type: 'output',
+        id: currentId,
+        text: '\n… Output was stopped at the browser limit (5,000 lines / 200,000 characters) to keep the runtime responsive.\n',
+        stream: 'stderr'
+      });
+    }
+    return;
+  }
+  var remaining = MAX_RUN_OUTPUT_CHARS - outputChars;
+  var chunk = value.slice(0, remaining);
+  outputLines += 1;
+  outputChars += chunk.length;
+  if (chunk) send({ type: 'output', id: currentId, text: chunk, stream: stream });
+  if (chunk.length < value.length) {
+    outputLimited = true;
+    if (!outputLimitNoticeSent) {
+      outputLimitNoticeSent = true;
+      send({
+        type: 'output',
+        id: currentId,
+        text: '\n… Output was stopped at the browser limit (5,000 lines / 200,000 characters) to keep the runtime responsive.\n',
+        stream: 'stderr'
+      });
+    }
+  }
+}
 
 /* ---- interactive stdin shared buffer (created on the main thread) ---- */
 var IAB_I32 = null;   /* Int32Array view: [0]=state, [1]=byte length */
@@ -130,6 +171,7 @@ var IAB_MAX_BYTES = 16384 - IAB_BYTE_OFFSET;
 
 function iabBind(sab) {
   try {
+    console.log('[Nerdlyy stdin] iabBind', !!sab, typeof SharedArrayBuffer, typeof Atomics);
     if (!sab || typeof Atomics === 'undefined' || typeof Int32Array === 'undefined') return;
     IAB_I32 = new Int32Array(sab);
     IAB_U8 = new Uint8Array(sab);
@@ -505,6 +547,7 @@ function missingCatalogModule(errText) {
    Direct sys.stdin reads keep using the classic provider below, so
    sys.stdin.read()/readline() semantics are untouched. */
 function nerdlyyInput(promptText) {
+  console.log('[Nerdlyy stdin] nerdlyyInput', { stdinIdx: stdinIdx, lines: stdinLines.length, interactive: stdinInteractive, iab: !!IAB_I32 });
   var prompt = String(promptText == null ? '' : promptText);
   if (stdinIdx < stdinLines.length) {
     /* A pre-fed value is available — a real terminal would print the prompt
@@ -598,15 +641,16 @@ var stdinInteractive = false;
 function bindIO(interactive) {
   if (typeof interactive === 'boolean') stdinInteractive = !!interactive;
   pyodide.setStdout({ batched: function (s) {
-    if (currentId != null) send({ type: 'output', id: currentId, text: s + '\n', stream: 'stdout' });
+    emitRunOutput(String(s) + '\n', 'stdout');
   } });
   pyodide.setStderr({ batched: function (s) {
-    if (currentId != null) send({ type: 'output', id: currentId, text: s + '\n', stream: 'stderr' });
+    emitRunOutput(String(s) + '\n', 'stderr');
   } });
   pyodide.setStdin({ stdin: makeStdinProvider(stdinInteractive), isatty: false });
 }
 
 function boot(msg) {
+  console.log('[Nerdlyy stdin] boot', { hasSab: !!(msg && msg.sab) });
   if (pyodide || booting) return;
   if (msg && msg.sab) iabBind(msg.sab);
   booting = true;
@@ -734,10 +778,19 @@ function autoInstallImports(msg) {
 }
 
 function run(msg) {
+  console.log('[Nerdlyy stdin] run', { interactive: msg.interactive, iab: !!IAB_I32 });
   currentId = msg.id;
   startTime = Date.now();
+  outputChars = 0;
+  outputLines = 0;
+  outputLimited = false;
+  outputLimitNoticeSent = false;
   stdinLines = prepareStdin(msg.stdin);
   var done = function (ok, error) {
+    if (outputLimited) {
+      ok = false;
+      error = error || 'Output limit reached. Reduce the amount of data printed and run again.';
+    }
     send({ type: 'run-done', id: msg.id, ok: ok, error: error || null, elapsed: Date.now() - startTime });
     currentId = null;
   };

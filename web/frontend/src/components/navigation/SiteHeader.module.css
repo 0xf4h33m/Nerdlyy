@@ -612,3 +612,156 @@
 @media (prefers-reduced-motion: reduce) {
   .topbar { transition: none; }
 }
+
+/* Subject switcher — adapted from the original two-subject control for all
+   three current learning areas. It is rendered only on subject routes. */
+.subjectSwitcher {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.14rem;
+  margin-right: auto;
+  padding: 0.22rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  box-shadow: 0 3px 12px rgba(19, 37, 65, 0.06);
+}
+
+.subjectOption {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.43rem 0.72rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.subjectOption svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  stroke-width: 1.9;
+}
+
+.subjectOption:hover {
+  background: var(--color-blue-pale);
+  color: var(--color-navy);
+}
+
+.subjectOption:focus-visible {
+  outline: 3px solid rgba(141, 181, 244, 0.72);
+  outline-offset: 2px;
+}
+
+.subjectOptionActive {
+  background: var(--color-navy);
+  color: #fff;
+  cursor: default;
+  box-shadow: 0 2px 7px rgba(19, 37, 65, 0.22);
+}
+
+.subjectOptionActive:hover {
+  background: var(--color-navy);
+  color: #fff;
+}
+
+.subjectOptionShort {
+  display: none;
+}
+
+:global(:root[data-theme='dark']) .subjectSwitcher {
+  border-color: #31465f;
+  background: #101f32;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+:global(:root[data-theme='dark']) .subjectOption {
+  color: #bdcce0;
+}
+
+:global(:root[data-theme='dark']) .subjectOption:hover {
+  background: #1c304a;
+  color: #fff;
+}
+
+:global(:root[data-theme='dark']) .subjectOptionActive,
+:global(:root[data-theme='dark']) .subjectOptionActive:hover {
+  background: #dceaff;
+  color: #10233b;
+}
+
+@media (max-width: 1120px) and (min-width: 920px) {
+  .subjectOption {
+    padding-inline: 0.58rem;
+  }
+
+  .subjectOptionLabel {
+    display: none;
+  }
+
+  .subjectOptionShort {
+    display: inline;
+  }
+}
+
+@media (max-width: 919px) {
+  .subjectSwitcher {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .topbar {
+    gap: 0.65rem;
+  }
+
+  .menuButton {
+    margin-left: 0.2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .subjectOption {
+    min-height: 2.1rem;
+    gap: 0.25rem;
+    padding-inline: 0.58rem;
+    font-size: 0.72rem;
+  }
+
+  .subjectOptionLabel {
+    display: none;
+  }
+
+  .subjectOptionShort {
+    display: inline;
+  }
+}
+
+@media (max-width: 480px) {
+  .subjectOption {
+    width: 2.15rem;
+    min-height: 2.15rem;
+    padding: 0;
+  }
+
+  .subjectOptionShort {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subjectOption {
+    transition: none;
+  }
+}

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+<title>Dot Grid</title>
+<defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.7" fill="#172747" opacity=".18"/></pattern></defs><rect width="512" height="512" fill="url(#dots)"/>
+</svg>

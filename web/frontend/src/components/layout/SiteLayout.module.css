@@ -71,3 +71,144 @@
 .main {
   transition: margin-left 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
+
+/* Theme-aware, site-wide Nerdlyy background library. Page-specific heroes layer
+   their own subject pattern over this quiet base atmosphere. */
+.main {
+  background-color: var(--color-warm-white);
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.58), rgba(247, 245, 240, 0.58)),
+    var(--asset-page-light);
+  background-position: center top;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-attachment: fixed;
+}
+
+.main[data-site-surface='home'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.5), rgba(247, 245, 240, 0.5)),
+    var(--asset-banner-light);
+}
+
+.main[data-site-surface='maths'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.72), rgba(247, 245, 240, 0.72)),
+    var(--asset-maths-light);
+}
+
+.main[data-site-surface='physics'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.74), rgba(247, 245, 240, 0.74)),
+    var(--asset-physics-light);
+}
+
+.main[data-site-surface='developer'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.74), rgba(247, 245, 240, 0.74)),
+    var(--asset-developer-light);
+}
+
+.main[data-site-surface='account'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.7), rgba(247, 245, 240, 0.7)),
+    var(--asset-account-light);
+}
+
+.main[data-site-surface='learning'],
+.main[data-site-surface='about'],
+.main[data-site-surface='arena'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.7), rgba(247, 245, 240, 0.7)),
+    var(--asset-feature-light);
+}
+
+:global(html[data-theme='dark']) .main {
+  background-color: #0a1422;
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.4), rgba(10, 20, 34, 0.4)),
+    var(--asset-page-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='home'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.38), rgba(10, 20, 34, 0.38)),
+    var(--asset-hero-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='maths'],
+:global(html[data-theme='dark']) .main[data-site-surface='learning'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.54), rgba(10, 20, 34, 0.54)),
+    var(--asset-learning-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='physics'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.5), rgba(10, 20, 34, 0.5)),
+    var(--asset-developer-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='developer'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.48), rgba(10, 20, 34, 0.48)),
+    var(--asset-developer-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='account'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.5), rgba(10, 20, 34, 0.5)),
+    var(--asset-account-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='about'],
+:global(html[data-theme='dark']) .main[data-site-surface='arena'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.48), rgba(10, 20, 34, 0.48)),
+    var(--asset-feature-dark);
+}
+
+@media (max-width: 760px) {
+  .main {
+    background-attachment: scroll;
+    background-size: auto 44rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main {
+    background-attachment: scroll;
+  }
+}
+
+/* Keep learning textures present but deliberately subordinate to content. */
+.main[data-site-surface='maths'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.88), rgba(247, 245, 240, 0.88)),
+    var(--asset-maths-light);
+}
+
+.main[data-site-surface='physics'] {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.88), rgba(247, 245, 240, 0.88)),
+    var(--asset-physics-light);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='maths'],
+:global(html[data-theme='dark']) .main[data-site-surface='learning'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.76), rgba(10, 20, 34, 0.76)),
+    var(--asset-learning-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='physics'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.72), rgba(10, 20, 34, 0.72)),
+    var(--asset-developer-dark);
+}
+
+:global(html[data-theme='dark']) .main[data-site-surface='developer'] {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.72), rgba(10, 20, 34, 0.72)),
+    var(--asset-developer-dark);
+}

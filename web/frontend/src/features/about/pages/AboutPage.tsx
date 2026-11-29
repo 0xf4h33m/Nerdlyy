@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Camera, Code2, ExternalLink, ShieldCheck } from 'lucide-react';
 import { brandAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
 import { PageHeader } from '../../../components/ui/PageHeader';
@@ -109,6 +109,64 @@ export default function AboutPage() {
               <span className={styles.statusDot} aria-hidden="true" />
               The classroom now saves real lessons and presents structured explanations on its board.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.socials} aria-labelledby="about-socials-title">
+        <div className={`${styles.container} ${styles.socialsInner}`}>
+          <div className={styles.socialsCopy}>
+            <p className={styles.kicker}>Connect</p>
+            <h2 id="about-socials-title" className={styles.sectionTitle}>
+              Follow the work.
+            </h2>
+            <p>
+              Nerdlyy is built and maintained by Faheem. Follow along or explore the code and other projects.
+            </p>
+          </div>
+          <div className={styles.socialLinks}>
+            <a
+              className={styles.socialCard}
+              href="https://instagram.com/fah33m9xx"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram profile @fah33m9xx (opens in a new tab)"
+            >
+              <span className={styles.socialIcon}><Camera size={21} aria-hidden="true" /></span>
+              <span className={styles.socialCardCopy}>
+                <strong>Instagram</strong>
+                <small>@fah33m9xx</small>
+              </span>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+            <a
+              className={styles.socialCard}
+              href="https://hackerone.com/0xf4h33m"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="HackerOne profile 0xf4h33m (opens in a new tab)"
+            >
+              <span className={styles.socialIcon}><ShieldCheck size={21} aria-hidden="true" /></span>
+              <span className={styles.socialCardCopy}>
+                <strong>HackerOne</strong>
+                <small>hackerone.com/0xf4h33m</small>
+              </span>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+            <a
+              className={styles.socialCard}
+              href="https://github.com/0xf4h33m"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub profile 0xf4h33m (opens in a new tab)"
+            >
+              <span className={styles.socialIcon}><Code2 size={21} aria-hidden="true" /></span>
+              <span className={styles.socialCardCopy}>
+                <strong>GitHub</strong>
+                <small>github.com/0xf4h33m</small>
+              </span>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>

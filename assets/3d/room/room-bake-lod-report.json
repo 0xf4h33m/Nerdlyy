@@ -1,0 +1,98 @@
+{
+  "visualRevision": "Baked room atlas + merged static mesh + five performance LODs",
+  "bakeType": "COMBINED (direct + indirect + color + emission)",
+  "bakeEngine": "Cycles CPU",
+  "bakeSamples": 32,
+  "lightmap": {
+    "width": 2048,
+    "height": 2048,
+    "path": "/home/kali/Nerdlyy/assets/3d/room/bakes/room-lightmap-beast-2k.png"
+  },
+  "staticSourceObjects": 78,
+  "dynamicBoardAndLogoSeparate": true,
+  "dynamicMeshes": [
+    "BOARD_SCREEN_SURFACE",
+    "NERDLLY_WALL_LOGO"
+  ],
+  "mergedStaticBaseTriangles": 32328,
+  "realTimeLightObjectsInEditableScene": 9,
+  "tiers": [
+    {
+      "name": "beast",
+      "lightmapResolution": 2048,
+      "decimateRatio": 1.0,
+      "staticTriangles": 32328,
+      "glbBytes": 3332516,
+      "glbMeshes": 3,
+      "glbNodes": 3,
+      "glbPrimitives": 3,
+      "glbMaterials": 3,
+      "glbImages": 2,
+      "boardMaterialPreserved": true,
+      "logoPreserved": true,
+      "staticRoomPrimitives": 1
+    },
+    {
+      "name": "high",
+      "lightmapResolution": 2048,
+      "decimateRatio": 1.0,
+      "staticTriangles": 32328,
+      "glbBytes": 3332516,
+      "glbMeshes": 3,
+      "glbNodes": 3,
+      "glbPrimitives": 3,
+      "glbMaterials": 3,
+      "glbImages": 2,
+      "boardMaterialPreserved": true,
+      "logoPreserved": true,
+      "staticRoomPrimitives": 1
+    },
+    {
+      "name": "medium",
+      "lightmapResolution": 2048,
+      "decimateRatio": 1.0,
+      "staticTriangles": 32328,
+      "glbBytes": 3332520,
+      "glbMeshes": 3,
+      "glbNodes": 3,
+      "glbPrimitives": 3,
+      "glbMaterials": 3,
+      "glbImages": 2,
+      "boardMaterialPreserved": true,
+      "logoPreserved": true,
+      "staticRoomPrimitives": 1
+    },
+    {
+      "name": "low",
+      "lightmapResolution": 2048,
+      "decimateRatio": 1.0,
+      "staticTriangles": 32328,
+      "glbBytes": 3332512,
+      "glbMeshes": 3,
+      "glbNodes": 3,
+      "glbPrimitives": 3,
+      "glbMaterials": 3,
+      "glbImages": 2,
+      "boardMaterialPreserved": true,
+      "logoPreserved": true,
+      "staticRoomPrimitives": 1
+    },
+    {
+      "name": "cheap",
+      "lightmapResolution": 2048,
+      "decimateRatio": 1.0,
+      "staticTriangles": 32328,
+      "glbBytes": 3332516,
+      "glbMeshes": 3,
+      "glbNodes": 3,
+      "glbPrimitives": 3,
+      "glbMaterials": 3,
+      "glbImages": 2,
+      "boardMaterialPreserved": true,
+      "logoPreserved": true,
+      "staticRoomPrimitives": 1
+    }
+  ],
+  "tierFilesDirectory": "/home/kali/Nerdlyy/web/frontend/public/generated",
+  "drawCallIntent": "3 mesh primitives total: one baked static room, one live screen, one logo"
+}

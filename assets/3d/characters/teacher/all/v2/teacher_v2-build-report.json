@@ -1,0 +1,164 @@
+{
+  "build": "NOVA Teacher V2 \u2014 full-detail, high-quality Meshopt web export",
+  "meshoptMode": "Meshopt high-quality filter, 16-bit geometry attributes, 8-bit octahedral normals and quaternion filter",
+  "generatedAt": "2026-11-29T07:30:42.281Z",
+  "source": "/home/kali/Nerdlyy/backups/teacher/v2/teacher_v2-source-deduped.glb",
+  "output": "/home/kali/Nerdlyy/assets/3d/characters/teacher/all/v2/teacher_v2.glb",
+  "sourceBytes": 41671904,
+  "outputBytes": 9711716,
+  "sizeReductionPercent": 76.69,
+  "staticUnweightedSkinBindingsRepaired": 1,
+  "exactDuplicateAnimationsAtInput": 0,
+  "constantTRSChannelsRemoved": 19384,
+  "animations": 197,
+  "newMotionClips": 54,
+  "meshes": 71,
+  "primitives": 78,
+  "triangles": 233230,
+  "materials": 10,
+  "skins": 1,
+  "joints": 60,
+  "textures": [
+    {
+      "name": "nerdlyy-symbol",
+      "mimeType": "image/png",
+      "width": 1254,
+      "height": 1254,
+      "byteLength": 419876,
+      "hash": "3e09a2e75ff559f754b289fdabd5c3ea06e493980496ee8faa503ae0bea70656"
+    },
+    {
+      "name": "nova_armour_basecolor_slight_dark",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 32301,
+      "hash": "5c2ae233575171a3b943dd826c02274813da8a7b6b9f5d22439d8599ed950aeb"
+    },
+    {
+      "name": "nova_armour_roughness",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 21731,
+      "hash": "a5731724e930ddae14a70983edb29ee6f2c7239afaf893a4018ebaa7ac91d9a0"
+    },
+    {
+      "name": "nova_blue_basecolor",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 13212,
+      "hash": "497eab87c0f74f73ff4e5bf701d5b2fd4202da8750a62e07ec366e01a576c595"
+    },
+    {
+      "name": "nova_blue_roughness",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 21785,
+      "hash": "4851e8e63d49b00d2e7261a3b53ff5536cef803c471a5bb40dbbb48917de3116"
+    },
+    {
+      "name": "nova_charcoal_basecolor",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 7898,
+      "hash": "c26c3019cd8a32858b4ade2d289c4f3bca793703609dc6108d598866b2a1d940"
+    },
+    {
+      "name": "nova_charcoal_roughness",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 21785,
+      "hash": "24319e0924ac9dbe0547b80d85d4006bd6fbc9253e7d84998f691b019203d951"
+    },
+    {
+      "name": "nova_detail_normal",
+      "mimeType": "image/png",
+      "width": 1024,
+      "height": 1024,
+      "byteLength": 375278,
+      "hash": "cb03cd06232593af168314a81e42b384cb96621cf433c6f28feb75ec4cfac1cd"
+    },
+    {
+      "name": "nova_navy_basecolor",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 6847,
+      "hash": "ddd3240b0bdcb2f225679745ce1977228b94e00f6ec71eff0244ce49337731bf"
+    },
+    {
+      "name": "nova_navy_roughness",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 21731,
+      "hash": "a5731724e930ddae14a70983edb29ee6f2c7239afaf893a4018ebaa7ac91d9a0"
+    },
+    {
+      "name": "nova_orange_basecolor",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 15329,
+      "hash": "c5b53cdea3f0b605ae0f2235ae70c6c47eb62d9a3806b7bf9fd8ab44f38450cc"
+    },
+    {
+      "name": "nova_orange_roughness",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 21751,
+      "hash": "e4631399d1bc18edc4fe7e4d1a70ad6e25d29c5617104f20bfcfdce9843ee3bf"
+    },
+    {
+      "name": "nova_screen_roughness",
+      "mimeType": "image/png",
+      "width": 256,
+      "height": 256,
+      "byteLength": 21442,
+      "hash": "ab59e6ab82598bc86d8ba0a895d4637b2d2a5d5a73af8370363f7d0fc3eb2d83"
+    }
+  ],
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "animationFidelity": {
+    "clips": 197,
+    "channels": 9811,
+    "samples": 848363,
+    "missing": 0,
+    "lengthMismatches": 0,
+    "maxTimeError": 0,
+    "maxTranslationError": 0.0004170471802353859,
+    "maxScaleError": 9.870529174804688e-05,
+    "maxMorphWeightError": 0,
+    "maxRotationComponentError": 3.923983483256066e-05,
+    "maxRotationAngleDeg": 0.8258667065337227
+  },
+  "visualFidelity": {
+    "geometrySimplification": false,
+    "vertexQuantization": "16-bit across geometry attributes; no topology or texture reduction",
+    "textureResampling": false,
+    "textureRecompression": false,
+    "atlasSubstitution": false,
+    "animationResampling": false,
+    "maximumRotationDeviationDegrees": 0.8258667065337227,
+    "maximumTranslationComponentDeviation": 0.0004170471802353859,
+    "maximumScaleComponentDeviation": 9.870529174804688e-05,
+    "triangleCountPreserved": true,
+    "textureBytesPreserved": true,
+    "animationKeyframesPreserved": true
+  }
+}

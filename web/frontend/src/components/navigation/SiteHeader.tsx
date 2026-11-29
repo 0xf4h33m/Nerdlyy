@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Swords, Trophy, X } from 'lucide-react';
+import { ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Sigma, Swords, Trophy, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -14,9 +14,12 @@ import { Logo } from '../ui/Logo';
 import { ThemeToggle } from '../layout/ThemeToggle';
 import { SoundToggle } from '../layout/SoundToggle';
 import { playSfx } from '../../lib/audio/sfx';
+import { getSubjectForPath, getSubjectSwitchHref, subjectOptions, type SubjectId } from '../../lib/subjectSwitcher';
 import styles from './SiteHeader.module.css';
 
 const SIDEBAR_EVENT = 'nerdlyy:sidebar-change';
+const SUBJECT_STORAGE_KEY = 'nerdlyy-subject';
+const subjectIcons = { physics: Atom, maths: Sigma, computer: Code2 } satisfies Record<SubjectId, typeof Atom>;
 
 function subscribeSidebar(onChange: () => void) {
   window.addEventListener(SIDEBAR_EVENT, onChange);
@@ -83,6 +86,7 @@ export function SiteHeader() {
   const [signingOut, setSigningOut] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const activeSubject = getSubjectForPath(pathname);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -168,6 +172,15 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
+    if (!activeSubject) return;
+    try {
+      window.localStorage.setItem(SUBJECT_STORAGE_KEY, activeSubject);
+    } catch {
+      // Subject switching still works when storage is unavailable.
+    }
+  }, [activeSubject]);
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -233,6 +246,21 @@ export function SiteHeader() {
   // Profile actions live in the top-right account control, not in the sidebar list.
   const navigation = primaryNavigation;
   const navigationIcons = [House, BookOpen, Code2, Swords, Trophy, DoorOpen, Info];
+
+  const switchSubject = (target: SubjectId) => {
+    const destination = getSubjectSwitchHref(pathname, target);
+    if (!destination) return;
+
+    try {
+      window.localStorage.setItem(SUBJECT_STORAGE_KEY, target);
+    } catch {
+      // Navigation does not depend on local storage.
+    }
+
+    setOpen(false);
+    setAccountOpen(false);
+    router.push(destination);
+  };
 
   const signOut = async () => {
     if (signingOut) return;
@@ -303,6 +331,42 @@ export function SiteHeader() {
         </button>
         <Logo className={styles.mobileBrand} onClick={() => setOpen(false)} />
 
+        {activeSubject ? (
+          <div className={styles.subjectSwitcher} role="group" aria-label="Switch subject">
+            {subjectOptions.map((subject) => {
+              const SubjectIcon = subjectIcons[subject.id];
+              const isCurrent = subject.id === activeSubject;
+
+              return isCurrent ? (
+                <span
+                  key={subject.id}
+                  className={cx(styles.subjectOption, styles.subjectOptionActive)}
+                  aria-current="page"
+                  aria-label={`Current subject: ${subject.fullLabel}`}
+                  title={`Current subject: ${subject.fullLabel}`}
+                >
+                  <SubjectIcon aria-hidden="true" />
+                  <span className={styles.subjectOptionLabel}>{subject.label}</span>
+                  <span className={styles.subjectOptionShort}>{subject.shortLabel}</span>
+                </span>
+              ) : (
+                <button
+                  key={subject.id}
+                  type="button"
+                  className={styles.subjectOption}
+                  onClick={() => switchSubject(subject.id)}
+                  aria-label={`Switch to ${subject.fullLabel}`}
+                  title={`Switch to ${subject.fullLabel}`}
+                >
+                  <SubjectIcon aria-hidden="true" />
+                  <span className={styles.subjectOptionLabel}>{subject.label}</span>
+                  <span className={styles.subjectOptionShort}>{subject.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
         <div className={styles.actions}>
           <ButtonLink
             to="/classroom"
@@ -350,14 +414,15 @@ export function SiteHeader() {
                     <strong>{account.name}</strong>
                     {account.email ? <span>{account.email}</span> : null}
                   </div>
-                  <Link href="/classroom" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
-                    Classroom
-                  </Link>
                   <Link href="/dashboard" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
                     Dashboard
                   </Link>
                   <Link href="/profile" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
                     Profile
+                  </Link>
+                  <Link href="/settings" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
+                    <Settings aria-hidden="true" />
+                    Settings
                   </Link>
                   <button
                     type="button"
@@ -438,6 +503,10 @@ export function SiteHeader() {
             <SoundToggle />
             <ThemeToggle />
             {account ? (
+              <>
+              <Link href="/settings" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
+                Settings
+              </Link>
               <button
                 type="button"
                 className={styles.mobileSignIn}
@@ -446,6 +515,7 @@ export function SiteHeader() {
               >
                 {signingOut ? 'Signing out…' : 'Sign out'}
               </button>
+              </>
             ) : (
               <Link href="/signin" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
                 Sign in

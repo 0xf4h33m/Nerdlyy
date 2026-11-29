@@ -247,50 +247,6 @@
   box-shadow: 0 1px 4px #00000059;
 }
 
-/* —— Teacher status chip —— */
-.teacherCue {
-  position: absolute;
-  left: clamp(0.75rem, 2.5vw, 2.5rem);
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid #ffffff26;
-  border-radius: 0.85rem;
-  background: #091629c4;
-  box-shadow: 0 10px 32px #00000045;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.teacherSpark {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.65rem;
-  background: linear-gradient(145deg, #f47c4a33, #ff9b6e18);
-  color: #ff9b6e;
-  font-size: 1.1rem;
-}
-
-.teacherCue div {
-  display: grid;
-  gap: 0.08rem;
-}
-
-.teacherCue strong {
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-}
-
-.teacherCue div span {
-  color: #b5c2d1;
-  font-size: 0.6rem;
-}
-
 .spinner {
   animation: spin 1s linear infinite;
   color: #9ed1fa;
@@ -313,10 +269,10 @@
   }
 }
 
-/* —— Lesson dock —— */
+/* —— Lesson dock: left-side placement —— */
 .lesson {
   position: absolute;
-  right: clamp(0.75rem, 2.5vw, 2.5rem);
+  left: clamp(0.75rem, 2.5vw, 2.5rem);
   bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 5;
   display: flex;
@@ -705,13 +661,6 @@
 
 /* —— Responsive —— */
 
-@media (max-width: 900px) {
-
-  .teacherCue {
-    display: none;
-  }
-}
-
 @media (max-width: 700px) {
   .room {
     min-height: 100svh;
@@ -830,14 +779,6 @@
   .sendButton:active:not(:disabled) {
     transform: none;
   }
-}
-.teacherCue {
-  border-color: rgba(141, 181, 244, 0.34);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 107, 80, 0.07) inset;
-}
-.teacherSpark {
-  background: linear-gradient(145deg, rgba(255, 107, 80, 0.24), rgba(141, 181, 244, 0.2));
-  color: #FF9B86;
 }
 .lesson {
   border-color: rgba(141, 181, 244, 0.28);
@@ -1273,4 +1214,497 @@
   .backButton:active {
     transform: none;
   }
+}
+
+
+/* Board page navigation — controls the actual MAT_BOARD_SCREEN texture page. */
+.boardPager {
+  position: absolute;
+  left: 50%;
+  bottom: calc(min(42rem, 100svh - 7.5rem) + max(1.15rem, env(safe-area-inset-bottom)) + 0.7rem);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 2.85rem;
+  padding: 0.32rem 0.48rem;
+  border: 1px solid #ffffff2a;
+  border-radius: 999px;
+  background: linear-gradient(165deg, #10243ddd, #081629ee);
+  color: #dce8f6;
+  box-shadow: 0 10px 32px #00000055, 0 0 0 1px #ffffff08 inset;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.boardPageButton {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  background: #ffffff0d;
+  color: #dce8f6;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.boardPageButton:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.boardPageButton:focus-visible {
+  outline: 2px solid #8db5f4;
+  outline-offset: 3px;
+}
+
+.boardPageLabel {
+  display: inline-flex;
+  min-width: 5.3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  color: #b8c9dc;
+  font-size: 0.66rem;
+  font-weight: 550;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+
+.boardPageLabel strong {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.boardPageLabel small {
+  margin-left: 0.15rem;
+  color: #8db5f4;
+  font-size: 0.55rem;
+  font-weight: 650;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .boardPageButton:not(:disabled):hover {
+    border-color: #8db5f4a8;
+    background: #8db5f426;
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 640px) {
+  .boardPager {
+    bottom: calc(min(42rem, 100svh - 7.5rem) + max(0.8rem, env(safe-area-inset-bottom)) + 0.5rem);
+    min-height: 2.65rem;
+    gap: 0.3rem;
+    padding: 0.25rem 0.38rem;
+  }
+
+  .boardPageButton {
+    width: 1.95rem;
+    height: 1.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boardPageButton {
+    transition: none;
+  }
+}
+
+
+/* Premium Nerdlyy classroom controls — UI treatment only.
+   Keep the room scene, Teacher, lesson board and board navigation unchanged. */
+.povBar,
+.zoomBar {
+  border-color: rgba(166, 190, 219, 0.16);
+  border-radius: 0.9rem;
+  background: rgba(8, 21, 38, 0.86);
+  box-shadow: 0 10px 30px rgba(2, 8, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(18px) saturate(1.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+}
+
+.povBar {
+  gap: 0.18rem;
+  padding: 0.28rem;
+}
+
+.povLabel,
+.zoomLabel {
+  color: #8298b2;
+  font-size: 0.58rem;
+  letter-spacing: 0.13em;
+}
+
+.povButton {
+  min-height: 2.3rem;
+  min-width: 2.55rem;
+  padding: 0.42rem 0.58rem;
+  border: 1px solid transparent;
+  border-radius: 0.66rem;
+  background: transparent;
+  color: #bac9da;
+  font-size: 0.64rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.povButton:hover:not(.povActive) {
+  border-color: rgba(141, 181, 244, 0.18);
+  background: rgba(141, 181, 244, 0.08);
+  color: #edf4ff;
+  box-shadow: none;
+}
+
+.povActive,
+.povActive:hover {
+  border-color: rgba(141, 181, 244, 0.34);
+  background: rgba(141, 181, 244, 0.17);
+  color: #e2eeff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.zoomBar {
+  gap: 0.48rem;
+  min-height: 2.45rem;
+  padding: 0.36rem 0.62rem;
+}
+
+.zoomValue {
+  color: #b7c9de;
+  font-size: 0.61rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.modeBar {
+  gap: 0.24rem;
+  padding: 0.24rem;
+  border-color: rgba(166, 190, 219, 0.12);
+  border-radius: 0.82rem;
+  background: rgba(4, 15, 29, 0.38);
+}
+
+.modeButton {
+  min-height: 3rem;
+  padding: 0.5rem 0.58rem;
+  border: 1px solid transparent;
+  border-radius: 0.68rem;
+  background: transparent;
+  color: #b9c9db;
+  box-shadow: none;
+}
+
+.modeButton:hover:not(.modeActive) {
+  border-color: rgba(141, 181, 244, 0.14);
+  background: rgba(141, 181, 244, 0.07);
+  color: #eef5ff;
+}
+
+.modeIcon {
+  background: rgba(255, 255, 255, 0.055);
+  color: #a9bfd9;
+}
+
+.modeActive,
+.modeActive:hover {
+  border-color: rgba(141, 181, 244, 0.3);
+  background: rgba(141, 181, 244, 0.13);
+  color: #e7f0fc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+.modeActive .modeIcon {
+  background: rgba(141, 181, 244, 0.18);
+  color: #bcd6fa;
+}
+
+.modeActive .modeCopy small {
+  color: #9db6d4;
+}
+
+.composer {
+  padding: 0.68rem 0.72rem 0.62rem;
+  border: 1px solid rgba(166, 190, 219, 0.18);
+  border-radius: 0.88rem;
+  background: rgba(5, 17, 32, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.composer:focus-within {
+  border-color: rgba(141, 181, 244, 0.52);
+  background: rgba(7, 20, 37, 0.82);
+  box-shadow: 0 0 0 3px rgba(141, 181, 244, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.composer textarea {
+  min-height: 2.5rem;
+  color: #edf3fb;
+  caret-color: #9fc2f7;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.composer textarea::placeholder {
+  color: #8093aa;
+}
+
+.composerActions {
+  gap: 0.65rem;
+  margin-top: 0.45rem;
+  padding-top: 0.48rem;
+  border-top: 1px solid rgba(166, 190, 219, 0.1);
+}
+
+.composerTools {
+  gap: 0.5rem;
+}
+
+.modeHint {
+  color: #8195ad;
+  font-size: 0.6rem;
+}
+
+.micButton,
+.stopVoice {
+  min-height: 2.2rem;
+  padding: 0.42rem 0.68rem;
+  border: 1px solid rgba(166, 190, 219, 0.17);
+  border-radius: 0.62rem;
+  background: rgba(255, 255, 255, 0.035);
+  color: #c6d5e6;
+  font-size: 0.65rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.micButton:hover:not(:disabled),
+.stopVoice:hover:not(:disabled) {
+  border-color: rgba(141, 181, 244, 0.28);
+  background: rgba(141, 181, 244, 0.09);
+  color: #f0f6ff;
+  box-shadow: none;
+}
+
+.micListening {
+  border-color: rgba(141, 181, 244, 0.5);
+  background: rgba(141, 181, 244, 0.16);
+  color: #dceaff;
+  box-shadow: 0 0 0 2px rgba(141, 181, 244, 0.08);
+  animation: none;
+}
+
+.sendButton {
+  width: 2.55rem;
+  height: 2.55rem;
+  min-height: 2.55rem;
+  border: 1px solid rgba(166, 198, 241, 0.5);
+  border-radius: 0.78rem;
+  background: #8db5f4;
+  color: #10243c;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.sendButton:hover:not(:disabled) {
+  border-color: #b4d0fa;
+  background: #a3c4f7;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  transform: translateY(-1px);
+}
+
+.sendButton:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.sendButton:disabled {
+  border-color: rgba(166, 190, 219, 0.12);
+  background: #263a52;
+  color: #7389a3;
+  opacity: 1;
+  box-shadow: none;
+}
+
+.backButton {
+  min-height: 2.2rem;
+  padding: 0.42rem 0.68rem;
+  border: 1px solid rgba(166, 190, 219, 0.17);
+  border-radius: 0.7rem;
+  background: rgba(8, 21, 38, 0.72);
+  color: #c6d5e6;
+  box-shadow: none;
+}
+
+.backButton:hover {
+  border-color: rgba(141, 181, 244, 0.32);
+  background: rgba(141, 181, 244, 0.1);
+  color: #f0f6ff;
+}
+
+/* Keep the control palette consistent even when the surrounding site uses light mode. */
+:global(html:not([data-theme='dark'])) .povButton,
+:global(html[data-theme='dark']) .povButton,
+:global(html:not([data-theme='dark'])) .modeButton,
+:global(html[data-theme='dark']) .modeButton,
+:global(html:not([data-theme='dark'])) .micButton,
+:global(html[data-theme='dark']) .micButton,
+:global(html:not([data-theme='dark'])) .stopVoice,
+:global(html[data-theme='dark']) .stopVoice,
+:global(html:not([data-theme='dark'])) .backButton,
+:global(html[data-theme='dark']) .backButton {
+  border-color: rgba(166, 190, 219, 0.17);
+  background: rgba(8, 21, 38, 0.72);
+  color: #c6d5e6;
+  box-shadow: none;
+}
+
+:global(html:not([data-theme='dark'])) .povButton:hover:not(.povActive),
+:global(html[data-theme='dark']) .povButton:hover:not(.povActive),
+:global(html:not([data-theme='dark'])) .modeButton:hover:not(.modeActive),
+:global(html[data-theme='dark']) .modeButton:hover:not(.modeActive),
+:global(html:not([data-theme='dark'])) .micButton:hover:not(.micListening),
+:global(html[data-theme='dark']) .micButton:hover:not(.micListening),
+:global(html:not([data-theme='dark'])) .stopVoice:hover,
+:global(html[data-theme='dark']) .stopVoice:hover,
+:global(html:not([data-theme='dark'])) .backButton:hover,
+:global(html[data-theme='dark']) .backButton:hover {
+  border-color: rgba(141, 181, 244, 0.3);
+  background: rgba(141, 181, 244, 0.1);
+  color: #f0f6ff;
+  box-shadow: none;
+}
+
+:global(html:not([data-theme='dark'])) .povActive,
+:global(html:not([data-theme='dark'])) .povActive:hover,
+:global(html[data-theme='dark']) .povActive,
+:global(html[data-theme='dark']) .povActive:hover,
+:global(html:not([data-theme='dark'])) .modeActive,
+:global(html:not([data-theme='dark'])) .modeActive:hover,
+:global(html[data-theme='dark']) .modeActive,
+:global(html[data-theme='dark']) .modeActive:hover {
+  border-color: rgba(141, 181, 244, 0.34);
+  background: rgba(141, 181, 244, 0.17);
+  color: #e2eeff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+:global(html:not([data-theme='dark'])) .modeActive .modeIcon,
+:global(html[data-theme='dark']) .modeActive .modeIcon {
+  background: rgba(141, 181, 244, 0.18);
+  color: #bcd6fa;
+}
+
+:global(html:not([data-theme='dark'])) .micListening,
+:global(html[data-theme='dark']) .micListening {
+  border-color: rgba(141, 181, 244, 0.5);
+  background: rgba(141, 181, 244, 0.16);
+  color: #dceaff;
+  box-shadow: 0 0 0 2px rgba(141, 181, 244, 0.08);
+}
+
+:global(html:not([data-theme='dark'])) .sendButton,
+:global(html[data-theme='dark']) .sendButton {
+  border-color: rgba(166, 198, 241, 0.5);
+  background: #8db5f4;
+  color: #10243c;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+:global(html:not([data-theme='dark'])) .sendButton:hover:not(:disabled),
+:global(html[data-theme='dark']) .sendButton:hover:not(:disabled) {
+  border-color: #b4d0fa;
+  background: #a3c4f7;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+:global(html:not([data-theme='dark'])) .sendButton:disabled,
+:global(html[data-theme='dark']) .sendButton:disabled {
+  border-color: rgba(166, 190, 219, 0.12);
+  background: #263a52;
+  color: #7389a3;
+  box-shadow: none;
+}
+
+.povButton:focus-visible,
+.modeButton:focus-visible,
+.micButton:focus-visible,
+.stopVoice:focus-visible,
+.sendButton:focus-visible,
+.backButton:focus-visible {
+  outline: 2px solid rgba(141, 181, 244, 0.92);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .composer {
+    padding: 0.62rem;
+  }
+
+  .composerActions {
+    margin-top: 0.38rem;
+    padding-top: 0.42rem;
+  }
+
+  .sendButton {
+    width: 2.45rem;
+    height: 2.45rem;
+    min-height: 2.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .povButton,
+  .modeButton,
+  .micButton,
+  .stopVoice,
+  .sendButton,
+  .backButton {
+    transition: none;
+  }
+
+  .micListening {
+    animation: none;
+  }
+}
+
+
+/* Keep the full classroom composition on slower devices while reducing expensive
+   backdrop-filter compositing on controls layered over the live 3D canvas. */
+.room[data-performance-tier='efficient'] :is(.identity, .povBar, .zoomBar, .lesson, .boardPager, .composer) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.room[data-performance-tier='efficient'] .atmosphere::before {
+  display: none;
+}
+
+.room[data-performance-tier='efficient'] :is(.liveDot, .micListening) {
+  animation: none;
+}
+
+.room[data-performance-tier='minimal'] :is(.identity, .povBar, .zoomBar, .lesson, .boardPager, .composer) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.room[data-performance-tier='minimal'] .atmosphere::before {
+  display: none;
+}
+
+.room[data-performance-tier='minimal'] .atmosphere::after {
+  box-shadow: none;
+}
+
+.room[data-performance-tier='minimal'] :is(.liveDot, .micListening) {
+  animation: none;
 }

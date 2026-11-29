@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Wave Parameter Workbench — read amplitude and wavelength from a snapshot, period from a point’s history, and combine both into v = fλ.">
+<title>Wave Parameter Workbench — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Wave Parameter Workbench — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Wave Parameter Workbench — read amplitude and wavelength from a snapshot, period from a point’s history, and combine both into v = fλ.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wave Parameter Workbench — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Wave Parameter Workbench — read amplitude and wavelength from a snapshot, period from a point’s history, and combine both into v = fλ.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script>window.LAB_CONFIG = { mode: 'params' };</script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/wave.js"></script>
+<script defer src="../js/labs/wave.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Wave Parameter Workbench</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 7 · Waves and Vibrations</span>
+      </div>
+      <h1>Wave Parameter Workbench</h1>
+      <p class="desc">read amplitude and wavelength from a snapshot, period from a point’s history, and combine both into v = fλ.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/wave-parameters">Lesson: Wave Parameters</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A single photograph of a wave (a snapshot) shows you the space story: amplitude A and wavelength λ. A single movie of one point (a history) shows you the time story: amplitude and period T. You need BOTH views to know a wave completely — and the speed ties them together: v = fλ.</p>
+      <p>Two more parameters keep the algebra tidy: the wave number k = 2π/λ counts radians per metre, and the angular frequency ω = 2πf counts radians per second. The full traveling wave is then y(x,t) = A sin(kx − ωt), one formula holding the whole picture.</p>
+      <p>In this workbench the snapshot and the history come from the same wave — drag the probe along the snapshot and watch its history respond. Change λ and watch the snapshot compress; change f and watch the history speed up; the speed readout v = fλ agrees with both.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Snapshot vs history</span>snapshot: y(x) at fixed t · history: y(t) at fixed x</div>
+        <div class="eq"><span class="what">Speed</span>v = f λ = ω / k</div>
+        <div class="eq"><span class="what">Full wave</span>y(x,t) = A sin(kx − ωt),  k = 2π/λ,  ω = 2πf</div>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium">
+            <canvas id="graph-snap" style="width:100%;height:260px" aria-label="Snapshot of the wave (displacement vs distance)"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>History at the marked point (displacement vs time)</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-hist" style="width:100%;height:170px" role="img" aria-label="History at the marked point (displacement vs time)"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="A"><span class="field-label"><span class="name">Amplitude A</span><span class="val" id="A-val">0.050 m</span></span>
+                <input type="range" id="A" min="0.01" max="0.1" step="0.005" value="0.05"></label>
+              <label class="field" for="lambda"><span class="field-label"><span class="name">Wavelength λ</span><span class="val" id="lambda-val">0.40 m</span></span>
+                <input type="range" id="lambda" min="0.1" max="2" step="0.05" value="0.4"></label>
+              <label class="field" for="f"><span class="field-label"><span class="name">Frequency f</span><span class="val" id="f-val">25 Hz</span></span>
+                <input type="range" id="f" min="5" max="60" step="1" value="25"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="note note-warn"><strong>Try this:</strong> Keep v constant by doubling f and halving λ in the same move — the wave pattern keeps its speed while both graphs re-scale. Verify with the v readout.</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Measurements</h3></div>
+            <div class="panel-body">
+            <div class="kv"><span>Wave speed v = fλ</span><b id="m-v">—</b></div>
+            <div class="kv"><span>Period T = 1/f</span><b id="m-T">—</b></div>
+            <div class="kv"><span>Wave number k = 2π/λ</span><b id="m-k">—</b></div>
+            <div class="kv"><span>Angular frequency ω = 2πf</span><b id="m-w">—</b></div>
+            <div class="kv"><span>Probe position x₀</span><b id="m-x0">—</b></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Predict before you measure</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Set frequency and wavelength, then predict the wave speed v = fλ in m/s.</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="0.001" placeholder="Your prediction">
+                <button class="btn btn-ghost btn-sm" id="predict-btn" type="button">Check</button>
+              </div>
+              <div class="ask-result" id="predict-result" aria-live="polite"></div>
+              <p class="tiny muted" style="margin-bottom:0">v = fλ</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand what you saw</h2>
+      <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+      <div class="btn-row" style="padding:6px 0 26px"><button class="btn btn-ghost" id="complete-btn" type="button"></button></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

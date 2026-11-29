@@ -14,6 +14,9 @@ html {
   color-scheme: light;
 }
 
+html[data-text-scale='large'] { font-size: 106.25%; }
+html[data-text-scale='largest'] { font-size: 112.5%; }
+
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
@@ -192,4 +195,13 @@ select {
   :root[data-theme-transition='true']::after {
     animation-duration: 0.01ms !important;
   }
+}
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }

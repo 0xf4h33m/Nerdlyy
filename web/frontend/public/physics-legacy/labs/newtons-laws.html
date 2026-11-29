@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Newton's Laws Lab — push a block with variable force, mass and friction; watch the free-body diagram, net force and acceleration respond.">
+<title>Newton’s Laws Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Newton’s Laws Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Newton's Laws Lab — push a block with variable force, mass and friction; watch the free-body diagram, net force and acceleration respond.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Newton’s Laws Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Newton's Laws Lab — push a block with variable force, mass and friction; watch the free-body diagram, net force and acceleration respond.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/newton.js"></script>
+<script defer src="../js/labs/newtons-laws.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Newton’s Laws Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module B · Motion &amp; Force</span>
+      </div>
+      <h1>Newton’s Laws Lab</h1>
+      <p class="desc">Push a block across a track: change the applied force, its mass and the friction, and watch the
+      free-body diagram, the net force and the acceleration respond — computed from ΣF = ma, never guessed.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/newtons-laws">Lesson: Motion &amp; Force</a></span>
+        <span><a href="../labs/projectile-motion.html">Flagship: 3D Projectile Lab</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Newton’s second law is the engine of this lab: the <strong>net</strong> force on the block equals mass times
+      acceleration. Every force on the block is drawn in the free-body diagram — weight down, normal force up, the push
+      you choose, and friction opposing whatever motion (or attempted motion) exists.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Newton’s second law</span>F<sub>net</sub> = m a</div>
+        <div class="eq"><span class="what">Normal force (flat track)</span>N = m g</div>
+        <div class="eq"><span class="what">Friction (this lab: μ<sub>s</sub> = μ<sub>k</sub> = μ)</span>f ≤ μ N</div>
+        <div class="eq"><span class="what">Resulting acceleration</span>a = (F − f)/m</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Flat horizontal track, uniform g = 9.81 m/s², one friction coefficient
+        shared by static and kinetic cases (real surfaces usually differ slightly), point-like block, walls at 0 m and
+        50 m that stop it cleanly. No air resistance.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Block on a track simulation"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Velocity &amp; acceleration vs time</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:220px" role="img" aria-label="Graph of velocity and acceleration against time"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="F"><span class="field-label"><span class="name">Applied force F</span><span class="val" id="F-val">25 N</span></span>
+                <input type="range" id="F" min="-100" max="100" step="1" value="25"></label>
+              <label class="field" for="m"><span class="field-label"><span class="name">Mass m</span><span class="val" id="m-val">10 kg</span></span>
+                <input type="range" id="m" min="0.5" max="50" step="0.5" value="10"></label>
+              <label class="field" for="mu"><span class="field-label"><span class="name">Friction coefficient μ</span><span class="val" id="mu-val">0.1</span></span>
+                <input type="range" id="mu" min="0" max="1" step="0.01" value="0.1"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Normal N</div><div class="v" id="m-n">—</div></div>
+                <div class="kv"><div class="k">Friction f</div><div class="v" id="m-f">—</div></div>
+                <div class="kv hl"><div class="k">Net force</div><div class="v" id="m-fnet">—</div></div>
+                <div class="kv hl"><div class="k">Acceleration a</div><div class="v" id="m-a">—</div></div>
+                <div class="kv"><div class="k">Velocity v</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">Position x</div><div class="v" id="m-x">—</div></div>
+              </div>
+              <p class="tiny muted" id="m-status" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Free-body diagram</h3></div>
+            <div class="panel-body">
+              <canvas id="fbd-canvas" style="width:100%;height:190px" role="img" aria-label="Free-body diagram of the block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">Recommended settings: <strong>m = 10 kg, F = 25 N, μ = 0.1</strong>.
+          Predict the acceleration, then compare with the calculated value (the lab uses your current μ).</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 1.5" aria-label="Predicted acceleration in metres per second squared">
+            <span class="muted small">m/s²</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Run the block with several force/mass/friction combinations,
+              try the static-friction case, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/newtons-laws">Motion &amp; Force lesson</a></li>
+                <li><a href="../labs/projectile-motion.html">3D Projectile Motion Lab</a></li>
+                <li><a href="../labs/energy.html">Work &amp; Energy Lab</a> — the same motion seen through energy</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+.page{min-height:75vh;padding:clamp(2.5rem,6vw,5rem) clamp(1rem,5vw,5rem);background:#f7f9fb;color:#1d3550}
+.content{width:min(100%,76rem);margin:0 auto}
+.header{display:flex;align-items:center;gap:1rem;margin-bottom:2rem}
+.headingIcon{display:grid;place-items:center;width:3.1rem;height:3.1rem;border:1px solid #dce7f0;border-radius:.9rem;background:#edf4f9;color:#416f91}
+.eyebrow{color:#8493a4;font-size:.66rem;font-weight:750;letter-spacing:.14em}
+.header h1{margin:.35rem 0;color:#1d3550;font-size:clamp(1.8rem,4vw,2.45rem);letter-spacing:-.045em}
+.header p{color:#76879a;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card{display:grid;grid-template-columns:2.4rem 1fr;align-items:center;column-gap:.8rem;min-height:8.2rem;padding:1.15rem 1.25rem;border:1px solid #e3e9ef;border-radius:.9rem;background:#fff}
+.cardIcon{grid-row:span 3;display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:.72rem;background:#eef4f8;color:#4d7694}
+.cardLabel{color:#78899a;font-size:.76rem;font-weight:600}
+.card strong{margin:.15rem 0;color:#203b57;font-size:1.65rem;letter-spacing:-.04em}
+.cardNote{color:#97a3b0;font-size:.68rem}
+.admins{margin-top:1.3rem;padding:1.5rem 1.6rem;border:1px solid #e3e9ef;border-radius:.95rem;background:#fff}
+.sectionHeading{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem;border-bottom:1px solid #edf0f3}
+.sectionHeading h2{margin-top:.35rem;color:#203b57;font-size:1.15rem;letter-spacing:-.02em}
+.secureBadge{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .65rem;border:1px solid #dcece4;border-radius:999px;background:#f3faf6;color:#3c8061;font-size:.66rem;font-weight:650}
+.adminList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1.5rem;margin:1rem 0 0;padding:0;list-style:none}
+.adminList li{display:flex;align-items:center;gap:.6rem;min-width:0;color:#3c5872;font-size:.82rem;overflow-wrap:anywhere}
+.statusDot{width:.48rem;height:.48rem;flex:none;border-radius:50%;background:#50ad83;box-shadow:0 0 0 3px #e7f5ed}
+.footnote{margin-top:1.1rem;color:#8a98a8;font-size:.7rem;line-height:1.6}
+.updated{margin-top:1rem;color:#91a0af;font-size:.67rem;text-align:right}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admins{padding:1.1rem}.adminList{grid-template-columns:1fr}.sectionHeading{align-items:flex-start;flex-direction:column}}
+@media(max-width:420px){.stats{grid-template-columns:1fr}.page{padding-top:2rem}}
+:global(:root[data-theme='dark']) .page{background:#0a1422;color:#e4edf8}
+:global(:root[data-theme='dark']) .headingIcon,:global(:root[data-theme='dark']) .card,:global(:root[data-theme='dark']) .admins{border-color:#26384f;background:#111f31}
+:global(:root[data-theme='dark']) .header h1,:global(:root[data-theme='dark']) .sectionHeading h2,:global(:root[data-theme='dark']) .card strong{color:#e4edf8}
+:global(:root[data-theme='dark']) .header p,:global(:root[data-theme='dark']) .cardLabel,:global(:root[data-theme='dark']) .adminList li{color:#a8b8cb}
+:global(:root[data-theme='dark']) .cardNote,:global(:root[data-theme='dark']) .footnote,:global(:root[data-theme='dark']) .updated{color:#90a4bb}
+:global(:root[data-theme='dark']) .sectionHeading{border-color:#26384f}

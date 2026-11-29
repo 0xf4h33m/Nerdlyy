@@ -10,25 +10,19 @@ import {
   type CSSProperties,
 } from 'react';
 import {
-  Bug,
   CheckCircle2,
   Download,
+  Ellipsis,
   FilePlus,
-  Maximize2,
   Package,
   Play,
-  Save,
   Search,
-  Command,
-  Columns2,
-  ListTree,
+  SlidersHorizontal,
+  RotateCcw,
   PanelBottom,
   PanelLeft,
-  Upload,
   Square,
-  Terminal,
   Trash2,
-  Wand2,
   X,
   XCircle,
 } from 'lucide-react';
@@ -51,6 +45,7 @@ import {
   IDE_EXAMPLES,
   IDE_STORAGE_KEYS,
   type IDEFile,
+  type IDEWorkspace,
 } from '../ideData';
 import { studioFeatureAssets as ideFeatureAssets } from '../../../assets/generated/feature-assets/studioAssets.generated';
 import { CodeEditor } from './CodeEditor';
@@ -69,6 +64,29 @@ interface RunOptions {
   persistent?: boolean;
   fileName?: string;
   stdin?: string;
+}
+
+export interface IDEExternalRunResult {
+  success: boolean;
+  output: string;
+  statusText?: string;
+}
+
+export interface IDEExternalRunOptions {
+  timeoutMs: number;
+}
+
+export interface NerdlyyIDEProps {
+  initialCode?: string;
+  initialStdin?: string;
+  initialWorkspace?: IDEWorkspace;
+  sourceKey?: string;
+  workspaceLabel?: string;
+  runLabel?: string;
+  onCodeChange?: (code: string) => void;
+  onWorkspaceChange?: (workspace: IDEWorkspace) => void;
+  onRunCode?: (code: string, options: IDEExternalRunOptions) => Promise<IDEExternalRunResult>;
+  onResetCode?: () => void;
 }
 
 const OUTPUT_CLASS: Record<OutputTone, string> = {
@@ -177,14 +195,34 @@ const IDE_THEMES: IDETheme[] = [
   { id: 'solarized-light', label: 'Solarized Light', surface: '#fdf6e3', toolbar: '#eee8d5', panel: '#fdf6e3', fg: '#657b83', muted: '#93a1a1', border: '#d6cfb4', accent: '#268bd2', accentSoft: 'rgba(38,139,210,.13)', line: '#eee8d5', comment: '#93a1a1', stringColor: '#2aa198', keyword: '#859900', number: '#d33682', builtin: '#268bd2', functionColor: '#b58900', decorator: '#cb4b16', colorScheme: 'light' },
 ];
 
-export function NerdlyyIDE() {
-  const [files, setFiles] = useState<IDEFile[]>(loadInitialFiles);
+export function NerdlyyIDE({
+  initialCode,
+  initialStdin,
+  initialWorkspace,
+  sourceKey,
+  runLabel = 'Run',
+  onCodeChange,
+  onWorkspaceChange,
+  onRunCode,
+  onResetCode,
+}: NerdlyyIDEProps = {}) {
+  const embeddedMode = sourceKey !== undefined;
+  const externalRunEnabled = Boolean(onRunCode);
+  const [files, setFiles] = useState<IDEFile[]>(() => (
+    embeddedMode
+      ? initialWorkspace?.files.length
+        ? initialWorkspace.files
+        : [{ ...DEFAULT_MAIN_FILE, content: initialCode ?? '', stdin: initialStdin ?? DEFAULT_MAIN_FILE.stdin }]
+      : loadInitialFiles()
+  ));
   const [activeId, setActiveId] = useState<string>(() => {
-    if (typeof window === 'undefined') return DEFAULT_MAIN_FILE.id;
+    if (embeddedMode || typeof window === 'undefined') return initialWorkspace?.activeFileId ?? DEFAULT_MAIN_FILE.id;
     return window.localStorage.getItem(IDE_STORAGE_KEYS.activeFileId) || DEFAULT_MAIN_FILE.id;
   });
   const [openTabIds, setOpenTabIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [DEFAULT_MAIN_FILE.id];
+    if (embeddedMode || typeof window === 'undefined') return initialWorkspace?.openTabIds.length
+      ? initialWorkspace.openTabIds
+      : [DEFAULT_MAIN_FILE.id];
     try {
       const raw = window.localStorage.getItem(IDE_STORAGE_KEYS.openTabIds);
       const parsed = raw ? (JSON.parse(raw) as string[]) : [];
@@ -214,6 +252,8 @@ export function NerdlyyIDE() {
   });
   const [newFileName, setNewFileName] = useState('');
   const [running, setRunning] = useState(false);
+  const [isChallengeRun, setIsChallengeRun] = useState(false);
+  const [hasConsoleOutput, setHasConsoleOutput] = useState(false);
   const [engineState, setEngineState] = useState<PythonEngineState>('idle');
   const [engineVersion, setEngineVersion] = useState('');
   const [interactive, setInteractive] = useState(false);
@@ -232,7 +272,6 @@ export function NerdlyyIDE() {
   const [packageLog, setPackageLog] = useState('');
   const [installing, setInstalling] = useState(false);
   const [installedSpecs, setInstalledSpecs] = useState<string[]>([]);
-  const [savedAt, setSavedAt] = useState<string>('Saved locally');
   const [explorerOpen, setExplorerOpen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     return window.localStorage.getItem('nerdlyy-ide-explorer-open') !== 'false';
@@ -280,7 +319,12 @@ export function NerdlyyIDE() {
   const codeOutline = useMemo(() => collectOutline(activeFile.content), [activeFile.content]);
 
   useEffect(() => {
-    let status = 'Saved locally';
+    if (!embeddedMode || !onWorkspaceChange) return;
+    onWorkspaceChange({ files, activeFileId: activeFile.id, openTabIds });
+  }, [embeddedMode, onWorkspaceChange, files, activeFile.id, openTabIds]);
+
+  useEffect(() => {
+    if (embeddedMode) return;
     try {
       window.localStorage.setItem(IDE_STORAGE_KEYS.files, JSON.stringify(files));
       window.localStorage.setItem(IDE_STORAGE_KEYS.activeFileId, activeFile.id);
@@ -291,13 +335,9 @@ export function NerdlyyIDE() {
       window.localStorage.setItem('nerdlyy-ide-explorer-open', String(explorerOpen));
       window.localStorage.setItem('nerdlyy-ide-terminal-open', String(terminalOpen));
     } catch {
-      status = 'Storage unavailable';
+      // Storage is optional; editing and downloads remain available.
     }
-    // Debounced so a keystroke burst writes once and the save chip does not
-    // re-render on every character.
-    const timer = window.setTimeout(() => setSavedAt(status), 350);
-    return () => window.clearTimeout(timer);
-  }, [files, activeFile.id, openTabIds, fontSize, wordWrap, timeoutMs, explorerOpen, terminalOpen]);
+  }, [files, activeFile.id, openTabIds, fontSize, wordWrap, timeoutMs, explorerOpen, terminalOpen, embeddedMode]);
 
   useEffect(() => subscribePythonEngine(setEngineState), []);
 
@@ -326,23 +366,23 @@ export function NerdlyyIDE() {
 
   useEffect(() => {
     let cancelled = false;
-    void ensurePythonReady()
-      .then((version) => {
+    void getPythonEngine()
+      .then(async (engine) => {
         if (cancelled) return;
-        setEngineVersion(version);
-        return getPythonEngine().then((engine) => {
-          if (cancelled) return;
-          setInteractive(engine.interactiveAvailable());
-          setInstalledSpecs(engine.installedSpecs());
-        });
+        setInteractive(engine.interactiveAvailable());
+        setInstalledSpecs(engine.installedSpecs());
+        setEngineVersion(engine.version());
+        if (externalRunEnabled) return;
+        const version = await ensurePythonReady();
+        if (!cancelled) setEngineVersion(version);
       })
       .catch(() => {
-        // The status chip and the first Run action surface boot failures.
+        // The status chip and the first Run action surface retryable boot errors.
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [externalRunEnabled]);
 
   useEffect(() => {
     if (inputPrompt !== null) inputRef.current?.focus();
@@ -355,6 +395,7 @@ export function NerdlyyIDE() {
   const writeConsole = useCallback((text: string, tone: OutputTone = 'stdout') => {
     const box = consoleRef.current;
     if (!box || !text) return;
+    setHasConsoleOutput(true);
     const cls = OUTPUT_CLASS[tone];
     const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 48;
     const previous = lastOutputRef.current;
@@ -378,6 +419,7 @@ export function NerdlyyIDE() {
   const clearConsole = useCallback(() => {
     if (consoleRef.current) consoleRef.current.replaceChildren();
     lastOutputRef.current = null;
+    setHasConsoleOutput(false);
     setTerminalMeta('python3 — ready');
   }, []);
 
@@ -390,6 +432,23 @@ export function NerdlyyIDE() {
     }
   }, []);
 
+  const recoverPythonEngine = useCallback(async (): Promise<boolean> => {
+    setTerminalMeta('restarting Python runtime…');
+    writeConsole('Restarting the Python runtime…\\n', 'meta');
+    try {
+      const version = await ensurePythonReady();
+      const engine = await getPythonEngine();
+      setEngineVersion(version);
+      setInteractive(engine.interactiveAvailable());
+      setInstalledSpecs(engine.installedSpecs());
+      writeConsole('✓ Python ' + version + ' is ready again. Your code is unchanged; run it again.\\n', 'ok');
+      return true;
+    } catch {
+      writeConsole('The Python runtime could not restart. Your code is unchanged; try Run again.\\n', 'warn');
+      return false;
+    }
+  }, [writeConsole]);
+
   const updateActiveContent = useCallback(
     (nextContent: string) => {
       setFiles((prev) =>
@@ -399,9 +458,9 @@ export function NerdlyyIDE() {
             : file,
         ),
       );
-      setSavedAt('Saving…');
+      if (activeFile.id === DEFAULT_MAIN_FILE.id) onCodeChange?.(nextContent);
     },
-    [activeFile.id],
+    [activeFile.id, onCodeChange],
   );
 
   const updateFileContent = useCallback((fileId: string, nextContent: string) => {
@@ -412,7 +471,8 @@ export function NerdlyyIDE() {
           : file,
       ),
     );
-  }, []);
+    if (fileId === DEFAULT_MAIN_FILE.id) onCodeChange?.(nextContent);
+  }, [onCodeChange]);
 
   const updateActiveStdin = useCallback(
     (nextStdin: string) => {
@@ -513,7 +573,6 @@ export function NerdlyyIDE() {
     setFiles((prev) => [...prev, ...imported]);
     setActiveId(imported[0].id);
     setOpenTabIds((prev) => [...new Set([...prev, ...imported.map((file) => file.id)])]);
-    setSavedAt(`Imported ${imported.length} file${imported.length === 1 ? '' : 's'}`);
     writeConsole(`Imported: ${imported.map((file) => file.name).join(', ')}\n`, 'ok');
   }, [files, writeConsole]);
 
@@ -552,9 +611,11 @@ export function NerdlyyIDE() {
   const runCode = useCallback(
     async (codeOverride?: string, options: RunOptions = {}) => {
       if (runningRef.current) return;
+      const challengeRun = Boolean(onRunCode && !options.debug && !options.persistent);
       const token = ++runTokenRef.current;
       runningRef.current = true;
       setRunning(true);
+      setIsChallengeRun(challengeRun);
       setInputPrompt(null);
       setDebugEvents([]);
       const runCodeText = typeof codeOverride === 'string' ? codeOverride : activeFile.content;
@@ -571,6 +632,16 @@ export function NerdlyyIDE() {
       );
 
       try {
+        if (challengeRun && onRunCode) {
+          const judged = await onRunCode(runCodeText, { timeoutMs });
+          if (token !== runTokenRef.current) return;
+          if (judged.output) {
+            writeConsole(judged.output.endsWith('\n') ? judged.output : judged.output + '\n', judged.success ? 'stdout' : 'stderr');
+          }
+          writeConsole(judged.success ? '✓ All tests passed\n' : '✗ Some tests failed\n', judged.success ? 'ok' : 'warn');
+          setTerminalMeta(judged.statusText ?? (judged.success ? 'challenge passed' : 'challenge needs changes'));
+          return;
+        }
         if (engineState !== 'ready') {
           writeConsole('Preparing the local Python runtime…\n', 'meta');
         }
@@ -613,23 +684,28 @@ export function NerdlyyIDE() {
         if (token !== runTokenRef.current) return;
         setInputPrompt(null);
         if (result.timedOut) {
-          writeConsole(`${result.error}\n`, 'warn');
-          writeConsole(
-            '■ Process killed — the engine restarted. Remembered packages return on the next run.\n',
-            'meta',
-          );
-          setTerminalMeta(`killed after ${(result.elapsedMs / 1000).toFixed(0)} s · exit 137`);
+          writeConsole(String(result.error) + '\\n', 'warn');
+          writeConsole('■ Process killed after its time limit. Rebuilding the Python worker…\\n', 'meta');
+          const recovered = await recoverPythonEngine();
+          setTerminalMeta('killed after ' + (result.elapsedMs / 1000).toFixed(0) + ' s · ' + (recovered ? 'Python ready' : 'restart failed'));
         } else if (result.error) {
           if (!result.error.includes('Run cancelled')) {
-            writeConsole(`${result.error}\n`, 'error');
-            writeConsole('✗ Finished with an error (exit 1)\n', 'error');
-            setTerminalMeta(`finished with an error in ${(result.elapsedMs / 1000).toFixed(1)} s · exit 1`);
-            if (result.error.includes('EOFError') && !interactive) {
-              setTerminalTab('input');
-              writeConsole(
-                'This browser session does not expose live terminal input. Put the values in the Input tab (one per line), then Run again.\n',
-                'warn',
-              );
+            const engineFailure = /python runtime (?:stopped unexpectedly|returned a message)|could not communicate with the python runtime|worker is no longer available|python engine did not finish starting|could not load the python engine|engine failed to initialise|engine failed to initialize/i.test(result.error);
+            if (engineFailure) {
+              writeConsole('The Python worker stopped unexpectedly. Recovering it…\\n', 'warn');
+              const recovered = await recoverPythonEngine();
+              setTerminalMeta(recovered ? 'Python worker recovered · run again' : 'Python worker restart failed');
+            } else {
+              writeConsole(String(result.error) + '\\n', 'error');
+              writeConsole('✗ Finished with an error (exit 1)\\n', 'error');
+              setTerminalMeta('finished with an error in ' + (result.elapsedMs / 1000).toFixed(1) + ' s · exit 1');
+              if (result.error.includes('EOFError') && !interactive) {
+                setTerminalTab('input');
+                writeConsole(
+                  'This browser session does not expose live terminal input. Put the values in the Input tab (one per line), then Run again.\\n',
+                  'warn',
+                );
+              }
             }
           }
         } else {
@@ -640,8 +716,16 @@ export function NerdlyyIDE() {
         }
       } catch (error) {
         if (token !== runTokenRef.current) return;
-        writeConsole(`${error instanceof Error ? error.message : String(error)}\n`, 'error');
-        setTerminalMeta('run failed');
+        const message = error instanceof Error ? error.message : String(error);
+        const engineFailure = /python runtime|python engine|worker|could not load the python/i.test(message);
+        if (engineFailure) {
+          writeConsole('The Python runtime could not complete this run. Recovering it…\\n', 'warn');
+          const recovered = await recoverPythonEngine();
+          setTerminalMeta(recovered ? 'Python worker recovered · run again' : 'Python worker restart failed');
+        } else {
+          writeConsole(message + '\\n', 'error');
+          setTerminalMeta('run failed');
+        }
       } finally {
         if (token === runTokenRef.current) {
           runningRef.current = false;
@@ -650,7 +734,7 @@ export function NerdlyyIDE() {
         }
       }
     },
-    [activeFile.content, activeFile.name, activeFile.stdin, clearConsole, engineState, interactive, timeoutMs, writeConsole],
+    [activeFile.content, activeFile.name, activeFile.stdin, clearConsole, engineState, interactive, timeoutMs, onRunCode, recoverPythonEngine, writeConsole],
   );
 
   const handleStop = useCallback(() => {
@@ -662,6 +746,7 @@ export function NerdlyyIDE() {
     ++runTokenRef.current;
     runningRef.current = false;
     setRunning(false);
+    setIsChallengeRun(false);
     setInputPrompt(null);
     stopPython();
     setTerminalMeta('stopped by user · exit 130');
@@ -714,13 +799,14 @@ export function NerdlyyIDE() {
   }, [writeConsole]);
 
   const handleSave = useCallback(() => {
+    if (embeddedMode) return;
     try {
       window.localStorage.setItem(IDE_STORAGE_KEYS.files, JSON.stringify(files));
-      setSavedAt('Saved locally');
+      writeConsole('Saved locally.\\n', 'meta');
     } catch {
-      setSavedAt('Storage unavailable');
+      writeConsole('Local storage is unavailable; download your files to keep a copy.\\n', 'warn');
     }
-  }, [files]);
+  }, [embeddedMode, files, writeConsole]);
 
   const handleDownload = useCallback(() => {
     const blob = new Blob([activeFile.content], { type: 'text/x-python;charset=utf-8' });
@@ -839,10 +925,14 @@ export function NerdlyyIDE() {
             return;
           }
           openFile(requested.id);
-          void runCode(requested.content, { fileName: requested.name, stdin: requested.stdin });
+          void runCode(requested.content, {
+            fileName: requested.name,
+            stdin: requested.stdin,
+            persistent: externalRunEnabled,
+          });
           return;
         }
-        void runCode(undefined, { fileName: activeFile.name });
+        void runCode(undefined, { fileName: activeFile.name, persistent: externalRunEnabled });
         return;
       }
       writeConsole('Command not available in the browser sandbox. Type help for supported commands.\n', 'error');
@@ -851,6 +941,7 @@ export function NerdlyyIDE() {
       activeFile.name,
       clearConsole,
       engineVersion,
+      externalRunEnabled,
       files,
       openFile,
       refreshPackages,
@@ -954,6 +1045,7 @@ export function NerdlyyIDE() {
     { id: 'outline', title: outlineOpen ? 'Hide Code Outline' : 'Show Code Outline', detail: 'Jump to a function or class' },
     { id: 'packages', title: 'Manage Python packages', detail: 'Install and inspect packages' },
     { id: 'download', title: 'Download current file', detail: activeFile.name },
+    { id: 'fullscreen', title: 'Toggle fullscreen editor', detail: 'Expand or restore the IDE' },
     { id: 'new-file', title: 'Create a new Python file', detail: 'Add a file to the Explorer' },
     { id: 'stop', title: 'Stop running program', detail: 'Terminate the Python worker' },
   ], [explorerOpen, terminalOpen, splitOpen, outlineOpen, activeFile.name]);
@@ -1034,27 +1126,19 @@ export function NerdlyyIDE() {
   } as CSSProperties;
 
   return (
-    <div className={styles.workbench}>
+    <div className={`${styles.workbench} ${embeddedMode ? styles.workbenchEmbedded : ''}`}>
       <section className={styles.introBand}>
         <img className={styles.surfaceArt} src={ideFeatureAssets.codeBraces} alt="" aria-hidden="true" />
         <div className={styles.container}>
           <div className={styles.introTop}>
             <div>
               <p className={styles.kicker}>Python IDE</p>
-              <h1 className={styles.title}>A complete Python workspace in your browser.</h1>
+              <h1 className={styles.title}>Python development workspace</h1>
               <p className={styles.subtitle}>
-                Write, run, debug, and manage Python projects in one workspace.
-                Powered by the local WebAssembly Python runtime, with project files and an interactive terminal.
+                Write, run, debug and manage Python projects directly in your browser.
               </p>
             </div>
             <div className={styles.quickActions}>
-              <Button
-                icon={<Play aria-hidden="true" />}
-                onClick={() => void runCode()}
-                disabled={running}
-              >
-                {running ? 'Running…' : 'Run script'}
-              </Button>
               <Button
                 variant="secondary"
                 icon={<Download aria-hidden="true" />}
@@ -1093,7 +1177,7 @@ export function NerdlyyIDE() {
               }}
             />
             <div className={styles.ideToolbar}>
-              <div className={styles.toolbarGroup}>
+              <div className={styles.toolbarGroup} aria-label="Execution controls">
                 <Button
                   size="md"
                   icon={<Play aria-hidden="true" />}
@@ -1101,154 +1185,134 @@ export function NerdlyyIDE() {
                   disabled={running}
                   title="Run (Ctrl/Cmd + Enter)"
                 >
-                  Run
+                  {runLabel}
                 </Button>
-                <Button
-                  size="md"
-                  variant="secondary"
-                  icon={<Square aria-hidden="true" />}
-                  onClick={handleStop}
-                  disabled={!running && engineState !== 'running'}
-                >
-                  Stop
-                </Button>
-                <Button
-                  size="md"
-                  variant="secondary"
-                  icon={<Bug aria-hidden="true" />}
-                  onClick={() => void runCode(undefined, { debug: true })}
-                  disabled={running}
-                  title="Trace every executed line and show local variables"
-                >
-                  Debug
-                </Button>
-                <Button
-                  size="md"
-                  variant="secondary"
-                  icon={<Play aria-hidden="true" />}
-                  onClick={handleRunCell}
-                  disabled={running}
-                  title="Run the # %% cell at the caret"
-                >
-                  Run cell
-                </Button>
-                <Button
-                  size="md"
-                  variant="secondary"
-                  icon={<Wand2 aria-hidden="true" />}
-                  onClick={handleFormat}
-                >
-                  Format
-                </Button>
+                {onResetCode && (
+                  <Button
+                    size="md"
+                    variant="ghost"
+                    icon={<RotateCcw aria-hidden="true" />}
+                    className={styles.toolbarIconAction}
+                    onClick={() => { onResetCode(); clearConsole(); }}
+                    disabled={running}
+                    title="Reset the current challenge to its starter code"
+                    aria-label="Reset starter code"
+                  >
+                    Reset starter
+                  </Button>
+                )}
+                {(running || engineState === 'running') && (
+                  <Button
+                    size="md"
+                    variant="ghost"
+                    icon={<Square aria-hidden="true" />}
+                    className={styles.toolbarIconAction}
+                    onClick={handleStop}
+                    title="Stop execution"
+                    aria-label="Stop execution"
+                  >
+                    Stop
+                  </Button>
+                )}
                 <Button
                   size="md"
                   variant="ghost"
-                  icon={<Package aria-hidden="true" />}
-                  onClick={openPackages}
+                  icon={<Ellipsis aria-hidden="true" />}
+                  className={styles.toolbarIconAction}
+                  onClick={() => openPalette('commands')}
+                  title="All commands (Ctrl/Cmd + Shift + P)"
+                  aria-label="More commands"
                 >
-                  Packages
-                </Button>
-                <Button size="md" variant="ghost" icon={<Search aria-hidden="true" />} onClick={() => openPalette('files')} title="Quick Open (Ctrl/Cmd + P)">
-                  Quick Open
-                </Button>
-                <Button size="md" variant="ghost" icon={<Command aria-hidden="true" />} onClick={() => openPalette('commands')} title="Command Palette (Ctrl/Cmd + Shift + P)">
-                  Commands
-                </Button>
-                <Button size="md" variant="ghost" icon={<Columns2 aria-hidden="true" />} onClick={handleToggleSplit} disabled={!splitOpen && files.length < 2} title="Toggle split editor">
-                  Split
-                </Button>
-                <Button size="md" variant="ghost" icon={<ListTree aria-hidden="true" />} onClick={() => setOutlineOpen((prev) => !prev)} title="Toggle code outline">
-                  Outline
-                </Button>
-                <Button size="md" variant="ghost" icon={<Upload aria-hidden="true" />} onClick={() => importInputRef.current?.click()} title="Import .py files">
-                  Import
+                  More
                 </Button>
               </div>
 
-              <div className={styles.toolbarGroup}>
-                <Button size="md" variant="ghost" icon={<PanelLeft aria-hidden="true" />} onClick={() => setExplorerOpen((prev) => !prev)} title="Toggle Explorer (Ctrl/Cmd + B)">
-                  {explorerOpen ? 'Hide files' : 'Show files'}
-                </Button>
-                <Button size="md" variant="ghost" icon={<PanelBottom aria-hidden="true" />} onClick={() => setTerminalOpen((prev) => !prev)} title="Toggle terminal (Ctrl/Cmd + J)">
-                  {terminalOpen ? 'Hide terminal' : 'Show terminal'}
-                </Button>
-                <label htmlFor="studio-theme-select" className="sr-only">IDE colour theme</label>
-                <select
-                  id="studio-theme-select"
-                  className={styles.controlSelect}
-                  value={ideTheme}
-                  onChange={(event) => setIdeTheme(event.target.value)}
-                  aria-label="IDE colour theme"
-                >
-                  {IDE_THEMES.map((theme) => (
-                    <option key={theme.id} value={theme.id}>{theme.label}</option>
-                  ))}
-                </select>
-                <span className={styles.statusPill} data-state={engineState}>
-                  <Terminal size={14} aria-hidden="true" />
-                  {running && (
-                    <img
-                      className={styles.runningAnimation}
-                      src={ideFeatureAssets.blinkingCursor}
-                      alt=""
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{engineChip}</span>
-                </span>
-
-                <label htmlFor="studio-font-select" className="sr-only">
-                  Editor font size
-                </label>
-                <select
-                  id="studio-font-select"
-                  className={styles.controlSelect}
-                  value={fontSize}
-                  onChange={(event) => setFontSize(Number(event.target.value))}
-                >
-                  <option value={12}>12px</option>
-                  <option value={14}>14px</option>
-                  <option value={16}>16px</option>
-                  <option value={18}>18px</option>
-                  <option value={20}>20px</option>
-                  <option value={22}>22px</option>
-                </select>
-
-                <Button
-                  size="md"
-                  variant="secondary"
-                  onClick={() => setWordWrap((prev) => !prev)}
-                  title="Toggle word wrap"
-                >
-                  {wordWrap ? 'Wrap: On' : 'Wrap: Off'}
-                </Button>
-
+              <div className={styles.toolbarGroup} aria-label="Editor panels and preferences">
                 <Button
                   size="md"
                   variant="ghost"
-                  icon={<Save aria-hidden="true" />}
-                  onClick={handleSave}
-                  title="Save (Ctrl/Cmd + S)"
+                  icon={<PanelLeft aria-hidden="true" />}
+                  className={`${styles.toolbarIconAction} ${explorerOpen ? styles.toolbarIconActive : ''}`}
+                  onClick={() => setExplorerOpen((prev) => !prev)}
+                  title={explorerOpen ? 'Hide Explorer (Ctrl/Cmd + B)' : 'Show Explorer (Ctrl/Cmd + B)'}
+                  aria-label={explorerOpen ? 'Hide Explorer' : 'Show Explorer'}
+                  aria-pressed={explorerOpen}
                 >
-                  Save
+                  Explorer
                 </Button>
-
                 <Button
                   size="md"
                   variant="ghost"
-                  icon={<Maximize2 aria-hidden="true" />}
-                  onClick={() => {
-                    const shell = document.querySelector<HTMLElement>('[data-studio-shell]');
-                    if (!shell) return;
-                    if (document.fullscreenElement) void document.exitFullscreen();
-                    else void shell.requestFullscreen?.();
-                  }}
-                  title="Fullscreen IDE"
-                />
+                  icon={<PanelBottom aria-hidden="true" />}
+                  className={`${styles.toolbarIconAction} ${terminalOpen ? styles.toolbarIconActive : ''}`}
+                  onClick={() => setTerminalOpen((prev) => !prev)}
+                  title={terminalOpen ? 'Hide Terminal (Ctrl/Cmd + J)' : 'Show Terminal (Ctrl/Cmd + J)'}
+                  aria-label={terminalOpen ? 'Hide Terminal' : 'Show Terminal'}
+                  aria-pressed={terminalOpen}
+                >
+                  Terminal
+                </Button>
+                <details className={styles.editorSettings}>
+                  <summary className={styles.settingsTrigger} title="Editor preferences">
+                    <SlidersHorizontal size={15} aria-hidden="true" />
+                    <span>Editor</span>
+                  </summary>
+                  <div className={styles.settingsPopover}>
+                    <label className={styles.settingsField} htmlFor="studio-theme-select">
+                      <span>Color theme</span>
+                      <select
+                        id="studio-theme-select"
+                        className={styles.controlSelect}
+                        value={ideTheme}
+                        onChange={(event) => setIdeTheme(event.target.value)}
+                      >
+                        {IDE_THEMES.map((theme) => (
+                          <option key={theme.id} value={theme.id}>{theme.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={styles.settingsField} htmlFor="studio-font-select">
+                      <span>Font size</span>
+                      <select
+                        id="studio-font-select"
+                        className={styles.controlSelect}
+                        value={fontSize}
+                        onChange={(event) => setFontSize(Number(event.target.value))}
+                      >
+                        <option value={12}>12px</option>
+                        <option value={14}>14px</option>
+                        <option value={16}>16px</option>
+                        <option value={18}>18px</option>
+                        <option value={20}>20px</option>
+                        <option value={22}>22px</option>
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      className={styles.settingsToggle}
+                      onClick={() => setWordWrap((prev) => !prev)}
+                      aria-pressed={wordWrap}
+                    >
+                      <span>Word wrap</span>
+                      <span>{wordWrap ? 'On' : 'Off'}</span>
+                    </button>
+                  </div>
+                </details>
               </div>
             </div>
 
             <div className={`${styles.workspaceGrid} ${!explorerOpen ? styles.workspaceGridExplorerClosed : ''}`}>
+              <nav className={styles.activityBar} aria-label="IDE activity bar">
+                <button type="button" aria-label="Explorer" aria-pressed={explorerOpen} title="Explorer (Ctrl/Cmd + B)" onClick={() => setExplorerOpen((prev) => !prev)}>
+                  <PanelLeft size={18} aria-hidden="true" />
+                </button>
+                <button type="button" aria-label="Search files" title="Search and open files (Ctrl/Cmd + P)" onClick={() => openPalette('files')}>
+                  <Search size={18} aria-hidden="true" />
+                </button>
+                <button type="button" aria-label="Python packages" title="Python packages" onClick={openPackages}>
+                  <Package size={18} aria-hidden="true" />
+                </button>
+              </nav>
               {explorerOpen && <aside className={styles.explorerPane} aria-label="Project files">
                 <div className={styles.paneHeader}>
                   <span>Files</span>
@@ -1338,7 +1402,6 @@ export function NerdlyyIDE() {
                     );
                   })}
                   <span className={styles.tabStripSpacer} />
-                  <span className={styles.savedChip}>{savedAt}</span>
                 </div>
 
                 <div className={styles.breadcrumb} aria-hidden="true">
@@ -1476,6 +1539,13 @@ export function NerdlyyIDE() {
               </div>
 
               <div className={styles.terminalBody} data-tab={terminalTab}>
+                {!hasConsoleOutput && terminalTab === 'terminal' && (
+                  <div className={styles.consoleEmpty} role="status">
+                    <img src={ideFeatureAssets.codeReview} alt="" aria-hidden="true" />
+                    <strong>Terminal ready</strong>
+                    <span>Run your Python file. Output, errors and input echoes will appear here.</span>
+                  </div>
+                )}
                 <div
                   ref={consoleRef}
                   className={styles.consoleOutput}
@@ -1616,18 +1686,18 @@ export function NerdlyyIDE() {
                     autoComplete="off"
                     spellCheck={false}
                   />
-                  <Button type="submit" size="md" variant="secondary">Run</Button>
+                  <Button type="submit" size="md" variant="secondary">Execute</Button>
                 </form>
               )}
             </section>}
 
             <div className={styles.statusBar} aria-label="IDE status">
               <span className={styles.statusItem}>
-                <span className={styles.statusDot} data-state={engineState} aria-hidden="true" />
-                {engineChip}
+                <span className={styles.statusDot} data-state={isChallengeRun ? (running ? 'running' : 'ready') : engineState} aria-hidden="true" />
+                {isChallengeRun ? (running ? 'Running tests' : 'Challenge ready') : engineChip}
                 {engineVersion ? ` · ${engineVersion}` : ''}
               </span>
-              <span className={styles.statusItem}>{interactive ? 'Live input enabled' : 'stdin fallback'}</span>
+              <span className={styles.statusItem}>{isChallengeRun ? 'Automated test runner' : interactive ? 'Live input enabled' : 'stdin fallback'}</span>
               <span className={styles.statusItem}>Ln {caret.line}, Col {caret.col}</span>
               <span className={styles.statusItem}>
                 <label htmlFor="studio-timeout-select">Time limit</label>
@@ -1643,7 +1713,7 @@ export function NerdlyyIDE() {
                 </select>
               </span>
               <span className={styles.statusItem}>{activeFile.name}</span>
-              <span className={styles.statusItem}>Python 3 · Pyodide</span>
+              <span className={styles.statusItem}>{isChallengeRun ? 'Graded challenge' : 'Python 3 · Worker'}</span>
             </div>
 
             <div className={styles.examplesBar}>
@@ -1729,6 +1799,14 @@ export function NerdlyyIDE() {
                         case 'outline': setOutlineOpen((prev) => !prev); break;
                         case 'packages': openPackages(); break;
                         case 'download': handleDownload(); break;
+                        case 'fullscreen': {
+                          const shell = document.querySelector<HTMLElement>('[data-studio-shell]');
+                          if (shell) {
+                            if (document.fullscreenElement) void document.exitFullscreen();
+                            else void shell.requestFullscreen?.();
+                          }
+                          break;
+                        }
                         case 'new-file': setExplorerOpen(true); setNewFileName('new_file.py'); break;
                         case 'stop': handleStop(); break;
                       }
@@ -1766,6 +1844,14 @@ export function NerdlyyIDE() {
                         case 'outline': setOutlineOpen((prev) => !prev); break;
                         case 'packages': openPackages(); break;
                         case 'download': handleDownload(); break;
+                        case 'fullscreen': {
+                          const shell = document.querySelector<HTMLElement>('[data-studio-shell]');
+                          if (shell) {
+                            if (document.fullscreenElement) void document.exitFullscreen();
+                            else void shell.requestFullscreen?.();
+                          }
+                          break;
+                        }
                         case 'new-file': setExplorerOpen(true); setNewFileName('new_file.py'); break;
                         case 'stop': handleStop(); break;
                       }

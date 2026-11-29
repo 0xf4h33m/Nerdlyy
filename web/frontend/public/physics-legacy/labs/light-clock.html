@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Light Clock Lab — a light clock flies past on a rail cart: the ground sees its photon take diagonal paths, so each tick lasts dt = gamma times dTau. Derivation, gamma calculator and evidence notes.">
+<title>Light Clock Time-Dilation Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Light Clock Time-Dilation Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Light Clock Lab — a light clock flies past on a rail cart: the ground sees its photon take diagonal paths, so each tick lasts dt = gamma times dTau. Derivation, gamma calculator and evidence notes.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Light Clock Time-Dilation Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Light Clock Lab — a light clock flies past on a rail cart: the ground sees its photon take diagonal paths, so each tick lasts dt = gamma times dTau. Derivation, gamma calculator and evidence notes.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/light-clock.js"></script>
+<script defer src="../js/labs/light-clock.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Light Clock Time-Dilation Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 11 · Special Theory of Relativity</span>
+      </div>
+      <h1>Light Clock Time-Dilation Lab</h1>
+      <p class="desc">A light clock flies past at any speed: count its ticks against yours and plot &gamma; with your own data.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/time-dilation">Lesson: Time Dilation</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Build the world&rsquo;s simplest clock: two parallel mirrors a distance D apart and a photon bouncing between them.
+      One round trip takes &Delta;&tau; = 2D/c — that is one <strong>proper tick</strong>, measured by a clock riding with the
+      mirrors, present at the start and end of the tick. Now bolt this clock onto a rail cart and send it past you at speed
+      v. Postulate 1 says the rider cannot tell they are moving, so their clock ticks merrily at 2D/c. Your job from the
+      embankment is to explain what <em>you</em> see.</p>
+      <p>You see the photon trace <strong>diagonals</strong>: while it crosses from one mirror to the other, the whole cart
+      slides forward. Light still travels at c for you — postulate 2 — so the diagonal is longer than D and the tick takes
+      longer than 2D/c. Pythagoras on the half-tick gives the whole result:
+      (c&Delta;t/2)&sup2; = D&sup2; + (v&Delta;t/2)&sup2;, which rearranges to
+      <strong>&Delta;t = &gamma;&Delta;&tau;</strong> with &gamma; = 1/&radic;(1 &minus; v&sup2;/c&sup2;). Because all clocks
+      on the cart must agree with each other, the slowing is not a property of clever mirrors — it is time itself, measured
+      between two frames in relative motion.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Proper tick (cart frame)</span>&Delta;&tau; = 2D/c</div>
+        <div class="eq"><span class="what">Ground-frame geometry of one diagonal</span>(c&Delta;t/2)&sup2; = D&sup2; + (v&Delta;t/2)&sup2;</div>
+        <div class="eq"><span class="what">Time dilation</span>&Delta;t = &gamma;&Delta;&tau;, &nbsp; &gamma; = 1/&radic;(1 &minus; v&sup2;/c&sup2;)</div>
+        <div class="eq"><span class="what">Diagonal path length (ground frame)</span>&gamma;D per half-tick</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Mirrors perfectly parallel and rigid in the cart frame; transverse distances are
+        unaffected by motion along x (the Lorentz transformation leaves y unchanged); the photon is drawn as a dot with a
+        dotted trail. The animation slows time by a factor of order 10&sup8; so a nanosecond tick is watchable — every number
+        in the readouts is the exact model value, and the zigzag geometry is drawn to scale for the chosen v.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Rail cart carrying a light clock; the photon zigzags between mirrors as the cart moves"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Deriving &Delta;t = &gamma;&Delta;&tau;, with your numbers</h3><span class="tiny muted">step by step</span></div>
+            <div class="panel-body" id="derivation">
+              <p class="mono small" style="margin-top:0">Step 1 — cart frame: the photon covers 2D per round trip, so &Delta;&tau; = 2D/c.</p>
+              <p class="mono small">Step 2 — ground frame: in half a tick the cart advances v&Delta;t/2 while the photon crosses D vertically.</p>
+              <p class="mono small">Step 3 — the photon still moves at c (postulate 2), so its half-tick path satisfies (c&Delta;t/2)&sup2; = D&sup2; + (v&Delta;t/2)&sup2;.</p>
+              <p class="mono small">Step 4 — rearrange: &Delta;t&sup2;(c&sup2; &minus; v&sup2;) = 4D&sup2;, so &Delta;t = (2D/c) &middot; 1/&radic;(1 &minus; v&sup2;/c&sup2;).</p>
+              <p class="mono small" id="deriv-sub" style="margin-bottom:0">—</p>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>&gamma; against v — with your marker</h3><span class="tiny muted">&gamma; = 1/&radic;(1 &minus; &beta;&sup2;)</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:210px" role="img" aria-label="Graph of the Lorentz factor against speed as a fraction of c"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="beta"><span class="field-label"><span class="name">Cart speed v</span><span class="val" id="beta-val">0.60 c</span></span>
+                <input type="range" id="beta" min="0" max="0.99" step="0.01" value="0.6"></label>
+              <label class="field" for="D"><span class="field-label"><span class="name">Mirror separation D</span><span class="val" id="D-val">1.00 m</span></span>
+                <input type="range" id="D" min="0.5" max="2" step="0.05" value="1"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Tick comparison</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Lorentz factor &gamma;</div><div class="v" id="m-gamma">—</div></div>
+                <div class="kv"><div class="k">Proper tick &Delta;&tau; = 2D/c</div><div class="v" id="m-tau">—</div></div>
+                <div class="kv hl"><div class="k">Ground tick &Delta;t = &gamma;&Delta;&tau;</div><div class="v" id="m-dt">—</div></div>
+                <div class="kv"><div class="k">Diagonal (per half-tick)</div><div class="v" id="m-diag">—</div></div>
+                <div class="kv"><div class="k">Cart clock ticks</div><div class="v" id="m-cart">—</div></div>
+                <div class="kv"><div class="k">Ground clock ticks</div><div class="v" id="m-ground">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">The cart clock is the one being watched: the ground counts how many
+              of its own identical clocks&rsquo; ticks fit between the moving clock&rsquo;s ticks. The cart always logs fewer
+              ticks per ground tick — by exactly 1/&gamma;.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Evidence that this is real</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0"><strong>Muons.</strong> A muon&rsquo;s own clock allows 2.2 &micro;s of life.
+              At 0.995c, &gamma; = 10.0: cosmic-ray muons created ~15 km up reach sea level (range stretched from 0.66 km to
+              6.6 km), exactly as &Delta;t = &gamma;&Delta;&tau; predicts.</p>
+              <p class="small"><strong>Flying atomic clocks.</strong> In 1971 Hafele and Keating flew caesium clocks around the
+              world; the eastbound clocks came back ~59 ns slow (special relativity, partly offset by gravity).</p>
+              <p class="small" style="margin-bottom:0"><strong>GPS.</strong> Satellite clocks at 3.87 km/s run slow by
+              &asymp; 7.2 &micro;s/day from time dilation; uncorrected, navigation errors would grow by kilometres per day.
+              GPS works because engineers believe this lab.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Sweep v from 0 to 0.99c and watch the zigzag lean over: the diagonals stretch to
+            &gamma;D while the vertical bounce stays D. Then set v = 0.8c and check the tick readouts — the ground tick must be
+            exactly 1.667 &times; the proper tick. Finally set v = 0.99c: &gamma; = 7.09, and the cart clock needs seven of your
+            ticks to finish one of its own.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Take a cart clock whose proper tick is <strong>&Delta;&tau; = 1.00 s</strong>
+              and fly it past at <strong>v = 0.8c</strong>. How many seconds does the ground clock measure between two of its
+              ticks? (&gamma; = 1.667 at 0.8c.)</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 1.5" aria-label="Predicted ground-frame tick duration in seconds">
+                <span class="muted small">s</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Watch the zigzag at three different speeds, read the derivation with your own numbers, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/time-dilation">Time Dilation lesson</a></li>
+                <li><a href="../labs/length-contraction.html">Length Contraction Lab</a> — the twin effect on rulers</li>
+                <li><a href="../labs/relativistic-energy.html">Relativistic Energy Lab</a> — &gamma; again, buying energy instead of time</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

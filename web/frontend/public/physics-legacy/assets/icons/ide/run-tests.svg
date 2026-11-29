@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Run Tests</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#EFF8F4"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><circle cx="40" cy="40" r="30" fill="#9DD9C7" stroke="#172747" stroke-width="5"/><path d="M32 24l25 16-25 16z" fill="#FF6B50" stroke="#172747" stroke-linejoin="round"/></g>
+</svg>

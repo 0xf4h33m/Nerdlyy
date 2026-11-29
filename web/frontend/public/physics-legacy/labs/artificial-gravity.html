@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Artificial Gravity Lab — spin a rotating station, tune radius and period until the inhabitants feel a healthy 1 g, and run a Coriolis drop test.">
+<title>Artificial Gravity Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Artificial Gravity Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Artificial Gravity Lab — spin a rotating station, tune radius and period until the inhabitants feel a healthy 1 g, and run a Coriolis drop test.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Artificial Gravity Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Artificial Gravity Lab — spin a rotating station, tune radius and period until the inhabitants feel a healthy 1 g, and run a Coriolis drop test.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/artificial-gravity.js"></script>
+<script defer src="../js/labs/artificial-gravity.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Artificial Gravity Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 3 · Circular &amp; Rotational Motion</span>
+      </div>
+      <h1>Artificial Gravity Lab</h1>
+      <p class="desc">Spin a rotating station and tune the radius and period until the inhabitants feel a healthy 1 g
+      on the rim — then probe the gradient, check the comfort limits, and drop a test ball to meet the Coriolis
+      effect.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/weightlessness">Lesson: Apparent Weightlessness &amp; Artificial Gravity</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Stand on the inner wall of a spinning ring and the wall must push you <em>inward</em> — toward the axis — to
+      keep you turning with it. You feel that push as a floor, and “down” becomes outward. The simulated strength is
+      <strong>g<sub>art</sub> = ω²r = 4π²r/T²</strong>, so a 100 m station turning once every 20 s delivers
+      9.87 m/s² — a convincing imitation of Earth. The design equation follows by solving for the period:
+      T = 2π√(r/g).</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Artificial gravity</span>g<sub>art</sub> = ω² r = 4π² r / T²</div>
+        <div class="eq"><span class="what">Design period for target g</span>T = 2π √(r / g)</div>
+        <div class="eq"><span class="what">Example</span>r = 100 m, g = 9.8 m/s² → T ≈ 20.1 s</div>
+        <div class="eq"><span class="what">Head–foot difference</span>Δg = ω² × (body height)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>An honest label.</strong> This is not gravity. No mass attracts you; the floor’s centripetal push
+        is an inertial effect of rotation, and it comes with rotating-frame side effects the readouts expose: the
+        head (nearer the axis) feels less g than the feet, moving objects curve (Coriolis, 2ωu), and thrown balls
+        land off “vertical”. The spin here is slowed 3× for visibility — all deflection geometry is exact.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Rotating space station, top view"></canvas>
+            <div class="sim-badge" id="sim-badge">Paused</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="R"><span class="field-label"><span class="name">Station radius R</span><span class="val" id="R-val">100 m</span></span>
+                <input type="range" id="R" min="20" max="250" step="5" value="100"></label>
+              <label class="field" for="T"><span class="field-label"><span class="name">Rotation period T</span><span class="val" id="T-val">20.0 s</span></span>
+                <input type="range" id="T" min="2" max="40" step="0.5" value="20"></label>
+              <label class="field" for="frac"><span class="field-label"><span class="name">g-probe position</span><span class="val" id="frac-val">100% of R</span></span>
+                <input type="range" id="frac" min="0" max="1" step="0.05" value="1"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <div class="btn-row" style="margin-top:8px">
+                <button class="btn btn-ink" id="drop-btn" type="button">Drop test ball from platform</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Gravity meter</h3></div>
+            <div class="panel-body">
+              <div class="pbar" style="margin:4px 0 6px"><i id="gmeter" style="width:0%"></i></div>
+              <p class="tiny muted" id="gmeter-val" style="margin:0">—</p>
+              <p class="tiny muted" style="margin:6px 0 0">Scale 0–15 m/s² · the meter turns green at Earth gravity (9.81 m/s²).</p>
+              <div class="kv-grid" style="margin-top:12px">
+                <div class="kv hl"><div class="k">g at rim</div><div class="v" id="m-grim">—</div></div>
+                <div class="kv hl"><div class="k">g at probe</div><div class="v" id="m-gprobe">—</div></div>
+                <div class="kv"><div class="k">Angular velocity ω</div><div class="v" id="m-omega">—</div></div>
+                <div class="kv"><div class="k">Spin rate</div><div class="v" id="m-rpm">—</div></div>
+                <div class="kv"><div class="k">Rim speed</div><div class="v" id="m-vrim">—</div></div>
+                <div class="kv"><div class="k">Δg head→feet</div><div class="v" id="m-grad">—</div></div>
+                <div class="kv"><div class="k">Coriolis (1.4 m/s walk)</div><div class="v" id="m-cor">—</div></div>
+              </div>
+              <p class="tiny" id="m-comfort" style="margin:10px 0 0;font-weight:600" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Design challenge.</strong> With R = 100 m, find the period that gives exactly 1 g on the rim
+            (≈ 20.1 s). Then shrink the station to R = 30 m and try again — the required spin becomes uncomfortably
+            fast, which is why real designs are big and slow. Finally, run the drop test: the ball lands
+            <em>behind</em> the release point’s “down”, Coriolis at work.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">For the current station radius, predict the rotation period that
+          produces Earth gravity (g = 9.81 m/s²) on the rim — then check with T = 2π√(r/g).</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 20" aria-label="Predicted period in seconds">
+            <span class="muted small">s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Hit 1 g at two different radii, explore the comfort limit,
+              land a Coriolis drop test, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/weightlessness">Apparent Weightlessness &amp; Artificial Gravity lesson</a></li>
+                <li><a href="../labs/orbital-motion.html">Orbital Motion Lab</a> — real free-fall weightlessness</li>
+                <li><a href="../labs/angular-momentum.html">Angular Momentum Lab</a> — the law behind spin-ups</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -4,6 +4,7 @@ import { TeachingTurnRequestSchema } from '@nerdlyy/brain';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../src/server/brain';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
+import { PUBLIC_LESSON_RETRY_MESSAGE, reportServerError } from '../../../src/server/error-reporting';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,9 @@ function sse(event: string, data: unknown): Uint8Array {
 
 export async function POST(request: NextRequest) {
   let payload: unknown;
+  let requestId = crypto.randomUUID();
+  let turnId: string | undefined;
+  let sessionId: string | undefined;
   try {
     if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
     const auth = await createSupabaseServerClient();
@@ -27,6 +31,13 @@ export async function POST(request: NextRequest) {
     catch { return NextResponse.json({ error: 'The lesson request is not valid JSON.' }, { status: 400 }); }
     if (!Value.Check(TeachingTurnRequestSchema, payload)) {
       return NextResponse.json({ error: 'Add a lesson message and choose a valid session.' }, { status: 400 });
+    }
+    const requestMeta = payload as { requestId?: unknown; turnId?: unknown; sessionId?: unknown };
+    if (typeof requestMeta.requestId === 'string' && /^[A-Za-z0-9._:-]{1,128}$/u.test(requestMeta.requestId)) {
+      // Use the same opaque correlation ID in Brain events and production logs.
+      requestId = requestMeta.requestId;
+      turnId = typeof requestMeta.turnId === 'string' ? requestMeta.turnId : undefined;
+      sessionId = typeof requestMeta.sessionId === 'string' ? requestMeta.sessionId : undefined;
     }
 
     // Every server-side Brain entry point consumes the same account quota;
@@ -77,8 +88,10 @@ export async function POST(request: NextRequest) {
             const response = await brain.processTurn({ ...lessonPayload, principal, signal: request.signal } as Parameters<typeof brain.processTurn>[0]);
             try { controller.enqueue(sse('lesson.completed', response)); } catch { /* client disconnected */ }
           } catch (error) {
-            console.error('lesson.turn_failed', error);
-            try { controller.enqueue(sse('lesson.error', { message: 'Teacher could not finish that lesson turn. Your message may be retried.' })); } catch { /* client disconnected */ }
+            if (!request.signal.aborted) {
+              reportServerError('lesson.turn_failed', error, { requestId, turnId, sessionId, stage: 'brain.processTurn' });
+              try { controller.enqueue(sse('lesson.error', { message: PUBLIC_LESSON_RETRY_MESSAGE })); } catch { /* client disconnected */ }
+            }
           } finally {
             try { controller.close(); } catch { /* client disconnected */ }
           }
@@ -95,10 +108,11 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('lesson.request_failed', error);
-    const message = error instanceof Error && /not configured/i.test(error.message)
-      ? 'Connect Supabase and a model provider key in the project environment.'
-      : 'The lesson service is not ready. Check its Supabase and model provider settings.';
-    return NextResponse.json({ error: message }, { status: 503 });
+    reportServerError('lesson.request_failed', error, { requestId, turnId, sessionId, stage: 'http.setup' });
+    return NextResponse.json({
+      ok: false,
+      error: PUBLIC_LESSON_RETRY_MESSAGE,
+      requestId,
+    }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }

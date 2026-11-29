@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { ButtonLink } from '../../../components/ui/Button';
+import { homeFeatureAssets } from '../../../assets/generated/feature-assets/homeAssets.generated';
 import styles from './ClosingCta.module.css';
 
 export function ClosingCta() {
@@ -7,6 +8,7 @@ export function ClosingCta() {
     <section className={styles.section} aria-labelledby="cta-title">
       <div className={styles.inner}>
         <div className={styles.panel}>
+          <img className={styles.panelArt} src={homeFeatureAssets.ctaBackdrop} alt="" aria-hidden="true" />
           <div className={styles.ring} aria-hidden="true" />
           <div className={styles.ringSmall} aria-hidden="true" />
 

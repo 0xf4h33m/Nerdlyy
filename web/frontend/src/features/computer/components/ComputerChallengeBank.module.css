@@ -39,3 +39,39 @@
 :global(:root[data-theme='dark']) .testFail pre {
   color: #ffbdb7;
 }
+
+.progressStatus{margin-top:.65rem;color:var(--color-text-muted);font-size:var(--text-xs);line-height:1.5}
+.progressFilter{display:grid;gap:.3rem;margin:0 .8rem .65rem;color:var(--color-text-muted);font-size:.68rem;font-weight:700}
+.progressFilter select{width:100%;padding:.52rem .55rem;border:1px solid var(--color-border);border-radius:var(--radius-xs);background:var(--surface-raised);color:var(--color-navy);font-size:.72rem}
+.solvedState{color:#218466!important;font-weight:750}
+.attemptState{color:#a66b24!important;font-weight:700}
+.todoState{color:var(--color-text-muted)!important}
+:global(:root[data-theme='dark']) .progressFilter select{background:#16253a;color:#dce8f7;border-color:#34465d}
+:global(:root[data-theme='dark']) .solvedState{color:#85d9b9!important}
+:global(:root[data-theme='dark']) .attemptState{color:#efc17e!important}
+
+.hero {
+  background-image:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.92), rgba(238, 245, 255, 0.89) 72%, rgba(255, 240, 236, 0.84)),
+    var(--asset-developer-light);
+  background-position: center;
+  background-size: cover;
+}
+:global(html[data-theme='dark']) .hero {
+  border-color: #2b4059;
+  background-image:
+    linear-gradient(120deg, rgba(19, 36, 58, 0.91), rgba(14, 29, 48, 0.93) 72%, rgba(39, 31, 43, 0.9)),
+    var(--asset-developer-dark);
+}
+
+.page {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.74), rgba(247, 245, 240, 0.74)),
+    var(--asset-binary-grid);
+  background-size: cover, 32rem 32rem;
+}
+:global(html[data-theme='dark']) .page {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.6), rgba(10, 20, 34, 0.6)),
+    var(--asset-developer-dark);
+}

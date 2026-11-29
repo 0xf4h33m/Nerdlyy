@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Viscosity &amp; Terminal Velocity Lab — drop steel spheres into oils of different thickness and time the terminal speed to extract η.">
+<title>Viscosity &amp; Terminal Velocity Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Viscosity &amp; Terminal Velocity Lab — Nerdlyy">
+<meta property="og:description" content="Drop steel spheres into oils of different thickness and time the terminal speed to extract η.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Viscosity &amp; Terminal Velocity Lab — Nerdlyy">
+<meta name="twitter:description" content="Drop steel spheres into oils of different thickness and time the terminal speed to extract η.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/viscosity.js"></script>
+<script defer src="../js/labs/viscosity.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Viscosity &amp; Terminal Velocity Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 5 · Solids and Fluid Dynamics</span>
+      </div>
+      <h1>Viscosity &amp; Terminal Velocity Lab</h1>
+      <p class="desc">Drop steel spheres into oils of different thickness and time the terminal speed to extract η.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/viscosity-stokes">Lesson: Viscosity, Stokes’ Law &amp; Terminal Velocity</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Honey resists stirring; water barely does. That internal friction is <strong>viscosity</strong>, and its
+      measure η carries the unit Pa·s — pascal-seconds of shear stress per unit velocity gradient. For a small
+      sphere moving slowly through a fluid, George Stokes calculated the drag exactly:
+      <strong>F = 6πηrv</strong>. The drag grows with speed, so a sphere released from rest accelerates at first,
+      then decelerates its own acceleration as the drag catches up, and finally settles into uniform motion at
+      the <strong>terminal velocity</strong> where drag balances weight minus buoyancy.</p>
+      <p>Setting 6πηrv equal to (4/3)πr³(ρ_s − ρ_f)g gives the working formula
+      <strong>v_t = 2r²(ρ_s − ρ_f)g / 9η</strong>. Every symbol is measurable — which is the point: drop a sphere
+      of known radius and density, time its steady fall between two marks, and the equation hands you the
+      fluid’s η. This <strong>falling-sphere method</strong> is this lab’s challenge mode: a mystery oil, a
+      stopwatch, and the formula. Mind the fine print: Stokes’ result is a creeping-flow solution, valid only
+      while the sphere Reynolds number Re_p = ρ_f v d/η stays around 1 or below — the lab shows it live.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Stokes’ law</span>F = 6 π η r v&nbsp; (small sphere, slow motion)</div>
+        <div class="eq"><span class="what">Terminal velocity</span>v_t = 2 r² (ρ_s − ρ_f) g / (9 η)</div>
+        <div class="eq"><span class="what">Viscosity from timing</span>η = 2 r² (ρ_s − ρ_f) g / (9 v)</div>
+        <div class="eq"><span class="what">Validity flag</span>Re_p = ρ_f v d / η ≲ 1&nbsp; (creeping flow)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Stokes drag in an unbounded fluid, evaluated semi-implicitly so the
+        speed approaches v_t monotonically. Real falling-sphere viscometers apply wall corrections (Ladenburg)
+        this lab omits; fluid property values are representative.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Cylinder of fluid with a falling sphere, force arrows and timing marks A and B"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Speed vs time</h3><span class="tiny muted">the approach to v_t</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:230px" role="img" aria-label="Graph of sphere speed against time approaching the terminal velocity line"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="sphere"><span class="field-label"><span class="name">Sphere material</span></span>
+                <select class="select-input" id="sphere">
+                  <option value="steel" selected>Steel (ρ_s 7800 kg/m³)</option>
+                  <option value="glass">Glass (ρ_s 2500 kg/m³)</option>
+                  <option value="lead">Lead (ρ_s 11300 kg/m³)</option>
+                </select></label>
+              <label class="field" for="fluid"><span class="field-label"><span class="name">Fluid</span></span>
+                <select class="select-input" id="fluid">
+                  <option value="oil" selected>Machine oil (η 0.5 Pa·s)</option>
+                  <option value="glycerin">Glycerin (η 1.5 Pa·s)</option>
+                  <option value="honey">Honey (η 10 Pa·s)</option>
+                  <option value="water">Water (η 0.001 Pa·s)</option>
+                </select></label>
+              <label class="field" for="r"><span class="field-label"><span class="name">Sphere radius r</span><span class="val" id="r-val">1.00 mm radius</span></span>
+                <input type="range" id="r" min="0.0005" max="0.003" step="0.00005" value="0.001"></label>
+              <label class="field" for="play"><span class="field-label"><span class="name">Playback speed</span></span>
+                <select class="select-input" id="play">
+                  <option value="0.5">0.5 × real time</option>
+                  <option value="1" selected>1 × real time</option>
+                  <option value="2">2 × faster</option>
+                  <option value="4">4 × faster</option>
+                </select></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0"><strong>Run</strong> releases the sphere from rest at
+              the top of the 0.25 m column. Marks A and B sit 0.150 m apart.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Speed v</div><div class="v" id="m-v">—</div></div>
+                <div class="kv hl"><div class="k">Terminal v_t</div><div class="v" id="m-vt">—</div></div>
+                <div class="kv"><div class="k">Distance fallen</div><div class="v" id="m-y">—</div></div>
+                <div class="kv"><div class="k">Stokes drag F_d</div><div class="v" id="m-fdrag">—</div></div>
+                <div class="kv"><div class="k">W − F_b</div><div class="v" id="m-weff">—</div></div>
+                <div class="kv"><div class="k">Sphere Re_p</div><div class="v" id="m-re">—</div></div>
+              </div>
+              <p class="tiny muted" id="m-status" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>η-determination challenge</h3><span class="tiny muted">mystery oil</span></div>
+            <div class="panel-body">
+              <button class="btn btn-primary" id="challenge-btn" type="button">Load mystery oil</button>
+              <p class="tiny muted" id="ch-note" style="margin:10px 0 0"></p>
+              <div class="field-input" style="max-width:420px;margin-top:10px">
+                <input class="num-input" id="ch-input" type="number" step="0.01" placeholder="your η (Pa·s)" aria-label="Your viscosity value in pascal-seconds">
+                <span class="muted small">Pa·s</span>
+                <button class="btn btn-ghost" id="ch-check" type="button">Check</button>
+              </div>
+              <p class="small" id="ch-result" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Drop 1.0 mm steel in oil and read v_t ≈ 0.030 m/s with Re_p ≈ 0.1 — deep
+            inside the creeping regime. Now switch to water: the predicted v_t balloons to ~15 m/s and the
+            Re_p readout flags the formula as invalid — which is exactly why falling-sphere viscometers use
+            oils, never water. Then run the challenge: can you recover η to within 10%?</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">A steel sphere (ρ_s = 7800 kg/m³) of radius 1.0 mm falls through
+          machine oil (ρ_f = 900 kg/m³, η = 0.5 Pa·s). Predict its terminal velocity.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.001" placeholder="e.g. 0.01" aria-label="Predicted terminal velocity in metres per second">
+            <span class="muted small">m/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Time the terminal fall in two fluids, catch the water
+              regime warning, beat the mystery-oil challenge, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/viscosity-stokes">Viscosity, Stokes’ Law &amp; Terminal Velocity lesson</a></li>
+                <li><a href="../labs/flow-types.html">Streamline &amp; Turbulent Flow Lab</a> — Re decides the regime</li>
+                <li><a href="../labs/bernoulli.html">Bernoulli Lab</a> — ideal flow, where η = 0</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -15,7 +15,6 @@ import {
   Copy,
   Crown,
   LogOut,
-  Play,
   RotateCcw,
   Send,
   Swords,
@@ -29,14 +28,17 @@ import type {
   ChallengeDifficulty,
   EngineTestResult,
 } from '../../engines/types';
+import { judgeChallenge } from '../../ide/pythonEngine';
 import {
-  ensurePythonReady,
-  getPythonEngine,
-  judgeChallenge,
-  subscribePythonEngine,
-  type PythonEngineState,
-} from '../../ide/pythonEngine';
-import { CodeEditor } from '../../ide/components/CodeEditor';
+  NerdlyyIDE,
+  type IDEExternalRunOptions,
+  type IDEExternalRunResult,
+} from '../../ide/components/NerdlyyIDE';
+import {
+  DEFAULT_MAIN_FILE,
+  type IDEFile,
+  type IDEWorkspace,
+} from '../../ide/ideData';
 import { arenaFeatureAssets } from '../../../assets/generated/feature-assets/arenaAssets.generated';
 import {
   ARENA_CORE,
@@ -52,7 +54,7 @@ import {
   type ArenaSnapshot,
 } from '../arenaMatch';
 import {
-  challengeBank,
+  arenaPool,
   randomPoolChallenge,
 } from '../challengeBank';
 import {
@@ -99,14 +101,6 @@ function readPlayerName(): string {
   }
 }
 
-function engineLabel(state: PythonEngineState): string {
-  if (state === 'booting') return 'Booting Python…';
-  if (state === 'ready') return 'Python ready';
-  if (state === 'running') return 'Judging…';
-  if (state === 'crashed') return 'Engine crashed';
-  return 'Engine idle';
-}
-
 function formatClock(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const minutes = Math.floor(total / 60);
@@ -125,6 +119,62 @@ function defaultSettings(): ArenaSettings {
     visibility: 'private',
     maxPlayers: 4,
   };
+}
+
+function isStoredIDEFile(value: unknown): value is IDEFile {
+  if (!value || typeof value !== 'object') return false;
+  const file = value as Partial<IDEFile>;
+  return typeof file.id === 'string'
+    && typeof file.name === 'string'
+    && typeof file.content === 'string';
+}
+
+function loadArenaWorkspace(challengeId: string, starter: string): IDEWorkspace {
+  const mainFile: IDEFile = {
+    ...DEFAULT_MAIN_FILE,
+    content: starter,
+    stdin: '',
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (typeof window === 'undefined') {
+    return { files: [mainFile], activeFileId: mainFile.id, openTabIds: [mainFile.id] };
+  }
+
+  try {
+    const saved = window.localStorage.getItem(`nerdlyy-arena-workspace-${challengeId}`);
+    if (saved) {
+      const parsed = JSON.parse(saved) as Partial<IDEWorkspace>;
+      const files = Array.isArray(parsed.files)
+        ? parsed.files.filter(isStoredIDEFile).slice(0, 40).map((file) => ({
+            ...file,
+            stdin: typeof file.stdin === 'string' ? file.stdin : '',
+            updatedAt: typeof file.updatedAt === 'string' ? file.updatedAt : new Date().toISOString(),
+          }))
+        : [];
+      if (files.length) {
+        const activeFileId = files.some((file) => file.id === parsed.activeFileId)
+          ? parsed.activeFileId as string
+          : files[0].id;
+        const openTabIds = Array.isArray(parsed.openTabIds)
+          ? parsed.openTabIds.filter((id): id is string => typeof id === 'string' && files.some((file) => file.id === id))
+          : [];
+        return {
+          files,
+          activeFileId,
+          openTabIds: openTabIds.length ? openTabIds : [activeFileId],
+        };
+      }
+    }
+
+    // Migrate the previous single-file Arena draft into the new IDE workspace.
+    const legacyDraft = window.localStorage.getItem(`nerdlyy-arena-draft-${challengeId}`);
+    if (legacyDraft !== null) mainFile.content = legacyDraft;
+  } catch {
+    // A malformed or unavailable draft must never prevent the challenge from opening.
+  }
+
+  return { files: [mainFile], activeFileId: mainFile.id, openTabIds: [mainFile.id] };
 }
 
 function describeResult(result: EngineTestResult, index: number, total: number): JudgeLine {
@@ -154,17 +204,15 @@ export function LiveArena() {
   const [botCount, setBotCount] = useState(0);
   const [botLevel, setBotLevel] = useState('normal');
   const [joinCode, setJoinCode] = useState('');
+  const [lobbyAction, setLobbyAction] = useState<'create' | 'join'>('create');
   const [room, setRoom] = useState<ArenaRoom | null>(null);
   const [isHost, setIsHost] = useState(false);
-  const [code, setCode] = useState('');
   const [judging, setJudging] = useState(false);
   const [judgeLog, setJudgeLog] = useState<JudgeLine[]>([]);
-  const [engineState, setEngineState] = useState<PythonEngineState>('idle');
-  const [engineVersion, setEngineVersion] = useState('');
-  const [interactive, setInteractive] = useState(false);
+  const [editorRevision, setEditorRevision] = useState(0);
   const [lobbyNote, setLobbyNote] = useState('Create a room, join with a 6-character code, or practice against bots.');
   const [transportNote, setTransportNote] = useState('Rooms work across tabs in this browser; Supabase Realtime adds cross-browser play.');
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
   const [copied, setCopied] = useState(false);
 
   const roomRef = useRef<ArenaRoom | null>(null);
@@ -183,8 +231,6 @@ export function LiveArena() {
       // Name persistence is optional.
     }
   }, [playerName]);
-
-  useEffect(() => subscribePythonEngine(setEngineState), []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -205,24 +251,6 @@ export function LiveArena() {
     }
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    void ensurePythonReady()
-      .then((version) => {
-        if (cancelled) return;
-        setEngineVersion(version);
-        return getPythonEngine().then((engine) => {
-          if (!cancelled) setInteractive(engine.interactiveAvailable());
-        });
-      })
-      .catch(() => {
-        // The judge surfaces boot errors when the player submits.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const clearBotTimers = useCallback(() => {
     for (const timer of botTimersRef.current) window.clearTimeout(timer);
     botTimersRef.current = [];
@@ -237,6 +265,7 @@ export function LiveArena() {
 
   const commitRoom = useCallback(
     (next: ArenaRoom) => {
+      setNow(Date.now());
       roomRef.current = next;
       setRoom(next);
       if (next.phase !== 'playing') clearBotTimers();
@@ -258,7 +287,6 @@ export function LiveArena() {
       hostRef.current = false;
       setIsHost(false);
       setRoom(null);
-      setCode('');
       setJudgeLog([]);
       setJudging(false);
       judgeBusyRef.current = false;
@@ -324,6 +352,7 @@ export function LiveArena() {
         const snapshot = message.snapshot as ArenaSnapshot | null;
         if (!snapshot || typeof snapshot.code !== 'string' || !snapshot.players) return;
         const next = mergeSnapshot(snapshot);
+        setNow(Date.now());
         clearJoinTimeout();
         roomRef.current = next;
         setRoom(next);
@@ -433,7 +462,6 @@ export function LiveArena() {
       hostRef.current = true;
       setIsHost(true);
       setSettings(validated);
-      setCode(challenge.starter || '');
       setJudgeLog([]);
       challengeIdRef.current = challenge.id;
       const roomCode = ARENA_CORE.makeRoomCode();
@@ -502,25 +530,39 @@ export function LiveArena() {
     }, 6000);
   }, [clearJoinTimeout, joinCode, openTransport, playerName, resetRoom, selfId]);
 
-  const judge = useCallback(async () => {
+  const judge = useCallback(async (source: string, options: IDEExternalRunOptions): Promise<IDEExternalRunResult> => {
     const current = roomRef.current;
     const me = meRef.current;
-    if (!current || !me || !current.challenge || current.phase !== 'playing') return;
-    if (judgeBusyRef.current) return;
+    if (!current || !me || !current.challenge || current.phase !== 'playing') {
+      return { success: false, output: 'There is no active Arena round to submit to.', statusText: 'round is not active' };
+    }
+    if (judgeBusyRef.current) {
+      return { success: false, output: 'A submission is already being judged.', statusText: 'already judging' };
+    }
+
     judgeBusyRef.current = true;
     setJudging(true);
     setJudgeLog([]);
-    const source = code;
     const roundAtJudge = { round: current.round, challengeId: current.challenge.id };
     const startedAt = current.startedAt ?? Date.now();
-    let passed = 0;
-    let total = current.challenge.tests.length;
-    let allPassed = false;
 
     try {
-      const results = await judgeChallenge(current.challenge, source, (result, index, count) => {
-        setJudgeLog((prev) => [...prev, describeResult(result, index, count)]);
+      const challengeTimeLimit = current.challenge.timeLimit;
+      const selectedTimeLimit = Math.max(1000, options.timeoutMs);
+      const timedChallenge = {
+        ...current.challenge,
+        timeLimit: typeof challengeTimeLimit === 'number'
+          ? Math.min(challengeTimeLimit, selectedTimeLimit)
+          : selectedTimeLimit,
+      };
+      const results = await judgeChallenge(timedChallenge, source, (result, index, count) => {
+        const line = describeResult(result, index, count);
+        // Keep the per-test progress in Arena's result panel. NerdlyyIDE's
+        // terminal receives only the final submission summary, so the same
+        // detailed test output is not rendered in two places.
+        setJudgeLog((previous) => [...previous, line]);
       });
+
       const afterJudge = roomRef.current;
       if (
         !afterJudge ||
@@ -528,12 +570,14 @@ export function LiveArena() {
         afterJudge.round !== roundAtJudge.round ||
         afterJudge.challenge?.id !== roundAtJudge.challengeId
       ) {
-        setJudgeLog((prev) => [...prev, { tone: 'warn', text: 'The round ended before this submission counted.' }]);
-        return;
+        const message = 'The round ended before this submission counted.';
+        setJudgeLog((previous) => [...previous, { tone: 'warn', text: message }]);
+        return { success: false, output: message, statusText: 'round ended before submission' };
       }
-      total = results.length;
-      passed = results.filter((result) => result.pass).length;
-      allPassed = total > 0 && passed === total;
+
+      const total = results.length;
+      const passed = results.filter((result) => result.pass).length;
+      const allPassed = total > 0 && passed === total;
       const submission: ArenaSubmission = {
         id: me.id,
         name: me.name,
@@ -545,48 +589,71 @@ export function LiveArena() {
         hp: me.hp,
         eliminated: me.eliminated,
       };
+      const roomMessage = allPassed
+        ? `★ All ${total} tests passed — ${hostRef.current ? 'submitted to the room' : 'sent to the host'}.`
+        : `${passed} of ${total} tests passed — ${hostRef.current ? 'fix and resubmit; the round is still live' : 'sent to the host; you can resubmit'}.`;
 
       if (hostRef.current) {
         const live = roomRef.current;
         if (!live || live.phase !== 'playing' || live.round !== roundAtJudge.round) {
-          setJudgeLog((prev) => [...prev, { tone: 'warn', text: 'The round ended before this submission counted.' }]);
-          return;
+          const message = 'The round ended before this submission counted.';
+          setJudgeLog((previous) => [...previous, { tone: 'warn', text: message }]);
+          return { success: false, output: message, statusText: 'round ended before submission' };
         }
         const next = applySubmission(live, submission);
         commitRoom(next);
-        setJudgeLog((prev) => [
-          ...prev,
-          allPassed
-            ? { tone: 'ok', text: `★ All ${total} tests passed — submitted to the room.` }
-            : { tone: 'warn', text: `${passed} of ${total} tests passed — fix and resubmit; the round is still live.` },
-        ]);
         const decided = decideRound(next, false);
         if (decided) commitRoom(decided);
       } else {
         const optimistic: ArenaRoom = {
-          ...current,
-          submissions: { ...current.submissions, [me.id]: submission },
+          ...afterJudge,
+          submissions: { ...afterJudge.submissions, [me.id]: submission },
         };
         roomRef.current = optimistic;
         setRoom(optimistic);
         transportRef.current?.send({ kind: 'submit', submission });
-        setJudgeLog((prev) => [
-          ...prev,
-          allPassed
-            ? { tone: 'ok', text: `★ All ${total} tests passed — sent to the host.` }
-            : { tone: 'warn', text: `${passed} of ${total} tests passed — sent to the host; you can resubmit.` },
-        ]);
       }
+
+      return {
+        success: allPassed,
+        output: roomMessage,
+        statusText: `${passed}/${total} tests passed · ${allPassed ? 'submitted' : 'keep working'}`,
+      };
     } catch (error) {
-      setJudgeLog((prev) => [
-        ...prev,
-        { tone: 'error', text: error instanceof Error ? error.message : String(error) },
-      ]);
+      const message = error instanceof Error ? error.message : String(error);
+      return { success: false, output: message, statusText: 'judge failed' };
     } finally {
       judgeBusyRef.current = false;
       setJudging(false);
     }
-  }, [code, commitRoom]);
+  }, [commitRoom]);
+
+  const persistArenaWorkspace = useCallback((workspace: IDEWorkspace) => {
+    const challengeId = roomRef.current?.challenge?.id;
+    if (!challengeId) return;
+    try {
+      window.localStorage.setItem(`nerdlyy-arena-workspace-${challengeId}`, JSON.stringify(workspace));
+      const activeFile = workspace.files.find((file) => file.id === workspace.activeFileId);
+      if (activeFile) {
+        window.localStorage.setItem(`nerdlyy-arena-draft-${challengeId}`, activeFile.content);
+      }
+    } catch {
+      // Workspace persistence is optional; the current editor session remains usable.
+    }
+  }, []);
+
+  const resetArenaWorkspace = useCallback(() => {
+    const challengeId = roomRef.current?.challenge?.id;
+    if (!challengeId) return;
+    try {
+      window.localStorage.removeItem(`nerdlyy-arena-workspace-${challengeId}`);
+      window.localStorage.removeItem(`nerdlyy-arena-draft-${challengeId}`);
+    } catch {
+      // Reset still remounts the editor with its starter source.
+    }
+    setJudgeLog([]);
+    setEditorRevision((revision) => revision + 1);
+  }, []);
 
   const nextRound = useCallback(() => {
     const current = roomRef.current;
@@ -676,7 +743,6 @@ export function LiveArena() {
     if (!challenge) return;
     if (challengeIdRef.current === challenge.id) return;
     challengeIdRef.current = challenge.id;
-    setCode(challenge.starter || '');
     setJudgeLog([]);
   }, [room?.challenge]);
 
@@ -688,7 +754,10 @@ export function LiveArena() {
     };
   }, [clearBotTimers, clearJoinTimeout]);
 
-  const topics = useMemo(() => challengeBank.topics(), []);
+  const topics = useMemo(() => {
+    const available = arenaPool(settings.difficulty);
+    return [...new Set(available.flatMap((challenge) => challenge.topics ?? []))].sort();
+  }, [settings.difficulty]);
   const currentMode = room?.settings.mode ?? settings.mode;
   const modeInfo = ARENA_CORE.MODES[currentMode];
   const players = room
@@ -706,6 +775,7 @@ export function LiveArena() {
     <div className={styles.arenaPage}>
       <section className={styles.heroBand}>
         <img className={styles.surfaceArt} src={arenaFeatureAssets.dualToneSurface} alt="" aria-hidden="true" />
+        <img className={styles.surfaceArtDark} src={arenaFeatureAssets.darkSurface} alt="" aria-hidden="true" />
         <div className={styles.container}>
           <div className={styles.heroRow}>
             <div>
@@ -722,6 +792,30 @@ export function LiveArena() {
             </ButtonLink>
           </div>
 
+          {!room && (
+            <div className={styles.lobbyTabs} role="group" aria-label="Choose a room action">
+              <button
+                type="button"
+                className={lobbyAction === 'create' ? styles.lobbyTabActive : styles.lobbyTab}
+                aria-pressed={lobbyAction === 'create'}
+                onClick={() => setLobbyAction('create')}
+              >
+                <Users size={15} aria-hidden="true" />
+                Create a room
+              </button>
+              <button
+                type="button"
+                className={lobbyAction === 'join' ? styles.lobbyTabActive : styles.lobbyTab}
+                aria-pressed={lobbyAction === 'join'}
+                onClick={() => setLobbyAction('join')}
+              >
+                <ArrowRight size={15} aria-hidden="true" />
+                Join with code
+              </button>
+            </div>
+          )}
+
+          {(!room && lobbyAction === 'create') && (
           <div className={styles.modeGrid} role="tablist" aria-label="Arena match modes">
             {(Object.keys(ARENA_CORE.MODES) as Array<keyof typeof ARENA_CORE.MODES>).map((modeKey) => {
               const cfg = ARENA_CORE.MODES[modeKey];
@@ -744,38 +838,47 @@ export function LiveArena() {
               );
             })}
           </div>
+          )}
 
           <div className={styles.matchLayout}>
             <section className={styles.panel} aria-label={room ? 'Arena challenge editor' : 'Arena lobby'}>
               {!room && (
                 <>
-                  <h2 className={styles.panelTitle}>Open a room</h2>
-                  <p className={styles.modeDesc}>
-                    Set your name and match rules, then create a room or join one with a 6-character code.
-                  </p>
+                  <label className={styles.settingsField + ' ' + styles.nameField}>
+                    <span>Your name</span>
+                    <input
+                      className={styles.roomCodeInput}
+                      value={playerName}
+                      onChange={(event) => setPlayerName(event.target.value.slice(0, 24))}
+                      maxLength={24}
+                      autoComplete="nickname"
+                    />
+                  </label>
 
-                  <div className={styles.settingsGrid}>
-                    <label className={styles.settingsField}>
-                      <span>Your name</span>
-                      <input
-                        className={styles.roomCodeInput}
-                        value={playerName}
-                        onChange={(event) => setPlayerName(event.target.value.slice(0, 24))}
-                        maxLength={24}
-                        autoComplete="nickname"
-                      />
-                    </label>
+                  {lobbyAction === 'create' ? (
+                    <>
+                      <div className={styles.createIntro}>
+                        <h2 className={styles.panelTitle}>Set up your match</h2>
+                        <p className={styles.modeDesc}>Choose a mode, difficulty and topic. The defaults are ready to play.</p>
+                      </div>
+                      <div className={styles.settingsGrid}>
                     <label className={styles.settingsField}>
                       <span>Difficulty</span>
                       <select
                         className={styles.settingsSelect}
                         value={settings.difficulty}
-                        onChange={(event) =>
+                        onChange={(event) => {
+                          const difficulty = event.target.value as ChallengeDifficulty;
+                          const availableTopics = new Set(
+                            arenaPool(difficulty).flatMap((challenge) => challenge.topics ?? [])
+                              .map((topic) => topic.toLowerCase()),
+                          );
                           setSettings((prev) => ({
                             ...prev,
-                            difficulty: event.target.value as ChallengeDifficulty,
-                          }))
-                        }
+                            difficulty,
+                            topic: prev.topic && availableTopics.has(prev.topic.toLowerCase()) ? prev.topic : '',
+                          }));
+                        }}
                       >
                         {ARENA_CORE.DIFFICULTIES.map((difficulty) => (
                           <option key={difficulty} value={difficulty}>{difficulty}</option>
@@ -784,17 +887,35 @@ export function LiveArena() {
                     </label>
                     <label className={styles.settingsField}>
                       <span>Topic</span>
-                      <select
+                      <input
                         className={styles.settingsSelect}
+                        list="arena-topic-options"
                         value={settings.topic}
                         onChange={(event) => setSettings((prev) => ({ ...prev, topic: event.target.value }))}
-                      >
-                        <option value="">Any topic</option>
-                        {topics.map((topic) => (
-                          <option key={topic} value={topic}>{topic}</option>
-                        ))}
-                      </select>
+                        onBlur={(event) => {
+                          const value = event.currentTarget.value.trim().toLowerCase();
+                          setSettings((prev) => ({
+                            ...prev,
+                            topic: value && topics.includes(value) ? value : '',
+                          }));
+                        }}
+                        placeholder="Any topic"
+                        autoComplete="off"
+                        aria-label="Search challenge topics"
+                      />
+                      <small className={styles.fieldHelp}>Suggestions only include topics with Arena-ready challenges for this difficulty.</small>
+                      <datalist id="arena-topic-options">
+                        {topics.map((topic) => <option key={topic} value={topic} />)}
+                      </datalist>
                     </label>
+                  </div>
+
+                  <details className={styles.advancedSettings}>
+                    <summary>
+                      <span>Advanced match settings</span>
+                      <small>Rounds, timer, players, bots and XP</small>
+                    </summary>
+                    <div className={styles.advancedGrid}>
                     <label className={styles.settingsField}>
                       <span>Rounds</span>
                       <select
@@ -871,7 +992,8 @@ export function LiveArena() {
                         ))}
                       </select>
                     </label>
-                  </div>
+                    </div>
+                  </details>
 
                   <p className={styles.modeDesc}>
                     {currentMode === 'golf'
@@ -886,35 +1008,44 @@ export function LiveArena() {
                       Create room
                     </Button>
                     <Button variant="secondary" icon={<Bot aria-hidden="true" />} onClick={() => startRoom(true)}>
-                      Practice with bots
-                    </Button>
-                  </div>
-
-                  <label className={styles.roomLabel} htmlFor="arena-room-code">Join with a room code</label>
-                  <div className={styles.joinRow}>
-                    <input
-                      id="arena-room-code"
-                      className={styles.roomCodeInput}
-                      value={joinCode}
-                      onChange={(event) => setJoinCode(ARENA_CORE.normalizeCode(event.target.value).slice(0, 6))}
-                      placeholder="ABC234"
-                      autoComplete="off"
-                      maxLength={6}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') joinRoom();
-                      }}
-                    />
-                    <Button
-                      variant="secondary"
-                      icon={<ArrowRight aria-hidden="true" />}
-                      onClick={joinRoom}
-                      disabled={!ARENA_CORE.isRoomCode(joinCode)}
-                    >
-                      Join room
+                      Practice against {Math.min(settings.maxPlayers - 1, Math.max(2, botCount))} {Math.min(settings.maxPlayers - 1, Math.max(2, botCount)) === 1 ? 'bot' : 'bots'}
                     </Button>
                   </div>
                   <p className={styles.roomNotice} aria-live="polite">{lobbyNote}</p>
                   <p className={styles.modeDesc} aria-live="polite">{transportNote}</p>
+                  </>
+                  ) : (
+                    <div className={styles.joinPanel}>
+                      <h2 className={styles.panelTitle}>Join a room</h2>
+                      <p className={styles.modeDesc}>Enter the 6-character invite code shared by the host. You don’t need to change any match settings.</p>
+                      <label className={styles.roomLabel} htmlFor="arena-room-code">Room code</label>
+                      <div className={styles.joinRow}>
+                        <input
+                          id="arena-room-code"
+                          className={styles.roomCodeInput}
+                          value={joinCode}
+                          onChange={(event) => setJoinCode(ARENA_CORE.normalizeCode(event.target.value).slice(0, 6))}
+                          placeholder="ABC234"
+                          autoComplete="off"
+                          maxLength={6}
+                          inputMode="text"
+                          autoCapitalize="characters"
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') joinRoom();
+                          }}
+                        />
+                        <Button
+                          icon={<ArrowRight aria-hidden="true" />}
+                          onClick={joinRoom}
+                          disabled={!ARENA_CORE.isRoomCode(joinCode)}
+                        >
+                          Join room
+                        </Button>
+                      </div>
+                      <p className={styles.roomNotice} aria-live="polite">{lobbyNote}</p>
+                      <p className={styles.modeDesc} aria-live="polite">{transportNote}</p>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -949,65 +1080,37 @@ export function LiveArena() {
                   </div>
 
                   <div className={styles.arenaShell}>
-                    <div className={styles.arenaToolbar}>
-                      <span className={styles.engineChip}>
-                        {judging && <span className={styles.pulseDot} aria-hidden="true" />}
-                        {engineLabel(engineState)}
-                        {engineVersion ? ` · ${engineVersion}` : ''}
-                      </span>
-                      <span className={styles.engineChip}>{interactive ? 'Live input' : 'stdin fallback'}</span>
-                    </div>
                     {room.challenge && (
-                      <CodeEditor
-                        key={room.challenge.id}
-                        value={code}
-                        onChange={setCode}
-                        onRun={() => void judge()}
-                        onSave={() => {
-                          try {
-                            window.localStorage.setItem(`nerdlyy-arena-draft-${room.challenge?.id}`, code);
-                          } catch {
-                            // Drafts are a convenience only.
-                          }
-                        }}
-                        fontSize={14}
-                        wordWrap
-                        ariaLabel={`${room.challenge.title} arena code editor`}
-                        className={styles.editorHost}
+                      <NerdlyyIDE
+                        key={`${room.challenge.id}:${editorRevision}`}
+                        sourceKey={`arena:${room.challenge.id}:${editorRevision}`}
+                        initialWorkspace={loadArenaWorkspace(room.challenge.id, room.challenge.starter || '')}
+                        workspaceLabel={`Arena · ${room.challenge.title}`}
+                        runLabel={judging ? 'Judging…' : 'Judge & submit'}
+                        onWorkspaceChange={persistArenaWorkspace}
+                        onRunCode={judge}
+                        onResetCode={resetArenaWorkspace}
                       />
                     )}
-                    <div className={styles.arenaActions}>
-                      <Button
-                        icon={<Play aria-hidden="true" />}
-                        onClick={() => void judge()}
-                        disabled={judging || room.phase !== 'playing'}
-                      >
-                        {judging ? 'Judging…' : 'Judge & submit'}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        icon={<RotateCcw aria-hidden="true" />}
-                        onClick={() => setCode(room.challenge?.starter || '')}
-                        disabled={judging || room.phase !== 'playing'}
-                      >
-                        Reset starter
-                      </Button>
-                      {isHost && room.phase === 'playing' && (
-                        <Button variant="ghost" onClick={forceEndRound}>
-                          End round
-                        </Button>
-                      )}
-                      {isHost && room.phase === 'roundOver' && (
-                        <Button icon={<ArrowRight aria-hidden="true" />} onClick={nextRound}>
-                          Next round
-                        </Button>
-                      )}
-                      {isHost && room.phase === 'matchOver' && (
-                        <Button icon={<RotateCcw aria-hidden="true" />} onClick={rematch}>
-                          Rematch
-                        </Button>
-                      )}
-                    </div>
+                    {isHost && (room.phase === 'playing' || room.phase === 'roundOver' || room.phase === 'matchOver') && (
+                      <div className={styles.arenaActions}>
+                        {room.phase === 'playing' && (
+                          <Button variant="ghost" onClick={forceEndRound}>
+                            End round
+                          </Button>
+                        )}
+                        {room.phase === 'roundOver' && (
+                          <Button icon={<ArrowRight aria-hidden="true" />} onClick={nextRound}>
+                            Next round
+                          </Button>
+                        )}
+                        {room.phase === 'matchOver' && (
+                          <Button icon={<RotateCcw aria-hidden="true" />} onClick={rematch}>
+                            Rematch
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {judgeLog.length > 0 && (

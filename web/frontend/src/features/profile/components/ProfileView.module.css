@@ -737,3 +737,29 @@
     animation: none;
   }
 }
+
+.hero {
+  background-image:
+    radial-gradient(64rem 32rem at 84% 2%, rgba(141, 181, 244, 0.2), transparent 66%),
+    linear-gradient(rgba(247, 245, 240, 0.68), rgba(247, 245, 240, 0.68)),
+    var(--asset-account-light);
+  background-size: cover;
+  background-position: center;
+}
+
+.page {
+  background-image: var(--asset-page-light);
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+}
+
+:global(html[data-theme='dark']) .hero {
+  background-image:
+    radial-gradient(64rem 32rem at 84% 2%, rgba(141, 181, 244, 0.12), transparent 66%),
+    linear-gradient(rgba(10, 20, 34, 0.58), rgba(10, 20, 34, 0.58)),
+    var(--asset-account-dark);
+}
+
+:global(html[data-theme='dark']) .page {
+  background-image: var(--asset-page-dark);
+}

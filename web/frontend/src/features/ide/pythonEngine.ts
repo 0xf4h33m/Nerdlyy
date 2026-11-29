@@ -3,6 +3,7 @@
 import type {
   Challenge,
   EngineRunOptions,
+  EngineTestBatch,
   EngineTestResult,
   PyEngine,
 } from '../engines/types';
@@ -126,7 +127,10 @@ export async function runPython(
 
 export function stopPython(): void {
   void getPythonEngine()
-    .then((engine) => engine.respawn())
+    .then((engine) => {
+      engine.cancelTests();
+      engine.respawn();
+    })
     .catch(() => {
       // A failed boot has no worker to stop.
     });
@@ -180,7 +184,7 @@ export async function judgeChallenge(
   challenge: Challenge,
   code: string,
   onEach?: (result: EngineTestResult, index: number, total: number) => void,
-): Promise<EngineTestResult[]> {
+): Promise<EngineTestBatch> {
   const engine = await getPythonEngine();
   await engine.load();
   return engine.runTests(challenge, code, onEach);

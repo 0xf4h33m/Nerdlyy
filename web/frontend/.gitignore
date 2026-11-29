@@ -12,4 +12,5 @@ playwright-report
 .vercel
 *.tsbuildinfo
 public/generated/teacher-room.glb
+public/generated/teacher-room-efficient.glb
 public/generated/meshopt-decoder.js

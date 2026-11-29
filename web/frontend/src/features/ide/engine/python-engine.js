@@ -34,6 +34,7 @@ const __NERDLYY$pythonEngine = {};
   var worker = null;
   var state = 'idle';           /* idle | booting | ready | running | crashed */
   var version = '';
+  var testRunToken = 0;
   var seq = 0;
   var pending = {};             /* runId → {resolve, output, done, timer, timeoutMs} */
   /* v6.1: how much output the SCREEN is given per run. The screens add one element per line,
@@ -78,16 +79,31 @@ const __NERDLYY$pythonEngine = {};
     list.push(String(spec));
     saveSpecs(list);
   }
-  var restoreDone = false;
+  var packageRestorePromise = null;
   function restorePackages() {
-    if (restoreDone) return;
+    if (packageRestorePromise) return packageRestorePromise;
     var specs = loadSpecs();
-    if (!specs.length) return;
-    restoreDone = true;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return; /* retried on next boot */
-    specs.forEach(function (spec) {
-      installPackage(spec, true, 15000).catch(function () { /* retried on next boot */ });
+    if (!specs.length || (typeof navigator !== 'undefined' && navigator.onLine === false)) return Promise.resolve();
+
+    /* A failed/offline restore must be eligible for retry after the next worker
+       restart. Keep one in-flight restore chain, but never permanently latch it. */
+    packageRestorePromise = specs.reduce(function (chain, spec) {
+      return chain.then(function () {
+        return installPackage(spec, true, 15000).then(function (result) {
+          if (!result || !result.ok) throw new Error(result && result.error || 'Package restore did not complete.');
+        }).catch(function (error) {
+          try {
+            console.warn('[Nerdlyy Python] Could not restore package "' + spec + '"; it will be retried after the next restart.', error);
+          } catch (logError) { /* diagnostics must not interrupt the engine */ }
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      return undefined;
+    }).finally(function () {
+      packageRestorePromise = null;
     });
+
+    return packageRestorePromise;
   }
 
   /* ---------- interactive stdin shared buffer ----------
@@ -145,40 +161,71 @@ const __NERDLYY$pythonEngine = {};
   function status() { return state; }
   function getVersion() { return version; }
 
+  function settleBootWaiter(waiter, error, value) {
+    if (!waiter || waiter.settled) return;
+    waiter.settled = true;
+    if (waiter.timer) {
+      clearTimeout(waiter.timer);
+      waiter.timer = null;
+    }
+    var index = bootWaiters.indexOf(waiter);
+    if (index >= 0) bootWaiters.splice(index, 1);
+    try {
+      if (error) waiter.reject(error);
+      else waiter.resolve(value);
+    } catch (settleError) {
+      /* Caller-owned promise callbacks must never break worker bookkeeping. */
+    }
+  }
+
+  function failWorkerInstance(target, reason) {
+    if (worker !== target) return;
+    worker = null;
+    try { target.terminate(); } catch (terminateError) { /* worker may already be gone */ }
+    var error = reason instanceof Error ? reason : new Error(String(reason || 'Python worker stopped unexpectedly.'));
+    rejectBootWaiters(error);
+    setState('crashed');
+    failAllPending(error.message);
+  }
+
   function spawnWorker() {
     var root = '/python/';
     var w = new Worker(root + 'js/cs/pyworker.js');
     w.onmessage = function (ev) {
+      /* Ignore late events from a worker that was stopped or replaced. */
+      if (worker !== w) return;
       var m = ev.data || {};
       if (m.type === 'boot-ok') {
         version = m.version || '';
         if (m.source === 'cdn') version = (version ? version + ' ' : '') + '(CDN)';
         setState('ready');
-        var waiters = bootWaiters.splice(0);
-        waiters.forEach(function (res) { res(version); });
-        restorePackages();   /* v5 — bring back remembered packages */
+        var waiters = bootWaiters.slice();
+        waiters.forEach(function (waiter) { settleBootWaiter(waiter, null, version); });
+        restorePackages();   /* restore remembered packages after the runtime is ready */
       } else if (m.type === 'notice') {
         /* v5 — auto-install progress. Same contract as input-echo: shown
            in the terminal, NEVER captured as judged stdout. */
         var np = pending[m.id];
         if (np && np.onStdio) { try { np.onStdio(m.text || ''); } catch (e) { /* ignore */ } }
       } else if (m.type === 'boot-error') {
-        setState('crashed');
-        var waiters2 = bootWaiters.splice(0);
-        waiters2.forEach(function (rej) { rej(new Error(m.error || 'Engine failed to boot')); });
+        failWorkerInstance(w, new Error(m.error || 'Python engine failed to initialise.'));
       } else if (m.type === 'debug-event') {
         var dp = pending[m.id];
         if (dp && dp.onDebug) { try { dp.onDebug(m.event || {}); } catch (e) { /* ignore */ } }
       } else if (m.type === 'output') {
         var p = pending[m.id];
         if (p) {
-          p.output += m.text;
+          var chunk = String(m.text || '');
+          var captureRemaining = Math.max(0, UI_MAX_CHARS - p.output.length);
+          if (captureRemaining > 0) p.output += chunk.slice(0, captureRemaining);
+          if (chunk.length > captureRemaining) p.outputTruncated = true;
           p.shownLines = (p.shownLines || 0) + 1;
-          p.shownChars = (p.shownChars || 0) + String(m.text || '').length;
+          p.shownChars = (p.shownChars || 0) + chunk.length;
           if (p.shownLines <= UI_MAX_LINES && p.shownChars <= UI_MAX_CHARS) {
-            if (p.onOutput) { try { p.onOutput(m.text, m.stream); } catch (e) { /* ignore */ } }
+            if (p.onOutput) { try { p.onOutput(chunk, m.stream); } catch (e) { /* ignore */ } }
           } else if (!p.capNotified) {
             p.capNotified = true;
+            p.outputTruncated = true;
             if (p.onOutput) { try { p.onOutput('\n… output limit reached. The rest is hidden so the page stays fast.\n', 'stderr'); } catch (e) { /* ignore */ } }
           }
         }
@@ -208,9 +255,11 @@ const __NERDLYY$pythonEngine = {};
         delete pending[m.id];
         if (!Object.keys(pending).length) setState('ready');
         p2.resolve({
-          ok: !!m.ok,
+          ok: !!m.ok && !p2.outputTruncated,
           output: p2.output,
-          error: m.error,
+          error: p2.outputTruncated
+            ? (m.error || 'Output limit reached. Reduce the amount of data printed and run again.')
+            : m.error,
           elapsed: m.elapsed || 0,
           timedOut: false
         });
@@ -224,12 +273,18 @@ const __NERDLYY$pythonEngine = {};
       }
     };
     w.onerror = function (ev) {
-      /* Worker-level crash (script load failure etc.) */
-      setState('crashed');
-      failAllPending('The Python engine crashed unexpectedly. Please run again.');
-      /* worker is dead — drop it so the next run respawns */
-      try { w.terminate(); } catch (e) { /* ignore */ }
-      if (worker === w) worker = null;
+      if (worker !== w) return;
+      /* Worker script, WASM runtime, and out-of-memory failures all arrive here.
+         Fail every pending operation and leave the next Run able to spawn cleanly. */
+      var detail = ev && ev.message ? ' (' + ev.message + ')' : '';
+      var message = 'The Python runtime stopped unexpectedly. The next Run will start a fresh worker.' + detail;
+      failWorkerInstance(w, new Error(message));
+    };
+    w.onmessageerror = function () {
+      if (worker !== w) return;
+      failWorkerInstance(w, new Error(
+        'The Python runtime returned a message the browser could not read. The next Run will start a fresh worker.'
+      ));
     };
     return w;
   }
@@ -243,29 +298,79 @@ const __NERDLYY$pythonEngine = {};
     pending = {};
   }
 
+  function rejectBootWaiters(reason) {
+    var waiters = bootWaiters.slice();
+    var error = reason instanceof Error ? reason : new Error(String(reason || 'Python engine boot cancelled.'));
+    waiters.forEach(function (waiter) { settleBootWaiter(waiter, error); });
+  }
+
+  function postToWorker(target, message, operation) {
+    if (!target || typeof target.postMessage !== 'function') {
+      throw new Error('The Python runtime worker is no longer available while ' + operation + '. Run again to start a fresh runtime.');
+    }
+    try {
+      target.postMessage(message);
+    } catch (error) {
+      if (worker === target) {
+        worker = null;
+        try { target.terminate(); } catch (terminateError) { /* ignore */ }
+        setState('crashed');
+      }
+      var detail = error && error.message ? error.message : String(error);
+      throw new Error('Could not communicate with the Python runtime while ' + operation + ': ' + detail);
+    }
+  }
+
   function load(onState) {
     if (onState) onChange(onState);
     if (worker && (state === 'ready' || state === 'running')) {
       return Promise.resolve(version);
     }
+    if (worker && state === 'crashed') {
+      try { worker.terminate(); } catch (e) { /* ignore stale worker */ }
+      worker = null;
+    }
     if (!worker) {
-      worker = spawnWorker();
-      setState('booting');
-      worker.postMessage(IAB ? { type: 'boot', sab: IAB } : { type: 'boot' });
+      var bootWorker = null;
+      try {
+        bootWorker = spawnWorker();
+        worker = bootWorker;
+        setState('booting');
+        postToWorker(bootWorker, IAB ? { type: 'boot', sab: IAB } : { type: 'boot' }, 'starting');
+      } catch (error) {
+        if (worker === bootWorker) worker = null;
+        if (bootWorker) { try { bootWorker.terminate(); } catch (terminateError) { /* ignore */ } }
+        setState('crashed');
+        return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+      }
     }
     return new Promise(function (resolve, reject) {
-      bootWaiters.push(resolve);
-      /* never leave callers hanging forever if the worker dies silently */
-      setTimeout(function () {
-        var i = bootWaiters.indexOf(resolve);
-        if (i >= 0) { bootWaiters.splice(i, 1); reject(new Error('Python engine boot timed out. Check that js/lib/pyodide/ is served correctly.')); }
-      }, 120000);
+      var waiter = { resolve: resolve, reject: reject, timer: null, settled: false };
+      bootWaiters.push(waiter);
+      /* Bound silent worker failures and clear the watchdog as soon as the
+         waiter settles, so a successful boot never leaves a 90-second timer. */
+      waiter.timer = setTimeout(function () {
+        if (waiter.settled) return;
+        var timeoutError = new Error(
+          'Python engine did not finish starting. The runtime will restart on your next attempt.'
+        );
+        settleBootWaiter(waiter, timeoutError);
+        if (!bootWaiters.length && state === 'booting' && worker) {
+          var timedOutWorker = worker;
+          worker = null;
+          try { timedOutWorker.terminate(); } catch (e) { /* ignore */ }
+          setState('crashed');
+          failAllPending(timeoutError.message);
+        }
+      }, 90000);
     });
   }
 
   function respawn() {
-    if (worker) { try { worker.terminate(); } catch (e) { /* ignore */ } }
+    var previousWorker = worker;
     worker = null;
+    if (previousWorker) { try { previousWorker.terminate(); } catch (e) { /* ignore */ } }
+    rejectBootWaiters(new Error('Python runtime startup was cancelled. Run again to start a fresh runtime.'));
     failAllPending('Run cancelled (engine restart).');
     setState('idle');
   }
@@ -299,7 +404,6 @@ const __NERDLYY$pythonEngine = {};
             /* Runaway loop: terminate and respawn — the only reliable kill switch. */
             delete pending[id];
             respawn();
-            setState('ready');
             resolve({
               ok: false,
               output: entry.output,
@@ -311,7 +415,13 @@ const __NERDLYY$pythonEngine = {};
           }, timeoutMs)
         };
         pending[id] = entry;
-        worker.postMessage({ type: 'run', id: id, code: String(code || ''), stdin: opts.stdin || '', interactive: interactive, debug: !!opts.debug, persistent: !!opts.persistent });
+        try {
+          postToWorker(worker, { type: 'run', id: id, code: String(code || ''), stdin: opts.stdin || '', interactive: interactive, debug: !!opts.debug, persistent: !!opts.persistent }, 'sending Python code');
+        } catch (error) {
+          if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+          delete pending[id];
+          resolve({ ok: false, output: entry.output, error: error.message || String(error), elapsed: 0, timedOut: false });
+        }
       });
       });
     });
@@ -335,13 +445,18 @@ const __NERDLYY$pythonEngine = {};
             timer: setTimeout(function () {
               delete pending[id];
               respawn();
-              setState('ready');
               resolve({ ok: false, log: '',
                 error: 'Package install timed out after ' + Math.round(limit / 1000) + ' s — check the package name and your connection, then try again.' });
             }, limit)
           };
           pending[id] = entry;
-          worker.postMessage({ type: 'pip', id: id, pkg: String(pkg || '') });
+          try {
+            postToWorker(worker, { type: 'pip', id: id, pkg: String(pkg || '') }, 'installing a package');
+          } catch (error) {
+            if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+            delete pending[id];
+            resolve({ ok: false, log: '', error: error.message || String(error) });
+          }
         });
       }).then(function (r) {
         if (r && r.ok) rememberSpec(pkg);
@@ -356,7 +471,7 @@ const __NERDLYY$pythonEngine = {};
       return load().then(function () {
         var id = ++seq;
         return new Promise(function (resolve) {
-          pending[id] = {
+          var entry = {
             resolve: resolve,
             output: '',
             onOutput: null,
@@ -365,7 +480,14 @@ const __NERDLYY$pythonEngine = {};
               resolve({ ok: false, log: '', error: 'Package listing timed out.' });
             }, 15000)
           };
-          worker.postMessage({ type: 'pip-list', id: id });
+          pending[id] = entry;
+          try {
+            postToWorker(worker, { type: 'pip-list', id: id }, 'listing installed packages');
+          } catch (error) {
+            if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+            delete pending[id];
+            resolve({ ok: false, log: '', error: error.message || String(error) });
+          }
         });
       });
     });
@@ -454,19 +576,33 @@ const __NERDLYY$pythonEngine = {};
     return gl.toLowerCase() === el.toLowerCase();
   }
 
+  function cancelTests() {
+    testRunToken += 1;
+  }
+
   function runTests(ch, code, onEach) {
     var tests = (ch && ch.tests) || [];
     var results = [];
     var timeLimit = (ch && ch.timeLimit) || DEFAULT_TIMEOUT;
+    var runToken = ++testRunToken;
     var i = 0;
     function next() {
+      if (runToken !== testRunToken) {
+        results.cancelled = true;
+        return Promise.resolve(results);
+      }
       if (i >= tests.length) return Promise.resolve(results);
-      var t = tests[i];
+      var testIndex = i;
+      var t = tests[testIndex];
       var probeCode = probeFor(ch, t);
       var fullCode = probeCode ? buildProbedCode(code, probeCode) : code;
       return run(fullCode, { stdin: t.stdin || '', timeoutMs: timeLimit }).then(function (r) {
+        if (runToken !== testRunToken) {
+          results.cancelled = true;
+          return results;
+        }
         var res = {
-          name: t.name || ('Test ' + (i + 1)),
+          name: t.name || ('Test ' + (testIndex + 1)),
           pass: false,
           got: r.output,
           expected: t.expect != null ? String(t.expect) : '',
@@ -478,11 +614,11 @@ const __NERDLYY$pythonEngine = {};
         res.pass = !r.error && !r.timedOut && compareOutput(t.match || 'exact', r.output, t.expect);
         if (!res.pass && !r.error && !r.timedOut && (t.match || 'exact') === 'exact' && lenientEquals(r.output, t.expect)) {
           res.pass = true;
-          res.lenient = true;   /* UI shows "flexible match" — the output was human-fair, not byte-perfect */
+          res.lenient = true;
         }
         results.push(res);
-        if (onEach) { try { onEach(res, i, tests.length); } catch (e) { /* ignore */ } }
-        i++;
+        if (onEach) { try { onEach(res, testIndex, tests.length); } catch (e) { /* ignore */ } }
+        i = testIndex + 1;
         return next();
       });
     }
@@ -496,6 +632,7 @@ const __NERDLYY$pythonEngine = {};
     listPackages: listPackages,
     installedSpecs: loadSpecs,
     runTests: runTests,
+    cancelTests: cancelTests,
     respawn: respawn,
     onChange: onChange,
     status: status,

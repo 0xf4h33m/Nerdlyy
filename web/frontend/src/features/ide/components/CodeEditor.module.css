@@ -405,3 +405,143 @@
     min-height: 22rem;
   }
 }
+
+/* Refined source editor surface and theme-aware utility popovers. */
+.host {
+  min-height: 35rem;
+  background: var(--ide-editor-bg, var(--color-surface-inverse));
+}
+
+.host :global(.cse-wrap) {
+  min-height: 35rem;
+  background: var(--ide-editor-bg, var(--color-surface-inverse));
+}
+
+.host :global(.cse-gutter) {
+  min-width: 3.35rem;
+  padding: 1.05rem 0.8rem 1.05rem 0;
+  border-right: 1px solid color-mix(in srgb, var(--ide-editor-fg, #fff) 10%, transparent);
+  background: var(--ide-editor-line, #252526);
+  color: var(--ide-editor-com, #8290a7);
+  font-size: var(--cse-fs, 0.875rem);
+  line-height: 1.62;
+}
+
+.host :global(.cse-pre),
+.host :global(.cse-text) {
+  padding: 1.05rem 1.25rem;
+  line-height: 1.62;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0;
+}
+
+.host :global(.cse-pre) {
+  background-image: none;
+}
+
+.host :global(.cse-text) {
+  min-height: 35rem;
+  caret-color: var(--ide-editor-caret, #8db5f4);
+}
+
+.host :global(.cse-text::selection) {
+  background: color-mix(in srgb, var(--ide-editor-caret, #8db5f4) 32%, transparent);
+}
+
+.host :global(.cse-suggest) {
+  border-color: color-mix(in srgb, var(--ide-editor-fg, #fff) 18%, transparent);
+  border-radius: 8px;
+  background: var(--ide-editor-bg, #1e1e1e);
+  color: var(--ide-editor-fg, #e7edfb);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+.host :global(.cse-suggest-item.active) {
+  background: color-mix(in srgb, var(--ide-editor-caret, #8db5f4) 18%, transparent);
+}
+
+.host :global(.cse-suggest-label) {
+  color: var(--ide-editor-fg, #e7edfb);
+}
+
+.host :global(.cse-suggest-label b) {
+  color: var(--ide-editor-caret, #8db5f4);
+}
+
+.host :global(.cse-suggest-doc) {
+  border-top-color: color-mix(in srgb, var(--ide-editor-fg, #fff) 12%, transparent);
+  background: var(--ide-editor-line, #252526);
+  color: var(--ide-editor-com, #9da0a6);
+}
+
+.host :global(.cse-suggest-doc-keys) {
+  color: var(--ide-editor-com, #9da0a6);
+}
+
+.host :global(.cse-findbar) {
+  padding: 0.42rem;
+  border-color: color-mix(in srgb, var(--ide-editor-fg, #fff) 18%, transparent);
+  border-radius: 8px;
+  background: var(--ide-editor-bg, #1e1e1e);
+  color: var(--ide-editor-fg, #e7edfb);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.3);
+}
+
+.host :global(.cse-find-input) {
+  border-color: color-mix(in srgb, var(--ide-editor-fg, #fff) 18%, transparent);
+  background: var(--ide-editor-line, #252526);
+  color: var(--ide-editor-fg, #e7edfb);
+}
+
+.host :global(.cse-find-count),
+.host :global(.cse-find-toggle),
+.host :global(.cse-find-btn) {
+  color: var(--ide-editor-com, #9da0a6);
+}
+
+.host :global(.cse-find-btn:hover) {
+  background: color-mix(in srgb, var(--ide-editor-caret, #8db5f4) 16%, transparent);
+  color: var(--ide-editor-fg, #fff);
+}
+
+.host :global(.cse-find-case.on) {
+  border-color: var(--ide-editor-caret, #8db5f4);
+  background: color-mix(in srgb, var(--ide-editor-caret, #8db5f4) 16%, transparent);
+  color: var(--ide-editor-caret, #8db5f4);
+}
+
+.host :global(.cse-find-wide) {
+  border-color: color-mix(in srgb, var(--ide-editor-fg, #fff) 18%, transparent);
+}
+
+.host :global(.cse-wrap),
+.host :global(.cse-text),
+.host :global(.cse-pre),
+.host :global(.cse-gutter) {
+  scrollbar-color: color-mix(in srgb, var(--ide-editor-fg, #fff) 24%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 760px) {
+  .host,
+  .host :global(.cse-wrap),
+  .host :global(.cse-text) {
+    min-height: 27rem;
+  }
+
+  .host :global(.cse-gutter) {
+    min-width: 2.9rem;
+    padding-right: 0.62rem;
+  }
+
+  .host :global(.cse-pre),
+  .host :global(.cse-text) {
+    padding-inline: 0.85rem;
+  }
+}
+
+/* The find/replace panel is hidden until its shortcut or action is invoked.
+   A component-level display rule must not override the native hidden state. */
+.host :global(.cse-findbar[hidden]) {
+  display: none !important;
+}

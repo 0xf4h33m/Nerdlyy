@@ -337,3 +337,23 @@
   border-color: rgba(141, 181, 244, 0.22);
   background: linear-gradient(135deg, #172a42, #13243a);
 }
+
+.heroStrip {
+  background-image:
+    radial-gradient(50rem 26rem at 8% 92%, rgba(255, 107, 80, 0.075), transparent 68%),
+    linear-gradient(rgba(247, 245, 240, 0.72), rgba(247, 245, 240, 0.72)),
+    var(--asset-developer-light);
+  background-size: cover;
+  background-position: center;
+}
+:global(html[data-theme='dark']) .heroStrip {
+  border-bottom-color: #26384f;
+  background-image:
+    radial-gradient(50rem 26rem at 8% 92%, rgba(255, 107, 80, 0.07), transparent 68%),
+    linear-gradient(rgba(10, 20, 34, 0.56), rgba(10, 20, 34, 0.56)),
+    var(--asset-developer-dark);
+}
+:global(html[data-theme='dark']) .surfaceArt {
+  opacity: 0.07;
+  filter: brightness(0.58) saturate(0.55);
+}

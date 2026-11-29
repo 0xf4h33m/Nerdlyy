@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Centripetal Force Lab — choose what supplies the force (string tension, tyre friction or a vertical circle) and watch the live force meter, break-the-string speed and skid limit.">
+<title>Centripetal Force Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Centripetal Force Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Centripetal Force Lab — choose what supplies the force (string tension, tyre friction or a vertical circle) and watch the live force meter, break-the-string speed and skid limit.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Centripetal Force Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Centripetal Force Lab — choose what supplies the force (string tension, tyre friction or a vertical circle) and watch the live force meter, break-the-string speed and skid limit.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/centripetal-force.js"></script>
+<script defer src="../js/labs/centripetal-force.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Centripetal Force Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 3 · Circular &amp; Rotational Motion</span>
+      </div>
+      <h1>Centripetal Force Lab</h1>
+      <p class="desc">Choose what supplies the force — string tension, tyre friction or gravity-assisted tension in a
+      vertical circle — and see the live force meter F = mv²/r, the break-the-string speed and the flat-curve skid
+      limit respond to every setting.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/centripetal-force">Lesson: Centripetal Force</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Every circular path demands a net inward force of <strong>F<sub>c</sub> = mv²/r</strong> — Newton’s second
+      law pointed at the centre. “Centripetal force” is not a new force of nature: it is a role that a real force must
+      play. A string plays it with tension, a car on a flat bend plays it with friction (limited to μmg, which sets
+      v<sub>max</sub> = √(μgr)), and a ball swung in a vertical circle plays it with tension plus or minus gravity
+      depending on where it is on the loop.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Centripetal force (the demand)</span>F<sub>c</sub> = m v² / r</div>
+        <div class="eq"><span class="what">Flat curve: friction limit</span>μ m g = m v²/r&nbsp; →&nbsp; v<sub>max</sub> = √(μ g r)</div>
+        <div class="eq"><span class="what">Vertical circle, top</span>T + mg = mv²/r&nbsp; →&nbsp; v<sub>min</sub> = √(g r)</div>
+        <div class="eq"><span class="what">Vertical circle, bottom</span>T − mg = mv²/r&nbsp; (string tightest)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Uniform circular motion at your chosen speed and radius; the vertical
+        circle keeps that speed all the way round (in reality a freely swung ball slows on the way up unless driven).
+        g = 9.8 m/s² throughout. The animation is slowed for visibility — every number on screen comes from the exact
+        formulas, not from the drawing. In the ground frame there is no outward force anywhere in this lab.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Circular motion with the force that supplies it"></canvas>
+            <div class="sim-badge" id="sim-badge">Paused</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="scenario"><span class="field-label"><span class="name">What supplies the force?</span></span>
+                <select class="select-input" id="scenario">
+                  <option value="string" selected>Ball on a string — tension</option>
+                  <option value="car">Car on a flat curve — friction</option>
+                  <option value="vertical">Vertical circle — tension + gravity</option>
+                </select></label>
+              <div id="grp-string">
+                <label class="field" for="fmax"><span class="field-label"><span class="name">String strength F<sub>max</sub></span><span class="val" id="fmax-val">200 N</span></span>
+                  <input type="range" id="fmax" min="60" max="400" step="10" value="200"></label>
+              </div>
+              <div id="grp-car">
+                <label class="field" for="mu"><span class="field-label"><span class="name">Tyre friction coefficient μ</span><span class="val" id="mu-val">0.80</span></span>
+                  <input type="range" id="mu" min="0.2" max="1" step="0.01" value="0.8"></label>
+              </div>
+              <div id="grp-shared">
+                <label class="field" for="m"><span class="field-label"><span class="name">Mass m</span><span class="val" id="m-val">2.0 kg</span></span>
+                  <input type="range" id="m" min="0.5" max="5" step="0.1" value="2"></label>
+                <label class="field" for="v"><span class="field-label"><span class="name">Speed v</span><span class="val" id="v-val">5.0 m/s</span></span>
+                  <input type="range" id="v" min="1" max="12" step="0.1" value="5"></label>
+                <label class="field" for="r"><span class="field-label"><span class="name">Radius r</span><span class="val" id="r-val">0.50 m</span></span>
+                  <input type="range" id="r" min="0.2" max="2" step="0.05" value="0.5"></label>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live force meter</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Required F_c = mv²/r</div><div class="v" id="m-fc">—</div></div>
+                <div class="kv"><div class="k">Angular velocity ω</div><div class="v" id="m-omega">—</div></div>
+                <div class="kv"><div class="k">Period T</div><div class="v" id="m-period">—</div></div>
+              </div>
+              <div class="checklist" style="margin-top:12px">
+                <div class="small" id="m-x1">—</div>
+                <div class="small" id="m-x2">—</div>
+                <div class="small" id="m-x3">—</div>
+              </div>
+              <p class="tiny" id="m-status" style="margin:10px 0 0;color:var(--accent-deep);font-weight:600" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With the string scenario at m = 2 kg, r = 0.5 m, push the speed past
+              <strong>7.1 m/s</strong> (= √(200 × 0.5 / 2)) and watch the string snap — the ball leaves along the
+              tangent, never outward. Then switch to the car: set μ = 0.80, r = 25 m is beyond the slider, so try
+              μ = 0.8, r = 2.0 m → v_max = √(0.8 × 9.8 × 2) = 3.96 m/s; exceed it and the car skids.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">Set <strong>m = 2.0 kg, v = 5.0 m/s, r = 0.50 m</strong> (the
+          defaults). Predict the required centripetal force, then check it against F = mv²/r.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 90" aria-label="Predicted centripetal force in newtons">
+            <span class="muted small">N</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Snap the string, skid the car, find the vertical-circle
+              minimum speed, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/centripetal-force">Centripetal Force lesson</a></li>
+                <li><a href="../labs/circular-motion.html">Circular Motion Lab</a> — the acceleration behind this force</li>
+                <li><a href="../labs/orbital-motion.html">Orbital Motion Lab</a> — gravity as the supplier</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

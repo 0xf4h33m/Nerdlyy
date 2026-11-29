@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Python Hover Docs</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="23" width="57" height="70" rx="7" fill="#FFFFFF"/><path d="M28 38h36M28 50h27M28 62h31M28 74h20"/><path d="M73 65h26a7 7 0 0 1 7 7v20H80a7 7 0 0 1-7-7z" fill="#9DD9C7"/><path d="M82 76h14M82 84h10"/></g>
+</svg>

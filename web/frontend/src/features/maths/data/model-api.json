@@ -1,0 +1,1196 @@
+{
+  "binomial": {
+    "functions": {
+      "factorial": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "coefficient": {
+        "params": [
+          "n",
+          "k"
+        ],
+        "arity": 2
+      },
+      "term": {
+        "params": [
+          "n",
+          "k"
+        ],
+        "arity": 2
+      },
+      "expand": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "evaluate": {
+        "params": [
+          "a",
+          "b",
+          "n"
+        ],
+        "arity": 3
+      },
+      "generalTerm": {
+        "params": [
+          "n",
+          "k",
+          "a",
+          "b"
+        ],
+        "arity": 4
+      },
+      "pascal": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "middleTerm": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "termCount": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "binomialProbability": {
+        "params": [
+          "n",
+          "k",
+          "p"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "complex": {
+    "functions": {
+      "add": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "arity": 4
+      },
+      "subtract": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "arity": 4
+      },
+      "multiply": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "arity": 4
+      },
+      "divide": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "arity": 4
+      },
+      "modulus": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "argument": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "conjugate": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "polar": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "rectangular": {
+        "params": [
+          "r",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "power": {
+        "params": [
+          "a",
+          "b",
+          "n"
+        ],
+        "arity": 3
+      },
+      "roots": {
+        "params": [
+          "a",
+          "b",
+          "n"
+        ],
+        "arity": 3
+      },
+      "reciprocal": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "format": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "counting": {
+    "functions": {
+      "factorial": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "permutations": {
+        "params": [
+          "n",
+          "r"
+        ],
+        "arity": 2
+      },
+      "combinations": {
+        "params": [
+          "n",
+          "r"
+        ],
+        "arity": 2
+      },
+      "circular": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "withRepetition": {
+        "params": [
+          "n",
+          "r"
+        ],
+        "arity": 2
+      },
+      "arrangements": {
+        "params": [
+          "word"
+        ],
+        "arity": 1
+      },
+      "probability": {
+        "params": [
+          "favourable",
+          "total"
+        ],
+        "arity": 2
+      },
+      "probabilityUnion": {
+        "params": [
+          "pA",
+          "pB",
+          "pBoth"
+        ],
+        "arity": 3
+      },
+      "probabilityComplement": {
+        "params": [
+          "p"
+        ],
+        "arity": 1
+      },
+      "diceDistribution": {
+        "params": [
+          "dice",
+          "sides"
+        ],
+        "arity": 2
+      },
+      "binomialProbability": {
+        "params": [
+          "n",
+          "k",
+          "p"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "functions": {
+    "functions": {
+      "linear": {
+        "params": [
+          "m",
+          "c",
+          "x"
+        ],
+        "arity": 3
+      },
+      "quadratic": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "x"
+        ],
+        "arity": 4
+      },
+      "discriminant": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "vertex": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "inverseLinear": {
+        "params": [
+          "m",
+          "c",
+          "y"
+        ],
+        "arity": 3
+      },
+      "composeLinear": {
+        "params": [
+          "m1",
+          "c1",
+          "m2",
+          "c2",
+          "x"
+        ],
+        "arity": 5
+      },
+      "table": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "xMin",
+          "xMax",
+          "step"
+        ],
+        "arity": 6
+      },
+      "plot": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "xMin",
+          "xMax",
+          "samples"
+        ],
+        "arity": 6
+      },
+      "domainRange": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "groups": {
+    "functions": {
+      "analyseModAdd": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "analyseModMultiply": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "unitsMod": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "powersMod": {
+        "params": [
+          "a",
+          "n"
+        ],
+        "arity": 2
+      },
+      "orderOf": {
+        "params": [
+          "a",
+          "n"
+        ],
+        "arity": 2
+      },
+      "gcd": {
+        "params": [
+          "a",
+          "b"
+        ],
+        "arity": 2
+      },
+      "checkTable": {
+        "params": [
+          "elements",
+          "table"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "induction": {
+    "functions": {
+      "sumFirst": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "sumSquares": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "sumCubes": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "sumOdd": {
+        "params": [
+          "n"
+        ],
+        "arity": 1
+      },
+      "formula": {
+        "params": [
+          "kind"
+        ],
+        "arity": 1
+      },
+      "step": {
+        "params": [
+          "kind",
+          "k"
+        ],
+        "arity": 2
+      },
+      "verify": {
+        "params": [
+          "kind",
+          "n"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "inverseTrig": {
+    "functions": {
+      "asin": {
+        "params": [
+          "x"
+        ],
+        "arity": 1
+      },
+      "acos": {
+        "params": [
+          "x"
+        ],
+        "arity": 1
+      },
+      "atan": {
+        "params": [
+          "x"
+        ],
+        "arity": 1
+      },
+      "principal": {
+        "params": [
+          "fnName",
+          "x"
+        ],
+        "arity": 2
+      },
+      "composite": {
+        "params": [
+          "outer",
+          "inner",
+          "x"
+        ],
+        "arity": 3
+      },
+      "identity": {
+        "params": [
+          "x"
+        ],
+        "arity": 1
+      },
+      "domainRange": {
+        "params": [
+          "fnName"
+        ],
+        "arity": 1
+      },
+      "plot": {
+        "params": [
+          "fnName",
+          "xMin",
+          "xMax",
+          "samples"
+        ],
+        "arity": 4
+      }
+    }
+  },
+  "matrices": {
+    "functions": {
+      "add": {
+        "params": [
+          "A",
+          "B"
+        ],
+        "arity": 2
+      },
+      "subtract": {
+        "params": [
+          "A",
+          "B"
+        ],
+        "arity": 2
+      },
+      "multiply": {
+        "params": [
+          "A",
+          "B"
+        ],
+        "arity": 2
+      },
+      "transpose": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "determinant": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "trace": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "cofactors": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "adjugate": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "inverse": {
+        "params": [
+          "A"
+        ],
+        "arity": 1
+      },
+      "power": {
+        "params": [
+          "A",
+          "n"
+        ],
+        "arity": 2
+      },
+      "solveCramer": {
+        "params": [
+          "A",
+          "B"
+        ],
+        "arity": 2
+      },
+      "solveInverse": {
+        "params": [
+          "A",
+          "B"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "partialFractions": {
+    "functions": {
+      "divide": {
+        "params": [
+          "num",
+          "den"
+        ],
+        "arity": 2
+      },
+      "distinctLinear": {
+        "params": [
+          "num",
+          "roots"
+        ],
+        "arity": 2
+      },
+      "repeatedLinear": {
+        "params": [
+          "num",
+          "root",
+          "multiplicity"
+        ],
+        "arity": 3
+      },
+      "irreducibleMixed": {
+        "params": [
+          "num",
+          "linearRoot",
+          "p",
+          "q"
+        ],
+        "arity": 4
+      },
+      "evaluateFraction": {
+        "params": [
+          "num",
+          "den",
+          "x"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "quadratic": {
+    "functions": {
+      "solve": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "discriminant": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "vertex": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "sumProduct": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "evaluatePoly": {
+        "params": [
+          "coefficients",
+          "x"
+        ],
+        "arity": 2
+      },
+      "syntheticDivide": {
+        "params": [
+          "coefficients",
+          "r"
+        ],
+        "arity": 2
+      },
+      "factor": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "plot": {
+        "params": [
+          "a",
+          "b",
+          "c",
+          "xMin",
+          "xMax",
+          "samples"
+        ],
+        "arity": 6
+      }
+    }
+  },
+  "sequences": {
+    "functions": {
+      "nthAP": {
+        "params": [
+          "a",
+          "d",
+          "n"
+        ],
+        "arity": 3
+      },
+      "apSum": {
+        "params": [
+          "a",
+          "d",
+          "n"
+        ],
+        "arity": 3
+      },
+      "apTerms": {
+        "params": [
+          "a",
+          "d",
+          "n"
+        ],
+        "arity": 3
+      },
+      "nthGP": {
+        "params": [
+          "a",
+          "r",
+          "n"
+        ],
+        "arity": 3
+      },
+      "gpSum": {
+        "params": [
+          "a",
+          "r",
+          "n"
+        ],
+        "arity": 3
+      },
+      "gpTerms": {
+        "params": [
+          "a",
+          "r",
+          "n"
+        ],
+        "arity": 3
+      },
+      "infiniteSum": {
+        "params": [
+          "a",
+          "r"
+        ],
+        "arity": 2
+      },
+      "insertMeans": {
+        "params": [
+          "a",
+          "b",
+          "countMeans"
+        ],
+        "arity": 3
+      },
+      "harmonicTerms": {
+        "params": [
+          "a",
+          "d",
+          "n"
+        ],
+        "arity": 3
+      },
+      "plotAP": {
+        "params": [
+          "a",
+          "d",
+          "n"
+        ],
+        "arity": 3
+      },
+      "plotGP": {
+        "params": [
+          "a",
+          "r",
+          "n"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "sets": {
+    "functions": {
+      "parse": {
+        "params": [
+          "setA"
+        ],
+        "arity": 1
+      },
+      "union": {
+        "params": [
+          "setA",
+          "setB"
+        ],
+        "arity": 2
+      },
+      "intersection": {
+        "params": [
+          "setA",
+          "setB"
+        ],
+        "arity": 2
+      },
+      "difference": {
+        "params": [
+          "setA",
+          "setB"
+        ],
+        "arity": 2
+      },
+      "symmetricDifference": {
+        "params": [
+          "setA",
+          "setB"
+        ],
+        "arity": 2
+      },
+      "complement": {
+        "params": [
+          "setA",
+          "universal"
+        ],
+        "arity": 2
+      },
+      "isSubset": {
+        "params": [
+          "setA",
+          "setB"
+        ],
+        "arity": 2
+      },
+      "cardinality": {
+        "params": [
+          "setA"
+        ],
+        "arity": 1
+      },
+      "powerSet": {
+        "params": [
+          "setA"
+        ],
+        "arity": 1
+      },
+      "venn": {
+        "params": [
+          "setA",
+          "setB"
+        ],
+        "arity": 2
+      },
+      "cartesian": {
+        "params": [
+          "setA",
+          "setB"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "triangle": {
+    "functions": {
+      "heron": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "areaSAS": {
+        "params": [
+          "a",
+          "b",
+          "Cdeg"
+        ],
+        "arity": 3
+      },
+      "solveSAS": {
+        "params": [
+          "a",
+          "b",
+          "Cdeg"
+        ],
+        "arity": 3
+      },
+      "solveSSS": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      },
+      "solveASA": {
+        "params": [
+          "Adeg",
+          "Bdeg",
+          "a"
+        ],
+        "arity": 3
+      },
+      "solveSSA": {
+        "params": [
+          "Adeg",
+          "a",
+          "b"
+        ],
+        "arity": 3
+      },
+      "bearing": {
+        "params": [
+          "value"
+        ],
+        "arity": 1
+      },
+      "elevation": {
+        "params": [
+          "height",
+          "distance"
+        ],
+        "arity": 2
+      },
+      "heightFromAngle": {
+        "params": [
+          "distance",
+          "angleDeg"
+        ],
+        "arity": 2
+      },
+      "distanceFromHeight": {
+        "params": [
+          "height",
+          "angleDeg"
+        ],
+        "arity": 2
+      },
+      "trianglePoints": {
+        "params": [
+          "a",
+          "b",
+          "c"
+        ],
+        "arity": 3
+      }
+    }
+  },
+  "trigEquations": {
+    "functions": {
+      "principal": {
+        "params": [
+          "fnName",
+          "c"
+        ],
+        "arity": 2
+      },
+      "general": {
+        "params": [
+          "fnName",
+          "c"
+        ],
+        "arity": 2
+      },
+      "solveInterval": {
+        "params": [
+          "fnName",
+          "c",
+          "minDeg",
+          "maxDeg"
+        ],
+        "arity": 4
+      },
+      "quadratic": {
+        "params": [
+          "ratio",
+          "a",
+          "b",
+          "c",
+          "minDeg",
+          "maxDeg"
+        ],
+        "arity": 6
+      },
+      "multiple": {
+        "params": [
+          "k",
+          "c",
+          "minDeg",
+          "maxDeg"
+        ],
+        "arity": 4
+      },
+      "phase": {
+        "params": [
+          "phiDeg",
+          "c",
+          "minDeg",
+          "maxDeg"
+        ],
+        "arity": 4
+      },
+      "unitCircleSolutions": {
+        "params": [
+          "fnName",
+          "c"
+        ],
+        "arity": 2
+      }
+    }
+  },
+  "trigFundamentals": {
+    "functions": {
+      "degToRad": {
+        "params": [
+          "value"
+        ],
+        "arity": 1
+      },
+      "radToDeg": {
+        "params": [
+          "value"
+        ],
+        "arity": 1
+      },
+      "normalize": {
+        "params": [
+          "value"
+        ],
+        "arity": 1
+      },
+      "quadrant": {
+        "params": [
+          "value"
+        ],
+        "arity": 1
+      },
+      "referenceAngle": {
+        "params": [
+          "value"
+        ],
+        "arity": 1
+      },
+      "ratios": {
+        "params": [
+          "value"
+        ],
+        "arity": 1
+      },
+      "arcLength": {
+        "params": [
+          "radius",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "sectorArea": {
+        "params": [
+          "radius",
+          "thetaDeg"
+        ],
+        "arity": 2
+      },
+      "unitCircle": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "standardAngle": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "circlePoints": {
+        "params": [
+          "samples"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "trigGraphs": {
+    "functions": {
+      "features": {
+        "params": [
+          "fnName",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "arity": 5
+      },
+      "sample": {
+        "params": [
+          "fnName",
+          "A",
+          "B",
+          "C",
+          "D",
+          "xMin",
+          "xMax",
+          "samples"
+        ],
+        "arity": 8
+      },
+      "keyPoints": {
+        "params": [
+          "fnName",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "arity": 5
+      },
+      "reciprocal": {
+        "params": [
+          "fnName",
+          "A",
+          "B",
+          "C",
+          "D",
+          "xMin",
+          "xMax",
+          "samples"
+        ],
+        "arity": 8
+      },
+      "unitCircle": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      }
+    }
+  },
+  "trigIdentities": {
+    "functions": {
+      "evaluate": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "pythagorean": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "sumFormula": {
+        "params": [
+          "aDeg",
+          "bDeg"
+        ],
+        "arity": 2
+      },
+      "doubleAngle": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "halfAngle": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      },
+      "productToSum": {
+        "params": [
+          "aDeg",
+          "bDeg"
+        ],
+        "arity": 2
+      },
+      "sumToProduct": {
+        "params": [
+          "aDeg",
+          "bDeg"
+        ],
+        "arity": 2
+      },
+      "verify": {
+        "params": [
+          "thetaDeg"
+        ],
+        "arity": 1
+      }
+    }
+  }
+}

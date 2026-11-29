@@ -1,8 +1,158 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+frontend_root="$project_root/web/frontend"
+vercel_dir="$project_root/.vercel"
+output_dir="$vercel_dir/output"
+next_build_dir="$frontend_root/.next"
+# Use the Vercel CLI already available through npx on this machine.
+vercel_cli=(npx vercel)
+
+fail() {
+  printf '\n[deploy] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+log() {
+  printf '\n[deploy] %s\n' "$*"
+}
+
 cd "$project_root"
 
-npx vercel build --prod --yes
-npx vercel deploy --prebuilt --prod --yes
+# Refuse to deploy from an unlinked/wrong Vercel project. This repository is a
+# monorepo, but the linked Vercel project root is intentionally web/frontend.
+[[ -f "$vercel_dir/project.json" ]] || fail "Missing .vercel/project.json. Link the Nerdlyy Vercel project from the repository root first."
+[[ -f "$frontend_root/package.json" ]] || fail "Missing web/frontend/package.json."
+[[ -f "$frontend_root/scripts/sanitize-vercel-traces.mjs" ]] || fail "Missing the deployment trace sanitizer."
+
+project_settings="$(node - "$vercel_dir/project.json" <<'NODE'
+const fs = require('node:fs');
+const project = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const settings = project.settings ?? {};
+process.stdout.write(JSON.stringify({
+  name: project.projectName ?? '',
+  rootDirectory: settings.rootDirectory ?? '',
+  buildCommand: settings.buildCommand ?? '',
+}));
+NODE
+)"
+project_name="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).name)' "$project_settings")"
+project_root_directory="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).rootDirectory)' "$project_settings")"
+project_build_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).buildCommand)' "$project_settings")"
+
+[[ "$project_root_directory" == "web/frontend" ]] || fail "Vercel Root Directory is '$project_root_directory', expected 'web/frontend'. Refusing to build/deploy the wrong directory."
+[[ "$project_build_command" == "npm run build" ]] || fail "Vercel Build Command is '$project_build_command', expected 'npm run build'."
+
+command -v npx >/dev/null 2>&1 || fail "npx is not installed."
+command -v node >/dev/null 2>&1 || fail "Node.js is not installed."
+command -v flock >/dev/null 2>&1 || fail "flock is required to prevent overlapping production deployments."
+
+# The production build and Next.js runtime share web/frontend/.next. Refuse
+# to clean it while a dev/start process from this specific app is using it.
+active_next_processes="$(node - "$frontend_root" <<'NODE'
+const fs = require('node:fs');
+const path = require('node:path');
+const root = fs.realpathSync(process.argv[2]);
+const matches = [];
+for (const entry of fs.readdirSync('/proc')) {
+  if (!/^\d+$/u.test(entry)) continue;
+  const proc = path.join('/proc', entry);
+  try {
+    const cwd = fs.realpathSync(path.join(proc, 'cwd'));
+    if (cwd !== root) continue;
+    const command = fs.readFileSync(path.join(proc, 'cmdline'), 'utf8').replace(/\0/gu, ' ').trim();
+    if (/\bnext\s+(?:dev|start)\b|\bnext-server\s+\(/u.test(command)) {
+      matches.push(entry + ' ' + command);
+    }
+  } catch {
+    // Processes can exit or become inaccessible while /proc is being scanned.
+  }
+}
+process.stdout.write(matches.join('\n'));
+NODE
+)"
+if [[ -n "$active_next_processes" ]]; then
+  printf '[deploy] A Next.js process from this app is currently running:\n%s\n' "$active_next_processes" >&2
+  fail "Stop the Nerdlyy Next.js dev/start server(s), then rerun ./deploy-prod.sh. A clean production build must not share .next with a running app."
+fi
+
+# Serialize deployments so one run cannot replace .vercel/output while another
+# run is uploading it.
+exec 9>"$vercel_dir/deploy-prod.lock"
+flock -n 9 || fail "Another Nerdlyy production deployment is already running."
+
+head_sha="$(git -C "$project_root" rev-parse --short HEAD 2>/dev/null || printf 'unknown')"
+dirty_count="$(git -C "$project_root" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+log "Project: ${project_name:-unknown}"
+log "Vercel root: $project_root/$project_root_directory"
+log "Git HEAD: $head_sha · changed/untracked paths: $dirty_count"
+if [[ "$dirty_count" != "0" ]]; then
+  log "Deploying the current local working tree, including its uncommitted changes."
+fi
+
+# Always refresh production settings/secrets before building locally. The
+# project uses prebuilt deployments intentionally because build-time assets
+# and workspace packages live outside the web/frontend root directory.
+log "Refreshing production Vercel settings and environment variables."
+"${vercel_cli[@]}" pull --yes --environment=production
+
+# Pull may refresh local project settings, so verify the monorepo target again.
+refreshed_project_settings="$(node - "$vercel_dir/project.json" <<'NODE'
+const fs = require('node:fs');
+const project = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+process.stdout.write(JSON.stringify(project.settings ?? {}));
+NODE
+)"
+project_root_directory="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).rootDirectory ?? "")' "$refreshed_project_settings")"
+project_build_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).buildCommand ?? "")' "$refreshed_project_settings")"
+[[ "$project_root_directory" == "web/frontend" ]] || fail "The refreshed Vercel Root Directory is '$project_root_directory', not 'web/frontend'."
+[[ "$project_build_command" == "npm run build" ]] || fail "The refreshed Vercel Build Command is '$project_build_command', not 'npm run build'."
+
+# Do not let an old Build Output API directory or Next incremental output be
+# uploaded as if it were the latest source. The build command's prebuild hook
+# regenerates Teacher/room assets and feature-asset bundles before Next builds.
+log "Removing previous production build artifacts."
+rm -rf -- "$output_dir" "$next_build_dir"
+
+build_started_at="$(date +%s)"
+log "Building a fresh production artifact from the current source tree."
+"${vercel_cli[@]}" build --prod --yes --cwd "$project_root"
+
+# A successful command is not enough: refuse to upload unless Vercel produced
+# a new, complete Production Build Output API directory during this run.
+[[ -s "$output_dir/builds.json" ]] || fail "vercel build did not create .vercel/output/builds.json. No deployment was uploaded."
+[[ -d "$output_dir/static" ]] || fail "The fresh build is missing .vercel/output/static."
+[[ -d "$output_dir/functions" ]] || fail "The fresh build is missing .vercel/output/functions."
+
+build_manifest_mtime="$(stat -c '%Y' "$output_dir/builds.json")"
+(( build_manifest_mtime >= build_started_at )) || fail "The Build Output manifest is older than this build run. Refusing to upload stale prebuilt output."
+
+node - "$output_dir/builds.json" <<'NODE'
+const fs = require('node:fs');
+const file = process.argv[2];
+const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+if (manifest.target !== 'production') {
+  throw new Error(`Expected a Production build, got target=${String(manifest.target)}`);
+}
+if (!Array.isArray(manifest.builds) || manifest.builds.length === 0) {
+  throw new Error('Vercel Build Output manifest has no builders.');
+}
+console.log(`[deploy] Build target verified: ${manifest.target}; builders: ${manifest.builds.length}; CLI: ${manifest.cliVersion ?? 'unknown'}.`);
+NODE
+
+static_file_count="$(find "$output_dir/static" -type f | wc -l | tr -d ' ')"
+function_count="$(find "$output_dir/functions" -type d -name '*.func' | wc -l | tr -d ' ')"
+(( static_file_count > 0 )) || fail "The fresh build contains no static files."
+(( function_count > 0 )) || fail "The fresh build contains no serverless functions."
+log "Fresh output verified: $static_file_count static files · $function_count functions."
+
+# Keep local .env files out of the prebuilt function manifests before upload.
+node "$frontend_root/scripts/sanitize-vercel-traces.mjs"
+
+# --force guarantees a new deployment is created from this just-built output,
+# even if Vercel considers its content identical to a previous deployment.
+log "Uploading this fresh build to Production."
+"${vercel_cli[@]}" deploy --prebuilt --prod --yes --force --archive=tgz
+
+log "Production deploy command completed. Confirm the deployment URL printed above."

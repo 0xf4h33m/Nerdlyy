@@ -26,6 +26,7 @@ export interface TestCaseOutcome {
   expected: string;
   error?: string;
   hidden?: boolean;
+  cancelled?: boolean;
 }
 
 export const PRACTICE_CHALLENGES: PracticeChallenge[] = [

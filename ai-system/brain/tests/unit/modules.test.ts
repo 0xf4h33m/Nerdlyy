@@ -42,11 +42,11 @@ describe('core teaching modules', () => {
     }).strategy).toBe('mathematical-derivation');
   });
 
-  it('uses a single-stage path for simple requests and structured analysis for complex ones', () => {
+  it('classifies ordinary and substantial requests before response generation', () => {
     const simple = 'Explain inertia simply.';
     const simpleIntent = understandIntent({ message: simple });
     expect(planReasoning({ message: simple, intent: simpleIntent, historyCount: 0, maxOutputTokens: 1_200 }))
-      .toMatchObject({ depth: 'fast', analyzeIntent: false, responseTokenLimit: 512 });
+      .toMatchObject({ depth: 'fast', analyzeIntent: true, responseTokenLimit: 512 });
 
     const complex = 'Compare projectile and horizontal motion, then derive both equations step by step.';
     const complexIntent = understandIntent({ message: complex });
@@ -168,6 +168,25 @@ describe('core teaching modules', () => {
       { ...base, observationId: 'relevant', value: 'projectile equations', status: 'inferred', confidence: 0.9 },
     ], { now, query: 'projectile motion' });
     expect(selected.map((item) => item.observationId)).toEqual(['relevant', 'verified']);
+  });
+
+  it('composes different board-sized instructions for simple and complex teaching work', () => {
+    const base = {
+      profileId: 'default',
+      intent: 'explanation' as const,
+      strategy: 'direct-explanation' as const,
+      currentMessage: 'Explain inertia.',
+      history: [],
+    };
+    const simplePrompt = composePrompt({ ...base, boardComplexity: 'simple' });
+    const complexPrompt = composePrompt({ ...base, boardComplexity: 'complex' });
+    const simpleSystem = simplePrompt.find((message) => message.role === 'system')?.content ?? '';
+    const complexSystem = complexPrompt.find((message) => message.role === 'system')?.content ?? '';
+    expect(simpleSystem).toContain('Board scope: simple');
+    expect(simpleSystem).toContain('fits on one page');
+    expect(complexSystem).toContain('Board scope: complex');
+    expect(complexSystem).toContain('preserve the depth');
+    expect(complexSystem).toContain('multiple board pages');
   });
 
   it('keeps memory and user-controlled prompt hints out of system-role messages', () => {

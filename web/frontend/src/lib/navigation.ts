@@ -17,6 +17,8 @@ export const footerNavigation: NavItem[] = [
   { label: 'Home', to: '/' },
   { label: 'Subjects', to: '/subjects' },
   { label: 'Physics', to: '/physics' },
+  { label: 'Maths', to: '/maths' },
+  { label: 'Maths Labs', to: '/maths/labs' },
   { label: 'Computer Science', to: '/computer' },
   { label: 'Python IDE', to: '/ide' },
   { label: 'Python Track', to: '/python' },

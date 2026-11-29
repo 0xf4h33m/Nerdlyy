@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Elastic Energy Lab — stretch a spring or wire and watch the stored energy grow as the shaded triangle under the curve.">
+<title>Elastic Energy Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Elastic Energy Lab — Nerdlyy">
+<meta property="og:description" content="Stretch a spring or wire and watch the stored energy grow as the shaded triangle under the curve.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Elastic Energy Lab — Nerdlyy">
+<meta name="twitter:description" content="Stretch a spring or wire and watch the stored energy grow as the shaded triangle under the curve.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/elasticity.js"></script>
+<script>window.LAB_CONFIG = { mode: 'energy' };</script>
+<script defer src="../js/labs/elasticity.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Elastic Energy Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 5 · Solids and Fluid Dynamics</span>
+      </div>
+      <h1>Elastic Energy Lab</h1>
+      <p class="desc">Stretch a spring or wire and watch the stored energy grow as the shaded triangle under the curve.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/elastic-energy">Lesson: Elastic Potential Energy</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Stretch a spring slowly and the force you apply grows in step with the extension: F = kx. The work you do is
+      the area under the force–extension graph — a triangle of base x and height kx, so <strong>U = ½kx²</strong>.
+      That work is not lost: it sits in the stretched bonds as <strong>elastic potential energy</strong>, ready to come
+      back out when you let go. The same triangle describes a wire inside its elastic limit, written
+      <strong>U = ½FΔL</strong>, or per unit volume ½(stress)(strain).</p>
+      <p>Two consequences are worth feeling. First, energy grows as the <em>square</em> of the stretch — doubling x
+      stores four times more, so the last centimetre of a chest-expander costs the most work. Second, stretch a wire
+      past its yield point and the books stop balancing: the loading curve rises above the unloading line, and the
+      enclosed area is work that never comes back — it has heated the wire and left a permanent set. Only the triangle
+      under the unloading line is still stored.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Spring</span>U = ½ k x²</div>
+        <div class="eq"><span class="what">Wire (Hooke region)</span>U = ½ F ΔL = ½ (stress)(strain) × volume</div>
+        <div class="eq"><span class="what">Wire stiffness</span>k = A Y / L</div>
+        <div class="eq"><span class="what">Beyond yield</span>work done = stored + dissipated (heat + permanent set)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The spring and rubber band are ideal Hooke elements (no internal friction);
+        the steel wire uses the same piecewise model as the deformation lab, clipped at twice its yield extension.
+        Quasi-static stretching — no kinetic energy, no wave losses.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="A spring or wire being stretched from a wall with an energy bar chart"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Force–extension graph</h3><span class="tiny muted">shaded area = stored energy</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:230px" role="img" aria-label="Graph of force against extension with the stored-energy area shaded"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="obj"><span class="field-label"><span class="name">Object</span></span>
+                <select class="select-input" id="obj">
+                  <option value="spring" selected>Spring (ideal Hooke)</option>
+                  <option value="wire">Steel wire</option>
+                  <option value="rubber">Rubber band</option>
+                </select></label>
+              <div id="k-field">
+                <label class="field" for="k"><span class="field-label"><span class="name">Spring constant k</span><span class="val" id="k-val">300 N/m</span></span>
+                  <input type="range" id="k" min="50" max="500" step="10" value="300"></label>
+              </div>
+              <div id="L-field">
+                <label class="field" for="L"><span class="field-label"><span class="name">Wire length L</span><span class="val" id="L-val">2.00 m</span></span>
+                  <input type="range" id="L" min="0.5" max="3" step="0.1" value="2"></label>
+              </div>
+              <div id="d-field">
+                <label class="field" for="d"><span class="field-label"><span class="name">Wire diameter d</span><span class="val" id="d-val">1.13 mm</span></span>
+                  <input type="range" id="d" min="0.5" max="2" step="0.01" value="1.13"></label>
+              </div>
+              <label class="field" for="x"><span class="field-label"><span class="name">Stretch</span><span class="val" id="x-val">0 %</span></span>
+                <input type="range" id="x" min="0" max="100" step="1" value="0"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0"><strong>Run</strong> stretches to 100% and releases — watch the
+              shaded area grow, then return. For the wire, 100% means twice the yield extension.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Stretch x</div><div class="v" id="m-xnow">—</div></div>
+                <div class="kv"><div class="k">Force F</div><div class="v" id="m-fnow">—</div></div>
+                <div class="kv hl"><div class="k">Stored U</div><div class="v" id="m-u">—</div></div>
+                <div class="kv"><div class="k">Work done</div><div class="v" id="m-w">—</div></div>
+                <div class="kv"><div class="k">Dissipated</div><div class="v" id="m-diss">—</div></div>
+              </div>
+              <p class="tiny muted" id="m-estatus" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With the spring at k = 300 N/m, stretch from 50% to 100% and watch U quadruple.
+            Then switch to the steel wire and push past the red yield marker: the mint “stored” bar stops growing while
+            the coral “heat” bar takes over.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">A spring of stiffness k = 300 N/m is stretched x = 0.10 m.
+          Predict the stored elastic energy.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 1" aria-label="Predicted stored energy in joules">
+            <span class="muted small">J</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Stretch all three objects, take the wire past yield, then pass
+              the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/elastic-energy">Elastic Potential Energy lesson</a></li>
+                <li><a href="../labs/elastic-deformation.html">Elastic vs Plastic Deformation Lab</a></li>
+                <li><a href="/physics/labs">Full laboratory catalogue</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

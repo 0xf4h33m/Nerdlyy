@@ -1,0 +1,3438 @@
+{
+  "modules": [
+    {
+      "id": "number-systems",
+      "code": "1",
+      "num": 1,
+      "name": "Number Systems",
+      "blurb": "Real and complex numbers, the Argand diagram, polar form and De Moivre's theorem.",
+      "icon": "unit-01"
+    },
+    {
+      "id": "sets-functions-groups",
+      "code": "2",
+      "num": 2,
+      "name": "Sets, Functions and Groups",
+      "blurb": "Set algebra, Venn counting, relations, functions and the group axioms.",
+      "icon": "unit-02"
+    },
+    {
+      "id": "matrices-determinants",
+      "code": "3",
+      "num": 3,
+      "name": "Matrices and Determinants",
+      "blurb": "Matrix algebra, determinants, inverses and solving linear systems.",
+      "icon": "unit-03"
+    },
+    {
+      "id": "quadratic-equations",
+      "code": "4",
+      "num": 4,
+      "name": "Quadratic Equations",
+      "blurb": "Roots, the discriminant, root-coefficient relations and reducible equations.",
+      "icon": "unit-04"
+    },
+    {
+      "id": "partial-fractions",
+      "code": "5",
+      "num": 5,
+      "name": "Partial Fractions",
+      "blurb": "Decomposing rational expressions with linear, repeated and quadratic factors.",
+      "icon": "unit-05"
+    },
+    {
+      "id": "sequences-series",
+      "code": "6",
+      "num": 6,
+      "name": "Sequences and Series",
+      "blurb": "Arithmetic, geometric and harmonic progressions, means and infinite series.",
+      "icon": "unit-06"
+    },
+    {
+      "id": "permutation-combination-probability",
+      "code": "7",
+      "num": 7,
+      "name": "Permutation, Combination and Probability",
+      "blurb": "Counting principles, nPr, nCr, sample spaces and probability laws.",
+      "icon": "unit-07"
+    },
+    {
+      "id": "induction-binomial",
+      "code": "8",
+      "num": 8,
+      "name": "Mathematical Induction and Binomial Theorem",
+      "blurb": "Induction proofs, Pascal's triangle, binomial expansions and coefficient problems.",
+      "icon": "unit-08"
+    },
+    {
+      "id": "trigonometry-fundamentals",
+      "code": "9",
+      "num": 9,
+      "name": "Fundamentals of Trigonometry",
+      "blurb": "Radian measure, arcs and sectors, trigonometric ratios, quadrants and exact values.",
+      "icon": "unit-09"
+    },
+    {
+      "id": "trigonometric-identities",
+      "code": "10",
+      "num": 10,
+      "name": "Trigonometric Identities",
+      "blurb": "Fundamental identities, compound angles, double and half angles, and product-sum forms.",
+      "icon": "unit-10"
+    },
+    {
+      "id": "trigonometric-graphs",
+      "code": "11",
+      "num": 11,
+      "name": "Trigonometric Functions and their Graphs",
+      "blurb": "Domains, ranges, periods, graphs, transformations and reciprocal functions.",
+      "icon": "unit-11"
+    },
+    {
+      "id": "application-trigonometry",
+      "code": "12",
+      "num": 12,
+      "name": "Application of Trigonometry",
+      "blurb": "Sine and cosine rules, solving triangles, area, bearings, heights and distances.",
+      "icon": "unit-12"
+    },
+    {
+      "id": "inverse-trigonometry",
+      "code": "13",
+      "num": 13,
+      "name": "Inverse Trigonometric Functions",
+      "blurb": "Restricted domains, principal values, composite expressions and inverse identities.",
+      "icon": "unit-13"
+    },
+    {
+      "id": "trigonometric-equations",
+      "code": "14",
+      "num": 14,
+      "name": "Solutions of Trigonometric Equations",
+      "blurb": "Principal and general solutions, tangent equations, quadratic and multiple-angle equations.",
+      "icon": "unit-14"
+    }
+  ],
+  "topics": {
+    "real-number-system": {
+      "id": "real-number-system",
+      "module": "number-systems",
+      "num": "1.1",
+      "core": true,
+      "status": "complete",
+      "name": "The Real Number System",
+      "short": "Natural, integer, rational and irrational numbers, order properties and intervals on the real line.",
+      "url": "topics/real-number-system.html",
+      "prerequisites": [],
+      "objectives": [
+        "Classify numbers as natural, integer, rational, irrational or real.",
+        "Prove that &radic;2 is irrational by contradiction.",
+        "Apply the order, density and absolute-value properties of real numbers.",
+        "Write solution sets as intervals and mark them on the real line."
+      ],
+      "equations": [
+        {
+          "what": "Rational numbers",
+          "eq": "Q = { p/q : p, q &isin; Z, q &ne; 0 }"
+        },
+        {
+          "what": "Absolute value",
+          "eq": "|x| = x if x &ge; 0; |x| = &minus;x if x < 0"
+        },
+        {
+          "what": "Triangle inequality",
+          "eq": "|a + b| &le; |a| + |b|"
+        }
+      ],
+      "experiments": [],
+      "keywords": [
+        "natural numbers",
+        "integers",
+        "rational",
+        "irrational",
+        "real line",
+        "interval"
+      ]
+    },
+    "complex-numbers": {
+      "id": "complex-numbers",
+      "module": "number-systems",
+      "num": "1.2",
+      "core": true,
+      "status": "complete",
+      "name": "Complex Numbers & Their Algebra",
+      "short": "The imaginary unit i, equality of complex numbers, addition, subtraction, multiplication and division.",
+      "url": "topics/complex-numbers.html",
+      "prerequisites": [
+        "real-number-system"
+      ],
+      "objectives": [
+        "Define i and write a complex number in the form a + bi.",
+        "Add, subtract and multiply complex numbers.",
+        "Divide complex numbers by rationalising with the conjugate.",
+        "Solve linear equations whose coefficients are complex."
+      ],
+      "equations": [
+        {
+          "what": "Imaginary unit",
+          "eq": "i<sup>2</sup> = &minus;1"
+        },
+        {
+          "what": "Addition",
+          "eq": "(a+bi) + (c+di) = (a+c) + (b+d)i"
+        },
+        {
+          "what": "Multiplication",
+          "eq": "(a+bi)(c+di) = (ac&minus;bd) + (ad+bc)i"
+        }
+      ],
+      "experiments": [
+        "complex-workbench"
+      ],
+      "keywords": [
+        "complex number",
+        "real part",
+        "imaginary part",
+        "conjugate",
+        "division"
+      ]
+    },
+    "complex-conjugate-modulus": {
+      "id": "complex-conjugate-modulus",
+      "module": "number-systems",
+      "num": "1.3",
+      "core": true,
+      "status": "complete",
+      "name": "Conjugate, Modulus & Argument",
+      "short": "Conjugates, modulus, argument and the Argand diagram.",
+      "url": "topics/complex-conjugate-modulus.html",
+      "prerequisites": [
+        "complex-numbers"
+      ],
+      "objectives": [
+        "Find the conjugate of a complex number and use its properties.",
+        "Compute the modulus and argument in the correct quadrant.",
+        "Plot complex numbers and their conjugates on the Argand diagram.",
+        "Use |z|<sup>2</sup> = z z&#772; in calculations."
+      ],
+      "equations": [
+        {
+          "what": "Conjugate",
+          "eq": "z&#772; = a &minus; bi"
+        },
+        {
+          "what": "Modulus",
+          "eq": "|z| = &radic;(a<sup>2</sup> + b<sup>2</sup>)"
+        },
+        {
+          "what": "Argument",
+          "eq": "arg z = tan<sup>&minus;1</sup>(b/a), adjusted for the quadrant"
+        }
+      ],
+      "experiments": [
+        "complex-workbench"
+      ],
+      "keywords": [
+        "conjugate",
+        "modulus",
+        "argument",
+        "Argand diagram",
+        "quadrant"
+      ]
+    },
+    "polar-demoivre": {
+      "id": "polar-demoivre",
+      "module": "number-systems",
+      "num": "1.4",
+      "core": true,
+      "status": "complete",
+      "name": "Polar Form & De Moivre's Theorem",
+      "short": "Polar form, multiplication and division in polar form, and powers by De Moivre's theorem.",
+      "url": "topics/polar-demoivre.html",
+      "prerequisites": [
+        "complex-conjugate-modulus"
+      ],
+      "objectives": [
+        "Convert between rectangular and polar form.",
+        "Multiply and divide complex numbers in polar form.",
+        "Apply De Moivre's theorem to compute powers.",
+        "Interpret multiplication by a complex number as a rotation and a scale."
+      ],
+      "equations": [
+        {
+          "what": "Polar form",
+          "eq": "z = r(cos &theta; + i sin &theta;)"
+        },
+        {
+          "what": "Product",
+          "eq": "r<sub>1</sub>r<sub>2</sub>[cos(&theta;<sub>1</sub>+&theta;<sub>2</sub>) + i sin(&theta;<sub>1</sub>+&theta;<sub>2</sub>)]"
+        },
+        {
+          "what": "De Moivre",
+          "eq": "[r(cos &theta; + i sin &theta;)]<sup>n</sup> = r<sup>n</sup>(cos n&theta; + i sin n&theta;)"
+        }
+      ],
+      "experiments": [
+        "de-moivre-lab"
+      ],
+      "keywords": [
+        "polar form",
+        "modulus",
+        "argument",
+        "De Moivre",
+        "powers"
+      ]
+    },
+    "complex-roots": {
+      "id": "complex-roots",
+      "module": "number-systems",
+      "num": "1.5",
+      "core": true,
+      "status": "complete",
+      "name": "Roots of Complex Numbers",
+      "short": "nth roots, roots of unity and polynomial equations with complex solutions.",
+      "url": "topics/complex-roots.html",
+      "prerequisites": [
+        "polar-demoivre"
+      ],
+      "objectives": [
+        "Find all nth roots of a complex number.",
+        "Derive and use the cube roots of unity.",
+        "Solve polynomial equations that have complex roots.",
+        "Locate roots symmetrically on the Argand diagram."
+      ],
+      "equations": [
+        {
+          "what": "nth roots",
+          "eq": "z<sub>k</sub> = r<sup>1/n</sup>[cos((&theta;+2k&pi;)/n) + i sin((&theta;+2k&pi;)/n)]"
+        },
+        {
+          "what": "Cube roots of unity",
+          "eq": "1, &omega;, &omega;<sup>2</sup>, where &omega; = (&minus;1 + i&radic;3)/2"
+        },
+        {
+          "what": "Root identity",
+          "eq": "1 + &omega; + &omega;<sup>2</sup> = 0"
+        }
+      ],
+      "experiments": [
+        "de-moivre-lab"
+      ],
+      "keywords": [
+        "nth roots",
+        "roots of unity",
+        "omega",
+        "polynomial",
+        "Argand diagram"
+      ]
+    },
+    "sets-operations": {
+      "id": "sets-operations",
+      "module": "sets-functions-groups",
+      "num": "2.1",
+      "core": true,
+      "status": "complete",
+      "name": "Sets & Set Operations",
+      "short": "Roster and set-builder notation, subsets, union, intersection, difference and complement.",
+      "url": "topics/sets-operations.html",
+      "prerequisites": [],
+      "objectives": [
+        "Write sets in roster and set-builder notation.",
+        "Find union, intersection, difference and complement.",
+        "Apply De Morgan's laws.",
+        "Distinguish subsets, proper subsets and power sets."
+      ],
+      "equations": [
+        {
+          "what": "Union",
+          "eq": "A &cup; B = {x : x &isin; A or x &isin; B}"
+        },
+        {
+          "what": "Intersection",
+          "eq": "A &cap; B = {x : x &isin; A and x &isin; B}"
+        },
+        {
+          "what": "Complement",
+          "eq": "A&prime; = {x &isin; U : x &notin; A}"
+        },
+        {
+          "what": "De Morgan",
+          "eq": "(A &cup; B)&prime; = A&prime; &cap; B&prime;"
+        }
+      ],
+      "experiments": [
+        "set-operations"
+      ],
+      "keywords": [
+        "set",
+        "subset",
+        "union",
+        "intersection",
+        "complement",
+        "De Morgan"
+      ]
+    },
+    "venn-counting": {
+      "id": "venn-counting",
+      "module": "sets-functions-groups",
+      "num": "2.2",
+      "core": true,
+      "status": "complete",
+      "name": "Venn Diagrams & Counting",
+      "short": "Two-set and three-set Venn diagrams, inclusion-exclusion and survey problems.",
+      "url": "topics/venn-counting.html",
+      "prerequisites": [
+        "sets-operations"
+      ],
+      "objectives": [
+        "Read and shade two-set and three-set Venn diagrams.",
+        "Use n(A&cup;B) = n(A) + n(B) &minus; n(A&cap;B).",
+        "Solve survey problems by filling regions of a Venn diagram.",
+        "Count elements in each region of a three-set diagram."
+      ],
+      "equations": [
+        {
+          "what": "Two sets",
+          "eq": "n(A &cup; B) = n(A) + n(B) &minus; n(A &cap; B)"
+        },
+        {
+          "what": "Three sets",
+          "eq": "n(A&cup;B&cup;C) = n(A)+n(B)+n(C) &minus; n(A&cap;B) &minus; n(B&cap;C) &minus; n(C&cap;A) + n(A&cap;B&cap;C)"
+        },
+        {
+          "what": "Complement",
+          "eq": "n(A&prime;) = n(U) &minus; n(A)"
+        }
+      ],
+      "experiments": [
+        "set-operations"
+      ],
+      "keywords": [
+        "Venn diagram",
+        "cardinality",
+        "survey",
+        "inclusion-exclusion",
+        "region"
+      ]
+    },
+    "relations-functions": {
+      "id": "relations-functions",
+      "module": "sets-functions-groups",
+      "num": "2.3",
+      "core": true,
+      "status": "complete",
+      "name": "Relations & Functions",
+      "short": "Cartesian products, relations, domain, range and function notation.",
+      "url": "topics/relations-functions.html",
+      "prerequisites": [
+        "sets-operations"
+      ],
+      "objectives": [
+        "Form Cartesian products and list relations.",
+        "Identify the domain and range of a relation.",
+        "Decide whether a relation is a function.",
+        "Evaluate and interpret function notation."
+      ],
+      "equations": [
+        {
+          "what": "Cartesian product",
+          "eq": "A &times; B = {(a,b) : a &isin; A, b &isin; B}"
+        },
+        {
+          "what": "Function",
+          "eq": "f : A &rarr; B, y = f(x)"
+        },
+        {
+          "what": "Domain and range",
+          "eq": "Domain = set of inputs; Range = set of outputs"
+        }
+      ],
+      "experiments": [
+        "function-explorer"
+      ],
+      "keywords": [
+        "Cartesian product",
+        "relation",
+        "domain",
+        "range",
+        "function"
+      ]
+    },
+    "function-types-composition": {
+      "id": "function-types-composition",
+      "module": "sets-functions-groups",
+      "num": "2.4",
+      "core": true,
+      "status": "complete",
+      "name": "Functions, Composition & Inverses",
+      "short": "One-one, onto and bijective functions, composite functions and inverse functions.",
+      "url": "topics/function-types-composition.html",
+      "prerequisites": [
+        "relations-functions"
+      ],
+      "objectives": [
+        "Classify functions as one-one, onto or bijective.",
+        "Form composite functions and state their domains.",
+        "Find the inverse of a bijective function.",
+        "Verify f(f<sup>&minus;1</sup>(x)) = x."
+      ],
+      "equations": [
+        {
+          "what": "Composition",
+          "eq": "(f &compfn; g)(x) = f(g(x))"
+        },
+        {
+          "what": "Inverse",
+          "eq": "f<sup>&minus;1</sup>(y) = x &hArr; f(x) = y"
+        },
+        {
+          "what": "Inverse check",
+          "eq": "f(f<sup>&minus;1</sup>(x)) = f<sup>&minus;1</sup>(f(x)) = x"
+        }
+      ],
+      "experiments": [
+        "function-explorer"
+      ],
+      "keywords": [
+        "injective",
+        "surjective",
+        "bijective",
+        "composition",
+        "inverse"
+      ]
+    },
+    "groups-structures": {
+      "id": "groups-structures",
+      "module": "sets-functions-groups",
+      "num": "2.5",
+      "core": true,
+      "status": "complete",
+      "name": "Groups & Algebraic Structures",
+      "short": "Binary operations, closure, identity, inverses and the group axioms.",
+      "url": "topics/groups-structures.html",
+      "prerequisites": [
+        "function-types-composition"
+      ],
+      "objectives": [
+        "Test whether a binary operation is closed and associative.",
+        "Identify identity and inverse elements.",
+        "Verify that a set under an operation is a group.",
+        "Recognise abelian groups and simple examples."
+      ],
+      "equations": [
+        {
+          "what": "Closure",
+          "eq": "a, b &isin; G &rArr; a &lowast; b &isin; G"
+        },
+        {
+          "what": "Associativity",
+          "eq": "(a &lowast; b) &lowast; c = a &lowast; (b &lowast; c)"
+        },
+        {
+          "what": "Identity and inverse",
+          "eq": "a &lowast; e = e &lowast; a = a; a &lowast; a<sup>&minus;1</sup> = e"
+        }
+      ],
+      "experiments": [
+        "group-lab"
+      ],
+      "keywords": [
+        "binary operation",
+        "closure",
+        "identity",
+        "inverse",
+        "group",
+        "abelian"
+      ]
+    },
+    "matrix-types": {
+      "id": "matrix-types",
+      "module": "matrices-determinants",
+      "num": "3.1",
+      "core": true,
+      "status": "complete",
+      "name": "Matrix Types & Notation",
+      "short": "Matrix order, entries, equality, and the standard types of matrices.",
+      "url": "topics/matrix-types.html",
+      "prerequisites": [],
+      "objectives": [
+        "State the order of a matrix and identify its entries.",
+        "Recognise row, column, square, diagonal, identity and zero matrices.",
+        "Use equality of matrices to form equations.",
+        "Add and subtract conformable matrices."
+      ],
+      "equations": [
+        {
+          "what": "Matrix order",
+          "eq": "A = [a<sub>ij</sub>]<sub>m&times;n</sub>"
+        },
+        {
+          "what": "Equality",
+          "eq": "A = B &hArr; a<sub>ij</sub> = b<sub>ij</sub> for all i, j"
+        },
+        {
+          "what": "Addition",
+          "eq": "(A + B)<sub>ij</sub> = a<sub>ij</sub> + b<sub>ij</sub>"
+        }
+      ],
+      "experiments": [
+        "matrix-calculator"
+      ],
+      "keywords": [
+        "matrix",
+        "order",
+        "square matrix",
+        "identity",
+        "equality"
+      ]
+    },
+    "matrix-operations": {
+      "id": "matrix-operations",
+      "module": "matrices-determinants",
+      "num": "3.2",
+      "core": true,
+      "status": "complete",
+      "name": "Matrix Multiplication & Transpose",
+      "short": "The row-by-column rule, transpose, symmetric and skew-symmetric matrices.",
+      "url": "topics/matrix-operations.html",
+      "prerequisites": [
+        "matrix-types"
+      ],
+      "objectives": [
+        "Multiply matrices when the orders are conformable.",
+        "Use the row-by-column rule accurately.",
+        "Find the transpose of a matrix.",
+        "Recognise symmetric and skew-symmetric matrices."
+      ],
+      "equations": [
+        {
+          "what": "Multiplication",
+          "eq": "(AB)<sub>ij</sub> = &sum;<sub>k</sub> a<sub>ik</sub>b<sub>kj</sub>"
+        },
+        {
+          "what": "Transpose",
+          "eq": "(A<sup>t</sup>)<sub>ij</sub> = a<sub>ji</sub>"
+        },
+        {
+          "what": "Symmetric",
+          "eq": "A<sup>t</sup> = A"
+        },
+        {
+          "what": "Skew-symmetric",
+          "eq": "A<sup>t</sup> = &minus;A"
+        }
+      ],
+      "experiments": [
+        "matrix-calculator"
+      ],
+      "keywords": [
+        "conformable",
+        "row-column",
+        "transpose",
+        "symmetric",
+        "skew-symmetric"
+      ]
+    },
+    "determinants": {
+      "id": "determinants",
+      "module": "matrices-determinants",
+      "num": "3.3",
+      "core": true,
+      "status": "complete",
+      "name": "Determinants",
+      "short": "Determinants of 2&times;2 and 3&times;3 matrices, minors, cofactors and properties.",
+      "url": "topics/determinants.html",
+      "prerequisites": [
+        "matrix-operations"
+      ],
+      "objectives": [
+        "Evaluate 2&times;2 and 3&times;3 determinants.",
+        "Expand a determinant along a row or column.",
+        "Apply determinant properties to simplify calculations.",
+        "Use the determinant test for singularity."
+      ],
+      "equations": [
+        {
+          "what": "2&times;2 determinant",
+          "eq": "|A| = ad &minus; bc"
+        },
+        {
+          "what": "3&times;3 expansion",
+          "eq": "|A| = a<sub>11</sub>(a<sub>22</sub>a<sub>33</sub>&minus;a<sub>23</sub>a<sub>32</sub>) &minus; a<sub>12</sub>(a<sub>21</sub>a<sub>33</sub>&minus;a<sub>23</sub>a<sub>31</sub>) + a<sub>13</sub>(a<sub>21</sub>a<sub>32</sub>&minus;a<sub>22</sub>a<sub>31</sub>)"
+        },
+        {
+          "what": "Singular test",
+          "eq": "|A| = 0 &rArr; A is singular"
+        }
+      ],
+      "experiments": [
+        "determinant-inverse"
+      ],
+      "keywords": [
+        "determinant",
+        "minor",
+        "cofactor",
+        "expansion",
+        "singular"
+      ]
+    },
+    "matrix-inverse": {
+      "id": "matrix-inverse",
+      "module": "matrices-determinants",
+      "num": "3.4",
+      "core": true,
+      "status": "complete",
+      "name": "Inverse of a Matrix",
+      "short": "Cofactors, the adjoint and the inverse of a matrix.",
+      "url": "topics/matrix-inverse.html",
+      "prerequisites": [
+        "determinants"
+      ],
+      "objectives": [
+        "Find cofactors and the adjoint of a matrix.",
+        "Compute A<sup>&minus;1</sup> using adj(A)/|A|.",
+        "Decide when an inverse exists.",
+        "Verify A A<sup>&minus;1</sup> = I."
+      ],
+      "equations": [
+        {
+          "what": "Inverse",
+          "eq": "A<sup>&minus;1</sup> = adj(A)/|A|, |A| &ne; 0"
+        },
+        {
+          "what": "Adjoint",
+          "eq": "adj(A) = [C<sub>ji</sub>]"
+        },
+        {
+          "what": "Verification",
+          "eq": "AA<sup>&minus;1</sup> = A<sup>&minus;1</sup>A = I"
+        }
+      ],
+      "experiments": [
+        "determinant-inverse"
+      ],
+      "keywords": [
+        "cofactor",
+        "adjoint",
+        "inverse",
+        "invertible",
+        "identity"
+      ]
+    },
+    "cramers-rule": {
+      "id": "cramers-rule",
+      "module": "matrices-determinants",
+      "num": "3.5",
+      "core": true,
+      "status": "complete",
+      "name": "Cramer's Rule & Linear Systems",
+      "short": "Matrix form AX = B, Cramer's rule, the inverse method and singular cases.",
+      "url": "topics/cramers-rule.html",
+      "prerequisites": [
+        "matrix-inverse"
+      ],
+      "objectives": [
+        "Write a linear system as AX = B.",
+        "Solve a 2&times;2 or 3&times;3 system by Cramer's rule.",
+        "Solve a system using the inverse matrix.",
+        "Interpret zero-determinant cases."
+      ],
+      "equations": [
+        {
+          "what": "Matrix form",
+          "eq": "AX = B"
+        },
+        {
+          "what": "Cramer",
+          "eq": "x<sub>i</sub> = |A<sub>i</sub>|/|A|"
+        },
+        {
+          "what": "Inverse method",
+          "eq": "X = A<sup>&minus;1</sup>B"
+        }
+      ],
+      "experiments": [
+        "linear-system-lab"
+      ],
+      "keywords": [
+        "system",
+        "Cramer",
+        "determinant",
+        "inverse",
+        "unique solution"
+      ]
+    },
+    "quadratic-solutions": {
+      "id": "quadratic-solutions",
+      "module": "quadratic-equations",
+      "num": "4.1",
+      "core": true,
+      "status": "complete",
+      "name": "Solving Quadratic Equations",
+      "short": "Factorisation, completing the square and the quadratic formula.",
+      "url": "topics/quadratic-solutions.html",
+      "prerequisites": [],
+      "objectives": [
+        "Solve quadratic equations by factorisation.",
+        "Complete the square and derive the quadratic formula.",
+        "Use the formula with real and complex coefficients.",
+        "Check solutions by substitution."
+      ],
+      "equations": [
+        {
+          "what": "Standard form",
+          "eq": "ax<sup>2</sup> + bx + c = 0, a &ne; 0"
+        },
+        {
+          "what": "Quadratic formula",
+          "eq": "x = (&minus;b &plusmn; &radic;(b<sup>2</sup> &minus; 4ac))/2a"
+        },
+        {
+          "what": "Completed square",
+          "eq": "a(x + b/2a)<sup>2</sup> + c &minus; b<sup>2</sup>/4a = 0"
+        }
+      ],
+      "experiments": [
+        "quadratic-explorer"
+      ],
+      "keywords": [
+        "quadratic",
+        "factorisation",
+        "completing the square",
+        "formula",
+        "root"
+      ]
+    },
+    "discriminant-roots": {
+      "id": "discriminant-roots",
+      "module": "quadratic-equations",
+      "num": "4.2",
+      "core": true,
+      "status": "complete",
+      "name": "Discriminant & Nature of Roots",
+      "short": "The discriminant, the nature of roots and the graph of a quadratic.",
+      "url": "topics/discriminant-roots.html",
+      "prerequisites": [
+        "quadratic-solutions"
+      ],
+      "objectives": [
+        "Compute the discriminant and classify roots.",
+        "Relate the discriminant to the number of x-intercepts.",
+        "Find the vertex and axis of symmetry.",
+        "Solve quadratic inequalities using the graph."
+      ],
+      "equations": [
+        {
+          "what": "Discriminant",
+          "eq": "D = b<sup>2</sup> &minus; 4ac"
+        },
+        {
+          "what": "Nature",
+          "eq": "D > 0: two real roots; D = 0: equal roots; D < 0: complex roots"
+        },
+        {
+          "what": "Vertex",
+          "eq": "x = &minus;b/2a"
+        }
+      ],
+      "experiments": [
+        "quadratic-explorer"
+      ],
+      "keywords": [
+        "discriminant",
+        "real roots",
+        "repeated roots",
+        "complex roots",
+        "vertex"
+      ]
+    },
+    "roots-relations": {
+      "id": "roots-relations",
+      "module": "quadratic-equations",
+      "num": "4.3",
+      "core": true,
+      "status": "complete",
+      "name": "Sum & Product of Roots",
+      "short": "Root-coefficient relations, symmetric functions and forming equations.",
+      "url": "topics/roots-relations.html",
+      "prerequisites": [
+        "quadratic-solutions"
+      ],
+      "objectives": [
+        "Use &alpha;+&beta; = &minus;b/a and &alpha;&beta; = c/a.",
+        "Evaluate symmetric expressions in the roots.",
+        "Form a quadratic equation from given roots.",
+        "Relate roots to coefficients without solving."
+      ],
+      "equations": [
+        {
+          "what": "Sum of roots",
+          "eq": "&alpha; + &beta; = &minus;b/a"
+        },
+        {
+          "what": "Product of roots",
+          "eq": "&alpha;&beta; = c/a"
+        },
+        {
+          "what": "Forming equation",
+          "eq": "x<sup>2</sup> &minus; (&alpha;+&beta;)x + &alpha;&beta; = 0"
+        }
+      ],
+      "experiments": [
+        "quadratic-explorer"
+      ],
+      "keywords": [
+        "sum of roots",
+        "product of roots",
+        "symmetric functions",
+        "coefficients"
+      ]
+    },
+    "synthetic-division": {
+      "id": "synthetic-division",
+      "module": "quadratic-equations",
+      "num": "4.4",
+      "core": true,
+      "status": "complete",
+      "name": "Synthetic Division & Remainder Theorem",
+      "short": "The remainder theorem, factor theorem and synthetic division.",
+      "url": "topics/synthetic-division.html",
+      "prerequisites": [
+        "quadratic-solutions"
+      ],
+      "objectives": [
+        "Apply the remainder theorem.",
+        "Use the factor theorem to test factors.",
+        "Perform synthetic division for linear divisors.",
+        "Factorise cubics using found roots."
+      ],
+      "equations": [
+        {
+          "what": "Remainder theorem",
+          "eq": "p(x) = (x &minus; a)q(x) + p(a)"
+        },
+        {
+          "what": "Factor theorem",
+          "eq": "p(a) = 0 &hArr; (x &minus; a) is a factor"
+        },
+        {
+          "what": "Synthetic division",
+          "eq": "divide coefficients of p by (x &minus; a)"
+        }
+      ],
+      "experiments": [
+        "polynomial-division"
+      ],
+      "keywords": [
+        "remainder theorem",
+        "factor theorem",
+        "synthetic division",
+        "cubic",
+        "factor"
+      ]
+    },
+    "reducible-equations": {
+      "id": "reducible-equations",
+      "module": "quadratic-equations",
+      "num": "4.5",
+      "core": true,
+      "status": "complete",
+      "name": "Equations Reducible to Quadratic Form",
+      "short": "Biquadratic, reciprocal and radical equations solved by substitution.",
+      "url": "topics/reducible-equations.html",
+      "prerequisites": [
+        "quadratic-solutions"
+      ],
+      "objectives": [
+        "Substitute y = x<sup>2</sup> or another expression to reduce an equation.",
+        "Solve biquadratic equations.",
+        "Solve equations with radicals or rational expressions.",
+        "Reject extraneous solutions."
+      ],
+      "equations": [
+        {
+          "what": "Biquadratic",
+          "eq": "ax<sup>4</sup> + bx<sup>2</sup> + c = 0, y = x<sup>2</sup>"
+        },
+        {
+          "what": "Reduction",
+          "eq": "ay<sup>2</sup> + by + c = 0"
+        },
+        {
+          "what": "Reciprocal",
+          "eq": "x<sup>2</sup> + 1/x<sup>2</sup> = (x + 1/x)<sup>2</sup> &minus; 2"
+        }
+      ],
+      "experiments": [
+        "polynomial-division"
+      ],
+      "keywords": [
+        "reducible",
+        "biquadratic",
+        "substitution",
+        "extraneous root",
+        "reciprocal"
+      ]
+    },
+    "partial-fractions-intro": {
+      "id": "partial-fractions-intro",
+      "module": "partial-fractions",
+      "num": "5.1",
+      "core": true,
+      "status": "complete",
+      "name": "Proper & Improper Rational Fractions",
+      "short": "Rational fractions, proper and improper forms, and the decomposition idea.",
+      "url": "topics/partial-fractions-intro.html",
+      "prerequisites": [
+        "quadratic-solutions"
+      ],
+      "objectives": [
+        "Distinguish proper and improper rational fractions.",
+        "State the degree condition for proper fractions.",
+        "Choose the correct partial-fraction form.",
+        "Check a decomposition by recombination."
+      ],
+      "equations": [
+        {
+          "what": "Proper fraction",
+          "eq": "degree(numerator) < degree(denominator)"
+        },
+        {
+          "what": "Decomposition",
+          "eq": "P(x)/Q(x) = sum of simpler fractions"
+        },
+        {
+          "what": "Identity",
+          "eq": "P(x) = sum of numerators &times; missing factors"
+        }
+      ],
+      "experiments": [
+        "partial-fraction-decomposer"
+      ],
+      "keywords": [
+        "rational fraction",
+        "proper",
+        "improper",
+        "decomposition",
+        "identity"
+      ]
+    },
+    "distinct-linear-factors": {
+      "id": "distinct-linear-factors",
+      "module": "partial-fractions",
+      "num": "5.2",
+      "core": true,
+      "status": "complete",
+      "name": "Distinct Linear Factors",
+      "short": "Partial fractions with distinct linear factors.",
+      "url": "topics/distinct-linear-factors.html",
+      "prerequisites": [
+        "partial-fractions-intro"
+      ],
+      "objectives": [
+        "Set up A/(x&minus;a) + B/(x&minus;b) for distinct factors.",
+        "Solve for constants by substitution or equating coefficients.",
+        "Decompose a rational function completely.",
+        "Verify the result."
+      ],
+      "equations": [
+        {
+          "what": "Form",
+          "eq": "P(x)/((x&minus;a)(x&minus;b)) = A/(x&minus;a) + B/(x&minus;b)"
+        },
+        {
+          "what": "Constant A",
+          "eq": "A = P(a)/(a&minus;b)"
+        },
+        {
+          "what": "Constant B",
+          "eq": "B = P(b)/(b&minus;a)"
+        }
+      ],
+      "experiments": [
+        "partial-fraction-decomposer"
+      ],
+      "keywords": [
+        "distinct factors",
+        "linear factor",
+        "constant",
+        "substitution",
+        "coefficients"
+      ]
+    },
+    "repeated-linear-factors": {
+      "id": "repeated-linear-factors",
+      "module": "partial-fractions",
+      "num": "5.3",
+      "core": true,
+      "status": "complete",
+      "name": "Repeated Linear Factors",
+      "short": "Partial fractions with repeated linear factors.",
+      "url": "topics/repeated-linear-factors.html",
+      "prerequisites": [
+        "distinct-linear-factors"
+      ],
+      "objectives": [
+        "Include one term for each power of a repeated factor.",
+        "Solve for constants using substitution or comparing coefficients.",
+        "Handle a repeated factor together with another factor.",
+        "Verify the decomposition."
+      ],
+      "equations": [
+        {
+          "what": "Form",
+          "eq": "P(x)/(x&minus;a)<sup>2</sup> = A/(x&minus;a) + B/(x&minus;a)<sup>2</sup>"
+        },
+        {
+          "what": "Three factors",
+          "eq": "P(x)/((x&minus;a)<sup>2</sup>(x&minus;b)) = A/(x&minus;a) + B/(x&minus;a)<sup>2</sup> + C/(x&minus;b)"
+        },
+        {
+          "what": "Repeated root",
+          "eq": "multiply by (x&minus;a)<sup>2</sup> before substituting x = a"
+        }
+      ],
+      "experiments": [
+        "partial-fraction-decomposer"
+      ],
+      "keywords": [
+        "repeated factor",
+        "multiplicity",
+        "constants",
+        "identity"
+      ]
+    },
+    "irreducible-quadratic-factors": {
+      "id": "irreducible-quadratic-factors",
+      "module": "partial-fractions",
+      "num": "5.4",
+      "core": true,
+      "status": "complete",
+      "name": "Irreducible Quadratic Factors",
+      "short": "Partial fractions with irreducible quadratic factors.",
+      "url": "topics/irreducible-quadratic-factors.html",
+      "prerequisites": [
+        "distinct-linear-factors"
+      ],
+      "objectives": [
+        "Recognise an irreducible quadratic factor.",
+        "Use a linear numerator Bx + C.",
+        "Solve for constants by comparing coefficients.",
+        "Combine linear and quadratic factors correctly."
+      ],
+      "equations": [
+        {
+          "what": "Form",
+          "eq": "P(x)/((x&minus;a)(x<sup>2</sup>+bx+c)) = A/(x&minus;a) + (Bx+C)/(x<sup>2</sup>+bx+c)"
+        },
+        {
+          "what": "Irreducible test",
+          "eq": "b<sup>2</sup> &minus; 4c < 0"
+        },
+        {
+          "what": "Numerator",
+          "eq": "P(x) = A(x<sup>2</sup>+bx+c) + (Bx+C)(x&minus;a)"
+        }
+      ],
+      "experiments": [
+        "partial-fraction-decomposer"
+      ],
+      "keywords": [
+        "irreducible quadratic",
+        "linear numerator",
+        "coefficients",
+        "discriminant"
+      ]
+    },
+    "improper-fractions": {
+      "id": "improper-fractions",
+      "module": "partial-fractions",
+      "num": "5.5",
+      "core": true,
+      "status": "complete",
+      "name": "Improper Fractions & Long Division",
+      "short": "Polynomial long division and decomposition of improper fractions.",
+      "url": "topics/improper-fractions.html",
+      "prerequisites": [
+        "partial-fractions-intro"
+      ],
+      "objectives": [
+        "Divide the numerator by the denominator when degrees require it.",
+        "Write an improper fraction as quotient + proper remainder.",
+        "Decompose the proper remainder.",
+        "Check the final expression."
+      ],
+      "equations": [
+        {
+          "what": "Division identity",
+          "eq": "P(x) = Q(x)D(x) + R(x)"
+        },
+        {
+          "what": "Improper fraction",
+          "eq": "P(x)/D(x) = Q(x) + R(x)/D(x)"
+        },
+        {
+          "what": "Degree condition",
+          "eq": "degree(R) < degree(D)"
+        }
+      ],
+      "experiments": [
+        "improper-fraction-lab"
+      ],
+      "keywords": [
+        "improper fraction",
+        "long division",
+        "quotient",
+        "remainder",
+        "degree"
+      ]
+    },
+    "sequences-series": {
+      "id": "sequences-series",
+      "module": "sequences-series",
+      "num": "6.1",
+      "core": true,
+      "status": "complete",
+      "name": "Sequences & Series",
+      "short": "Sequences, series, sigma notation and finite sums.",
+      "url": "topics/sequences-series.html",
+      "prerequisites": [],
+      "objectives": [
+        "Distinguish a sequence from a series.",
+        "Use sigma notation.",
+        "Find a general term from a pattern.",
+        "Compute simple finite sums."
+      ],
+      "equations": [
+        {
+          "what": "Sequence",
+          "eq": "a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>, ..."
+        },
+        {
+          "what": "Series",
+          "eq": "S<sub>n</sub> = a<sub>1</sub> + a<sub>2</sub> + ... + a<sub>n</sub>"
+        },
+        {
+          "what": "Sigma",
+          "eq": "&sum;<sub>k=1</sub><sup>n</sup> a<sub>k</sub>"
+        }
+      ],
+      "experiments": [
+        "sequence-explorer"
+      ],
+      "keywords": [
+        "sequence",
+        "series",
+        "term",
+        "sigma notation",
+        "sum"
+      ]
+    },
+    "arithmetic-progression": {
+      "id": "arithmetic-progression",
+      "module": "sequences-series",
+      "num": "6.2",
+      "core": true,
+      "status": "complete",
+      "name": "Arithmetic Progression",
+      "short": "Arithmetic progressions, nth term and sum of n terms.",
+      "url": "topics/arithmetic-progression.html",
+      "prerequisites": [
+        "sequences-series"
+      ],
+      "objectives": [
+        "Identify an AP and its common difference.",
+        "Find the nth term.",
+        "Find the sum of n terms.",
+        "Solve problems involving given terms and sums."
+      ],
+      "equations": [
+        {
+          "what": "nth term",
+          "eq": "a<sub>n</sub> = a + (n&minus;1)d"
+        },
+        {
+          "what": "Sum",
+          "eq": "S<sub>n</sub> = n/2[2a + (n&minus;1)d]"
+        },
+        {
+          "what": "Sum from ends",
+          "eq": "S<sub>n</sub> = n/2(a + l)"
+        }
+      ],
+      "experiments": [
+        "sequence-explorer"
+      ],
+      "keywords": [
+        "arithmetic progression",
+        "common difference",
+        "nth term",
+        "sum",
+        "AP"
+      ]
+    },
+    "geometric-progression": {
+      "id": "geometric-progression",
+      "module": "sequences-series",
+      "num": "6.3",
+      "core": true,
+      "status": "complete",
+      "name": "Geometric Progression",
+      "short": "Geometric progressions, nth term and finite sums.",
+      "url": "topics/geometric-progression.html",
+      "prerequisites": [
+        "sequences-series"
+      ],
+      "objectives": [
+        "Identify a GP and its common ratio.",
+        "Find the nth term.",
+        "Find the sum of a finite GP.",
+        "Solve growth and decay problems."
+      ],
+      "equations": [
+        {
+          "what": "nth term",
+          "eq": "a<sub>n</sub> = ar<sup>n&minus;1</sup>"
+        },
+        {
+          "what": "Sum",
+          "eq": "S<sub>n</sub> = a(1&minus;r<sup>n</sup>)/(1&minus;r), r &ne; 1"
+        },
+        {
+          "what": "Sum from ends",
+          "eq": "S<sub>n</sub> = a(r<sup>n</sup>&minus;1)/(r&minus;1)"
+        }
+      ],
+      "experiments": [
+        "sequence-explorer"
+      ],
+      "keywords": [
+        "geometric progression",
+        "common ratio",
+        "nth term",
+        "finite sum",
+        "GP"
+      ]
+    },
+    "means-infinite-series": {
+      "id": "means-infinite-series",
+      "module": "sequences-series",
+      "num": "6.4",
+      "core": true,
+      "status": "complete",
+      "name": "Means & Infinite Series",
+      "short": "Arithmetic and geometric means, and the sum of an infinite geometric series.",
+      "url": "topics/means-infinite-series.html",
+      "prerequisites": [
+        "arithmetic-progression",
+        "geometric-progression"
+      ],
+      "objectives": [
+        "Insert arithmetic and geometric means between two numbers.",
+        "Use the arithmetic mean and geometric mean.",
+        "Find the sum of an infinite GP when |r| < 1.",
+        "Apply infinite series to recurring decimals and models."
+      ],
+      "equations": [
+        {
+          "what": "Arithmetic mean",
+          "eq": "A = (a+b)/2"
+        },
+        {
+          "what": "Geometric mean",
+          "eq": "G = &radic;(ab)"
+        },
+        {
+          "what": "Infinite GP",
+          "eq": "S<sub>&infin;</sub> = a/(1&minus;r), |r| < 1"
+        }
+      ],
+      "experiments": [
+        "series-sum-lab"
+      ],
+      "keywords": [
+        "arithmetic mean",
+        "geometric mean",
+        "infinite series",
+        "convergence",
+        "recurring decimal"
+      ]
+    },
+    "harmonic-progression": {
+      "id": "harmonic-progression",
+      "module": "sequences-series",
+      "num": "6.5",
+      "core": true,
+      "status": "complete",
+      "name": "Harmonic Progression",
+      "short": "Harmonic progressions, harmonic means and mixed sequence problems.",
+      "url": "topics/harmonic-progression.html",
+      "prerequisites": [
+        "arithmetic-progression"
+      ],
+      "objectives": [
+        "Recognise an HP from the reciprocals of an AP.",
+        "Find the nth term of an HP.",
+        "Insert harmonic means.",
+        "Solve combined AP, GP and HP problems."
+      ],
+      "equations": [
+        {
+          "what": "HP condition",
+          "eq": "1/a, 1/b, 1/c are in AP"
+        },
+        {
+          "what": "nth term",
+          "eq": "a<sub>n</sub> = 1/(a + (n&minus;1)d)"
+        },
+        {
+          "what": "Harmonic mean",
+          "eq": "H = 2ab/(a+b)"
+        }
+      ],
+      "experiments": [
+        "series-sum-lab"
+      ],
+      "keywords": [
+        "harmonic progression",
+        "harmonic mean",
+        "reciprocal",
+        "AP",
+        "combined"
+      ]
+    },
+    "counting-principle": {
+      "id": "counting-principle",
+      "module": "permutation-combination-probability",
+      "num": "7.1",
+      "core": true,
+      "status": "complete",
+      "name": "Fundamental Principle of Counting",
+      "short": "The multiplication principle, tree diagrams and arrangements.",
+      "url": "topics/counting-principle.html",
+      "prerequisites": [],
+      "objectives": [
+        "Apply the multiplication principle.",
+        "Use tree diagrams to count outcomes.",
+        "Count arrangements with and without repetition.",
+        "Solve everyday counting problems."
+      ],
+      "equations": [
+        {
+          "what": "Multiplication principle",
+          "eq": "m &times; n outcomes for two independent choices"
+        },
+        {
+          "what": "With repetition",
+          "eq": "n<sup>r</sup>"
+        },
+        {
+          "what": "Without repetition",
+          "eq": "n(n&minus;1)(n&minus;2)..."
+        }
+      ],
+      "experiments": [
+        "counting-lab"
+      ],
+      "keywords": [
+        "counting",
+        "multiplication principle",
+        "tree diagram",
+        "repetition",
+        "arrangement"
+      ]
+    },
+    "permutations": {
+      "id": "permutations",
+      "module": "permutation-combination-probability",
+      "num": "7.2",
+      "core": true,
+      "status": "complete",
+      "name": "Permutations",
+      "short": "Factorials, nPr and permutations with restrictions.",
+      "url": "topics/permutations.html",
+      "prerequisites": [
+        "counting-principle"
+      ],
+      "objectives": [
+        "Evaluate factorials and nPr.",
+        "Count arrangements of distinct objects.",
+        "Handle restrictions such as together or not together.",
+        "Count circular arrangements."
+      ],
+      "equations": [
+        {
+          "what": "Factorial",
+          "eq": "n! = n(n&minus;1)...1, 0! = 1"
+        },
+        {
+          "what": "Permutation",
+          "eq": "<sup>n</sup>P<sub>r</sub> = n!/(n&minus;r)!"
+        },
+        {
+          "what": "Circular",
+          "eq": "(n&minus;1)!"
+        }
+      ],
+      "experiments": [
+        "counting-lab"
+      ],
+      "keywords": [
+        "factorial",
+        "permutation",
+        "nPr",
+        "circular arrangement",
+        "restriction"
+      ]
+    },
+    "combinations": {
+      "id": "combinations",
+      "module": "permutation-combination-probability",
+      "num": "7.3",
+      "core": true,
+      "status": "complete",
+      "name": "Combinations",
+      "short": "Combinations, nCr and selection problems.",
+      "url": "topics/combinations.html",
+      "prerequisites": [
+        "permutations"
+      ],
+      "objectives": [
+        "Distinguish permutations from combinations.",
+        "Evaluate nCr.",
+        "Solve selection problems with conditions.",
+        "Use <sup>n</sup>C<sub>r</sub> + <sup>n</sup>C<sub>r&minus;1</sub> = <sup>n+1</sup>C<sub>r</sub>."
+      ],
+      "equations": [
+        {
+          "what": "Combination",
+          "eq": "<sup>n</sup>C<sub>r</sub> = n!/(r!(n&minus;r)!)"
+        },
+        {
+          "what": "Relation",
+          "eq": "<sup>n</sup>C<sub>r</sub> = <sup>n</sup>P<sub>r</sub>/r!"
+        },
+        {
+          "what": "Pascal identity",
+          "eq": "<sup>n</sup>C<sub>r</sub> + <sup>n</sup>C<sub>r&minus;1</sub> = <sup>n+1</sup>C<sub>r</sub>"
+        }
+      ],
+      "experiments": [
+        "counting-lab"
+      ],
+      "keywords": [
+        "combination",
+        "nCr",
+        "selection",
+        "committee",
+        "Pascal identity"
+      ]
+    },
+    "probability-basics": {
+      "id": "probability-basics",
+      "module": "permutation-combination-probability",
+      "num": "7.4",
+      "core": true,
+      "status": "complete",
+      "name": "Probability Basics",
+      "short": "Sample spaces, events and classical probability.",
+      "url": "topics/probability-basics.html",
+      "prerequisites": [
+        "counting-principle"
+      ],
+      "objectives": [
+        "List a sample space for a random experiment.",
+        "Identify simple and compound events.",
+        "Compute classical probability.",
+        "Use the complement rule."
+      ],
+      "equations": [
+        {
+          "what": "Probability",
+          "eq": "P(E) = n(E)/n(S)"
+        },
+        {
+          "what": "Range",
+          "eq": "0 &le; P(E) &le; 1"
+        },
+        {
+          "what": "Complement",
+          "eq": "P(E&prime;) = 1 &minus; P(E)"
+        }
+      ],
+      "experiments": [
+        "probability-lab"
+      ],
+      "keywords": [
+        "sample space",
+        "event",
+        "probability",
+        "complement",
+        "equally likely"
+      ]
+    },
+    "probability-laws": {
+      "id": "probability-laws",
+      "module": "permutation-combination-probability",
+      "num": "7.5",
+      "core": true,
+      "status": "complete",
+      "name": "Probability Laws & Applications",
+      "short": "Addition and multiplication laws, mutually exclusive events and tree diagrams.",
+      "url": "topics/probability-laws.html",
+      "prerequisites": [
+        "probability-basics"
+      ],
+      "objectives": [
+        "Apply the addition law for two events.",
+        "Identify mutually exclusive and independent events.",
+        "Use the multiplication law.",
+        "Solve multi-stage problems with tree diagrams."
+      ],
+      "equations": [
+        {
+          "what": "Addition law",
+          "eq": "P(A&cup;B) = P(A) + P(B) &minus; P(A&cap;B)"
+        },
+        {
+          "what": "Mutually exclusive",
+          "eq": "P(A&cap;B) = 0"
+        },
+        {
+          "what": "Independent",
+          "eq": "P(A&cap;B) = P(A)P(B)"
+        }
+      ],
+      "experiments": [
+        "probability-lab"
+      ],
+      "keywords": [
+        "addition law",
+        "multiplication law",
+        "mutually exclusive",
+        "independent",
+        "tree diagram"
+      ]
+    },
+    "mathematical-induction": {
+      "id": "mathematical-induction",
+      "module": "induction-binomial",
+      "num": "8.1",
+      "core": true,
+      "status": "complete",
+      "name": "Principle of Mathematical Induction",
+      "short": "The base case, induction hypothesis and induction step.",
+      "url": "topics/mathematical-induction.html",
+      "prerequisites": [],
+      "objectives": [
+        "State the principle of mathematical induction.",
+        "Verify the base case.",
+        "State and use the induction hypothesis.",
+        "Complete the induction step and write the conclusion."
+      ],
+      "equations": [
+        {
+          "what": "Base case",
+          "eq": "P(1) is true"
+        },
+        {
+          "what": "Induction step",
+          "eq": "P(k) &rArr; P(k+1)"
+        },
+        {
+          "what": "Conclusion",
+          "eq": "P(n) is true for all n &isin; N"
+        }
+      ],
+      "experiments": [
+        "induction-lab"
+      ],
+      "keywords": [
+        "induction",
+        "base case",
+        "induction hypothesis",
+        "induction step",
+        "natural numbers"
+      ]
+    },
+    "induction-sums": {
+      "id": "induction-sums",
+      "module": "induction-binomial",
+      "num": "8.2",
+      "core": true,
+      "status": "complete",
+      "name": "Induction Proofs & Sum Formulas",
+      "short": "Induction proofs for sums of integers, squares, cubes and odd numbers.",
+      "url": "topics/induction-sums.html",
+      "prerequisites": [
+        "mathematical-induction"
+      ],
+      "objectives": [
+        "Prove the sum of the first n natural numbers.",
+        "Prove sum formulas for squares and cubes.",
+        "Prove divisibility statements by induction.",
+        "Write a complete induction proof."
+      ],
+      "equations": [
+        {
+          "what": "Sum of integers",
+          "eq": "&sum;k = n(n+1)/2"
+        },
+        {
+          "what": "Sum of squares",
+          "eq": "&sum;k<sup>2</sup> = n(n+1)(2n+1)/6"
+        },
+        {
+          "what": "Sum of cubes",
+          "eq": "&sum;k<sup>3</sup> = [n(n+1)/2]<sup>2</sup>"
+        }
+      ],
+      "experiments": [
+        "induction-lab"
+      ],
+      "keywords": [
+        "sum formula",
+        "squares",
+        "cubes",
+        "divisibility",
+        "induction proof"
+      ]
+    },
+    "binomial-theorem": {
+      "id": "binomial-theorem",
+      "module": "induction-binomial",
+      "num": "8.3",
+      "core": true,
+      "status": "complete",
+      "name": "Binomial Theorem",
+      "short": "Pascal's triangle, binomial expansion and the binomial theorem.",
+      "url": "topics/binomial-theorem.html",
+      "prerequisites": [
+        "combinations"
+      ],
+      "objectives": [
+        "Expand (a+b)<sup>n</sup> using the binomial theorem.",
+        "Use Pascal's triangle for small n.",
+        "Write the general term.",
+        "Find a specific coefficient."
+      ],
+      "equations": [
+        {
+          "what": "Binomial theorem",
+          "eq": "(a+b)<sup>n</sup> = &sum;<sub>r=0</sub><sup>n</sup> <sup>n</sup>C<sub>r</sub> a<sup>n&minus;r</sup>b<sup>r</sup>"
+        },
+        {
+          "what": "Pascal",
+          "eq": "<sup>n</sup>C<sub>r</sub> + <sup>n</sup>C<sub>r&minus;1</sub> = <sup>n+1</sup>C<sub>r</sub>"
+        },
+        {
+          "what": "Special case",
+          "eq": "(1+x)<sup>n</sup> = &sum; <sup>n</sup>C<sub>r</sub> x<sup>r</sup>"
+        }
+      ],
+      "experiments": [
+        "binomial-lab"
+      ],
+      "keywords": [
+        "binomial",
+        "expansion",
+        "Pascal triangle",
+        "coefficient",
+        "theorem"
+      ]
+    },
+    "general-middle-term": {
+      "id": "general-middle-term",
+      "module": "induction-binomial",
+      "num": "8.4",
+      "core": true,
+      "status": "complete",
+      "name": "General & Middle Terms",
+      "short": "General term, middle term and particular coefficients.",
+      "url": "topics/general-middle-term.html",
+      "prerequisites": [
+        "binomial-theorem"
+      ],
+      "objectives": [
+        "Write the general term T<sub>r+1</sub>.",
+        "Find the middle term for even and odd n.",
+        "Find a term independent of x.",
+        "Solve for a coefficient or a power."
+      ],
+      "equations": [
+        {
+          "what": "General term",
+          "eq": "T<sub>r+1</sub> = <sup>n</sup>C<sub>r</sub> a<sup>n&minus;r</sup>b<sup>r</sup>"
+        },
+        {
+          "what": "Middle term (even n)",
+          "eq": "T<sub>n/2+1</sub>"
+        },
+        {
+          "what": "Middle terms (odd n)",
+          "eq": "T<sub>(n+1)/2</sub> and T<sub>(n+3)/2</sub>"
+        }
+      ],
+      "experiments": [
+        "binomial-lab"
+      ],
+      "keywords": [
+        "general term",
+        "middle term",
+        "independent term",
+        "coefficient",
+        "power"
+      ]
+    },
+    "binomial-applications": {
+      "id": "binomial-applications",
+      "module": "induction-binomial",
+      "num": "8.5",
+      "core": true,
+      "status": "complete",
+      "name": "Binomial Identities & Applications",
+      "short": "Binomial identities, approximations and applications.",
+      "url": "topics/binomial-applications.html",
+      "prerequisites": [
+        "binomial-theorem"
+      ],
+      "objectives": [
+        "Use binomial expansions to prove identities.",
+        "Find sums of binomial coefficients.",
+        "Approximate powers of numbers close to 1.",
+        "Apply the binomial theorem to probability and counting."
+      ],
+      "equations": [
+        {
+          "what": "Sum of coefficients",
+          "eq": "&sum; <sup>n</sup>C<sub>r</sub> = 2<sup>n</sup>"
+        },
+        {
+          "what": "Alternating sum",
+          "eq": "&sum; (&minus;1)<sup>r</sup><sup>n</sup>C<sub>r</sub> = 0"
+        },
+        {
+          "what": "Approximation",
+          "eq": "(1+x)<sup>n</sup> &asymp; 1 + nx for small x"
+        }
+      ],
+      "experiments": [
+        "binomial-lab"
+      ],
+      "keywords": [
+        "binomial identity",
+        "coefficient sum",
+        "approximation",
+        "application"
+      ]
+    },
+    "angles-radians": {
+      "id": "angles-radians",
+      "module": "trigonometry-fundamentals",
+      "num": "9.1",
+      "core": true,
+      "status": "complete",
+      "name": "Angles & Radian Measure",
+      "short": "Degree and radian measure, coterminal angles and standard position.",
+      "url": "topics/angles-radians.html",
+      "prerequisites": [],
+      "objectives": [
+        "Convert between degrees and radians.",
+        "Draw angles in standard position.",
+        "Find coterminal angles.",
+        "Identify positive and negative rotations."
+      ],
+      "equations": [
+        {
+          "what": "Conversion",
+          "eq": "&pi; rad = 180&deg;"
+        },
+        {
+          "what": "Degrees to radians",
+          "eq": "&theta;<sub>rad</sub> = &theta;<sub>deg</sub> &times; &pi;/180"
+        },
+        {
+          "what": "Radians to degrees",
+          "eq": "&theta;<sub>deg</sub> = &theta;<sub>rad</sub> &times; 180/&pi;"
+        }
+      ],
+      "experiments": [
+        "angle-lab"
+      ],
+      "keywords": [
+        "degree",
+        "radian",
+        "coterminal",
+        "standard position",
+        "rotation"
+      ]
+    },
+    "arc-sector": {
+      "id": "arc-sector",
+      "module": "trigonometry-fundamentals",
+      "num": "9.2",
+      "core": true,
+      "status": "complete",
+      "name": "Arc Length & Sector Area",
+      "short": "Arc length, sector area and angular speed.",
+      "url": "topics/arc-sector.html",
+      "prerequisites": [
+        "angles-radians"
+      ],
+      "objectives": [
+        "Use s = r&theta; with &theta; in radians.",
+        "Find the area of a sector.",
+        "Relate arc length to circumference.",
+        "Solve angular-speed problems."
+      ],
+      "equations": [
+        {
+          "what": "Arc length",
+          "eq": "s = r&theta; (&theta; in radians)"
+        },
+        {
+          "what": "Sector area",
+          "eq": "A = &frac12; r<sup>2</sup>&theta;"
+        },
+        {
+          "what": "Angular speed",
+          "eq": "&omega; = &theta;/t"
+        }
+      ],
+      "experiments": [
+        "angle-lab"
+      ],
+      "keywords": [
+        "arc length",
+        "sector",
+        "radian",
+        "angular speed",
+        "area"
+      ]
+    },
+    "trig-ratios": {
+      "id": "trig-ratios",
+      "module": "trigonometry-fundamentals",
+      "num": "9.3",
+      "core": true,
+      "status": "complete",
+      "name": "Trigonometric Ratios",
+      "short": "Sine, cosine, tangent, cosecant, secant and cotangent.",
+      "url": "topics/trig-ratios.html",
+      "prerequisites": [
+        "angles-radians"
+      ],
+      "objectives": [
+        "Define the six trigonometric ratios.",
+        "Use right triangles to find ratios.",
+        "Use reciprocal identities.",
+        "Solve right triangles."
+      ],
+      "equations": [
+        {
+          "what": "Basic ratios",
+          "eq": "sin &theta; = opp/hyp, cos &theta; = adj/hyp, tan &theta; = opp/adj"
+        },
+        {
+          "what": "Reciprocals",
+          "eq": "csc &theta; = 1/sin &theta;, sec &theta; = 1/cos &theta;, cot &theta; = 1/tan &theta;"
+        },
+        {
+          "what": "Pythagorean",
+          "eq": "sin<sup>2</sup>&theta; + cos<sup>2</sup>&theta; = 1"
+        }
+      ],
+      "experiments": [
+        "trig-ratio-lab"
+      ],
+      "keywords": [
+        "sine",
+        "cosine",
+        "tangent",
+        "hypotenuse",
+        "reciprocal",
+        "right triangle"
+      ]
+    },
+    "quadrants-signs": {
+      "id": "quadrants-signs",
+      "module": "trigonometry-fundamentals",
+      "num": "9.4",
+      "core": true,
+      "status": "complete",
+      "name": "Quadrants & Reference Angles",
+      "short": "Quadrants, signs of trigonometric functions and reference angles.",
+      "url": "topics/quadrants-signs.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "Determine the quadrant of an angle.",
+        "Apply the ASTC sign rule.",
+        "Find the reference angle.",
+        "Evaluate trigonometric functions in any quadrant."
+      ],
+      "equations": [
+        {
+          "what": "ASTC",
+          "eq": "All positive in I; sin positive in II; tan positive in III; cos positive in IV"
+        },
+        {
+          "what": "Reference angle",
+          "eq": "acute angle to the x-axis"
+        },
+        {
+          "what": "Sign pattern",
+          "eq": "sin, cos and tan change sign by quadrant"
+        }
+      ],
+      "experiments": [
+        "trig-ratio-lab"
+      ],
+      "keywords": [
+        "quadrant",
+        "ASTC",
+        "reference angle",
+        "sign",
+        "terminal side"
+      ]
+    },
+    "exact-values": {
+      "id": "exact-values",
+      "module": "trigonometry-fundamentals",
+      "num": "9.5",
+      "core": true,
+      "status": "complete",
+      "name": "Exact Values & Right Triangles",
+      "short": "Exact trigonometric values for 30&deg;, 45&deg;, 60&deg; and related angles.",
+      "url": "topics/exact-values.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "Derive exact values from special triangles.",
+        "Evaluate ratios at 0&deg;, 30&deg;, 45&deg;, 60&deg; and 90&deg;.",
+        "Use reference angles for other angles.",
+        "Solve simple right-triangle problems."
+      ],
+      "equations": [
+        {
+          "what": "30-60-90",
+          "eq": "sides 1 : &radic;3 : 2"
+        },
+        {
+          "what": "45-45-90",
+          "eq": "sides 1 : 1 : &radic;2"
+        },
+        {
+          "what": "Exact values",
+          "eq": "sin 30&deg;=1/2, cos 30&deg;=&radic;3/2, tan 45&deg;=1"
+        }
+      ],
+      "experiments": [
+        "trig-ratio-lab"
+      ],
+      "keywords": [
+        "exact value",
+        "special angle",
+        "30-60-90",
+        "45-45-90",
+        "reference angle"
+      ]
+    },
+    "fundamental-identities": {
+      "id": "fundamental-identities",
+      "module": "trigonometric-identities",
+      "num": "10.1",
+      "core": true,
+      "status": "complete",
+      "name": "Fundamental Identities",
+      "short": "Reciprocal, quotient and Pythagorean identities.",
+      "url": "topics/fundamental-identities.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "Use reciprocal and quotient identities.",
+        "Apply the three Pythagorean identities.",
+        "Simplify trigonometric expressions.",
+        "Verify identities numerically."
+      ],
+      "equations": [
+        {
+          "what": "Pythagorean",
+          "eq": "sin<sup>2</sup>&theta; + cos<sup>2</sup>&theta; = 1"
+        },
+        {
+          "what": "Tangent form",
+          "eq": "1 + tan<sup>2</sup>&theta; = sec<sup>2</sup>&theta;"
+        },
+        {
+          "what": "Cotangent form",
+          "eq": "1 + cot<sup>2</sup>&theta; = csc<sup>2</sup>&theta;"
+        }
+      ],
+      "experiments": [
+        "identity-lab"
+      ],
+      "keywords": [
+        "identity",
+        "reciprocal",
+        "quotient",
+        "Pythagorean",
+        "simplify"
+      ]
+    },
+    "proving-identities": {
+      "id": "proving-identities",
+      "module": "trigonometric-identities",
+      "num": "10.2",
+      "core": true,
+      "status": "complete",
+      "name": "Proving Identities",
+      "short": "Techniques for proving trigonometric identities.",
+      "url": "topics/proving-identities.html",
+      "prerequisites": [
+        "fundamental-identities"
+      ],
+      "objectives": [
+        "Start from one side and transform it into the other.",
+        "Factor and combine fractions.",
+        "Use conjugates and common denominators.",
+        "Avoid treating an identity as an equation."
+      ],
+      "equations": [
+        {
+          "what": "Difference of squares",
+          "eq": "1 &minus; cos<sup>2</sup>&theta; = sin<sup>2</sup>&theta;"
+        },
+        {
+          "what": "Common denominator",
+          "eq": "a/b + c/d = (ad+bc)/bd"
+        },
+        {
+          "what": "Conjugate",
+          "eq": "(1&minus;cos &theta;)(1+cos &theta;) = sin<sup>2</sup>&theta;"
+        }
+      ],
+      "experiments": [
+        "identity-lab"
+      ],
+      "keywords": [
+        "proof",
+        "identity",
+        "factor",
+        "conjugate",
+        "common denominator"
+      ]
+    },
+    "sum-difference": {
+      "id": "sum-difference",
+      "module": "trigonometric-identities",
+      "num": "10.3",
+      "core": true,
+      "status": "complete",
+      "name": "Sum & Difference Formulas",
+      "short": "Addition and subtraction formulas for sine, cosine and tangent.",
+      "url": "topics/sum-difference.html",
+      "prerequisites": [
+        "fundamental-identities"
+      ],
+      "objectives": [
+        "Expand sin(A&plusmn;B), cos(A&plusmn;B) and tan(A&plusmn;B).",
+        "Use the formulas to find exact values.",
+        "Simplify expressions with compound angles.",
+        "Apply the formulas in proofs."
+      ],
+      "equations": [
+        {
+          "what": "Sine",
+          "eq": "sin(A&plusmn;B) = sinA cosB &plusmn; cosA sinB"
+        },
+        {
+          "what": "Cosine",
+          "eq": "cos(A&plusmn;B) = cosA cosB &mnplus; sinA sinB"
+        },
+        {
+          "what": "Tangent",
+          "eq": "tan(A&plusmn;B) = (tanA &plusmn; tanB)/(1 &mnplus; tanA tanB)"
+        }
+      ],
+      "experiments": [
+        "identity-lab"
+      ],
+      "keywords": [
+        "compound angle",
+        "sum formula",
+        "difference formula",
+        "sine",
+        "cosine",
+        "tangent"
+      ]
+    },
+    "double-half-angle": {
+      "id": "double-half-angle",
+      "module": "trigonometric-identities",
+      "num": "10.4",
+      "core": true,
+      "status": "complete",
+      "name": "Double & Half Angle Formulas",
+      "short": "Double-angle and half-angle formulas.",
+      "url": "topics/double-half-angle.html",
+      "prerequisites": [
+        "sum-difference"
+      ],
+      "objectives": [
+        "Use sin 2A, cos 2A and tan 2A.",
+        "Write cos 2A in three equivalent forms.",
+        "Use half-angle formulas.",
+        "Solve problems involving double and half angles."
+      ],
+      "equations": [
+        {
+          "what": "Double sine",
+          "eq": "sin 2A = 2 sinA cosA"
+        },
+        {
+          "what": "Double cosine",
+          "eq": "cos 2A = cos<sup>2</sup>A &minus; sin<sup>2</sup>A = 2cos<sup>2</sup>A &minus; 1 = 1 &minus; 2sin<sup>2</sup>A"
+        },
+        {
+          "what": "Half angle",
+          "eq": "sin(A/2) = &plusmn;&radic;((1&minus;cosA)/2)"
+        }
+      ],
+      "experiments": [
+        "identity-lab"
+      ],
+      "keywords": [
+        "double angle",
+        "half angle",
+        "sin 2A",
+        "cos 2A",
+        "tan 2A"
+      ]
+    },
+    "product-sum": {
+      "id": "product-sum",
+      "module": "trigonometric-identities",
+      "num": "10.5",
+      "core": true,
+      "status": "complete",
+      "name": "Product-to-Sum & Sum-to-Product",
+      "short": "Product-to-sum and sum-to-product formulas.",
+      "url": "topics/product-sum.html",
+      "prerequisites": [
+        "sum-difference"
+      ],
+      "objectives": [
+        "Convert products of sines and cosines into sums.",
+        "Convert sums and differences into products.",
+        "Use the formulas to simplify expressions.",
+        "Apply the formulas in proofs and applied problems."
+      ],
+      "equations": [
+        {
+          "what": "Product to sum",
+          "eq": "2 sinA cosB = sin(A+B) + sin(A&minus;B)"
+        },
+        {
+          "what": "Product to sum",
+          "eq": "2 cosA cosB = cos(A+B) + cos(A&minus;B)"
+        },
+        {
+          "what": "Sum to product",
+          "eq": "sinA + sinB = 2 sin((A+B)/2) cos((A&minus;B)/2)"
+        }
+      ],
+      "experiments": [
+        "product-sum-lab"
+      ],
+      "keywords": [
+        "product to sum",
+        "sum to product",
+        "sine",
+        "cosine",
+        "factor formula"
+      ]
+    },
+    "domain-range-period": {
+      "id": "domain-range-period",
+      "module": "trigonometric-graphs",
+      "num": "11.1",
+      "core": true,
+      "status": "complete",
+      "name": "Domain, Range & Period",
+      "short": "Domain, range, period and parity of trigonometric functions.",
+      "url": "topics/domain-range-period.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "State domain and range of sine, cosine and tangent.",
+        "Find the period of a trigonometric function.",
+        "Identify even and odd functions.",
+        "Determine where a function is undefined."
+      ],
+      "equations": [
+        {
+          "what": "Sine and cosine",
+          "eq": "domain R, range [&minus;1, 1], period 2&pi;"
+        },
+        {
+          "what": "Tangent",
+          "eq": "domain R \\ {&pi;/2 + n&pi;}, range R, period &pi;"
+        },
+        {
+          "what": "Parity",
+          "eq": "sin(&minus;x) = &minus;sin x, cos(&minus;x) = cos x"
+        }
+      ],
+      "experiments": [
+        "sine-graph-lab"
+      ],
+      "keywords": [
+        "domain",
+        "range",
+        "period",
+        "even",
+        "odd",
+        "asymptote"
+      ]
+    },
+    "sine-cosine-graphs": {
+      "id": "sine-cosine-graphs",
+      "module": "trigonometric-graphs",
+      "num": "11.2",
+      "core": true,
+      "status": "complete",
+      "name": "Graphs of Sine & Cosine",
+      "short": "Graphs of y = sin x and y = cos x, and their key points.",
+      "url": "topics/sine-cosine-graphs.html",
+      "prerequisites": [
+        "domain-range-period"
+      ],
+      "objectives": [
+        "Sketch one period of y = sin x and y = cos x.",
+        "Identify intercepts, maxima and minima.",
+        "Relate the graph to the unit circle.",
+        "Find the period and amplitude from a graph."
+      ],
+      "equations": [
+        {
+          "what": "Sine graph",
+          "eq": "y = sin x, period 2&pi;, amplitude 1"
+        },
+        {
+          "what": "Cosine graph",
+          "eq": "y = cos x, period 2&pi;, amplitude 1"
+        },
+        {
+          "what": "Key points",
+          "eq": "sin: 0, &pi;/2, &pi;, 3&pi;/2, 2&pi;"
+        }
+      ],
+      "experiments": [
+        "sine-graph-lab"
+      ],
+      "keywords": [
+        "sine graph",
+        "cosine graph",
+        "amplitude",
+        "period",
+        "key points"
+      ]
+    },
+    "tangent-graph": {
+      "id": "tangent-graph",
+      "module": "trigonometric-graphs",
+      "num": "11.3",
+      "core": true,
+      "status": "complete",
+      "name": "Graph of Tangent",
+      "short": "Graph of y = tan x, asymptotes and period.",
+      "url": "topics/tangent-graph.html",
+      "prerequisites": [
+        "domain-range-period"
+      ],
+      "objectives": [
+        "Sketch y = tan x.",
+        "Identify vertical asymptotes.",
+        "State the period and range.",
+        "Solve simple equations from the graph."
+      ],
+      "equations": [
+        {
+          "what": "Tangent graph",
+          "eq": "y = tan x, period &pi;"
+        },
+        {
+          "what": "Asymptotes",
+          "eq": "x = &pi;/2 + n&pi;"
+        },
+        {
+          "what": "Range",
+          "eq": "(&minus;&infin;, &infin;)"
+        }
+      ],
+      "experiments": [
+        "trig-transform-lab"
+      ],
+      "keywords": [
+        "tangent graph",
+        "asymptote",
+        "period",
+        "range",
+        "branch"
+      ]
+    },
+    "graph-transformations": {
+      "id": "graph-transformations",
+      "module": "trigonometric-graphs",
+      "num": "11.4",
+      "core": true,
+      "status": "complete",
+      "name": "Transformations of Trigonometric Graphs",
+      "short": "Amplitude, period, phase shift and vertical shift.",
+      "url": "topics/graph-transformations.html",
+      "prerequisites": [
+        "sine-cosine-graphs"
+      ],
+      "objectives": [
+        "Write a transformed trigonometric function in standard form.",
+        "Find amplitude, period, phase shift and vertical shift.",
+        "Sketch transformed graphs.",
+        "Match an equation to a graph."
+      ],
+      "equations": [
+        {
+          "what": "Standard form",
+          "eq": "y = A sin(Bx + C) + D"
+        },
+        {
+          "what": "Amplitude",
+          "eq": "|A|"
+        },
+        {
+          "what": "Period",
+          "eq": "2&pi;/|B|"
+        },
+        {
+          "what": "Phase shift",
+          "eq": "&minus;C/B"
+        }
+      ],
+      "experiments": [
+        "trig-transform-lab"
+      ],
+      "keywords": [
+        "amplitude",
+        "period",
+        "phase shift",
+        "vertical shift",
+        "transformation"
+      ]
+    },
+    "reciprocal-graphs": {
+      "id": "reciprocal-graphs",
+      "module": "trigonometric-graphs",
+      "num": "11.5",
+      "core": true,
+      "status": "complete",
+      "name": "Graphs of sec, csc & cot",
+      "short": "Graphs of secant, cosecant and cotangent.",
+      "url": "topics/reciprocal-graphs.html",
+      "prerequisites": [
+        "tangent-graph"
+      ],
+      "objectives": [
+        "Sketch y = sec x, y = csc x and y = cot x.",
+        "Relate reciprocal graphs to sine, cosine and tangent.",
+        "Identify asymptotes and range.",
+        "Determine periods."
+      ],
+      "equations": [
+        {
+          "what": "Secant",
+          "eq": "y = sec x = 1/cos x, period 2&pi;"
+        },
+        {
+          "what": "Cosecant",
+          "eq": "y = csc x = 1/sin x, period 2&pi;"
+        },
+        {
+          "what": "Cotangent",
+          "eq": "y = cot x = cos x/sin x, period &pi;"
+        }
+      ],
+      "experiments": [
+        "trig-transform-lab"
+      ],
+      "keywords": [
+        "secant",
+        "cosecant",
+        "cotangent",
+        "reciprocal graph",
+        "asymptote"
+      ]
+    },
+    "law-of-sines": {
+      "id": "law-of-sines",
+      "module": "application-trigonometry",
+      "num": "12.1",
+      "core": true,
+      "status": "complete",
+      "name": "Law of Sines",
+      "short": "The law of sines and the ambiguous case.",
+      "url": "topics/law-of-sines.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "State and apply the law of sines.",
+        "Solve a triangle given two angles and a side.",
+        "Identify the ambiguous case.",
+        "Find a circumradius using a/sin A."
+      ],
+      "equations": [
+        {
+          "what": "Law of sines",
+          "eq": "a/sin A = b/sin B = c/sin C = 2R"
+        },
+        {
+          "what": "Side from angles",
+          "eq": "b = a sin B / sin A"
+        },
+        {
+          "what": "Ambiguous case",
+          "eq": "two possible triangles when given SSA and h < a < b"
+        }
+      ],
+      "experiments": [
+        "triangle-solver"
+      ],
+      "keywords": [
+        "law of sines",
+        "triangle",
+        "ambiguous case",
+        "circumradius",
+        "angle"
+      ]
+    },
+    "law-of-cosines": {
+      "id": "law-of-cosines",
+      "module": "application-trigonometry",
+      "num": "12.2",
+      "core": true,
+      "status": "complete",
+      "name": "Law of Cosines",
+      "short": "The law of cosines and its use in SAS and SSS triangles.",
+      "url": "topics/law-of-cosines.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "State and apply the law of cosines.",
+        "Solve a triangle given two sides and the included angle.",
+        "Solve a triangle given three sides.",
+        "Use the cosine rule to find an angle."
+      ],
+      "equations": [
+        {
+          "what": "Law of cosines",
+          "eq": "c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> &minus; 2ab cos C"
+        },
+        {
+          "what": "Angle form",
+          "eq": "cos C = (a<sup>2</sup> + b<sup>2</sup> &minus; c<sup>2</sup>)/2ab"
+        },
+        {
+          "what": "Pythagoras link",
+          "eq": "C = 90&deg; &rArr; c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup>"
+        }
+      ],
+      "experiments": [
+        "triangle-solver"
+      ],
+      "keywords": [
+        "law of cosines",
+        "included angle",
+        "SSS",
+        "SAS",
+        "cosine rule"
+      ]
+    },
+    "solving-triangles": {
+      "id": "solving-triangles",
+      "module": "application-trigonometry",
+      "num": "12.3",
+      "core": true,
+      "status": "complete",
+      "name": "Solving Triangles",
+      "short": "Solving right and oblique triangles with the sine and cosine rules.",
+      "url": "topics/solving-triangles.html",
+      "prerequisites": [
+        "law-of-sines",
+        "law-of-cosines"
+      ],
+      "objectives": [
+        "Choose the correct rule for the given information.",
+        "Solve right triangles with trigonometric ratios.",
+        "Solve oblique triangles.",
+        "Check answers with the angle sum and sine rule."
+      ],
+      "equations": [
+        {
+          "what": "Angle sum",
+          "eq": "A + B + C = 180&deg;"
+        },
+        {
+          "what": "Sine rule",
+          "eq": "a/sin A = b/sin B = c/sin C"
+        },
+        {
+          "what": "Cosine rule",
+          "eq": "c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> &minus; 2ab cos C"
+        }
+      ],
+      "experiments": [
+        "triangle-solver"
+      ],
+      "keywords": [
+        "solve triangle",
+        "right triangle",
+        "oblique triangle",
+        "sine rule",
+        "cosine rule"
+      ]
+    },
+    "triangle-area": {
+      "id": "triangle-area",
+      "module": "application-trigonometry",
+      "num": "12.4",
+      "core": true,
+      "status": "complete",
+      "name": "Area of Triangles",
+      "short": "Area of triangles using sides and included angles, and Heron's formula.",
+      "url": "topics/triangle-area.html",
+      "prerequisites": [
+        "law-of-cosines"
+      ],
+      "objectives": [
+        "Use Area = &frac12;ab sin C.",
+        "Use Heron's formula for three sides.",
+        "Find the area of a triangle from coordinates.",
+        "Solve area problems in context."
+      ],
+      "equations": [
+        {
+          "what": "Sine area",
+          "eq": "Area = &frac12;ab sin C"
+        },
+        {
+          "what": "Heron",
+          "eq": "Area = &radic;(s(s&minus;a)(s&minus;b)(s&minus;c)), s = (a+b+c)/2"
+        },
+        {
+          "what": "Equilateral",
+          "eq": "Area = (&radic;3/4)a<sup>2</sup>"
+        }
+      ],
+      "experiments": [
+        "triangle-solver"
+      ],
+      "keywords": [
+        "area",
+        "sine formula",
+        "Heron",
+        "semiperimeter",
+        "triangle"
+      ]
+    },
+    "bearings-heights": {
+      "id": "bearings-heights",
+      "module": "application-trigonometry",
+      "num": "12.5",
+      "core": true,
+      "status": "complete",
+      "name": "Bearings, Heights & Distances",
+      "short": "Bearings, angles of elevation and depression, and height-distance problems.",
+      "url": "topics/bearings-heights.html",
+      "prerequisites": [
+        "solving-triangles"
+      ],
+      "objectives": [
+        "Read and write three-figure bearings.",
+        "Draw a diagram from a bearings problem.",
+        "Use angles of elevation and depression.",
+        "Solve heights and distances problems."
+      ],
+      "equations": [
+        {
+          "what": "Bearing",
+          "eq": "measured clockwise from north, 000&deg; to 360&deg;"
+        },
+        {
+          "what": "Elevation",
+          "eq": "tan &theta; = height/horizontal distance"
+        },
+        {
+          "what": "Depression",
+          "eq": "angle below the horizontal equals the alternate angle of elevation"
+        }
+      ],
+      "experiments": [
+        "bearing-lab"
+      ],
+      "keywords": [
+        "bearing",
+        "elevation",
+        "depression",
+        "height",
+        "distance",
+        "navigation"
+      ]
+    },
+    "inverse-functions": {
+      "id": "inverse-functions",
+      "module": "inverse-trigonometry",
+      "num": "13.1",
+      "core": true,
+      "status": "complete",
+      "name": "Inverse Functions & Restrictions",
+      "short": "Inverse functions, one-to-one restrictions and inverse trigonometric notation.",
+      "url": "topics/inverse-functions.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "Explain why trigonometric functions need restricted domains.",
+        "State the domain and range of inverse trigonometric functions.",
+        "Use sin<sup>&minus;1</sup>, cos<sup>&minus;1</sup> and tan<sup>&minus;1</sup> notation correctly.",
+        "Distinguish the inverse function from the reciprocal."
+      ],
+      "equations": [
+        {
+          "what": "Inverse notation",
+          "eq": "y = sin<sup>&minus;1</sup>x &hArr; x = sin y"
+        },
+        {
+          "what": "Restriction for sine",
+          "eq": "&minus;&pi;/2 &le; y &le; &pi;/2"
+        },
+        {
+          "what": "Reciprocal warning",
+          "eq": "sin<sup>&minus;1</sup>x &ne; 1/sin x"
+        }
+      ],
+      "experiments": [
+        "inverse-trig-lab"
+      ],
+      "keywords": [
+        "inverse function",
+        "restricted domain",
+        "one-to-one",
+        "arcsin",
+        "principal value"
+      ]
+    },
+    "inverse-sine-cosine": {
+      "id": "inverse-sine-cosine",
+      "module": "inverse-trigonometry",
+      "num": "13.2",
+      "core": true,
+      "status": "complete",
+      "name": "Inverse Sine & Cosine",
+      "short": "Inverse sine and inverse cosine: domains, ranges and values.",
+      "url": "topics/inverse-sine-cosine.html",
+      "prerequisites": [
+        "inverse-functions"
+      ],
+      "objectives": [
+        "Evaluate sin<sup>&minus;1</sup>x and cos<sup>&minus;1</sup>x for standard values.",
+        "State the domain and range.",
+        "Use reference angles for negative inputs.",
+        "Solve simple equations involving inverse sine and cosine."
+      ],
+      "equations": [
+        {
+          "what": "arcsin",
+          "eq": "sin<sup>&minus;1</sup>x &isin; [&minus;&pi;/2, &pi;/2]"
+        },
+        {
+          "what": "arccos",
+          "eq": "cos<sup>&minus;1</sup>x &isin; [0, &pi;]"
+        },
+        {
+          "what": "Negative input",
+          "eq": "sin<sup>&minus;1</sup>(&minus;x) = &minus;sin<sup>&minus;1</sup>x"
+        }
+      ],
+      "experiments": [
+        "inverse-trig-lab"
+      ],
+      "keywords": [
+        "arcsin",
+        "arccos",
+        "domain",
+        "range",
+        "negative input"
+      ]
+    },
+    "inverse-tangent": {
+      "id": "inverse-tangent",
+      "module": "inverse-trigonometry",
+      "num": "13.3",
+      "core": true,
+      "status": "complete",
+      "name": "Inverse Tangent & Other Functions",
+      "short": "Inverse tangent, inverse cotangent, secant and cosecant.",
+      "url": "topics/inverse-tangent.html",
+      "prerequisites": [
+        "inverse-functions"
+      ],
+      "objectives": [
+        "Evaluate tan<sup>&minus;1</sup>x and cot<sup>&minus;1</sup>x.",
+        "State domains and ranges of the remaining inverse functions.",
+        "Use quadrant information with inverse tangent.",
+        "Simplify expressions involving inverse functions."
+      ],
+      "equations": [
+        {
+          "what": "arctan",
+          "eq": "tan<sup>&minus;1</sup>x &isin; (&minus;&pi;/2, &pi;/2)"
+        },
+        {
+          "what": "arccot",
+          "eq": "cot<sup>&minus;1</sup>x &isin; (0, &pi;)"
+        },
+        {
+          "what": "Negative input",
+          "eq": "tan<sup>&minus;1</sup>(&minus;x) = &minus;tan<sup>&minus;1</sup>x"
+        }
+      ],
+      "experiments": [
+        "inverse-trig-lab"
+      ],
+      "keywords": [
+        "arctan",
+        "arccot",
+        "arcsec",
+        "arccsc",
+        "range",
+        "quadrant"
+      ]
+    },
+    "principal-values": {
+      "id": "principal-values",
+      "module": "inverse-trigonometry",
+      "num": "13.4",
+      "core": true,
+      "status": "complete",
+      "name": "Principal Values & Evaluation",
+      "short": "Principal values and evaluating composite inverse expressions.",
+      "url": "topics/principal-values.html",
+      "prerequisites": [
+        "inverse-sine-cosine",
+        "inverse-tangent"
+      ],
+      "objectives": [
+        "Find the principal value of an inverse trigonometric expression.",
+        "Evaluate expressions such as sin(cos<sup>&minus;1</sup>x).",
+        "Use right triangles to simplify composites.",
+        "Check that a value lies in the principal range."
+      ],
+      "equations": [
+        {
+          "what": "Principal value",
+          "eq": "the value in the restricted range of the inverse function"
+        },
+        {
+          "what": "Composite",
+          "eq": "sin(cos<sup>&minus;1</sup>x) = &radic;(1&minus;x<sup>2</sup>)"
+        },
+        {
+          "what": "Composite tangent",
+          "eq": "tan(sin<sup>&minus;1</sup>x) = x/&radic;(1&minus;x<sup>2</sup>)"
+        }
+      ],
+      "experiments": [
+        "inverse-identity-lab"
+      ],
+      "keywords": [
+        "principal value",
+        "composite",
+        "right triangle",
+        "restricted range",
+        "evaluate"
+      ]
+    },
+    "inverse-identities": {
+      "id": "inverse-identities",
+      "module": "inverse-trigonometry",
+      "num": "13.5",
+      "core": true,
+      "status": "complete",
+      "name": "Inverse Identities & Equations",
+      "short": "Identities and equations involving inverse trigonometric functions.",
+      "url": "topics/inverse-identities.html",
+      "prerequisites": [
+        "principal-values"
+      ],
+      "objectives": [
+        "Use identities such as sin<sup>&minus;1</sup>x + cos<sup>&minus;1</sup>x = &pi;/2.",
+        "Solve equations containing inverse functions.",
+        "Check solutions against domain restrictions.",
+        "Prove simple inverse identities."
+      ],
+      "equations": [
+        {
+          "what": "Complement",
+          "eq": "sin<sup>&minus;1</sup>x + cos<sup>&minus;1</sup>x = &pi;/2"
+        },
+        {
+          "what": "Tangent sum",
+          "eq": "tan<sup>&minus;1</sup>x + tan<sup>&minus;1</sup>y = tan<sup>&minus;1</sup>((x+y)/(1&minus;xy))"
+        },
+        {
+          "what": "Double",
+          "eq": "2tan<sup>&minus;1</sup>x = tan<sup>&minus;1</sup>(2x/(1&minus;x<sup>2</sup>))"
+        }
+      ],
+      "experiments": [
+        "inverse-identity-lab"
+      ],
+      "keywords": [
+        "inverse identity",
+        "complement",
+        "tangent sum",
+        "equation",
+        "domain"
+      ]
+    },
+    "trig-equations": {
+      "id": "trig-equations",
+      "module": "trigonometric-equations",
+      "num": "14.1",
+      "core": true,
+      "status": "complete",
+      "name": "Trigonometric Equations",
+      "short": "Trigonometric equations, principal solutions and the solution set.",
+      "url": "topics/trig-equations.html",
+      "prerequisites": [
+        "trig-ratios"
+      ],
+      "objectives": [
+        "Distinguish an identity from an equation.",
+        "Find principal solutions in a given interval.",
+        "Use the unit circle to find all solutions in [0, 2&pi;).",
+        "Check solutions by substitution."
+      ],
+      "equations": [
+        {
+          "what": "Equation",
+          "eq": "sin x = c, &minus;1 &le; c &le; 1"
+        },
+        {
+          "what": "Principal value",
+          "eq": "&alpha; = sin<sup>&minus;1</sup>c"
+        },
+        {
+          "what": "Second solution",
+          "eq": "&pi; &minus; &alpha;"
+        }
+      ],
+      "experiments": [
+        "trig-equation-lab"
+      ],
+      "keywords": [
+        "trigonometric equation",
+        "principal solution",
+        "interval",
+        "unit circle",
+        "solution set"
+      ]
+    },
+    "general-solutions": {
+      "id": "general-solutions",
+      "module": "trigonometric-equations",
+      "num": "14.2",
+      "core": true,
+      "status": "complete",
+      "name": "General Solutions of sin & cos",
+      "short": "General solutions of sine and cosine equations.",
+      "url": "topics/general-solutions.html",
+      "prerequisites": [
+        "trig-equations"
+      ],
+      "objectives": [
+        "Write the general solution for sin x = c.",
+        "Write the general solution for cos x = c.",
+        "Use degrees or radians consistently.",
+        "Find solutions in a specified range."
+      ],
+      "equations": [
+        {
+          "what": "Sine general",
+          "eq": "x = n&pi; + (&minus;1)<sup>n</sup>&alpha;"
+        },
+        {
+          "what": "Cosine general",
+          "eq": "x = 2n&pi; &plusmn; &alpha;"
+        },
+        {
+          "what": "Degree form",
+          "eq": "x = 180n&deg; + (&minus;1)<sup>n</sup>&alpha;"
+        }
+      ],
+      "experiments": [
+        "trig-equation-lab"
+      ],
+      "keywords": [
+        "general solution",
+        "sine",
+        "cosine",
+        "period",
+        "integer n"
+      ]
+    },
+    "tangent-equations": {
+      "id": "tangent-equations",
+      "module": "trigonometric-equations",
+      "num": "14.3",
+      "core": true,
+      "status": "complete",
+      "name": "General Solutions of tan",
+      "short": "General solutions of tangent equations.",
+      "url": "topics/tangent-equations.html",
+      "prerequisites": [
+        "general-solutions"
+      ],
+      "objectives": [
+        "Write the general solution for tan x = c.",
+        "Handle negative values with reference angles.",
+        "Find solutions in a given interval.",
+        "Solve equations involving cotangent."
+      ],
+      "equations": [
+        {
+          "what": "Tangent general",
+          "eq": "x = n&pi; + &alpha;"
+        },
+        {
+          "what": "Degree form",
+          "eq": "x = 180n&deg; + &alpha;"
+        },
+        {
+          "what": "Cotangent",
+          "eq": "tan x = 1/cot x"
+        }
+      ],
+      "experiments": [
+        "trig-equation-lab"
+      ],
+      "keywords": [
+        "tangent equation",
+        "general solution",
+        "reference angle",
+        "cotangent",
+        "period"
+      ]
+    },
+    "quadratic-trig-equations": {
+      "id": "quadratic-trig-equations",
+      "module": "trigonometric-equations",
+      "num": "14.4",
+      "core": true,
+      "status": "complete",
+      "name": "Quadratic Trigonometric Equations",
+      "short": "Quadratic equations in sine, cosine or tangent.",
+      "url": "topics/quadratic-trig-equations.html",
+      "prerequisites": [
+        "general-solutions"
+      ],
+      "objectives": [
+        "Recognise a quadratic trigonometric equation.",
+        "Solve for the trigonometric ratio first.",
+        "Reject values outside the range.",
+        "Find all solutions in the required interval."
+      ],
+      "equations": [
+        {
+          "what": "Quadratic form",
+          "eq": "a sin<sup>2</sup>x + b sin x + c = 0"
+        },
+        {
+          "what": "Substitution",
+          "eq": "y = sin x, ay<sup>2</sup> + by + c = 0"
+        },
+        {
+          "what": "Range check",
+          "eq": "&minus;1 &le; sin x &le; 1"
+        }
+      ],
+      "experiments": [
+        "trig-equation-solver"
+      ],
+      "keywords": [
+        "quadratic",
+        "trigonometric equation",
+        "substitution",
+        "range",
+        "reject"
+      ]
+    },
+    "multiple-angle-equations": {
+      "id": "multiple-angle-equations",
+      "module": "trigonometric-equations",
+      "num": "14.5",
+      "core": true,
+      "status": "complete",
+      "name": "Multiple-Angle & Applied Equations",
+      "short": "Equations with multiple angles and applied trigonometric equations.",
+      "url": "topics/multiple-angle-equations.html",
+      "prerequisites": [
+        "quadratic-trig-equations"
+      ],
+      "objectives": [
+        "Solve equations such as sin 2x = c.",
+        "Adjust the solution interval for the multiple angle.",
+        "Solve equations with phase shifts.",
+        "Apply trigonometric equations to real problems."
+      ],
+      "equations": [
+        {
+          "what": "Multiple angle",
+          "eq": "sin(kx) = c &rArr; kx = general solution"
+        },
+        {
+          "what": "Divide by k",
+          "eq": "x = (general solution)/k"
+        },
+        {
+          "what": "Phase",
+          "eq": "sin(x + &phi;) = c"
+        }
+      ],
+      "experiments": [
+        "trig-equation-solver"
+      ],
+      "keywords": [
+        "multiple angle",
+        "phase",
+        "interval",
+        "general solution",
+        "application"
+      ]
+    }
+  },
+  "labs": {
+    "complex-workbench": {
+      "id": "complex-workbench",
+      "name": "Complex Number Workbench",
+      "status": "complete",
+      "flagship": true,
+      "module": "number-systems",
+      "url": "labs/complex-workbench.html",
+      "short": "Add, multiply, divide and convert complex numbers while watching the Argand point move.",
+      "summary": "Rectangular and polar forms, conjugate, modulus, argument, powers and roots, all computed by the same engine used in the lessons.",
+      "sims": "Interactive algebra workbench"
+    },
+    "de-moivre-lab": {
+      "id": "de-moivre-lab",
+      "name": "De Moivre & Roots Lab",
+      "status": "complete",
+      "module": "number-systems",
+      "url": "labs/de-moivre-lab.html",
+      "short": "Raise a complex number to a power and fan out all its nth roots.",
+      "summary": "Explore powers, roots of unity and the symmetry of nth roots on the Argand diagram.",
+      "sims": "Powers and roots explorer"
+    },
+    "set-operations": {
+      "id": "set-operations",
+      "name": "Set Operations Lab",
+      "status": "complete",
+      "module": "sets-functions-groups",
+      "url": "labs/set-operations.html",
+      "short": "Build two sets and inspect union, intersection, difference and complement.",
+      "summary": "Roster notation, Venn counts, subsets and De Morgan checks.",
+      "sims": "Set algebra workbench"
+    },
+    "function-explorer": {
+      "id": "function-explorer",
+      "name": "Function & Composition Explorer",
+      "status": "complete",
+      "module": "sets-functions-groups",
+      "url": "labs/function-explorer.html",
+      "short": "Evaluate, compose and invert functions, and inspect their tables.",
+      "summary": "Linear and quadratic functions, composition, inverse functions and domain/range checks.",
+      "sims": "Function workbench"
+    },
+    "group-lab": {
+      "id": "group-lab",
+      "name": "Group Axiom Lab",
+      "status": "complete",
+      "module": "sets-functions-groups",
+      "url": "labs/group-lab.html",
+      "short": "Test a finite set under an operation for closure, identity and inverses.",
+      "summary": "Check group axioms for addition and multiplication tables, and spot abelian structure.",
+      "sims": "Finite group checker"
+    },
+    "matrix-calculator": {
+      "id": "matrix-calculator",
+      "name": "Matrix Workbench",
+      "status": "complete",
+      "module": "matrices-determinants",
+      "url": "labs/matrix-calculator.html",
+      "short": "Add, multiply and transpose 2&times;2 matrices step by step.",
+      "summary": "Matrix order, row-column multiplication, transpose and symmetric structure.",
+      "sims": "Matrix algebra workbench"
+    },
+    "determinant-inverse": {
+      "id": "determinant-inverse",
+      "name": "Determinant & Inverse Lab",
+      "status": "complete",
+      "flagship": true,
+      "module": "matrices-determinants",
+      "url": "labs/determinant-inverse.html",
+      "short": "Evaluate determinants and build the inverse from cofactors.",
+      "summary": "2&times;2 and 3&times;3 determinants, minors, cofactors, adjoint and inverse verification.",
+      "sims": "Determinant and inverse workbench"
+    },
+    "linear-system-lab": {
+      "id": "linear-system-lab",
+      "name": "Linear System Solver",
+      "status": "complete",
+      "module": "matrices-determinants",
+      "url": "labs/linear-system-lab.html",
+      "short": "Solve 2&times;2 systems with Cramer's rule and the inverse method.",
+      "summary": "Compare Cramer's rule, matrix inversion and the determinant test for unique solutions.",
+      "sims": "Linear system solver"
+    },
+    "quadratic-explorer": {
+      "id": "quadratic-explorer",
+      "name": "Quadratic Explorer",
+      "status": "complete",
+      "module": "quadratic-equations",
+      "url": "labs/quadratic-explorer.html",
+      "short": "Change a, b and c and watch roots, discriminant and vertex respond.",
+      "summary": "Roots, discriminant, sum/product and the graph of a quadratic.",
+      "sims": "Quadratic workbench"
+    },
+    "polynomial-division": {
+      "id": "polynomial-division",
+      "name": "Polynomial Division Lab",
+      "status": "complete",
+      "module": "quadratic-equations",
+      "url": "labs/polynomial-division.html",
+      "short": "Divide a cubic by a linear factor and read the remainder.",
+      "summary": "Synthetic division, remainder theorem, factor theorem and reducible equations.",
+      "sims": "Polynomial workbench"
+    },
+    "partial-fraction-decomposer": {
+      "id": "partial-fraction-decomposer",
+      "name": "Partial Fraction Decomposer",
+      "status": "complete",
+      "flagship": true,
+      "module": "partial-fractions",
+      "url": "labs/partial-fraction-decomposer.html",
+      "short": "Split a rational expression into partial fractions and check the identity.",
+      "summary": "Distinct, repeated and irreducible quadratic factors with constant solving.",
+      "sims": "Decomposition workbench"
+    },
+    "improper-fraction-lab": {
+      "id": "improper-fraction-lab",
+      "name": "Improper Fraction Lab",
+      "status": "complete",
+      "module": "partial-fractions",
+      "url": "labs/improper-fraction-lab.html",
+      "short": "Divide first, then decompose the proper remainder.",
+      "summary": "Polynomial long division, quotient/remainder form and complete decomposition.",
+      "sims": "Long division workbench"
+    },
+    "sequence-explorer": {
+      "id": "sequence-explorer",
+      "name": "Sequence Explorer",
+      "status": "complete",
+      "module": "sequences-series",
+      "url": "labs/sequence-explorer.html",
+      "short": "Generate AP and GP terms and sums from a and d or r.",
+      "summary": "nth terms, finite sums, common difference and common ratio.",
+      "sims": "Sequence workbench"
+    },
+    "series-sum-lab": {
+      "id": "series-sum-lab",
+      "name": "Means & Infinite Series Lab",
+      "status": "complete",
+      "module": "sequences-series",
+      "url": "labs/series-sum-lab.html",
+      "short": "Insert means and sum an infinite geometric series.",
+      "summary": "Arithmetic/geometric means, convergence condition and recurring decimals.",
+      "sims": "Series workbench"
+    },
+    "counting-lab": {
+      "id": "counting-lab",
+      "name": "Counting & Permutation Lab",
+      "status": "complete",
+      "module": "permutation-combination-probability",
+      "url": "labs/counting-lab.html",
+      "short": "Count arrangements, selections and circular orders.",
+      "summary": "Factorials, nPr, nCr, repetition and restrictions.",
+      "sims": "Counting workbench"
+    },
+    "probability-lab": {
+      "id": "probability-lab",
+      "name": "Probability Lab",
+      "status": "complete",
+      "module": "permutation-combination-probability",
+      "url": "labs/probability-lab.html",
+      "short": "Build a sample space and compute event probabilities.",
+      "summary": "Classical probability, complement, addition law and independent events.",
+      "sims": "Probability workbench"
+    },
+    "induction-lab": {
+      "id": "induction-lab",
+      "name": "Induction Proof Lab",
+      "status": "complete",
+      "module": "induction-binomial",
+      "url": "labs/induction-lab.html",
+      "short": "Check a sum formula at every step and inspect the induction step.",
+      "summary": "Base case, induction hypothesis and algebraic verification of standard sums.",
+      "sims": "Proof verification workbench"
+    },
+    "binomial-lab": {
+      "id": "binomial-lab",
+      "name": "Binomial Theorem Lab",
+      "status": "complete",
+      "flagship": true,
+      "module": "induction-binomial",
+      "url": "labs/binomial-lab.html",
+      "short": "Expand (a+b)<sup>n</sup>, find any term and inspect Pascal's triangle.",
+      "summary": "Binomial coefficients, general term, middle term and coefficient sums.",
+      "sims": "Binomial expansion workbench"
+    },
+    "angle-lab": {
+      "id": "angle-lab",
+      "name": "Angle & Arc Lab",
+      "status": "complete",
+      "module": "trigonometry-fundamentals",
+      "url": "labs/angle-lab.html",
+      "short": "Convert degrees and radians and measure arcs and sectors.",
+      "summary": "Radian measure, coterminal angles, arc length, sector area and angular speed.",
+      "sims": "Angle and arc workbench"
+    },
+    "trig-ratio-lab": {
+      "id": "trig-ratio-lab",
+      "name": "Trigonometric Ratio Lab",
+      "status": "complete",
+      "module": "trigonometry-fundamentals",
+      "url": "labs/trig-ratio-lab.html",
+      "short": "Evaluate all six ratios and locate the angle's quadrant.",
+      "summary": "Right-triangle ratios, signs by quadrant, reference angles and exact values.",
+      "sims": "Trig ratio workbench"
+    },
+    "identity-lab": {
+      "id": "identity-lab",
+      "name": "Identity Verification Lab",
+      "status": "complete",
+      "module": "trigonometric-identities",
+      "url": "labs/identity-lab.html",
+      "short": "Test identities numerically and evaluate compound angles.",
+      "summary": "Pythagorean identities, sum/difference, double and half angle formulas.",
+      "sims": "Identity workbench"
+    },
+    "product-sum-lab": {
+      "id": "product-sum-lab",
+      "name": "Product&ndash;Sum Lab",
+      "status": "complete",
+      "module": "trigonometric-identities",
+      "url": "labs/product-sum-lab.html",
+      "short": "Convert products to sums and sums to products.",
+      "summary": "Product-to-sum and sum-to-product formulas with worked checks.",
+      "sims": "Formula transformation workbench"
+    },
+    "sine-graph-lab": {
+      "id": "sine-graph-lab",
+      "name": "Sine & Cosine Graph Lab",
+      "status": "complete",
+      "flagship": true,
+      "module": "trigonometric-graphs",
+      "url": "labs/sine-graph-lab.html",
+      "short": "Sample a transformed sine wave and inspect its graph.",
+      "summary": "Amplitude, period, phase shift and key points of sine and cosine.",
+      "sims": "Graph plotting workbench"
+    },
+    "trig-transform-lab": {
+      "id": "trig-transform-lab",
+      "name": "Trig Graph Transform Lab",
+      "status": "complete",
+      "module": "trigonometric-graphs",
+      "url": "labs/trig-transform-lab.html",
+      "short": "Transform, stretch and shift trigonometric graphs.",
+      "summary": "Tangent, secant, cosecant and cotangent graphs with asymptotes and periods.",
+      "sims": "Graph transformation workbench"
+    },
+    "triangle-solver": {
+      "id": "triangle-solver",
+      "name": "Triangle Solver",
+      "status": "complete",
+      "flagship": true,
+      "module": "application-trigonometry",
+      "url": "labs/triangle-solver.html",
+      "short": "Solve triangles with the sine and cosine rules.",
+      "summary": "Law of sines, law of cosines, SSS/SAS and area formulas.",
+      "sims": "Triangle workbench"
+    },
+    "bearing-lab": {
+      "id": "bearing-lab",
+      "name": "Bearings & Heights Lab",
+      "status": "complete",
+      "module": "application-trigonometry",
+      "url": "labs/bearing-lab.html",
+      "short": "Work with three-figure bearings, elevation and depression.",
+      "summary": "Distance, bearing, height and angle-of-elevation problems.",
+      "sims": "Navigation workbench"
+    },
+    "inverse-trig-lab": {
+      "id": "inverse-trig-lab",
+      "name": "Inverse Trig Lab",
+      "status": "complete",
+      "module": "inverse-trigonometry",
+      "url": "labs/inverse-trig-lab.html",
+      "short": "Evaluate inverse trigonometric functions in their principal ranges.",
+      "summary": "Domains, ranges and principal values of arcsin, arccos and arctan.",
+      "sims": "Inverse function workbench"
+    },
+    "inverse-identity-lab": {
+      "id": "inverse-identity-lab",
+      "name": "Inverse Identity Lab",
+      "status": "complete",
+      "module": "inverse-trigonometry",
+      "url": "labs/inverse-identity-lab.html",
+      "short": "Evaluate composite inverse expressions and check identities.",
+      "summary": "Right-triangle composites, complement identities and inverse equations.",
+      "sims": "Inverse identity workbench"
+    },
+    "trig-equation-lab": {
+      "id": "trig-equation-lab",
+      "name": "Trig Equation Lab",
+      "status": "complete",
+      "module": "trigonometric-equations",
+      "url": "labs/trig-equation-lab.html",
+      "short": "Find principal and general solutions on the unit circle.",
+      "summary": "Sine, cosine and tangent equations with general solution families.",
+      "sims": "Equation workbench"
+    },
+    "trig-equation-solver": {
+      "id": "trig-equation-solver",
+      "name": "Advanced Trig Equation Solver",
+      "status": "complete",
+      "flagship": true,
+      "module": "trigonometric-equations",
+      "url": "labs/trig-equation-solver.html",
+      "short": "Solve quadratic and multiple-angle trigonometric equations.",
+      "summary": "Substitution, range checks and multiple-angle solution intervals.",
+      "sims": "Advanced equation workbench"
+    }
+  }
+}

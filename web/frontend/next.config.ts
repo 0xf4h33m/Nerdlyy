@@ -11,6 +11,27 @@ const isolationHeaders = [
   { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
 ];
 
+const privateNoIndexSources = [
+  '/admin/:path*',
+  '/auth/:path*',
+  '/arena/:path*',
+  '/classroom/:path*',
+  '/computer/arena/:path*',
+  '/computer/ide/:path*',
+  '/computer/playground/:path*',
+  '/dashboard/:path*',
+  '/forgot-password',
+  '/ide/:path*',
+  '/leaderboard/:path*',
+  '/profile/:path*',
+  '/reset-password',
+  '/room/:path*',
+  '/settings/:path*',
+  '/signin',
+  '/signup',
+  '/studio/:path*',
+];
+
 const interactiveIdeSources = [
   '/studio',
   '/studio/:path*',
@@ -20,12 +41,20 @@ const interactiveIdeSources = [
   '/computer/ide/:path*',
   '/computer/playground',
   '/computer/playground/:path*',
+  '/computer/labs',
+  '/computer/labs/:path*',
+  '/python/:path*',
   '/arena',
   '/arena/:path*',
 ];
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: repositoryRoot,
+  // Keep local credentials out of serverless file traces. Vercel receives
+  // runtime secrets through project environment variables, never .env.local.
+  outputFileTracingExcludes: {
+    '/*': ['**/.env*', './**/.env*', './web/frontend/.env*'],
+  },
   transpilePackages: ['@nerdlyy/board', '@nerdlyy/renderer'],
   async headers() {
     return [
@@ -33,9 +62,26 @@ const nextConfig: NextConfig = {
         source,
         headers: isolationHeaders,
       })),
+      // Search engines should not index authenticated spaces or interactive workbenches.
+      ...privateNoIndexSources.map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
       // The bundled CPython/WASM runtime is content-stable; keep it off the network across visits.
       {
+        source: '/generated/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
+      {
+        source: '/nerdlyy/studio/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
+      {
         source: '/physics-models/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/maths-models/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {

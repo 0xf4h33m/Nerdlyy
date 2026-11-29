@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Heat Engine Lab — run an engine between hot and cold reservoirs you control and watch the energy-flow diagram: Q_h in, W out, Q_c dumped, with live efficiency against the Carnot ceiling.">
+<title>Heat Engine Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Heat Engine Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Heat Engine Lab — run an engine between hot and cold reservoirs you control and watch the energy-flow diagram: Q_h in, W out, Q_c dumped, with live efficiency against the Carnot ceiling.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Heat Engine Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Heat Engine Lab — run an engine between hot and cold reservoirs you control and watch the energy-flow diagram: Q_h in, W out, Q_c dumped, with live efficiency against the Carnot ceiling.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/heat-engine.js"></script>
+<script defer src="../js/labs/heat-engine.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Heat Engine Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 6 · Heat and Thermodynamics</span>
+      </div>
+      <h1>Heat Engine Lab</h1>
+      <p class="desc">Run an engine between reservoirs you control and measure its efficiency against the
+      energy-flow diagram. Coral packets stream Q<sub>h</sub> in from the hot side, the engine splits them —
+      the mint ones leave as work W, the blue ones are dumped to the cold reservoir as Q<sub>c</sub> — while
+      the meters total every joule.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/heat-engines">Lesson: Heat Engines &amp; Thermal Efficiency</a></span>
+        <span><a href="../labs/carnot.html">Carnot Cycle lab</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Every cyclic heat engine, however complicated its machinery, reduces to the same diagram. A
+      <strong>hot reservoir</strong> at T<sub>h</sub> supplies heat Q<sub>h</sub>; the working substance (steam,
+      fuel-air mixture, refrigerant) goes around a cycle and delivers net work W; a <strong>cold reservoir</strong>
+      at T<sub>c</sub> receives the leftovers Q<sub>c</sub>. Because the working substance returns to its starting
+      state each cycle, ΔU = 0 over the cycle and the first law collapses to W = Q<sub>h</sub> − Q<sub>c</sub>:
+      the work is simply the heat that never made it to the exhaust.</p>
+      <p><strong>Thermal efficiency</strong> is net work out divided by heat in:
+      η = W/Q<sub>h</sub> = 1 − Q<sub>c</sub>/Q<sub>h</sub>. It is a pure ratio, always below 1 for any cycle
+      that must dump heat. An engine absorbing 1000 J per cycle and exhausting 600 J delivers W = 400 J at
+      η = 40%. A perfect engine would dump nothing — and the Kelvin–Planck statement of the second law forbids
+      exactly that: no cyclic device can convert heat <em>entirely</em> into work. The cold exhaust is not a
+      design flaw; it is the entrance fee the second law charges.</p>
+      <p>The best any engine can do between two reservoirs is the Carnot ceiling
+      η<sub>C</sub> = 1 − T<sub>c</sub>/T<sub>h</sub> (temperatures in kelvin, always). Real engines fall short —
+      a petrol engine manages roughly 25–30%, a large diesel 35–40% — because friction, finite-speed heat
+      transfer and other irreversibilities eat the margin. The quality slider in this lab models that gap
+      directly: 100% of Carnot is the reversible ideal; 50% is an honest modern machine.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">First law over a cycle</span>ΔU = 0 &nbsp;⇒&nbsp; W = Q<sub>h</sub> − Q<sub>c</sub></div>
+        <div class="eq"><span class="what">Thermal efficiency</span>η = W/Q<sub>h</sub> = (Q<sub>h</sub> − Q<sub>c</sub>)/Q<sub>h</sub> = 1 − Q<sub>c</sub>/Q<sub>h</sub></div>
+        <div class="eq"><span class="what">Carnot ceiling (kelvin)</span>η<sub>C</sub> = 1 − T<sub>c</sub>/T<sub>h</sub></div>
+        <div class="eq"><span class="what">This lab&rsquo;s model</span>η = quality × η<sub>C</sub>,&nbsp;&nbsp; 0 &lt; quality ≤ 1</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The engine is treated as a black box running steady cycles between
+        two ideal reservoirs; the quality factor is a lumped model of all irreversibilities, not a measured
+        property of any specific machine. Packet counts and speeds visualise the relative sizes of the three
+        streams — the physics lives in the meters.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Animated energy flow from hot reservoir through the engine to work and cold reservoir"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Running totals</h3><span class="tiny muted">accumulated while the engine runs</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Cycles completed</div><div class="v" id="m-cyc">0 cycles</div></div>
+                <div class="kv"><div class="k">Q<sub>h</sub> taken in, total</div><div class="v" id="m-tqh">0 J</div></div>
+                <div class="kv hl"><div class="k">W delivered, total</div><div class="v" id="m-tw">0 J</div></div>
+                <div class="kv"><div class="k">Q<sub>c</sub> dumped, total</div><div class="v" id="m-tqc">0 J</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Let it run a dozen cycles: the totals keep the first-law
+              identity W<sub>total</sub> = Q<sub>h,total</sub> − Q<sub>c,total</sub> to the joule, whatever you do
+              to the sliders mid-run.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="Th"><span class="field-label"><span class="name">Hot reservoir T<sub>h</sub></span><span class="val" id="Th-val">500 K</span></span>
+                <input type="range" id="Th" min="350" max="900" step="5" value="500"></label>
+              <label class="field" for="Tc"><span class="field-label"><span class="name">Cold reservoir T<sub>c</sub></span><span class="val" id="Tc-val">300 K</span></span>
+                <input type="range" id="Tc" min="250" max="500" step="5" value="300"></label>
+              <label class="field" for="QUAL"><span class="field-label"><span class="name">Engine quality (fraction of Carnot)</span><span class="val" id="QUAL-val">60% of Carnot</span></span>
+                <input type="range" id="QUAL" min="0.1" max="1" step="0.05" value="0.6"></label>
+              <label class="field" for="QH"><span class="field-label"><span class="name">Heat bought per cycle Q<sub>h</sub></span><span class="val" id="QH-val">1000 J</span></span>
+                <input type="range" id="QH" min="200" max="3000" step="50" value="1000"></label>
+              <div class="btn-row" style="margin-top:12px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3><span class="tiny muted">per cycle</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Efficiency η</div><div class="v" id="m-eta">—</div></div>
+                <div class="kv"><div class="k">Carnot ceiling η<sub>C</sub></div><div class="v" id="m-eta-c">—</div></div>
+                <div class="kv"><div class="k">Heat in Q<sub>h</sub></div><div class="v" id="m-qh">—</div></div>
+                <div class="kv"><div class="k">Work out W</div><div class="v" id="m-w">—</div></div>
+                <div class="kv"><div class="k">Heat dumped Q<sub>c</sub></div><div class="v" id="m-qc">—</div></div>
+              </div>
+              <p class="tiny muted" id="m-status" style="margin:10px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note note-warn">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+        <p><strong>Try this.</strong> Set T<sub>h</sub> = 600 K, T<sub>c</sub> = 300 K, quality = 100% — the engine
+        runs at exactly the Carnot line, η = 50%. Now drag T<sub>c</sub> up toward T<sub>h</sub> and watch the
+        efficiency die: at equal temperatures no engine runs at all. Then restore T<sub>c</sub> = 300 K, cut the
+        quality to 40% and compare the bill — same ceiling, very different machine.</p>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">An engine takes in <strong>Q<sub>h</sub> = 1000 J</strong> per cycle
+          and must dump <strong>Q<sub>c</sub> = 600 J</strong> to its cold reservoir. Predict its efficiency
+          η = W/Q<sub>h</sub>, then check.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 40" aria-label="Predicted efficiency in percent">
+            <span class="muted small">%</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Run the engine at several reservoir pairs and quality
+              levels, watch the running totals obey W = Q<sub>h</sub> − Q<sub>c</sub>, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/heat-engines">Heat Engines &amp; Thermal Efficiency lesson</a></li>
+                <li><a href="../labs/carnot.html">Carnot Cycle lab</a> — the ceiling, step by step</li>
+                <li><a href="../labs/refrigerator.html">Refrigerator lab</a> — the same diagram, reversed</li>
+                <li><a href="/physics/labs">Full laboratory catalogue</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

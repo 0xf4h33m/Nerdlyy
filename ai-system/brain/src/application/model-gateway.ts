@@ -7,6 +7,8 @@ import { JsonTextStreamDecoder } from './json-text-stream.js';
 
 export interface ModelGatewayOptions {
   readonly timeoutMs: number;
+  /** Maximum time spent on one provider before trying the next configured route. */
+  readonly providerAttemptTimeoutMs?: number;
   readonly maxInputTokens: number;
   readonly maxOutputTokens: number;
   readonly maxCostUsd: number;
@@ -111,6 +113,13 @@ function delayWithAbort(delayMs: number, signal: AbortSignal, callerSignal?: Abo
   });
 }
 
+async function resetStreamSafely(
+  stream: ModelStreamCallbacks | undefined,
+  reason: 'provider-fallback' | 'invalid-output' | 'provider-failure',
+): Promise<void> {
+  try { await stream?.onReset(reason); } catch { /* A UI/event callback must not interrupt provider recovery. */ }
+}
+
 function parseJson(text: string, schema: TSchema): unknown {
   let value: unknown;
   try {
@@ -125,8 +134,10 @@ function parseJson(text: string, schema: TSchema): unknown {
 export class ModelGateway {
   constructor(private readonly source: ProviderSource, private readonly options: ModelGatewayOptions) {
     const positiveIntegers = [options.timeoutMs, options.maxInputTokens, options.maxOutputTokens];
+    const providerAttemptTimeoutMs = options.providerAttemptTimeoutMs ?? options.timeoutMs;
     const nonNegativeNumbers = [options.maxCostUsd, options.inputUsdPerMillionTokens, options.outputUsdPerMillionTokens];
     if (positiveIntegers.some((value) => !Number.isSafeInteger(value) || value < 1)
+      || !Number.isSafeInteger(providerAttemptTimeoutMs) || providerAttemptTimeoutMs < 1 || providerAttemptTimeoutMs > options.timeoutMs
       || options.timeoutMs > 2_147_483_647
       || nonNegativeNumbers.some((value) => !Number.isFinite(value) || value < 0)
       || !Number.isSafeInteger(options.maxRetries) || options.maxRetries < 0 || options.maxRetries > 3) {
@@ -212,13 +223,17 @@ export class ModelGateway {
         let settled = false;
         const textStream = new JsonTextStreamDecoder();
         let streamedText = false;
+        // A provider that stalls must not consume the entire stage deadline: the
+        // remaining time belongs to the next independently configured provider.
+        const attemptDeadline = AbortSignal.timeout(this.options.providerAttemptTimeoutMs ?? this.options.timeoutMs);
+        const attemptSignal = AbortSignal.any([signal, attemptDeadline]);
         const modelRequest: ModelRequest = {
           messages: request.messages,
           maxOutputTokens,
           responseSchema: request.responseSchema,
           task: request.task,
           reasoningDepth: request.reasoningDepth,
-          signal,
+          signal: attemptSignal,
         };
         const canStream = Boolean(request.stream && provider.stream
           && provider.supportsStreaming?.(modelRequest) !== false);
@@ -231,7 +246,7 @@ export class ModelGateway {
               });
             })
             : provider.generate(modelRequest);
-          const raw = await awaitWithAbort(operation, signal, request.signal);
+          const raw = await awaitWithAbort(operation, attemptSignal, request.signal);
           if (signal.aborted) {
             const code = abortCode(signal, request.signal);
             throw new BrainError(code, 'The model request was cancelled or timed out.', true);
@@ -262,27 +277,39 @@ export class ModelGateway {
         } catch (error) {
           if (!settled) budget.release(reservedUsd);
           if (signal.aborted) {
-            if (streamedText) await request.stream?.onReset('provider-failure');
+            if (streamedText) await resetStreamSafely(request.stream, 'provider-failure');
             const code = abortCode(signal, request.signal);
-            throw new BrainError(code, 'The model request was cancelled or timed out.', true, { cause: error });
+            throw new BrainError(code, 'The model request was cancelled or timed out.', true, {
+              cause: error,
+              details: { provider: provider.providerId, model: provider.modelId, stage: request.task },
+            });
           }
+          const providerDetails = { provider: provider.providerId, model: provider.modelId, stage: request.task };
           const normalized = error instanceof BrainError
-            ? error
+            ? new BrainError(error.code, error.message, error.retryable, {
+              cause: error.cause ?? error,
+              details: { ...error.details, ...providerDetails },
+            })
             : new BrainError('PROVIDER_UNAVAILABLE', 'The model provider could not complete this stage.', true, {
               cause: error instanceof Error ? error : undefined,
+              details: providerDetails,
             });
           lastError = normalized;
           const hasAnotherProvider = providerIndex + 1 < providers.length;
           const canRetry = normalized.retryable && attempt < this.options.maxRetries;
           // HTTP 401/403/404 are terminal upstream errors but must still fail over
           // to the independently configured secondary provider.
+          const providerSpecificFailure = normalized.code === 'PROVIDER_AUTH_FAILED'
+            || normalized.code === 'PROVIDER_MODEL_NOT_FOUND'
+            || normalized.code === 'PROVIDER_REQUEST_REJECTED';
           const canFallback = hasAnotherProvider && (
             normalized.retryable
             || normalized.code === 'PROVIDER_UNAVAILABLE'
+            || providerSpecificFailure
             || normalized.code === 'INVALID_MODEL_OUTPUT'
           );
           if (streamedText) {
-            await request.stream?.onReset(canRetry || canFallback
+            await resetStreamSafely(request.stream, canRetry || canFallback
               ? 'provider-fallback'
               : normalized.code === 'INVALID_MODEL_OUTPUT' ? 'invalid-output' : 'provider-failure');
           }

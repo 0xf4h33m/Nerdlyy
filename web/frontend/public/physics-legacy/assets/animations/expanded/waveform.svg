@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none"><title>Waveform</title><path d="M10 60H25L35 35L50 85L65 27L80 75L90 48L100 60H110" stroke="#FF6B50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dasharray" values="10 14;30 7;10 14" dur="1.4s" repeatCount="indefinite"/></path></svg>

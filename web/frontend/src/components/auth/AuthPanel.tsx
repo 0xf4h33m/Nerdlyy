@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
@@ -86,11 +87,16 @@ export function AuthPanel({
   const [customMessage, setCustomMessage] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busyProvider, setBusyProvider] = useState<BusyProvider>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
   const [resetSession, setResetSession] = useState<ResetSessionState>(
     mode === 'set-password' ? 'checking' : 'idle',
   );
   const router = useRouter();
   const configured = Boolean(getSupabasePublicEnv());
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
+  const captchaEnabled = Boolean(turnstileSiteKey) &&
+    (mode === 'signin' || mode === 'signup' || mode === 'forgot');
   const resolvedNext = safeNextPath(nextPath, undefined, '/');
   const nextQuery = resolvedNext === '/' ? '' : `?next=${encodeURIComponent(resolvedNext)}`;
   const busy = busyProvider !== null;
@@ -167,6 +173,10 @@ export function AuthPanel({
       setError('This password reset link is no longer valid. Request a new one.');
       return;
     }
+    if (captchaEnabled && !captchaToken) {
+      setError('Complete the security check before continuing.');
+      return;
+    }
 
     setBusyProvider('email');
     let transitioning = false;
@@ -178,6 +188,7 @@ export function AuthPanel({
         const { error: authError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
+          ...(captchaToken ? { options: { captchaToken } } : {}),
         });
         if (authError) throw authError;
         playSfx('successPing');
@@ -190,7 +201,10 @@ export function AuthPanel({
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            ...(captchaToken ? { captchaToken } : {}),
+          },
         });
         if (authError) throw authError;
 
@@ -205,6 +219,7 @@ export function AuthPanel({
       } else if (mode === 'forgot') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: `${window.location.origin}/auth/callback/reset`,
+          ...(captchaToken ? { captchaToken } : {}),
         });
         if (authError) throw authError;
         setCustomMessage('If an account matches that email, a password reset link is on its way.');
@@ -220,6 +235,10 @@ export function AuthPanel({
       forgetAuthNext();
       setError(friendlyAuthError(caught));
     } finally {
+      if (captchaEnabled) {
+        setCaptchaToken(null);
+        turnstileRef.current?.reset();
+      }
       if (!transitioning) setBusyProvider(null);
     }
   };
@@ -227,33 +246,47 @@ export function AuthPanel({
   const signInWithGoogle = async () => {
     setCustomMessage('');
     setError('');
+
+    if (captchaEnabled && !captchaToken) {
+      setError('Complete the security check before continuing with Google.');
+      return;
+    }
+
     setBusyProvider('google');
     playSfx('clickSoft');
+    let transitioning = false;
 
     try {
-      const supabase = createSupabaseBrowserClient();
       const safeNext = destinationFor(nextPath);
       rememberAuthNext(safeNext);
 
-      const { data, error: authError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-          queryParams: { prompt: 'select_account' },
-        },
+      const response = await fetch('/api/auth/google/start', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ captchaToken, mode }),
       });
+      const result = await response.json().catch(() => null) as { url?: unknown; error?: unknown } | null;
+      if (!response.ok || typeof result?.url !== 'string') {
+        throw new Error(
+          typeof result?.error === 'string'
+            ? result.error
+            : 'Google sign-in could not be started. Please try again.',
+        );
+      }
 
-      if (authError) {
-        forgetAuthNext();
-        throw authError;
-      }
-      if (data?.url && typeof window !== 'undefined') {
-        window.location.assign(data.url);
-      }
+      transitioning = true;
+      window.location.assign(result.url);
     } catch (caught) {
       forgetAuthNext();
       setError(friendlyAuthError(caught));
-      setBusyProvider(null);
+    } finally {
+      if (captchaEnabled) {
+        setCaptchaToken(null);
+        turnstileRef.current?.reset();
+      }
+      if (!transitioning) setBusyProvider(null);
     }
   };
 
@@ -284,6 +317,7 @@ export function AuthPanel({
 
   const formVisible = mode !== 'set-password' || resetSession === 'ready';
   const fieldsDisabled = busy || (mode === 'set-password' && resetSession !== 'ready');
+  const submitDisabled = fieldsDisabled || (captchaEnabled && !captchaToken);
 
   return (
     <div className={styles.page}>
@@ -311,7 +345,7 @@ export function AuthPanel({
                 type="button"
                 className={styles.googleButton}
                 onClick={signInWithGoogle}
-                disabled={busy || !configured}
+                disabled={busy || !configured || (captchaEnabled && !captchaToken)}
                 aria-busy={busyProvider === 'google'}
               >
                 {busyProvider === 'google' ? (
@@ -342,6 +376,31 @@ export function AuthPanel({
             <div className={styles.errorBox} role="alert">
               This password reset link is invalid or has expired.{' '}
               <Link href="/forgot-password">Request a new one</Link>.
+            </div>
+          )}
+
+          {captchaEnabled && (
+            <div className={styles.captchaField}>
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={turnstileSiteKey}
+                options={{ theme: 'light', size: 'flexible', action: `auth-${mode}` }}
+                onSuccess={(token) => {
+                  setCaptchaToken(token);
+                  setError('');
+                }}
+                onExpire={() => {
+                  setCaptchaToken(null);
+                  setError('Your security check expired. Please complete it again.');
+                }}
+                onError={() => {
+                  setCaptchaToken(null);
+                  setError('The security check could not load. Check your connection and try again.');
+                }}
+              />
+              <p className={styles.captchaHint}>
+                Complete the security check to continue with Google or email.
+              </p>
             </div>
           )}
 
@@ -427,7 +486,7 @@ export function AuthPanel({
                     <ArrowRight aria-hidden="true" />
                   )
                 }
-                disabled={fieldsDisabled}
+                disabled={submitDisabled}
               >
                 {busyProvider === 'email' ? busyText[mode] : buttonText[mode]}
               </Button>

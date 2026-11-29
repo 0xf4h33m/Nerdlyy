@@ -36,6 +36,11 @@ export interface ComputerTopic {
   keyTerms?: Array<{ term: string; def: string }>;
   misconceptions?: Array<{ wrong: string; right: string }>;
   check?: ComputerCheck[];
+  supplemental?: boolean;
+  examStatus?: 'included' | 'excluded';
+  examNote?: string;
+  examYear?: number;
+  sourceSection?: string;
 }
 
 const raw = curriculum as unknown as {

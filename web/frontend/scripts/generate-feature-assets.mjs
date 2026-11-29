@@ -10,14 +10,40 @@ const manifest = JSON.parse(readFileSync(path.join(assetsRoot, 'ASSET_MANIFEST.j
 const records = new Map(manifest.assets.map((asset) => [asset.id, asset]));
 
 const selections = {
+  site: {
+    pageLight: 'background-paper-dots',
+    pageDark: 'background-navy-dots',
+    heroLight: 'background-soft-blobs',
+    heroDark: 'background-navy-arcs',
+    featureLight: 'background-dual-tone-soft',
+    featureDark: 'background-navy-gradient-surface',
+    learningLight: 'background-graph-paper-fine',
+    learningDark: 'background-navy-grid',
+    mathsLight: 'background-graph-paper',
+    physicsLight: 'background-wave-lines',
+    developerLight: 'background-code-braces',
+    developerDark: 'background-navy-waves',
+    accountLight: 'background-warm-corner-glow',
+    accountDark: 'background-navy-glow',
+    sectionLight: 'background-pale-dots',
+    ctaLight: 'background-ring-scatter',
+    bannerLight: 'background-layered-curves',
+    binaryGrid: 'background-binary-grid',
+    plusGrid: 'background-plus-grid-blue',
+    navyDeep: 'background-deep-navy-surface',
+  },
   home: {
     paperDots: 'background-paper-dots',
+    heroBackdrop: 'background-soft-blobs',
+    sectionCurves: 'background-layered-curves',
+    ctaBackdrop: 'background-ring-scatter',
     assistantChat: 'illustration-assistant-chat',
     assistantExplaining: 'illustration-assistant-explaining',
     assistantStepByStep: 'illustration-assistant-step-by-step',
   },
   python: {
     mistSurface: 'background-mist-surface',
+    codeBraces: 'background-code-braces',
     graphPaper: 'background-graph-paper-fine',
     workedExample: 'illustration-worked-example',
     variableBox: 'edu-prog-variable-box',
@@ -34,9 +60,11 @@ const selections = {
   studio: {
     codeBraces: 'background-code-braces',
     blinkingCursor: 'nerdlyy-anim-blinking-cursor-svg',
+    codeReview: 'illustration-assistant-code-review',
   },
   arena: {
     dualToneSurface: 'background-dual-tone-soft',
+    darkSurface: 'background-navy-arcs',
     groupProject: 'illustration-group-project',
   },
   room: {

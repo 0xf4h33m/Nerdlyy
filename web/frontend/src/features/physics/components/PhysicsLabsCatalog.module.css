@@ -14,3 +14,16 @@
 :global(:root[data-theme='dark']) .hero {
   background: linear-gradient(120deg, #172a42, #122238 70%, #2a202b);
 }
+
+.hero {
+  background-image:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.9), rgba(238, 245, 255, 0.86) 70%, rgba(255, 240, 236, 0.8)),
+    var(--asset-physics-light);
+  background-size: cover;
+}
+:global(html[data-theme='dark']) .hero {
+  border-color: #2b4059;
+  background-image:
+    linear-gradient(120deg, rgba(19, 36, 58, 0.92), rgba(14, 29, 48, 0.94)),
+    var(--asset-developer-dark);
+}

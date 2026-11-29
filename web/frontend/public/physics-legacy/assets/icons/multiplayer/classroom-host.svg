@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Classroom Host</title>
+<rect x="7" y="7" width="114" height="114" rx="28" fill="#FFF0EC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g transform="translate(24 24)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M40 8l28 12v20c0 18-12 29-28 34C24 69 12 58 12 40V20z" fill="#FFD166" stroke="#172747"/><path d="M40 23l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#FF6B50" stroke="#172747" stroke-linejoin="round"/></g>
+</svg>

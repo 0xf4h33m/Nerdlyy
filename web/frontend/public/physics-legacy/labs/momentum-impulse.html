@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Momentum &amp; Impulse Lab — push a cart for a chosen time and force, and watch the impulse area equal the momentum change. Force–time pulse graph with shaded area, before/after momentum, airbag arithmetic.">
+<title>Momentum &amp; Impulse Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Momentum &amp; Impulse Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Momentum &amp; Impulse Lab — push a cart for a chosen time and force, and watch the impulse area equal the momentum change. Force–time pulse graph with shaded area, before/after momentum, airbag arithmetic.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Momentum &amp; Impulse Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Momentum &amp; Impulse Lab — push a cart for a chosen time and force, and watch the impulse area equal the momentum change. Force–time pulse graph with shaded area, before/after momentum, airbag arithmetic.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/momentum-impulse.js"></script>
+<script defer src="../js/labs/momentum-impulse.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Momentum &amp; Impulse Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 2 · Force and Motion</span>
+      </div>
+      <h1>Momentum &amp; Impulse Lab</h1>
+      <p class="desc">Push a cart for a chosen time and force, and watch the impulse area equal the momentum change.
+      The force–time pulse graph shades its area (the impulse) while the cart’s momentum bar fills by exactly that
+      much — the impulse–momentum theorem, live.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/momentum-impulse">Lesson: Momentum &amp; Impulse</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Newton’s second law says ΣF = Δp/Δt: a force acting for a <em>time</em> changes momentum. Multiply both sides
+      by Δt and you get the <strong>impulse–momentum theorem</strong>, J = F Δt = Δp = m v − m v₀. Impulse is the area
+      under a force–time graph, so a tall brief push and a gentle long one can deliver the same momentum change — which
+      is the entire physics of airbags, crumple zones and bending your knees when you land.</p>
+      <p>In this lab the cart starts at rest, so the after-pulse momentum is exactly the shaded area: watch the mint
+      region and the momentum bar grow together. The pulse shape matters only through its area: a constant push of F
+      for T gives J = F T, while a half-sine pulse of peak F over the same T gives J = 2 F T/π — smaller, because the
+      force spends the time rising and falling.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Momentum</span>p = m v&nbsp;&nbsp;(kg·m/s, a vector)</div>
+        <div class="eq"><span class="what">Impulse (constant force)</span>J = F Δt&nbsp;&nbsp;(N·s)</div>
+        <div class="eq"><span class="what">Impulse–momentum theorem</span>J = Δp = m v − m v₀</div>
+        <div class="eq"><span class="what">Half-sine pulse</span>J = 2 F T / π&nbsp;&nbsp;(area under the hump)</div>
+        <div class="eq"><span class="what">Safety design</span>F<sub>avg</sub> = Δp / Δt — stretch Δt to shrink the force</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Frictionless track (the cart coasts untouched after the pulse); the cart
+        starts from rest; the pulse is either perfectly constant or a half-sine hump. The integration is exact per step,
+        so the velocity after the pulse matches J/m to floating-point precision. Real airbag forces are far messier —
+        but their <em>area</em> argument is exactly this one.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Cart being pushed along a track"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Force–time pulse (area = impulse)</h3></div>
+            <div class="panel-body">
+              <canvas id="pulse-canvas" style="width:100%;height:230px" role="img" aria-label="Force time pulse graph with shaded impulse area"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="m"><span class="field-label"><span class="name">Cart mass m</span><span class="val" id="m-val">4 kg</span></span>
+                <input type="range" id="m" min="0.5" max="10" step="0.5" value="4"></label>
+              <label class="field" for="F"><span class="field-label"><span class="name">Push force F</span><span class="val" id="F-val">50 N</span></span>
+                <input type="range" id="F" min="5" max="100" step="1" value="50"></label>
+              <label class="field" for="T"><span class="field-label"><span class="name">Push duration T</span><span class="val" id="T-val">0.4 s</span></span>
+                <input type="range" id="T" min="0.1" max="2" step="0.05" value="0.4"></label>
+              <label class="field" for="shape"><span class="field-label"><span class="name">Pulse shape</span></span>
+                <select class="select-input" id="shape">
+                  <option value="constant" selected>Constant force</option>
+                  <option value="half-sine">Half-sine hump</option>
+                </select></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Time t</div><div class="v" id="m-t">—</div></div>
+                <div class="kv"><div class="k">Force now F</div><div class="v" id="m-f">—</div></div>
+                <div class="kv hl"><div class="k">Impulse J so far</div><div class="v" id="m-j">—</div></div>
+                <div class="kv hl"><div class="k">Velocity v</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">Momentum p = m v</div><div class="v" id="m-p">—</div></div>
+                <div class="kv"><div class="k">Kinetic energy</div><div class="v" id="m-ke">—</div></div>
+              </div>
+              <p class="tiny muted" id="m-status" style="margin:10px 0 0" aria-live="polite"></p>
+              <p class="small" id="airbag-line" style="margin:10px 0 0"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Keep F = 50 N, T = 0.4 s, m = 4 kg: the shaded area is J = 20 N·s and the cart
+            ends at v = 5 m/s. Now trade height for width — F = 100 N for T = 0.2 s — same area, same 5 m/s. Then
+            double the mass: same impulse, half the velocity. Finally switch to the half-sine: same peak and duration,
+            but the area (and the velocity) shrink by the factor 2/π ≈ 0.64.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you run</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">With the defaults (F = 50 N for T = 0.4 s on a 4 kg cart — or your current
+          pulse and mass), predict the cart’s <strong>speed after the push</strong>.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 5" aria-label="Predicted final speed in metres per second">
+            <span class="muted small">m/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Verify J = 20 N·s → v = 5 m/s, trade force for time, and try the
+              half-sine pulse, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/momentum-impulse">Momentum &amp; Impulse lesson</a></li>
+                <li><a href="../labs/collisions.html">Collision Lab</a> — impulses exchanged between bodies</li>
+                <li><a href="../labs/rocket.html">Rocket Propulsion Lab</a> — continuous impulse from thrown mass</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

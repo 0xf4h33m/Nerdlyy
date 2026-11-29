@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Resistivity Lab — change the material, length and diameter of a wire and read R = ρL/A from the ohmmeter, then extract the resistivity of an unknown alloy yourself.">
+<title>Resistivity Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Resistivity Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Resistivity Lab — change the material, length and diameter of a wire and read R = ρL/A from the ohmmeter, then extract the resistivity of an unknown alloy yourself.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resistivity Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Resistivity Lab — change the material, length and diameter of a wire and read R = ρL/A from the ohmmeter, then extract the resistivity of an unknown alloy yourself.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/resistivity.js"></script>
+<script defer src="../js/labs/resistivity.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Resistivity Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Resistivity Lab</h1>
+      <p class="desc">Change material, length and cross-section of a wire and measure R = ρL/A — then extract an
+      unknown ρ yourself.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/resistivity">Lesson: Resistivity &amp; Factors Affecting Resistance</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Take a wire and ask what sets its resistance. Geometry first: twice the length means twice the distance a
+      drifting electron must be pushed, so R doubles with L. Twice the <em>area</em> means twice as many parallel
+      lanes for the carriers, so R halves with A. Whatever remains after dividing out the geometry is a property of
+      the material itself — the resistivity ρ, with units Ω·m. For a round wire, A = πd²/4, so resistance goes as the
+      square of the diameter: halve d and R quadruples.</p>
+      <p>The numbers span an astonishing range. Copper, the workhorse of wiring, has ρ = 1.7×10⁻⁸ Ω·m; nichrome, an
+      alloy of nickel and chromium, is about 65 times higher and glows happily as a heating element; glass and other
+      insulators sit 15+ orders of magnitude above. This also gives a measurement strategy: measure R of a wire whose
+      length and diameter you know, then solve R = ρL/A backwards for the material — ρ = RA/L. That is exactly what
+      you will do to the Unknown alloy on this bench.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Resistance of a wire</span>R = ρ L / A&nbsp; (A = πd²/4 for round wire)</div>
+        <div class="eq"><span class="what">Resistivity extraction</span>ρ = R A / L&nbsp; (Ω·m)</div>
+        <div class="eq"><span class="what">This bench (ρ in Ω·m)</span>copper 1.7×10⁻⁸ · aluminium 2.8×10⁻⁸ · constantan 4.9×10⁻⁷ · nichrome 1.1×10⁻⁶</div>
+        <div class="eq"><span class="what">Scaling</span>double L → double R;&nbsp; halve d → quarter A → quadruple R</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Uniform round wire at constant room temperature (real ρ drifts a few
+        tenths of a percent per °C — constantan is chosen specifically for near-zero temperature coefficient), an
+        ideal ohmmeter drawing negligible current, and exact geometry. The wire is drawn to scale in length and
+        diameter relative to the slider ranges.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Wire of adjustable length and diameter on a metre ruler, with a cross-section disc and an ohmmeter"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>R vs L for this gauge</h3><span class="tiny muted" id="graph-cap">—</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:210px" role="img" aria-label="Graph of wire resistance against length"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="mat"><span class="field-label"><span class="name">Material</span></span>
+                <select class="select-input" id="mat"></select></label>
+              <label class="field" for="L"><span class="field-label"><span class="name">Length L</span><span class="val" id="L-val">10.0 m</span></span>
+                <input type="range" id="L" min="0.5" max="10" step="0.1" value="10"></label>
+              <label class="field" for="d"><span class="field-label"><span class="name">Diameter d</span><span class="val" id="d-val">0.80 mm</span></span>
+                <input type="range" id="d" min="0.2" max="2" step="0.05" value="0.8"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Ohmmeter R = ρL/A</div><div class="v" id="m-r">—</div></div>
+                <div class="kv"><div class="k">Resistivity ρ</div><div class="v" id="m-rho">—</div></div>
+                <div class="kv"><div class="k">Cross-section A</div><div class="v" id="m-area">—</div></div>
+                <div class="kv"><div class="k">Length L</div><div class="v" id="m-l">—</div></div>
+                <div class="kv"><div class="k">Diameter d</div><div class="v" id="m-d">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With copper, L = 10.0 m, d = 0.80 mm the meter reads 0.34 Ω. Double L — R
+            doubles. Now halve d — R <em>quadruples</em> (A went as d²). Then switch to nichrome at the same geometry
+            and watch the same wire jump to ~22 Ω. Finally, take the Unknown alloy challenge below.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>ρ-extraction challenge</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Select the <strong>Unknown alloy</strong> in Controls. Choose any
+              L and d, read R from the ohmmeter, and work out <strong>ρ = R·A/L</strong> (A = πd²/4, with d in
+              metres). Enter your result — for example as 6.9e-7.</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="1e-8" placeholder="e.g. 6.9e-7" aria-label="Extracted resistivity in ohm metres">
+                <span class="muted small">Ω·m</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Test every proportional law (L, d, material), then extract
+              the unknown ρ and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/resistivity">Resistivity lesson</a></li>
+                <li><a href="../labs/kirchhoff.html">Kirchhoff's Rules Lab</a> — full networks</li>
+                <li><a href="../labs/wheatstone.html">Wheatstone Bridge Lab</a> — precision resistance measurement</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

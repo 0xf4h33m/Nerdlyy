@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Orbital Motion Lab — launch a satellite at any altitude and speed, find the circular-orbit speed, trace ellipses, measure periods and chase the geostationary belt.">
+<title>Orbital Motion Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Orbital Motion Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Orbital Motion Lab — launch a satellite at any altitude and speed, find the circular-orbit speed, trace ellipses, measure periods and chase the geostationary belt.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orbital Motion Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Orbital Motion Lab — launch a satellite at any altitude and speed, find the circular-orbit speed, trace ellipses, measure periods and chase the geostationary belt.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/orbital-motion.js"></script>
+<script defer src="../js/labs/orbital-motion.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Orbital Motion Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 3 · Circular &amp; Rotational Motion</span>
+      </div>
+      <h1>Orbital Motion Lab</h1>
+      <p class="desc">Launch a satellite at any altitude and speed and watch Newtonian gravity do the rest: exactly the
+      circular speed gives a circle, anything less gives an ellipse (or a crash), anything more gives a bigger ellipse —
+      and past escape speed it never comes back.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/satellite-motion">Lesson: Satellite Motion &amp; Orbits</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>An orbit is free fall that keeps missing the ground. Gravity supplies the centripetal force,
+      GMm/r² = mv²/r, and the satellite’s mass cancels to leave the circular-orbit speed
+      <strong>v = √(GM/r)</strong> — about 7.67 km/s at the ISS’s 400 km altitude, with a period of roughly 92 minutes.
+      Launch at exactly that speed and the dashed reference circle in this lab is your path; launch slower and you fall
+      toward a lower perigee; launch faster and you rise to a higher apogee — an <em>ellipse</em>, as Kepler found.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Circular-orbit speed</span>v = √(G M / r) — r from Earth’s centre</div>
+        <div class="eq"><span class="what">Kepler’s third law</span>T² = 4π² r³ / (G M)</div>
+        <div class="eq"><span class="what">Geostationary</span>T = 86 164 s → r ≈ 4.22 × 10⁷ m ≈ 35 800 km altitude</div>
+        <div class="eq"><span class="what">Escape condition</span>v ≥ √2 · v<sub>circ</sub> → total energy ≥ 0</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model and method.</strong> Earth is a point mass with GM = 3.986 × 10¹⁴ m³/s² (exact for a sphere);
+        no atmosphere, Moon or Sun. The orbit is computed by numerically integrating F = ma with a symplectic
+        leapfrog scheme (0.5 s steps) — the ellipse you see is not drawn, it <em>emerges</em> from Newton’s law. The
+        satellite and everything inside it are in perpetual free fall: gravity is ~89% of surface strength at 400 km,
+        and the float comes from falling together, not from missing gravity.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Satellite orbiting Earth"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready to launch</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Launch controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="alt"><span class="field-label"><span class="name">Launch altitude</span><span class="val" id="alt-val">400 km</span></span>
+                <input type="range" id="alt" min="200" max="36000" step="100" value="400"></label>
+              <label class="field" for="speed"><span class="field-label"><span class="name">Launch speed v</span><span class="val" id="speed-val">7670 m/s</span></span>
+                <input type="range" id="speed" min="500" max="11000" step="10" value="7670"></label>
+              <label class="field" for="tscale"><span class="field-label"><span class="name">Time acceleration</span><span class="val" id="tscale-val">1500× real time</span></span>
+                <input type="range" id="tscale" min="100" max="10000" step="100" value="1500"></label>
+              <p class="tiny muted" style="margin:6px 0 0">Changing altitude or speed returns the satellite to the
+              launch point; time acceleration applies live.</p>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Telemetry</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Altitude now</div><div class="v" id="m-alt">—</div></div>
+                <div class="kv"><div class="k">Speed now</div><div class="v" id="m-speed">—</div></div>
+                <div class="kv"><div class="k">g at this r</div><div class="v" id="m-g">—</div></div>
+                <div class="kv hl"><div class="k">Circular speed here</div><div class="v" id="m-vcirc">—</div></div>
+                <div class="kv"><div class="k">Eccentricity e</div><div class="v" id="m-ecc">—</div></div>
+                <div class="kv"><div class="k">Period (theory)</div><div class="v" id="m-tper">—</div></div>
+                <div class="kv hl"><div class="k">Period (measured)</div><div class="v" id="m-tmeas">—</div></div>
+              </div>
+              <p class="tiny" id="m-status" style="margin:10px 0 0;color:var(--accent-deep);font-weight:600" aria-live="polite"></p>
+              <p class="tiny muted" id="m-geo" style="margin:8px 0 0"></p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this — the geostationary challenge.</strong> Set altitude to 35 786 km and speed to about
+            3070 m/s, then fine-tune until the measured period reads 23.93 h with e ≈ 0: the satellite now hovers over
+            one point of the equator. Then try 0.9 × v<sub>circ</sub> at 400 km and watch the perigee dip into the
+            Earth — a launch, a crash, and an ellipse lesson in one run.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">Set the altitude slider to <strong>400 km</strong> (the ISS). Predict
+          the circular-orbit speed there, then check it against v = √(GM/r).</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="1" placeholder="e.g. 5000" aria-label="Predicted circular-orbit speed in metres per second">
+            <span class="muted small">m/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Build a circle, an ellipse and a crash; measure a period;
+              earn the geostationary badge; then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/satellite-motion">Satellite Motion &amp; Orbits lesson</a></li>
+                <li><a href="../labs/gravitation.html">Universal Gravitation Lab</a> — the force behind the orbit</li>
+                <li><a href="../labs/artificial-gravity.html">Artificial Gravity Lab</a> — spinning instead of falling</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

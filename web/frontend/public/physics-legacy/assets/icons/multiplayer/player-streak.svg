@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Player Streak</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F4F7FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M64 18c17 21 29 33 24 54-4 20-18 33-32 33-20 0-32-17-27-35 3-11 12-17 16-27 4 15 10 14 9-25z" fill="#FF6B50"/><path d="M63 62c9 9 13 16 8 26-4 8-15 8-18 0-4-8 3-16 10-26z" fill="#FFD166" stroke="none"/></g>
+</svg>

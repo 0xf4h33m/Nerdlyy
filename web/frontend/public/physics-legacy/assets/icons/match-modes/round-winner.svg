@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Round Winner</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F5F8F5"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 29h56v19c0 18-9 31-28 31S36 66 36 48z" fill="#FFD166"/><path d="M36 40H21v9c0 12 9 17 20 17M92 40h15v9c0 12-9 17-20 17"/><path d="M64 79v14M47 98h34"/><path d="M64 38l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FF6B50" stroke="none"/></g>
+</svg>

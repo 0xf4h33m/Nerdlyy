@@ -33,6 +33,7 @@ export interface Challenge {
   tests: ChallengeTest[];
   probe?: string | null;
   solution?: string;
+  timeLimit?: number;
 }
 
 export interface ChallengeBank {
@@ -66,6 +67,8 @@ export interface EngineTestResult {
   lenient?: boolean;
 }
 
+export type EngineTestBatch = EngineTestResult[] & { cancelled?: boolean };
+
 export interface EngineRunOptions {
   stdin?: string;
   timeoutMs?: number;
@@ -94,7 +97,8 @@ export interface PyEngine {
     challenge: Challenge,
     code: string,
     onEach?: (result: EngineTestResult, index: number, total: number) => void,
-  ): Promise<EngineTestResult[]>;
+  ): Promise<EngineTestBatch>;
+  cancelTests(): void;
   respawn(): void;
   onChange(listener: (state: string) => void): void;
   version(): string;

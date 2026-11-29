@@ -41,5 +41,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  // Public binary/media assets do not need Supabase cookie refresh or JWT checks.
+  // This avoids a server-side auth request for every classroom GLB, HDR, decoder,
+  // font, image, and audio file requested by the browser.
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:avif|css|gif|glb|hdr|ico|jpe?g|js|map|mp3|ogg|otf|png|svg|ttf|wav|wasm|webm|webp|woff2?)$).*)',
+  ],
 };

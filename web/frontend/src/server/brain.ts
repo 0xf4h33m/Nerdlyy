@@ -7,11 +7,28 @@ import {
   type Brain,
   type BrainEvent,
   type EventPublisher,
+  type Logger,
+  type ModelRoute,
   type Principal,
   createMemoryRepositories,
 } from '@nerdlyy/brain';
 import type { BrainDb } from './brain-repositories';
 import { createSupabaseBrainRepositories } from './brain-repositories';
+
+const brainLogger: Logger = {
+  debug(fields, message) {
+    if (process.env.NODE_ENV !== 'production') console.debug(`[Nerdlyy Brain] ${message}`, fields);
+  },
+  info(fields, message) {
+    console.info(`[Nerdlyy Brain] ${message}`, fields);
+  },
+  warn(fields, message) {
+    console.warn(`[Nerdlyy Brain] ${message}`, fields);
+  },
+  error(fields, message) {
+    console.error(`[Nerdlyy Brain] ${message}`, fields);
+  },
+};
 
 export const nerdlyyPrincipal = (userId: string): Principal => ({
   applicationId: 'nerdlyy-web',
@@ -43,6 +60,19 @@ export function createNerdlyyBrain(
     baseUrl: 'https://api.groq.com/openai/v1',
     model: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
   }) : undefined;
+  // GPT-OSS 120B rejects JSON-schema analysis on Groq with tool_use_failed and
+  // returns partial JSON in json_object mode. Qwen follows the compact
+  // IntentAnalysis schema reliably, so keep analysis on its own model while
+  // the larger GPT-OSS model writes the teaching response.
+  const groqAnalysisModel = (process.env.GROQ_ANALYSIS_MODEL?.trim() || 'qwen/qwen3.8-27b');
+  const groqAnalysis = groqKey && !/^(off|none|disabled)$/i.test(groqAnalysisModel)
+    ? createModelProvider({
+      provider: 'groq',
+      apiKey: groqKey,
+      baseUrl: 'https://api.groq.com/openai/v1',
+      model: groqAnalysisModel,
+    })
+    : undefined;
   const gemini = geminiKey ? createModelProvider({
     provider: 'gemini',
     apiKey: geminiKey,
@@ -68,14 +98,36 @@ export function createNerdlyyBrain(
       model: process.env.MODEL_NAME?.trim() || compatDefaults[compatProviderName].model,
     })
     : undefined;
+  const brainTimeoutMs = Number(process.env.BRAIN_TIMEOUT_MS || 30_000);
+  const providerAttemptTimeoutMs = Number(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS || 18_000);
+  // Explicit priority beats the opaque quality/latency score. Analysis runs on the
+  // schema-reliable Qwen model; the larger Groq model writes the teaching response;
+  // Gemini stays as a lower-priority fallback until its endpoint is healthy again.
+  const routes: ModelRoute[] = [];
+  if (groqAnalysis) {
+    routes.push({
+      provider: groqAnalysis,
+      tasks: ['analysis'],
+      priority: 30,
+      quality: 0.86,
+      latency: 0.97,
+      costEfficiency: 0.95,
+    });
+  }
+  if (groq) {
+    routes.push({ provider: groq, priority: 20, quality: 0.90, latency: 0.95, costEfficiency: 0.88 });
+  }
+  if (gemini) {
+    routes.push({ provider: gemini, priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+  }
+  if (compatProviderConfig) {
+    routes.push({ provider: compatProviderConfig, priority: 0, quality: 0.85, latency: 0.75, costEfficiency: 0.80 });
+  }
   const providerAdapter = useSessionOnlyMock
     ? createModelProvider({ provider: 'mock' })
-    : groq && gemini
-      ? new ConfiguredModelRouter([
-        { provider: gemini, quality: 0.95, latency: 0.80, costEfficiency: 0.70 },
-        { provider: groq, quality: 0.88, latency: 0.95, costEfficiency: 0.88 },
-      ])
-      : groq || gemini || compatProviderConfig;
+    : routes.length > 0
+      ? new ConfiguredModelRouter(routes)
+      : undefined;
   if (!providerAdapter) {
     throw new Error('Set GROQ_API_KEY and GEMINI_API_KEY, or configure a supported MODEL_PROVIDER and MODEL_API_KEY.');
   }
@@ -86,9 +138,12 @@ export function createNerdlyyBrain(
   return createBrain({
     modelProvider: providerAdapter,
     repositories,
+    logger: brainLogger,
     configuration: {
+      turnTimeoutMs: Number(process.env.BRAIN_TURN_TIMEOUT_MS || 55_000),
       modelGateway: {
-        timeoutMs: Number(process.env.BRAIN_TIMEOUT_MS || 30_000),
+        timeoutMs: brainTimeoutMs,
+        providerAttemptTimeoutMs: Math.min(providerAttemptTimeoutMs, brainTimeoutMs),
         maxInputTokens: Number(process.env.BRAIN_MAX_INPUT_TOKENS || 12_000),
         maxOutputTokens: Number(process.env.BRAIN_MAX_OUTPUT_TOKENS || 1_400),
         maxCostUsd: Number(process.env.BRAIN_MAX_COST_USD || 0.05),

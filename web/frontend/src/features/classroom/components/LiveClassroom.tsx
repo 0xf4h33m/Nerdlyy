@@ -241,7 +241,10 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       }).catch(() => {});
     } catch (error) {
       setMessages((items) => items.filter((item) => item.id !== assistantId));
-      setPageError(error instanceof Error ? error.message : 'The message could not be sent.');
+      const internalMessage = error instanceof Error ? error.message : '';
+      setPageError(internalMessage.toLowerCase().includes('sign in')
+        ? 'Please sign in to continue your lesson.'
+        : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
     } finally {
       setBusy(false);
       setStreamText('');
@@ -290,7 +293,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
             <BookOpen size={16} aria-hidden="true" /><span>Lesson {sessions.length - index}</span>
           </button>)}
         </div>
-        <div className={styles.sidebarFooter}><Link href="/dashboard">My learning</Link><button onClick={signOut} type="button"><LogOut size={16} /> Sign out</button></div>
+        <div className={styles.sidebarFooter}><button onClick={signOut} type="button"><LogOut size={16} /> Sign out</button></div>
       </aside>
       <main className={styles.workroom}>
         <header className={styles.topbar}><div><span className={styles.eyebrow}>Teacher · PERSONAL CLASSROOM</span><h1>Let’s learn something.</h1></div><Link href="/dashboard" className={styles.progressLink}>Learning progress <ArrowUp size={14} /></Link></header>

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../src/server/brain';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
+import { reportServerError } from '../../../src/server/error-reporting';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,8 +24,10 @@ export async function GET() {
     );
     return NextResponse.json({ sessions: data ?? [], lessonReady: providerReady }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    console.error('sessions.list_failed', error);
-    return NextResponse.json({ error: 'Your lessons could not be loaded. Check the Supabase setup and try again.' }, { status: 503 });
+    reportServerError('sessions.list_failed', error, { requestId: crypto.randomUUID(), stage: 'sessions.list' });
+    return NextResponse.json({
+      error: 'I’m having a little trouble opening your lessons right now. Please try again in a moment.',
+    }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
 
@@ -38,7 +41,9 @@ export async function POST(request: NextRequest) {
     const session = await brain.createSession(nerdlyyPrincipal(user.id));
     return NextResponse.json({ session }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    console.error('sessions.create_failed', error);
-    return NextResponse.json({ error: 'A lesson could not be started. Check the Supabase and model provider settings.' }, { status: 503 });
+    reportServerError('sessions.create_failed', error, { requestId: crypto.randomUUID(), stage: 'sessions.create' });
+    return NextResponse.json({
+      error: 'I’m having a little trouble starting your lesson right now. Please try again in a moment.',
+    }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }

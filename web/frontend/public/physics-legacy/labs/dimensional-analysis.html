@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Dimensional Analysis Workbench — assign dimensions to every term of candidate equations, test homogeneity before trusting any formula, and derive T ∝ √(L/g) yourself.">
+<title>Dimensional Analysis Workbench — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Dimensional Analysis Workbench — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Dimensional Analysis Workbench — assign dimensions to every term of candidate equations, test homogeneity before trusting any formula, and derive T ∝ √(L/g) yourself.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dimensional Analysis Workbench — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Dimensional Analysis Workbench — assign dimensions to every term of candidate equations, test homogeneity before trusting any formula, and derive T ∝ √(L/g) yourself.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/dimensional-analysis.js"></script>
+<script defer src="../js/labs/dimensional-analysis.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Dimensional Analysis Workbench</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 1 · Measurements</span>
+      </div>
+      <h1>Dimensional Analysis Workbench</h1>
+      <p class="desc">Assign dimensions to every term of candidate equations and test homogeneity before trusting any formula — then derive T ∝ √(L/g) yourself.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/dimensional-analysis">Lesson: Dimensional Analysis</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Strip the units away and keep only their <strong>dimensions</strong> — mass M, length L, time T — and every
+      mechanical quantity becomes a short algebraic expression: [v] = L T⁻¹, [a] = L T⁻², [F] = M L T⁻², [W] = M L² T⁻².
+      A valid equation must be <strong>dimensionally homogeneous</strong>: you can only add lengths to lengths, and
+      both sides of an equals sign must carry the same dimensions. Checking this costs thirty seconds and catches
+      whole families of algebra mistakes — the corrupted v = v₀ + a·t² dies instantly because a·t² is a length, not
+      a speed.</p>
+      <p>Run the idea forwards and it <em>derives</em> formulas. Suppose the pendulum period depends on mass, length
+      and gravity: T = k·m<sup>a</sup>·L<sup>b</sup>·g<sup>c</sup>. Equating exponents of M, L and T gives three
+      equations — a = 0, b + c = 0, −2c = 1 — whose solution is a = 0, b = ½, c = −½. So T ∝ √(L/g), and the mass
+      of the bob does not matter at all.</p>
+      <p>The method has a hard limit: it is blind to dimensionless constants. Dimensional analysis finds √(L/g) but
+      never the 2π in front — that needs calculus or experiment.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Common dimensions</span>[v] = L T⁻¹, [a] = L T⁻², [F] = M L T⁻², [W] = M L² T⁻²</div>
+        <div class="eq"><span class="what">Homogeneity</span>every term of a sum, and both sides, share one dimension</div>
+        <div class="eq"><span class="what">Pendulum derivation</span>T = k·m<sup>a</sup>L<sup>b</sup>g<sup>c</sup> → a = 0, b = ½, c = −½ → T ∝ √(L/g)</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Scope.</strong> This workbench tracks the mechanical dimensions M, L, T (plus nothing else —
+        current, temperature and friends live in other chapters). Homogeneity is necessary for an equation to be
+        correct, never sufficient: a dimensionally perfect equation can still carry a wrong numerical factor.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Candidate equation with per-term dimension labels"></canvas>
+            <div class="sim-badge" id="sim-badge">Balance check</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Verdict</h3><span class="tiny muted">after you check</span></div>
+            <div class="panel-body">
+              <div id="result-box" class="small"><span class="muted">Assign dimensions, then press Check homogeneity.</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Mode</h3></div>
+            <div class="panel-body">
+              <div class="btn-row" style="flex-wrap:wrap">
+                <button class="btn btn-primary" id="mode-balance" type="button">Balance check</button>
+                <button class="btn btn-ghost" id="mode-derive" type="button">Derive a formula</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="terms-box">
+            <div class="panel-head"><h3>Assign dimensions</h3><span class="tiny muted">M, L, T per term</span></div>
+            <div class="panel-body">
+              <label class="field" for="eq-select"><span class="field-label"><span class="name">Candidate equation</span></span>
+                <select class="select-input" id="eq-select"></select></label>
+            </div>
+          </div>
+
+          <div class="panel" id="exp-box" style="display:none">
+            <div class="panel-head"><h3>Exponents</h3><span class="tiny muted">halves allowed</span></div>
+            <div class="panel-body">
+              <label class="field" for="dev-select"><span class="field-label"><span class="name">Derivation problem</span></span>
+                <select class="select-input" id="dev-select"></select></label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-body">
+              <button class="btn btn-primary" id="check-btn" type="button">Check</button>
+              <div class="kv-grid" style="margin-top:12px">
+                <div class="kv hl"><div class="k">Score</div><div class="v" id="m-score">0 / 0</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Score counts a check as correct only when every assigned
+              dimension matches the truth and the equation genuinely balances.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Dimension bank</h3></div>
+            <div class="panel-body">
+              <div class="table-wrap" style="border:0">
+                <table class="data" aria-label="Common dimensions">
+                  <thead><tr><th class="txt">Quantity</th><th>Dimensions</th></tr></thead>
+                  <tbody>
+                    <tr><td class="txt">speed v</td><td>L T⁻¹</td></tr>
+                    <tr><td class="txt">acceleration a, gravity g</td><td>L T⁻²</td></tr>
+                    <tr><td class="txt">force F</td><td>M L T⁻²</td></tr>
+                    <tr><td class="txt">work / energy W</td><td>M L² T⁻²</td></tr>
+                    <tr><td class="txt">power P</td><td>M L² T⁻³</td></tr>
+                    <tr><td class="txt">pressure p</td><td>M L⁻¹ T⁻²</td></tr>
+                    <tr><td class="txt">density ρ</td><td>M L⁻³</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note note-warn" style="margin-top:18px">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+        <p><strong>Try this.</strong> Before checking any equation, predict its verdict aloud. Then find the two broken
+        formulas in the list and say <em>which term</em> breaks each before revealing. In Derive mode, solve the
+        pendulum's three component equations on paper first — M: a = 0, L: b + c = 0, T: −2c = 1 — then set the
+        steppers to your answer. Finally, ask yourself: what does the workbench refuse to tell you about 2π?</p>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you check</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">For the pendulum, dimensional analysis gives T ∝ L<sup>a</sup> · g<sup>b</sup>.
+          Predict <strong>a</strong>, the exponent of the length.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.5" placeholder="e.g. 0.5" aria-label="Predicted exponent of the length in the pendulum period">
+            <span class="muted small">(exponent)</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Check every candidate equation, catch both broken ones,
+              complete the pendulum derivation, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/physical-quantities">Physical Quantities &amp; Unit Analysis lesson</a></li>
+                <li><a href="../labs/quantities-units.html">Quantity &amp; Unit Analyzer lab</a> — units are dimensions wearing numbers</li>
+                <li><a href="/physics/curriculum">Full curriculum map</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

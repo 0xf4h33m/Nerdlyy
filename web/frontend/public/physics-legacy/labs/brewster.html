@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Brewster’s Angle Lab — tune the incidence angle on glass, water, diamond or a mystery medium until reflected and refracted rays sit at 90°: that is θp, with tan θp = n.">
+<title>Brewster’s Angle Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Brewster’s Angle Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Brewster’s Angle Lab — tune the incidence angle on glass, water, diamond or a mystery medium until reflected and refracted rays sit at 90°: that is θp, with tan θp = n.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Brewster’s Angle Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Brewster’s Angle Lab — tune the incidence angle on glass, water, diamond or a mystery medium until reflected and refracted rays sit at 90°: that is θp, with tan θp = n.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/brewster.js"></script>
+<script defer src="../js/labs/brewster.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Brewster’s Angle Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 8 · Physical Optics and Gravitational Waves</span>
+      </div>
+      <h1>Brewster’s Angle Lab</h1>
+      <p class="desc">Tune the incidence angle on glass or water until the reflected and refracted rays sit at 90° — that is θp, and tan θp = n measures the medium.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/brewster-law">Lesson: Brewster’s Law &amp; the Polarizing Angle</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Glance at a lake at a shallow angle and the glare off the water is blinding; through polarizing sunglasses it
+      vanishes. The reason is that <strong>reflected light is partially polarized</strong>. At most angles the
+      reflection prefers one field direction (the one perpendicular to the plane of incidence, the s-direction) over
+      the other (in-plane, p). Both reflectances are given by the Fresnel equations, and their imbalance grows with
+      angle — the <strong>degree of polarization</strong> of the reflected ray, P = (R<sub>s</sub> −
+      R<sub>p</sub>)/(R<sub>s</sub> + R<sub>p</sub>), climbs from zero at normal incidence toward a perfect 100%.</p>
+      <p>The angle where it reaches exactly 100% is the <strong>polarizing angle</strong> θ<sub>p</sub>. There the
+      p-reflectance dies to zero — the reflected ray is fully s-polarized — and something geometric happens: the
+      reflected and refracted rays sit at exactly <strong>90°</strong> to each other. Substitute that condition into
+      Snell’s law and out drops <strong>Brewster’s law</strong>, tan θ<sub>p</sub> = n₂/n₁, which from air reads
+      simply tan θ<sub>p</sub> = n. Glass (n = 1.5) polarizes at 56.3°, water (n = 1.33) at 53.1°, diamond at 67.5°.
+      Because measuring θ<sub>p</sub> is measuring n, a lamp, a protractor and a polarizing filter form a
+      <em>refractometer</em> — the challenge this lab hands you with its mystery medium.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Brewster’s law</span>tan θ<sub>p</sub> = n₂ / n₁&nbsp; (from air: tan θp = n)</div>
+        <div class="eq"><span class="what">The 90° geometry</span>at θp:&nbsp; θ<sub>i</sub> + θ<sub>r</sub> = 90°</div>
+        <div class="eq"><span class="what">Degree of polarization</span>P = (R<sub>s</sub> − R<sub>p</sub>) / (R<sub>s</sub> + R<sub>p</sub>)</div>
+        <div class="eq"><span class="what">Reference values</span>glass 1.5 → 56.31° · water 1.33 → 53.06° · diamond 2.42 → 67.53°</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> A flat interface between lossless non-magnetic dielectrics, with the
+        exact Fresnel intensity reflectances — no absorption, no surface films. The reflected ray is drawn with
+        s-polarization dots (field in and out of the page) whose density tracks the true polarization fraction; at
+        θ<sub>p</sub> the reflected intensity itself is weak, which is why the ray thins as it purifies.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Ray diagram of incidence, reflection and refraction at a dielectric interface with angle arcs and a polarization meter"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Polarization of the reflected ray</h3><span class="tiny muted">P = (Rs − Rp)/(Rs + Rp)</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of reflected-light polarization against incidence angle"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">The curve peaks at exactly 100% at θ<sub>p</sub>. The
+              marker follows your incidence slider; the dashed mint line on the canvas meter marks the peak.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Medium</span><span class="val" id="medium-val">glass</span></span>
+                <select class="select-input" id="medium" style="width:100%">
+                  <option value="glass" selected>Glass (n = 1.50)</option>
+                  <option value="water">Water (n = 1.33)</option>
+                  <option value="diamond">Diamond (n = 2.42)</option>
+                  <option value="mystery">Mystery medium (n hidden)</option>
+                </select>
+              </div>
+              <label class="field" for="theta"><span class="field-label"><span class="name">Incidence angle θi</span><span class="val" id="theta-val">45.0°</span></span>
+                <input type="range" id="theta" min="0" max="85" step="0.5" value="45"></label>
+              <div class="btn-row" style="margin-top:6px">
+                <button class="btn btn-ghost btn-sm" id="new-n" type="button">New mystery medium</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0">Run animates the travelling beams. The mystery medium’s
+              n and θp stay hidden until you predict them or switch media.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv"><div class="k">Refractive index n</div><div class="v" id="m-n">—</div></div>
+                <div class="kv hl"><div class="k">Polarizing angle θp = arctan n</div><div class="v" id="m-tp">—</div></div>
+                <div class="kv"><div class="k">Incidence angle θi</div><div class="v" id="m-theta">—</div></div>
+                <div class="kv"><div class="k">Refraction angle θr (Snell)</div><div class="v" id="m-tr">—</div></div>
+                <div class="kv"><div class="k">Angle reflected ↔ refracted</div><div class="v" id="m-angle">—</div></div>
+                <div class="kv"><div class="k">Reflected-light polarization</div><div class="v" id="m-pol">—</div></div>
+                <div class="kv"><div class="k">Reflected intensity (avg)</div><div class="v" id="m-rint">—</div></div>
+                <div class="kv"><div class="k">Fresnel components</div><div class="v" id="m-rp">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With glass selected, sweep θi slowly through 56° and watch the
+            reflected–refracted angle pass exactly 90° as the polarization meter hits 100% — that is θp. Check the
+            numbers: 180° − 56.31° − 33.69° = 90.00°. Then press <em>New mystery medium</em>, find its θp the same
+            way, and compute n = tan θp before checking yourself below.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Recommended settings: <strong>glass (n = 1.50) selected</strong>.
+              Work out the <strong>polarizing angle θp</strong> from tan θp = n, in degrees. For the mystery medium,
+              measure θp with the meter first — checking reveals n.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 56.3" aria-label="Predicted polarizing angle in degrees">
+                <span class="muted small">°</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Find θp for glass, water and diamond, solve at least one
+              mystery medium, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/brewster-law">Brewster’s Law &amp; the Polarizing Angle lesson</a></li>
+                <li><a href="../labs/polarization.html">Polarization Lab</a> — polarizer and analyzer bench</li>
+                <li><a href="../labs/malus-law.html">Malus’s Law Lab</a> — the cos²θ measurement</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

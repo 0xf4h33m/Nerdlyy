@@ -19,18 +19,19 @@ export default async function Page() {
   const { data: { user } } = await auth.auth.getUser();
   if (!user) redirect('/signin?next=/dashboard');
   const db = auth;
-  const [sessionsQuery, turnsQuery, recentQuery, profileQuery] = await Promise.all([
+  const [sessionsQuery, turnsQuery, recentQuery, profileQuery, adminQuery] = await Promise.all([
     db.from('nerdlyy_sessions').select('session_id,status,updated_at').eq('application_id', 'nerdlyy-web').eq('tenant_id', 'default').eq('user_id', user.id),
     db.from('nerdlyy_turns').select('turn_id', { count: 'exact', head: true }).eq('application_id', 'nerdlyy-web').eq('tenant_id', 'default').eq('user_id', user.id),
     db.from('nerdlyy_turns').select('turn_id,session_id,response,created_at').eq('application_id', 'nerdlyy-web').eq('tenant_id', 'default').eq('user_id', user.id).order('created_at', { ascending: false }).limit(8),
     db.from('nerdlyy_profiles').select('display_name').eq('user_id', user.id).maybeSingle(),
+    db.rpc('is_nerdlyy_admin'),
   ]);
   if (sessionsQuery.error || turnsQuery.error || recentQuery.error || profileQuery.error) throw new Error('Learning history could not be loaded.');
   const sessions = sessionsQuery.data ?? [];
   const recent = (recentQuery.data ?? []) as RecentTurn[];
   const shortName = profileQuery.data?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Learner';
   return <main className={styles.page}>
-    <header className={styles.header}><div><span className={styles.kicker}>YOUR LEARNING SPACE</span><h1>Welcome back, {shortName}.</h1><p>Your lessons stay here so you can pick up where you left off.</p></div><div className={styles.headerActions}><ThemeToggle /><Link href="/classroom" className={styles.primaryLink}>Continue learning <Sparkles size={16} /></Link><Link href="/profile" className={styles.profileLink}>Profile</Link><SignOutButton /></div></header>
+    <header className={styles.header}><div><span className={styles.kicker}>YOUR LEARNING SPACE</span><h1>Welcome back, {shortName}.</h1><p>Your lessons stay here so you can pick up where you left off.</p></div><div className={styles.headerActions}><ThemeToggle /><Link href="/classroom" className={styles.primaryLink}>Continue learning <Sparkles size={16} /></Link>{adminQuery.data === true && <Link href="/admin" className={styles.profileLink}>Admin</Link>}<Link href="/profile" className={styles.profileLink}>Profile</Link><SignOutButton /></div></header>
     <section className={styles.stats} aria-label="Learning summary">
       <article className={styles.stat}><span className={styles.statIcon}><MessageSquareText size={18} /></span><span className={styles.statLabel}>Lesson turns</span><strong>{turnsQuery.count ?? 0}</strong><span className={styles.statCaption}>Saved explanations and questions</span></article>
       <article className={styles.stat}><span className={styles.statIcon}><BookOpen size={18} /></span><span className={styles.statLabel}>Classroom sessions</span><strong>{sessions.length}</strong><span className={styles.statCaption}>Your learning conversations</span></article>

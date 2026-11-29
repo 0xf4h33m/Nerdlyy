@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../../src/lib/seo';
 import { ComputerCatalogPage } from '../../../src/features/computer/components/ComputerCatalogPage';
-export const metadata: Metadata = { title: 'Computer Science Curriculum · Nerdlyy', description: '10 modules and 35 detailed Python lessons.' };
+export const metadata = createSeoMetadata({ title: 'Computer Science Curriculum', description: 'Explore the PECTAA Grade 11 Computer Science and Entrepreneurship curriculum, with nine units and structured lessons.', path: '/computer' });
 export default function ComputerCurriculumPage() { return <ComputerCatalogPage />; }

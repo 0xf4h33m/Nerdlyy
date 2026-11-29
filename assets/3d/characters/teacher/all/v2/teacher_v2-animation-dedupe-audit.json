@@ -1,0 +1,217 @@
+{
+  "originalAnimationCount": 164,
+  "incomingAnimationCount": 58,
+  "duplicateClipsRemoved": 25,
+  "duplicateGroups": [
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Concept_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Concept_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Contrast_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Contrast_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Example_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Example_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Instruction_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Instruction_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Quick_Emphasis_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Quick_Emphasis_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Recap_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Recap_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Slow_Emphasis_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Slow_Emphasis_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Story_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Story_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Teacher_Speaking_Loops_Transition_Beat_Loop_V2_Facial",
+      "removed": [
+        "NOVA_Teacher_Speaking_Loops_Transition_Beat_Loop"
+      ],
+      "aliases": [],
+      "channelsPerClip": 180
+    },
+    {
+      "kept": "NOVA_Face_Teacher_Definition",
+      "removed": [
+        "NOVA_Face_Teacher_Concept",
+        "NOVA_Face_Teacher_Contrast",
+        "NOVA_Face_Teacher_Example",
+        "NOVA_Face_Teacher_Instruction",
+        "NOVA_Face_Teacher_Quick_Emphasis",
+        "NOVA_Face_Teacher_Recap",
+        "NOVA_Face_Teacher_Slow_Emphasis",
+        "NOVA_Face_Teacher_Story",
+        "NOVA_Face_Teacher_Transition"
+      ],
+      "aliases": [],
+      "channelsPerClip": 1
+    },
+    {
+      "kept": "NOVA_Idle_Loop_HandDynamics_Face",
+      "removed": [
+        "NOVA_Idle_Loop_Face"
+      ],
+      "aliases": [],
+      "channelsPerClip": 1
+    },
+    {
+      "kept": "NOVA_Point_Right_Face",
+      "removed": [
+        "NOVA_Point_Left_Face"
+      ],
+      "aliases": [],
+      "channelsPerClip": 1
+    },
+    {
+      "kept": "NOVA_Human_Step_Side_Right_Face",
+      "removed": [
+        "NOVA_Human_Step_Side_Left_Face"
+      ],
+      "aliases": [
+        {
+          "from": "NOVA_Human_Step_Side_Left_Face",
+          "to": "NOVA_Human_Step_Side_Right_Face"
+        }
+      ],
+      "channelsPerClip": 1
+    },
+    {
+      "kept": "NOVA_Human_Turn_InPlace_Right_90_Face",
+      "removed": [
+        "NOVA_Human_Turn_InPlace_Left_90_Face"
+      ],
+      "aliases": [
+        {
+          "from": "NOVA_Human_Turn_InPlace_Left_90_Face",
+          "to": "NOVA_Human_Turn_InPlace_Right_90_Face"
+        }
+      ],
+      "channelsPerClip": 1
+    },
+    {
+      "kept": "NOVA_Human_Walk_Forward_Cycle_Face",
+      "removed": [
+        "NOVA_Human_Walk_InPlace_Loop_Face"
+      ],
+      "aliases": [
+        {
+          "from": "NOVA_Human_Walk_InPlace_Loop_Face",
+          "to": "NOVA_Human_Walk_Forward_Cycle_Face"
+        }
+      ],
+      "channelsPerClip": 1
+    },
+    {
+      "kept": "NOVA_Teacher_Human_Point_Board_Upper_Right_Face",
+      "removed": [
+        "NOVA_Teacher_Human_Point_Board_Middle_Left_Face"
+      ],
+      "aliases": [
+        {
+          "from": "NOVA_Teacher_Human_Point_Board_Middle_Left_Face",
+          "to": "NOVA_Teacher_Human_Point_Board_Upper_Right_Face"
+        }
+      ],
+      "channelsPerClip": 1
+    }
+  ],
+  "removedNames": [
+    "NOVA_Teacher_Speaking_Loops_Concept_Beat_Loop",
+    "NOVA_Teacher_Speaking_Loops_Contrast_Beat_Loop",
+    "NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop",
+    "NOVA_Teacher_Speaking_Loops_Example_Beat_Loop",
+    "NOVA_Teacher_Speaking_Loops_Instruction_Beat_Loop",
+    "NOVA_Teacher_Speaking_Loops_Quick_Emphasis_Loop",
+    "NOVA_Teacher_Speaking_Loops_Recap_Beat_Loop",
+    "NOVA_Teacher_Speaking_Loops_Slow_Emphasis_Loop",
+    "NOVA_Teacher_Speaking_Loops_Story_Beat_Loop",
+    "NOVA_Teacher_Speaking_Loops_Transition_Beat_Loop",
+    "NOVA_Face_Teacher_Concept",
+    "NOVA_Face_Teacher_Contrast",
+    "NOVA_Face_Teacher_Example",
+    "NOVA_Face_Teacher_Instruction",
+    "NOVA_Face_Teacher_Quick_Emphasis",
+    "NOVA_Face_Teacher_Recap",
+    "NOVA_Face_Teacher_Slow_Emphasis",
+    "NOVA_Face_Teacher_Story",
+    "NOVA_Face_Teacher_Transition",
+    "NOVA_Idle_Loop_Face",
+    "NOVA_Point_Left_Face",
+    "NOVA_Human_Step_Side_Left_Face",
+    "NOVA_Human_Turn_InPlace_Left_90_Face",
+    "NOVA_Human_Walk_InPlace_Loop_Face",
+    "NOVA_Teacher_Human_Point_Board_Middle_Left_Face"
+  ],
+  "newMotionFaceAliases": [
+    {
+      "from": "NOVA_Human_Step_Side_Left_Face",
+      "to": "NOVA_Human_Step_Side_Right_Face"
+    },
+    {
+      "from": "NOVA_Human_Turn_InPlace_Left_90_Face",
+      "to": "NOVA_Human_Turn_InPlace_Right_90_Face"
+    },
+    {
+      "from": "NOVA_Human_Walk_InPlace_Loop_Face",
+      "to": "NOVA_Human_Walk_Forward_Cycle_Face"
+    },
+    {
+      "from": "NOVA_Teacher_Human_Point_Board_Middle_Left_Face",
+      "to": "NOVA_Teacher_Human_Point_Board_Upper_Right_Face"
+    }
+  ],
+  "finalAnimationCount": 197
+}

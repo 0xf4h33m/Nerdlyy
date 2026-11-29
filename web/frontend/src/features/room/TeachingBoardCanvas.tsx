@@ -4,6 +4,8 @@ import { renderSceneToSvg } from '@nerdlyy/renderer';
 import type { LessonVisual } from '@nerdlyy/brain';
 import { useEffect, useRef } from 'react';
 import styles from './ImmersiveRoom.module.css';
+import type { ClassroomPerformanceProfile } from './classroomPerformance';
+import { getMathRaster, latexToPlainText } from './mathRenderer';
 
 // Everything is authored in a stable 1600x900 space (the board is 16:9). The bitmap that goes
 // to the GPU is TEXTURE_SCALE times larger, so text stays crisp when the camera zooms in.
@@ -15,14 +17,13 @@ const TEXTURE_HEIGHT = Math.round(HEIGHT * TEXTURE_SCALE);
 
 // The lesson is part of the board, so its size is fixed relative to the board; the camera
 // scales and tilts both together.
-const BOARD_FONT_SCALE = 1;
+const BOARD_FONT_SCALE = 0.9;
 
-// The lesson is painted straight onto the classroom board: the room GLB's flat 7.6 m x 4.275 m
-// (16:9) screen mesh, which has a material of its own. As a texture on that mesh it is mapped
+// The lesson is painted straight onto the enlarged classroom board: the room GLB's flat
+// 8.208 m x 4.617 m (16:9) screen mesh, which has a material of its own. As a texture on that mesh it is mapped
 // by the GPU with the board's own perspective projection, so it lines up with the board's edges
 // and foreshortens exactly as the board does when the POV or zoom changes.
 const BOARD_MATERIAL = 'MAT_BOARD_SCREEN';
-const BOARD_PUBLISH_INTERVAL_MS = 32;
 const BOARD_ATTACH_RETRIES = 180;
 type BoardTexture = { source: { element?: HTMLCanvasElement; update: () => void } };
 
@@ -46,12 +47,18 @@ type BoardCanvasProps = {
   text: string;
   busy: boolean;
   visuals: LessonVisual[];
+  pageIndex: number;
+  onPageCountChange?: (pageCount: number, busy: boolean) => void;
+  performanceProfile: ClassroomPerformanceProfile;
 };
 
-type BoardFrame = {
-  text: string;
-  busy: boolean;
-  visuals: LessonVisual[];
+type BoardFrame = BoardCanvasProps;
+
+type BoardPage = {
+  start: number;
+  end: number;
+  prefix: string;
+  suffix: string;
 };
 
 type LoadedVisual = {
@@ -62,16 +69,17 @@ type LoadedVisual = {
 
 // Renders nothing visible. This canvas is the drawing surface for the board texture, and it
 // sits inside <model-viewer> so the texture binding can find the viewer it belongs to.
-export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
+export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCountChange, performanceProfile }: BoardCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const frame = useRef<BoardFrame>({ text, busy, visuals });
+  const frame = useRef<BoardFrame>({ text, busy, visuals, pageIndex, onPageCountChange, performanceProfile });
   const loadedVisuals = useRef<LoadedVisual[]>([]);
+  const pages = useRef<BoardPage[]>([{ start: 0, end: 0, prefix: '', suffix: '' }]);
   const repaint = useRef<() => void>(() => undefined);
   const publishFrame = useRef<() => void>(() => undefined);
 
   useEffect(() => {
-    frame.current = { text, busy, visuals };
-  }, [text, busy, visuals]);
+    frame.current = { text, busy, visuals, pageIndex, onPageCountChange, performanceProfile };
+  }, [text, busy, visuals, pageIndex, onPageCountChange, performanceProfile]);
 
   useEffect(() => {
     let disposed = false;
@@ -110,44 +118,182 @@ export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
     const context = element?.getContext('2d', { alpha: false });
     if (!element || !context) return;
 
-    let visibleCharacters = 0;
+    const measureCanvas = document.createElement('canvas');
+    measureCanvas.width = 1;
+    measureCanvas.height = 1;
+    const measureContext = measureCanvas.getContext('2d');
+    if (!measureContext) return;
+
+    let visibleGraphemes = 0;
+    let visibleUtf16Length = 0;
     let previousText = '';
+    let previousLayoutText = '';
+    let previousVisualCount = -1;
+    let graphemes: string[] = [];
+    let revealProgress = 0;
+    let punctuationPause = 0;
     let previousTime = performance.now();
     let animationFrame = 0;
     let lastPublish = -Infinity;
+    let lastReportedPageCount = 0;
+    let lastLayoutAt = -Infinity;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const handleMathReady = () => {
+      lineLayoutCache.clear();
+      lastLayoutAt = -Infinity;
+      repaint.current();
+    };
 
     const draw = (now: number) => {
       animationFrame = 0;
-      // Re-applied every frame: resetting a canvas (context loss, resize) clears its transform,
-      // and the board must never silently fall back to drawing at the wrong scale.
+      const current = frame.current;
+      const hasRecentVisuals = loadedVisuals.current.some((visual) => now - visual.readyAt < 700);
+      const publishInterval = current.performanceProfile.boardPublishIntervalMs;
+      const layoutInterval = current.performanceProfile.boardLayoutIntervalMs;
+      const isRevealing = visibleGraphemes < graphemes.length;
+      const busyCursorOnly = current.busy && !isRevealing && !hasRecentVisuals;
+      const activePublishInterval = busyCursorOnly
+        ? Math.max(180, publishInterval)
+        : publishInterval;
+      const revealIsActive = isRevealing || hasRecentVisuals || current.busy;
+
+      // The GPU board texture is only published every 32 ms. Avoid repainting the same
+      // 2048x1152 source canvas on the intervening browser frames: the physical board
+      // cannot display those discarded intermediate paints anyway. This preserves the
+      // existing texture resolution and visible refresh cadence while reducing main-thread
+      // canvas work by roughly half during streamed text and visual reveals.
+      if (revealIsActive && now - lastPublish < activePublishInterval) {
+        animationFrame = requestAnimationFrame(draw);
+        return;
+      }
+
+      const boardFrameStartedAt = performance.now();
+
+      // Re-applied every rendered frame: resetting a canvas (context loss, resize) clears
+      // its transform, and the board must never silently fall back to drawing at the wrong scale.
       context.setTransform(TEXTURE_SCALE, 0, 0, TEXTURE_SCALE, 0, 0);
 
-      const current = frame.current;
-      if (current.text !== previousText && !current.text.startsWith(previousText)) {
-        visibleCharacters = 0;
+      if (current.text !== previousText) {
+        const isAppendedStreamChunk = current.text.startsWith(previousText);
+        if (isAppendedStreamChunk) {
+          // Only the trailing grapheme can be extended by newly streamed code points
+          // (combining marks, variation selectors, regional indicators, or ZWJ emoji).
+          // Keep the stable prefix and re-segment that tail plus the new chunk.
+          const oldGraphemes = graphemes;
+          const oldVisibleCount = visibleGraphemes;
+          const resegmentFrom = Math.max(0, oldGraphemes.length - 1);
+          const stablePrefix = oldGraphemes.slice(0, resegmentFrom);
+          const appendedText = current.text.slice(previousText.length);
+          const trailingText = oldGraphemes.slice(resegmentFrom).join('') + appendedText;
+          graphemes = [...stablePrefix, ...splitGraphemes(trailingText)];
+
+          // Preserve the visible prefix and reconcile only its final grapheme.
+          // This avoids an O(total answer length) offset rebuild for every token delta.
+          const previousVisibleLast = oldGraphemes[oldVisibleCount - 1] ?? '';
+          const stableVisibleCount = Math.max(0, oldVisibleCount - 1);
+          visibleGraphemes = Math.min(oldVisibleCount, graphemes.length);
+          visibleUtf16Length = Math.max(0, visibleUtf16Length - previousVisibleLast.length);
+          for (let index = stableVisibleCount; index < visibleGraphemes; index += 1) {
+            visibleUtf16Length += graphemes[index]?.length ?? 0;
+          }
+        } else {
+          // A replacement answer starts a fresh reveal and resets pagination progress.
+          graphemes = splitGraphemes(current.text);
+          visibleGraphemes = 0;
+          visibleUtf16Length = 0;
+          revealProgress = 0;
+          punctuationPause = 0;
+        }
+        previousText = current.text;
       }
-      const delta = Math.min(80, Math.max(0, now - previousTime));
+
+      const layoutChanged = current.text !== previousLayoutText
+        || loadedVisuals.current.length !== previousVisualCount;
+      const shouldReflow = layoutChanged && (
+        now - lastLayoutAt >= layoutInterval
+        || !current.busy
+        || loadedVisuals.current.length !== previousVisualCount
+        || current.text.endsWith('\n')
+      );
+      if (shouldReflow) {
+        // Pagination measures against the same typography and available width used to draw the
+        // live board. Text is never scaled down to force a long explanation onto one surface.
+        pages.current = paginateBoardText(
+          measureContext,
+          current.text,
+          loadedVisuals.current.length > 0 ? 780 : WIDTH - 200,
+          HEIGHT - 112,
+          handleMathReady,
+        );
+        previousLayoutText = current.text;
+        previousVisualCount = loadedVisuals.current.length;
+        lastLayoutAt = now;
+        if (pages.current.length !== lastReportedPageCount) {
+          lastReportedPageCount = pages.current.length;
+          current.onPageCountChange?.(lastReportedPageCount, current.busy);
+        }
+      }
+
+      const delta = Math.min(64, Math.max(0, now - previousTime));
       previousTime = now;
-      previousText = current.text;
-      visibleCharacters = Math.min(current.text.length, visibleCharacters + delta * 0.095);
+      if (prefersReducedMotion || current.performanceProfile.prefersReducedMotion) {
+        visibleGraphemes = graphemes.length;
+        visibleUtf16Length = current.text.length;
+      } else if (visibleGraphemes < graphemes.length) {
+        punctuationPause = Math.max(0, punctuationPause - delta);
+        if (punctuationPause === 0) {
+          // A calm handwriting-like pace. Brief pauses after punctuation let each idea land
+          // without making streamed answers feel sluggish.
+          revealProgress += (delta / 1000) * current.performanceProfile.boardRevealGraphemesPerSecond;
+          while (revealProgress >= 1 && visibleGraphemes < graphemes.length) {
+            const glyph = graphemes[visibleGraphemes] ?? '';
+            visibleGraphemes += 1;
+            visibleUtf16Length += glyph.length;
+            revealProgress -= 1;
+            if (/[.!?]/u.test(glyph)) punctuationPause += 35;
+            else if (/[,;:]/u.test(glyph)) punctuationPause += 15;
+            if (punctuationPause > 0) break;
+          }
+        }
+      }
+
+      const pageIndex = Math.min(Math.max(0, current.pageIndex), pages.current.length - 1);
+      const page = pages.current[pageIndex] ?? pages.current[0]!;
+      const pageEnd = Math.max(page.start, Math.min(page.end, visibleUtf16Length));
+      const pageText = page.prefix + (visibleUtf16Length > page.start
+        ? current.text.slice(page.start, pageEnd)
+        : '') + page.suffix;
+      const isLatestPage = pageIndex === pages.current.length - 1;
 
       drawBoard(
         context,
-        current.text.slice(0, Math.floor(visibleCharacters)),
-        current.busy,
+        pageText,
+        isLatestPage && (current.busy || isRevealing),
         loadedVisuals.current,
         now,
         BOARD_FONT_SCALE,
+        pageIndex + 1,
+        pages.current.length,
+        handleMathReady,
       );
 
       const visualsFading = loadedVisuals.current.some((visual) => now - visual.readyAt < 700);
-      const animating = current.busy || visibleCharacters < current.text.length || visualsFading;
+      const animating = current.busy || isRevealing || visualsFading;
       // Uploading a texture is the expensive part, so copy to the board at ~30fps while the
       // writing animates, and always on the final frame so the settled text is exact.
-      if (!animating || now - lastPublish >= BOARD_PUBLISH_INTERVAL_MS) {
+      if (!animating || now - lastPublish >= activePublishInterval) {
         publishFrame.current();
         lastPublish = now;
       }
+
+      // Attribute canvas/layout/texture work to the board instead of incorrectly
+      // lowering 3D quality when the main-thread board renderer is the bottleneck.
+      const room = element.closest('[data-nerdlyy-room]') as HTMLElement | null;
+      if (room) {
+        room.dataset.boardFrameMs = (performance.now() - boardFrameStartedAt).toFixed(2);
+        room.dataset.boardFrameAt = now.toFixed(2);
+      }
+
       if (animating) animationFrame = requestAnimationFrame(draw);
     };
 
@@ -156,14 +302,23 @@ export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
     };
     repaint.current();
 
+    let disposed = false;
+    void document.fonts?.ready.then(() => {
+      if (disposed) return;
+      lineLayoutCache.clear();
+      monoLayoutCache.clear();
+      repaint.current();
+    });
+
     return () => {
+      disposed = true;
       cancelAnimationFrame(animationFrame);
     };
   }, []);
 
   useEffect(() => {
     repaint.current();
-  }, [text, busy, visuals]);
+  }, [text, busy, visuals, pageIndex, onPageCountChange, performanceProfile]);
 
 
   // Bind the live canvas to the room's board material. The GLB includes a placeholder
@@ -183,6 +338,7 @@ export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
     let baseColorSlot: BoardMaterial['pbrMetallicRoughness']['baseColorTexture'] = null;
     let emissiveSlot: BoardMaterial['emissiveTexture'] = null;
     let texture: BoardTexture | undefined;
+    let pendingTexture: BoardTexture | undefined;
     let target: HTMLCanvasElement | undefined;
     let targetContext: CanvasRenderingContext2D | null = null;
 
@@ -218,7 +374,11 @@ export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
         return;
       }
 
-      const boardTexture = viewer.createCanvasTexture();
+      // Reuse the same pending CanvasTexture across attachment retries. Creating a
+      // new Three.js texture on every RAF retry needlessly allocates wrappers and
+      // can retain GPU resources on browsers that defer texture disposal.
+      const boardTexture = pendingTexture ?? viewer.createCanvasTexture();
+      pendingTexture = boardTexture;
       const element = boardTexture.source.element;
       if (!element) {
         retryOrFail('The board texture did not expose a canvas source');
@@ -285,7 +445,340 @@ export function TeachingBoardCanvas({ text, busy, visuals }: BoardCanvasProps) {
   );
 }
 
-function drawBoard(context: CanvasRenderingContext2D, text: string, busy: boolean, visuals: LoadedVisual[], now: number, fontScale: number): void {
+const graphemeSegmenter = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : null;
+
+function splitGraphemes(text: string): string[] {
+  if (graphemeSegmenter) {
+    return Array.from(graphemeSegmenter.segment(text), (part) => part.segment);
+  }
+  // Array.from at least keeps UTF-16 surrogate pairs together on older browsers.
+  return Array.from(text);
+}
+
+function paginateBoardText(
+  context: CanvasRenderingContext2D,
+  source: string,
+  maxWidth: number,
+  maxHeight: number,
+  onMathReady: () => void = () => undefined,
+): BoardPage[] {
+  if (!source.trim()) return [{ start: 0, end: 0, prefix: '', suffix: '' }];
+
+  const lines = source.split('\n');
+  const offsets: number[] = [];
+  let offset = 0;
+  for (const line of lines) {
+    offsets.push(offset);
+    offset += line.length + 1;
+  }
+
+  const pages: BoardPage[] = [];
+  let current: BoardPage | null = null;
+  const fits = (page: BoardPage): boolean => {
+    const candidate = page.prefix + source.slice(page.start, page.end) + page.suffix;
+    return drawLessonText(context, candidate, 120, 72, maxWidth, maxHeight, 1, true, onMathReady).fits;
+  };
+  const flush = (): void => {
+    if (current) pages.push(current);
+    current = null;
+  };
+  const appendNormalRange = (start: number, end: number): void => {
+    if (end <= start) return;
+    const candidate: BoardPage = current
+      ? { ...current, end }
+      : { start, end, prefix: '', suffix: '' };
+    if (fits(candidate)) {
+      current = candidate;
+      return;
+    }
+    flush();
+    const standalone = { start, end, prefix: '', suffix: '' };
+    if (fits(standalone)) {
+      current = standalone;
+      return;
+    }
+
+    // A single exceptionally long paragraph is word-wrapped into independent page units.
+    // Source offsets are retained so the writing animation still reveals the original text.
+    const lineText = source.slice(start, end);
+    const tokens = [...lineText.matchAll(/\S+\s*/gu)];
+    const maxChars = Math.max(30, Math.floor(maxWidth / 17));
+    let chunkStart = start;
+    let chunkEnd = start;
+    let chunkLength = 0;
+    for (const token of tokens) {
+      const tokenStart = start + (token.index ?? 0);
+      const tokenEnd = tokenStart + token[0].length;
+
+      // A single URL, hash, generated identifier, or CJK run can itself exceed a
+      // page-width chunk. Split oversized tokens at grapheme boundaries instead
+      // of letting one unbreakable token become a page taller than the board.
+      if (token[0].length > maxChars) {
+        if (chunkEnd > chunkStart) appendWrappedChunk(chunkStart, chunkEnd);
+        let partStart = tokenStart;
+        let partLength = 0;
+        let sourceOffset = 0;
+        for (const glyph of splitGraphemes(token[0])) {
+          if (partLength >= maxChars) {
+            appendWrappedChunk(partStart, tokenStart + sourceOffset);
+            partStart = tokenStart + sourceOffset;
+            partLength = 0;
+          }
+          sourceOffset += glyph.length;
+          partLength += 1;
+        }
+        if (partStart < tokenEnd) appendWrappedChunk(partStart, tokenEnd);
+        chunkStart = tokenEnd;
+        chunkEnd = tokenEnd;
+        chunkLength = 0;
+        continue;
+      }
+
+      if (chunkLength > 0 && chunkLength + token[0].length > maxChars) {
+        appendWrappedChunk(chunkStart, chunkEnd);
+        chunkStart = tokenStart;
+        chunkLength = 0;
+      }
+      chunkEnd = tokenEnd;
+      chunkLength += token[0].length;
+    }
+    if (chunkEnd > chunkStart) appendWrappedChunk(chunkStart, chunkEnd);
+    if (!tokens.length) appendWrappedChunk(start, end);
+  };
+  const appendWrappedChunk = (start: number, end: number): void => {
+    const chunk: BoardPage = { start, end, prefix: '', suffix: '' };
+    if (current) {
+      const candidate = { ...current, end };
+      if (fits(candidate)) {
+        current = candidate;
+        return;
+      }
+      flush();
+    }
+    current = chunk;
+  };
+
+  let lineIndex = 0;
+  while (lineIndex < lines.length) {
+    const trimmed = lines[lineIndex]!.trim();
+    if (!trimmed) {
+      lineIndex += 1;
+      continue;
+    }
+
+    const mathOpener = trimmed === '$$' ? '$$' : trimmed === '\\[' ? '\\[' : null;
+    if (mathOpener) {
+      const mathCloser = mathOpener === '$$' ? '$$' : '\\]';
+      let closingIndex = lineIndex + 1;
+      while (closingIndex < lines.length && lines[closingIndex]!.trim() !== mathCloser) {
+        closingIndex += 1;
+      }
+      const hasClosing = closingIndex < lines.length;
+      const blockEndLine = hasClosing ? closingIndex : lines.length - 1;
+      const fullStart = offsets[lineIndex]!;
+      const fullEnd = offsets[blockEndLine]! + lines[blockEndLine]!.length;
+      const fullBlock: BoardPage = { start: fullStart, end: fullEnd, prefix: '', suffix: '' };
+      const candidate: BoardPage = current ? { ...current, end: fullEnd } : fullBlock;
+      if (fits(candidate)) {
+        current = candidate;
+        lineIndex = hasClosing ? closingIndex + 1 : lines.length;
+        continue;
+      }
+      flush();
+
+      // Display math travels as a complete block. If it is tall, each page receives
+      // its own opening/closing markers so the renderer never stays in math mode.
+      const prefix = lines[lineIndex]! + '\n';
+      const suffix = '\n' + mathCloser;
+      let mathPage: BoardPage | null = null;
+      for (let bodyLine = lineIndex + 1; bodyLine < blockEndLine; bodyLine += 1) {
+        const start = offsets[bodyLine]!;
+        const end = start + lines[bodyLine]!.length;
+        const next: BoardPage = mathPage
+          ? { ...mathPage, end }
+          : { start, end, prefix, suffix };
+        if (fits(next)) {
+          mathPage = next;
+        } else {
+          if (mathPage) pages.push(mathPage);
+          mathPage = { start, end, prefix, suffix };
+        }
+      }
+      if (mathPage) pages.push(mathPage);
+      else pages.push({ start: fullStart, end: fullEnd, prefix: '', suffix: '' });
+      lineIndex = hasClosing ? closingIndex + 1 : lines.length;
+      continue;
+    }
+
+    const fence = trimmed.match(/^```([\w-]*)\s*$/u);
+    if (fence) {
+      let closingIndex = lineIndex + 1;
+      while (closingIndex < lines.length && !/^```\s*$/u.test(lines[closingIndex]!.trim())) {
+        closingIndex += 1;
+      }
+      const blockEndLine = closingIndex < lines.length ? closingIndex : lines.length - 1;
+      const fullStart = offsets[lineIndex]!;
+      const fullEnd = offsets[blockEndLine]! + lines[blockEndLine]!.length;
+      const fullBlock: BoardPage = { start: fullStart, end: fullEnd, prefix: '', suffix: '' };
+      const candidate: BoardPage = current
+        ? { ...current, end: fullEnd }
+        : fullBlock;
+      if (fits(candidate)) {
+        current = candidate;
+        lineIndex = closingIndex < lines.length ? closingIndex + 1 : lines.length;
+        continue;
+      }
+      flush();
+
+      // A long code fence becomes several complete code pages. Each page gets its own
+      // fence wrapper, so syntax and indentation remain intact across a page turn.
+      const bodyStartLine = lineIndex + 1;
+      const bodyEndLine = closingIndex;
+      const prefix = lines[lineIndex]! + '\n';
+      const suffix = '\n```';
+      const appendOversizedCodeLine = (start: number, end: number): void => {
+        const glyphs = splitGraphemes(source.slice(start, end));
+        const glyphOffsets = [0];
+        for (const glyph of glyphs) {
+          glyphOffsets.push(glyphOffsets[glyphOffsets.length - 1]! + glyph.length);
+        }
+
+        // Estimate a safe chunk from the code font's character width and available
+        // board rows. The real canvas fit test below is authoritative and can shrink
+        // the chunk further for unusual fonts, narrow visual layouts, or wide glyphs.
+        const charsPerRow = Math.max(24, Math.floor((maxWidth - 36) / (26 * 0.62)));
+        const rowsPerPage = Math.max(2, Math.floor((maxHeight - 28) / (26 * 1.35)));
+        const estimatedChunkSize = Math.max(48, Math.floor(charsPerRow * rowsPerPage * 0.82));
+        let glyphStart = 0;
+
+        while (glyphStart < glyphs.length) {
+          let glyphCount = Math.min(estimatedChunkSize, glyphs.length - glyphStart);
+          let chunk: BoardPage | null = null;
+
+          while (glyphCount >= 1) {
+            const chunkStart = start + glyphOffsets[glyphStart]!;
+            const chunkEnd = start + glyphOffsets[glyphStart + glyphCount]!;
+            const candidate: BoardPage = { start: chunkStart, end: chunkEnd, prefix, suffix };
+            if (fits(candidate)) {
+              chunk = candidate;
+              break;
+            }
+            glyphCount = Math.floor(glyphCount * 0.75);
+          }
+
+          // A single grapheme is always narrower and shorter than a full code page.
+          // Keep a defensive fallback so unusual emoji/font metrics cannot drop source text.
+          if (!chunk) {
+            const chunkStart = start + glyphOffsets[glyphStart]!;
+            const chunkEnd = start + glyphOffsets[glyphStart + 1]!;
+            chunk = { start: chunkStart, end: chunkEnd, prefix, suffix };
+            glyphCount = 1;
+          }
+
+          pages.push(chunk);
+          glyphStart += glyphCount;
+        }
+      };
+
+      let codePage: BoardPage | null = null;
+      for (let bodyLine = bodyStartLine; bodyLine < bodyEndLine; bodyLine += 1) {
+        const start = offsets[bodyLine]!;
+        const end = start + lines[bodyLine]!.length;
+        const next: BoardPage = codePage
+          ? { ...codePage, end }
+          : { start, end, prefix, suffix };
+        if (fits(next)) {
+          codePage = next;
+        } else {
+          if (codePage) {
+            pages.push(codePage);
+            codePage = null;
+          }
+
+          const singleLine: BoardPage = { start, end, prefix, suffix };
+          if (fits(singleLine)) {
+            codePage = singleLine;
+          } else {
+            appendOversizedCodeLine(start, end);
+          }
+        }
+      }
+      if (codePage) pages.push(codePage);
+      else pages.push({ start: fullStart, end: fullEnd, prefix: '', suffix: '' });
+      lineIndex = closingIndex < lines.length ? closingIndex + 1 : lines.length;
+      continue;
+    }
+
+    if (isAsciiDiagramLine(trimmed)) {
+      const firstDiagramLine = lineIndex;
+      while (lineIndex < lines.length && lines[lineIndex]!.trim()
+        && isAsciiDiagramLine(lines[lineIndex]!.trim())
+        && !/^```[\w-]*\s*$/u.test(lines[lineIndex]!.trim())) {
+        lineIndex += 1;
+      }
+      const lastDiagramLine = lineIndex - 1;
+      if (lastDiagramLine > firstDiagramLine) {
+        const start = offsets[firstDiagramLine]!;
+        const end = offsets[lastDiagramLine]! + lines[lastDiagramLine]!.length;
+        const candidate: BoardPage = current ? { ...current, end } : { start, end, prefix: '', suffix: '' };
+        if (fits(candidate)) {
+          current = candidate;
+          continue;
+        }
+        flush();
+
+        // Keep diagram rows together when possible; oversized diagrams continue
+        // as diagram pages rather than being flattened into ordinary prose.
+        let diagramPage: BoardPage | null = null;
+        for (let diagramLine = firstDiagramLine; diagramLine <= lastDiagramLine; diagramLine += 1) {
+          const rowStart = offsets[diagramLine]!;
+          const rowEnd = rowStart + lines[diagramLine]!.length;
+          const next: BoardPage = diagramPage
+            ? { ...diagramPage, end: rowEnd }
+            : { start: rowStart, end: rowEnd, prefix: '', suffix: '' };
+          if (fits(next)) {
+            diagramPage = next;
+          } else {
+            if (diagramPage) pages.push(diagramPage);
+            diagramPage = { start: rowStart, end: rowEnd, prefix: '', suffix: '' };
+          }
+        }
+        if (diagramPage) pages.push(diagramPage);
+        continue;
+      }
+    }
+
+    const firstLine = lineIndex;
+    while (lineIndex < lines.length && lines[lineIndex]!.trim()
+      && !/^```[\w-]*\s*$/u.test(lines[lineIndex]!.trim())
+      && lines[lineIndex]!.trim() !== '$$'
+      && lines[lineIndex]!.trim() !== '\\['
+      && !isAsciiDiagramLine(lines[lineIndex]!.trim())) {
+      lineIndex += 1;
+    }
+    const start = offsets[firstLine]!;
+    const lastLine = lineIndex - 1;
+    const end = offsets[lastLine]! + lines[lastLine]!.length;
+    appendNormalRange(start, end);
+  }
+
+  flush();
+  return pages.length ? pages : [{ start: 0, end: source.length, prefix: '', suffix: '' }];
+}
+
+function drawBoard(
+  context: CanvasRenderingContext2D,
+  text: string,
+  busy: boolean,
+  visuals: LoadedVisual[],
+  now: number,
+  fontScale: number,
+  pageNumber: number,
+  pageCount: number,
+  onMathReady: () => void = () => undefined,
+): void {
   // Painted edge to edge: this plate becomes the whole lit surface of the classroom board.
   const gradient = context.createLinearGradient(0, 0, 0, HEIGHT);
   gradient.addColorStop(0, '#162D4B');
@@ -300,22 +793,36 @@ function drawBoard(context: CanvasRenderingContext2D, text: string, busy: boolea
   context.lineJoin = 'round';
   context.lineCap = 'round';
 
+  if (pageCount > 1) {
+    context.textAlign = 'right';
+    context.fillStyle = '#91a9c3';
+    context.font = "600 18px 'Inter Variable', Inter, system-ui, sans-serif";
+    context.fillText('BOARD  ' + pageNumber + ' / ' + pageCount, WIDTH - 70, 42);
+    context.textAlign = 'left';
+  }
+
   const hasText = text.trim().length > 0;
   const visualArea = visuals.length > 0;
-  const left = 120;
-  const top = 72;
-  const textWidth = visualArea ? 730 : WIDTH - left * 2;
+  const left = 100;
+  const top = 64;
+  const textWidth = visualArea ? 780 : WIDTH - left * 2;
 
   if (!hasText) {
     drawWelcome(context, busy, now, fontScale);
   } else {
-    const cursor = drawLessonText(context, text, left, top, textWidth, HEIGHT - top - 72, fontScale);
-    if (busy && Math.floor(now / 460) % 2 === 0) {
-      context.fillStyle = '#FF6B50';
+    const cursor = drawLessonText(context, text, left, top, textWidth, HEIGHT - top - 64, fontScale, false, onMathReady);
+    if (busy) {
+      // Keep a soft ink cursor visible until the final glyph is on the board, even if
+      // the AI stream has already completed. A slow pulse feels less mechanical than blinking.
+      const pulse = 0.72 + Math.sin(now / 210) * 0.16;
+      context.globalAlpha = pulse;
+      context.fillStyle = '#FF8B73';
       context.shadowColor = '#FF6B50';
-      context.shadowBlur = 14;
-      context.fillRect(cursor.x, cursor.y, 5 * fontScale, 40 * fontScale);
+      context.shadowBlur = 18;
+      roundRect(context, cursor.x + 1, cursor.y + 2, 4 * fontScale, 38 * fontScale, 2 * fontScale);
+      context.fill();
       context.shadowBlur = 0;
+      context.globalAlpha = 1;
     }
   }
 
@@ -334,16 +841,16 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
   context.fillStyle = `rgba(216, 229, 244, ${busy ? 0.68 : pulse})`;
   context.shadowColor = '#8DB5F4';
   context.shadowBlur = compact ? 10 : 18;
-  context.font = '600 ' + titleSize + 'px Inter, system-ui, sans-serif';
+  context.font = "600 " + titleSize + "px 'Inter Variable', Inter, system-ui, sans-serif";
   context.fillText(
-    busy ? 'Teacher IS THINKING' : 'What would you like to understand?',
+    busy ? 'NOVA IS THINKING' : 'What would you like to understand?',
     WIDTH / 2,
     titleY,
     WIDTH - (compact ? 160 : 180),
   );
   context.shadowBlur = 0;
   context.fillStyle = '#9aafc4';
-  context.font = subtitleSize + 'px Inter, system-ui, sans-serif';
+  context.font = subtitleSize + "px 'Inter Variable', Inter, system-ui, sans-serif";
   context.fillText(
     busy ? 'Your lesson is on its way' : 'Ask Teacher a question to begin your lesson',
     WIDTH / 2,
@@ -359,7 +866,17 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
   context.textAlign = 'left';
 }
 
-function drawLessonText(context: CanvasRenderingContext2D, text: string, left: number, top: number, maxWidth: number, maxHeight: number, fontScale: number): { x: number; y: number } {
+function drawLessonText(
+  context: CanvasRenderingContext2D,
+  text: string,
+  left: number,
+  top: number,
+  maxWidth: number,
+  maxHeight: number,
+  fontScale: number,
+  measureOnly = false,
+  onMathReady: () => void = () => undefined,
+): { x: number; y: number; fits: boolean } {
   let y = top;
   let lastX = left;
   let mathMode = false;
@@ -368,16 +885,7 @@ function drawLessonText(context: CanvasRenderingContext2D, text: string, left: n
   const lines = text.split(/\r?\n/u);
   const bottom = top + maxHeight;
 
-  const ensureSpace = (needed: number): boolean => {
-    if (y + needed > bottom) {
-      context.shadowBlur = 0;
-      context.fillStyle = '#9bb2c8';
-      context.font = (28 * fontScale) + 'px Inter, system-ui, sans-serif';
-      context.fillText('Continue reading in the lesson panel', left, bottom - 34 * fontScale);
-      return false;
-    }
-    return true;
-  };
+  const ensureSpace = (needed: number): boolean => y + needed <= bottom;
 
   for (let i = 0; i < lines.length; i += 1) {
     const rawLine = lines[i]!;
@@ -422,8 +930,8 @@ function drawLessonText(context: CanvasRenderingContext2D, text: string, left: n
         j += 1;
       }
       if (block.length >= 2) {
-        const result = drawMonoBlock(context, block, left, y, maxWidth, bottom, true, fontScale);
-        if (!result.ok) return { x: lastX, y: bottom - 28 };
+        const result = drawMonoBlock(context, block, left, y, maxWidth, bottom, true, fontScale, measureOnly);
+        if (!result.ok) return { x: lastX, y: bottom - 28, fits: false };
         y = result.y + 16 * fontScale;
         lastX = left + 20;
         i = j - 1;
@@ -441,8 +949,8 @@ function drawLessonText(context: CanvasRenderingContext2D, text: string, left: n
         block.push(next);
         j += 1;
       }
-      const result = drawMonoBlock(context, block, left, y, maxWidth, bottom, codeLang === 'diagram' || codeLang === 'ascii', fontScale);
-      if (!result.ok) return { x: lastX, y: bottom - 28 };
+      const result = drawMonoBlock(context, block, left, y, maxWidth, bottom, codeLang === 'diagram' || codeLang === 'ascii', fontScale, measureOnly);
+      if (!result.ok) return { x: lastX, y: bottom - 28, fits: false };
       y = result.y + 12 * fontScale;
       lastX = left + 20;
       i = j - 1;
@@ -451,15 +959,20 @@ function drawLessonText(context: CanvasRenderingContext2D, text: string, left: n
 
     const heading = trimmed.match(/^(#{1,3})\s+(.+)$/u);
     const bullet = trimmed.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.*)$/u);
-    const source = heading?.[2] ?? bullet?.[1] ?? trimmed;
-    const fontSize = (heading ? (heading[1]!.length === 1 ? 52 : heading[1]!.length === 2 ? 42 : 36) : mathMode ? 40 : 34) * fontScale;
+    const displayMath = trimmed.match(/^\$\$([\s\S]+)\$\$$/u)
+      ?? trimmed.match(/^\\\[([\s\S]+)\\\]$/u);
+    const source = displayMath?.[1] ?? heading?.[2] ?? bullet?.[1] ?? trimmed;
+    const isMathLine = mathMode || Boolean(displayMath);
+    const fontSize = (heading ? (heading[1]!.length === 1 ? 52 : heading[1]!.length === 2 ? 42 : 36) : isMathLine ? 40 : 34) * fontScale;
     const indent = bullet ? 40 * fontScale : 0;
-    const family = mathMode ? 'Georgia, "Times New Roman", serif' : 'Inter, system-ui, sans-serif';
+    const family = isMathLine
+      ? 'Georgia, "Times New Roman", serif'
+      : "'Inter Variable', Inter, system-ui, sans-serif";
     const weight = heading ? '650' : '400';
 
-    if (!ensureSpace(fontSize + 8 * fontScale)) return { x: lastX, y: bottom - 28 };
+    if (!ensureSpace(fontSize + 8 * fontScale)) return { x: lastX, y: bottom - 28, fits: false };
 
-    if (bullet) {
+    if (bullet && !measureOnly) {
       context.shadowBlur = 0;
       context.fillStyle = '#FF6B50';
       context.beginPath();
@@ -468,64 +981,149 @@ function drawLessonText(context: CanvasRenderingContext2D, text: string, left: n
     }
 
     // Draw with inline bold/italic segments
-    const segments = parseInlineMarkdown(source);
-    const wrappedRows = wrapSegments(context, segments, maxWidth - indent, `${weight} ${fontSize}px ${family}`);
+    const cacheKey = `${fontSize}| ${indent}| ${maxWidth}| ${isMathLine ? 1 : 0}| ${weight}| ${family}| ${source}`;
+    let wrappedRows = lineLayoutCache.get(cacheKey);
+    if (!wrappedRows) {
+      const segments: TextSegment[] = isMathLine
+        ? [{ text: source, math: true, display: true }]
+        : parseInlineMarkdown(source);
+      wrappedRows = wrapSegments(context, segments, maxWidth - indent, `${weight} ${fontSize}px ${family}`, onMathReady);
+      if (lineLayoutCache.size >= 512) {
+        const oldestKey = lineLayoutCache.keys().next().value;
+        if (oldestKey !== undefined) lineLayoutCache.delete(oldestKey);
+      }
+      lineLayoutCache.set(cacheKey, wrappedRows);
+    }
     for (const row of wrappedRows) {
-      if (!ensureSpace(fontSize + 4 * fontScale)) return { x: lastX, y: bottom - 28 };
+      if (!ensureSpace(fontSize + 4 * fontScale)) return { x: lastX, y: bottom - 28, fits: false };
       let x = left + indent;
       for (const seg of row) {
-        context.font = `${seg.bold ? '700' : weight} ${seg.italic ? 'italic ' : ''}${fontSize}px ${family}`;
-        context.fillStyle = heading ? '#FFAD9B' : mathMode ? '#FFE2BB' : seg.bold ? '#B8D3FF' : '#E4EDF8';
-        context.shadowColor = heading ? '#FF6B50' : '#8DB5F4';
-        context.shadowBlur = heading ? 9 : seg.bold ? 5 : 3;
-        context.fillText(seg.text, x, y);
-        x += context.measureText(seg.text).width;
+        if (seg.math) {
+          const mathColor = '#FFE2BB';
+          const raster = getMathRaster(seg.text, Boolean(seg.display), fontSize, mathColor, onMathReady);
+          if (raster) {
+            const allowedWidth = Math.max(24, maxWidth - indent);
+            const drawScale = Math.min(1, allowedWidth / raster.width);
+            const drawWidth = raster.width * drawScale;
+            const drawHeight = raster.height * drawScale;
+            const lineHeight = fontSize * (isMathLine ? 1.5 : 1.38);
+            if (!measureOnly) {
+              context.shadowBlur = 0;
+              context.fillStyle = mathColor;
+              context.drawImage(raster.canvas, x, y + (lineHeight - drawHeight) / 2, drawWidth, drawHeight);
+            }
+            x += drawWidth + 4 * fontScale;
+          } else {
+            const fallback = latexToPlainText(seg.text);
+            if (!measureOnly) {
+              context.font = `400 ${fontSize}px ${family}`;
+              context.fillStyle = mathColor;
+              context.shadowBlur = 0;
+              context.fillText(fallback, x, y);
+            }
+            x += context.measureText(fallback).width + 4 * fontScale;
+          }
+          continue;
+        }
+        if (!measureOnly) {
+          context.font = `${seg.bold ? '700' : weight} ${seg.italic ? 'italic ' : ''}${fontSize}px ${family}`;
+          context.fillStyle = heading ? '#FFAD9B' : isMathLine ? '#FFE2BB' : seg.bold ? '#B8D3FF' : '#E4EDF8';
+          context.shadowColor = heading ? '#FF6B50' : '#8DB5F4';
+          // Ordinary body text does not need an expensive per-word blur.
+          context.shadowBlur = heading ? 4 : seg.bold ? 1.2 : 0;
+          context.fillText(seg.text, x, y);
+          x += context.measureText(seg.text).width;
+        }
       }
       lastX = x + 6;
       y += fontSize * (heading ? 1.2 : 1.38);
     }
-    context.shadowBlur = 0;
+    if (!measureOnly) context.shadowBlur = 0;
     y += (heading ? 18 : 10) * fontScale;
   }
 
-  context.shadowBlur = 0;
-  return { x: Math.min(lastX, left + maxWidth - 6), y: Math.min(y, bottom - 28) };
+  if (!measureOnly) context.shadowBlur = 0;
+  return { x: Math.min(lastX, left + maxWidth - 6), y: Math.min(y, bottom - 28), fits: true };
 }
 
-type TextSegment = { text: string; bold?: boolean; italic?: boolean };
+type TextSegment = { text: string; bold?: boolean; italic?: boolean; math?: boolean; display?: boolean };
+
+const lineLayoutCache = new Map<string, TextSegment[][]>();
+const monoLayoutCache = new Map<string, string[]>();
 
 function parseInlineMarkdown(source: string): TextSegment[] {
-  const cleaned = source
-    .replace(/\\times\b/gu, '×')
-    .replace(/\\cdot\b/gu, '·')
-    .replace(/\\pi\b/gu, 'π')
-    .replace(/\\sqrt\b/gu, '√')
-    .replace(/\\rightarrow\b/gu, '→')
-    .replace(/\\leq\b/gu, '≤')
-    .replace(/\\geq\b/gu, '≥')
-    .replace(/\\approx\b/gu, '≈')
-    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/gu, '$1⁄$2')
-    .replace(/\^([0-9]+)/gu, (match) => [...match.slice(1)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)] ?? d).join(''))
-    .replace(/\\[a-zA-Z]+/gu, '');
-
   const segments: TextSegment[] = [];
-  const re = /(\*\*|__|\*|_)(.+?)\1/gu;
-  let last = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(cleaned)) !== null) {
-    if (m.index > last) segments.push({ text: cleaned.slice(last, m.index) });
-    const marker = m[1]!;
-    segments.push({
-      text: m[2]!,
-      bold: marker === '**' || marker === '__',
-      italic: marker === '*' || marker === '_',
-    });
-    last = m.index + m[0].length;
+  let cursor = 0;
+  let index = 0;
+
+  const appendMarkdown = (value: string) => {
+    if (!value) return;
+    const cleaned = value
+      .replace(/\\times\b/gu, '×')
+      .replace(/\\cdot\b/gu, '·')
+      .replace(/\\pi\b/gu, 'π')
+      .replace(/\\sqrt\b/gu, '√')
+      .replace(/\\rightarrow\b/gu, '→')
+      .replace(/\\leq\b/gu, '≤')
+      .replace(/\\geq\b/gu, '≥')
+      .replace(/\\approx\b/gu, '≈')
+      .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/gu, '$1⁄$2')
+      .replace(/\^([0-9]+)/gu, (match) => [...match.slice(1)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)] ?? d).join(''))
+      .replace(/\\[a-zA-Z]+/gu, '');
+
+    const re = /(\*\*|__|\*|_)(.+?)\1/gu;
+    let last = 0;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(cleaned)) !== null) {
+      if (match.index > last) segments.push({ text: cleaned.slice(last, match.index) });
+      const marker = match[1]!;
+      segments.push({
+        text: match[2]!,
+        bold: marker === '**' || marker === '__',
+        italic: marker === '*' || marker === '_',
+      });
+      last = match.index + match[0].length;
+    }
+    if (!cleaned.length) return;
+    if (last === 0) segments.push({ text: cleaned });
+    else if (last < cleaned.length) segments.push({ text: cleaned.slice(last) });
+  };
+
+  while (index < source.length) {
+    let expressionStart = -1;
+    let expressionEnd = -1;
+    let expression = '';
+    const display = false;
+
+    if (source.startsWith('\\(', index)) {
+      expressionStart = index;
+      expressionEnd = source.indexOf('\\)', index + 2);
+      if (expressionEnd >= 0) {
+        expression = source.slice(index + 2, expressionEnd);
+        expressionEnd += 2;
+      }
+    } else if (source[index] === '$' && source[index + 1] !== '$') {
+      expressionStart = index;
+      expressionEnd = source.indexOf('$', index + 1);
+      if (expressionEnd >= 0 && source[expressionEnd + 1] !== '$') {
+        expression = source.slice(index + 1, expressionEnd);
+        expressionEnd += 1;
+      } else expressionEnd = -1;
+    }
+
+    if (expressionStart >= 0 && expressionEnd > expressionStart && expression.trim()) {
+      appendMarkdown(source.slice(cursor, expressionStart));
+      segments.push({ text: expression.trim(), math: true, display });
+      cursor = expressionEnd;
+      index = expressionEnd;
+    } else {
+      index += 1;
+    }
   }
-  if (last < cleaned.length) segments.push({ text: cleaned.slice(last) });
-  if (segments.length === 0) segments.push({ text: cleaned });
-  // Strip leftover single markers
-  return segments.map((s) => ({ ...s, text: s.text.replace(/[*_`]/gu, '') })).filter((s) => s.text.length > 0);
+
+  appendMarkdown(source.slice(cursor));
+  if (!segments.length) segments.push({ text: '' });
+  return segments;
 }
 
 function wrapSegments(
@@ -533,40 +1131,85 @@ function wrapSegments(
   segments: TextSegment[],
   maxWidth: number,
   baseFont: string,
+  onMathReady: () => void = () => undefined,
 ): TextSegment[][] {
   const rows: TextSegment[][] = [];
   let current: TextSegment[] = [];
   let width = 0;
 
+  const sizeMatch = baseFont.match(/(\d+(?:\.\d+)?)px/);
+  const size = sizeMatch ? Number(sizeMatch[1]) : 34;
+  const family = baseFont.includes('Georgia')
+    ? 'Georgia, "Times New Roman", serif'
+    : "'Inter Variable', Inter, system-ui, sans-serif";
+  const baseWeight = baseFont.match(/^(\d+)/u)?.[1] ?? '400';
+
   const measure = (seg: TextSegment, text: string) => {
-    context.font = `${seg.bold ? '700' : '400'} ${seg.italic ? 'italic ' : ''}${baseFont.replace(/^\d+\s/, '')}`;
-    // baseFont already includes size+family; rebuild carefully
-    const sizeMatch = baseFont.match(/(\d+(?:\.\d+)?)px/);
-    const size = sizeMatch ? sizeMatch[1] : '34';
-    const family = baseFont.includes('Georgia') ? 'Georgia, "Times New Roman", serif' : 'Inter, system-ui, sans-serif';
-    context.font = `${seg.bold ? '700' : baseFont.startsWith('650') || baseFont.startsWith('700') ? '650' : '400'} ${seg.italic ? 'italic ' : ''}${size}px ${family}`;
+    context.font = `${seg.bold ? '700' : baseWeight} ${seg.italic ? 'italic ' : ''}${size}px ${family}`;
     return context.measureText(text).width;
   };
 
+  const measureSegment = (seg: TextSegment): number => {
+    if (!seg.math) return measure(seg, seg.text);
+    const raster = getMathRaster(seg.text, Boolean(seg.display), size, '#FFE2BB', onMathReady);
+    if (raster) return Math.min(maxWidth, raster.width);
+    return Math.min(maxWidth, measure(seg, latexToPlainText(seg.text)));
+  };
+
+  const flush = () => {
+    if (current.length) rows.push(current);
+    current = [];
+    width = 0;
+  };
+
+  const appendRun = (text: string, style: TextSegment) => {
+    const previous = current[current.length - 1];
+    if (previous && !previous.math && previous.bold === style.bold && previous.italic === style.italic) {
+      previous.text += text;
+    } else {
+      current.push({ text, bold: style.bold, italic: style.italic });
+    }
+  };
+
   for (const seg of segments) {
+    if (seg.math) {
+      const segmentWidth = measureSegment(seg) + 4;
+      if (width + segmentWidth > maxWidth && current.length > 0) flush();
+      current.push({ ...seg });
+      width += segmentWidth;
+      continue;
+    }
+
     const words = seg.text.split(/(\s+)/u);
     for (const word of words) {
       if (!word) continue;
       const w = measure(seg, word);
-      if (width + w > maxWidth && current.length > 0 && !/^\s+$/u.test(word)) {
-        rows.push(current);
-        current = [];
-        width = 0;
+      const whitespace = /^\s+$/u.test(word);
+      if (whitespace && current.length === 0) continue;
+      if (!whitespace && w > maxWidth) {
+        // Very long URLs, identifiers, and unbroken words still wrap at grapheme
+        // boundaries instead of escaping the physical board's right edge.
+        for (const glyph of splitGraphemes(word)) {
+          const glyphWidth = measure(seg, glyph);
+          if (width + glyphWidth > maxWidth && current.length > 0) flush();
+          appendRun(glyph, seg);
+          width += glyphWidth;
+        }
+        continue;
       }
-      current.push({ text: word, bold: seg.bold, italic: seg.italic });
+      if (width + w > maxWidth && current.length > 0 && !whitespace) flush();
+      appendRun(word, seg);
       width += w;
     }
   }
-  if (current.length) rows.push(current);
+  flush();
   return rows.length ? rows : [[{ text: '' }]];
 }
 
 function isAsciiDiagramLine(line: string): boolean {
+  // Markdown headings must stay text even when they contain TeX delimiters,
+  // braces, or operators that would otherwise resemble ASCII diagram syntax.
+  if (/^#{1,6}\s/u.test(line.trim())) return false;
   // Lines that look like boxes, trees, arrows, or dense mono diagrams
   const symbols = [...line].filter((char) => '|+-*=<>/\\_#@█░▒▓┌┐└┘├┤┬┴┼─│▲▼►◄()[]{}'.includes(char)).length;
   const letters = (line.match(/[A-Za-z0-9]/gu) || []).length;
@@ -585,18 +1228,47 @@ function drawMonoBlock(
   bottom: number,
   isDiagram: boolean,
   fontScale: number,
+  measureOnly = false,
 ): { ok: boolean; y: number } {
   const fontSize = (isDiagram ? 22 : 26) * fontScale;
   const lineHeight = fontSize * 1.35;
   const padX = 18 * fontScale;
   const padY = 14 * fontScale;
-  const blockHeight = padY * 2 + lines.length * lineHeight;
+  const textWidth = maxWidth - padX * 2;
+  const monoFont = `500 ${fontSize}px ui-monospace, SFMono-Regular, Consolas, monospace`;
+  const monoKey = `${fontSize}|${textWidth}|${lines.join('\n')}`;
+  let wrappedLines = monoLayoutCache.get(monoKey);
+  if (!wrappedLines) {
+    context.font = monoFont;
+    // Canvas fillText(maxWidth) compresses an overlong line horizontally; that
+    // makes code and ASCII diagrams unreadable. Wrap once by grapheme width.
+    wrappedLines = lines.flatMap((line) => {
+      const display = line.replace(/\t/gu, '  ');
+      const glyphs = splitGraphemes(display);
+      const rows: string[] = [];
+      let row = '';
+      for (const glyph of glyphs) {
+        if (row && context.measureText(row + glyph).width > textWidth) {
+          rows.push(row);
+          row = '';
+        }
+        row += glyph;
+      }
+      rows.push(row);
+      return rows;
+    });
+    if (monoLayoutCache.size >= 128) {
+      const oldestKey = monoLayoutCache.keys().next().value;
+      if (oldestKey !== undefined) monoLayoutCache.delete(oldestKey);
+    }
+    monoLayoutCache.set(monoKey, wrappedLines);
+  }
+  const blockHeight = padY * 2 + wrappedLines.length * lineHeight;
   if (startY + blockHeight > bottom) {
-    context.fillStyle = '#9bb2c8';
-    context.font = (28 * fontScale) + 'px Inter, system-ui, sans-serif';
-    context.fillText('Continue reading in the lesson panel', left, bottom - 34 * fontScale);
     return { ok: false, y: bottom - 28 };
   }
+
+  if (measureOnly) return { ok: true, y: startY + blockHeight };
 
   // Soft card background so diagrams / code read cleanly on the board
   context.shadowBlur = 0;
@@ -607,16 +1279,14 @@ function drawMonoBlock(
   context.lineWidth = 1.5 * fontScale;
   context.stroke();
 
-  context.font = `500 ${fontSize}px ui-monospace, SFMono-Regular, Consolas, monospace`;
   context.fillStyle = isDiagram ? '#C8DEFF' : '#DCE7F3';
   context.shadowColor = '#8DB5F4';
   context.shadowBlur = 2;
 
   let y = startY + padY;
-  for (const line of lines) {
-    // Preserve leading spaces for alignment in diagrams
-    const display = line.replace(/\t/gu, '  ');
-    context.fillText(display, left + padX, y, maxWidth - padX * 2);
+  for (const line of wrappedLines) {
+    // Preserve leading spaces for alignment in diagrams.
+    context.fillText(line, left + padX, y, textWidth);
     y += lineHeight;
   }
   context.shadowBlur = 0;
@@ -649,7 +1319,7 @@ function drawVisuals(context: CanvasRenderingContext2D, visuals: LoadedVisual[],
     context.fillStyle = '#8DB5F4';
     context.shadowColor = '#8DB5F4';
     context.shadowBlur = 8;
-    context.font = '600 ' + (25 * fontScale) + 'px Inter, system-ui, sans-serif';
+    context.font = "600 " + (25 * fontScale) + "px 'Inter Variable', Inter, system-ui, sans-serif";
     context.fillText(visual.title.slice(0, 54), x, itemY - 18, width);
     context.shadowBlur = 0;
     const scale = Math.min(width / visual.image.width, itemHeight / visual.image.height);

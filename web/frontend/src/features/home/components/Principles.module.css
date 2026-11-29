@@ -137,3 +137,17 @@
   background: var(--surface-raised);
   box-shadow: var(--shadow-card);
 }
+
+.section {
+  background-image:
+    linear-gradient(rgba(247, 245, 240, 0.92), rgba(247, 245, 240, 0.92)),
+    var(--asset-plus-grid);
+  background-size: auto, 34rem 34rem;
+}
+
+:global(html[data-theme='dark']) .section {
+  background-image:
+    linear-gradient(rgba(10, 20, 34, 0.9), rgba(10, 20, 34, 0.9)),
+    var(--asset-learning-dark);
+  background-size: auto, cover;
+}

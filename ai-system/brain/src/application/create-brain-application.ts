@@ -29,6 +29,7 @@ import { chooseTeachingStrategy, type TeachingProfile } from './modules/strategy
 
 export interface BrainApplicationOptions {
   readonly modelGateway: ModelGatewayOptions;
+  readonly turnTimeoutMs?: number;
   readonly profile?: TeachingProfile;
   readonly maxMessageChars?: number;
   readonly contextMessageLimit?: number;
@@ -178,15 +179,26 @@ function decisionTrace(input: {
   };
 }
 
+const GENERAL_LESSON_RECOVERY = 'I’m having a little trouble preparing that explanation right now. Please try again in a moment.';
+
 function fallbackFor(error: BrainError): string | undefined {
-  if (error.code === 'PROVIDER_UNAVAILABLE' || error.code === 'PROVIDER_TIMEOUT' || error.code === 'RATE_LIMITED') {
-    return 'I could not reach a configured model provider right now. Your session is saved; please retry when the provider is available.';
+  if ([
+    'PROVIDER_UNAVAILABLE',
+    'PROVIDER_AUTH_FAILED',
+    'PROVIDER_MODEL_NOT_FOUND',
+    'PROVIDER_REQUEST_REJECTED',
+    'PROVIDER_TIMEOUT',
+    'RATE_LIMITED',
+    'CONTEXT_UNAVAILABLE',
+    'MEMORY_UNAVAILABLE',
+  ].includes(error.code)) {
+    return GENERAL_LESSON_RECOVERY;
   }
   if (error.code === 'BUDGET_EXCEEDED') {
-    return 'This request needs more context or model budget than is available right now. Narrow it to one part, and I can work through that.';
+    return 'That is a lot to cover at once. Let’s take it one part at a time—what should we start with?';
   }
   if (error.code === 'INVALID_MODEL_OUTPUT') {
-    return 'I could not safely format a reliable answer this time. Please rephrase the request and try again.';
+    return 'I couldn’t put together a clear explanation just now. Please try asking that another way.';
   }
   return undefined;
 }
@@ -198,7 +210,9 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
   const contextMessageLimit = options.contextMessageLimit ?? 12;
   const learnerMemoryLimit = options.learnerMemoryLimit ?? 16;
   const sessionQueueTimeoutMs = options.sessionQueueTimeoutMs ?? 15_000;
-  if (!Number.isSafeInteger(maxMessageChars) || maxMessageChars < 1 || maxMessageChars > 12_000
+  if ((options.turnTimeoutMs !== undefined && (!Number.isSafeInteger(options.turnTimeoutMs)
+      || options.turnTimeoutMs < 1 || options.turnTimeoutMs > 2_147_483_647))
+    || !Number.isSafeInteger(maxMessageChars) || maxMessageChars < 1 || maxMessageChars > 12_000
     || !Number.isSafeInteger(contextMessageLimit) || contextMessageLimit < 0 || contextMessageLimit > 100
     || !Number.isSafeInteger(learnerMemoryLimit) || learnerMemoryLimit < 0 || learnerMemoryLimit > 100
     || !Number.isSafeInteger(sessionQueueTimeoutMs) || sessionQueueTimeoutMs < 1 || sessionQueueTimeoutMs > 2_147_483_647
@@ -289,8 +303,9 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
     if (deadlineAt !== undefined && (!Number.isFinite(deadlineAt) || deadlineAt <= Date.now())) {
       throw new BrainError('INVALID_REQUEST', 'Turn deadline must be a valid future timestamp.');
     }
-    const remainingDeadlineMs = deadlineAt === undefined ? options.modelGateway.timeoutMs : deadlineAt - Date.now();
-    const turnTimeoutMs = Math.max(1, Math.min(options.modelGateway.timeoutMs, remainingDeadlineMs));
+    const configuredTurnTimeoutMs = options.turnTimeoutMs ?? options.modelGateway.timeoutMs;
+    const remainingDeadlineMs = deadlineAt === undefined ? configuredTurnTimeoutMs : deadlineAt - Date.now();
+    const turnTimeoutMs = Math.max(1, Math.min(configuredTurnTimeoutMs, remainingDeadlineMs));
     const activeKey = registryKey(principal, turnId);
     if (activeTurns.has(activeKey)) {
       throw new BrainError('CONFLICT', 'Turn ID already exists in this scope.');
@@ -309,6 +324,24 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       throw new BrainError(cancelled ? 'REQUEST_CANCELLED' : 'PROVIDER_TIMEOUT', 'The turn was cancelled or exceeded its deadline.', true);
     };
     const isCancelled = (): boolean => command.signal?.aborted === true || controller.signal.aborted;
+    const degradeOptionalDependency = <T>(
+      error: unknown,
+      dependency: 'conversation-history' | 'learner-memory' | 'educational-references',
+      code: 'CONTEXT_UNAVAILABLE' | 'MEMORY_UNAVAILABLE',
+      fallback: T,
+    ): T => {
+      if (turnSignal.aborted) throw error;
+      const normalized = error instanceof BrainError
+        ? error
+        : new BrainError(code, 'An optional learning context source is unavailable.', false, {
+          cause: error instanceof Error ? error : undefined,
+        });
+      logSafely(ports.logger, 'warn', {
+        requestId, turnId, dependency, code: normalized.code,
+        causeName: error instanceof Error ? error.name : undefined,
+      }, 'turn.optional_dependency_degraded');
+      return fallback;
+    };
     const scope = sessionScope(principal, command.sessionId);
     const sessionQueueKey = JSON.stringify([
       principal.applicationId, principal.tenantId, principal.userId ?? null, command.sessionId,
@@ -345,20 +378,14 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       const identity = toIdentityScope(principal);
       const [recentMessages, memories, retrieved] = await Promise.all([
         awaitWithAbort(ports.messages.listMessages(scope, Math.min(100, contextMessageLimit * 4), turnSignal), turnSignal, isCancelled)
-          .catch((error: unknown) => {
-            if (turnSignal.aborted || error instanceof BrainError) throw error;
-            throw new BrainError('CONTEXT_UNAVAILABLE', 'Conversation context could not be loaded.', false, {
-              cause: error instanceof Error ? error : undefined,
-            });
-          }),
+          .catch((error: unknown) => degradeOptionalDependency(
+            error, 'conversation-history', 'CONTEXT_UNAVAILABLE', [] as readonly ConversationMessage[],
+          )),
         principal.userId
           ? awaitWithAbort(ports.memory.listObservations(identity, Math.min(100, learnerMemoryLimit * 4), turnSignal), turnSignal, isCancelled)
-            .catch((error: unknown) => {
-              if (turnSignal.aborted || error instanceof BrainError) throw error;
-              throw new BrainError('MEMORY_UNAVAILABLE', 'Learner memory could not be loaded.', false, {
-                cause: error instanceof Error ? error : undefined,
-              });
-            })
+            .catch((error: unknown) => degradeOptionalDependency(
+              error, 'learner-memory', 'MEMORY_UNAVAILABLE', [] as readonly LearnerObservation[],
+            ))
           : Promise.resolve([] as readonly LearnerObservation[]),
         ports.educationalContext
           ? awaitWithAbort(ports.educationalContext.retrieve({
@@ -367,12 +394,9 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
             limit: Math.min(20, contextMessageLimit),
             signal: turnSignal,
           }), turnSignal, isCancelled)
-            .catch((error: unknown) => {
-              if (turnSignal.aborted || error instanceof BrainError) throw error;
-              throw new BrainError('CONTEXT_UNAVAILABLE', 'Educational references could not be retrieved.', false, {
-                cause: error instanceof Error ? error : undefined,
-              });
-            })
+            .catch((error: unknown) => degradeOptionalDependency(
+              error, 'educational-references', 'CONTEXT_UNAVAILABLE', [] as const,
+            ))
           : Promise.resolve([] as const),
       ]);
       ensureTurnActive();
@@ -419,14 +443,37 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
           }
         } catch (error) {
           const normalized = asBrainError(error);
-          if (turnSignal.aborted || !['PROVIDER_UNAVAILABLE', 'PROVIDER_TIMEOUT', 'RATE_LIMITED', 'INVALID_MODEL_OUTPUT', 'BUDGET_EXCEEDED'].includes(normalized.code)) {
+          if (turnSignal.aborted || ![
+            'PROVIDER_UNAVAILABLE',
+            'PROVIDER_AUTH_FAILED',
+            'PROVIDER_MODEL_NOT_FOUND',
+            'PROVIDER_REQUEST_REJECTED',
+            'PROVIDER_TIMEOUT',
+            'RATE_LIMITED',
+            'INVALID_MODEL_OUTPUT',
+            'BUDGET_EXCEEDED',
+          ].includes(normalized.code)) {
             throw normalized;
           }
+          logSafely(ports.logger, 'warn', {
+            requestId, turnId, stage: 'intent-analysis', code: normalized.code,
+            retryable: normalized.retryable, details: normalized.details,
+          }, 'turn.analysis_degraded_to_rules');
           analysisFallback = true;
         }
       }
 
       const intent = resolvedIntentKind(heuristicIntent, analysis);
+      const boardComplexity = analysis?.complexity
+        ?? (plan.depth === 'deep' ? 'complex' : plan.depth === 'balanced' ? 'moderate' : 'simple');
+      const responseReasoningDepth = boardComplexity === 'complex'
+        ? 'deep'
+        : boardComplexity === 'moderate' ? 'balanced' : 'fast';
+      const responseTokenLimit = boardComplexity === 'complex'
+        ? options.modelGateway.maxOutputTokens
+        : boardComplexity === 'moderate'
+          ? Math.min(900, options.modelGateway.maxOutputTokens)
+          : Math.min(512, options.modelGateway.maxOutputTokens);
       const eligibleMemory = selectLearnerMemory(memories, { now: ports.clock.now(), query: message, limit: learnerMemoryLimit });
       const learnerLevel = inferLearnerLevel(eligibleMemory);
       const strategy = chooseTeachingStrategy({
@@ -446,7 +493,8 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
         intent,
         ...(analysis ? { objective: analysis.objective } : {}),
         learnerLevel,
-        reasoningDepth: plan.depth,
+        reasoningDepth: responseReasoningDepth,
+        boardComplexity,
         strategy: strategy.strategy,
         currentMessage: message,
         ...(command.locale ? { locale: command.locale } : {}),
@@ -472,9 +520,9 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       };
       let decision = makeDecision(decisionInput);
       if (decision.selectedAction === 'answer') {
-        responseBudgetAvailable = gateway.canAfford({ messages: responseMessages, maxOutputTokens: plan.responseTokenLimit }, budget);
+        responseBudgetAvailable = gateway.canAfford({ messages: responseMessages, maxOutputTokens: responseTokenLimit }, budget);
         responseProviderAvailable = gateway.hasProvider({
-          task: 'response', reasoningDepth: plan.depth, maxOutputTokens: plan.responseTokenLimit,
+          task: 'response', reasoningDepth: responseReasoningDepth, maxOutputTokens: responseTokenLimit,
         });
         responseLatencyAvailable = turnTimeoutMs - (globalThis.performance.now() - startedAt)
           > Math.min(150, turnTimeoutMs / 10);
@@ -498,11 +546,9 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       } else if (decision.selectedAction === 'safe-fallback') {
         responseText = decisionInput.sessionActive
           ? !responseBudgetAvailable
-            ? 'This request exceeds the remaining model budget. Narrow it to one part, and I can work through that.'
-            : !responseLatencyAvailable
-              ? 'There is not enough time left in this request to respond reliably. Please retry with a little more time.'
-              : 'No configured model route is available for this request right now. Please try again later.'
-          : 'I could not safely continue this session. Please start or resume an active session.';
+            ? 'That is a big question to cover all at once. Let’s focus on one part first.'
+            : GENERAL_LESSON_RECOVERY
+          : 'Let’s reopen this lesson before we continue.';
         completionState = 'interrupted';
         stages.push('safe-fallback');
       } else {
@@ -510,8 +556,8 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
         try {
           const result = await gateway.generate({
             messages: responseMessages,
-            maxOutputTokens: plan.responseTokenLimit,
-            reasoningDepth: plan.depth,
+            maxOutputTokens: responseTokenLimit,
+            reasoningDepth: responseReasoningDepth,
             signal: turnSignal,
             stream: {
               onTextDelta: async (text) => {
@@ -545,6 +591,10 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
           const normalized = asBrainError(error);
           const fallback = fallbackFor(normalized);
           if (!fallback || turnSignal.aborted) throw normalized;
+          logSafely(ports.logger, 'warn', {
+            requestId, turnId, stage: 'response-generation', code: normalized.code,
+            retryable: normalized.retryable, details: normalized.details,
+          }, 'turn.response_degraded_to_safe_message');
           responseText = fallback;
           completionState = 'interrupted';
           stages.push('safe-fallback');
@@ -580,7 +630,7 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       const trace = decisionTrace({
         action,
         confidence: decision.confidence,
-        depth: plan.depth,
+        depth: responseReasoningDepth,
         reasons: [...decision.reasonCodes, strategy.reasonCode],
         factors: decision.factors,
         stages,
@@ -655,7 +705,16 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       return response;
     } catch (error) {
       const brainError = asBrainError(error);
-      logSafely(ports.logger, 'warn', { requestId, applicationId: principal.applicationId, tenantId: principal.tenantId, code: brainError.code }, 'turn.failed');
+      logSafely(ports.logger, 'warn', {
+        requestId,
+        turnId,
+        applicationId: principal.applicationId,
+        tenantId: principal.tenantId,
+        code: brainError.code,
+        retryable: brainError.retryable,
+        details: brainError.details,
+        causeName: brainError.cause instanceof Error ? brainError.cause.name : undefined,
+      }, 'turn.failed');
       const eventBase = {
         requestId,
         turnId,

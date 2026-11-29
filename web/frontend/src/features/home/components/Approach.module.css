@@ -152,3 +152,22 @@
 @media (prefers-reduced-motion: reduce) {
   .surfaceArt { opacity: 0.08; }
 }
+
+.section {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.84)),
+    var(--asset-banner-light);
+  background-position: center;
+  background-size: cover;
+}
+
+:global(html[data-theme='dark']) .section {
+  background-image:
+    linear-gradient(rgba(16, 30, 49, 0.9), rgba(16, 30, 49, 0.9)),
+    var(--asset-feature-dark);
+}
+
+:global(html[data-theme='dark']) .surfaceArt {
+  opacity: 0.1;
+  filter: brightness(0.65) saturate(0.55);
+}

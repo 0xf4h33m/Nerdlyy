@@ -2,6 +2,7 @@
 
 import { createElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './ModelViewer.module.css';
+import type { ClassroomPerformanceProfile } from '../../features/room/classroomPerformance';
 
 type ModelViewerProps = {
   src: string;
@@ -27,6 +28,7 @@ type ModelViewerProps = {
   toneMapping?: 'auto' | 'aces' | 'agx' | 'commerce' | 'neutral' | 'reinhard' | 'cineon' | 'linear' | 'none';
   shadowIntensity?: number;
   shadowSoftness?: number;
+  performanceProfile?: ClassroomPerformanceProfile;
 };
 
 export type ModelViewerAnimationHost = HTMLElement & {
@@ -79,6 +81,17 @@ type ExtraModelElement = HTMLElement & {
   scale: string;
 };
 
+type RenderScaleDetails = {
+  reportedDpr: number;
+  renderedDpr: number;
+  minimumDpr: number;
+  pixelWidth: number;
+  pixelHeight: number;
+  reason: string;
+};
+
+type ModelViewerModule = typeof import('@google/model-viewer');
+
 export function ModelViewer({
   src,
   poster,
@@ -103,9 +116,14 @@ export function ModelViewer({
   toneMapping = 'auto',
   shadowIntensity = 0.7,
   shadowSoftness = 0.9,
+  performanceProfile: requestedPerformanceProfile,
 }: ModelViewerProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLElement>(null);
+  const modelViewerModuleRef = useRef<ModelViewerModule | null>(null);
+  const originalMinimumRenderScaleRef = useRef<number | null>(null);
+  const performanceProfile = requestedPerformanceProfile;
+  const performanceProfileRef = useRef(performanceProfile);
   const extraRef = useRef<HTMLElement>(null);
   const [loaderFailed, setLoaderFailed] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
@@ -125,9 +143,10 @@ export function ModelViewer({
     let handleError: (() => void) | undefined;
     let handleCameraChange: (() => void) | undefined;
     let handleEnvironmentChange: (() => void) | undefined;
+    let handleRenderScale: ((event: Event) => void) | undefined;
     let environmentFallbackTimer: number | undefined;
     let modelReady = false;
-    let environmentReady = environmentImage === 'neutral';
+    let environmentReady = true;
     let readyNotified = false;
 
     const revealWhenReady = (viewerElement: ViewerElement) => {
@@ -146,8 +165,18 @@ export function ModelViewer({
         const modelViewerModule = await import('@google/model-viewer');
         if (cancelled) return;
 
-        // Configure Meshopt before any GLB source is assigned.
+        // Configure Meshopt and the device-specific render budget before any GLB source is assigned.
+        modelViewerModuleRef.current = modelViewerModule;
+        const activeProfile = performanceProfileRef.current;
         modelViewerModule.ModelViewerElement.meshoptDecoderLocation = '/generated/meshopt-decoder.js';
+        if (activeProfile) {
+          if (originalMinimumRenderScaleRef.current === null) {
+            originalMinimumRenderScaleRef.current = modelViewerModule.ModelViewerElement.minimumRenderScale;
+          }
+          modelViewerModule.ModelViewerElement.minimumRenderScale = activeProfile.minimumRenderScale;
+        }
+        const activeEnvironmentImage = activeProfile && !activeProfile.useHdrEnvironment ? 'neutral' : environmentImage;
+        environmentReady = activeEnvironmentImage === 'neutral';
 
         const prepareExtraModel = () => {
           if (!extraSrc || !extraRef.current) return;
@@ -177,6 +206,22 @@ export function ModelViewer({
           environmentReady = true;
           revealWhenReady(viewerElement);
         };
+        handleRenderScale = (event: Event) => {
+          const detail = (event as CustomEvent<RenderScaleDetails>).detail;
+          if (!detail || !Number.isFinite(detail.renderedDpr) || !Number.isFinite(detail.reportedDpr) || detail.reportedDpr <= 0) return;
+          const scale = detail.renderedDpr / detail.reportedDpr;
+          viewerElement.dataset.renderScale = scale.toFixed(2);
+          viewerElement.dataset.gpuPressure = detail.reason === 'GPU throttling' ? 'true' : 'false';
+          if (performanceProfileRef.current) viewerElement.dataset.performanceTier = performanceProfileRef.current.tier;
+          if (process.env.NODE_ENV === 'development' && detail.reason === 'GPU throttling') {
+            console.debug('[Nerdlyy 3D] GPU adaptive render scale', {
+              scale: Number(scale.toFixed(2)),
+              pixelWidth: detail.pixelWidth,
+              pixelHeight: detail.pixelHeight,
+              minimumDpr: detail.minimumDpr,
+            });
+          }
+        };
         handleError = () => {
           if (!cancelled) setLoaderFailed(true);
         };
@@ -184,7 +229,8 @@ export function ModelViewer({
         viewerElement.addEventListener('load', handleLoad, { once: true });
         viewerElement.addEventListener('error', handleError);
         viewerElement.addEventListener('camera-change', handleCameraChange);
-        if (environmentImage !== 'neutral') {
+        viewerElement.addEventListener('render-scale', handleRenderScale);
+        if (activeEnvironmentImage !== 'neutral') {
           viewerElement.addEventListener('environment-change', handleEnvironmentChange);
         }
 
@@ -195,12 +241,12 @@ export function ModelViewer({
         viewerElement.cameraControls = cameraControls;
         viewerElement.touchAction = 'pan-y';
         viewerElement.interactionPrompt = 'none';
-        viewerElement.shadowIntensity = shadowIntensity;
-        viewerElement.shadowSoftness = shadowSoftness;
-        viewerElement.environmentImage = environmentImage;
+        viewerElement.shadowIntensity = activeProfile?.shadowIntensity ?? shadowIntensity;
+        viewerElement.shadowSoftness = activeProfile?.shadowSoftness ?? shadowSoftness;
+        viewerElement.environmentImage = activeEnvironmentImage;
         viewerElement.exposure = exposure;
         viewerElement.toneMapping = toneMapping;
-        if (environmentImage !== 'neutral') {
+        if (activeEnvironmentImage !== 'neutral') {
           // If the environment map cannot load, fall back to the built-in neutral
           // map rather than leaving the learner on an endless loading screen.
           environmentFallbackTimer = window.setTimeout(() => {
@@ -230,6 +276,7 @@ export function ModelViewer({
         if (handleError) viewerElement.removeEventListener('error', handleError);
         if (handleCameraChange) viewerElement.removeEventListener('camera-change', handleCameraChange);
         if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
+        if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
         if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
       };
     }
@@ -249,6 +296,7 @@ export function ModelViewer({
       if (handleError) viewerElement.removeEventListener('error', handleError);
       if (handleCameraChange) viewerElement.removeEventListener('camera-change', handleCameraChange);
       if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
+      if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
       if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
     };
   }, [
@@ -269,6 +317,35 @@ export function ModelViewer({
     poster,
     src,
   ]);
+
+  // model-viewer uses one global renderer singleton. Restore the previous global
+  // setting when this component leaves so the classroom profile cannot leak into
+  // home-page previews or other 3D viewers visited later.
+  useEffect(() => () => {
+    const modelViewerModule = modelViewerModuleRef.current;
+    const originalMinimumRenderScale = originalMinimumRenderScaleRef.current;
+    if (modelViewerModule && originalMinimumRenderScale !== null) {
+      modelViewerModule.ModelViewerElement.minimumRenderScale = originalMinimumRenderScale;
+      originalMinimumRenderScaleRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    performanceProfileRef.current = performanceProfile;
+    const viewerElement = viewerRef.current as ViewerElement | null;
+    const modelViewerModule = modelViewerModuleRef.current;
+    if (!viewerElement || !modelViewerModule) return;
+
+    if (!performanceProfile) return;
+    modelViewerModule.ModelViewerElement.minimumRenderScale = performanceProfile.minimumRenderScale;
+    viewerElement.shadowIntensity = performanceProfile.shadowIntensity;
+    viewerElement.shadowSoftness = performanceProfile.shadowSoftness;
+    const nextEnvironment = performanceProfile.useHdrEnvironment ? environmentImage : 'neutral';
+    if (viewerElement.environmentImage !== nextEnvironment) {
+      viewerElement.environmentImage = nextEnvironment;
+    }
+    viewerElement.dataset.performanceTier = performanceProfile.tier;
+  }, [environmentImage, performanceProfile]);
 
   useEffect(() => {
     const viewerElement = viewerRef.current as ViewerElement | null;
@@ -312,7 +389,6 @@ export function ModelViewer({
       {loading === 'eager' ? (
         <>
           <link rel="preload" as="fetch" href={src} crossOrigin="anonymous" />
-          {extraSrc ? <link rel="preload" as="fetch" href={extraSrc} crossOrigin="anonymous" /> : null}
         </>
       ) : null}
       <div

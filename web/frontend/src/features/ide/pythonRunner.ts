@@ -1,3 +1,7 @@
+'use client';
+
+import { runPython } from './pythonEngine';
+
 export interface RunResult {
   ok: boolean;
   output: string;
@@ -11,140 +15,34 @@ export interface RunOptions {
   timeoutMs?: number;
 }
 
-const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
-
-declare global {
-  interface Window {
-    loadPyodide?: (config?: { indexURL?: string }) => Promise<{
-      runPythonAsync: (code: string) => Promise<unknown>;
-      setStdin: (opts: { stdin: () => string | null }) => void;
-      setStdout: (opts: { batched: (msg: string) => void }) => void;
-      setStderr: (opts: { batched: (msg: string) => void }) => void;
-      globals: { set: (name: string, value: unknown) => void };
-    }>;
-  }
-}
-
-let scriptPromise: Promise<void> | null = null;
-let pyodideInstance: Awaited<ReturnType<NonNullable<typeof window.loadPyodide>>> | null = null;
-
-function ensurePyodideScript(): Promise<void> {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new Error('Python runtime requires a browser environment.'));
-  }
-  if (window.loadPyodide) {
-    return Promise.resolve();
-  }
-  if (scriptPromise) {
-    return scriptPromise;
-  }
-
-  scriptPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-nerdlyy-pyodide="true"]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load Pyodide script.')), {
-        once: true,
-      });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = PYODIDE_CDN;
-    script.async = true;
-    script.dataset.nerdlyyPyodide = 'true';
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Pyodide from CDN.'));
-    document.head.appendChild(script);
-  });
-
-  return scriptPromise;
-}
-
-async function getPyodide() {
-  if (pyodideInstance) {
-    return pyodideInstance;
-  }
-  await ensurePyodideScript();
-  if (!window.loadPyodide) {
-    throw new Error('Pyodide loader unavailable.');
-  }
-  pyodideInstance = await window.loadPyodide({
-    indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',
-  });
-  return pyodideInstance;
-}
-
+/**
+ * Compatibility adapter for the structured Python lesson examples.
+ *
+ * All Python execution now runs through the same isolated Web Worker used by
+ * the IDE, Labs, and challenge runner. This avoids loading a second Pyodide
+ * runtime on the UI thread and gives examples the same timeout/respawn path.
+ */
 export async function runPythonCode(code: string, options: RunOptions = {}): Promise<RunResult> {
-  const startedAt = performance.now();
-  const timeoutMs = options.timeoutMs ?? 8000;
-  const lines = (options.stdin ?? '').replace(/\r\n/g, '\n').split('\n');
-  let lineIndex = 0;
-
-  const stdoutChunks: string[] = [];
-  const stderrChunks: string[] = [];
-
-  let timerId: number | undefined;
-
   try {
-    const py = await getPyodide();
-
-    py.setStdin({
-      stdin: () => {
-        if (lineIndex >= lines.length) {
-          return null;
-        }
-        const current = lines[lineIndex] ?? '';
-        lineIndex += 1;
-        return `${current}\n`;
-      },
+    const result = await runPython(code, {
+      stdin: options.stdin ?? '',
+      timeoutMs: options.timeoutMs ?? 8_000,
+      interactive: false,
     });
-
-    py.setStdout({
-      batched: (chunk: string) => {
-        stdoutChunks.push(chunk);
-      },
-    });
-
-    py.setStderr({
-      batched: (chunk: string) => {
-        stderrChunks.push(chunk);
-      },
-    });
-
-    const execPromise = py.runPythonAsync(code);
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      timerId = window.setTimeout(() => {
-        reject(new Error(`Execution exceeded ${timeoutMs}ms limit.`));
-      }, timeoutMs);
-    });
-
-    await Promise.race([execPromise, timeoutPromise]);
-    if (timerId !== undefined) {
-      window.clearTimeout(timerId);
-    }
-
-    const elapsedMs = Math.round(performance.now() - startedAt);
     return {
-      ok: true,
-      output: stdoutChunks.join('\n'),
-      error: stderrChunks.join('\n'),
-      elapsedMs,
-      timedOut: false,
+      ok: result.ok,
+      output: result.output,
+      error: result.error,
+      elapsedMs: result.elapsedMs,
+      timedOut: result.timedOut,
     };
-  } catch (err) {
-    if (timerId !== undefined) {
-      window.clearTimeout(timerId);
-    }
-    const elapsedMs = Math.round(performance.now() - startedAt);
-    const message = err instanceof Error ? err.message : String(err);
-    const timedOut = message.includes('exceeded');
+  } catch (error) {
     return {
       ok: false,
-      output: stdoutChunks.join('\n'),
-      error: [stderrChunks.join('\n'), message].filter(Boolean).join('\n'),
-      elapsedMs,
-      timedOut,
+      output: '',
+      error: error instanceof Error ? error.message : 'The Python example could not be run.',
+      elapsedMs: 0,
+      timedOut: false,
     };
   }
 }

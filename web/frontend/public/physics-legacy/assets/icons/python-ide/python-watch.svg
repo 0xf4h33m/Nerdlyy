@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title">
+<title id="title">Nerdlyy Python Watch</title>
+<rect x="6" y="6" width="116" height="116" rx="29" fill="#F0F5FC"/>
+<circle cx="101" cy="25" r="5" fill="#FFD166"/><circle cx="25" cy="101" r="4" fill="#FF6B50"/>
+<g stroke="#172747" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="64" cy="64" r="37" fill="#FFFFFF"/><path d="M22 64s16-25 42-25 42 25 42 25-16 25-42 25-42-25-42-25z"/><circle cx="64" cy="64" r="12" fill="#8DB5F4"/></g>
+</svg>

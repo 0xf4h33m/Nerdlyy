@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy 3D Standing Waves Lab — a string pinned between two posts vibrating in its harmonics: slide tension, length and mode number, and watch nodes and antinodes lock into place while f = (n/2L)√(T/μ) tracks every move.">
+<title>Standing Waves Lab (3D) — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Standing Waves Lab (3D) — Nerdlyy">
+<meta property="og:description" content="A genuine 3D experiment: pinch a vibrating string into its harmonics — nodes, antinodes and the f = (n/2L)√(T/μ) ladder — with every number live.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Standing Waves Lab (3D) — Nerdlyy">
+<meta name="twitter:description" content="A genuine 3D experiment: nodes, antinodes and the harmonic ladder f = (n/2L)√(T/μ), live on a real vibrating string.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/lib/three.min.js"></script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/physics/standing-waves.js"></script>
+<script defer src="../js/labs/lab3d/common.js"></script>
+<script defer src="../js/labs/swaves3d/scene.js"></script>
+<script defer src="../js/labs/swaves3d/app.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Standing Waves Lab (3D)</span></div>
+
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-flag">3D LABORATORY</span>
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Module G · Waves and Vibrations</span>
+      </div>
+      <h1>Standing Waves Lab (3D)</h1>
+      <p class="desc">Two identical waves travelling in <strong>opposite directions</strong> superpose into a
+      pattern that stands still — nodes that never move, antinodes that swing hardest. On a string fixed at
+      both ends only certain frequencies survive: <strong>f<sub>n</sub> = n·v / 2L</strong> with
+      <strong>v = √(T/μ)</strong>. Tension the string, choose a mode, and watch the 3D pattern lock in.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/stationary-waves">Lesson: Stationary (Standing) Waves</a></span>
+        <span><a href="../labs/standing-waves.html">2D quantitative version</a></span>
+        <span><a href="../labs/superposition.html">Related: superposition lab</a></span>
+      </div>
+    </div>
+
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#analyze">3 · Analyze</a><a href="#understand">4 · Understand</a>
+    </nav>
+
+    <!-- ================= LEARN ================= -->
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A wave reflecting from a fixed end meets itself coming back, and the superposition of the two is a
+      pattern that <em>does not travel</em>: points of permanent destructive interference (<strong>nodes</strong>)
+      alternate with points of maximum swing (<strong>antinodes</strong>). With both ends fixed, the ends
+      themselves must be nodes — so a whole number of half-wavelengths must fit on the string:
+      L = n·λ/2, which is where the allowed frequencies come from.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Harmonic frequencies</span>f<sub>n</sub> = n·v / 2L = n·f<sub>1</sub></div>
+        <div class="eq"><span class="what">Speed on a stretched string</span>v = √(T / μ)</div>
+        <div class="eq"><span class="what">Wavelength of mode n</span>λ<sub>n</sub> = 2L / n</div>
+      </div>
+      <p>The <strong>fundamental</strong> f₁ = v/2L is the lowest allowed frequency, and every higher mode is an
+      exact integer multiple of it — tighten the string (bigger T) or shorten it (smaller L) and the whole ladder
+      rises. Node spacing is λ/2, so mode n shows n antinodes and n + 1 nodes counting both fixed ends.</p>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions matter.</strong>
+        Ideal flexible string, small amplitudes, rigid fixed ends, no damping.
+        <button class="btn btn-ghost btn-sm" id="assume-btn" type="button" style="margin-left:8px">Read all assumptions</button></p>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIMENT ================= -->
+    <section class="section" id="experiment">
+      <h2>Experiment — the 3D laboratory</h2>
+      <p class="muted small">Drag to orbit, scroll or pinch to zoom, right-drag or Shift-drag to pan.
+      Coral line: the vibrating string. Ink spheres: nodes. Dashed mint curves: the envelope the string fills over one cycle.</p>
+
+      <div class="lab-layout">
+        <!-- left: 3D + graph -->
+        <div>
+          <div class="sim-wrap tall" id="sim-stage" aria-label="Interactive 3D vibrating string scene">
+            <div class="sim-loading" id="sim-loading">
+              <img src="../assets/animations/loading-orbit.svg" width="64" height="64" alt="">
+              <span>Preparing the 3D laboratory…</span>
+            </div>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Harmonic ladder — f<sub>n</sub> vs n</h3>
+              <span class="tiny muted" id="graph-note">Static curve: change the mode and the marker steps along the ladder.</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:280px" aria-label="Graph of frequency against harmonic number" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- right: controls + measurements -->
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>String &amp; mode</h3></div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-group-title">String</div>
+                <label class="field" for="tension"><span class="field-label"><span class="name">Tension T</span><span class="val" id="tension-val">5 N</span></span>
+                  <input type="range" id="tension" min="1" max="20" step="0.1" value="5"></label>
+                <label class="field" for="length"><span class="field-label"><span class="name">Length L</span><span class="val" id="length-val">1 m</span></span>
+                  <input type="range" id="length" min="0.5" max="2" step="0.05" value="1"></label>
+                <label class="field" for="amp"><span class="field-label"><span class="name">Amplitude A</span><span class="val" id="amp-val">1 cm</span></span>
+                  <input type="range" id="amp" min="0.5" max="3" step="0.1" value="1"></label>
+                <span class="field-label"><span class="name">Linear density μ</span></span>
+                <select class="select-input" id="mu" aria-label="String linear density">
+                  <option value="0.0004">0.4 g/m (thin)</option>
+                  <option value="0.0008" selected>0.8 g/m (standard)</option>
+                  <option value="0.0016">1.6 g/m (thick)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Mode</div>
+                <label class="field" for="harm"><span class="field-label"><span class="name">Harmonic n</span><span class="val" id="harm-val">1</span></span>
+                  <input type="range" id="harm" min="1" max="6" step="1" value="1"></label>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Camera</div>
+                <div class="btn-row" role="group" aria-label="Camera presets">
+                  <button class="btn btn-ghost btn-sm" id="cam-free" type="button">Free orbit</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-side" type="button">Side</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-top" type="button">Top</button>
+                  <button class="btn btn-ghost btn-sm" id="cam-reset" type="button" title="Reset the view">Reset view</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-title">Display</div>
+                <div class="switch-row"><span>Node markers</span><span class="switch"><input type="checkbox" id="t-nodes" checked aria-label="Show node markers"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>Envelope (±2A sin kx)</span><span class="switch"><input type="checkbox" id="t-env" checked aria-label="Show envelope"><span class="track"><span class="knob"></span></span></span></div>
+                <div class="switch-row"><span>Labels</span><span class="switch"><input type="checkbox" id="t-labels" checked aria-label="Show labels"><span class="track"><span class="knob"></span></span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3><span class="tiny muted">SI units · from the model</span></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Frequency f (mode n)</div><div class="v" id="m-f">— <span class="unit">Hz</span></div></div>
+                <div class="kv"><div class="k">Wavelength λ = 2L/n</div><div class="v" id="m-lambda">— <span class="unit">m</span></div></div>
+                <div class="kv"><div class="k">Speed v = √(T/μ)</div><div class="v" id="m-v">— <span class="unit">m/s</span></div></div>
+                <div class="kv"><div class="k">Nodes (incl. ends)</div><div class="v" id="m-nodes">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">The fundamental is f₁ = v/2L = (1/2L)·√(T/μ); every
+              mode sits at an exact integer multiple of it. Node spacing is λ/2 = L/n.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANALYZE ================= -->
+    <section class="section" id="analyze">
+      <h2>Analyze — guided investigation</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Investigation: predict the frequency</h3></div>
+        <div class="panel-body">
+          <p><strong>Objective:</strong> show that f<sub>n</sub> = (n/2L)·√(T/μ) predicts the frequency of every
+          allowed mode — and build feel for the harmonic ladder before resonance makes it sing.</p>
+          <p class="small muted"><strong>Recommended settings:</strong> T = 5 N · L = 1.0 m · μ = 0.8 g/m
+          (v ≈ 79 m/s, f₁ ≈ 39.5 Hz). Step through n = 1, 2, 3, 4 and predict f<sub>n</sub> in hertz each time.</p>
+          <div class="two-col" style="margin-top:14px">
+            <div>
+              <label class="field" for="predict-input"><span class="field-label"><span class="name">Your prediction — frequency at the current mode:</span></span></label>
+              <div class="field-input">
+                <input class="num-input" id="predict-input" type="number" min="0" max="500" step="0.1" placeholder="e.g. 39.5" aria-describedby="predict-help">
+                <span class="muted small">Hz</span>
+                <button class="btn btn-primary" id="run-trial" type="button">Predict &amp; record</button>
+              </div>
+              <p class="tiny muted" id="predict-help" style="margin:6px 0 0">Your prediction is compared with the exact f<sub>n</sub> = n·v/2L value — the comparison is where the learning happens.</p>
+            </div>
+            <div>
+              <div class="table-wrap">
+                <table class="data" aria-label="Recorded trials">
+                  <thead><tr><th class="txt">#</th><th>T (N)</th><th>L (m)</th><th>n</th><th>Predicted (Hz)</th><th>Actual (Hz)</th><th>Error</th></tr></thead>
+                  <tbody id="guided-body"></tbody>
+                </table>
+              </div>
+              <p class="tiny muted" style="margin:8px 0 0" id="guided-summary"></p>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-ghost btn-sm hidden" id="show-why" type="button">Show me the pattern</button>
+          </div>
+          <div class="note note-info hidden" id="why-box" style="margin-top:12px">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+            <p><strong>What your table shows.</strong> The frequencies are equally spaced: f₂ = 2f₁, f₃ = 3f₁ —
+            the harmonic ladder, not a spread of unrelated pitches. That even spacing is why a plucked string
+            sounds musical while a rattling pipe does not, and it is the tuning behind every stringed
+            instrument: frets shorten L, pegs change T, and the whole ladder shifts exactly as the formula says.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= UNDERSTAND ================= -->
+    <section class="section" id="understand">
+      <h2>Understand — check yourself</h2>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-body" id="quiz-box"></div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Record at least a few prediction trials across modes,
+              then pass the quiz. Completion is recorded locally when you pass — or mark it manually if you studied
+              it your own way.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/stationary-waves">Stationary (standing) waves — lesson</a></li>
+                <li><a href="../labs/standing-waves.html">Standing waves (2D quantitative lab)</a></li>
+                <li><a href="../labs/superposition.html">Superposition lab — waves adding up</a></li>
+                <li><a href="../labs/organ-pipe.html">Organ pipe lab — standing sound waves</a></li>
+                <li><a href="/physics/labs">Full laboratory catalogue</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- assumptions modal -->
+<div class="modal-back hidden" id="modal-back" role="dialog" aria-modal="true" aria-labelledby="assume-title">
+  <div class="modal">
+    <button class="modal-close" type="button" aria-label="Close">×</button>
+    <h3 id="assume-title">Model assumptions — read before trusting the numbers</h3>
+    <ul class="small muted" style="line-height:1.9">
+      <li><strong>Ideal flexible string:</strong> no bending stiffness — real strings resist curvature slightly, which nudges the highest harmonics sharp.</li>
+      <li><strong>Small amplitudes:</strong> the displacement stays small next to the wavelength so each point moves purely transversely; the formula y = 2A sin(kx) cos(ωt) assumes it.</li>
+      <li><strong>Two fixed ends:</strong> both posts are perfectly rigid, forcing nodes at x = 0 and x = L — that is what selects the harmonic ladder f<sub>n</sub> = n·v/2L.</li>
+      <li><strong>No damping:</strong> the pattern would slowly decay in air; here it oscillates forever so the geometry stays observable.</li>
+      <li><strong>Displayed amplitude is exaggerated:</strong> the 3D drawing scales the swing up for visibility — the frequency, wavelength and node positions are the exact model values.</li>
+      <li><strong>μ choices are lumped:</strong> 0.4 / 0.8 / 1.6 g/m stand for typical thin, standard and thick strings; the model treats μ as uniform along the string.</li>
+    </ul>
+    <p class="small" style="margin-bottom:0"><strong>What this model is good for:</strong> seeing the standing
+    pattern as geometry — nodes locked by the ends, antinodes between them — instead of memorising the formula.</p>
+  </div>
+</div>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

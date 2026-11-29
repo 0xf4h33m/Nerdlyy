@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Electric Field Lab — place charges on a canvas, watch the field-vector grid rebuild, probe E = kq/r² anywhere and launch a test charge that follows F = qE.">
+<title>Electric Field Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Electric Field Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Electric Field Lab — place charges on a canvas, watch the field-vector grid rebuild, probe E = kq/r² anywhere and launch a test charge that follows F = qE.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Electric Field Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Electric Field Lab — place charges on a canvas, watch the field-vector grid rebuild, probe E = kq/r² anywhere and launch a test charge that follows F = qE.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script>window.LAB_CONFIG = { mode: 'field' };</script>
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/efield.js"></script>
+<script defer src="../js/labs/efield.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Electric Field Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 9 · Electrostatics and Current Electricity</span>
+      </div>
+      <h1>Electric Field Lab</h1>
+      <p class="desc">Place charges on a canvas and watch the field vectors and lines rebuild — then release a test charge.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/electric-field">Lesson: The Electric Field</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>Instead of asking &ldquo;what force does charge A feel from charge B?&rdquo;, field thinking asks &ldquo;what has
+      charge B done to the space around it?&rdquo;. The answer is the electric field E, defined as the force per unit
+      positive test charge: E = F/q, measured in N/C (identically V/m). A single point charge q fills space with
+      E = kq/r², pointing away from positive charge and toward negative charge — the direction a positive test
+      charge would be pushed.</p>
+      <p>Where several charges overlap, their fields add as vectors. On the canvas the ink arrows sample that sum on
+      a grid: long arrows mean strong field, and the pattern around a positive charge alone is radial and inverse-square
+      — drag the probe to a known distance and check E = kq/r² against the readout. Then launch a test charge and watch
+      its trajectory bend along F = qE: a +1 µC charge rides the arrows, while a negative one weaves against them,
+      because the sign of its charge flips the force, not the field.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Field definition</span>E = F / q&nbsp; (N/C = V/m)</div>
+        <div class="eq"><span class="what">Point charge</span>E = k q / r²&nbsp; (away from +, toward −)</div>
+        <div class="eq"><span class="what">Superposition</span>E_net = E₁ + E₂ + … (vector sum)</div>
+        <div class="eq"><span class="what">Test-charge motion</span>F = qE,&nbsp; a = qE/m</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> Point charges on an unbounded plane, arrow lengths log-scaled for
+        readability (the true 10⁶ N/C fields near a microcoulomb would overrun the canvas), and the launched test
+        charge is small enough (1 µC) not to disturb the sources. The flight runs in slow motion ×64 so the trajectory
+        is visible.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Field-vector grid around draggable charges with a probe and optional test charge"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="note note-warn" style="margin-top:16px">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Clear down to one +2.0 µC charge (Remove last) and park the probe 10 cm away:
+            the readout must show E = 1.80×10⁶ N/C. Double the distance — E falls to a quarter. Add a −2.0 µC charge
+            nearby and watch the arrows flip between them; then launch a negative test charge and compare its path
+            with the arrow directions.</p>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Charges on the bench</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-add-pos" type="button">Add +2 µC</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-add-neg" type="button">Add −2 µC</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-remove" type="button">Remove last</button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label"><span class="name">Test charge (launches from the probe)</span></span>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-tc-pos" type="button">+1 µC, 1 g</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-tc-neg" type="button">−1 µC, 1 g</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-launch" type="button">Launch</button>
+                </div>
+              </div>
+              <p class="tiny muted" style="margin:6px 0 0">Drag the charges and the white probe ring anywhere on the
+              canvas. The probe reads E live; the launch button fires the selected test charge from the probe.</p>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Probe readout</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">E at probe (vector sum)</div><div class="v" id="m-e">—</div></div>
+                <div class="kv"><div class="k">Direction</div><div class="v" id="m-dir">—</div></div>
+                <div class="kv"><div class="k">r to nearest charge</div><div class="v" id="m-rnear">—</div></div>
+                <div class="kv"><div class="k">kq/r² of nearest charge</div><div class="v" id="m-pt">—</div></div>
+                <div class="kv"><div class="k">Test charge q</div><div class="v" id="m-tcq">—</div></div>
+                <div class="kv"><div class="k">Test charge speed</div><div class="v" id="m-tcv">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">With exactly one charge on the bench, the last two rows
+              agree: E = kq/r². With several charges only the vector-sum row is correct.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Clear to exactly <strong>one +2.0 µC charge</strong> and park the
+              probe <strong>10 cm</strong> from it (use the grid: one small square is 10 cm). What is E at the probe?</p>
+              <div class="ask-row">
+                <input class="num-input" id="predict-input" type="number" step="1e5" placeholder="e.g. 1800000" aria-label="Predicted field magnitude in N/C">
+                <span class="muted small">N/C</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Build at least three different charge arrangements, verify
+              the kq/r² readout, and launch both signs of test charge.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/electric-field">The Electric Field lesson</a></li>
+                <li><a href="../labs/field-superposition.html">Field Superposition Lab</a> — three charges, neutral points, dipoles</li>
+                <li><a href="../labs/epotential.html">Electric Potential Lab</a> — the scalar companion of the field</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

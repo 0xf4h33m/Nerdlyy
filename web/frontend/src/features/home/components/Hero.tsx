@@ -1,17 +1,19 @@
 import { ArrowRight } from 'lucide-react';
 import { brandAssets, uiAssets } from '../../../assets/assetRegistry';
+import { homeFeatureAssets } from '../../../assets/generated/feature-assets/homeAssets.generated';
 import { ButtonLink } from '../../../components/ui/Button';
 import styles from './Hero.module.css';
 
 export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
+      <img className={styles.heroBackdrop} src={homeFeatureAssets.heroBackdrop} alt="" aria-hidden="true" />
       <img className={styles.dotCloud} src={uiAssets.backgrounds.dotCloud} alt="" aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.copy}>
           <p className={styles.eyebrow}>
             <span className={styles.dot} aria-hidden="true" />
-            Meet Teacher — your teaching companion
+            Nerdlyy — meet Teacher, your teaching companion
           </p>
 
           <h1 id="hero-title" className={styles.title}>

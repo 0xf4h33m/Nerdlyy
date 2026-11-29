@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createTestBrain } from '../src/testing/index.js';
-import { createBrain, createMemoryRepositories, MockModelProvider, StaticCapabilityRegistry } from '../src/index.js';
+import { BrainError, createBrain, createMemoryRepositories, MockModelProvider, StaticCapabilityRegistry } from '../src/index.js';
 import type { IntentAnalysis, ModelProvider } from '../src/index.js';
 
 function answerProvider(onTask: (task: 'analysis' | 'response') => void): ModelProvider {
@@ -65,12 +65,26 @@ describe('in-process Brain application', () => {
     expect(messages.map((message) => message.role)).toEqual(['user', 'assistant']);
   });
 
-  it('uses one model call for a simple question', async () => {
+  it('classifies a simple question before generating a board-sized answer', async () => {
     const tasks: string[] = [];
-    const fixture = createTestBrain({ modelProvider: answerProvider((task) => tasks.push(task)) });
+    const model: ModelProvider = {
+      providerId: 'test', modelId: 'simple-board-scope',
+      async generate(request) {
+        tasks.push(request.task);
+        return {
+          text: request.task === 'analysis'
+            ? JSON.stringify({ intent: 'explanation', objective: 'Explain inertia', complexity: 'simple', confidence: 0.96,
+              ambiguous: false, needsClarification: false, learnerLevel: 'unknown', candidateStrategies: [] })
+            : JSON.stringify({ text: 'Inertia is an object’s resistance to a change in its motion.', contextUpdate: { summary: null }, visuals: [] }),
+          provider: this.providerId, model: this.modelId, usage: { inputTokens: 30, outputTokens: 18, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const fixture = createTestBrain({ modelProvider: model });
     const session = await fixture.brain.createSession(fixture.principal);
-    await fixture.brain.processTurn({ principal: fixture.principal, sessionId: session.sessionId, message: 'Explain inertia.' });
-    expect(tasks).toEqual(['response']);
+    const response = await fixture.brain.processTurn({ principal: fixture.principal, sessionId: session.sessionId, message: 'Explain inertia.' });
+    expect(tasks).toEqual(['analysis', 'response']);
+    expect(response.response.text.split(/\s+/u).length).toBeLessThan(30);
   });
 
   it('adds structured analysis for a compound, multi-step learning request', async () => {
@@ -325,13 +339,8 @@ describe('in-process Brain application', () => {
     expect(await fixture.brain.getTurn(fixture.principal, response.turnId)).toBeDefined();
   });
 
-  it('maps host context, learner memory, and atomic commit failures to stable typed errors', async () => {
-    const cases = [
-      { kind: 'context' as const, code: 'CONTEXT_UNAVAILABLE' },
-      { kind: 'memory' as const, code: 'MEMORY_UNAVAILABLE' },
-      { kind: 'commit' as const, code: 'PERSISTENCE_UNAVAILABLE' },
-    ];
-    for (const failure of cases) {
+  it('degrades optional context failures but fails closed when the atomic turn commit fails', async () => {
+    for (const failure of ['context', 'memory', 'commit'] as const) {
       const repositories = createMemoryRepositories();
       const brain = createBrain({
         modelProvider: new MockModelProvider(), repositories,
@@ -342,23 +351,35 @@ describe('in-process Brain application', () => {
       });
       const principal = { applicationId: 'failure-app', tenantId: 'failure-tenant', userId: 'learner', roles: [] };
       const session = await brain.createSession(principal);
-      if (failure.kind === 'context') {
+      if (failure === 'context') {
         repositories.messages.listMessages = async () => { throw new Error('private database detail'); };
-      } else if (failure.kind === 'memory') {
+      } else if (failure === 'memory') {
         repositories.memory.listObservations = async () => { throw new Error('private memory detail'); };
       } else {
         repositories.turns.commitTurn = async () => { throw new Error('private transaction detail'); };
       }
-      await expect(brain.processTurn({
+      const turn = brain.processTurn({
         principal, sessionId: session.sessionId, message: 'Explain inertia.',
-      })).rejects.toMatchObject({ code: failure.code });
+      });
+      if (failure === 'commit') {
+        await expect(turn).rejects.toMatchObject({ code: 'PERSISTENCE_UNAVAILABLE' });
+      } else {
+        await expect(turn).resolves.toMatchObject({
+          response: { text: expect.any(String) },
+          completion: { state: 'complete' },
+        });
+      }
     }
   });
 
-  it('returns a stored, explicit safe fallback when the model provider is unavailable', async () => {
+  it('returns a calm, stored learner-facing fallback when provider authentication fails', async () => {
     const unavailable: ModelProvider = {
       providerId: 'test', modelId: 'unavailable',
-      async generate() { throw new Error('private provider detail'); },
+      async generate() {
+        throw new BrainError('PROVIDER_AUTH_FAILED', 'Provider credentials were rejected.', false, {
+          details: { provider: 'test', upstreamStatus: 401 },
+        });
+      },
     };
     const fixture = createTestBrain({ modelProvider: unavailable });
     const session = await fixture.brain.createSession(fixture.principal);
@@ -366,8 +387,9 @@ describe('in-process Brain application', () => {
       principal: fixture.principal, sessionId: session.sessionId, message: 'Explain inertia.',
     });
     expect(response.decisionTrace.selectedAction).toBe('safe-fallback');
-    expect(response.response.text).toContain('could not reach a configured model provider');
+    expect(response.response.text).toBe('I’m having a little trouble preparing that explanation right now. Please try again in a moment.');
     expect(JSON.stringify(response)).not.toContain('private provider detail');
+    expect(response.response.text).not.toMatch(/provider|API|key|error|failed/i);
   });
 
   it('validates versioned structured input, bounds content parts, and marks media references unprocessed', async () => {
@@ -507,23 +529,31 @@ describe('in-process Brain application', () => {
   });
 
   it('serializes different turns within one session so later context includes the earlier committed answer', async () => {
-    let calls = 0;
+    let responseCalls = 0;
     let markFirstStarted = (): void => {};
     const firstStarted = new Promise<void>((resolve) => { markFirstStarted = resolve; });
     let releaseFirst = (): void => {};
     const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
-    const prompts: string[] = [];
+    const responsePrompts: string[] = [];
     const model: ModelProvider = {
       providerId: 'test', modelId: 'session-order',
       async generate(request) {
-        calls += 1;
-        prompts.push(request.messages.map((message) => message.content).join('\n'));
-        if (calls === 1) {
+        if (request.task === 'analysis') {
+          return {
+            text: JSON.stringify({ intent: 'explanation', objective: 'Continue the lesson', complexity: 'simple', confidence: 0.9,
+              ambiguous: false, needsClarification: false, learnerLevel: 'unknown', candidateStrategies: [] }),
+            provider: this.providerId, model: this.modelId,
+            usage: { inputTokens: 20, outputTokens: 10, estimatedCostUsd: 0 },
+          };
+        }
+        responseCalls += 1;
+        responsePrompts.push(request.messages.map((message) => message.content).join('\n'));
+        if (responseCalls === 1) {
           markFirstStarted();
           await firstGate;
         }
         return {
-          text: JSON.stringify({ text: calls === 1 ? 'First answer about inertia.' : 'A continuation based on the first answer.', contextUpdate: { summary: null }, visuals: [] }),
+          text: JSON.stringify({ text: responseCalls === 1 ? 'First answer about inertia.' : 'A continuation based on the first answer.', contextUpdate: { summary: null }, visuals: [] }),
           provider: this.providerId, model: this.modelId,
           usage: { inputTokens: 30, outputTokens: 12, estimatedCostUsd: 0 },
         };
@@ -539,11 +569,11 @@ describe('in-process Brain application', () => {
       principal: fixture.principal, turnId: 'turn-order-0002', sessionId: session.sessionId, message: 'Continue our explanation.',
     });
     await new Promise<void>((resolve) => setImmediate(resolve));
-    expect(calls).toBe(1);
+    expect(responseCalls).toBe(1);
     releaseFirst();
     await Promise.all([firstTurn, secondTurn]);
-    expect(calls).toBe(2);
-    expect(prompts[1]).toContain('First answer about inertia.');
+    expect(responseCalls).toBe(2);
+    expect(responsePrompts[1]).toContain('First answer about inertia.');
   });
 
   it('serializes session closure after an active turn and rejects later work', async () => {

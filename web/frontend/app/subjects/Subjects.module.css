@@ -41,7 +41,7 @@
 }
 .subjectGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 1.3rem;
 }
 .subjectCard {
@@ -79,6 +79,12 @@
 }
 .artworkBlue::before {
   background: radial-gradient(circle, rgba(141, 181, 244, .28), transparent 68%);
+}
+.artworkMaths {
+  background: linear-gradient(135deg, #EEFBF6, #F8FAFD 64%, #FFF4F0);
+}
+.artworkMaths::before {
+  background: radial-gradient(circle, rgba(34, 138, 112, .18), transparent 68%);
 }
 .icon {
   position: absolute;
@@ -223,6 +229,9 @@
 }
 :global(:root[data-theme='dark']) .artworkBlue {
   background: linear-gradient(135deg, #1b304b, #14243a 64%, #2b2531);
+}
+:global(:root[data-theme='dark']) .artworkMaths {
+  background: linear-gradient(135deg, #18352f, #14243a 64%, #2b2531);
 }
 :global(:root[data-theme='dark']) .icon {
   border-color: rgba(141, 181, 244, 0.24);

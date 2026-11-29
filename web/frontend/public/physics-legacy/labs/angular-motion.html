@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Angular Motion Lab — spin a disc and read θ, ω and v = ωr live, in radians, revolutions and degrees at once, with a radius probe and v–r graph.">
+<title>Angular Motion Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Angular Motion Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Angular Motion Lab — spin a disc and read θ, ω and v = ωr live, in radians, revolutions and degrees at once, with a radius probe and v–r graph.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angular Motion Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Angular Motion Lab — spin a disc and read θ, ω and v = ωr live, in radians, revolutions and degrees at once, with a radius probe and v–r graph.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/angular-motion.js"></script>
+<script defer src="../js/labs/angular-motion.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Angular Motion Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 3 · Circular &amp; Rotational Motion</span>
+      </div>
+      <h1>Angular Motion Lab</h1>
+      <p class="desc">Spin a disc and read θ, ω and v = ωr live, in radians, revolutions and degrees at once.
+      Move a radius probe across the disc and watch the same ω produce different linear speeds at different radii.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/angular-quantities">Lesson: Angular Displacement, Velocity &amp; the Radian</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>For a rotating body, angle replaces distance: angular displacement θ is measured in <strong>radians</strong>,
+      where one full revolution is 2π ≈ 6.283 rad = 360°. Angular velocity ω = Δθ/Δt (rad/s) is shared by every point
+      of the rigid disc, while the linear speed of each point grows with its distance from the axis through
+      v = ωr. The period T and frequency f = 1/T describe the same rotation in clock units.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Radian measure</span>θ (rad) = s / r,&nbsp;&nbsp; 1 rev = 2π rad = 360°</div>
+        <div class="eq"><span class="what">Angular velocity</span>ω = Δθ / Δt = 2π / T = 2π f</div>
+        <div class="eq"><span class="what">Linear–angular bridge</span>v = ω r,&nbsp;&nbsp; s = r θ</div>
+        <div class="eq"><span class="what">Conversions</span>rad/s = rpm × 2π/60,&nbsp;&nbsp; deg = rad × 180/π</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The disc is perfectly rigid and spins at a constant rate set by the
+        period slider (uniform rotation — no angular acceleration in this lab; see the Angular Acceleration Lab for that).
+        The disc’s radius is a fixed 1.00 m; the probe radius selects where you “stand” on it. Vector lengths are
+        scaled for visibility, not to a common axis.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Rotating disc with radius probe"></canvas>
+            <div class="sim-badge" id="sim-badge">Paused</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Linear speed vs probe radius</h3></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:220px" role="img" aria-label="Graph of linear speed against probe radius"></canvas>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Controls</h3></div>
+            <div class="panel-body">
+              <label class="field" for="T"><span class="field-label"><span class="name">Rotation period T</span><span class="val" id="T-val">4.0 s</span></span>
+                <input type="range" id="T" min="0.5" max="12" step="0.1" value="4"></label>
+              <label class="field" for="r"><span class="field-label"><span class="name">Probe radius r</span><span class="val" id="r-val">0.50 m</span></span>
+                <input type="range" id="r" min="0" max="1" step="0.01" value="0.5"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live measurements</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">Angular velocity ω</div><div class="v" id="m-omega">—</div></div>
+                <div class="kv"><div class="k">Period T</div><div class="v" id="m-t">—</div></div>
+                <div class="kv"><div class="k">Frequency f</div><div class="v" id="m-f">—</div></div>
+                <div class="kv"><div class="k">θ swept (rad)</div><div class="v" id="m-theta-rad">—</div></div>
+                <div class="kv"><div class="k">θ swept (rev)</div><div class="v" id="m-theta-rev">—</div></div>
+                <div class="kv"><div class="k">θ swept (deg)</div><div class="v" id="m-theta-deg">—</div></div>
+                <div class="kv hl"><div class="k">Probe speed v = ωr</div><div class="v" id="m-v">—</div></div>
+                <div class="kv"><div class="k">Probe arc s = rθ</div><div class="v" id="m-s">—</div></div>
+                <div class="kv"><div class="k">One probe lap</div><div class="v" id="m-vcirc">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">“One probe lap” is the circumference 2πr the probe travels per revolution.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> Set T = 4.0 s and slide the probe from the centre to the rim: the θ readouts
+            never change, but v grows from 0 to its rim value. Then halve the period — ω doubles, and so does every
+            point’s speed. Finally, watch θ (rev) tick to exactly 1.00 while θ (rad) shows 6.283.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="panel card-flagship">
+        <div class="panel-head"><h3>Predict before you look</h3></div>
+        <div class="panel-body">
+          <p class="small" style="margin-top:0">With <strong>T = 4.0 s</strong> and <strong>r = 0.50 m</strong>
+          (the defaults), predict the probe’s linear speed, then check it against v = ωr.</p>
+          <div class="field-input" style="max-width:520px">
+            <input class="num-input" id="predict-input" type="number" step="0.01" placeholder="e.g. 0.8" aria-label="Predicted probe speed in metres per second">
+            <span class="muted small">m/s</span>
+            <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+          </div>
+          <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:22px">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Run the probe-radius and period investigations, verify one
+              revolution is 6.283 rad, then pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/angular-quantities">Angular Displacement, Velocity &amp; the Radian lesson</a></li>
+                <li><a href="../labs/angular-kinematics.html">Angular Acceleration Lab</a> — when ω itself changes</li>
+                <li><a href="../labs/circular-motion.html">Circular Motion Lab</a> — the centripetal side of the same motion</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

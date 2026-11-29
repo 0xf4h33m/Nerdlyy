@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nerdlyy Magnetic Field Lab — map the field of a bar magnet, straight wire, loop and solenoid with a compass array and a draggable probe: B = μ₀I/2πr and B = μ₀nI read to the tesla.">
+<title>Magnetic Field Lab — Nerdlyy</title>
+<meta name="theme-color" content="#172747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nerdlyy">
+<meta property="og:title" content="Magnetic Field Lab — Nerdlyy">
+<meta property="og:description" content="Nerdlyy Magnetic Field Lab — map the field of a bar magnet, straight wire, loop and solenoid with a compass array and a draggable probe: B = μ₀I/2πr and B = μ₀nI read to the tesla.">
+<meta property="og:image" content="../assets/brand/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Magnetic Field Lab — Nerdlyy">
+<meta name="twitter:description" content="Nerdlyy Magnetic Field Lab — map the field of a bar magnet, straight wire, loop and solenoid with a compass array and a draggable probe: B = μ₀I/2πr and B = μ₀nI read to the tesla.">
+<meta name="twitter:image" content="../assets/brand/social-preview.png">
+
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/img/favicon-16.png" type="image/png" sizes="16x16">
+
+<link rel="stylesheet" href="../css/style.css">
+<script defer src="../js/core/utils.js"></script>
+<script defer src="../js/core/progress.js"></script>
+
+
+<script defer src="../js/data/curriculum.js"></script>
+
+
+
+
+
+<script defer src="../js/core/graph.js"></script>
+<script defer src="../js/core/quiz.js"></script>
+<script defer src="../js/core/labkit.js"></script>
+<script defer src="../js/physics/bfield.js"></script>
+<script defer src="../js/labs/bfield.js"></script>
+</head>
+<body data-page="lab" data-root="../">
+<header id="site-header"></header>
+<main>
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><a href="/physics/labs">Laboratories</a><span class="sep">/</span><span>Magnetic Field Lab</span></div>
+    <div class="page-head">
+      <div class="badges">
+        <span class="badge badge-ok"><span class="dot"></span>Interactive experiment — complete</span>
+        <span class="badge badge-dim">Chapter 10 · Electromagnetism</span>
+      </div>
+      <h1>Magnetic Field Lab</h1>
+      <p class="desc">Scatter compasses around wires, loops, solenoids and magnets — then read B = μ₀I/2πr off the probe.</p>
+      <div class="meta-row">
+        <span><a href="/physics/lessons/magnetic-fields">Lesson: Magnetic Fields &amp; Their Representation</a></span>
+        <span><a href="/physics/labs">All laboratories</a></span>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Lab sections">
+      <a href="#learn">1 · Learn</a><a href="#experiment">2 · Experiment</a><a href="#understand">3 · Understand</a>
+    </nav>
+
+    <section class="section" id="learn">
+      <h2>Learn the physics first</h2>
+      <p>A magnetic field is a region of space where a compass needle feels a twist. The needle does something wonderfully honest: its coral (north-seeking) end points
+      along the local field vector <strong>B</strong>, whose strength is measured in tesla (T). Scatter enough compasses and the needles stitch together the
+      <strong>field lines</strong> that map the field — the same picture iron filings show. Lines leave a magnet's N pole (coral) and enter the S pole (blue); they never cross,
+      and their density signals the field's strength. Currents also make fields: a long straight wire carries
+      B = μ₀I/2πr, which circulates around the wire in the direction your right-hand fingers curl when your thumb points along the current.</p>
+      <p>Bend the wire into a loop and every element of current contributes a bit of field along the axis, adding to B = μ₀I/2R at the centre. Stack many loops into a
+      <strong>solenoid</strong> and the contributions reinforce in the middle while cancelling outside: the field at the centre becomes B = μ₀nI, where n is the number of
+      turns per metre, and it is nearly <strong>uniform</strong> along the axis. This is why solenoids are the workhorse source of steady fields in the laboratory. A bar
+      magnet makes a similar dipole pattern without any current at all — its field is sketched here with the pole model, a standard simplification that treats the ends
+      as magnetic charges.</p>
+      <div class="eq-list">
+        <div class="eq"><span class="what">Long straight wire (r = distance from the wire)</span>B = μ₀I / 2πr</div>
+        <div class="eq"><span class="what">Centre of a circular loop (R = radius)</span>B = μ₀I / 2R</div>
+        <div class="eq"><span class="what">Centre of a long solenoid (n = turns per metre)</span>B = μ₀nI</div>
+        <div class="eq"><span class="what">Permeability of free space</span>μ₀ = 4π × 10⁻⁷ T·m/A</div>
+      </div>
+      <div class="note note-info">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v6"/></svg>
+        <p><strong>Model assumptions.</strong> The wire is infinitely long and thin; the loop and solenoid fields are exact Biot–Savart superpositions of current elements
+        (the solenoid is summed over stacked loops, so its end effects are real); the bar magnet uses the Coulomb pole model — a sketching tool, not a fundamental law.
+        Compass needles are drawn responding instantly in direction only; they do not model the needle's inertia. Fields of realistic lab currents are tens of microtesla,
+        similar to Earth's field.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiment">
+      <h2>Experiment</h2>
+      <div class="lab-layout">
+        <div>
+          <div class="sim-wrap medium" id="sim-stage">
+            <canvas id="sim-canvas" style="width:100%;height:100%" aria-label="Compass array mapping the magnetic field of the selected source with a draggable probe"></canvas>
+            <div class="sim-badge" id="sim-badge">Ready</div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Field along the axis</h3><span class="tiny muted">probe sweep, y = 0</span></div>
+            <div class="panel-body">
+              <canvas id="graph-canvas" style="width:100%;height:200px" role="img" aria-label="Graph of field magnitude against position along the horizontal axis"></canvas>
+              <p class="tiny muted" style="margin:10px 0 0">The graph samples |B| along the horizontal axis through the source. Drag the probe and watch its marker move
+              along the curve — the wire shows the 1/r fall-off, the solenoid a flat plateau inside the coil.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Source</h3></div>
+            <div class="panel-body">
+              <div class="field">
+                <span class="field-label"><span class="name">Field source</span></span>
+                <div class="btn-row" id="src-row">
+                  <button class="btn btn-primary btn-sm" id="btn-src-wire" type="button">Straight wire</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-src-loop" type="button">Loop</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-src-solenoid" type="button">Solenoid</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-src-magnet" type="button">Bar magnet</button>
+                </div>
+              </div>
+              <label class="field" for="I" id="row-I"><span class="field-label"><span class="name">Current I</span><span class="val" id="I-val">10 A</span></span>
+                <input type="range" id="I" min="0" max="20" step="0.5" value="10"></label>
+              <label class="field" for="ndens" id="row-ndens" style="display:none"><span class="field-label"><span class="name">Turn density n</span><span class="val" id="ndens-val">1000 turns/m</span></span>
+                <input type="range" id="ndens" min="200" max="3000" step="50" value="1000"></label>
+              <label class="field" for="pstr" id="row-pstr" style="display:none"><span class="field-label"><span class="name">Magnet strength p</span><span class="val" id="pstr-val">0.50 A·m</span></span>
+                <input type="range" id="pstr" min="0.05" max="1" step="0.05" value="0.5"></label>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-ghost btn-sm" id="btn-flip" type="button">Reverse current direction</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="btn btn-primary" id="run" type="button">Run</button>
+                <button class="btn btn-ghost" id="pause" type="button" disabled>Pause</button>
+                <button class="btn btn-ghost" id="reset" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Field probe</h3></div>
+            <div class="panel-body">
+              <div class="kv-grid">
+                <div class="kv hl"><div class="k">|B| at probe</div><div class="v" id="m-b">—</div></div>
+                <div class="kv"><div class="k">Direction of B</div><div class="v" id="m-dir">—</div></div>
+                <div class="kv"><div class="k">Probe distance r</div><div class="v" id="m-r">—</div></div>
+                <div class="kv"><div class="k">Formula check</div><div class="v" id="m-formula">—</div></div>
+                <div class="kv"><div class="k">Centre value</div><div class="v" id="m-center">—</div></div>
+              </div>
+              <p class="tiny muted" style="margin:10px 0 0">Drag the probe (or click anywhere on the canvas) to move it. Coral compass ends point along B;
+              mint arrow = B at the probe; coral dot/cross = current out of/into the page.</p>
+            </div>
+          </div>
+          <div class="note note-warn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg>
+            <p><strong>Try this.</strong> With the wire at I = 10 A, drag the probe from r = 5 cm to r = 10 cm: B halves from 4×10⁻⁵ T to 2×10⁻⁵ T (1/r). Then switch to the
+            solenoid, set n = 1000 turns/m and I = 2 A: the centre reads B = μ₀nI = 2.51×10⁻³ T, a thousand times bigger — and nearly the same at every point inside the coil.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Predict before you check</h3></div>
+            <div class="panel-body">
+              <p class="small" style="margin-top:0">Select the <strong>straight wire</strong> with <strong>I = 10 A</strong> and park the probe at
+              <strong>r = 5 cm</strong> (the default position). Work out B = μ₀I/2πr and predict the reading.</p>
+              <div class="field-input" style="max-width:520px">
+                <input class="num-input" id="predict-input" type="number" step="0.1" placeholder="e.g. 40" aria-label="Predicted field magnitude in microtesla">
+                <span class="muted small">µT</span>
+                <button class="btn btn-primary" id="predict-btn" type="button">Check</button>
+              </div>
+              <p class="small" id="predict-result" style="margin:12px 0 0" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="understand">
+      <h2>Understand</h2>
+      <div class="two-col">
+        <div class="panel"><div class="panel-body" id="quiz-box"></div></div>
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Experiment completion</h3></div>
+            <div class="panel-body">
+              <p class="small muted" style="margin-top:0">Map all four sources, drag the probe to several distances, reverse the current, and pass the quiz.</p>
+              <button class="btn btn-ghost" id="complete-btn" type="button">Mark this experiment as completed</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Where to go next</h3></div>
+            <div class="panel-body">
+              <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">
+                <li><a href="/physics/lessons/magnetic-fields">Magnetic Fields &amp; Their Representation lesson</a></li>
+                <li><a href="../labs/lorentz-force.html">Lorentz Force Lab</a> — what a field does to a moving charge</li>
+                <li><a href="../labs/magnetic-flux.html">Magnetic Flux Lab</a> — counting field lines through a loop</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+<title>Soft Grid Background</title>
+<rect width="512" height="512" fill="#FAF8F3"/><path d="M0 64H512M0 128H512M0 192H512M0 256H512M0 320H512M0 384H512M0 448H512M64 0V512M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512M448 0V512" stroke="#172747" stroke-opacity=".045" stroke-width="1"/><circle cx="406" cy="108" r="72" fill="#FF6B50" fill-opacity=".08"/><circle cx="93" cy="413" r="96" fill="#8DB5F4" fill-opacity=".10"/>
+</svg>
