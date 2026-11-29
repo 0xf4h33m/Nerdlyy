@@ -18,6 +18,8 @@ import {
   User,
   Volume2,
   VolumeX,
+  Sun,
+  Moon,
   ZoomIn,
   ZoomOut,
   type LucideIcon,
@@ -126,6 +128,7 @@ function parseEvent(frame: string): RoomEvent | null {
 
 export function ImmersiveRoom() {
   const [question, setQuestion] = useState('');
+  const [roomTheme, setRoomTheme] = useState<'light' | 'dark'>('light');
   const [answer, setAnswer] = useState('');
   const [streamText, setStreamText] = useState('');
   const [visuals, setVisuals] = useState<LessonVisual[]>([]);
@@ -150,8 +153,24 @@ export function ImmersiveRoom() {
   const [performanceProfile, setPerformanceProfile] = useState<ClassroomPerformanceProfile>(
     () => createClassroomPerformanceProfile(getRememberedClassroomTier(hardwareAssessment), hardwareAssessment),
   );
-  const [initialPerformanceTier] = useState(() => performanceProfile.tier);
   const [classroomReady, setClassroomReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('nerdlyy-room-theme');
+      if (saved === 'light' || saved === 'dark') setRoomTheme(saved);
+    } catch {
+      // The light-baked room remains the safe default when storage is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('nerdlyy-room-theme', roomTheme);
+    } catch {
+      // Theme selection still works for the current session without storage.
+    }
+  }, [roomTheme]);
 
   const roomElement = useRef<HTMLDivElement>(null);
   const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
@@ -836,15 +855,9 @@ export function ImmersiveRoom() {
   // Keep the model LOD stable for the lifetime of this room session. A runtime
   // profile downgrade changes renderer budgets immediately; the remembered LOD
   // is selected on the next visit rather than reloading the entire live classroom.
-  const roomModelSource = initialPerformanceTier === 'cinematic'
-    ? studioAssets.roomModels.beast
-    : initialPerformanceTier === 'high'
-      ? studioAssets.roomModels.high
-      : initialPerformanceTier === 'balanced'
-        ? studioAssets.roomModels.medium
-        : initialPerformanceTier === 'efficient'
-          ? studioAssets.roomModels.low
-          : studioAssets.roomModels.cheap;
+  const roomModelSource = roomTheme === 'dark'
+    ? studioAssets.roomModels.dark
+    : studioAssets.roomModels.light;
   // Keep the full V2 animation library available on every device tier.
   // Renderer budgets (DPR/HDR/shadows) adapt independently; the teacher source
   // does not silently fall back to the older 143-clip character on low settings.
@@ -858,6 +871,7 @@ export function ImmersiveRoom() {
   return (
     <div ref={roomElement} className={styles.room} data-nerdlyy-room>
       <ModelViewer
+        key={roomModelSource}
         className={styles.scene}
         loading="eager"
         src={roomModelSource}
@@ -1019,6 +1033,24 @@ export function ImmersiveRoom() {
           />
           <ZoomIn className={styles.zoomIcon} size={14} aria-hidden="true" />
           <span className={styles.zoomValue} aria-hidden="true">{Math.round((zoom / ZOOM_SLIDER_MAX) * 100)}%</span>
+        </div>
+
+        <div className={styles.zoomBar} role="group" aria-label="Room lighting">
+          {roomTheme === 'light' ? <Sun size={15} className={styles.zoomIcon} aria-hidden="true" /> : <Moon size={15} className={styles.zoomIcon} aria-hidden="true" />}
+          <span className={styles.zoomLabel}>Room color</span>
+          <button
+            type="button"
+            className={styles.povButton}
+            aria-pressed={roomTheme === 'light'}
+            onClick={() => {
+              const nextTheme = roomTheme === 'light' ? 'dark' : 'light';
+              setRoomTheme(nextTheme);
+              playSfx('buttonPress', 0.16);
+            }}
+            title={roomTheme === 'light' ? 'Switch to dark room' : 'Switch to light room'}
+          >
+            {roomTheme === 'light' ? 'Light' : 'Dark'}
+          </button>
         </div>
       </div>
 

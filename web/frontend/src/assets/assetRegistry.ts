@@ -197,6 +197,8 @@ export const studioAssets = {
   teacherRoomModel: '/generated/teacher-room-v2.glb',
   roomModel: '/generated/room-beast.glb',
   roomModels: {
+    light: '/generated/room-light.glb',
+    dark: '/generated/room-dark.glb',
     beast: '/generated/room-beast.glb',
     high: '/generated/room-high.glb',
     medium: '/generated/room-medium.glb',
