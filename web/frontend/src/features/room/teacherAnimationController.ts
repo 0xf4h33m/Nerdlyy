@@ -69,6 +69,8 @@ const TEACHER_FACE_CLIP_ALIASES: Record<string, string> = {
   NOVA_Human_Turn_InPlace_Left_90: 'NOVA_Human_Turn_InPlace_Right_90_Face',
   NOVA_Human_Walk_InPlace_Loop: 'NOVA_Human_Walk_Forward_Cycle_Face',
   NOVA_Teacher_Human_Point_Board_Middle_Left: 'NOVA_Teacher_Human_Point_Board_Upper_Right_Face',
+  NOVA_Teacher_Listening_Thinking_Listen_And_Nod: 'NOVA_Nod_Acknowledge_Face',
+  NOVA_Teacher_Board_Work_Step_Back_And_Review: 'NOVA_Nod_Acknowledge_Face',
 };
 
 function isFaceClip(name: string): boolean {
@@ -132,6 +134,15 @@ export function createTeacherAnimationController(
   let activeFaceRole: TeacherFaceRole | null = null;
   let bodyContinuation: { trigger: string; next: string; loop: boolean } | null = null;
   let isSeated = false;
+  let ambientPresenceTimer: ReturnType<typeof setTimeout> | null = null;
+  let ambientPresenceStep = 0;
+  const clearAmbientPresenceTimer = () => {
+    if (ambientPresenceTimer !== null) {
+      clearTimeout(ambientPresenceTimer);
+      ambientPresenceTimer = null;
+    }
+  };
+  let scheduleAmbientPresence: () => void = () => undefined;
 
   const playClip = (
     name: string,
@@ -167,6 +178,10 @@ export function createTeacherAnimationController(
       weight: 1,
     });
     active[lane] = { name, loop };
+    if (lane === 'body') {
+      if (loop && TEACHER_ROLE_CANDIDATES.idle.body.includes(name)) scheduleAmbientPresence();
+      else clearAmbientPresenceTimer();
+    }
     if (lane === 'face') activeFaceRole = null;
     onStatus?.(`Teacher · ${lane} · ${name}`);
     return true;
@@ -215,13 +230,51 @@ export function createTeacherAnimationController(
   const playPairedBody = (name: string, loop: boolean): boolean => {
     const bodyPlayed = playClip(name, 'body', loop);
     if (!bodyPlayed) return false;
-    // Exact duplicate facial clips are stored once in V2. Alias the removed
-    // names to their canonical morph clips so distinct body motions still work.
+    // Exact duplicate facial clips are stored once. These aliases reuse the closest
+    // existing expression so idle gestures do not look like a frozen mannequin.
     const faceName = TEACHER_FACE_CLIP_ALIASES[name] ?? name + '_Face';
     if (available.has(faceName) && (performanceProfile?.faceAnimationRoles.length ?? 0) > 0) {
       if (playClip(faceName, 'face', loop)) activeFaceRole = 'speaking';
     }
     return true;
+  };
+
+  // A low-frequency timer schedules skeletal one-shots only while the teacher is
+  // in the idle loop. No per-frame JavaScript, procedural rig updates or extra model.
+  scheduleAmbientPresence = () => {
+    clearAmbientPresenceTimer();
+    if (disposed || !performanceProfile?.ambientIdleAnimation) return;
+    const delay = performanceProfile.tier === 'minimal'
+      ? 28_000
+      : performanceProfile.tier === 'efficient'
+        ? 23_000
+        : 17_000;
+    ambientPresenceTimer = setTimeout(() => {
+      ambientPresenceTimer = null;
+      const liveProfile = performanceProfile;
+      const current = active.body;
+      if (
+        disposed
+        || !liveProfile?.ambientIdleAnimation
+        || !current?.loop
+        || !TEACHER_ROLE_CANDIDATES.idle.body.includes(current.name)
+      ) return;
+
+      // Every tier gets a small step-back/review occasionally; constrained devices
+      // run it less often, while all tiers keep the same model and animation data.
+      const stepBackCadence = liveProfile.tier === 'minimal'
+        ? 8
+        : liveProfile.tier === 'efficient'
+          ? 6
+          : 4;
+      const useStepBack = ambientPresenceStep > 0
+        && ambientPresenceStep % stepBackCadence === stepBackCadence - 1;
+      ambientPresenceStep += 1;
+      const motion = useStepBack
+        ? 'NOVA_Teacher_Board_Work_Step_Back_And_Review'
+        : 'NOVA_Teacher_Listening_Thinking_Listen_And_Nod';
+      if (!available.has(motion) || !playPairedBody(motion, false)) scheduleAmbientPresence();
+    }, delay);
   };
 
   const playSeatedIdle = (): boolean => {
@@ -371,8 +424,15 @@ export function createTeacherAnimationController(
     setPerformanceProfile: (profile) => {
       const wasAmbientIdleEnabled = performanceProfile?.ambientIdleAnimation ?? true;
       performanceProfile = profile;
+      if (!profile.ambientIdleAnimation) clearAmbientPresenceTimer();
       if (!wasAmbientIdleEnabled && profile.ambientIdleAnimation && !active.body) {
         playRole('idle', true);
+      } else if (
+        profile.ambientIdleAnimation
+        && active.body?.loop
+        && TEACHER_ROLE_CANDIDATES.idle.body.includes(active.body.name)
+      ) {
+        scheduleAmbientPresence();
       }
       if (active.body && !profile.ambientIdleAnimation && TEACHER_ROLE_CANDIDATES.idle.body.includes(active.body.name)) {
         viewer.detachAnimation(active.body.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
@@ -385,6 +445,7 @@ export function createTeacherAnimationController(
       }
     },
     stop: () => {
+      clearAmbientPresenceTimer();
       for (const lane of ['body', 'face'] as const) {
         const current = active[lane];
         if (current) {
@@ -398,6 +459,7 @@ export function createTeacherAnimationController(
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      clearAmbientPresenceTimer();
       viewer.removeEventListener('finished', handleFinished);
       for (const lane of ['body', 'face'] as const) {
         const current = active[lane];

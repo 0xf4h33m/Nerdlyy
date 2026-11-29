@@ -1,0 +1,17 @@
+{
+  "visualRevision": "production warm ivory room with dark monochrome Nerdlyy logo",
+  "logoImage": "nerdlyy-logo-monochrome-ink.png",
+  "glbBytes": 2171408,
+  "meshCount": 66,
+  "primitiveCount": 73,
+  "logoPreserved": true,
+  "logoWorldYBounds": [
+    5.72,
+    5.72
+  ],
+  "logoWorldZBounds": [
+    5.28,
+    5.972
+  ],
+  "logoInFrontOfBoard": true
+}

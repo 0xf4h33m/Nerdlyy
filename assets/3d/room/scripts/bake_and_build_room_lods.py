@@ -25,12 +25,12 @@ for src,dst in [
 ]:
     if src.exists() and not dst.exists(): shutil.copy2(src,dst)
 
-baseline=(PROJECT/"backups/room/pre-shape-2026-11-29/room.glb").read_bytes()
+baseline=(ROOT/"room.glb").read_bytes()
 base_json_len=struct.unpack_from("<I",baseline,12)[0]
 base_gltf=json.loads(baseline[20:20+base_json_len])
 baseline_names=[n["name"] for n in base_gltf.get("nodes",[]) if "mesh" in n]
-if "BOARD_SCREEN_SURFACE" not in baseline_names or "NERDLLY_WALL_LOGO" not in baseline_names:
-    raise RuntimeError("Baseline room GLB does not contain expected dynamic board and logo meshes.")
+if not {"BOARD_SCREEN_SURFACE","NERDLLY_WALL_LOGO","ROOM_WAVE_LED_WALL"}.issubset(set(baseline_names)):
+    raise RuntimeError("Baseline room GLB is missing the dynamic board, logo, or RGB LED strip mesh.")
 
 scene=bpy.context.scene
 if scene.render.engine not in {"BLENDER_EEVEE","CYCLES"}:
@@ -49,7 +49,7 @@ scene.render.bake.margin_type="EXTEND"
 
 # Find runtime source meshes by the last proven room GLB node names.
 # Keep the teaching screen and logo independent. Everything else is static.
-dynamic_names={"BOARD_SCREEN_SURFACE","NERDLLY_WALL_LOGO"}
+dynamic_names={"BOARD_SCREEN_SURFACE","NERDLLY_WALL_LOGO","ROOM_WAVE_LED_WALL"}
 sources=[]
 for name in baseline_names:
     if name in dynamic_names: continue
@@ -58,13 +58,14 @@ for name in baseline_names:
         raise RuntimeError("Missing original runtime mesh from Blender: "+name)
     sources.append(obj)
 
-future=bpy.data.collections.get("ROOM_FUTURE_DETAILS")
-if future is None: raise RuntimeError("ROOM_FUTURE_DETAILS collection is missing")
-for obj in future.objects:
-    if obj.type=="MESH": sources.append(obj)
-if len(sources)<64: raise RuntimeError(f"Static room source set is incomplete: found {len(sources)}")
+# All production-detail meshes are already in the current runtime GLB node list,
+# so do not append the editable collection a second time.
+if len(sources)<59: raise RuntimeError(f"Static room source set is incomplete: found {len(sources)}")
 screen=bpy.data.objects["BOARD_SCREEN_SURFACE"]
 logo=bpy.data.objects["NERDLLY_WALL_LOGO"]
+rgb_strip=bpy.data.objects["ROOM_WAVE_LED_WALL"]
+if not any(slot.material and slot.material.name=="MAT_ROOM_RGB_STRIP" for slot in rgb_strip.material_slots):
+    raise RuntimeError("RGB strip material MAT_ROOM_RGB_STRIP is missing from the live strip mesh.")
 
 # Duplicate all static sources and make private material copies for baking.
 duplicates=[]
@@ -202,8 +203,9 @@ report={"visualRevision":"Baked room atlas + merged static mesh + five performan
         "bakeType":"COMBINED (direct + indirect + color + emission)",
         "bakeEngine":"Cycles CPU","bakeSamples":scene.cycles.samples,
         "lightmap":{"width":ATLAS_SIZE,"height":ATLAS_SIZE,"path":str(atlas_path)},
-        "staticSourceObjects":len(sources),"dynamicBoardAndLogoSeparate":True,
-        "dynamicMeshes":["BOARD_SCREEN_SURFACE","NERDLLY_WALL_LOGO"],
+        "staticSourceObjects":len(sources),"dynamicBoardLogoAndRgbStripSeparate":True,
+        "dynamicMeshes":["BOARD_SCREEN_SURFACE","NERDLLY_WALL_LOGO","ROOM_WAVE_LED_WALL"],
+        "rgbStrip":{"material":"MAT_ROOM_RGB_STRIP","runtimeColorCycle":True,"runtimeLights":0},
         "mergedStaticBaseTriangles":sum(len(p.vertices)-2 for p in baked_obj.data.polygons),
         "realTimeLightObjectsInEditableScene":sum(1 for o in scene.objects if o.type=="LIGHT"),
         "tiers":[]}
@@ -244,6 +246,7 @@ def export_tier(tier,size,ratio):
     static_copy.select_set(True)
     screen.select_set(True)
     logo.select_set(True)
+    rgb_strip.select_set(True)
     bpy.context.view_layer.objects.active=static_copy
     out=OUT_DIR/f"room-{tier}.glb"
     bpy.ops.export_scene.gltf(filepath=str(out),export_format="GLB",use_selection=True,
@@ -258,6 +261,8 @@ def export_tier(tier,size,ratio):
         raise RuntimeError(tier+" export lost the live teaching board material")
     if "NERDLLY_WALL_LOGO" not in names:
         raise RuntimeError(tier+" export lost the wall logo")
+    if "ROOM_WAVE_LED_WALL" not in names or "MAT_ROOM_RGB_STRIP" not in materials:
+        raise RuntimeError(tier+" export lost the independently addressable RGB strip")
     # All static room geometry must now be one mesh/node and one material primitive.
     static_nodes=[node for node in gltf.get("nodes",[]) if node.get("name","").startswith("ROOM_STATIC_")]
     if len(static_nodes)!=1:
@@ -272,7 +277,8 @@ def export_tier(tier,size,ratio):
         "glbPrimitives":sum(len(m.get("primitives",[])) for m in gltf.get("meshes",[])),
         "glbMaterials":len(gltf.get("materials",[])),
         "glbImages":len(gltf.get("images",[])),
-        "boardMaterialPreserved":True,"logoPreserved":True,
+        "boardMaterialPreserved":True,"logoPreserved":True,"rgbStripPreserved":True,
+        "rgbStripMaterial":"MAT_ROOM_RGB_STRIP",
         "staticRoomPrimitives":len(mesh.get("primitives",[]))})
     print("[ROOM_LOD]",tier,"triangles",triangles,"size",size,"glb",len(blob),"bytes")
     bpy.ops.object.select_all(action="DESELECT")
@@ -291,6 +297,7 @@ bpy.data.collections.remove(temp_collection)
 # Keep only the packed 2K atlas used for reproducibility; the downsampled images
 # are already saved on disk and embedded in each generated GLB.
 report["tierFilesDirectory"]=str(OUT_DIR)
-report["drawCallIntent"]="3 mesh primitives total: one baked static room, one live screen, one logo"
+report["drawCallIntent"]="4 mesh primitives total: one baked static room, one live screen, one logo, one RGB LED strip"
+report["runtimeLightsExported"]=0
 (ROOT/"room-bake-lod-report.json").write_text(json.dumps(report,indent=2))
 print("[ROOM_BAKE_COMPLETE]",json.dumps(report,indent=2))

@@ -5,8 +5,8 @@ import teacher from '../../../../assets/branding/nerdlyy/teacher_posture.jpeg';
 import teacherCutout from '../../../../assets/branding/nerdlyy/teacher_posture_cutout.webp';
 import favicon from '../../../../assets/branding/nerdlyy/icons/favicon/nerdlyy-favicon.png';
 
-import roomPoster from '../../../../assets/3d/room/renders_v2/qa_hero_final_960.png';
-import roomPosterCompact from '../../../../assets/3d/room/renders_v2/qa_hero_final_960.png';
+import roomPoster from '../../../../assets/3d/room/renders_v2/qa_hero_cinematic_1200.png';
+import roomPosterCompact from '../../../../assets/3d/room/renders_v2/qa_hero_cinematic_1200.png';
 
 import atomPropModel from '../../../../assets/models3d/glb/nerdlyy-3d-atom-model.glb';
 import dnaPropModel from '../../../../assets/models3d/glb/nerdlyy-3d-dna-double-helix.glb';
@@ -193,8 +193,8 @@ export const hologramPropAssets = [
 export type HologramPropId = (typeof hologramPropAssets)[number]['id'];
 
 export const studioAssets = {
-  teacherModel: '/generated/teacher-room.glb',
-  teacherRoomModel: '/generated/teacher-room.glb',
+  teacherModel: '/generated/teacher-room-v2.glb',
+  teacherRoomModel: '/generated/teacher-room-v2.glb',
   roomModel: '/generated/room-beast.glb',
   roomModels: {
     beast: '/generated/room-beast.glb',

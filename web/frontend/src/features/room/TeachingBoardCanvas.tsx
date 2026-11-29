@@ -89,10 +89,10 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     for (const visual of visuals.slice(0, 2)) {
       try {
         const scene = visual.scene as { background?: string; title?: string };
-        const svg = renderSceneToSvg({ ...scene, background: scene.background ?? '#f7faff' });
+        const svg = renderSceneToSvg({ ...scene, background: scene.background ?? '#F7F4ED' });
         const boardSvg = svg
           .replace(/<rect width="100%" height="100%" fill="#[0-9A-Fa-f]{6}"\/>/iu, '')
-          .replace(/#(?:334155|24384b|526071|4a5565|1e293b|475569)\b/giu, '#dce7f3');
+          .replace(/#(?:334155|24384b|526071|4a5565|1e293b|475569)\b/giu, '#26384A');
         const objectUrl = URL.createObjectURL(new Blob([boardSvg], { type: 'image/svg+xml' }));
         objectUrls.push(objectUrl);
         const image = new Image();
@@ -781,13 +781,13 @@ function drawBoard(
 ): void {
   // Painted edge to edge: this plate becomes the whole lit surface of the classroom board.
   const gradient = context.createLinearGradient(0, 0, 0, HEIGHT);
-  gradient.addColorStop(0, '#162D4B');
-  gradient.addColorStop(0.55, '#10233C');
-  gradient.addColorStop(1, '#0B192D');
+  gradient.addColorStop(0, '#FBF9F4');
+  gradient.addColorStop(0.55, '#F7F4ED');
+  gradient.addColorStop(1, '#F0EDE5');
   context.fillStyle = gradient;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.strokeStyle = 'rgba(141, 181, 244, 0.38)';
-  context.lineWidth = 3;
+  context.strokeStyle = 'rgba(61, 83, 108, 0.18)';
+  context.lineWidth = 2;
   context.strokeRect(18, 18, WIDTH - 36, HEIGHT - 36);
   context.textBaseline = 'top';
   context.lineJoin = 'round';
@@ -795,7 +795,7 @@ function drawBoard(
 
   if (pageCount > 1) {
     context.textAlign = 'right';
-    context.fillStyle = '#91a9c3';
+    context.fillStyle = '#687787';
     context.font = "600 18px 'Inter Variable', Inter, system-ui, sans-serif";
     context.fillText('BOARD  ' + pageNumber + ' / ' + pageCount, WIDTH - 70, 42);
     context.textAlign = 'left';
@@ -838,9 +838,9 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
   const subtitleY = HEIGHT / 2 + (compact ? 35 : 53);
 
   context.textAlign = 'center';
-  context.fillStyle = `rgba(216, 229, 244, ${busy ? 0.68 : pulse})`;
+  context.fillStyle = `rgba(32, 47, 64, ${busy ? 0.82 : pulse})`;
   context.shadowColor = '#8DB5F4';
-  context.shadowBlur = compact ? 10 : 18;
+  context.shadowBlur = compact ? 2 : 4;
   context.font = "600 " + titleSize + "px 'Inter Variable', Inter, system-ui, sans-serif";
   context.fillText(
     busy ? 'NOVA IS THINKING' : 'What would you like to understand?',
@@ -849,7 +849,7 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
     WIDTH - (compact ? 160 : 180),
   );
   context.shadowBlur = 0;
-  context.fillStyle = '#9aafc4';
+  context.fillStyle = '#687787';
   context.font = subtitleSize + "px 'Inter Variable', Inter, system-ui, sans-serif";
   context.fillText(
     busy ? 'Your lesson is on its way' : 'Ask Teacher a question to begin your lesson',
@@ -999,7 +999,7 @@ function drawLessonText(
       let x = left + indent;
       for (const seg of row) {
         if (seg.math) {
-          const mathColor = '#FFE2BB';
+          const mathColor = '#2B4056';
           const raster = getMathRaster(seg.text, Boolean(seg.display), fontSize, mathColor, onMathReady);
           if (raster) {
             const allowedWidth = Math.max(24, maxWidth - indent);
@@ -1027,10 +1027,10 @@ function drawLessonText(
         }
         if (!measureOnly) {
           context.font = `${seg.bold ? '700' : weight} ${seg.italic ? 'italic ' : ''}${fontSize}px ${family}`;
-          context.fillStyle = heading ? '#FFAD9B' : isMathLine ? '#FFE2BB' : seg.bold ? '#B8D3FF' : '#E4EDF8';
+          context.fillStyle = heading ? '#1F3A55' : isMathLine ? '#2B4056' : seg.bold ? '#385A7A' : '#243244';
           context.shadowColor = heading ? '#FF6B50' : '#8DB5F4';
           // Ordinary body text does not need an expensive per-word blur.
-          context.shadowBlur = heading ? 4 : seg.bold ? 1.2 : 0;
+          context.shadowBlur = 0;
           context.fillText(seg.text, x, y);
           x += context.measureText(seg.text).width;
         }
@@ -1151,7 +1151,7 @@ function wrapSegments(
 
   const measureSegment = (seg: TextSegment): number => {
     if (!seg.math) return measure(seg, seg.text);
-    const raster = getMathRaster(seg.text, Boolean(seg.display), size, '#FFE2BB', onMathReady);
+    const raster = getMathRaster(seg.text, Boolean(seg.display), size, '#2B4056', onMathReady);
     if (raster) return Math.min(maxWidth, raster.width);
     return Math.min(maxWidth, measure(seg, latexToPlainText(seg.text)));
   };
@@ -1272,16 +1272,16 @@ function drawMonoBlock(
 
   // Soft card background so diagrams / code read cleanly on the board
   context.shadowBlur = 0;
-  context.fillStyle = isDiagram ? 'rgba(30, 48, 72, 0.72)' : 'rgba(22, 36, 56, 0.78)';
+  context.fillStyle = isDiagram ? 'rgba(231, 237, 242, 0.96)' : 'rgba(241, 238, 231, 0.98)';
   roundRect(context, left - 4, startY - 6, maxWidth + 8, blockHeight + 4, 12);
   context.fill();
-  context.strokeStyle = isDiagram ? 'rgba(141, 181, 244, 0.52)' : 'rgba(255, 107, 80, 0.34)';
+  context.strokeStyle = isDiagram ? 'rgba(73, 112, 158, 0.34)' : 'rgba(255, 107, 80, 0.44)';
   context.lineWidth = 1.5 * fontScale;
   context.stroke();
 
-  context.fillStyle = isDiagram ? '#C8DEFF' : '#DCE7F3';
+  context.fillStyle = '#26384A';
   context.shadowColor = '#8DB5F4';
-  context.shadowBlur = 2;
+  context.shadowBlur = 0;
 
   let y = startY + padY;
   for (const line of wrappedLines) {
@@ -1316,9 +1316,9 @@ function drawVisuals(context: CanvasRenderingContext2D, visuals: LoadedVisual[],
     const itemY = y + index * (itemHeight + gap);
     const reveal = Math.min(1, Math.max(0, (now - visual.readyAt) / 700));
     context.globalAlpha = reveal;
-    context.fillStyle = '#8DB5F4';
+    context.fillStyle = '#385A7A';
     context.shadowColor = '#8DB5F4';
-    context.shadowBlur = 8;
+    context.shadowBlur = 0;
     context.font = "600 " + (25 * fontScale) + "px 'Inter Variable', Inter, system-ui, sans-serif";
     context.fillText(visual.title.slice(0, 54), x, itemY - 18, width);
     context.shadowBlur = 0;

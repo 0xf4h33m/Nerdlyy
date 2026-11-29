@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   Maximize2,
   Mic,
+  Monitor,
   Type,
   User,
   Volume2,
@@ -842,9 +843,10 @@ export function ImmersiveRoom() {
         : initialPerformanceTier === 'efficient'
           ? studioAssets.roomModels.low
           : studioAssets.roomModels.cheap;
-  const teacherModelSource = initialPerformanceTier === 'efficient' || initialPerformanceTier === 'minimal'
-    ? '/generated/teacher-room-efficient.glb'
-    : studioAssets.teacherRoomModel;
+  // Keep the full V2 animation library available on every device tier.
+  // Renderer budgets (DPR/HDR/shadows) adapt independently; the teacher source
+  // does not silently fall back to the older 143-clip character on low settings.
+  const teacherModelSource = studioAssets.teacherRoomModel;
   const teacherExtraModel = useMemo(() => ({
     src: teacherModelSource,
     offset: '4.75 0 -4.25',
@@ -869,6 +871,7 @@ export function ImmersiveRoom() {
         shadowIntensity={1}
         shadowSoftness={1}
         performanceProfile={performanceProfile}
+        rgbStrip
         minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
         maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}
         maxFieldOfView="62deg"
@@ -1019,6 +1022,14 @@ export function ImmersiveRoom() {
 
       <section className={styles.lesson} aria-label="Ask Teacher">
         <div className={styles.lessonHeader}><span>YOUR LESSON</span><span>Private · One to one</span></div>
+
+        <aside className={styles.mobileNotice} role="note" aria-label="Desktop experience recommended">
+          <Monitor className={styles.mobileNoticeIcon} size={17} aria-hidden="true" />
+          <div>
+            <strong>Desktop recommended</strong>
+            <p>Please use a desktop for the best experience. This classroom is designed for desktop screens, so some visuals or controls may appear misaligned on phones.</p>
+          </div>
+        </aside>
 
         <div className={styles.modeBar} role="group" aria-label="Classroom mode">
           {MODES.map((item) => {

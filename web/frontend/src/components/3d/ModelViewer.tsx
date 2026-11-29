@@ -29,6 +29,17 @@ type ModelViewerProps = {
   shadowIntensity?: number;
   shadowSoftness?: number;
   performanceProfile?: ClassroomPerformanceProfile;
+  /** Slowly animate one named room emissive material without live lights or frame loops. */
+  rgbStrip?: boolean;
+};
+
+type RgbStripMaterial = {
+  ensureLoaded: () => Promise<void>;
+  setEmissiveFactor: (rgb: [number, number, number]) => void;
+};
+
+type RgbStripModel = {
+  getMaterialByName: (name: string) => RgbStripMaterial | null;
 };
 
 export type ModelViewerAnimationHost = HTMLElement & {
@@ -69,6 +80,7 @@ type ViewerElement = ModelViewerAnimationHost & {
   minCameraOrbit: string;
   maxCameraOrbit: string;
   maxFieldOfView: string;
+  readonly model?: RgbStripModel;
   readonly loaded: boolean;
   getCameraOrbit: () => { theta: number; phi: number; radius: number };
   jumpCameraToGoal: () => void;
@@ -91,6 +103,27 @@ type RenderScaleDetails = {
 };
 
 type ModelViewerModule = typeof import('@google/model-viewer');
+
+const RGB_STRIP_STOPS: [number, number, number][] = [
+  [0.48, 0.68, 1.0], // Nerdlyy blue
+  [0.12, 0.78, 0.92], // cool cyan
+  [0.52, 0.34, 0.94], // restrained violet
+  [1.0, 0.30, 0.17], // Nerdlyy coral
+];
+
+function sampleRgbStripColour(progress: number): [number, number, number] {
+  const scaled = ((progress % 1) + 1) % 1 * RGB_STRIP_STOPS.length;
+  const index = Math.floor(scaled);
+  const blend = scaled - index;
+  const eased = blend * blend * (3 - 2 * blend);
+  const start = RGB_STRIP_STOPS[index];
+  const end = RGB_STRIP_STOPS[(index + 1) % RGB_STRIP_STOPS.length];
+  return [
+    start[0] + (end[0] - start[0]) * eased,
+    start[1] + (end[1] - start[1]) * eased,
+    start[2] + (end[2] - start[2]) * eased,
+  ];
+}
 
 export function ModelViewer({
   src,
@@ -117,6 +150,7 @@ export function ModelViewer({
   shadowIntensity = 0.7,
   shadowSoftness = 0.9,
   performanceProfile: requestedPerformanceProfile,
+  rgbStrip = false,
 }: ModelViewerProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLElement>(null);
@@ -145,9 +179,47 @@ export function ModelViewer({
     let handleEnvironmentChange: (() => void) | undefined;
     let handleRenderScale: ((event: Event) => void) | undefined;
     let environmentFallbackTimer: number | undefined;
+    let rgbStripTimer: number | undefined;
+    let rgbStripStarted = false;
     let modelReady = false;
     let environmentReady = true;
     let readyNotified = false;
+
+    const startRgbStripCycle = async () => {
+      if (!rgbStrip || rgbStripStarted || cancelled) return;
+      const material = viewerElement.model?.getMaterialByName('MAT_ROOM_RGB_STRIP');
+      if (!material) return;
+      rgbStripStarted = true;
+      try {
+        await material.ensureLoaded();
+      } catch {
+        rgbStripStarted = false;
+        return;
+      }
+      if (cancelled) return;
+
+      // Reduced-motion users keep the Nerdlyy blue strip. Other users get a
+      // slow four-colour cycle. A timeout updates one emissive material only;
+      // it does not run a requestAnimationFrame loop or create point lights.
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        material.setEmissiveFactor(RGB_STRIP_STOPS[0]);
+        return;
+      }
+      const cycleStartedAt = performance.now();
+      const updateStripColour = () => {
+        if (cancelled) return;
+        const elapsed = performance.now() - cycleStartedAt;
+        material.setEmissiveFactor(sampleRgbStripColour(elapsed / 18_000));
+        const tier = performanceProfileRef.current?.tier;
+        const cadence = tier === 'minimal' || tier === 'efficient'
+          ? 420
+          : tier === 'balanced'
+            ? 280
+            : 200;
+        rgbStripTimer = window.setTimeout(updateStripColour, cadence);
+      };
+      updateStripColour();
+    };
 
     const revealWhenReady = (viewerElement: ViewerElement) => {
       if (cancelled || readyNotified || !modelReady || !environmentReady) return;
@@ -196,6 +268,7 @@ export function ModelViewer({
 
         handleLoad = () => {
           if (cancelled) return;
+          void startRgbStripCycle();
           // Wait for both GLBs and the requested HDR environment. Revealing the
           // model with model-viewer's temporary neutral map causes a visible
           // blue/orange colour shift when the custom environment replaces it.
@@ -278,6 +351,7 @@ export function ModelViewer({
         if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
         if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
         if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
+        if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
       };
     }
 
@@ -298,6 +372,7 @@ export function ModelViewer({
       if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
       if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
       if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
+      if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
     };
   }, [
     alt,
@@ -315,6 +390,7 @@ export function ModelViewer({
     loading,
     onViewerReady,
     poster,
+    rgbStrip,
     src,
   ]);
 
