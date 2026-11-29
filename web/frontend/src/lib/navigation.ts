@@ -9,7 +9,8 @@ export const primaryNavigation: NavItem[] = [
   { label: 'Python IDE', to: '/ide' },
   { label: 'Live Arena', to: '/arena' },
   { label: 'Leaderboard', to: '/leaderboard' },
-  { label: 'The room', to: '/room' },
+  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Classroom', to: '/room' },
   { label: 'About', to: '/about' },
 ];
 
@@ -24,8 +25,9 @@ export const footerNavigation: NavItem[] = [
   { label: 'Python Track', to: '/python' },
   { label: 'Live Arena', to: '/arena' },
   { label: 'Leaderboard', to: '/leaderboard' },
-  { label: 'Classroom', to: '/classroom' },
-  { label: 'Profile', to: '/profile' },
+  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Achievements', to: '/achievements' },
+  { label: 'Classroom', to: '/room' },
   { label: 'About', to: '/about' },
   { label: 'Sign in', to: '/signin' },
 ];

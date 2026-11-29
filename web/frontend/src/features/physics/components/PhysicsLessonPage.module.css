@@ -177,3 +177,7 @@
     linear-gradient(120deg, rgba(19, 36, 58, 0.91), rgba(14, 29, 48, 0.93)),
     var(--asset-developer-dark);
 }
+
+.quizActions { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem .9rem; margin-top:1rem; }
+.quizStatus { color:var(--color-text-secondary); font-size:.74rem; }
+:global(html[data-theme='dark']) .quizStatus { color:#a9bfd9; }

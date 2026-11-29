@@ -25,3 +25,14 @@ Exact animation duplicate audit: `teacher_v2-animation-dedupe-audit.json`
 The committed V2 Blender master, optimized GLB, and validation reports form a release snapshot. Intermediate source GLBs and workstation-only rebuild helpers are intentionally not part of this repository snapshot.
 
 The live classroom has not been switched to V2 or deployed. Production `teacher.blend` and `teacher.glb` remain unchanged.
+
+
+## Nerdlyy runtime integration (local, not deployed)
+
+- Runtime copy: web/frontend/public/generated/teacher-room-v2.glb.
+- studioAssets.teacherModel and studioAssets.teacherRoomModel now point to this V2 file.
+- The immersive classroom uses the same V2 character on every hardware tier, so all 197 clips—including new walking, idle and teaching motions—remain available. Per-tier renderer budgets still adapt independently.
+- The V2 build script also refreshes the public runtime copy and public/generated/meshopt-decoder.js after validating the GLB.
+- The room is loaded from the five baked /generated/room-*.glb variants. Those were already the current room assets and remain unchanged by this teacher integration.
+
+No build has been deployed and no Git commit or push has been made. The older 143-clip runtime GLBs are preserved under backups/teacher/v2-runtime-before-integration-2026-11-29/ for rollback.

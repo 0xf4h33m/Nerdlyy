@@ -1,9 +1,11 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../src/server/request-supabase';
 import { createNerdlyyBrain, nerdlyyGuestPrincipal, nerdlyyPrincipal } from '../../../src/server/brain';
 import type { Brain, Principal } from '@nerdlyy/brain';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
+import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,72 +13,51 @@ export const maxDuration = 60;
 
 type ChatMessage = { role?: unknown; content?: unknown };
 
-const guestQuotaBuckets = new Map<string, number[]>();
 const GUEST_MINUTE_LIMIT = 6;
 const GUEST_DAILY_LIMIT = 30;
 
-function guestClientKey(request: NextRequest): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  const direct = request.headers.get('x-real-ip')?.trim();
-  return (forwarded || direct || 'unknown').slice(0, 80);
-}
-
-function consumeGuestQuota(request: NextRequest, now = Date.now()): {
+type GuestQuota = {
   allowed: boolean;
+  reason: 'minute' | 'day' | null;
   retryAfterSeconds: number;
   minuteUsed: number;
-  dailyUsed: number;
-} {
-  let key = guestClientKey(request);
-  if (!guestQuotaBuckets.has(key) && guestQuotaBuckets.size >= 2_000) key = '__overflow__';
-  const utcDayStart = Date.UTC(
-    new Date(now).getUTCFullYear(),
-    new Date(now).getUTCMonth(),
-    new Date(now).getUTCDate(),
-  );
-  const timestamps = (guestQuotaBuckets.get(key) ?? []).filter((stamp) => stamp >= utcDayStart);
-  const minute = timestamps.filter((stamp) => now - stamp < 60_000);
+  dayUsed: number;
+  minuteLimit: number;
+  dayLimit: number;
+};
 
-  if (minute.length >= GUEST_MINUTE_LIMIT) {
-    guestQuotaBuckets.set(key, timestamps);
-    return {
-      allowed: false,
-      retryAfterSeconds: Math.max(1, Math.ceil((minute[0] + 60_000 - now) / 1000)),
-      minuteUsed: minute.length,
-      dailyUsed: timestamps.length,
-    };
+function guestClientFingerprint(request: NextRequest): string {
+  const secret = process.env.GUEST_QUOTA_HMAC_SECRET?.trim();
+  if (!secret || secret.length < 32) throw new Error('Guest quota signing secret is not configured.');
+  // Vercel sets x-forwarded-for at the edge. HMAC prevents raw IP addresses
+  // from being stored in Supabase or exposed to project operators in logs.
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const address = forwarded || request.headers.get('x-real-ip')?.trim() || 'shared-unknown-client';
+  return createHmac('sha256', secret).update(address.slice(0, 128)).digest('hex');
+}
+
+async function consumeGuestQuota(request: NextRequest): Promise<GuestQuota> {
+  const config = getSupabasePublicEnv();
+  if (!config) throw new Error('Guest quota database is not configured.');
+  const supabase = createClient(config.url, config.key, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+  const { data, error } = await supabase.rpc('consume_nerdlyy_guest_ai_quota', {
+    p_fingerprint: guestClientFingerprint(request),
+  });
+  if (error) throw new Error('Guest quota database check failed: ' + error.message);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Guest quota database returned an invalid response.');
   }
-
-  if (timestamps.length >= GUEST_DAILY_LIMIT) {
-    guestQuotaBuckets.set(key, timestamps);
-    const nextUtcMidnight = Date.UTC(
-      new Date(now).getUTCFullYear(),
-      new Date(now).getUTCMonth(),
-      new Date(now).getUTCDate() + 1,
-    );
-    return {
-      allowed: false,
-      retryAfterSeconds: Math.max(1, Math.ceil((nextUtcMidnight - now) / 1000)),
-      minuteUsed: minute.length,
-      dailyUsed: timestamps.length,
-    };
-  }
-
-  timestamps.push(now);
-  guestQuotaBuckets.set(key, timestamps);
-
-  if (guestQuotaBuckets.size > 1_500) {
-    for (const [bucketKey, values] of guestQuotaBuckets) {
-      if (!values.length || values[values.length - 1] < utcDayStart) guestQuotaBuckets.delete(bucketKey);
-      if (guestQuotaBuckets.size <= 1_500) break;
-    }
-  }
-
+  const row = data as Record<string, unknown>;
   return {
-    allowed: true,
-    retryAfterSeconds: 0,
-    minuteUsed: minute.length + 1,
-    dailyUsed: timestamps.length,
+    allowed: row.allowed === true,
+    reason: row.reason === 'minute' || row.reason === 'day' ? row.reason : null,
+    retryAfterSeconds: Math.min(86_400, Math.max(0, Number(row.retryAfterSeconds) || 0)),
+    minuteUsed: Math.max(0, Number(row.minuteUsed) || 0),
+    dayUsed: Math.max(0, Number(row.dayUsed) || 0),
+    minuteLimit: GUEST_MINUTE_LIMIT,
+    dayLimit: GUEST_DAILY_LIMIT,
   };
 }
 
@@ -171,6 +152,7 @@ export async function GET() {
       service: 'ai-teacher',
       authRequired: false,
       guestDailyLimit: GUEST_DAILY_LIMIT,
+      guestQuotaDurable: Boolean(process.env.GUEST_QUOTA_HMAC_SECRET?.trim()),
       ...(!ready ? { error: 'No supported AI model provider is configured on this deployment.' } : {}),
     },
     { status: ready ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
@@ -257,25 +239,35 @@ export async function POST(request: NextRequest) {
       sessionId = text(payload.sessionId, 128);
       hadSession = Boolean(sessionId);
     } else {
-      const quota = consumeGuestQuota(request);
+      let quota: GuestQuota;
+      try {
+        quota = await consumeGuestQuota(request);
+      } catch (error) {
+        console.error('ai_teacher.guest_quota_unavailable', error);
+        return NextResponse.json({
+          ok: false,
+          error: 'Guest AI protection is temporarily unavailable. Please sign in or retry later.',
+        }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
       if (!quota.allowed) {
+        const reason = quota.reason === 'minute' ? 'per-minute' : 'daily';
+        const retryAfter = Math.max(1, quota.retryAfterSeconds);
         return NextResponse.json({
           ok: false,
           quota: true,
-          reason: quota.minuteUsed >= GUEST_MINUTE_LIMIT ? 'per-minute' : 'daily',
-          retryAfterSeconds: quota.retryAfterSeconds,
-          used: quota.dailyUsed,
+          reason,
+          retryAfterSeconds: retryAfter,
+          used: quota.dayUsed,
           limit: GUEST_DAILY_LIMIT,
           error: 'Guest AI usage is limited to 30 questions per day and 6 per minute. Sign in for the higher learner allowance.',
         }, {
           status: 429,
-          headers: { 'Cache-Control': 'no-store', 'Retry-After': String(quota.retryAfterSeconds) },
+          headers: { 'Cache-Control': 'no-store', 'Retry-After': String(retryAfter) },
         });
       }
 
-      // Stateless guests get one request-scoped in-memory Brain. The browser
-      // sends recent chat history on each turn; no guest session or private
-      // learner memory is persisted to Supabase or shared between visitors.
+      // Stateless guest turns are not persisted; only the HMAC client quota
+      // counter is durable. Conversation history remains request-scoped.
       brain = createNerdlyyBrain(undefined, { ephemeralStorage: true });
       principal = nerdlyyGuestPrincipal(randomUUID());
     }

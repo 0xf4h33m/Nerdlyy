@@ -486,7 +486,7 @@ export function MathsLabPage({ labId }: { labId: string }) {
             <h1><RichText value={lab.name} /></h1>
             <p><RichText value={lab.short} /></p>
             <div className={styles.tags}>
-              <span>{lab.status === 'complete' ? 'Model complete' : lab.status}</span>
+              <span>Interactive model</span>
               {lab.flagship ? <span>Flagship experiment</span> : null}
               {topic ? <span>Chapter {topic.num?.split('.')[0]}</span> : null}
             </div>

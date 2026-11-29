@@ -389,3 +389,31 @@
     linear-gradient(rgba(10, 20, 34, 0.58), rgba(10, 20, 34, 0.58)),
     var(--asset-learning-dark);
 }
+
+/* Learner progress is separate from curriculum content readiness. */
+.topicProgress {
+  flex: none;
+  padding: .18rem .42rem;
+  border: 1px solid #d8e0e9;
+  border-radius: 999px;
+  background: #f4f6f9;
+  color: #78879a;
+  font-size: .62rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.topicStudied {
+  border-color: rgba(69, 137, 104, .3);
+  background: #edf7f1;
+  color: #347451;
+}
+:global(html[data-theme='dark']) .topicProgress {
+  border-color: #34485f;
+  background: #1a2a3e;
+  color: #9aacc1;
+}
+:global(html[data-theme='dark']) .topicStudied {
+  border-color: rgba(112, 190, 145, .3);
+  background: #173529;
+  color: #9cd8b3;
+}

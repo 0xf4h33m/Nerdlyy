@@ -361,6 +361,13 @@
   color: var(--color-blue);
 }
 
+.socialIcon img {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
 .socialCardCopy {
   display: grid;
   min-width: 0;

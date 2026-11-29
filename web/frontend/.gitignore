@@ -14,3 +14,6 @@ playwright-report
 public/generated/teacher-room.glb
 public/generated/teacher-room-efficient.glb
 public/generated/meshopt-decoder.js
+
+# Required by the V2 teacher and baked room GLBs at runtime.
+!public/generated/meshopt-decoder.js

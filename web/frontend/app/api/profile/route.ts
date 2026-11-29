@@ -21,13 +21,14 @@ export async function GET() {
     const { supabase, user } = await currentUser();
     if (!user) return response({ error: 'Sign in to view your profile.' }, 401);
     const { data, error } = await supabase.from('nerdlyy_profiles')
-      .select('display_name,grade_level,preferred_language,updated_at')
+      .select('display_name,grade_level,preferred_language,avatar_url,updated_at')
       .eq('user_id', user.id).maybeSingle();
     if (error) throw error;
     return response({ profile: data ?? {
       display_name: typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name.slice(0, 80) : '',
       grade_level: '',
       preferred_language: '',
+      avatar_url: typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : (typeof user.user_metadata?.picture === 'string' ? user.user_metadata.picture : null),
       updated_at: null,
     } });
   } catch (error) {
@@ -67,7 +68,7 @@ export async function PATCH(request: NextRequest) {
       preferred_language: preferredLanguage,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' })
-      .select('display_name,grade_level,preferred_language,updated_at').single();
+      .select('display_name,grade_level,preferred_language,avatar_url,updated_at').single();
     if (error) throw error;
     return response({ profile: data });
   } catch (error) {

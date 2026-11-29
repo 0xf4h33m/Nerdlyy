@@ -15,14 +15,18 @@ import {
   Copy,
   Crown,
   LogOut,
+  MessageCircle,
   RotateCcw,
+  Smile,
   Send,
   Swords,
   Trophy,
   Users,
 } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
+import localPracticeBank from '../data/cs-computer-public.json';
 import type {
+  Challenge,
   ArenaSettings,
   ArenaSubmission,
   ChallengeDifficulty,
@@ -55,6 +59,7 @@ import {
 } from '../arenaMatch';
 import {
   arenaPool,
+  challengeBank,
   randomPoolChallenge,
 } from '../challengeBank';
 import {
@@ -62,6 +67,7 @@ import {
   type RoomTransport,
   type WireMessage,
 } from '../roomTransport';
+import { createSupabaseBrowserClient } from '../../../lib/supabase/browser';
 import styles from './LiveArena.module.css';
 
 interface JudgeLine {
@@ -74,6 +80,19 @@ interface PayoutLine {
   amount: number;
   reason: string;
 }
+
+interface ClassicChatEvent {
+  seq: number;
+  createdAt: string;
+  message: Record<string, unknown>;
+}
+
+const localPracticeChallenges = new Map(
+  (localPracticeBank as unknown as { challenges: Challenge[] }).challenges.map((challenge) => [challenge.id, challenge]),
+);
+
+const CHAT_EMOJIS = ['😀', '😂', '😍', '🔥', '🎉', '👏', '👍', '❤️', '🤔', '😅', '🚀', '💡'];
+const CHAT_REACTIONS = ['👍', '❤️', '😂', '🎉', '🔥', '👏'];
 
 const PLAYER_ID_KEY = 'nerdlyy-arena-player-id';
 const PLAYER_NAME_KEY = 'nerdlyy-arena-player-name';
@@ -106,6 +125,11 @@ function formatClock(ms: number): string {
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function whenChat(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
 }
 
 function defaultSettings(): ArenaSettings {
@@ -214,6 +238,16 @@ export function LiveArena() {
   const [transportNote, setTransportNote] = useState('Rooms work across tabs in this browser; Supabase Realtime adds cross-browser play.');
   const [now, setNow] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [chatEvents, setChatEvents] = useState<ClassicChatEvent[]>([]);
+  const [serverRoomCode, setServerRoomCode] = useState('');
+  const [chatInput, setChatInput] = useState('');
+  const [chatReady, setChatReady] = useState(false);
+  const [chatStatus, setChatStatus] = useState('Sign in to enable cross-device chat history.');
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
+  const chatCursorRef = useRef(0);
+  const chatBearerRef = useRef('');
+  const chatSelfPeerRef = useRef('');
+  const chatBottomRef = useRef<HTMLDivElement | null>(null);
 
   const roomRef = useRef<ArenaRoom | null>(null);
   const hostRef = useRef(false);
@@ -287,6 +321,11 @@ export function LiveArena() {
       hostRef.current = false;
       setIsHost(false);
       setRoom(null);
+      setServerRoomCode('');
+      setChatReady(false);
+      setChatEvents([]);
+      chatBearerRef.current = '';
+      chatSelfPeerRef.current = '';
       setJudgeLog([]);
       setJudging(false);
       judgeBusyRef.current = false;
@@ -295,15 +334,6 @@ export function LiveArena() {
     },
     [clearBotTimers, clearJoinTimeout],
   );
-
-  const leaveRoom = useCallback(() => {
-    const current = roomRef.current;
-    const me = meRef.current;
-    if (current && me) {
-      transportRef.current?.send({ kind: 'bye', playerId: me.id });
-    }
-    resetRoom('Left the room. Create a new one or join with a code.');
-  }, [resetRoom]);
 
   const handleMessage = useCallback(
     (message: WireMessage, from: string) => {
@@ -393,6 +423,135 @@ export function LiveArena() {
     [handleMessage, selfId],
   );
 
+  const prepareClassicChat = useCallback(async (
+    action: 'create' | 'join',
+    code: string,
+    name: string,
+    validated?: ArenaSettings,
+  ): Promise<boolean> => {
+    setChatReady(false);
+    setChatEvents([]);
+    chatCursorRef.current = 0;
+    chatBearerRef.current = '';
+    chatSelfPeerRef.current = '';
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        setChatStatus('Sign in to enable persistent live chat across browsers. Local practice rooms still work.');
+        return false;
+      }
+      chatBearerRef.current = session.access_token;
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` };
+
+      if (action === 'create') {
+        if (!validated) throw new Error('Room settings are missing.');
+        const created = await fetch('/api/arena/classic/rooms', {
+          method: 'POST', headers,
+          body: JSON.stringify({
+            code,
+            hostName: name.slice(0, 16),
+            title: 'Nerdlyy Arena · ' + validated.mode,
+            mode: validated.mode,
+            difficulty: validated.difficulty,
+            rounds: validated.rounds,
+            timeLimit: validated.timeLimit,
+            stake: validated.stake,
+            maxPlayers: validated.maxPlayers,
+            visibility: validated.visibility,
+          }),
+        });
+        const createdBody = await created.json() as { error?: string };
+        if (!created.ok) throw new Error(createdBody.error || 'Server room registration failed.');
+      }
+
+      const joined = await fetch('/api/arena/classic/rooms', {
+        method: 'POST', headers,
+        body: JSON.stringify({ action: 'join', code, displayName: name.slice(0, 16) }),
+      });
+      const joinedBody = await joined.json() as { error?: string; membership?: { peerId?: string; cursor?: number } };
+      if (!joined.ok || !joinedBody.membership?.peerId) {
+        throw new Error(joinedBody.error || 'Could not join the chat room.');
+      }
+      chatSelfPeerRef.current = joinedBody.membership.peerId;
+      chatCursorRef.current = 0;
+      setServerRoomCode(code);
+      setChatReady(true);
+      setChatStatus('Connected · messages are saved to this room for all members.');
+      return true;
+    } catch (error) {
+      chatBearerRef.current = '';
+      setChatReady(false);
+      setChatStatus(error instanceof Error ? error.message : 'Live chat could not connect.');
+      return false;
+    }
+  }, []);
+
+  const postClassicChatEvent = useCallback(async (type: 'chat' | 'react' | 'bye' | 'ping', payload: Record<string, unknown>) => {
+    const token = chatBearerRef.current;
+    const code = roomRef.current?.code;
+    if (!token || !code) return false;
+    try {
+      const response = await fetch('/api/arena/classic/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ code, type, payload }),
+      });
+      const body = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(body.error || 'Chat event was rejected.');
+      return true;
+    } catch (error) {
+      setChatStatus(error instanceof Error ? error.message : 'Chat is temporarily unavailable.');
+      return false;
+    }
+  }, []);
+
+  const postArenaCommand = useCallback(async (payload: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    const token = chatBearerRef.current;
+    const code = typeof payload.code === 'string' ? payload.code : roomRef.current?.code;
+    if (!token || !code) throw new Error('Sign in and join the room before using server-judged Arena.');
+    const response = await fetch('/api/arena/classic/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ ...payload, code }),
+      cache: 'no-store',
+    });
+    const body = await response.json() as Record<string, unknown>;
+    if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : 'The Arena server rejected that action.');
+    return body;
+  }, []);
+
+  const sendChatMessage = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const message = chatInput.trim().slice(0, 200);
+    if (!message || !chatReady) return;
+    const sent = await postClassicChatEvent('chat', {
+      text: message,
+      mid: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    });
+    if (sent) setChatInput('');
+  }, [chatInput, chatReady, postClassicChatEvent]);
+
+  const toggleChatReaction = useCallback(async (message: ClassicChatEvent, emote: string) => {
+    if (!chatReady || typeof message.message.mid !== 'string') return;
+    const alreadyOn = [...chatEvents].reverse().find((entry) => (
+      entry.message.t === 'react'
+      && entry.message.mid === message.message.mid
+      && entry.message.emote === emote
+      && entry.message.from === chatSelfPeerRef.current
+    ));
+    const on = alreadyOn ? alreadyOn.message.on !== true : true;
+    await postClassicChatEvent('react', { mid: message.message.mid, emote, on });
+  }, [chatEvents, chatReady, postClassicChatEvent]);
+
+  const leaveRoom = useCallback(() => {
+    const current = roomRef.current;
+    const me = meRef.current;
+    if (current && me && !chatReady) transportRef.current?.send({ kind: 'bye', playerId: me.id });
+    if (chatReady) void postClassicChatEvent('bye', {});
+    resetRoom('Left the room. Create a new one or join with a code.');
+  }, [chatReady, postClassicChatEvent, resetRoom]);
+
   const scheduleBots = useCallback(
     (current: ArenaRoom) => {
       clearBotTimers();
@@ -440,7 +599,7 @@ export function LiveArena() {
   );
 
   const startRoom = useCallback(
-    (demo: boolean) => {
+    async (demo: boolean) => {
       const validated = ARENA_CORE.validateSettings(settings);
       const challenge = randomPoolChallenge(validated.difficulty, validated.topic);
       if (!challenge) {
@@ -450,8 +609,13 @@ export function LiveArena() {
       if (roomRef.current) resetRoom('');
       const name = playerName.trim() || 'Learner';
       const wantedBots = demo ? Math.max(2, botCount) : botCount;
+      const roomCode = ARENA_CORE.makeRoomCode();
+      const wantsOnlineRoom = !demo && wantedBots === 0;
+      const serverReady = wantsOnlineRoom
+        ? await prepareClassicChat('create', roomCode, name, validated)
+        : false;
       const hostPlayer: ArenaPlayer = {
-        id: selfId,
+        id: serverReady ? chatSelfPeerRef.current : selfId,
         name,
         host: true,
         bot: false,
@@ -464,25 +628,35 @@ export function LiveArena() {
       setSettings(validated);
       setJudgeLog([]);
       challengeIdRef.current = challenge.id;
-      const roomCode = ARENA_CORE.makeRoomCode();
       const created = createHostRoom({
         code: roomCode,
-        hostId: selfId,
+        hostId: hostPlayer.id,
         hostName: name,
         settings: validated,
         challenge,
         botCount: wantedBots,
         botLevel,
-        demo: demo || wantedBots > 0,
+        demo: demo || wantedBots > 0 || !serverReady,
       });
-      openTransport(roomCode);
-      commitRoom(created);
-      scheduleBots(created);
-      setLobbyNote(
-        demo
-          ? 'Practice match started. The bots judge on their own timers.'
-          : 'Room open. Share the code; another tab in this browser can join immediately.',
-      );
+      if (serverReady) {
+        commitRoom(created);
+        try {
+          await postArenaCommand({ action: 'start', code: roomCode, challengeId: challenge.id });
+          setLobbyNote('Server-authoritative room open. Share the code with signed-in players. Submissions are judged on the server.');
+        } catch (error) {
+          resetRoom(error instanceof Error ? error.message : 'The server could not start this round.');
+          return;
+        }
+      } else {
+        openTransport(roomCode);
+        commitRoom(created);
+        scheduleBots(created);
+        setLobbyNote(
+          demo || wantedBots > 0
+            ? 'Local practice started. Bot scores are simulated and are not ranked or awarded.'
+            : 'Local practice only. Sign in to create a server-authoritative cross-device match.',
+        );
+      }
     },
     [
       botCount,
@@ -494,10 +668,12 @@ export function LiveArena() {
       scheduleBots,
       selfId,
       settings,
+      prepareClassicChat,
+      postArenaCommand,
     ],
   );
 
-  const joinRoom = useCallback(() => {
+  const joinRoom = useCallback(async () => {
     const roomCode = ARENA_CORE.normalizeCode(joinCode);
     if (!ARENA_CORE.isRoomCode(roomCode)) {
       setLobbyNote('Enter the 6-character room code.');
@@ -505,6 +681,25 @@ export function LiveArena() {
     }
     if (roomRef.current) resetRoom('');
     const name = playerName.trim() || 'Learner';
+    roomRef.current = null;
+    setRoom(null);
+    const serverReady = await prepareClassicChat('join', roomCode, name);
+    if (serverReady) {
+      const me: ArenaPlayer = {
+        id: chatSelfPeerRef.current,
+        name,
+        host: false,
+        bot: false,
+        hp: ARENA_CORE.HP_START,
+        eliminated: false,
+      };
+      meRef.current = me;
+      hostRef.current = false;
+      setIsHost(false);
+      setLobbyNote(`Authenticated and joined ${roomCode}. Loading the server's current match state…`);
+      return;
+    }
+
     const me: ArenaPlayer = {
       id: selfId,
       name,
@@ -516,19 +711,17 @@ export function LiveArena() {
     meRef.current = me;
     hostRef.current = false;
     setIsHost(false);
-    roomRef.current = null;
-    setRoom(null);
     const transport = openTransport(roomCode);
     transport.send({ kind: 'hello', player: me });
-    setLobbyNote(`Connecting to ${roomCode}…`);
+    setLobbyNote(`Connecting to local practice room ${roomCode}…`);
     clearJoinTimeout();
     joinTimeoutRef.current = window.setTimeout(() => {
       if (roomRef.current) return;
       transportRef.current?.close();
       transportRef.current = null;
-      setLobbyNote('No host answered that code. Check the code and that the host tab is still open.');
+      setLobbyNote('No local host answered that code. Sign in for cross-device server-authoritative rooms.');
     }, 6000);
-  }, [clearJoinTimeout, joinCode, openTransport, playerName, resetRoom, selfId]);
+  }, [clearJoinTimeout, joinCode, openTransport, playerName, prepareClassicChat, resetRoom, selfId]);
 
   const judge = useCallback(async (source: string, options: IDEExternalRunOptions): Promise<IDEExternalRunResult> => {
     const current = roomRef.current;
@@ -544,60 +737,70 @@ export function LiveArena() {
     setJudging(true);
     setJudgeLog([]);
     const roundAtJudge = { round: current.round, challengeId: current.challenge.id };
-    const startedAt = current.startedAt ?? Date.now();
-
     try {
-      const challengeTimeLimit = current.challenge.timeLimit;
+      if (chatReady && serverRoomCode) {
+        const judged = await postArenaCommand({
+          action: 'submit',
+          code: current.code,
+          challengeId: roundAtJudge.challengeId,
+          round: roundAtJudge.round,
+          source,
+        });
+        const passed = Number(judged.passed) || 0;
+        const total = Number(judged.total) || current.challenge.tests.length;
+        const publicTests = Array.isArray(judged.publicTests) ? judged.publicTests as Array<Record<string, unknown>> : [];
+        setJudgeLog(publicTests.map((item, index) => ({
+          tone: item.passed === true ? 'ok' as const : 'error' as const,
+          text: `${item.passed === true ? '✓' : '✗'} ${String(item.name || `Test ${index + 1}`)}${typeof item.error === 'string' && item.error ? ` · ${item.error}` : ''}${typeof item.output === 'string' && item.output ? `\n${item.output.slice(0, 500)}` : ''}`,
+        })));
+        if (hostRef.current) {
+          try { await postArenaCommand({ action: 'finish', code: current.code, force: false }); }
+          catch (error) { setLobbyNote(error instanceof Error ? error.message : 'The server will finish this round after the result stream catches up.'); }
+        }
+        return {
+          success: passed === total,
+          output: passed === total
+            ? `★ All ${total} tests passed — verified by the server.`
+            : `${passed} of ${total} tests passed — verified by the server. You can edit and resubmit.`,
+          statusText: `${passed}/${total} tests passed · server judged`,
+        };
+      }
+
+      const practiceChallenge = localPracticeChallenges.get(current.challenge.id);
+      if (!practiceChallenge) {
+        return { success: false, output: 'This challenge has no public local test cases. Join a server-judged room to submit it.', statusText: 'server judge required' };
+      }
+      const challengeTimeLimit = practiceChallenge.timeLimit;
       const selectedTimeLimit = Math.max(1000, options.timeoutMs);
       const timedChallenge = {
-        ...current.challenge,
+        ...practiceChallenge,
         timeLimit: typeof challengeTimeLimit === 'number'
           ? Math.min(challengeTimeLimit, selectedTimeLimit)
           : selectedTimeLimit,
       };
       const results = await judgeChallenge(timedChallenge, source, (result, index, count) => {
-        const line = describeResult(result, index, count);
-        // Keep the per-test progress in Arena's result panel. NerdlyyIDE's
-        // terminal receives only the final submission summary, so the same
-        // detailed test output is not rendered in two places.
-        setJudgeLog((previous) => [...previous, line]);
+        setJudgeLog((previous) => [...previous, describeResult(result, index, count)]);
       });
-
       const afterJudge = roomRef.current;
-      if (
-        !afterJudge ||
-        afterJudge.phase !== 'playing' ||
-        afterJudge.round !== roundAtJudge.round ||
-        afterJudge.challenge?.id !== roundAtJudge.challengeId
-      ) {
+      if (!afterJudge || afterJudge.phase !== 'playing'
+        || afterJudge.round !== roundAtJudge.round
+        || afterJudge.challenge?.id !== roundAtJudge.challengeId) {
         const message = 'The round ended before this submission counted.';
         setJudgeLog((previous) => [...previous, { tone: 'warn', text: message }]);
         return { success: false, output: message, statusText: 'round ended before submission' };
       }
-
       const total = results.length;
       const passed = results.filter((result) => result.pass).length;
       const allPassed = total > 0 && passed === total;
       const submission: ArenaSubmission = {
-        id: me.id,
-        name: me.name,
-        done: allPassed,
-        passed,
-        total,
-        chars: ARENA_CORE.countChars(source),
-        timeMs: Math.max(0, Date.now() - startedAt),
-        hp: me.hp,
-        eliminated: me.eliminated,
+        id: me.id, name: me.name, done: allPassed, passed, total,
+        chars: ARENA_CORE.countChars(source), timeMs: Math.max(0, Date.now() - (current.startedAt ?? Date.now())),
+        hp: me.hp, eliminated: me.eliminated,
       };
-      const roomMessage = allPassed
-        ? `★ All ${total} tests passed — ${hostRef.current ? 'submitted to the room' : 'sent to the host'}.`
-        : `${passed} of ${total} tests passed — ${hostRef.current ? 'fix and resubmit; the round is still live' : 'sent to the host; you can resubmit'}.`;
-
       if (hostRef.current) {
         const live = roomRef.current;
         if (!live || live.phase !== 'playing' || live.round !== roundAtJudge.round) {
           const message = 'The round ended before this submission counted.';
-          setJudgeLog((previous) => [...previous, { tone: 'warn', text: message }]);
           return { success: false, output: message, statusText: 'round ended before submission' };
         }
         const next = applySubmission(live, submission);
@@ -605,19 +808,15 @@ export function LiveArena() {
         const decided = decideRound(next, false);
         if (decided) commitRoom(decided);
       } else {
-        const optimistic: ArenaRoom = {
-          ...afterJudge,
-          submissions: { ...afterJudge.submissions, [me.id]: submission },
-        };
+        const optimistic: ArenaRoom = { ...afterJudge, submissions: { ...afterJudge.submissions, [me.id]: submission } };
         roomRef.current = optimistic;
         setRoom(optimistic);
         transportRef.current?.send({ kind: 'submit', submission });
       }
-
       return {
         success: allPassed,
-        output: roomMessage,
-        statusText: `${passed}/${total} tests passed · ${allPassed ? 'submitted' : 'keep working'}`,
+        output: allPassed ? 'All tests passed — submitted to the local practice room.' : `${passed} of ${total} tests passed — fix and resubmit.`,
+        statusText: `${passed}/${total} tests passed · local practice`,
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -626,7 +825,7 @@ export function LiveArena() {
       judgeBusyRef.current = false;
       setJudging(false);
     }
-  }, [commitRoom]);
+  }, [chatReady, commitRoom, postArenaCommand, serverRoomCode]);
 
   const persistArenaWorkspace = useCallback((workspace: IDEWorkspace) => {
     const challengeId = roomRef.current?.challenge?.id;
@@ -655,7 +854,7 @@ export function LiveArena() {
     setEditorRevision((revision) => revision + 1);
   }, []);
 
-  const nextRound = useCallback(() => {
+  const nextRound = useCallback(async () => {
     const current = roomRef.current;
     if (!hostRef.current || !current || current.phase !== 'roundOver') return;
     const challenge = randomPoolChallenge(current.settings.difficulty, current.settings.topic);
@@ -663,25 +862,40 @@ export function LiveArena() {
       setLobbyNote('No arena-compatible challenge is available for the next round.');
       return;
     }
+    if (chatReady && serverRoomCode) {
+      try { await postArenaCommand({ action: 'start', code: current.code, challengeId: challenge.id }); }
+      catch (error) { setLobbyNote(error instanceof Error ? error.message : 'The server could not start the next round.'); }
+      return;
+    }
     challengeIdRef.current = '';
     const next = beginRound(current, challenge, current.round + 1);
     commitRoom(next);
     scheduleBots(next);
-  }, [commitRoom, scheduleBots]);
+  }, [chatReady, commitRoom, postArenaCommand, scheduleBots, serverRoomCode]);
 
   const forceEndRound = useCallback(() => {
     const current = roomRef.current;
     if (!hostRef.current || !current || current.phase !== 'playing') return;
+    if (chatReady && serverRoomCode) {
+      void postArenaCommand({ action: 'finish', code: current.code, force: true })
+        .catch((error) => setLobbyNote(error instanceof Error ? error.message : 'The server could not finish the round.'));
+      return;
+    }
     const decided = decideRound(current, true);
     if (decided) commitRoom(decided);
-  }, [commitRoom]);
+  }, [chatReady, commitRoom, postArenaCommand, serverRoomCode]);
 
-  const rematch = useCallback(() => {
+  const rematch = useCallback(async () => {
     const current = roomRef.current;
     if (!hostRef.current || !current || current.phase !== 'matchOver') return;
     const challenge = randomPoolChallenge(current.settings.difficulty, current.settings.topic);
     if (!challenge) {
       setLobbyNote('No arena-compatible challenge is available for a rematch.');
+      return;
+    }
+    if (chatReady && serverRoomCode) {
+      try { await postArenaCommand({ action: 'start', code: current.code, challengeId: challenge.id, reset: true }); }
+      catch (error) { setLobbyNote(error instanceof Error ? error.message : 'The server could not start the rematch.'); }
       return;
     }
     const players: Record<string, ArenaPlayer> = {};
@@ -703,7 +917,7 @@ export function LiveArena() {
     const next = beginRound(reset, challenge, 1);
     commitRoom(next);
     scheduleBots(next);
-  }, [commitRoom, scheduleBots]);
+  }, [chatReady, commitRoom, postArenaCommand, scheduleBots, serverRoomCode]);
 
   const copyCode = useCallback(() => {
     const roomCode = roomRef.current?.code;
@@ -716,8 +930,193 @@ export function LiveArena() {
     }
   }, []);
 
+  useEffect(() => {
+    const code = serverRoomCode;
+    if (!code || !chatReady || !chatBearerRef.current) return;
+    let active = true;
+    let inFlight = false;
+    let lastHeartbeat = 0;
+    const poll = async () => {
+      if (inFlight || !chatBearerRef.current) return;
+      inFlight = true;
+      try {
+        if (Date.now() - lastHeartbeat >= 15_000) {
+          lastHeartbeat = Date.now();
+          void postClassicChatEvent('ping', {});
+        }
+        const params = new URLSearchParams({ code, after: String(chatCursorRef.current) });
+        const response = await fetch('/api/arena/classic/events?' + params.toString(), {
+          cache: 'no-store', headers: { Authorization: `Bearer ${chatBearerRef.current}` },
+        });
+        const body = await response.json() as {
+          events?: ClassicChatEvent[]; cursor?: number; kicked?: boolean; closed?: boolean; left?: boolean; error?: string;
+        };
+        if (!active) return;
+        if (!response.ok) throw new Error(body.error || 'Live chat connection was interrupted.');
+        if (body.kicked) throw new Error('You were removed from this Arena room.');
+        if (body.closed) throw new Error('This Arena room has been closed.');
+        if (Number.isSafeInteger(body.cursor) && Number(body.cursor) >= chatCursorRef.current) {
+          chatCursorRef.current = Number(body.cursor);
+        }
+        const incoming = Array.isArray(body.events) ? body.events.filter((event) => (
+          event && Number.isSafeInteger(event.seq) && event.message && typeof event.message === 'object'
+        )) : [];
+        if (incoming.length) {
+          const chatIncoming = incoming.filter((event) => event.message.t === 'chat' || event.message.t === 'react');
+          if (chatIncoming.length) {
+            setChatEvents((previous) => {
+              const known = new Set(previous.map((event) => event.seq));
+              return [...previous, ...chatIncoming.filter((event) => !known.has(event.seq))].slice(-250);
+            });
+          }
+
+          for (const event of incoming) {
+            const message = event.message;
+            const kind = message.t;
+            if (kind === 'start') {
+              const challengeId = String(message.challengeId || '');
+              const challenge = challengeBank.byId[challengeId];
+              const settingsValue = message.settings as Partial<ArenaSettings> | undefined;
+              const playerValues = Array.isArray(message.players) ? message.players as Array<Record<string, unknown>> : [];
+              if (!challenge || !settingsValue) continue;
+              const players: Record<string, ArenaPlayer> = {};
+              for (const value of playerValues) {
+                if (typeof value.id !== 'string') continue;
+                players[value.id] = {
+                  id: value.id,
+                  name: String(value.name || 'Learner').slice(0, 16),
+                  host: value.host === true,
+                  bot: false,
+                  hp: Math.max(0, Math.min(3, Number(value.hp) || 3)),
+                  eliminated: value.eliminated === true,
+                };
+              }
+              const hostPlayer = Object.values(players).find((player) => player.host);
+              const serverSettings: ArenaSettings = {
+                mode: settingsValue.mode || 'race', difficulty: settingsValue.difficulty || challenge.difficulty,
+                topic: settingsValue.topic || '', rounds: Number(settingsValue.rounds) || 1,
+                timeLimit: Number(settingsValue.timeLimit) || 0, stake: Number(settingsValue.stake) || 0,
+                visibility: settingsValue.visibility === 'private' ? 'private' : 'public',
+                maxPlayers: Number(settingsValue.maxPlayers) || 4,
+              };
+              const next: ArenaRoom = {
+                code, hostId: hostPlayer?.id || '', settings: serverSettings, challenge,
+                round: Number(message.round) || 1, phase: 'playing', players, submissions: {},
+                scores: message.scores && typeof message.scores === 'object' ? message.scores as Record<string, number> : {},
+                streaks: message.streaks && typeof message.streaks === 'object' ? message.streaks as Record<string, number> : {},
+                startedAt: Date.parse(String(message.startedAt || event.createdAt)) || Date.now(),
+                deadline: message.deadline ? Date.parse(String(message.deadline)) : null,
+                result: null, matchWinners: [], demo: false, botLevel: 'normal',
+              };
+              roomRef.current = next;
+              setRoom(next);
+              setSettings(serverSettings);
+              hostRef.current = Boolean(hostPlayer && hostPlayer.id === chatSelfPeerRef.current);
+              setIsHost(hostRef.current);
+              meRef.current = players[chatSelfPeerRef.current] || null;
+              clearJoinTimeout();
+              setLobbyNote(`Round ${next.round} started. All submissions are independently judged on the server.`);
+            } else if (kind === 'hello') {
+              const current = roomRef.current;
+              const peer = typeof message.from === 'string' ? message.from : '';
+              if (!current || !peer || current.players[peer]) continue;
+              const player: ArenaPlayer = {
+                id: peer, name: String(message.name || 'Learner').slice(0, 16),
+                host: message.host === true, bot: false, hp: ARENA_CORE.HP_START, eliminated: false,
+              };
+              const next = { ...current, players: { ...current.players, [peer]: player } };
+              roomRef.current = next; setRoom(next);
+            } else if (kind === 'submit') {
+              const current = roomRef.current;
+              const incomingSubmission = message.submission as ArenaSubmission | undefined;
+              if (!current || !incomingSubmission || typeof incomingSubmission.id !== 'string') continue;
+              const next = applySubmission(current, incomingSubmission);
+              roomRef.current = next; setRoom(next);
+              if (hostRef.current) {
+                void postArenaCommand({ action: 'finish', code, force: false })
+                  .catch((error) => setLobbyNote(error instanceof Error ? error.message : 'The server will retry round finalization.'));
+              }
+            } else if (kind === 'round-end') {
+              const current = roomRef.current;
+              if (!current || Number(message.round) !== current.round) continue;
+              const rawPlacements = Array.isArray(message.placements) ? message.placements as Array<Record<string, unknown>> : [];
+              const placements: ArenaSubmission[] = rawPlacements.map((item) => ({
+                id: String(item.id || ''), name: String(item.name || current.players[String(item.id || '')]?.name || 'Learner'),
+                done: item.done === true, passed: Number(item.passed) || 0, total: Number(item.total) || current.challenge?.tests.length || 0,
+                chars: Number(item.chars) || 0, timeMs: Number(item.timeMs) || 0,
+                hp: Math.max(0, Math.min(3, Number(item.hp) || 0)), eliminated: item.eliminated === true,
+              })).filter((item) => current.players[item.id]);
+              const scores = message.scores && typeof message.scores === 'object' ? message.scores as Record<string, number> : {};
+              const streaks = message.streaks && typeof message.streaks === 'object' ? message.streaks as Record<string, number> : {};
+              const players = { ...current.players };
+              const submissions: Record<string, ArenaSubmission> = {};
+              for (const submission of placements) {
+                submissions[submission.id] = submission;
+                const player = players[submission.id];
+                if (player) players[submission.id] = { ...player, hp: submission.hp, eliminated: submission.eliminated };
+              }
+              const isLast = message.isLast === true;
+              const result = {
+                round: current.round,
+                winnerId: typeof message.winnerId === 'string' ? message.winnerId : null,
+                eliminatedId: typeof message.eliminatedId === 'string' ? message.eliminatedId : null,
+                placements, scores, streaks, isLast,
+              };
+              const next: ArenaRoom = {
+                ...current, players, submissions, scores, streaks,
+                phase: isLast ? 'matchOver' : 'roundOver', deadline: null,
+                result, matchWinners: Array.isArray(message.matchWinners) ? message.matchWinners.filter((id): id is string => typeof id === 'string') : [],
+              };
+              roomRef.current = next; setRoom(next);
+              setLobbyNote(isLast ? 'The server finalized the match results.' : 'The server finalized this round.');
+            } else if (kind === 'kick' && message.id === chatSelfPeerRef.current) {
+              resetRoom('You were removed from this Arena room.');
+              break;
+            } else if ((kind === 'room-close' || (kind === 'bye' && message.host === true))) {
+              resetRoom('The host closed this Arena room.');
+              break;
+            }
+          }
+        }
+        if (body.closed || body.kicked || body.left) {
+          throw new Error(body.kicked ? 'You were removed from this Arena room.' : body.left ? 'You have left this Arena room.' : 'This Arena room has been closed.');
+        }
+      } catch (error) {
+        if (active) setChatStatus(error instanceof Error ? error.message : 'Live chat connection was interrupted.');
+      } finally {
+        inFlight = false;
+      }
+    };
+    void poll();
+    const timer = window.setInterval(() => { void poll(); }, 1500);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [chatReady, clearJoinTimeout, postArenaCommand, postClassicChatEvent, resetRoom, serverRoomCode]);
+
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [chatEvents.length]);
+
   const roomPhase = room?.phase;
   const roomDeadline = room?.deadline ?? null;
+  const chatMessages = useMemo(() => chatEvents.filter((event) => event.message.t === 'chat'), [chatEvents]);
+  const chatReactionState = useMemo(() => {
+    const latest = new Map<string, boolean>();
+    for (const event of chatEvents) {
+      const message = event.message;
+      if (message.t !== 'react' || typeof message.mid !== 'string' || typeof message.from !== 'string'
+        || typeof message.emote !== 'string') continue;
+      latest.set(`${message.mid}:${message.from}:${message.emote}`, message.on === true);
+    }
+    const counts = new Map<string, { count: number; mine: boolean }>();
+    for (const [key, on] of latest) {
+      if (!on) continue;
+      const [mid, peer, emote] = key.split(':');
+      const countKey = `${mid}:${emote}`;
+      const current = counts.get(countKey) ?? { count: 0, mine: false };
+      counts.set(countKey, { count: current.count + 1, mine: current.mine || peer === chatSelfPeerRef.current });
+    }
+    return counts;
+  }, [chatEvents]);
 
   useEffect(() => {
     if (roomPhase !== 'playing') return;
@@ -731,12 +1130,17 @@ export function LiveArena() {
       const current = roomRef.current;
       if (!current || current.phase !== 'playing' || !current.deadline) return;
       if (Date.now() >= current.deadline) {
-        const decided = decideRound(current, true);
-        if (decided) commitRoom(decided);
+        if (chatReady && serverRoomCode) {
+          void postArenaCommand({ action: 'finish', code: current.code, force: false })
+            .catch((error) => setLobbyNote(error instanceof Error ? error.message : 'The server could not finalize the timed round.'));
+        } else {
+          const decided = decideRound(current, true);
+          if (decided) commitRoom(decided);
+        }
       }
     }, 500);
     return () => window.clearInterval(timer);
-  }, [commitRoom, isHost, roomDeadline, roomPhase]);
+  }, [chatReady, commitRoom, isHost, postArenaCommand, roomDeadline, roomPhase, serverRoomCode]);
 
   useEffect(() => {
     const challenge = room?.challenge;
@@ -783,8 +1187,8 @@ export function LiveArena() {
               <h1 className={styles.title}>Competitive Python rounds.</h1>
               <p className={styles.intro}>
                 The classic Nerdlyy Arena rules — Speed Race, Code Golf, HP Battle and Battle Royale —
-                running on the bundled CPython judge. Every player judges locally with the same tests;
-                the host aggregates the round.
+                with isolated server-side Python judging. The database validates each submission and
+                computes the official results; local bot practice is always unranked.
               </p>
             </div>
             <ButtonLink to="/ide" variant="secondary" icon={<Swords aria-hidden="true" />}>
@@ -923,7 +1327,7 @@ export function LiveArena() {
                         value={settings.rounds}
                         onChange={(event) => setSettings((prev) => ({ ...prev, rounds: Number(event.target.value) }))}
                       >
-                        {[1, 2, 3, 4, 5].map((rounds) => (
+                        {[1, 3, 5].map((rounds) => (
                           <option key={rounds} value={rounds}>{rounds}</option>
                         ))}
                       </select>
@@ -951,7 +1355,7 @@ export function LiveArena() {
                           setBotCount((prev) => Math.min(prev, maxPlayers - 1));
                         }}
                       >
-                        {[2, 3, 4, 5, 6, 7, 8].map((size) => (
+                        {[2, 3, 4, 6, 8].map((size) => (
                           <option key={size} value={size}>{size} players</option>
                         ))}
                       </select>
@@ -1074,6 +1478,7 @@ export function LiveArena() {
                       <Swords size={22} aria-hidden="true" />
                     </div>
                     <p className={styles.challengeBrief}>{room.challenge?.brief ?? 'Waiting for the host to send the round…'}</p>
+                    {chatReady && <p className={styles.judgePrivacyNote}>Live submissions are sent to Judge0 Community Edition for sandboxed Python execution. Never paste passwords, API keys, or private source code.</p>}
                     {room.challenge?.hint && (
                       <p className={styles.challengeHint}><strong>Hint:</strong> {room.challenge.hint}</p>
                     )}
@@ -1164,6 +1569,8 @@ export function LiveArena() {
                         ))}
                       </ol>
                       {room.phase === 'matchOver' && payout.length > 0 && (
+                        <>
+                        <p className={styles.xpPreviewNote}>XP preview only — Arena does not currently credit or debit account balances.</p>
                         <ul className={styles.payoutList}>
                           {payout.map((line: PayoutLine) => (
                             <li key={line.id}>
@@ -1175,6 +1582,7 @@ export function LiveArena() {
                             </li>
                           ))}
                         </ul>
+                        </>
                       )}
                       <p className={styles.modeDesc}>
                         {room.phase === 'roundOver' && isHost
@@ -1198,13 +1606,13 @@ export function LiveArena() {
                   <h2 className={styles.panelTitle}>How a room works</h2>
                   <ul className={styles.howList}>
                     <li><Swords size={15} aria-hidden="true" /> Everyone receives the same sanitised challenge and tests.</li>
-                    <li><Check size={15} aria-hidden="true" /> Each browser judges its own code with CPython/Pyodide.</li>
-                    <li><Trophy size={15} aria-hidden="true" /> The host applies the classic mode rules and broadcasts the result.</li>
-                    <li><Users size={15} aria-hidden="true" /> Same-browser tabs join instantly; Supabase Broadcast enables other browsers.</li>
+                    <li><Check size={15} aria-hidden="true" /> Live-room submissions are verified by the server-side sandboxed judge.</li>
+                    <li><Trophy size={15} aria-hidden="true" /> The database validates submissions and derives the official round result.</li>
+                    <li><Users size={15} aria-hidden="true" /> Signed-in players join across devices; local bot practice is unranked.</li>
                   </ul>
                   <p className={styles.modeDesc}>
                     Arena rooms use 6-character codes (`{ARENA_CORE.CODE_ALPHABET.slice(0, 6)}…`).
-                    No account is required for a code-based room.
+                    Sign in for authoritative multiplayer. Local practice remains available without an account.
                   </p>
                 </>
               )}
@@ -1236,7 +1644,7 @@ export function LiveArena() {
                     {players.map((player) => {
                       const submission = room.submissions[player.id];
                       const score = room.scores[player.id] || 0;
-                      const isMe = player.id === selfId;
+                      const isMe = player.id === (chatReady ? chatSelfPeerRef.current : selfId);
                       return (
                         <li
                           key={player.id}
@@ -1286,9 +1694,115 @@ export function LiveArena() {
                       Open IDE
                     </ButtonLink>
                   </div>
+
                 </>
               )}
             </aside>
+
+            {/* Persistent right-side conversation rail beside the coding workspace. */}
+                              <section className={styles.chatPanel} aria-label="Live room chat">
+                    <header className={styles.chatHeader}>
+                      <div className={styles.chatHeadingGroup}>
+                        <span className={styles.chatHeadingIcon}><MessageCircle size={19} aria-hidden="true" /></span>
+                        <div className={styles.chatHeadingCopy}>
+                          <h3>Room conversation</h3>
+                          <p>Talk strategy, share a win, help your teammates.</p>
+                        </div>
+                      </div>
+                      <div className={styles.chatHeaderRight}>
+                        <div className={styles.chatPresence} aria-label={`${players.length} players in this room`}>
+                          {players.slice(0, 4).map((player, index) => (
+                            <span key={player.id} className={`${styles.chatPresenceAvatar} ${index === 0 ? styles.chatPresenceBlue : index === 1 ? styles.chatPresenceOrange : ''}`} title={player.name}>
+                              {player.name.trim().slice(0, 1).toUpperCase() || 'L'}
+                            </span>
+                          ))}
+                          {players.length > 4 && <span className={styles.chatPresenceMore}>+{players.length - 4}</span>}
+                        </div>
+                        <span className={chatReady ? styles.chatOnline : styles.chatOffline}><i />{chatReady ? 'CONNECTED' : 'SIGN IN'}</span>
+                      </div>
+                    </header>
+
+                    {!chatReady && (
+                      <div className={styles.chatGate}>
+                        <span className={styles.chatGateIcon}><MessageCircle size={18} /></span>
+                        <div><strong>Bring your room together.</strong><p>{chatStatus}</p></div>
+                        <a href="/signin?next=%2Farena">Sign in <span aria-hidden="true">↗</span></a>
+                      </div>
+                    )}
+
+                    {chatReady && (
+                      <>
+                        <div className={styles.chatConversation}>
+                          <div className={styles.chatMessages} role="log" aria-live="polite" aria-relevant="additions text">
+                            {chatMessages.length === 0 && (
+                              <div className={styles.chatEmptyState}>
+                                <span className={styles.chatEmptyIcon}><MessageCircle size={22} /></span>
+                                <strong>Your room, your conversation.</strong>
+                                <p>Break the ice. Cheer someone on. Share that little “aha!” moment.</p>
+                                <span className={styles.chatPrompt}>Try saying hello 👋</span>
+                              </div>
+                            )}
+                            {chatMessages.slice(-60).map((event) => {
+                              const msg = event.message;
+                              const mid = typeof msg.mid === 'string' ? msg.mid : String(event.seq);
+                              const own = msg.from === chatSelfPeerRef.current;
+                              const sender = own ? 'You' : String(msg.name || 'Learner').slice(0, 16);
+                              const activeReactions = [...chatReactionState.entries()].filter(([key]) => key.startsWith(`${mid}:`));
+                              return (
+                                <article key={event.seq} className={`${styles.chatMessage} ${own ? styles.chatMessageOwn : ''}`}>
+                                  <span className={styles.chatAvatar} aria-hidden="true">{sender.trim().slice(0, 1).toUpperCase() || 'L'}</span>
+                                  <div className={styles.chatMessageBody}>
+                                    <div className={styles.chatMessageMeta}>
+                                      <strong>{sender}</strong>
+                                      {msg.host === true && <span className={styles.chatHostTag}><Crown size={10} /> HOST</span>}
+                                      {own && <span className={styles.chatYouTag}>YOU</span>}
+                                      <time dateTime={event.createdAt}>{whenChat(event.createdAt)}</time>
+                                    </div>
+                                    <div className={styles.chatBubble}><p>{String(msg.text || '').slice(0, 200)}</p></div>
+                                    <div className={styles.chatMessageTools}>
+                                      {activeReactions.length > 0 && (
+                                        <div className={styles.chatReactions}>
+                                          {activeReactions.map(([key, reaction]) => {
+                                            const emote = key.slice(mid.length + 1);
+                                            return <button key={key} type="button" className={reaction.mine ? styles.chatReactionActive : styles.chatReaction} onClick={() => void toggleChatReaction(event, emote)} aria-label={`Remove or add ${emote} reaction`} aria-pressed={reaction.mine}>
+                                              {emote}<small>{reaction.count}</small>
+                                            </button>;
+                                          })}
+                                        </div>
+                                      )}
+                                      <div className={styles.chatQuickReactions} aria-label="Quick reactions">
+                                        {CHAT_REACTIONS.map((emote) => {
+                                          const reaction = chatReactionState.get(`${mid}:${emote}`);
+                                          return <button key={emote} type="button" className={reaction?.mine ? styles.chatReactionActive : styles.chatQuickReaction} onClick={() => void toggleChatReaction(event, emote)} aria-label={`React ${emote}`} aria-pressed={reaction?.mine === true}>{emote}</button>;
+                                        })}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </article>
+                              );
+                            })}
+                            <div ref={chatBottomRef} />
+                          </div>
+                        </div>
+                        <form className={styles.chatComposer} onSubmit={sendChatMessage}>
+                          <div className={styles.chatComposerTools}>
+                            <span className={styles.chatComposerLabel}>MESSAGE YOUR ROOM</span>
+                            <span className={styles.chatCounter}>{chatInput.length}/200</span>
+                          </div>
+                          <div className={styles.chatInputRow}>
+                            <input value={chatInput} onChange={(event) => setChatInput(event.target.value.slice(0, 200))} placeholder="Write something good…" maxLength={200} aria-label="Chat message" />
+                            <button type="button" className={styles.emojiToggle} onClick={() => setEmojiPickerOpen((open) => !open)} aria-label="Choose emoji" aria-expanded={emojiPickerOpen}><Smile size={19} /></button>
+                            <button type="submit" className={styles.chatSend} disabled={!chatInput.trim()} aria-label="Send chat message"><Send size={17} /><span>Send</span></button>
+                          </div>
+                          {emojiPickerOpen && <div className={styles.emojiPicker} aria-label="Emoji picker">
+                            {CHAT_EMOJIS.map((emoji) => <button type="button" key={emoji} onClick={() => { setChatInput((current) => (current + emoji).slice(0, 200)); setEmojiPickerOpen(false); }}>{emoji}</button>)}
+                          </div>}
+                          <span className={styles.chatComposerHint}>Press Enter to send <span>·</span> Keep it kind, keep it clever.</span>
+                        </form>
+                      </>
+                    )}
+                    <p className={styles.chatStatusText} aria-live="polite">{chatStatus}</p>
+                  </section>
           </div>
         </div>
       </section>

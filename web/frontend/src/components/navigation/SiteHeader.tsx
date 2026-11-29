@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, Sigma, Swords, Trophy, X } from 'lucide-react';
+import { ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, Sigma, Swords, Trophy, UserRound, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -51,7 +51,7 @@ function safeAvatarUrl(raw: unknown): string {
   }
 }
 
-function accountFrom(user: User, preferredName?: string): Account {
+function accountFrom(user: User, preferredName?: string, preferredAvatarUrl?: string | null): Account {
   const metadata = user.user_metadata ?? {};
   const candidates = [
     preferredName,
@@ -72,7 +72,7 @@ function accountFrom(user: User, preferredName?: string): Account {
     name,
     email: user.email ?? '',
     initial: name.charAt(0).toUpperCase(),
-    avatarUrl: safeAvatarUrl(metadata.avatar_url ?? metadata.picture),
+    avatarUrl: safeAvatarUrl(preferredAvatarUrl !== undefined ? preferredAvatarUrl : (metadata.avatar_url ?? metadata.picture)),
   };
 }
 
@@ -117,14 +117,14 @@ export function SiteHeader() {
     let active = true;
     let authEventSeen = false;
 
-    const syncProfileName = async (user: User) => {
+    const syncProfile = async (user: User) => {
       try {
         const res = await fetch('/api/profile', { cache: 'no-store' });
         if (!res.ok || !active) return;
-        const body = (await res.json()) as { profile?: { display_name?: string } };
+        const body = (await res.json()) as { profile?: { display_name?: string; avatar_url?: string | null } };
         const savedName = body.profile?.display_name?.trim();
-        if (savedName && active) {
-          setAccount(accountFrom(user, savedName));
+        if (active && body.profile) {
+          setAccount(accountFrom(user, savedName || undefined, body.profile.avatar_url));
         }
       } catch {
         // Metadata fallback is already displayed.
@@ -138,7 +138,7 @@ export function SiteHeader() {
         currentUserRef.current = user ?? null;
         setAvatarFailed(false);
         setAccount(user ? accountFrom(user) : null);
-        if (user) void syncProfileName(user);
+        if (user) void syncProfile(user);
       };
 
       void supabase.auth.getSession().then(({ data }) => {
@@ -153,10 +153,11 @@ export function SiteHeader() {
       });
 
       const onProfileUpdated = (event: Event) => {
-        const detail = (event as CustomEvent<{ displayName?: string }>).detail;
+        const detail = (event as CustomEvent<{ displayName?: string; avatarUrl?: string | null }>).detail;
         const user = currentUserRef.current;
         if (user && active) {
-          setAccount(accountFrom(user, detail?.displayName));
+          setAccount(accountFrom(user, detail?.displayName, detail?.avatarUrl));
+          setAvatarFailed(false);
         }
       };
       window.addEventListener('nerdlyy:profile-updated', onProfileUpdated);
@@ -245,7 +246,7 @@ export function SiteHeader() {
 
   // Profile actions live in the top-right account control, not in the sidebar list.
   const navigation = primaryNavigation;
-  const navigationIcons = [House, BookOpen, Code2, Swords, Trophy, DoorOpen, Info];
+  const navigationIcons = [House, BookOpen, Code2, Swords, Trophy, LayoutDashboard, DoorOpen, Info];
 
   const switchSubject = (target: SubjectId) => {
     const destination = getSubjectSwitchHref(pathname, target);
@@ -380,33 +381,43 @@ export function SiteHeader() {
 
           {account ? (
             <div className={styles.account} ref={accountRef}>
-              <button
-                ref={accountButtonRef}
-                type="button"
-                className={styles.accountButton}
-                aria-expanded={accountOpen}
-                aria-controls="account-menu"
-                onClick={() => setAccountOpen((value) => !value)}
-              >
-                <span className={styles.avatar} aria-hidden="true">
-                  {account.avatarUrl && !avatarFailed ? (
-                    <img
-                      className={styles.avatarImage}
-                      src={account.avatarUrl}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      onError={() => setAvatarFailed(true)}
-                    />
-                  ) : (
-                    account.initial
-                  )}
-                </span>
-                <span className={styles.accountName}>{account.name}</span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={cx(styles.chevron, accountOpen && styles.chevronOpen)}
-                />
-              </button>
+              <div className={styles.accountIdentity}>
+                <Link
+                  href="/profile"
+                  className={styles.accountAvatarLink}
+                  aria-label="Open your profile"
+                  title="Open profile"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  <span className={styles.avatar} aria-hidden="true">
+                    {account.avatarUrl && !avatarFailed ? (
+                      <img
+                        className={styles.avatarImage}
+                        src={account.avatarUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        onError={() => setAvatarFailed(true)}
+                      />
+                    ) : (
+                      <UserRound size={16} aria-hidden="true" />
+                    )}
+                  </span>
+                </Link>
+                <button
+                  ref={accountButtonRef}
+                  type="button"
+                  className={styles.accountButton}
+                  aria-expanded={accountOpen}
+                  aria-controls="account-menu"
+                  onClick={() => setAccountOpen((value) => !value)}
+                >
+                  <span className={styles.accountName}>{account.name}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cx(styles.chevron, accountOpen && styles.chevronOpen)}
+                  />
+                </button>
+              </div>
 
               {accountOpen && (
                 <div id="account-menu" className={styles.accountMenu}>
@@ -414,11 +425,9 @@ export function SiteHeader() {
                     <strong>{account.name}</strong>
                     {account.email ? <span>{account.email}</span> : null}
                   </div>
-                  <Link href="/dashboard" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
-                    Dashboard
-                  </Link>
-                  <Link href="/profile" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
-                    Profile
+                  <Link href="/achievements" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
+                    <Medal aria-hidden="true" />
+                    Achievements
                   </Link>
                   <Link href="/settings" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
                     <Settings aria-hidden="true" />
@@ -460,7 +469,13 @@ export function SiteHeader() {
         <div id="mobile-navigation" className={styles.mobilePanel}>
           {account ? (
             <div className={styles.mobileAccount}>
-              <span className={styles.mobileAvatar} aria-hidden="true">
+              <Link
+                href="/profile"
+                className={styles.mobileAvatar}
+                aria-label="Open your profile"
+                title="Open profile"
+                onClick={() => setOpen(false)}
+              >
                 {account.avatarUrl && !avatarFailed ? (
                   <img
                     className={styles.avatarImage}
@@ -470,9 +485,9 @@ export function SiteHeader() {
                     onError={() => setAvatarFailed(true)}
                   />
                 ) : (
-                  account.initial
+                  <UserRound size={16} aria-hidden="true" />
                 )}
-              </span>
+              </Link>
               <div className={styles.mobileIdentity}>
                 <strong>{account.name}</strong>
                 {account.email ? <span>{account.email}</span> : null}
@@ -504,7 +519,12 @@ export function SiteHeader() {
             <ThemeToggle />
             {account ? (
               <>
+              <Link href="/achievements" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
+                <Medal aria-hidden="true" />
+                Achievements
+              </Link>
               <Link href="/settings" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
+                <Settings aria-hidden="true" />
                 Settings
               </Link>
               <button

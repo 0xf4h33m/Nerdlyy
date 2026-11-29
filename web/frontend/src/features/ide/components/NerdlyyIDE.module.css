@@ -2767,3 +2767,126 @@
   min-width: 0 !important;
   max-width: none !important;
 }
+
+/* Terminal resizing and true IDE full-screen workspace. */
+.terminalResize {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-text-inverse-muted);
+  font-size: 0.65rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.terminalResize input[type='range'] {
+  width: clamp(4.5rem, 8vw, 7rem);
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--color-blue);
+  cursor: ew-resize;
+}
+.terminalResize output {
+  min-width: 2.8rem;
+  color: var(--color-text-inverse);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.63rem;
+  font-variant-numeric: tabular-nums;
+}
+.terminalResize input:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.terminalBody {
+  min-height: 140px;
+  max-height: none;
+  overflow: hidden;
+}
+.terminalBody .consoleOutput {
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+}
+.terminalBody .stdinPanel,
+.terminalBody .debugPanel,
+.terminalBody .variablesPanel {
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  overflow: auto;
+}
+
+.ideShellFullscreen,
+.ideShell:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-height: none;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ideShellFullscreen .ideToolbar,
+.ideShell:fullscreen .ideToolbar,
+.ideShellFullscreen .statusBar,
+.ideShell:fullscreen .statusBar {
+  flex: 0 0 auto;
+}
+.ideShellFullscreen .workspaceGrid,
+.ideShell:fullscreen .workspaceGrid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.ideShellFullscreen .editorPane,
+.ideShell:fullscreen .editorPane {
+  min-height: 0;
+  overflow: hidden;
+}
+.ideShellFullscreen .editorCanvas,
+.ideShellFullscreen .editorHost,
+.ideShell:fullscreen .editorCanvas,
+.ideShell:fullscreen .editorHost {
+  height: 100%;
+  min-height: 0;
+}
+.ideShellFullscreen .terminalDock,
+.ideShell:fullscreen .terminalDock {
+  flex: 0 0 auto;
+}
+.ideShellFullscreen .terminalBody,
+.ideShell:fullscreen .terminalBody {
+  min-height: 140px;
+  max-height: none;
+}
+@media (max-width: 760px) {
+  .terminalHeader {
+    align-items: flex-start;
+  }
+  .terminalActions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .terminalResize {
+    order: 0;
+  }
+  .terminalMeta {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ideShellFullscreen .ideToolbar,
+  .ideShell:fullscreen .ideToolbar {
+    max-height: 8.5rem;
+    overflow-y: auto;
+  }
+}

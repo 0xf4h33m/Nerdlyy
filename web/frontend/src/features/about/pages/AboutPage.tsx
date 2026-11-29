@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, Code2, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { brandAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
 import { PageHeader } from '../../../components/ui/PageHeader';
@@ -132,7 +132,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               aria-label="Instagram profile @fah33m9xx (opens in a new tab)"
             >
-              <span className={styles.socialIcon}><Camera size={21} aria-hidden="true" /></span>
+              <span className={styles.socialIcon}><img src="/social-icons/instagram.svg" alt="" width="22" height="22" aria-hidden="true" /></span>
               <span className={styles.socialCardCopy}>
                 <strong>Instagram</strong>
                 <small>@fah33m9xx</small>
@@ -146,7 +146,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               aria-label="HackerOne profile 0xf4h33m (opens in a new tab)"
             >
-              <span className={styles.socialIcon}><ShieldCheck size={21} aria-hidden="true" /></span>
+              <span className={styles.socialIcon}><img src="/social-icons/hackerone.svg" alt="" width="22" height="22" aria-hidden="true" /></span>
               <span className={styles.socialCardCopy}>
                 <strong>HackerOne</strong>
                 <small>hackerone.com/0xf4h33m</small>
@@ -160,7 +160,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               aria-label="GitHub profile 0xf4h33m (opens in a new tab)"
             >
-              <span className={styles.socialIcon}><Code2 size={21} aria-hidden="true" /></span>
+              <span className={styles.socialIcon}><img src="/social-icons/github.svg" alt="" width="22" height="22" aria-hidden="true" /></span>
               <span className={styles.socialCardCopy}>
                 <strong>GitHub</strong>
                 <small>github.com/0xf4h33m</small>

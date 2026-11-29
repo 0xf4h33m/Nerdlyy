@@ -1,6 +1,6 @@
 import { createSeoMetadata } from '../../src/lib/seo';
 import Link from 'next/link';
-import { ArrowRight, Atom, Code2, GraduationCap, Layers3, Sigma } from 'lucide-react';
+import { ArrowRight, Atom, Code2, GraduationCap, Layers3, Medal, Sigma } from 'lucide-react';
 import { ButtonLink } from '../../src/components/ui/Button';
 import mathsArtwork from '../../../../assets/educational/equations/nerdlyy-edu-eq-quadratic-formula.svg';
 import styles from './Subjects.module.css';
@@ -116,6 +116,7 @@ export default function SubjectsPage() {
             <ButtonLink to="/room" variant="secondary" icon={<Layers3 size={16} />}>Teacher Classroom</ButtonLink>
             <ButtonLink to="/arena/classic" variant="secondary" icon={<Code2 size={16} />}>Classic Arena</ButtonLink>
             <ButtonLink to="/leaderboard" variant="secondary" icon={<GraduationCap size={16} />}>Leaderboard</ButtonLink>
+            <ButtonLink to="/achievements" variant="secondary" icon={<Medal size={16} />}>Achievements</ButtonLink>
           </div>
         </section>
       </div>

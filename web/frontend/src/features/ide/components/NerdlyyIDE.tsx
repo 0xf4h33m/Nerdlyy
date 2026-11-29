@@ -13,11 +13,13 @@ import {
   CheckCircle2,
   Download,
   Ellipsis,
+  Expand,
   FilePlus,
   Package,
   Play,
   Search,
   SlidersHorizontal,
+  Shrink,
   RotateCcw,
   PanelBottom,
   PanelLeft,
@@ -280,6 +282,12 @@ export function NerdlyyIDE({
     if (typeof window === 'undefined') return true;
     return window.localStorage.getItem('nerdlyy-ide-terminal-open') !== 'false';
   });
+  const [terminalHeight, setTerminalHeight] = useState<number>(() => {
+    if (typeof window === 'undefined') return 260;
+    const saved = Number(window.localStorage.getItem('nerdlyy-ide-terminal-height'));
+    return Number.isFinite(saved) && saved >= 140 && saved <= 500 ? saved : 260;
+  });
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [splitOpen, setSplitOpen] = useState(false);
   const [splitFileId, setSplitFileId] = useState<string | null>(null);
   const [outlineOpen, setOutlineOpen] = useState(false);
@@ -297,6 +305,7 @@ export function NerdlyyIDE({
   const runTokenRef = useRef(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const terminalCommandRef = useRef<HTMLInputElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     try {
@@ -338,6 +347,20 @@ export function NerdlyyIDE({
       // Storage is optional; editing and downloads remain available.
     }
   }, [files, activeFile.id, openTabIds, fontSize, wordWrap, timeoutMs, explorerOpen, terminalOpen, embeddedMode]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('nerdlyy-ide-terminal-height', String(terminalHeight));
+    } catch {
+      // Terminal sizing remains active for this visit when storage is unavailable.
+    }
+  }, [terminalHeight]);
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === shellRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
 
   useEffect(() => subscribePythonEngine(setEngineState), []);
 
@@ -1033,6 +1056,34 @@ export function NerdlyyIDE({
       });
   }, [refreshPackages]);
 
+  const toggleFullscreen = useCallback(async () => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    if (isFullscreen) {
+      if (document.fullscreenElement === shell) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          setIsFullscreen(false);
+        }
+      } else {
+        setIsFullscreen(false);
+      }
+      return;
+    }
+
+    if (typeof shell.requestFullscreen === 'function') {
+      try {
+        await shell.requestFullscreen();
+        return;
+      } catch {
+        // Use the fixed-position fallback when browser fullscreen is unavailable.
+      }
+    }
+    setIsFullscreen(true);
+  }, [isFullscreen]);
+
   const commandItems = useMemo<PaletteItem[]>(() => [
     { id: 'run', title: 'Run current file', detail: 'Ctrl / Cmd + Enter' },
     { id: 'run-cell', title: 'Run current cell', detail: 'Notebook cell · # %%' },
@@ -1045,10 +1096,10 @@ export function NerdlyyIDE({
     { id: 'outline', title: outlineOpen ? 'Hide Code Outline' : 'Show Code Outline', detail: 'Jump to a function or class' },
     { id: 'packages', title: 'Manage Python packages', detail: 'Install and inspect packages' },
     { id: 'download', title: 'Download current file', detail: activeFile.name },
-    { id: 'fullscreen', title: 'Toggle fullscreen editor', detail: 'Expand or restore the IDE' },
+    { id: 'fullscreen', title: isFullscreen ? 'Exit fullscreen IDE' : 'Enter fullscreen IDE', detail: 'Expand or restore the IDE' },
     { id: 'new-file', title: 'Create a new Python file', detail: 'Add a file to the Explorer' },
     { id: 'stop', title: 'Stop running program', detail: 'Terminate the Python worker' },
-  ], [explorerOpen, terminalOpen, splitOpen, outlineOpen, activeFile.name]);
+  ], [explorerOpen, terminalOpen, splitOpen, outlineOpen, activeFile.name, isFullscreen]);
   const paletteItems = useMemo<PaletteItem[]>(() => {
     const source: PaletteItem[] = paletteMode === 'files'
       ? files.map((file) => ({
@@ -1150,7 +1201,8 @@ export function NerdlyyIDE({
           </div>
 
           <div
-            className={styles.ideShell}
+            ref={shellRef}
+            className={`${styles.ideShell} ${isFullscreen ? styles.ideShellFullscreen : ''}`}
             data-studio-shell
             data-ide-theme={ideTheme}
             data-studio-theme={selectedIdeTheme.colorScheme === 'light' ? 'warm-light' : 'obsidian'}
@@ -1298,6 +1350,18 @@ export function NerdlyyIDE({
                     </button>
                   </div>
                 </details>
+                <Button
+                  size="md"
+                  variant="ghost"
+                  icon={isFullscreen ? <Shrink aria-hidden="true" /> : <Expand aria-hidden="true" />}
+                  className={`${styles.toolbarIconAction} ${isFullscreen ? styles.toolbarIconActive : ''}`}
+                  onClick={() => void toggleFullscreen()}
+                  title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Enter fullscreen'}
+                  aria-label={isFullscreen ? 'Exit fullscreen IDE' : 'Enter fullscreen IDE'}
+                  aria-pressed={isFullscreen}
+                >
+                  {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                </Button>
               </div>
             </div>
 
@@ -1511,6 +1575,20 @@ export function NerdlyyIDE({
                   ))}
                 </div>
                 <div className={styles.terminalActions}>
+                  <label className={styles.terminalResize} htmlFor="studio-terminal-height">
+                    <span>Height</span>
+                    <input
+                      id="studio-terminal-height"
+                      type="range"
+                      min={140}
+                      max={500}
+                      step={20}
+                      value={terminalHeight}
+                      onChange={(event) => setTerminalHeight(Number(event.target.value))}
+                      aria-label="Terminal panel height"
+                    />
+                    <output htmlFor="studio-terminal-height">{terminalHeight}px</output>
+                  </label>
                   <span className={styles.terminalMeta}>{terminalMeta}</span>
                   <button
                     type="button"
@@ -1538,7 +1616,7 @@ export function NerdlyyIDE({
                 </div>
               </div>
 
-              <div className={styles.terminalBody} data-tab={terminalTab}>
+              <div className={styles.terminalBody} data-tab={terminalTab} style={{ height: terminalHeight }}>
                 {!hasConsoleOutput && terminalTab === 'terminal' && (
                   <div className={styles.consoleEmpty} role="status">
                     <img src={ideFeatureAssets.codeReview} alt="" aria-hidden="true" />
@@ -1799,14 +1877,7 @@ export function NerdlyyIDE({
                         case 'outline': setOutlineOpen((prev) => !prev); break;
                         case 'packages': openPackages(); break;
                         case 'download': handleDownload(); break;
-                        case 'fullscreen': {
-                          const shell = document.querySelector<HTMLElement>('[data-studio-shell]');
-                          if (shell) {
-                            if (document.fullscreenElement) void document.exitFullscreen();
-                            else void shell.requestFullscreen?.();
-                          }
-                          break;
-                        }
+                        case 'fullscreen': void toggleFullscreen(); break;
                         case 'new-file': setExplorerOpen(true); setNewFileName('new_file.py'); break;
                         case 'stop': handleStop(); break;
                       }
@@ -1844,14 +1915,7 @@ export function NerdlyyIDE({
                         case 'outline': setOutlineOpen((prev) => !prev); break;
                         case 'packages': openPackages(); break;
                         case 'download': handleDownload(); break;
-                        case 'fullscreen': {
-                          const shell = document.querySelector<HTMLElement>('[data-studio-shell]');
-                          if (shell) {
-                            if (document.fullscreenElement) void document.exitFullscreen();
-                            else void shell.requestFullscreen?.();
-                          }
-                          break;
-                        }
+                        case 'fullscreen': void toggleFullscreen(); break;
                         case 'new-file': setExplorerOpen(true); setNewFileName('new_file.py'); break;
                         case 'stop': handleStop(); break;
                       }

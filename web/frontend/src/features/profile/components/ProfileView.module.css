@@ -257,10 +257,17 @@
   box-shadow: none;
 }
 
-.avatarEmpty img {
-  width: 2rem;
-  height: 2rem;
-  opacity: 0.9;
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.avatarEmpty svg {
+  width: 1.8rem;
+  height: 1.8rem;
+  color: var(--color-navy);
 }
 
 .identityLabel {

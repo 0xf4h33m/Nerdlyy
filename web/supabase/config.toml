@@ -1,0 +1,3 @@
+
+[functions.arena-judge]
+verify_jwt = true

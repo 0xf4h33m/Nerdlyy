@@ -6,7 +6,7 @@ import { ButtonLink } from '../../../components/ui/Button';
 import { NerdlyyIDE, type IDEExternalRunResult } from '../../ide/components/NerdlyyIDE';
 import { judgeChallenge } from '../../ide/pythonEngine';
 import type { Challenge, EngineTestResult } from '../../engines/types';
-import rawChallengeBank from '../../arena/data/cs-challenges.json';
+import rawChallengeBank from '../../arena/data/cs-computer-public.json';
 import { COMPUTER_MODULES } from '../computerData';
 import {
   challengeProgressCounts,

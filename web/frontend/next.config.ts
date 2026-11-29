@@ -5,6 +5,14 @@ import type { NextConfig } from 'next';
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(frontendRoot, '../..');
 
+const baselineSecurityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), microphone=(self), payment=(), usb=()' },
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+];
+
 const isolationHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
@@ -58,6 +66,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@nerdlyy/board', '@nerdlyy/renderer'],
   async headers() {
     return [
+      // Baseline browser security headers for all document, API and asset routes.
+      { source: '/:path*', headers: baselineSecurityHeaders },
       ...interactiveIdeSources.map((source) => ({
         source,
         headers: isolationHeaders,

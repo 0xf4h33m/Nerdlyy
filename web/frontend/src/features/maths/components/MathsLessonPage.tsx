@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { isTopicStudied, readStudyProgress, recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
 import Link from 'next/link';
 import { ArrowRight, BookmarkCheck, CheckCircle2, FlaskConical } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
@@ -16,6 +17,7 @@ import styles from './MathsLessonPage.module.css';
 export function MathsLessonPage({ topicId }: { topicId: string }) {
   const topic = MATHS_TOPICS[topicId] as MathsTopic | undefined;
   const lesson = MATHS_LESSONS[topicId];
+  const checks = lesson?.checks ?? [];
   const labs = mathsLabsForTopic(topicId);
   const lessonVisual = mathsLessonVisuals[topicId];
   const index = MATHS_TOPIC_LIST.findIndex((item) => item.id === topicId);
@@ -23,10 +25,22 @@ export function MathsLessonPage({ topicId }: { topicId: string }) {
   const next = index >= 0 ? MATHS_TOPIC_LIST[index + 1] ?? null : null;
   const [completed, setCompleted] = useState(() => {
     if (typeof window === 'undefined') return false;
-    try { return window.localStorage.getItem('nerdlyy-maths-topic-' + topicId) === '1'; }
-    catch { return false; }
+    try {
+      return window.localStorage.getItem('nerdlyy-maths-topic-' + topicId) === '1'
+        || isTopicStudied(readStudyProgress(), 'maths', topicId);
+    } catch { return false; }
   });
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem('nerdlyy-maths-topic-' + topicId) === '1'
+        && !isTopicStudied(readStudyProgress(), 'maths', topicId)) {
+        setTopicStudied('maths', topicId, true);
+      }
+    } catch { /* Existing per-topic progress can be unavailable in private browsing. */ }
+  }, [topicId]);
 
   if (!topic) {
     return (
@@ -41,6 +55,7 @@ export function MathsLessonPage({ topicId }: { topicId: string }) {
   const toggleCompleted = () => {
     const value = !completed;
     setCompleted(value);
+    setTopicStudied('maths', topicId, value);
     try {
       window.localStorage.setItem('nerdlyy-maths-topic-' + topicId, value ? '1' : '0');
     } catch {
@@ -64,7 +79,6 @@ export function MathsLessonPage({ topicId }: { topicId: string }) {
             <div className={styles.badges}>
               <span>{topic.core ? 'Core syllabus' : 'Supplemental topic'}</span>
               <span>{labs.length} linked experiment{labs.length === 1 ? '' : 's'}</span>
-              {topic.status === 'complete' ? <span>Lesson content complete</span> : null}
             </div>
           </div>
           <Button variant={completed ? 'secondary' : 'primary'} onClick={toggleCompleted} icon={completed ? <BookmarkCheck size={16} /> : <CheckCircle2 size={16} />}>
@@ -165,6 +179,7 @@ export function MathsLessonPage({ topicId }: { topicId: string }) {
                               key={j}
                               type="button"
                               className={answered && selected === j ? (correct ? styles.optionCorrect : styles.optionWrong) : styles.option}
+                              disabled={quizSubmitted}
                               onClick={() => {
                                 playSfx(j === check.answer ? 'answerCorrect' : 'answerIncorrect', j === check.answer ? 0.22 : 0.17);
                                 setAnswers((prev) => ({ ...prev, [i]: j }));
@@ -178,6 +193,14 @@ export function MathsLessonPage({ topicId }: { topicId: string }) {
                       </article>
                     );
                   })}
+                </div>
+                <div className={styles.quizActions}>
+                  <Button type="button" variant={quizSubmitted ? 'secondary' : 'primary'} disabled={quizSubmitted || Object.keys(answers).length !== checks.length} onClick={() => {
+                    const score = checks.reduce((sum, check, index) => sum + (answers[index] === check.answer ? 1 : 0), 0);
+                    recordQuizAttempt('maths-' + topicId, score, checks.length);
+                    setQuizSubmitted(true);
+                  }}>{quizSubmitted ? 'Result recorded' : 'Submit quiz result'}</Button>
+                  {quizSubmitted ? <p className={styles.quizStatus}>Your best score is saved to your achievements.</p> : null}
                 </div>
               </section>
             ) : null}

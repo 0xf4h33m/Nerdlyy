@@ -23,7 +23,6 @@ interface ProfileViewProps {
 export function ProfileView({ email, memberSince, profile, stats }: ProfileViewProps) {
   const displayName = profile.displayName.trim();
   const firstName = displayName.split(/\s+/)[0] || 'learner';
-  const initial = displayName.charAt(0).toUpperCase();
   const address = email || 'Nerdlyy learner';
 
   return (
@@ -61,8 +60,10 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
             <aside className={styles.aside}>
               <section className={cx(styles.card, styles.identity)} aria-labelledby="identity-title">
                 <div className={styles.identityTop}>
-                  <span className={cx(styles.avatar, !initial && styles.avatarEmpty)} aria-hidden="true">
-                    {initial ? initial : <img src={profileAssets.avatarPlaceholder.src} alt="" />}
+                  <span className={cx(styles.avatar, !profile.avatarUrl && styles.avatarEmpty)}>
+                    {profile.avatarUrl
+                      ? <img className={styles.avatarImage} src={profile.avatarUrl} alt={displayName ? displayName + ' profile picture' : 'Profile picture'} />
+                      : <UserRound aria-hidden="true" />}
                   </span>
                   <div>
                     <span className={styles.identityLabel}>Learner</span>

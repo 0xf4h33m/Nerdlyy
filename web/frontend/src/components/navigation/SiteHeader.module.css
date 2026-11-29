@@ -765,3 +765,43 @@
     transition: none;
   }
 }
+
+/* Keep the profile avatar independently actionable from the account menu trigger. */
+.accountIdentity {
+  display: flex;
+  align-items: center;
+  gap: 0.12rem;
+}
+.accountAvatarLink {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.accountAvatarLink:focus-visible {
+  outline: 3px solid rgba(141, 181, 244, 0.7);
+  outline-offset: 4px;
+}
+.mobileAvatar {
+  text-decoration: none;
+}
+.mobileAvatar:focus-visible {
+  outline: 3px solid rgba(141, 181, 244, 0.7);
+  outline-offset: 4px;
+}
+:global(html[data-theme='dark']) .accountAvatarLink:focus-visible,
+:global(html[data-theme='dark']) .mobileAvatar:focus-visible {
+  outline-color: #8db5f4;
+}
+
+.mobileSignIn svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: var(--color-text-muted);
+}
+:global(html[data-theme='dark']) .mobileSignIn svg {
+  color: var(--color-text-secondary);
+}

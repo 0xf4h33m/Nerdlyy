@@ -1,88 +1,39 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const vm = require('node:vm');
-const ts = require('typescript');
 const path = require('node:path');
 
 const source = fs.readFileSync(
   path.resolve(__dirname, '..', '..', 'app/api/ai-teacher/route.ts'),
   'utf8'
 );
-const start = source.indexOf('const guestQuotaBuckets = new Map');
-const end = source.indexOf('function providerConfigured()', start);
-assert.ok(start >= 0 && end > start, 'guest quota limiter is present');
-const helpers = source.slice(start, end);
-const js = ts.transpileModule(helpers, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
-const context = { Map, Date, Math, Number };
-vm.createContext(context);
-vm.runInContext(js + '\nthis.testApi = { consumeGuestQuota, guestQuotaBuckets };', context);
-const { consumeGuestQuota, guestQuotaBuckets } = context.testApi;
+const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
+const migration = fs.readFileSync(
+  path.join(repoRoot, 'supabase/migrations/20261129143000_admin_console_guest_quota_chat.sql'),
+  'utf8'
+);
 
-function request(ip) {
-  return {
-    headers: {
-      get(name) {
-        if (name.toLowerCase() === 'x-forwarded-for') return ip;
-        if (name.toLowerCase() === 'x-real-ip') return null;
-        return null;
-      }
-    }
-  };
+const checks = [];
+function check(condition, message) {
+  assert.equal(Boolean(condition), true, message);
+  checks.push(message);
 }
 
-const minuteStart = Date.UTC(2026, 10, 26, 12, 0, 0);
-const ipA = request('192.0.2.10');
-for (let i = 0; i < 6; i++) {
-  const result = consumeGuestQuota(ipA, minuteStart + i * 100);
-  assert.equal(result.allowed, true, 'first six requests per minute are allowed');
-}
-const seventh = consumeGuestQuota(ipA, minuteStart + 700);
-assert.equal(seventh.allowed, false);
-assert.equal(seventh.retryAfterSeconds > 0, true);
-assert.equal(seventh.minuteUsed, 6);
-
-assert.equal(consumeGuestQuota(request('192.0.2.11'), minuteStart + 800).allowed, true,
-  'a different client IP has an independent bucket');
-assert.equal(consumeGuestQuota(ipA, minuteStart + 61_000).allowed, true,
-  'minute allowance replenishes after the window');
-
-guestQuotaBuckets.clear();
-const dailyStart = Date.UTC(2026, 10, 26, 0, 0, 0);
-for (let i = 0; i < 30; i++) {
-  const result = consumeGuestQuota(request('198.51.100.8'), dailyStart + i * 61_000);
-  assert.equal(result.allowed, true, '30 daily questions accepted');
-}
-const dayLimit = consumeGuestQuota(request('198.51.100.8'), dailyStart + 30 * 61_000);
-assert.equal(dayLimit.allowed, false);
-assert.equal(dayLimit.dailyUsed, 30);
-assert.equal(dayLimit.retryAfterSeconds > 0, true);
-
-const afterMidnight = Date.UTC(2026, 10, 27, 0, 0, 1);
-assert.equal(consumeGuestQuota(request('198.51.100.8'), afterMidnight).allowed, true,
-  'daily guest allowance resets at UTC midnight, matching the client counter');
-
-guestQuotaBuckets.clear();
-const mapStart = Date.UTC(2026, 10, 26, 13, 0, 0);
-for (let i = 0; i < 2_000; i++) {
-  consumeGuestQuota(request('203.0.113.' + i), mapStart);
-}
-assert.equal(guestQuotaBuckets.size, 2_000);
-consumeGuestQuota(request('203.0.113.2000'), mapStart);
-consumeGuestQuota(request('203.0.113.2001'), mapStart);
-assert.equal(guestQuotaBuckets.size <= 2_001, true,
-  'attacker-controlled IP keys cannot grow the map without bound');
+check(source.includes('const GUEST_MINUTE_LIMIT = 6;'), 'guest minute limit remains six');
+check(source.includes('const GUEST_DAILY_LIMIT = 30;'), 'guest daily limit remains thirty');
+check(source.includes("createHmac('sha256', secret)"), 'client address is HMACed before storage');
+check(source.includes('GUEST_QUOTA_HMAC_SECRET'), 'guest quota requires a private signing secret');
+check(source.includes('consume_nerdlyy_guest_ai_quota'), 'guest requests use the database quota RPC');
+check(source.includes('await consumeGuestQuota(request)'), 'guest quota is checked asynchronously before Brain creation');
+check(source.includes("status: 503"), 'quota backend failures fail closed instead of bypassing limits');
+check(!source.includes('guestQuotaBuckets'), 'no process-local guest quota map remains');
+check(migration.includes('pg_advisory_xact_lock'), 'concurrent guest requests are serialized per fingerprint');
+check(migration.includes("interval '1 minute'"), 'database enforces the rolling minute window');
+check(migration.includes("interval '24 hours'"), 'database enforces the rolling daily window');
+check(migration.includes('grant execute on function public.consume_nerdlyy_guest_ai_quota(text) to anon, authenticated'),
+  'only the quota RPC is exposed to guest/authenticated callers');
 
 console.log(JSON.stringify({
-  passed: 12,
+  passed: checks.length,
   failed: 0,
-  checks: [
-    'six guest requests/minute accepted',
-    'seventh guest request throttled with Retry-After',
-    'separate IP has separate bucket',
-    'minute window replenishes',
-    '30 guest requests/day accepted',
-    '31st guest request/day denied',
-    'daily guest limit resets at UTC midnight',
-    'IP bucket map remains capped under key churn',
-  ],
+  checks,
 }, null, 2));

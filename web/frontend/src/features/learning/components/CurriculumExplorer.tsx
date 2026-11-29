@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 import { plainText, RichText } from '../../../components/ui/RichText';
 import { uiAssets } from '../../../assets/assetRegistry';
+import { isTopicStudied, useStudyProgress, type StudySubject } from '../../progress/studyProgress';
 import styles from './CurriculumExplorer.module.css';
 
 export interface CatalogModule {
@@ -55,6 +56,8 @@ export function CurriculumExplorer({
   const [activeModule, setActiveModule] = useState<string>(modules[0]?.id ?? '');
   const [query, setQuery] = useState('');
   const subjectKey = subject.toLowerCase();
+  const progress = useStudyProgress();
+  const progressSubject: StudySubject = subjectKey.includes('computer') ? 'computer' : subjectKey === 'maths' ? 'maths' : 'physics';
   const subjectIcon = subjectKey === 'physics'
     ? uiAssets.icons.atom
     : subjectKey === 'maths'
@@ -155,6 +158,9 @@ export function CurriculumExplorer({
                 <Link className={styles.topicCard} href={topicBaseHref + '/' + topic.id} key={topic.id}>
                   <div className={styles.topicMeta}>
                     <span>{topic.num ?? 'Lesson'}</span>
+                    <span className={isTopicStudied(progress, progressSubject, topic.id) ? `${styles.topicProgress} ${styles.topicStudied}` : styles.topicProgress}>
+                      {isTopicStudied(progress, progressSubject, topic.id) ? 'Studied' : 'Not started'}
+                    </span>
                     <span className={styles.topicBadges}>
                       {topic.examStatus && !topic.supplemental ? (
                         <span

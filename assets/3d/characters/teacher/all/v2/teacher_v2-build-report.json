@@ -160,5 +160,9 @@
     "triangleCountPreserved": true,
     "textureBytesPreserved": true,
     "animationKeyframesPreserved": true
-  }
+  },
+  "runtimeOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/teacher-room-v2.glb",
+  "meshoptDecoderOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/meshopt-decoder.js",
+  "runtimeIntegratedLocally": true,
+  "deployed": false
 }

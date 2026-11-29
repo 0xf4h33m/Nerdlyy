@@ -18,3 +18,10 @@
 # Old frontend/room-lab build outputs; source and editable assets remain tracked.
 web/frontend/dist/
 dev/room-lab/dist/
+
+# Local machine/session data and Blender autosaves.
+/backups/
+/recon-output/
+/session.sh
+**/.temp/
+*.blend1

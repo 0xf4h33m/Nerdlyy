@@ -49,6 +49,8 @@ export async function getRequestSupabase(
 
     const { data: { user }, error } = await supabase.auth.getUser(accessToken);
     if (error || !user) return null;
+    const bannedUntil = (user as User & { banned_until?: string | null }).banned_until;
+    if (bannedUntil && Date.parse(bannedUntil) > Date.now()) return null;
     return { supabase, user };
   }
 
@@ -59,5 +61,7 @@ export async function getRequestSupabase(
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return null;
+  const bannedUntil = (user as User & { banned_until?: string | null }).banned_until;
+  if (bannedUntil && Date.parse(bannedUntil) > Date.now()) return null;
   return { supabase, user };
 }

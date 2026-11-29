@@ -19,7 +19,7 @@ export default async function Page() {
   const [profileQuery, sessionsQuery, turnsQuery, recentQuery] = await Promise.all([
     supabase
       .from('nerdlyy_profiles')
-      .select('display_name,grade_level,preferred_language')
+      .select('display_name,grade_level,preferred_language,avatar_url')
       .eq('user_id', user.id)
       .maybeSingle(),
     supabase
@@ -57,6 +57,7 @@ export default async function Page() {
         : ''),
     gradeLevel: data?.grade_level ?? '',
     preferredLanguage: data?.preferred_language ?? '',
+    avatarUrl: data ? data.avatar_url : (typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : (typeof user.user_metadata?.picture === 'string' ? user.user_metadata.picture : null)),
   };
 
   const createdAt = user.created_at ? new Date(user.created_at) : null;

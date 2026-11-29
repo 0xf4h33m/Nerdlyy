@@ -39,6 +39,7 @@ import {
   tierIndex,
   type ClassroomPerformanceProfile,
 } from './classroomPerformance';
+import { recordStudyEvent } from '../progress/studyProgress';
 import styles from './ImmersiveRoom.module.css';
 
 type Session = { sessionId: string };
@@ -628,6 +629,7 @@ export function ImmersiveRoom() {
       const completedResponse = completed as BrainResponse | null;
       if (!completedResponse) throw new Error('The lesson ended before Teacher completed her explanation.');
 
+      recordStudyEvent('ai-ask');
       const finalText = completedResponse.response?.text ?? '';
       const finalVisuals = completedResponse.response?.presentation?.visuals ?? [];
       setAnswer(finalText);

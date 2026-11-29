@@ -1,5 +1,5 @@
 import type { Challenge, ChallengeBank, ChallengeTest } from '../engines/types';
-import rawData from './data/cs-challenges.json';
+import rawData from './data/cs-arena-public.json';
 
 interface RawChallengeBank {
   count: number;

@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { isTopicStudied, readStudyProgress, recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Play, Terminal } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
@@ -17,6 +18,7 @@ function RichText({ value }: { value: string }) {
 
 export function ComputerLessonPage({ topicId }: { topicId: string }) {
   const topic = COMPUTER_TOPICS[topicId] as ComputerTopic | undefined;
+  const checkQuestions = topic?.check ?? [];
   const index = COMPUTER_TOPIC_LIST.findIndex((item) => item.id === topicId);
   const previous = index > 0 ? COMPUTER_TOPIC_LIST[index - 1] : null;
   const next = index >= 0 ? COMPUTER_TOPIC_LIST[index + 1] ?? null : null;
@@ -24,7 +26,23 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
   const [outputs, setOutputs] = useState<Record<number, PythonRunResult>>({});
   const [running, setRunning] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [completed, setCompleted] = useState(false);
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [completed, setCompleted] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('nerdlyy-computer-topic-' + topicId) === '1'
+        || isTopicStudied(readStudyProgress(), 'computer', topicId);
+    } catch { return false; }
+  });
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem('nerdlyy-computer-topic-' + topicId) === '1'
+        && !isTopicStudied(readStudyProgress(), 'computer', topicId)) {
+        setTopicStudied('computer', topicId, true);
+      }
+    } catch { /* Existing per-topic progress can be unavailable in private browsing. */ }
+  }, [topicId]);
 
   const examples = useMemo(() => topic?.codeExamples ?? [], [topic]);
   const lessonVisual = computerLessonVisuals[topicId];
@@ -47,6 +65,7 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
   const toggleComplete = () => {
     const value = !completed;
     setCompleted(value);
+    setTopicStudied('computer', topicId, value);
     try { window.localStorage.setItem('nerdlyy-computer-topic-' + topicId, value ? '1' : '0'); } catch { /* optional local progress */ }
   };
 
@@ -150,7 +169,7 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
                       <article key={i} className={styles.question}>
                         <h3>{i + 1}. {question.q}</h3>
                         <div className={styles.options}>
-                          {question.options.map((option, j) => <button key={j} type="button" className={answered && selected === j ? (correct ? styles.correct : styles.incorrect) : styles.option} onClick={() => {
+                          {question.options.map((option, j) => <button key={j} type="button" disabled={quizSubmitted} className={answered && selected === j ? (correct ? styles.correct : styles.incorrect) : styles.option} onClick={() => {
                               playSfx(j === question.answer ? 'answerCorrect' : 'answerIncorrect', j === question.answer ? 0.22 : 0.17);
                               setAnswers((prev) => ({ ...prev, [i]: j }));
                             }}><span>{String.fromCharCode(65 + j)}</span>{option}</button>)}
@@ -159,6 +178,14 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
                       </article>
                     );
                   })}
+                </div>
+                <div className={styles.quizActions}>
+                  <Button type="button" variant={quizSubmitted ? 'secondary' : 'primary'} disabled={quizSubmitted || Object.keys(answers).length !== checkQuestions.length} onClick={() => {
+                    const score = checkQuestions.reduce((sum, question, index) => sum + (answers[index] === question.answer ? 1 : 0), 0);
+                    recordQuizAttempt('computer-' + topicId, score, checkQuestions.length);
+                    setQuizSubmitted(true);
+                  }}>{quizSubmitted ? 'Result recorded' : 'Submit quiz result'}</Button>
+                  {quizSubmitted ? <p className={styles.quizStatus}>Your best score is saved to your achievements.</p> : null}
                 </div>
               </section>
             ) : null}
