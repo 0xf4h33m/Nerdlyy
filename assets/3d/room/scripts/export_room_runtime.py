@@ -1,46 +1,98 @@
-"""Export the current Blender room to GLB, preserving the pre-shape runtime mesh set."""
+"""Fast, single-GLB export from the saved Nerdlyy classroom scene.
+
+Run:
+  blender -b assets/3d/room/room.blend --python assets/3d/room/scripts/export_room_runtime.py
+
+The room is exported without NOVA's character meshes/rig. NOVA stays in the
+separate animated teacher-room-v2.glb loaded by ModelViewer's extra-model.
+The stage ring remains part of the room. No rebake, theme conversion, or
+lightmap/material colour edits are performed here.
+"""
 from pathlib import Path
-import bpy, json, struct
-ROOT=Path("/home/kali/Nerdlyy/assets/3d/room")
-BACKUP=Path("/home/kali/Nerdlyy/backups/room/pre-shape-2026-11-29")
-baseline=(BACKUP/"room.glb").read_bytes()
-baseline_len=struct.unpack_from("<I",baseline,12)[0]
-baseline_gltf=json.loads(baseline[20:20+baseline_len])
-baseline_names=[node["name"] for node in baseline_gltf.get("nodes",[]) if "mesh" in node]
-collection=bpy.data.collections.get("ROOM_FUTURE_DETAILS")
-if collection is None: raise RuntimeError("ROOM_FUTURE_DETAILS collection missing")
-new_meshes=[obj for obj in collection.objects if obj.type=="MESH"]
-bpy.ops.object.select_all(action="DESELECT")
-selected=[]
-for name in baseline_names:
-    obj=bpy.data.objects.get(name)
-    if obj is None or obj.type!="MESH": raise RuntimeError("Missing original mesh "+name)
-    obj.select_set(True); selected.append(obj)
-for obj in new_meshes:
-    obj.select_set(True); selected.append(obj)
-portal=bpy.data.objects.get("ROOM_BOARD_PORTAL_FRAME")
-if portal is None: raise RuntimeError("Board portal is missing")
-bpy.context.view_layer.objects.active=portal
-out=ROOT/"room.glb"
-bpy.ops.export_scene.gltf(filepath=str(out),export_format="GLB",use_selection=True,
-    export_apply=True,export_texcoords=True,export_normals=True,export_materials="EXPORT",
-    export_cameras=False,export_lights=False,export_animations=False)
-blob=out.read_bytes(); json_len=struct.unpack_from("<I",blob,12)[0]
-g=json.loads(blob[20:20+json_len])
-triangles=0
-for mesh in g.get("meshes",[]):
-    for prim in mesh.get("primitives",[]):
-        acc=prim.get("indices",prim.get("attributes",{}).get("POSITION"))
-        if acc is not None: triangles+=g["accessors"][acc]["count"]//3
-report={
- "visualRevision":"Nerdlyy classroom architectural shape redesign",
- "originalMeshObjectsPreserved":len(baseline_names),"newArchitecturalMeshes":len(new_meshes),
- "meshObjectsExported":len(selected),"realTimeLightObjects":sum(1 for obj in bpy.context.scene.objects if obj.type=="LIGHT"),
- "glbBytes":len(blob),"glbMeshes":len(g.get("meshes",[])),"glbNodes":len(g.get("nodes",[])),
- "glbPrimitives":sum(len(m.get("primitives",[])) for m in g.get("meshes",[])),
- "glbTriangles":triangles,"glbMaterials":len(g.get("materials",[])),
- "glbTextures":len(g.get("textures",[])),"glbImages":len(g.get("images",[])),
- "stripLightsUseEmissiveMeshes":True,"meshSimplificationApplied":False
+import bpy
+import hashlib
+import json
+import shutil
+import struct
+import tempfile
+
+ROOM_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOM_ROOT.parents[2]
+DESTINATION = REPO_ROOT / 'web/frontend/public/generated/room-v3.glb'
+REQUIRED = {
+    'NERDLLY_WALL_LOGO', 'BOARD_SCREEN_SURFACE', 'BOARD_BEZEL',
+    'HOLO_TABLE_BASE', 'FLOOR_SLAB', 'REAR_WALL_SHELL',
 }
-(ROOT/"room-shape-performance-report.json").write_text(json.dumps(report,indent=2))
-print("[ROOM_EXPORT]",json.dumps(report,indent=2))
+
+room_meshes = []
+teacher_meshes = []
+for obj in bpy.data.objects:
+    if obj.type != 'MESH':
+        continue
+    if (obj.name.startswith('NOVA_') and not obj.name.startswith('NOVA_STAGE_')) or obj.name == 'H_head_dome':
+        teacher_meshes.append(obj.name)
+        continue
+    room_meshes.append(obj)
+
+names = {obj.name for obj in room_meshes}
+missing = REQUIRED - names
+if missing:
+    raise RuntimeError(f'Missing required room meshes: {sorted(missing)}')
+
+logo = bpy.data.objects['NERDLLY_WALL_LOGO']
+logo_transform = {
+    'location': list(logo.location),
+    'rotation': list(logo.rotation_euler),
+    'scale': list(logo.scale),
+}
+bpy.ops.object.select_all(action='DESELECT')
+for obj in room_meshes:
+    obj.select_set(True)
+bpy.context.view_layer.objects.active = logo
+
+DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(prefix='nerdlyy-room-export-') as temp_dir:
+    temp_glb = Path(temp_dir) / 'room-v3.glb'
+    result = bpy.ops.export_scene.gltf(
+        filepath=str(temp_glb), export_format='GLB', use_selection=True,
+        export_apply=True, export_texcoords=True, export_normals=True,
+        export_materials='EXPORT', export_cameras=False, export_lights=False,
+        export_animations=False, export_image_format='AUTO',
+    )
+    if 'FINISHED' not in result or not temp_glb.exists():
+        raise RuntimeError('Blender GLB export failed')
+    blob = temp_glb.read_bytes()
+    if blob[:4] != b'glTF' or struct.unpack_from('<I', blob, 4)[0] != 2:
+        raise RuntimeError('Exported file is not a valid GLB 2.0')
+    json_length = struct.unpack_from('<I', blob, 12)[0]
+    document = json.loads(blob[20:20 + json_length].decode().rstrip(' \0'))
+    node_names = {node.get('name') for node in document.get('nodes', [])}
+    if REQUIRED - node_names:
+        raise RuntimeError(f'Export lost required nodes: {sorted(REQUIRED - node_names)}')
+    leaked_teacher = [
+        name for name in node_names
+        if name and ((name.startswith('NOVA_') and not name.startswith('NOVA_STAGE_')) or name == 'H_head_dome')
+    ]
+    if leaked_teacher or document.get('animations'):
+        raise RuntimeError('Teacher character/animation leaked into room GLB')
+    if 'NERDLLY_WALL_LOGO' not in node_names or not document.get('images'):
+        raise RuntimeError('Logo or embedded textures missing from room GLB')
+    shutil.copy2(temp_glb, DESTINATION)
+
+report = {
+    'source_blend': str(bpy.data.filepath),
+    'destination': str(DESTINATION),
+    'bytes': DESTINATION.stat().st_size,
+    'sha256': hashlib.sha256(DESTINATION.read_bytes()).hexdigest(),
+    'nodes': len(document.get('nodes', [])),
+    'meshes': len(document.get('meshes', [])),
+    'materials': len(document.get('materials', [])),
+    'images': len(document.get('images', [])),
+    'animations': len(document.get('animations', [])),
+    'room_meshes': len(room_meshes),
+    'teacher_meshes_excluded': len(teacher_meshes),
+    'teacher_kept_separate': True,
+    'logo_transform': logo_transform,
+    'validation': 'passed',
+}
+print('[NERDLLY_ROOM_EXPORT]', json.dumps(report, indent=2))
