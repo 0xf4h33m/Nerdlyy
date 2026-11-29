@@ -286,13 +286,13 @@ export async function POST(request: NextRequest) {
 
     let completed: Awaited<ReturnType<typeof brain.processTurn>>;
     try {
-      completed = await brain.processTurn({
+      completed = await brain.processTurn(({
         version: '1',
         sessionId,
         message,
         principal,
         signal: request.signal,
-      } as Parameters<typeof brain.processTurn>[0]);
+      }) as unknown as Parameters<typeof brain.processTurn>[0]);
     } catch (error) {
       const code = error && typeof error === 'object' && 'code' in error
         ? String((error as { code?: unknown }).code)
@@ -301,13 +301,13 @@ export async function POST(request: NextRequest) {
 
       // A stale session from a different signed-in account is never reused.
       sessionId = (await brain.createSession(principal)).sessionId;
-      completed = await brain.processTurn({
+      completed = await brain.processTurn(({
         version: '1',
         sessionId,
         message,
         principal,
         signal: request.signal,
-      } as Parameters<typeof brain.processTurn>[0]);
+      }) as unknown as Parameters<typeof brain.processTurn>[0]);
     }
 
     const reply = completed.response.text;
