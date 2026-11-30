@@ -401,9 +401,6 @@ export function AuthPanel({
                   setError('The security check could not load. Check your connection and try again.');
                 }}
               />
-              <p className={styles.captchaHint}>
-                Complete the Cloudflare security check below before signing in or creating your account.
-              </p>
             </div>
           )}
 

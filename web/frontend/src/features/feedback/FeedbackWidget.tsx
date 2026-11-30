@@ -15,7 +15,8 @@ export function FeedbackWidget() {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>('idea');
   const [message, setMessage] = useState('');
-  const [email, setEmail] = useState('');
+  const [contactMethod, setContactMethod] = useState('');
+  const [contactValue, setContactValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -25,12 +26,12 @@ export function FeedbackWidget() {
     try {
       const response = await fetch('/api/feedback', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, message: message.trim(), email: email.trim(), page: window.location.pathname }),
+        body: JSON.stringify({ kind, message: message.trim(), contactMethod, contactValue: contactValue.trim(), page: window.location.pathname }),
       });
       const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || 'Could not send your report.');
       setNotice({ ok: true, text: 'Thanks — your report is now in the Nerdlyy team inbox.' });
-      setMessage(''); setEmail('');
+      setMessage(''); setContactMethod(''); setContactValue('');
     } catch (error) {
       setNotice({ ok: false, text: error instanceof Error ? error.message : 'Could not send your report.' });
     } finally { setBusy(false); }
@@ -38,8 +39,8 @@ export function FeedbackWidget() {
 
   return (
     <>
-      <button className={styles.launcher} type="button" onClick={() => { setOpen(true); setNotice(null); }} aria-label="Share an idea or report a bug" title="Feedback">
-        <MessageSquareText size={19} aria-hidden="true" /><span>Feedback</span>
+      <button className={styles.launcher} type="button" onClick={() => { setOpen(true); setNotice(null); }} aria-label="Share feedback or report a problem" title="Share feedback">
+        <MessageSquareText size={18} aria-hidden="true" /><span>Share feedback</span>
       </button>
       {open && (
         <div className={styles.backdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
@@ -54,10 +55,20 @@ export function FeedbackWidget() {
             </div>
             <label className={styles.label} htmlFor="feedback-message">Your message</label>
             <textarea id="feedback-message" className={styles.message} value={message} onChange={(event) => setMessage(event.target.value)} maxLength={4000} placeholder="Tell us what happened or what you'd love to see…" />
-            <label className={styles.label} htmlFor="feedback-email">Email for a reply <span>(optional)</span></label>
-            <input id="feedback-email" className={styles.email} type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} placeholder="you@example.com" />
+            <label className={styles.label} htmlFor="feedback-contact-method">How can we reach you? <span>(optional)</span></label>
+            <div className={styles.contactFields}>
+              <select id="feedback-contact-method" className={styles.contactMethod} value={contactMethod} onChange={(event) => setContactMethod(event.target.value)}>
+                <option value="">No reply needed</option>
+                <option value="Email">Email</option>
+                <option value="Phone / WhatsApp">Phone / WhatsApp</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Discord">Discord</option>
+                <option value="Other">Other</option>
+              </select>
+              <input id="feedback-contact-value" className={styles.contactValue} type="text" value={contactValue} onChange={(event) => setContactValue(event.target.value)} maxLength={254} placeholder={contactMethod === 'Email' ? 'you@example.com' : contactMethod === 'Phone / WhatsApp' ? '+1 234 567 890' : contactMethod === 'Instagram' ? '@username' : contactMethod === 'Discord' ? 'username or handle' : contactMethod === 'Other' ? 'Your contact detail' : 'Optional contact detail'} disabled={!contactMethod} autoComplete="off" />
+            </div>
             {notice && <p className={notice.ok ? styles.success : styles.error} role="status">{notice.text}</p>}
-            <footer className={styles.footer}><span>{message.length}/4000</span><button type="button" onClick={() => void submit()} disabled={busy || message.trim().length < 10}><Send size={15} />{busy ? 'Sending…' : 'Send feedback'}</button></footer>
+            <footer className={styles.footer}><span>{message.length}/4000</span><button type="button" onClick={() => void submit()} disabled={busy || message.trim().length < 10 || (Boolean(contactMethod) && !contactValue.trim())}><Send size={15} />{busy ? 'Sending…' : 'Send feedback'}</button></footer>
           </section>
         </div>
       )}

@@ -34,7 +34,7 @@ export class GeminiProvider implements ModelProvider {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents,
-          generationConfig: geminiGenerationConfig(request),
+          generationConfig: geminiGenerationConfig(request, this.options.model),
         }),
       });
     } catch (error) {
@@ -87,7 +87,7 @@ export class GeminiProvider implements ModelProvider {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents,
-          generationConfig: geminiGenerationConfig(request),
+          generationConfig: geminiGenerationConfig(request, this.options.model),
         }),
       });
     } catch (error) {
@@ -157,7 +157,7 @@ function geminiTokens(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 }
 
-function geminiGenerationConfig(request: ModelRequest): Record<string, unknown> {
+function geminiGenerationConfig(request: ModelRequest, modelId: string): Record<string, unknown> {
   return {
     responseMimeType: 'application/json',
     // The full response schema includes a deeply nested visual-scene union.
@@ -166,7 +166,9 @@ function geminiGenerationConfig(request: ModelRequest): Record<string, unknown> 
     // the teaching response; ModelGateway still validates the complete result.
     ...(request.task === 'analysis' ? { responseJsonSchema: toGeminiJsonSchema(request.responseSchema) } : {}),
     maxOutputTokens: request.maxOutputTokens,
-    temperature: 0.3,
+    // Gemini 3.8 rejects temperature/top_p/top_k; use its native default
+    // sampling behaviour instead of sending legacy generation parameters.
+    ...( /^gemini-3\.8(?:-|$)/u.test(modelId) ? {} : { temperature: 0.3 }),
   };
 }
 

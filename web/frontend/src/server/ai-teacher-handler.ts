@@ -198,10 +198,10 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean) {
 
     const requestedMode = text(payload.mode, 24) || 'chat';
     if (requestedMode === 'agent' && !allowAgentMode) {
-      return NextResponse.json({ ok: false, error: 'Website agent actions are available only through NOVA Agent.' }, { status: 403 });
+      return NextResponse.json({ ok: false, error: 'Website agent actions are available only through Nerdlyy Agent.' }, { status: 403 });
     }
     if (allowAgentMode && requestedMode !== 'agent') {
-      return NextResponse.json({ ok: false, error: 'NOVA Agent accepts agent-mode requests only.' }, { status: 400 });
+      return NextResponse.json({ ok: false, error: 'Nerdlyy Agent accepts agent-mode requests only.' }, { status: 400 });
     }
     const mode = ['chat', 'explain', 'quiz', 'grade', 'generate', 'agent'].includes(requestedMode) ? requestedMode : 'chat';
     const subject = subjectFromRequest(request);
@@ -378,7 +378,7 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean) {
             : 503;
     return NextResponse.json({
       ok: false,
-      error: 'NOVA could not complete that request. Please try again.',
+      error: allowAgentMode ? 'Nerdlyy Agent could not complete that request. Please try again.' : 'NOVA could not complete that request. Please try again.',
     }, { status });
   }
 }

@@ -82,6 +82,21 @@ describe('model providers and routing', () => {
     expect(result).toMatchObject({ provider: 'gemini', model: 'gemini-test', usage: { inputTokens: 10, outputTokens: 11 } });
   });
 
+  it('omits unsupported sampling parameters for Gemini 3.8 Flash', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: '{"text":"A valid Gemini 3.8 response."}' }] } }],
+      usageMetadata: { promptTokenCount: 8, candidatesTokenCount: 10 },
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new GeminiProvider({ baseUrl: 'https://models.example/v1beta', apiKey: 'gemini-test-key', model: 'gemini-3.8-flash' });
+    await provider.generate(request);
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.generationConfig).toMatchObject({ responseMimeType: 'application/json', maxOutputTokens: 200 });
+    expect(body.generationConfig).not.toHaveProperty('temperature');
+    expect(body.generationConfig).not.toHaveProperty('topP');
+    expect(body.generationConfig).not.toHaveProperty('topK');
+  });
+
   it('keeps constrained JSON schema for Gemini intent analysis', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: '{"intent":"explanation","objective":"Explain inertia","complexity":"simple","confidence":0.9,"ambiguous":false,"needsClarification":false,"learnerLevel":"unknown","candidateStrategies":[]}' }] } }],

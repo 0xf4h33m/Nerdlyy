@@ -13,7 +13,7 @@ async function admin(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const auth = await admin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
-  const { data, error } = await auth.supabase.from('feedback').select('id,user_id,kind,message,page,email,status,created_at').order('created_at', { ascending: false }).limit(100);
+  const { data, error } = await auth.supabase.from('feedback').select('id,user_id,kind,message,page,email,contact_method,contact_value,status,created_at').order('created_at', { ascending: false }).limit(100);
   if (error) return reply({ error: 'Feedback inbox could not be loaded.' }, 503);
   return reply({ ok: true, reports: data ?? [] });
 }

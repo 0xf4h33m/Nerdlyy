@@ -6,6 +6,8 @@ create table if not exists public.feedback (
   message text not null check (char_length(message) between 10 and 4000),
   page text not null default '' check (char_length(page) <= 300),
   email text not null default '' check (char_length(email) <= 254),
+  contact_method text not null default '' check (char_length(contact_method) <= 40),
+  contact_value text not null default '' check (char_length(contact_value) <= 254),
   status text not null default 'open' check (status in ('open','closed')),
   created_at timestamptz not null default now()
 );
@@ -23,6 +25,8 @@ create policy "feedback: anyone can report" on public.feedback
     and status = 'open'
     and char_length(coalesce(page, '')) <= 300
     and char_length(coalesce(email, '')) <= 254
+    and char_length(coalesce(contact_method, '')) <= 40
+    and char_length(coalesce(contact_value, '')) <= 254
   );
 
 drop policy if exists "feedback: owner reads own" on public.feedback;

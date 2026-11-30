@@ -4,35 +4,33 @@ import { useCallback, useEffect, useState } from 'react';
 import { Bug, Check, Lightbulb, RefreshCw, MessageSquareText } from 'lucide-react';
 import styles from './FeedbackInbox.module.css';
 
-type Report = { id: string; user_id: string | null; kind: 'bug' | 'idea' | 'other'; message: string; page: string; email: string; status: 'open' | 'closed'; created_at: string };
+type Report = { id: string; user_id: string | null; kind: 'bug' | 'idea' | 'other'; message: string; page: string; email: string; contact_method: string; contact_value: string; status: 'open' | 'closed'; created_at: string };
 
 export function FeedbackInbox() {
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
-  const load = useCallback(async () => {
-    setLoading(true); setError('');
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const response = await fetch('/api/admin/feedback', { cache: 'no-store' });
       const data = await response.json() as { reports?: Report[]; error?: string };
       if (!response.ok) throw new Error(data.error || 'Could not load feedback.');
+      setError('');
       setReports(Array.isArray(data.reports) ? data.reports : []);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load feedback.'); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => {
-    let active = true;
-    void fetch('/api/admin/feedback', { cache: 'no-store' })
-      .then(async (response) => {
-        const data = await response.json() as { reports?: Report[]; error?: string };
-        if (!response.ok) throw new Error(data.error || 'Could not load feedback.');
-        if (active) setReports(Array.isArray(data.reports) ? data.reports : []);
-      })
-      .catch((cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : 'Could not load feedback.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+    const initialRefreshId = window.setTimeout(() => void load(true), 0);
+    // Keep the inbox current while the admin dashboard stays open.
+    const refreshId = window.setInterval(() => void load(true), 30_000);
+    return () => {
+      window.clearTimeout(initialRefreshId);
+      window.clearInterval(refreshId);
+    };
+  }, [load]);
   async function toggle(report: Report) {
     setBusyId(report.id); setError('');
     try {
@@ -52,7 +50,7 @@ export function FeedbackInbox() {
       {loading ? <p className={styles.empty}>Loading messages…</p> : reports.length === 0 ? <p className={styles.empty}><MessageSquareText size={20} /> No feedback messages yet.</p> : (
         <div className={styles.list}>{reports.map((report) => <article className={styles.report} key={report.id}>
           <div className={styles.reportTop}><span className={`${styles.kind} ${report.kind === 'bug' ? styles.bug : report.kind === 'idea' ? styles.idea : ''}`}>{report.kind === 'bug' ? <Bug size={13} /> : report.kind === 'idea' ? <Lightbulb size={13} /> : <MessageSquareText size={13} />}{report.kind}</span><span className={report.status === 'open' ? styles.open : styles.closed}>{report.status}</span><time>{new Date(report.created_at).toLocaleString()}</time></div>
-          <p>{report.message}</p><div className={styles.meta}><span>{report.email || (report.user_id ? `Signed-in · ${report.user_id.slice(0, 8)}…` : 'Anonymous')}</span><span>{report.page || 'Unknown page'}</span></div>
+          <p>{report.message}</p><div className={styles.meta}><span>{report.contact_method && report.contact_value ? `${report.contact_method}: ${report.contact_value}` : report.email || (report.user_id ? `Signed-in · ${report.user_id.slice(0, 8)}…` : 'Anonymous')}</span><span>{report.page || 'Unknown page'}</span></div>
           <div className={styles.actions}><button type="button" onClick={() => void toggle(report)} disabled={busyId === report.id}>{report.status === 'open' ? <><Check size={14} /> Mark resolved</> : 'Reopen'}</button></div>
         </article>)}</div>
       )}

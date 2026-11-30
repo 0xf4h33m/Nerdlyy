@@ -159,13 +159,6 @@
   max-width: 100%;
 }
 
-.captchaHint {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-}
-
 .field {
   display: grid;
   gap: 0.4rem;

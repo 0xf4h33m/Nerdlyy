@@ -102,7 +102,7 @@ export function NerdlyyAgent() {
         }),
       });
       const body = await response.json() as AgentResponse;
-      if (!response.ok || body.ok !== true) throw new Error(body.error || 'NOVA could not complete that request.');
+      if (!response.ok || body.ok !== true) throw new Error(body.error || 'Nerdlyy Agent could not complete that request.');
       if (body.sessionId) setSessionId(body.sessionId);
       const reply = body.reply?.trim() || 'I have a plan ready for you.';
       const actions = Array.isArray(body.actions) ? body.actions : [];
@@ -114,7 +114,7 @@ export function NerdlyyAgent() {
       else if (action?.type === 'get_learning_progress') void loadLearningProgress();
       else if (action?.type === 'toggle_theme') applyTheme(action.theme);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'NOVA could not connect. Please try again.');
+      setNotice(error instanceof Error ? error.message : 'Nerdlyy Agent could not connect. Please try again.');
     } finally { setBusy(false); }
   }
 
@@ -140,7 +140,7 @@ export function NerdlyyAgent() {
       router.replace('/');
       router.refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'NOVA could not sign you out. Please use the account menu.');
+      setNotice(error instanceof Error ? error.message : 'Nerdlyy Agent could not sign you out. Please use the account menu.');
     } finally { setSigningOut(false); }
   }
 
@@ -190,17 +190,17 @@ export function NerdlyyAgent() {
 
   return (
     <>
-      <button className={styles.launcher} type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? 'Close NOVA assistant' : 'Open NOVA assistant'} aria-expanded={open} aria-controls="nerdlyy-agent-panel">
+      <button className={styles.launcher} type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? 'Close Nerdlyy Agent' : 'Open Nerdlyy Agent'} aria-expanded={open} aria-controls="nerdlyy-agent-panel">
         {open ? <X size={20} /> : <span className={styles.launcherIcon}><Bot size={21} /></span>}
-        {!open && <span className={styles.launcherCopy}><strong>Ask NOVA</strong><small>Your Nerdlyy agent</small></span>}
+        {!open && <span className={styles.launcherCopy}><strong>Nerdlyy Agent</strong><small>Your website assistant</small></span>}
         {!open && <Sparkles size={16} className={styles.launcherSpark} />}
       </button>
 
       {open && (
-        <section className={styles.panel} id="nerdlyy-agent-panel" role="dialog" aria-modal="false" aria-label="NOVA website agent">
+        <section className={styles.panel} id="nerdlyy-agent-panel" role="dialog" aria-modal="false" aria-label="Nerdlyy Agent">
           <header className={styles.header}>
             <span className={styles.avatar}><Bot size={22} /></span>
-            <div className={styles.headerCopy}><strong>NOVA</strong><span><i className={ready ? styles.online : ready === false ? styles.offline : styles.checking} />{ready ? 'Agent ready' : ready === false ? 'AI unavailable' : 'Connecting…'} · Nerdlyy assistant</span></div>
+            <div className={styles.headerCopy}><strong>Nerdlyy Agent</strong><span><i className={ready ? styles.online : ready === false ? styles.offline : styles.checking} />{ready ? 'Agent ready' : ready === false ? 'AI unavailable' : 'Connecting…'} · Nerdlyy assistant</span></div>
             <button type="button" className={styles.iconButton} onClick={clearConversation} title="New conversation" aria-label="New conversation"><Plus size={18} /></button>
             <button type="button" className={styles.iconButton} onClick={() => setOpen(false)} title="Minimize" aria-label="Minimize chat"><Minimize2 size={17} /></button>
           </header>
@@ -211,7 +211,7 @@ export function NerdlyyAgent() {
             {messages.length === 0 && (
               <div className={styles.welcome}>
                 <span className={styles.welcomeIcon}><Bot size={30} /></span>
-                <p className={styles.eyebrow}>YOUR NERDLYY AGENT</p>
+                <p className={styles.eyebrow}>YOUR WEBSITE ASSISTANT</p>
                 <h2>What should I help you do?</h2>
                 <p>I can find the right learning area, take you to tools, and help set up a learning path.</p>
                 <div className={styles.suggestions}>{suggestions.map((item) => <button key={item} type="button" onClick={() => void send(undefined, item)} disabled={busy}>{item}<ChevronRight size={15} /></button>)}</div>
@@ -245,16 +245,16 @@ export function NerdlyyAgent() {
                 ))}
               </article>
             ))}
-            {busy && <div className={styles.thinking}><span /><span /><span /> NOVA is planning…</div>}
+            {busy && <div className={styles.thinking}><span /><span /><span /> Nerdlyy Agent is thinking…</div>}
             <div />
           </div>
 
           {notice && <p className={styles.notice} role="alert">{notice}</p>}
           <form className={styles.composer} onSubmit={(event) => void send(event)}>
-            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask NOVA to do something…" aria-label="Message NOVA" disabled={busy || ready === false} />
+            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy Agent to do something…" aria-label="Message Nerdlyy Agent" disabled={busy || ready === false} />
             <button type="submit" disabled={busy || !draft.trim() || ready === false} aria-label="Send message">{busy ? <LoaderCircle size={18} className={styles.spin} /> : <ArrowUp size={19} />}</button>
           </form>
-          <footer className={styles.footer}>NOVA can make mistakes. Review proposed actions before confirming.</footer>
+          <footer className={styles.footer}>Nerdlyy Agent can make mistakes. Review proposed actions before confirming.</footer>
         </section>
       )}
     </>
