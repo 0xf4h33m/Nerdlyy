@@ -33,6 +33,50 @@ function parseGlbJson(binary, label) {
   return JSON.parse(data.toString('utf8', 20, 20 + length));
 }
 
+function applyStaticTeacherLighting(binary) {
+  const source = Buffer.from(binary);
+  const gltf = parseGlbJson(source, 'Teacher static-lighting input');
+  const strengths = new Map([
+    ['NOVA_blue', 1.28],
+    ['NOVA_eye', 2.75],
+    ['NOVA_glow', 2.55],
+  ]);
+  for (const material of gltf.materials ?? []) {
+    const strength = strengths.get(material.name);
+    if (strength === undefined) continue;
+    const emissive = material.emissiveFactor ?? [0, 0, 0];
+    if (!emissive.some((channel) => channel > 0)) {
+      throw new Error('Teacher static light material has no authored emissive colour: ' + material.name);
+    }
+    material.extensions ??= {};
+    material.extensions.KHR_materials_emissive_strength = { emissiveStrength: strength };
+  }
+  for (const name of strengths.keys()) {
+    if (!(gltf.materials ?? []).some((material) => material.name === name)) {
+      throw new Error('Teacher static-lighting material is missing: ' + name);
+    }
+  }
+  gltf.extensionsUsed ??= [];
+  if (!gltf.extensionsUsed.includes('KHR_materials_emissive_strength')) {
+    gltf.extensionsUsed.push('KHR_materials_emissive_strength');
+  }
+  const json = Buffer.from(JSON.stringify(gltf), 'utf8');
+  const paddedLength = Math.ceil(json.length / 4) * 4;
+  const paddedJson = Buffer.alloc(paddedLength, 0x20);
+  json.copy(paddedJson);
+  const jsonType = source.readUInt32LE(16);
+  const tail = source.subarray(20 + source.readUInt32LE(12));
+  const output = Buffer.alloc(12 + 8 + paddedJson.length + tail.length);
+  output.write('glTF', 0, 'ascii');
+  output.writeUInt32LE(2, 4);
+  output.writeUInt32LE(output.length, 8);
+  output.writeUInt32LE(paddedJson.length, 12);
+  output.writeUInt32LE(jsonType, 16);
+  paddedJson.copy(output, 20);
+  tail.copy(output, 20 + paddedJson.length);
+  return output;
+}
+
 function repairStaticSkinBinding(binary) {
   const source = Buffer.from(binary);
   const gltf = parseGlbJson(source, 'V2 source');
@@ -312,7 +356,7 @@ await sourceDocument.transform(
   prune(),
 );
 
-const outputBytes = await io.writeBinary(sourceDocument);
+const outputBytes = applyStaticTeacherLighting(await io.writeBinary(sourceDocument));
 await mkdir(dirname(outputPath), { recursive: true });
 const temporaryOutputPath = outputPath + '.tmp';
 await writeFile(temporaryOutputPath, outputBytes);

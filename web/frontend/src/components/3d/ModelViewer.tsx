@@ -31,6 +31,8 @@ type ModelViewerProps = {
   performanceProfile?: ClassroomPerformanceProfile;
   /** Slowly animate one named room emissive material without live lights or frame loops. */
   rgbStrip?: boolean;
+  /** Use authored emissive materials and a fixed environment map; disable live shadows and animated lighting. */
+  staticLighting?: boolean;
 };
 
 type RgbStripMaterial = {
@@ -154,6 +156,7 @@ export function ModelViewer({
   shadowSoftness = 0.9,
   performanceProfile: requestedPerformanceProfile,
   rgbStrip = false,
+  staticLighting = false,
 }: ModelViewerProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLElement>(null);
@@ -189,7 +192,7 @@ export function ModelViewer({
     let readyNotified = false;
 
     const startRgbStripCycle = async () => {
-      if (!rgbStrip || rgbStripStarted || cancelled) return;
+      if (staticLighting || !rgbStrip || rgbStripStarted || cancelled) return;
       const material = viewerElement.model?.getMaterialByName('MAT_ROOM_RGB_STRIP');
       if (!material) return;
       rgbStripStarted = true;
@@ -250,7 +253,9 @@ export function ModelViewer({
           }
           modelViewerModule.ModelViewerElement.minimumRenderScale = activeProfile.minimumRenderScale;
         }
-        const activeEnvironmentImage = activeProfile && !activeProfile.useHdrEnvironment ? 'neutral' : environmentImage;
+        const activeEnvironmentImage = activeProfile && !activeProfile.useHdrEnvironment
+          ? 'neutral'
+          : environmentImage;
         environmentReady = activeEnvironmentImage === 'neutral';
 
         const prepareExtraModel = () => {
@@ -271,10 +276,9 @@ export function ModelViewer({
 
         handleLoad = () => {
           if (cancelled) return;
-          void startRgbStripCycle();
-          // Wait for both GLBs and the requested HDR environment. Revealing the
-          // model with model-viewer's temporary neutral map causes a visible
-          // blue/orange colour shift when the custom environment replaces it.
+          if (!staticLighting) void startRgbStripCycle();
+          // Lighting is authored in the GLBs and a fixed environment map. No dynamic
+          // lights, real-time shadows, or animated emissive colour cycle is used.
           modelReady = true;
           revealWhenReady(viewerElement);
         };
@@ -317,7 +321,7 @@ export function ModelViewer({
         viewerElement.cameraControls = cameraControls;
         viewerElement.touchAction = 'pan-y';
         viewerElement.interactionPrompt = 'none';
-        viewerElement.shadowIntensity = activeProfile?.shadowIntensity ?? shadowIntensity;
+        viewerElement.shadowIntensity = staticLighting ? 0 : activeProfile?.shadowIntensity ?? shadowIntensity;
         viewerElement.shadowSoftness = activeProfile?.shadowSoftness ?? shadowSoftness;
         viewerElement.environmentImage = activeEnvironmentImage;
         viewerElement.exposure = exposure;
@@ -390,6 +394,7 @@ export function ModelViewer({
     toneMapping,
     shadowIntensity,
     shadowSoftness,
+    staticLighting,
     loading,
     onViewerReady,
     poster,
@@ -417,14 +422,14 @@ export function ModelViewer({
 
     if (!performanceProfile) return;
     modelViewerModule.ModelViewerElement.minimumRenderScale = performanceProfile.minimumRenderScale;
-    viewerElement.shadowIntensity = performanceProfile.shadowIntensity;
+    viewerElement.shadowIntensity = staticLighting ? 0 : performanceProfile.shadowIntensity;
     viewerElement.shadowSoftness = performanceProfile.shadowSoftness;
     const nextEnvironment = performanceProfile.useHdrEnvironment ? environmentImage : 'neutral';
     if (viewerElement.environmentImage !== nextEnvironment) {
       viewerElement.environmentImage = nextEnvironment;
     }
     viewerElement.dataset.performanceTier = performanceProfile.tier;
-  }, [environmentImage, performanceProfile]);
+  }, [environmentImage, performanceProfile, staticLighting]);
 
   useEffect(() => {
     const viewerElement = viewerRef.current as ViewerElement | null;

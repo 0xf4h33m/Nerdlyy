@@ -861,10 +861,10 @@ export function ImmersiveRoom() {
         environmentImage="/nerdlyy/studio/spruit-sunrise-1k.hdr"
         exposure={1.22}
         toneMapping="aces"
-        shadowIntensity={1}
+        shadowIntensity={0}
         shadowSoftness={1}
         performanceProfile={performanceProfile}
-        rgbStrip
+        staticLighting
         minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
         maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}
         maxFieldOfView="62deg"

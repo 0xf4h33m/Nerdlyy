@@ -1,11 +1,13 @@
 {
-  "build": "NOVA Teacher V2 \u2014 full-detail, high-quality Meshopt web export",
+  "build": "NOVA Teacher V2 — full-detail, high-quality Meshopt web export",
   "meshoptMode": "Meshopt high-quality filter, 16-bit geometry attributes, 8-bit octahedral normals and quaternion filter",
-  "generatedAt": "2026-11-29T07:30:42.281Z",
+  "generatedAt": "2026-11-29T16:57:32.972Z",
   "source": "/home/kali/Nerdlyy/backups/teacher/v2/teacher_v2-source-deduped.glb",
   "output": "/home/kali/Nerdlyy/assets/3d/characters/teacher/all/v2/teacher_v2.glb",
+  "runtimeOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/teacher-room-v2.glb",
+  "meshoptDecoderOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/meshopt-decoder.js",
   "sourceBytes": 41671904,
-  "outputBytes": 9711716,
+  "outputBytes": 9711752,
   "sizeReductionPercent": 76.69,
   "staticUnweightedSkinBindingsRepaired": 1,
   "exactDuplicateAnimationsAtInput": 0,
@@ -142,9 +144,9 @@
     "lengthMismatches": 0,
     "maxTimeError": 0,
     "maxTranslationError": 0.0004170471802353859,
-    "maxScaleError": 9.870529174804688e-05,
+    "maxScaleError": 0.00009870529174804688,
     "maxMorphWeightError": 0,
-    "maxRotationComponentError": 3.923983483256066e-05,
+    "maxRotationComponentError": 0.00003923983483256066,
     "maxRotationAngleDeg": 0.8258667065337227
   },
   "visualFidelity": {
@@ -156,13 +158,9 @@
     "animationResampling": false,
     "maximumRotationDeviationDegrees": 0.8258667065337227,
     "maximumTranslationComponentDeviation": 0.0004170471802353859,
-    "maximumScaleComponentDeviation": 9.870529174804688e-05,
+    "maximumScaleComponentDeviation": 0.00009870529174804688,
     "triangleCountPreserved": true,
     "textureBytesPreserved": true,
     "animationKeyframesPreserved": true
-  },
-  "runtimeOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/teacher-room-v2.glb",
-  "meshoptDecoderOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/meshopt-decoder.js",
-  "runtimeIntegratedLocally": true,
-  "deployed": false
+  }
 }
