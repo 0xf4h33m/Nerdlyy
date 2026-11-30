@@ -5,6 +5,7 @@
 # Local installs and generated build/cache output.
 **/node_modules/
 **/.next/
+**/.next-*/
 **/.vercel/
 **/.playwright-mcp/
 **/__pycache__/

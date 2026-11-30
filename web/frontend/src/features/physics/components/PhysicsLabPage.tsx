@@ -11,6 +11,7 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
   const lab = PHYSICS_LABS[labId];
   const [frameHeight, setFrameHeight] = useState(1400);
   const [frameLoaded, setFrameLoaded] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
   const resizeObserver = useRef<ResizeObserver | null>(null);
   const themeObserver = useRef<MutationObserver | null>(null);
 
@@ -109,6 +110,18 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
     }
   }, []);
 
+  useEffect(() => {
+    // A fast local HTML asset can finish before React hydrates and attaches
+    // onLoad. A native listener plus the readyState check covers both sides
+    // of that race, so the theme bridge and height observer always initialize.
+    const frame = frameRef.current;
+    if (!frame) return;
+    const initializeFrame = () => handleFrameLoad({ currentTarget: frame } as SyntheticEvent<HTMLIFrameElement>);
+    frame.addEventListener('load', initializeFrame);
+    if (frame.contentDocument?.readyState === 'complete') initializeFrame();
+    return () => frame.removeEventListener('load', initializeFrame);
+  }, [handleFrameLoad]);
+
   useEffect(() => () => { resizeObserver.current?.disconnect(); themeObserver.current?.disconnect(); }, []);
 
   if (!lab) {
@@ -145,6 +158,7 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
         <section className={styles.legacyStage} aria-label={lab.name + ' experiment'}>
           {!frameLoaded ? <div className={styles.frameLoading}>Loading the interactive experiment…</div> : null}
           <iframe
+            ref={frameRef}
             className={styles.legacyFrame}
             style={{ height: frameHeight }}
             src={LEGACY_ROOT + '/labs/' + encodeURIComponent(labId) + '.html'}

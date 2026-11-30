@@ -33,19 +33,23 @@ const settings = project.settings ?? {};
 process.stdout.write(JSON.stringify({
   name: project.projectName ?? '',
   rootDirectory: settings.rootDirectory ?? '',
+  installCommand: settings.installCommand ?? '',
   buildCommand: settings.buildCommand ?? '',
 }));
 NODE
 )"
 project_name="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).name)' "$project_settings")"
 project_root_directory="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).rootDirectory)' "$project_settings")"
+project_install_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).installCommand)' "$project_settings")"
 project_build_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).buildCommand)' "$project_settings")"
 
 [[ "$project_root_directory" == "web/frontend" ]] || fail "Vercel Root Directory is '$project_root_directory', expected 'web/frontend'. Refusing to build/deploy the wrong directory."
+[[ "$project_install_command" == "npm ci" ]] || fail "Vercel Install Command is '$project_install_command', expected 'npm ci' for a clean, lockfile-based dependency install."
 [[ "$project_build_command" == "npm run build" ]] || fail "Vercel Build Command is '$project_build_command', expected 'npm run build'."
 
 command -v npx >/dev/null 2>&1 || fail "npx is not installed."
 command -v node >/dev/null 2>&1 || fail "Node.js is not installed."
+command -v npm >/dev/null 2>&1 || fail "npm is not installed."
 command -v flock >/dev/null 2>&1 || fail "flock is required to prevent overlapping production deployments."
 
 # The production build and Next.js runtime share web/frontend/.next. Refuse
@@ -62,7 +66,7 @@ for (const entry of fs.readdirSync('/proc')) {
     const cwd = fs.realpathSync(path.join(proc, 'cwd'));
     if (cwd !== root) continue;
     const command = fs.readFileSync(path.join(proc, 'cmdline'), 'utf8').replace(/\0/gu, ' ').trim();
-    if (/\bnext\s+(?:dev|start)\b|\bnext-server\s+\(/u.test(command)) {
+    if (/\bnext\s+(?:dev|start|build)\b|\bnext-build\b|\bnext-server\s+\(/u.test(command)) {
       matches.push(entry + ' ' + command);
     }
   } catch {
@@ -105,19 +109,59 @@ process.stdout.write(JSON.stringify(project.settings ?? {}));
 NODE
 )"
 project_root_directory="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).rootDirectory ?? "")' "$refreshed_project_settings")"
+project_install_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).installCommand ?? "")' "$refreshed_project_settings")"
 project_build_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).buildCommand ?? "")' "$refreshed_project_settings")"
 [[ "$project_root_directory" == "web/frontend" ]] || fail "The refreshed Vercel Root Directory is '$project_root_directory', not 'web/frontend'."
+[[ "$project_install_command" == "npm ci" ]] || fail "The refreshed Vercel Install Command is '$project_install_command', not 'npm ci'."
 [[ "$project_build_command" == "npm run build" ]] || fail "The refreshed Vercel Build Command is '$project_build_command', not 'npm run build'."
+
+# These are the actual local workspace packages consumed by web/frontend via
+# file: dependencies. npm does not run their build scripts during the Next.js
+# build, so rebuild them explicitly from their lockfiles before installing the
+# frontend. Keep this list aligned with @nerdlyy/* dependencies in its package.json.
+local_packages=(board brain renderer)
+for package in "${local_packages[@]}"; do
+  package_dir="$project_root/ai-system/$package"
+  [[ -s "$package_dir/package.json" ]] || fail "Missing package manifest: $package_dir/package.json"
+  [[ -s "$package_dir/package-lock.json" ]] || fail "Missing lockfile for @nerdlyy/$package; refusing a non-reproducible install."
+  node - "$package_dir/package.json" <<'NODE'
+const fs = require('node:fs');
+const pkg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+if (typeof pkg.scripts?.build !== 'string' || !pkg.name?.startsWith('@nerdlyy/')) {
+  throw new Error(`Expected a buildable @nerdlyy package: ${process.argv[2]}`);
+}
+NODE
+  log "Clean-installing @nerdlyy/$package dependencies from package-lock.json."
+  npm ci --prefix "$package_dir" --include=dev --prefer-online --no-audit --no-fund
+  log "Rebuilding @nerdlyy/$package from source."
+  npm run --prefix "$package_dir" build
+  [[ -s "$package_dir/dist/index.js" ]] || fail "@nerdlyy/$package did not produce dist/index.js."
+  [[ -s "$package_dir/dist/index.d.ts" ]] || fail "@nerdlyy/$package did not produce dist/index.d.ts."
+done
+
+# Force Vercel's configured `npm ci` install step to run from a completely
+# empty frontend node_modules directory during `vercel build`.
+log "Removing the previous frontend dependency installation so Vercel must run npm ci."
+rm -rf -- "$frontend_root/node_modules"
 
 # Do not let an old Build Output API directory or Next incremental output be
 # uploaded as if it were the latest source. The build command's prebuild hook
 # regenerates Teacher/room assets and feature-asset bundles before Next builds.
 log "Removing previous production build artifacts."
-rm -rf -- "$output_dir" "$next_build_dir"
+rm -rf -- "$output_dir" "$vercel_dir/cache" "$next_build_dir"
 
 build_started_at="$(date +%s)"
 log "Building a fresh production artifact from the current source tree."
 "${vercel_cli[@]}" build --prod --yes --cwd "$project_root"
+
+# Confirm Vercel's clean install linked the exact freshly-built local packages.
+for package in "${local_packages[@]}"; do
+  package_dir="$project_root/ai-system/$package"
+  linked_package="$frontend_root/node_modules/@nerdlyy/$package"
+  [[ -L "$linked_package" ]] || fail "Vercel install did not create the local @nerdlyy/$package package link."
+  [[ "$(realpath "$linked_package")" == "$(realpath "$package_dir")" ]] || fail "Vercel installed @nerdlyy/$package from an unexpected location."
+  [[ -s "$linked_package/dist/index.js" && -s "$linked_package/dist/index.d.ts" ]] || fail "Vercel install is linked to an unbuilt @nerdlyy/$package package."
+done
 
 # A successful command is not enough: refuse to upload unless Vercel produced
 # a new, complete Production Build Output API directory during this run.

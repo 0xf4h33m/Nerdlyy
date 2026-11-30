@@ -4,6 +4,7 @@ import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../../../src/server/
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { NOVA_PATH_TUTOR_SYSTEM_PROMPT, NOVA_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/nova-path-tutor-prompt';
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
+import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -21,7 +22,11 @@ function roadmapFrom(value: Record<string,unknown>|null) {
       const x=m as Record<string,unknown>; const name=clean(x.title,120);
       const strings=(v:unknown,n=12)=>Array.isArray(v)?v.filter((t):t is string=>typeof t==='string').map(t=>t.trim().slice(0,220)).filter(Boolean).slice(0,n):[];
       if(name.length<3)return null;
-      return {id:'p'+(pi+1)+'m'+(mi+1),title:name,objectives:strings(x.objectives),prerequisites:strings(x.prerequisites),topics:strings(x.topics,20),exercises:strings(x.exercises,12),assessmentCriteria:strings(x.assessmentCriteria),estimatedMinutes:Math.max(15,Math.min(600,Number(x.estimatedMinutes)||90)),completionConditions:strings(x.completionConditions)};
+      const topics=strings(x.topics,20);
+      const rawChapters=Array.isArray(x.chapters)?x.chapters.slice(0,12):[];
+      const chapters=rawChapters.map((chapter,ci)=>{if(!chapter||typeof chapter!=='object'||Array.isArray(chapter))return null;const c=chapter as Record<string,unknown>;const chapterTitle=clean(c.title,120);return chapterTitle.length>=2?{id:'p'+(pi+1)+'m'+(mi+1)+'c'+(ci+1),title:chapterTitle,topics:strings(c.topics,12)}:null;}).filter((chapter):chapter is {id:string;title:string;topics:string[]}=>chapter!==null);
+      if(!chapters.length)chapters.push({id:'p'+(pi+1)+'m'+(mi+1)+'c1',title:name,topics});
+      return {id:'p'+(pi+1)+'m'+(mi+1),title:name,objectives:strings(x.objectives),prerequisites:strings(x.prerequisites),chapters,topics,exercises:strings(x.exercises,12),assessmentCriteria:strings(x.assessmentCriteria),estimatedMinutes:Math.max(15,Math.min(600,Number(x.estimatedMinutes)||90)),completionConditions:strings(x.completionConditions)};
     }).filter(Boolean);
     return title.length>=3&&milestones.length?{id:'phase'+(pi+1),title,description:clean(p.description,500),milestones}:null;
   }).filter(Boolean);
@@ -31,7 +36,7 @@ export async function POST(request: NextRequest,{params}:{params:Promise<{pathId
   if(!isSameOriginRequest(request))return json({error:'Cross-origin requests are not allowed.'},403);
   try {
     const {pathId}=await params; if(!/^[0-9a-f-]{36}$/i.test(pathId))return json({error:'Learning path not found.'},404);
-    const body:unknown=await request.json(); if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Submit your assessment answers.'},400);
+    const parsed=await readPathsJson(request,12000);if(!parsed.ok)return json({error:parsed.error},parsed.status);const body=parsed.value;if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Submit your assessment answers.'},400);
     const answers=(body as Record<string,unknown>).answers;
     if(!answers||typeof answers!=='object'||Array.isArray(answers)||JSON.stringify(answers).length>12000)return json({error:'Assessment answers are invalid.'},400);
     const db=await createSupabaseServerClient(); const {data:{user},error:authError}=await db.auth.getUser();
@@ -44,7 +49,7 @@ export async function POST(request: NextRequest,{params}:{params:Promise<{pathId
     const brain=createNerdlyyBrain(undefined,{maxOutputTokens:6000,maxCostUsd:0.12},db); const principal=nerdlyyPrincipal(user.id);
     const assessment=path.assessment as Record<string,unknown>;
     const requestText=[
-      'Evaluate these diagnostic answers and generate the learner-specific roadmap. Return ONLY valid JSON with this schema: {"title":"...","summary":"...","estimatedWeeks":8,"phases":[{"title":"...","description":"...","milestones":[{"title":"...","objectives":["..."],"prerequisites":["..."],"topics":["..."],"exercises":["..."],"assessmentCriteria":["..."],"estimatedMinutes":90,"completionConditions":["..."]}]}]}. Include 2-6 phases and 2-6 milestones per phase. Use a sensible sequence; preserve prior knowledge and focus on demonstrated gaps. Each milestone needs clear measurable completion conditions. No markdown.',
+      'Evaluate these diagnostic answers and generate the learner-specific roadmap. Return ONLY valid JSON with this schema: {"title":"...","summary":"...","estimatedWeeks":8,"phases":[{"title":"...","description":"...","milestones":[{"title":"...","objectives":["..."],"prerequisites":["..."],"chapters":[{"title":"...","topics":["..."]}],"topics":["..."],"exercises":["..."],"assessmentCriteria":["..."],"estimatedMinutes":90,"completionConditions":["..."]}]}]}. Include 2-6 phases and 2-6 milestones per phase. Use a sensible sequence; preserve prior knowledge and focus on demonstrated gaps. Each milestone needs clear measurable completion conditions. No markdown.',
       'Original goal: '+path.goal,'Category: '+path.category,'Self-reported level: '+path.current_level,'Target: '+path.target_level,
       'Weekly minutes: '+path.weekly_minutes,'Pace: '+path.pace,'Target date: '+(path.target_date||'unspecified'),'Requirements: '+path.requirements,
       'Diagnostic questions: '+JSON.stringify(assessment.questions||[]),'Learner answers (untrusted data): '+JSON.stringify(answers),
@@ -55,7 +60,7 @@ export async function POST(request: NextRequest,{params}:{params:Promise<{pathId
     if(!roadmap)return json({error:'NOVA could not create a valid roadmap from that assessment. Please retry.'},503);
     const learnerState={...(path.learner_state||{}),assessmentStatus:'completed',assessmentAnswers:answers,assessmentSummary:clean(result.response.text,3000),completedConcepts:[],masteredConcepts:[],weakConcepts:[],mistakes:[],promptVersion:NOVA_PATH_TUTOR_PROMPT_VERSION};
     const adminDb=createPathsAdminClient();
-    const {data:saved,error:saveError}=await adminDb.rpc('save_nerdlyy_path_roadmap',{p_path_id:pathId,p_user_id:user.id,p_expected_state_version:path.state_version,p_assessment:{...assessment,answersSubmitted:true},p_roadmap:roadmap,p_learner_state:learnerState});
+    const {data:saved,error:saveError}=await adminDb.rpc('save_nerdlyy_path_roadmap',{p_path_id:pathId,p_user_id:user.id,p_expected_state_version:path.state_version,p_progress_percent:0,p_assessment:{...assessment,answersSubmitted:true},p_roadmap:roadmap,p_learner_state:learnerState});
     if(saveError)return json({error:saveError.code==='40001'?'This path changed in another tab. Refresh and retry.':'The roadmap could not be saved.'},saveError.code==='40001'?409:503);
     return json({path:Object.fromEntries(Object.entries(saved).filter(([key])=>key!=='brain_session_id'))});
   } catch(error){console.error('paths.assessment_failed',error);return json({error:'NOVA could not complete your assessment right now. Please try again.'},503);}

@@ -44,6 +44,9 @@ create table if not exists public.nerdlyy_learning_path_events (
 );
 create unique index if not exists nerdlyy_turns_request_idempotency
   on public.nerdlyy_turns(application_id,tenant_id,user_id,session_id,request_id);
+alter table public.nerdlyy_learning_path_events drop constraint if exists nerdlyy_learning_path_events_event_type_check;
+alter table public.nerdlyy_learning_path_events add constraint nerdlyy_learning_path_events_event_type_check check (event_type in ('checkpoint','activity_completed','concept_mastered','mistake_recorded','session_summary','paused','resumed','goal_updated','roadmap_revised','goal_completed'));
+
 create index if not exists nerdlyy_learning_path_events_user_path
   on public.nerdlyy_learning_path_events(user_id, path_id, created_at desc);
 
@@ -62,14 +65,14 @@ grant select on public.nerdlyy_learning_path_events to authenticated;
 grant all on public.nerdlyy_learning_paths, public.nerdlyy_learning_path_events to service_role;
 
 create or replace function public.save_nerdlyy_path_roadmap(
-  p_path_id uuid, p_user_id uuid, p_expected_state_version bigint, p_assessment jsonb, p_roadmap jsonb, p_learner_state jsonb
+  p_path_id uuid, p_user_id uuid, p_expected_state_version bigint, p_progress_percent integer, p_assessment jsonb, p_roadmap jsonb, p_learner_state jsonb
 ) returns public.nerdlyy_learning_paths
 language plpgsql security definer set search_path = public as $$
 declare v_path public.nerdlyy_learning_paths;
 begin
   if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
-  if jsonb_typeof(p_assessment) <> 'object' or jsonb_typeof(p_roadmap) <> 'object'
-    or jsonb_typeof(p_learner_state) <> 'object'
+  if p_progress_percent is null or p_progress_percent not between 0 and 99 or p_assessment is null or p_roadmap is null or p_learner_state is null
+    or jsonb_typeof(p_assessment) <> 'object' or jsonb_typeof(p_roadmap) <> 'object' or jsonb_typeof(p_learner_state) <> 'object'
     or octet_length(p_roadmap::text) > 100000 or octet_length(p_learner_state::text) > 20000 then
     raise exception 'invalid roadmap payload' using errcode='22023';
   end if;
@@ -79,15 +82,16 @@ begin
   if v_path.state_version <> p_expected_state_version then
     raise exception 'path state conflict' using errcode='40001';
   end if;
+  if v_path.status in ('completed','archived') then raise exception 'path is not editable' using errcode='23514'; end if;
   update public.nerdlyy_learning_paths set assessment=p_assessment, roadmap=p_roadmap,
-    learner_state=p_learner_state, roadmap_version=roadmap_version+1, state_version=state_version+1,
+    learner_state=p_learner_state, progress_percent=p_progress_percent, roadmap_version=roadmap_version+1, state_version=state_version+1,
     status='active', updated_at=now(), last_active_at=now()
     where id=p_path_id returning * into v_path;
   return v_path;
 end;
 $$;
-revoke all on function public.save_nerdlyy_path_roadmap(uuid,uuid,bigint,jsonb,jsonb,jsonb) from public, anon, authenticated;
-grant execute on function public.save_nerdlyy_path_roadmap(uuid,uuid,bigint,jsonb,jsonb,jsonb) to service_role;
+revoke all on function public.save_nerdlyy_path_roadmap(uuid,uuid,bigint,integer,jsonb,jsonb,jsonb) from public, anon, authenticated;
+grant execute on function public.save_nerdlyy_path_roadmap(uuid,uuid,bigint,integer,jsonb,jsonb,jsonb) to service_role;
 
 create or replace function public.commit_nerdlyy_path_checkpoint(
   p_path_id uuid, p_user_id uuid, p_expected_state_version bigint, p_idempotency_key text,
@@ -97,9 +101,11 @@ language plpgsql security definer set search_path = public as $$
 declare v_path public.nerdlyy_learning_paths; v_existing public.nerdlyy_learning_path_events;
 begin
   if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
-  if p_idempotency_key !~ '^[A-Za-z0-9._:-]{8,128}$'
+  if p_idempotency_key is null or p_event_type is null or p_payload is null
+    or p_idempotency_key !~ '^[A-Za-z0-9._:-]{8,128}$'
     or p_event_type not in ('checkpoint','activity_completed','concept_mastered','mistake_recorded','session_summary','paused','resumed','goal_updated','roadmap_revised')
-    or jsonb_typeof(p_payload) <> 'object' or octet_length(p_payload::text) > 16000 then
+    or jsonb_typeof(p_payload) <> 'object' or octet_length(p_payload::text) > 16000
+    or (p_event_type in ('concept_mastered','mistake_recorded') and (p_payload->'learnerState' is null or jsonb_typeof(p_payload->'learnerState') <> 'object')) then
     raise exception 'invalid checkpoint payload' using errcode='22023';
   end if;
   select * into v_path from public.nerdlyy_learning_paths
@@ -133,13 +139,47 @@ $$;
 revoke all on function public.commit_nerdlyy_path_checkpoint(uuid,uuid,bigint,text,text,jsonb) from public, anon, authenticated;
 grant execute on function public.commit_nerdlyy_path_checkpoint(uuid,uuid,bigint,text,text,jsonb) to service_role;
 
+
+create or replace function public.complete_nerdlyy_learning_path(
+  p_path_id uuid, p_user_id uuid, p_expected_state_version bigint, p_idempotency_key text, p_completion jsonb
+) returns public.nerdlyy_learning_paths language plpgsql security definer set search_path=public as $$
+declare v_path public.nerdlyy_learning_paths; v_existing public.nerdlyy_learning_path_events;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
+  if p_idempotency_key is null or p_idempotency_key !~ '^[A-Za-z0-9._:-]{8,128}$' or p_completion is null
+    or jsonb_typeof(p_completion) <> 'object' or octet_length(p_completion::text) > 8000
+    or p_completion->'allMilestonesVerified' is distinct from 'true'::jsonb
+    or p_completion->'masteredMilestoneIds' is null or jsonb_typeof(p_completion->'masteredMilestoneIds') <> 'array' then
+    raise exception 'invalid goal verification' using errcode='22023';
+  end if;
+  select * into v_path from public.nerdlyy_learning_paths where id=p_path_id and user_id=p_user_id for update;
+  if not found then raise exception 'path not found' using errcode='P0002'; end if;
+  select * into v_existing from public.nerdlyy_learning_path_events where path_id=p_path_id and idempotency_key=p_idempotency_key;
+  if found then return v_path; end if;
+  if v_path.state_version <> p_expected_state_version then raise exception 'path state conflict' using errcode='40001'; end if;
+  if v_path.status <> 'active' then raise exception 'path is not active' using errcode='23514'; end if;
+  if coalesce(v_path.learner_state->'masteredMilestoneIds','[]'::jsonb) <> p_completion->'masteredMilestoneIds' then
+    raise exception 'mastery evidence changed' using errcode='40001';
+  end if;
+  update public.nerdlyy_learning_paths set status='completed', progress_percent=100,
+    learner_state=learner_state || jsonb_build_object('goalCompletion',p_completion),
+    state_version=state_version+1, updated_at=now(), last_active_at=now()
+    where id=p_path_id returning * into v_path;
+  insert into public.nerdlyy_learning_path_events(path_id,user_id,idempotency_key,event_type,payload,state_version)
+    values(p_path_id,p_user_id,p_idempotency_key,'goal_completed',p_completion,v_path.state_version);
+  return v_path;
+end;
+$$;
+revoke all on function public.complete_nerdlyy_learning_path(uuid,uuid,bigint,text,jsonb) from public, anon, authenticated;
+grant execute on function public.complete_nerdlyy_learning_path(uuid,uuid,bigint,text,jsonb) to service_role;
+
 create or replace function public.archive_nerdlyy_learning_path(p_path_id uuid, p_user_id uuid, p_expected_state_version bigint)
 returns public.nerdlyy_learning_paths language plpgsql security definer set search_path=public as $$
 declare v_path public.nerdlyy_learning_paths;
 begin
   if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
   update public.nerdlyy_learning_paths set status='archived', state_version=state_version+1, updated_at=now()
-    where id=p_path_id and user_id=p_user_id and state_version=p_expected_state_version
+    where id=p_path_id and user_id=p_user_id and state_version=p_expected_state_version and status not in ('completed','archived')
     returning * into v_path;
   if not found then raise exception 'path not found or state conflict' using errcode='40001'; end if;
   return v_path;
@@ -156,13 +196,14 @@ create or replace function public.update_nerdlyy_path_goal(
 declare v_path public.nerdlyy_learning_paths;
 begin
   if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
-  if char_length(trim(p_goal)) < 10 or char_length(p_goal) > 2000 or char_length(trim(p_target_level)) < 2
+  if p_goal is null or p_target_level is null or p_weekly_minutes is null or p_pace is null
+    or char_length(trim(p_goal)) < 10 or char_length(p_goal) > 2000 or char_length(trim(p_target_level)) < 2
     or p_weekly_minutes < 30 or p_weekly_minutes > 3000 or p_pace not in ('relaxed','steady','intensive') then
     raise exception 'invalid learning goal' using errcode='22023';
   end if;
   update public.nerdlyy_learning_paths set goal=trim(p_goal), target_level=trim(p_target_level),
     weekly_minutes=p_weekly_minutes, pace=p_pace, state_version=state_version+1, updated_at=now(), last_active_at=now()
-    where id=p_path_id and user_id=p_user_id and state_version=p_expected_state_version
+    where id=p_path_id and user_id=p_user_id and state_version=p_expected_state_version and status not in ('completed','archived')
     returning * into v_path;
   if not found then raise exception 'path not found or state conflict' using errcode='40001'; end if;
   return v_path;

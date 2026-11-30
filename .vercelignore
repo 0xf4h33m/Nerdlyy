@@ -3,6 +3,7 @@
 !web/frontend/.env.example
 **/node_modules/
 **/.next/
+**/.next-*/
 **/.next-stale-*/
 **/.vercel/
 **/.playwright-mcp/

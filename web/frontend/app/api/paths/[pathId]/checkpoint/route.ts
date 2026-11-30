@@ -2,12 +2,13 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../../../src/lib/supabase/server';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
+import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime='nodejs'; export const dynamic='force-dynamic';
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:string}>}) {
   if(!isSameOriginRequest(request))return json({error:'Cross-origin requests are not allowed.'},403);
   try {
-    const {pathId}=await params; const body:unknown=await request.json();
+    const {pathId}=await params; const parsed=await readPathsJson(request,20000);if(!parsed.ok)return json({error:parsed.error},parsed.status);const body=parsed.value;
     if(!/^[0-9a-f-]{36}$/i.test(pathId)||!body||typeof body!=='object'||Array.isArray(body))return json({error:'Invalid checkpoint.'},400);
     const v=body as Record<string,unknown>; const version=Number(v.stateVersion); const key=typeof v.idempotencyKey==='string'?v.idempotencyKey:crypto.randomUUID();
     const type='checkpoint';

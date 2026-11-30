@@ -4,6 +4,7 @@ import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../../../src/server/
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { NOVA_PATH_TUTOR_SYSTEM_PROMPT, NOVA_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/nova-path-tutor-prompt';
+import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime='nodejs'; export const dynamic='force-dynamic'; export const maxDuration=60;
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 const clean=(v:unknown,n:number)=>typeof v==='string'?v.trim().slice(0,n):'';
@@ -11,7 +12,7 @@ function parse(value:string):Record<string,unknown>|null{const a=value.indexOf('
 export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:string}>}){
   if(!isSameOriginRequest(request))return json({error:'Cross-origin requests are not allowed.'},403);
   try{
-    const {pathId}=await params;const body:unknown=await request.json();
+    const {pathId}=await params;const parsed=await readPathsJson(request,9000);if(!parsed.ok)return json({error:parsed.error},parsed.status);const body=parsed.value;
     if(!/^[0-9a-f-]{36}$/i.test(pathId)||!body||typeof body!=='object'||Array.isArray(body))return json({error:'Invalid mastery submission.'},400);
     const value=body as Record<string,unknown>;const milestoneId=clean(value.milestoneId,80);const evidence=clean(value.evidence,6000);
     if(!/^[A-Za-z0-9_-]{2,80}$/.test(milestoneId)||evidence.length<20)return json({error:'Provide a milestone and at least 20 characters of learning evidence.'},400);
@@ -42,14 +43,29 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
     const review=parse(result.response.text);
     if(!review||typeof review.passed!=='boolean')return json({error:'NOVA could not reliably assess that evidence. Please try again.'},503);
     const feedback=clean(review.feedback,1200)||'Please add more reasoning or a practical example.';
-    if(!review.passed)return json({passed:false,feedback,weakConcepts:Array.isArray(review.weakConcepts)?review.weakConcepts.filter((x):x is string=>typeof x==='string').slice(0,8):[]});
+    const reviewedWeak=Array.isArray(review.weakConcepts)?review.weakConcepts.filter((x):x is string=>typeof x==='string').map(x=>x.slice(0,160)).slice(0,8):[];
+    if(!review.passed){
+      const mistakes=Array.isArray(oldState.mistakes)?oldState.mistakes.slice(-19):[];
+      const learnerState={weakConcepts:[...new Set([...(Array.isArray(oldState.weakConcepts)?oldState.weakConcepts.filter((x):x is string=>typeof x==='string'):[]),...reviewedWeak])].slice(0,30),
+        mistakes:[...mistakes,{milestoneId,recordedAt:new Date().toISOString(),misconception:clean(review.misconception,400),feedback:feedback.slice(0,400)}]};
+      const adminDb=createPathsAdminClient();
+      const {data:saved,error:saveError}=await adminDb.rpc('commit_nerdlyy_path_checkpoint',{
+        p_path_id:pathId,p_user_id:user.id,p_expected_state_version:path.state_version,
+        p_idempotency_key:'mistake-'+crypto.randomUUID(),p_event_type:'mistake_recorded',
+        p_payload:{checkpoint:{lastMasteryAttempt:milestoneId,reviewedAt:new Date().toISOString()},learnerState},
+      });
+      if(saveError)return json({error:saveError.code==='40001'?'Your path changed on another device. Refresh before retrying.':'Your learning feedback could not be synchronized.'},saveError.code==='40001'?409:503);
+      return json({passed:false,feedback,weakConcepts:reviewedWeak,path:Object.fromEntries(Object.entries(saved).filter(([key])=>key!=='brain_session_id'))});
+    }
     const masteredIds=[...new Set([...already,milestoneId])];
     const progressPercent=Math.min(99,Math.floor(masteredIds.length/Math.max(1,milestones.length)*100));
     const masteryEvidence=Array.isArray(oldState.masteryEvidence)?oldState.masteryEvidence.slice(-8):[];
     const learnerState={
       masteredMilestoneIds:masteredIds,
+      masteredConcepts:[...new Set([...(Array.isArray(oldState.masteredConcepts)?oldState.masteredConcepts.filter((x):x is string=>typeof x==='string'):[]),milestone.title,...(Array.isArray(review.verifiedConcepts)?review.verifiedConcepts.filter((x):x is string=>typeof x==='string').map(x=>x.slice(0,160)):[])])].slice(0,100),
+      completedConcepts:[...new Set([...(Array.isArray(oldState.completedConcepts)?oldState.completedConcepts.filter((x):x is string=>typeof x==='string'):[]),...(Array.isArray(review.verifiedConcepts)?review.verifiedConcepts.filter((x):x is string=>typeof x==='string').map(x=>x.slice(0,160)):[])])].slice(0,100),
       masteryEvidence:[...masteryEvidence,{milestoneId,verifiedAt:new Date().toISOString(),feedback:feedback.slice(0,600),evidenceSummary:evidence.slice(0,240)}],
-      weakConcepts:Array.isArray(review.weakConcepts)?review.weakConcepts.filter((x):x is string=>typeof x==='string').slice(0,20):oldState.weakConcepts||[],
+      weakConcepts:reviewedWeak.length?reviewedWeak:oldState.weakConcepts||[],
       lastVerifiedMilestone:milestoneId,
     };
     const adminDb=createPathsAdminClient();

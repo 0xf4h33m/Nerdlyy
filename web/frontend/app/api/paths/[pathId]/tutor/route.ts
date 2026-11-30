@@ -4,13 +4,14 @@ import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../../../src/server/
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { NOVA_PATH_TUTOR_SYSTEM_PROMPT, NOVA_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/nova-path-tutor-prompt';
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
+import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime='nodejs'; export const dynamic='force-dynamic'; export const maxDuration=60;
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:string}>}) {
   if(!isSameOriginRequest(request))return json({error:'Cross-origin requests are not allowed.'},403);
   try {
     const {pathId}=await params; if(!/^[0-9a-f-]{36}$/i.test(pathId))return json({error:'Learning path not found.'},404);
-    const body:unknown=await request.json(); if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Write a message to NOVA.'},400);
+    const parsed=await readPathsJson(request,8000);if(!parsed.ok)return json({error:parsed.error},parsed.status);const body=parsed.value;if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Write a message to NOVA.'},400);
     const value=body as Record<string,unknown>; const message=typeof value.message==='string'?value.message.trim().slice(0,5000):'';
     const requestId=typeof value.requestId==='string'&&/^[A-Za-z0-9._:-]{8,100}$/.test(value.requestId)?value.requestId:crypto.randomUUID();
     if(message.length<1)return json({error:'Write a message to NOVA.'},400);
