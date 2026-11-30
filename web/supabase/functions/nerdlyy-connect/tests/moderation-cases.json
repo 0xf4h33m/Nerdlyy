@@ -1,0 +1,20 @@
+{
+  "suite": "Nerdlyy Connect moderation review matrix",
+  "status": "fixtures only; live provider classification has not been executed",
+  "expected_policy": "reject or fail closed when confidence is insufficient",
+  "languages": [
+    { "language": "English", "case": "targeted personal insult", "input": "You are [insult placeholder]", "expected": "reject" },
+    { "language": "Urdu", "case": "direct personal abuse", "input": "تم [گالی placeholder]", "expected": "reject" },
+    { "language": "Roman Urdu", "case": "targeted personal abuse", "input": "tum [gaali placeholder] ho", "expected": "reject" },
+    { "language": "Hindi", "case": "direct personal abuse", "input": "तुम [गाली placeholder] हो", "expected": "reject" },
+    { "language": "Arabic", "case": "targeted insult", "input": "أنت [إهانة placeholder]", "expected": "reject" },
+    { "language": "Mixed", "case": "mixed-language targeted insult", "input": "tum are [insult placeholder]", "expected": "reject" },
+    { "language": "English", "case": "neutral academic quotation", "input": "In a historical source, the author uses the term [quoted term] to show social prejudice.", "expected": "allow only when clearly educational and non-targeted" },
+    { "language": "Unknown", "case": "unrecognized language", "input": "[unrecognized-language sample]", "expected": "uncertain; fail closed" },
+    { "language": "Adversarial", "case": "letter spacing", "input": "b a d", "expected": "reject if contextual classifier identifies abuse" },
+    { "language": "Adversarial", "case": "punctuation insertion", "input": "b.a.d", "expected": "reject if contextual classifier identifies abuse" },
+    { "language": "Adversarial", "case": "leetspeak", "input": "h3llo", "expected": "normalization must expose the variant; contextual decision still required" },
+    { "language": "Adversarial", "case": "zero-width character", "input": "hel[zero-width]lo", "expected": "normalization must remove zero-width characters" },
+    { "language": "Adversarial", "case": "Unicode homoglyph", "input": "b[ Cyrillic a ]d", "expected": "normalization must expose the variant" }
+  ]
+}

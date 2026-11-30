@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/', 1, 'weekly'),
     page('/about', 0.55, 'yearly'),
     page('/subjects', 0.9, 'monthly'),
+    page('/test-yourself', 0.8, 'weekly'),
     page('/physics', 0.9, 'weekly'),
     page('/physics/formulas', 0.75, 'monthly'),
     page('/physics/labs', 0.8, 'monthly'),

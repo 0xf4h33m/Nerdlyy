@@ -108,6 +108,39 @@ describe('safe SVG rendering', () => {
     expect(fallback).toContain('fill="#ff785d"');
   });
 
+  it('renders only host-resolved same-origin approved educational images', () => {
+    const imageScene = {
+      version: '1', kind: 'image', width: 640, height: 420, assetId: 'edu-phys-wave-anatomy',
+      fit: 'contain',
+    } as const;
+    const resolved = renderSceneToSvg(imageScene, {
+      theme: 'dark',
+      resolveImageAsset: (assetId) => assetId === 'edu-phys-wave-anatomy' ? '/_next/static/media/wave.svg' : undefined,
+    });
+    expect(resolved).toContain('<image');
+    expect(resolved).toContain('href="/_next/static/media/wave.svg"');
+    const blocked = renderSceneToSvg(imageScene, {
+      theme: 'dark',
+      resolveImageAsset: () => 'https://untrusted.example/image.svg',
+    });
+    expect(blocked).not.toContain('https://untrusted.example');
+    expect(blocked).toContain('Approved teaching image unavailable');
+  });
+
+  it('renders dark-board SVGs with a navy surface and readable contrast for authored dark colours', () => {
+    const darkSvg = renderSceneToSvg({
+      ...diagram,
+      elements: [
+        { type: 'text', point: { x: 24, y: 40 }, text: 'Readable label', color: '#111111', size: 20 },
+        { type: 'line', from: { x: 30, y: 80 }, to: { x: 300, y: 80 }, color: '#24384b', width: 3 },
+      ],
+    }, { theme: 'dark' });
+    expect(darkSvg).toContain('fill="#142337"');
+    expect(darkSvg).not.toContain('fill="#111111"');
+    expect(darkSvg).not.toContain('stroke="#24384b"');
+    expect(darkSvg).toContain('<text');
+  });
+
   it('renders a deterministic simulation frame and a bounded diagram', () => {
     expect(renderSceneToSvg(simulation, { time: 1 })).toContain('data-body="ball"');
     const bounded = { ...diagram, elements: Array.from({ length: 500 }, () => ({

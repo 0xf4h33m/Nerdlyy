@@ -21,7 +21,7 @@ export async function GET() {
     const { supabase, user } = await currentUser();
     if (!user) return response({ error: 'Sign in to view your profile.' }, 401);
     const { data, error } = await supabase.from('nerdlyy_profiles')
-      .select('display_name,grade_level,preferred_language,avatar_url,updated_at')
+      .select('display_name,grade_level,preferred_language,avatar_url,bio,interests,accent_color,profile_style,avatar_shape,updated_at')
       .eq('user_id', user.id).maybeSingle();
     if (error) throw error;
     return response({ profile: data ?? {
@@ -29,6 +29,7 @@ export async function GET() {
       grade_level: '',
       preferred_language: '',
       avatar_url: typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : (typeof user.user_metadata?.picture === 'string' ? user.user_metadata.picture : null),
+      bio: '', interests: [], accent_color: 'blue', profile_style: 'aurora', avatar_shape: 'rounded',
       updated_at: null,
     } });
   } catch (error) {
@@ -56,8 +57,17 @@ export async function PATCH(request: NextRequest) {
     const displayName = typeof value.displayName === 'string' ? value.displayName.trim() : null;
     const gradeLevel = typeof value.gradeLevel === 'string' ? value.gradeLevel.trim() : null;
     const preferredLanguage = typeof value.preferredLanguage === 'string' ? value.preferredLanguage.trim() : null;
+    const bio = typeof value.bio === 'string' ? value.bio.trim() : null;
+    const interests = Array.isArray(value.interests) && value.interests.every((item) => typeof item === 'string') ? value.interests.map((item: string) => item.trim()).filter(Boolean) : null;
+    const accentColor = value.accentColor;
+    const profileStyle = value.profileStyle;
+    const avatarShape = value.avatarShape;
     if (displayName === null || gradeLevel === null || preferredLanguage === null
       || displayName.length > 80 || gradeLevel.length > 60 || preferredLanguage.length > 35
+      || bio === null || bio.length > 180 || interests === null || interests.length > 8 || interests.some((item: string) => item.length > 32)
+      || !['blue', 'orange', 'violet', 'mint', 'rose'].includes(String(accentColor))
+      || !['aurora', 'midnight', 'minimal'].includes(String(profileStyle))
+      || !['rounded', 'circle', 'square'].includes(String(avatarShape))
       || (preferredLanguage !== '' && !/^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/iu.test(preferredLanguage))) {
       return response({ error: 'Check the name, learning level, and language code, then try again.' }, 400);
     }
@@ -66,9 +76,10 @@ export async function PATCH(request: NextRequest) {
       display_name: displayName,
       grade_level: gradeLevel,
       preferred_language: preferredLanguage,
+      bio, interests, accent_color: accentColor, profile_style: profileStyle, avatar_shape: avatarShape,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' })
-      .select('display_name,grade_level,preferred_language,avatar_url,updated_at').single();
+      .select('display_name,grade_level,preferred_language,avatar_url,bio,interests,accent_color,profile_style,avatar_shape,updated_at').single();
     if (error) throw error;
     return response({ profile: data });
   } catch (error) {

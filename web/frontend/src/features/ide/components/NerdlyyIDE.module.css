@@ -2890,3 +2890,256 @@
     overflow-y: auto;
   }
 }
+
+
+/* Alignment pass: a predictable, shrink-safe IDE workbench at every width. */
+.ideShell,
+.ideShell * {
+  box-sizing: border-box;
+}
+
+.ideShell {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ideToolbar {
+  min-width: 0;
+  min-height: 3.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  overflow: visible;
+}
+
+.ideToolbar .toolbarGroup,
+.ideToolbar .toolbarGroup:first-child,
+.ideToolbar .toolbarGroup + .toolbarGroup {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ideToolbar .toolbarGroup:first-child {
+  flex: 1 1 18rem;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+
+.ideToolbar .editorSettings,
+.ideToolbar .settingsTrigger {
+  flex: 0 0 auto;
+}
+
+.workspaceGrid {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 42px minmax(0, 218px) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.workspaceGridExplorerClosed {
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+
+.activityBar,
+.explorerPane,
+.editorPane,
+.editorCanvas,
+.splitEditorPane,
+.editorHost {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.editorPane {
+  width: 100%;
+  overflow: hidden;
+}
+
+.editorCanvas {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editorCanvas > .editorHost {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.editorCanvasSplit > .editorHost,
+.editorCanvasSplit > .splitEditorPane {
+  flex: 1 1 50%;
+  width: 50%;
+  min-width: 0;
+}
+
+.splitEditorPane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-left: 1px solid var(--color-border-inverse);
+}
+
+.splitEditorHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.splitEditorHeader > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.splitEditorHeader select {
+  min-width: 0;
+  max-width: 45%;
+}
+
+.terminalHeader {
+  min-width: 0;
+  align-items: center;
+}
+
+.terminalTabs,
+.terminalActions {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.terminalResize {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.statusBar {
+  min-width: 0;
+  align-items: center;
+}
+
+.statusItem {
+  min-width: 0;
+}
+
+@media (max-width: 1050px) {
+  .workspaceGrid {
+    grid-template-columns: 42px minmax(0, 190px) minmax(0, 1fr);
+  }
+
+  .workspaceGridExplorerClosed {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .ideToolbar .toolbarGroup:first-child,
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--color-border-inverse);
+  }
+}
+
+@media (max-width: 760px) {
+  .ideToolbar {
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: 0.5rem;
+  }
+
+  .ideToolbar .toolbarGroup,
+  .ideToolbar .toolbarGroup:first-child,
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    width: 100%;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    padding-top: 0.3rem;
+    border-top: 1px solid var(--color-border-inverse);
+  }
+
+  .workspaceGrid,
+  .workspaceGridExplorerClosed {
+    grid-template-columns: 38px minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .workspaceGrid > .explorerPane {
+    grid-column: 2;
+    grid-row: 2;
+    max-height: 13rem;
+    overflow: auto;
+    border-top: 1px solid var(--color-border-inverse);
+    border-right: 0;
+  }
+
+  .workspaceGrid > .editorPane {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .editorCanvasSplit {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .editorCanvasSplit > .editorHost,
+  .editorCanvasSplit > .splitEditorPane {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 22rem;
+  }
+
+  .splitEditorPane {
+    border-top: 1px solid var(--color-border-inverse);
+    border-left: 0;
+  }
+
+  .terminalHeader {
+    align-items: flex-start;
+  }
+
+  .terminalTabs,
+  .terminalActions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .ideToolbar .toolbarGroup {
+    gap: 0.2rem;
+  }
+
+  .ideToolbar :global(button) {
+    padding-inline: 0.48rem;
+  }
+
+  .terminalTab {
+    padding-inline: 0.45rem;
+    font-size: 0.64rem;
+  }
+
+  .statusBar {
+    gap: 0.35rem 0.6rem;
+  }
+}

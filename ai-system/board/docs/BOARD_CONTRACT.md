@@ -14,6 +14,12 @@ Events use `version: "1"`, monotonic local revision numbers, and typed `board.*`
 
 ## Brain and Renderer boundaries
 
-`presentationFromBrainResponse()` maps known BrainResponse v2/v3 text blocks and validates BrainResponse v3 visual protocol v1 scenes into one board step; it does not validate or rewrite Brain's educational reasoning. Render instructions are supplied as a `visual` block with `renderer: "nerdlyy-renderer-v1"` and a scene value. A host-provided adapter receives the already-connected content element and scene value; the adapter must call Renderer validation before display and return cleanup when it owns resources. Missing or failing adapters leave the rest of the lesson available.
+`presentationFromBrainResponse()` maps BrainResponse v3 text blocks and its versioned visual presentation into one board step; it does not validate or rewrite Brain's educational reasoning. Visual instructions are carried in response.presentation.visuals using visual protocol v1. The host adapter receives the connected content element and scene value, validates the scene through Renderer before display, and returns cleanup when it owns resources. Missing or failing adapters leave the rest of the lesson available.
 
-The current Brain v2 response schema has no first-class visual block. Until its canonical protocol is versioned with Renderer and Text, hosts must add visual blocks through a separately validated adapter path. The board cannot consume incomplete JSON fragments; streaming hosts append only complete validated blocks.
+The board cannot consume incomplete JSON fragments; streaming hosts append only complete validated blocks. The immersive classroom host uses the same Brain visual protocol and supplies the approved asset resolver for static educational images.
+
+## Approved teaching images and classroom theme
+
+Visual protocol v1 also accepts an image scene containing an approved asset ID, optional title/background, dimensions, and fit (contain or cover). The host must resolve that ID through its local approved-asset registry; model output never supplies a URL or filesystem path. The SVG renderer emits an image element only for a host-resolved same-origin static asset and otherwise displays a safe unavailable placeholder. Canvas2D-only adapters intentionally reject image scenes; use the SVG adapter for the classroom board.
+
+The immersive classroom board uses a deep-navy surface with high-contrast body, heading, equation, code, and emphasis colours. SVG diagrams receive a dark-board theme that raises low-contrast authored strokes and labels. Text and visual cards are clipped to the board's content viewport; text pagination measures the same typography used for drawing and does not shrink long lessons to force them onto one page.

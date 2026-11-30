@@ -46,7 +46,7 @@ export const nerdlyyGuestPrincipal = (requestId: string): Principal => ({
 
 export function createNerdlyyBrain(
   publish?: (event: BrainEvent) => Promise<void>,
-  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean } = {},
+  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number } = {},
   db?: BrainDb,
 ): Brain {
   const groqKey = process.env.GROQ_API_KEY?.trim();
@@ -145,8 +145,8 @@ export function createNerdlyyBrain(
         timeoutMs: brainTimeoutMs,
         providerAttemptTimeoutMs: Math.min(providerAttemptTimeoutMs, brainTimeoutMs),
         maxInputTokens: Number(process.env.BRAIN_MAX_INPUT_TOKENS || 12_000),
-        maxOutputTokens: Number(process.env.BRAIN_MAX_OUTPUT_TOKENS || 1_400),
-        maxCostUsd: Number(process.env.BRAIN_MAX_COST_USD || 0.05),
+        maxOutputTokens: options.maxOutputTokens ?? Number(process.env.BRAIN_MAX_OUTPUT_TOKENS || 1_400),
+        maxCostUsd: options.maxCostUsd ?? Number(process.env.BRAIN_MAX_COST_USD || 0.05),
         inputUsdPerMillionTokens: Number(process.env.BRAIN_INPUT_USD_PER_MILLION || 1),
         outputUsdPerMillionTokens: Number(process.env.BRAIN_OUTPUT_USD_PER_MILLION || 4),
         maxRetries: 0,

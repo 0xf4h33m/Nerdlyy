@@ -64,7 +64,7 @@ export const siteStructuredData = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       name: 'Nerdlyy',
-      alternateName: 'nerdlyy.vercel.app',
+      alternateName: 'Nerdlyy Learning',
       url: SITE_URL + '/',
       inLanguage: 'en-PK',
       publisher: { '@id': `${SITE_URL}/#organization` },

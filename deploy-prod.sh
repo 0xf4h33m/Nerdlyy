@@ -150,6 +150,41 @@ log "Fresh output verified: $static_file_count static files · $function_count f
 # Keep local .env files out of the prebuilt function manifests before upload.
 node "$frontend_root/scripts/sanitize-vercel-traces.mjs"
 
+# Publish the exact source tree that produced the verified production artifact.
+# This runs only after a successful fresh build, and before Vercel deployment;
+# if GitHub rejects the push, do not deploy code that is not backed up remotely.
+command -v git >/dev/null 2>&1 || fail "Git is not installed; cannot publish source to GitHub."
+git -C "$project_root" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "The project is not a Git repository."
+branch="$(git -C "$project_root" symbolic-ref --quiet --short HEAD)" || fail "Git is in detached-HEAD state; refusing an automatic push."
+[[ -n "$branch" ]] || fail "Could not determine the current Git branch."
+git -C "$project_root" remote get-url origin >/dev/null 2>&1 || fail "Git remote 'origin' is not configured."
+
+log "Staging the current Nerdlyy source tree for GitHub."
+git -C "$project_root" add --all
+
+# Never commit local environment files, private keys, or common credential files,
+# even if a future .gitignore change accidentally stops excluding them.
+unsafe_staged_paths="$(git -C "$project_root" diff --cached --name-only --diff-filter=ACMR | grep -Ei '(^|/)(\.env($|\.)|id_(rsa|dsa|ecdsa|ed25519)$|[^/]*(secret|credential|private[-_]?key)[^/]*$)|\.(pem|p12|pfx|key)$' | grep -Eiv '(^|/)\.env\.example$' || true)"
+[[ -z "$unsafe_staged_paths" ]] || {
+  printf '[deploy] Refusing to commit potentially sensitive files:\n%s\n' "$unsafe_staged_paths" >&2
+  fail "Remove sensitive files from the Git index and review .gitignore before deploying."
+}
+
+git -C "$project_root" diff --cached --check || fail "Staged changes contain whitespace errors; fix them before deploying."
+if ! git -C "$project_root" diff --cached --quiet; then
+  commit_message="Deploy Nerdlyy: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+  log "Creating Git commit: $commit_message"
+  git -C "$project_root" -c core.hooksPath=/dev/null commit -m "$commit_message" || fail "Git commit failed. No production deployment was uploaded."
+else
+  log "No source changes to commit; pushing the current commit."
+fi
+
+log "Pushing $branch to GitHub (origin)."
+git -C "$project_root" push -u origin "$branch" || fail "GitHub push failed. Production deployment cancelled; resolve Git authentication or branch conflicts and retry."
+
+pushed_sha="$(git -C "$project_root" rev-parse --short HEAD)"
+log "GitHub push verified locally at $pushed_sha."
+
 # --force guarantees a new deployment is created from this just-built output,
 # even if Vercel considers its content identical to a previous deployment.
 log "Uploading this fresh build to Production."

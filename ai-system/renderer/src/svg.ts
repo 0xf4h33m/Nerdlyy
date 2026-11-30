@@ -1,21 +1,43 @@
-import type { DiagramElement, DiagramScene, GraphScene, SimulationScene, ThreeScene } from './contracts.js';
+import type { DiagramElement, DiagramScene, GraphScene, ImageScene, SimulationScene, ThreeScene } from './contracts.js';
 import { graphPlotArea, graphToPixel, sampleGraph } from './graph.js';
 import { simulateAt } from './simulation.js';
 import { validateVisualScene } from './validation.js';
 import { RendererError } from './errors.js';
 
-export interface SvgRenderOptions { readonly time?: number }
+export interface SvgRenderOptions { readonly time?: number; readonly theme?: 'light' | 'dark'; readonly resolveImageAsset?: (assetId: string) => string | undefined }
 
 export function renderSceneToSvg(value: unknown, options: SvgRenderOptions = {}): string {
   const scene = validateVisualScene(value);
-  const content = scene.kind === 'diagram' ? renderDiagram(scene)
-    : scene.kind === 'graph' ? renderGraph(scene)
-      : scene.kind === 'simulation' ? renderSimulation(scene, options.time ?? 0)
-        : renderThreeFallback(scene);
-  const title = scene.title ? `<title>${escapeXml(scene.title)}</title>` : '';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${scene.width}" height="${scene.height}" viewBox="0 0 ${scene.width} ${scene.height}" role="img"${scene.title ? ` aria-label="${escapeXml(scene.title)}"` : ''}>${title}<rect width="100%" height="100%" fill="${scene.background ?? '#ffffff'}"/>${content}</svg>`;
-  if (svg.length > 2_000_000) throw new RendererError('RESOURCE_LIMIT', 'SVG output exceeds the 2 MB safety limit.');
-  return svg;
+  const content = scene.kind === 'image' ? renderImage(scene, options.resolveImageAsset)
+    : scene.kind === 'diagram' ? renderDiagram(scene)
+      : scene.kind === 'graph' ? renderGraph(scene)
+        : scene.kind === 'simulation' ? renderSimulation(scene, options.time ?? 0)
+          : renderThreeFallback(scene);
+  const title = scene.title ? '<title>' + escapeXml(scene.title) + '</title>' : '';
+  const dark = options.theme === 'dark';
+  const background = dark ? '#142337' : scene.background ?? '#ffffff';
+  const aria = scene.title ? ' aria-label="' + escapeXml(scene.title) + '"' : '';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + scene.width
+    + '" height="' + scene.height + '" viewBox="0 0 ' + scene.width + ' ' + scene.height
+    + '" role="img"' + aria + '>' + title + '<rect width="100%" height="100%" fill="'
+    + background + '"/>' + content + '</svg>';
+  const themedSvg = dark ? enforceDarkSvgContrast(svg, background) : svg;
+  if (themedSvg.length > 2_000_000) throw new RendererError('RESOURCE_LIMIT', 'SVG output exceeds the 2 MB safety limit.');
+  return themedSvg;
+}
+
+
+function renderImage(scene: ImageScene, resolveImageAsset?: (assetId: string) => string | undefined): string {
+  const source = resolveImageAsset?.(scene.assetId);
+  // Asset URLs must be same-origin static imports supplied by the host allowlist.
+  // Never accept remote URLs, protocol-relative URLs, data URLs, or arbitrary paths.
+  if (!source || !source.startsWith('/') || source.startsWith('//') || source.includes('\\')) {
+    return '<text x="' + scene.width / 2 + '" y="' + scene.height / 2
+      + '" fill="#dbe7f5" font-size="18" text-anchor="middle">Approved teaching image unavailable</text>';
+  }
+  const preserve = scene.fit === 'cover' ? 'xMidYMid slice' : 'xMidYMid meet';
+  return '<image x="0" y="0" width="' + scene.width + '" height="' + scene.height
+    + '" href="' + escapeXml(source) + '" preserveAspectRatio="' + preserve + '"/>';
 }
 
 function renderDiagram(scene: DiagramScene): string {
@@ -112,4 +134,39 @@ export function escapeXml(text: string): string {
 
 function formatTick(value: number): string {
   return Number(value.toPrecision(3)).toString();
+}
+
+
+/** Raises low-contrast authored SVG colours for the dark classroom board without changing hue. */
+function enforceDarkSvgContrast(svg: string, background: string): string {
+  const backgroundLuminance = relativeLuminance(background);
+  const minimumRatio = 4.5;
+  const cache = new Map<string, string>();
+  return svg.replace(/#[0-9a-f]{6}/giu, (hex) => {
+    const normalized = hex.toLowerCase();
+    if (normalized === background.toLowerCase()) return hex;
+    const cached = cache.get(normalized);
+    if (cached) return cached;
+    const rgb = [1, 3, 5].map((offset) => Number.parseInt(normalized.slice(offset, offset + 2), 16));
+    let result = normalized;
+    for (let blend = 0; blend <= 0.95; blend += 0.05) {
+      const adjusted = rgb.map((channel) => Math.round(channel + (255 - channel) * blend));
+      const candidate = '#' + adjusted.map((channel) => channel.toString(16).padStart(2, '0')).join('');
+      const luminance = relativeLuminance(candidate);
+      const ratio = (Math.max(luminance, backgroundLuminance) + 0.05)
+        / (Math.min(luminance, backgroundLuminance) + 0.05);
+      if (ratio >= minimumRatio) {
+        result = candidate;
+        break;
+      }
+    }
+    cache.set(normalized, result);
+    return result;
+  });
+}
+
+function relativeLuminance(hex: string): number {
+  const channels = [1, 3, 5].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255)
+    .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return channels[0]! * 0.2126 + channels[1]! * 0.7152 + channels[2]! * 0.0722;
 }

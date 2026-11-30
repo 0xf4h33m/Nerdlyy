@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, Sigma, Swords, Trophy, UserRound, X } from 'lucide-react';
+import { ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Trophy, UserRound, UsersRound, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -81,6 +81,7 @@ export function SiteHeader() {
   const sidebarHidden = useSyncExternalStore(subscribeSidebar, getSidebarSnapshot, getServerSidebarSnapshot);
   const [scrolled, setScrolled] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -138,7 +139,19 @@ export function SiteHeader() {
         currentUserRef.current = user ?? null;
         setAvatarFailed(false);
         setAccount(user ? accountFrom(user) : null);
-        if (user) void syncProfile(user);
+        setIsAdmin(false);
+        if (user) {
+          void syncProfile(user);
+          const userId = user.id;
+          void fetch('/api/admin/access', { cache: 'no-store' })
+            .then(async (response) => response.ok ? await response.json() as { isAdmin?: boolean } : { isAdmin: false })
+            .then((result) => {
+              if (active && currentUserRef.current?.id === userId) setIsAdmin(result.isAdmin === true);
+            })
+            .catch(() => {
+              if (active && currentUserRef.current?.id === userId) setIsAdmin(false);
+            });
+        }
       };
 
       void supabase.auth.getSession().then(({ data }) => {
@@ -246,7 +259,7 @@ export function SiteHeader() {
 
   // Profile actions live in the top-right account control, not in the sidebar list.
   const navigation = primaryNavigation;
-  const navigationIcons = [House, BookOpen, Code2, Swords, Trophy, LayoutDashboard, DoorOpen, Info];
+  const navigationIcons = [House, BookOpen, Code2, Swords, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
 
   const switchSubject = (target: SubjectId) => {
     const destination = getSubjectSwitchHref(pathname, target);
@@ -433,6 +446,12 @@ export function SiteHeader() {
                     <Settings aria-hidden="true" />
                     Settings
                   </Link>
+                  {isAdmin ? (
+                    <Link href="/admin" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
+                      <ShieldCheck aria-hidden="true" />
+                      Admin dashboard
+                    </Link>
+                  ) : null}
                   <button
                     type="button"
                     className={cx(styles.menuItem, styles.menuSignOut)}
@@ -527,6 +546,12 @@ export function SiteHeader() {
                 <Settings aria-hidden="true" />
                 Settings
               </Link>
+              {isAdmin ? (
+                <Link href="/admin" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
+                  <ShieldCheck aria-hidden="true" />
+                  Admin dashboard
+                </Link>
+              ) : null}
               <button
                 type="button"
                 className={styles.mobileSignIn}

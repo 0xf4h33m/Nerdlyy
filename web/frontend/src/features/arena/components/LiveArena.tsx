@@ -247,7 +247,7 @@ export function LiveArena() {
   const chatCursorRef = useRef(0);
   const chatBearerRef = useRef('');
   const chatSelfPeerRef = useRef('');
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  const chatMessagesRef = useRef<HTMLDivElement | null>(null);
 
   const roomRef = useRef<ArenaRoom | null>(null);
   const hostRef = useRef(false);
@@ -1093,7 +1093,9 @@ export function LiveArena() {
   }, [chatReady, clearJoinTimeout, postArenaCommand, postClassicChatEvent, resetRoom, serverRoomCode]);
 
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const container = chatMessagesRef.current;
+    if (!container) return;
+    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
   }, [chatEvents.length]);
 
   const roomPhase = room?.phase;
@@ -1244,7 +1246,91 @@ export function LiveArena() {
           </div>
           )}
 
-          <div className={styles.matchLayout}>
+          {room && (
+            <section className={`${styles.panel} ${styles.hostBar}`} aria-label="Room host and scoreboard">
+              <div className={styles.hostBarTopline}>
+                <div className={styles.hostIdentity}>
+                  <div className={styles.hostIdentityHead}>
+                    <span className={styles.modeTag}>{isHost ? 'HOST' : 'GUEST'}</span>
+                    <strong className={styles.hostCode}>{room.code}</strong>
+                    <button
+                      type="button"
+                      className={styles.copyButton}
+                      onClick={copyCode}
+                      aria-label="Copy room code"
+                    >
+                      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <p className={styles.modeDesc}>
+                    {players.length}/{room.settings.maxPlayers} players · {room.settings.difficulty}
+                    {room.settings.topic ? ` · ${room.settings.topic}` : ''}
+                  </p>
+                </div>
+
+                <div className={styles.hostScoreboard}>
+                  <h3 className={styles.hostScoreboardTitle}>Scoreboard</h3>
+                  <ul className={styles.hostScoreList}>
+                    {players.map((player) => {
+                      const submission = room.submissions[player.id];
+                      const score = room.scores[player.id] || 0;
+                      const isMe = player.id === (chatReady ? chatSelfPeerRef.current : selfId);
+                      return (
+                        <li
+                          key={player.id}
+                          className={`${styles.playerRow} ${player.eliminated ? styles.eliminatedRow : ''} ${isMe ? styles.meRow : ''}`}
+                        >
+                          <div className={styles.playerMain}>
+                            <span className={styles.playerName}>
+                              {player.name}
+                              {player.host ? ' · host' : ''}
+                              {player.bot ? ' · bot' : ''}
+                              {isMe ? ' · you' : ''}
+                            </span>
+                            <span className={styles.playerStatus}>
+                              {player.eliminated
+                                ? 'eliminated'
+                                : submission?.done && submission.passed === submission.total
+                                  ? 'solved'
+                                  : submission
+                                    ? `${submission.passed}/${submission.total} tests`
+                                    : 'coding'}
+                            </span>
+                          </div>
+                          <div className={styles.playerScore}>
+                            {room.settings.mode === 'hp' && (
+                              <span className={styles.hearts} aria-label={`${player.hp} hearts`}>
+                                {Array.from({ length: ARENA_CORE.HP_START }, (_, index) => (
+                                  <span key={index} className={index < player.hp ? styles.heartFull : styles.heartEmpty}>♥</span>
+                                ))}
+                              </span>
+                            )}
+                            <strong>{score}</strong>
+                            <span className={styles.scoreUnit}>pts</span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                <div className={styles.hostActions}>
+                  <Button variant="secondary" icon={<LogOut aria-hidden="true" />} onClick={leaveRoom}>
+                    Leave room
+                  </Button>
+                  <ButtonLink to="/ide" variant="ghost" icon={<Send aria-hidden="true" />}>
+                    Open IDE
+                  </ButtonLink>
+                </div>
+              </div>
+
+              <p className={styles.roomNotice} aria-live="polite">{lobbyNote}</p>
+              <p className={styles.modeDesc} aria-live="polite">{transportNote}</p>
+            </section>
+          )}
+
+          <div className={`${styles.matchLayout} ${room ? styles.matchLayoutLive : styles.matchLayoutLobby}`}>
             <section className={styles.panel} aria-label={room ? 'Arena challenge editor' : 'Arena lobby'}>
               {!room && (
                 <>
@@ -1599,108 +1685,26 @@ export function LiveArena() {
               )}
             </section>
 
-            <aside className={styles.panel} aria-label="Room players and scoreboard">
-              {!room && (
-                <>
-                  <img className={styles.groupProjectIllustration} src={arenaFeatureAssets.groupProject} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-                  <h2 className={styles.panelTitle}>How a room works</h2>
-                  <ul className={styles.howList}>
-                    <li><Swords size={15} aria-hidden="true" /> Everyone receives the same sanitised challenge and tests.</li>
-                    <li><Check size={15} aria-hidden="true" /> Live-room submissions are verified by the server-side sandboxed judge.</li>
-                    <li><Trophy size={15} aria-hidden="true" /> The database validates submissions and derives the official round result.</li>
-                    <li><Users size={15} aria-hidden="true" /> Signed-in players join across devices; local bot practice is unranked.</li>
-                  </ul>
-                  <p className={styles.modeDesc}>
-                    Arena rooms use 6-character codes (`{ARENA_CORE.CODE_ALPHABET.slice(0, 6)}…`).
-                    Sign in for authoritative multiplayer. Local practice remains available without an account.
-                  </p>
-                </>
-              )}
+            {!room && (
+              <aside className={styles.panel} aria-label="How a room works">
+                <img className={styles.groupProjectIllustration} src={arenaFeatureAssets.groupProject} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                <h2 className={styles.panelTitle}>How a room works</h2>
+                <ul className={styles.howList}>
+                  <li><Swords size={15} aria-hidden="true" /> Everyone receives the same sanitised challenge and tests.</li>
+                  <li><Check size={15} aria-hidden="true" /> Live-room submissions are verified by the server-side sandboxed judge.</li>
+                  <li><Trophy size={15} aria-hidden="true" /> The database validates submissions and derives the official round result.</li>
+                  <li><Users size={15} aria-hidden="true" /> Signed-in players join across devices; local bot practice is unranked.</li>
+                </ul>
+                <p className={styles.modeDesc}>
+                  Arena rooms use 6-character codes (`{ARENA_CORE.CODE_ALPHABET.slice(0, 6)}…`).
+                  Sign in for authoritative multiplayer. Local practice remains available without an account.
+                </p>
+              </aside>
+            )}
 
-              {room && (
-                <>
-                  <div className={styles.roomHeader}>
-                    <div>
-                      <span className={styles.modeTag}>{isHost ? 'HOST' : 'GUEST'}</span>
-                      <strong className={styles.roomCode}>{room.code}</strong>
-                    </div>
-                    <button
-                      type="button"
-                      className={styles.copyButton}
-                      onClick={copyCode}
-                      aria-label="Copy room code"
-                    >
-                      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                      {copied ? 'Copied' : 'Copy'}
-                    </button>
-                  </div>
-                  <p className={styles.modeDesc}>
-                    {players.length}/{room.settings.maxPlayers} players · {room.settings.difficulty}
-                    {room.settings.topic ? ` · ${room.settings.topic}` : ''}
-                  </p>
-
-                  <h3 className={styles.roomSubheading}>Scoreboard</h3>
-                  <ul className={styles.standingsList}>
-                    {players.map((player) => {
-                      const submission = room.submissions[player.id];
-                      const score = room.scores[player.id] || 0;
-                      const isMe = player.id === (chatReady ? chatSelfPeerRef.current : selfId);
-                      return (
-                        <li
-                          key={player.id}
-                          className={`${styles.playerRow} ${player.eliminated ? styles.eliminatedRow : ''} ${isMe ? styles.meRow : ''}`}
-                        >
-                          <div className={styles.playerMain}>
-                            <span className={styles.playerName}>
-                              {player.name}
-                              {player.host ? ' · host' : ''}
-                              {player.bot ? ' · bot' : ''}
-                              {isMe ? ' · you' : ''}
-                            </span>
-                            <span className={styles.playerStatus}>
-                              {player.eliminated
-                                ? 'eliminated'
-                                : submission?.done && submission.passed === submission.total
-                                  ? 'solved'
-                                  : submission
-                                    ? `${submission.passed}/${submission.total} tests`
-                                    : 'coding'}
-                            </span>
-                          </div>
-                          <div className={styles.playerScore}>
-                            {room.settings.mode === 'hp' && (
-                              <span className={styles.hearts} aria-label={`${player.hp} hearts`}>
-                                {Array.from({ length: ARENA_CORE.HP_START }, (_, index) => (
-                                  <span key={index} className={index < player.hp ? styles.heartFull : styles.heartEmpty}>♥</span>
-                                ))}
-                              </span>
-                            )}
-                            <strong>{score}</strong>
-                            <span className={styles.scoreUnit}>pts</span>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  <p className={styles.roomNotice} aria-live="polite">{lobbyNote}</p>
-                  <p className={styles.modeDesc} aria-live="polite">{transportNote}</p>
-
-                  <div className={styles.roomActionGrid}>
-                    <Button variant="secondary" icon={<LogOut aria-hidden="true" />} onClick={leaveRoom}>
-                      Leave room
-                    </Button>
-                    <ButtonLink to="/ide" variant="ghost" icon={<Send aria-hidden="true" />}>
-                      Open IDE
-                    </ButtonLink>
-                  </div>
-
-                </>
-              )}
-            </aside>
-
-            {/* Persistent right-side conversation rail beside the coding workspace. */}
-                              <section className={styles.chatPanel} aria-label="Live room chat">
+            {/* Conversation rail appears only once the player is inside a room. */}
+            {room && (
+              <section className={styles.chatPanel} aria-label="Live room chat">
                     <header className={styles.chatHeader}>
                       <div className={styles.chatHeadingGroup}>
                         <span className={styles.chatHeadingIcon}><MessageCircle size={19} aria-hidden="true" /></span>
@@ -1733,7 +1737,7 @@ export function LiveArena() {
                     {chatReady && (
                       <>
                         <div className={styles.chatConversation}>
-                          <div className={styles.chatMessages} role="log" aria-live="polite" aria-relevant="additions text">
+                          <div className={styles.chatMessages} ref={chatMessagesRef} role="log" aria-live="polite" aria-relevant="additions text">
                             {chatMessages.length === 0 && (
                               <div className={styles.chatEmptyState}>
                                 <span className={styles.chatEmptyIcon}><MessageCircle size={22} /></span>
@@ -1781,7 +1785,6 @@ export function LiveArena() {
                                 </article>
                               );
                             })}
-                            <div ref={chatBottomRef} />
                           </div>
                         </div>
                         <form className={styles.chatComposer} onSubmit={sendChatMessage}>
@@ -1803,6 +1806,7 @@ export function LiveArena() {
                     )}
                     <p className={styles.chatStatusText} aria-live="polite">{chatStatus}</p>
                   </section>
+            )}
           </div>
         </div>
       </section>

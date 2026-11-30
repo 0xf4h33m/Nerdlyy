@@ -1,0 +1,650 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Bell, Check, ChevronDown, Hash, LoaderCircle, LogOut, MessageCircle, Smile, UserRound,
+  MoreHorizontal, Pin, Plus, Search, Send, ShieldAlert, Users, X,
+} from 'lucide-react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
+import styles from './ConnectPage.module.css';
+
+type Channel = {
+  id: string; category_id: string | null; category_slug?: string | null; slug: string; name: string; description: string;
+  visibility: string; is_announcement: boolean; is_read_only: boolean; member_count: number;
+};
+type Membership = { channel_id: string; last_read_at: string; role: string };
+type Profile = { user_id: string; display_name: string; avatar_url: string | null; community_username?: string | null; community_bio?: string; community_interests?: string[] };
+type Message = {
+  id: string; channel_id: string; user_id: string; parent_message_id: string | null; content: string;
+  mentions: string[]; edited_at: string | null; deleted_at: string | null; created_at: string;
+};
+type Reaction = { message_id: string; user_id: string; emoji: string };
+type NotificationItem = { id: string; channel_id: string | null; message_id: string | null; kind: string; title: string; body: string; read_at: string | null; created_at: string };
+type ApiError = { error?: string; code?: string };
+
+const EMOJIS = ['👍', '❤️', '😂', '🎉', '🤔', '💡', '👏'];
+const categoryNames: Record<string, string> = {
+  community: 'Community', subjects: 'Subjects', building: 'Build & collaborate',
+};
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+
+async function api<T>(method: 'GET' | 'POST', query?: string, body?: unknown): Promise<T> {
+  const response = await fetch('/api/connect' + (query ? '?' + query : ''), {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store',
+  });
+  const data = await response.json() as T & ApiError;
+  if (!response.ok) throw new Error(data.error || 'Connect request failed.');
+  return data;
+}
+
+function avatarLabel(profile?: Profile) {
+  return profile?.display_name?.trim().slice(0, 1).toUpperCase() || 'N';
+}
+function formatTime(value: string) {
+  const date = new Date(value);
+  const now = new Date();
+  return date.toDateString() === now.toDateString() ? timeFormat.format(date) : dateFormat.format(date);
+}
+
+export function ConnectPage() {
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [unread, setUnread] = useState<Record<string, number>>({});
+  const [activeId, setActiveId] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, Profile>>({});
+  const [reactions, setReactions] = useState<Reaction[]>([]);
+  const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+  const [online, setOnline] = useState<Profile[]>([]);
+  const [typing, setTyping] = useState<string[]>([]);
+  const [userId, setUserId] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [myProfile, setMyProfile] = useState<Profile | null>(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [editing, setEditing] = useState<Message | null>(null);
+  const [search, setSearch] = useState('');
+  const [messageSearch, setMessageSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<Message[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [hasMoreMessages, setHasMoreMessages] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [busyChannel, setBusyChannel] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [showDiscover, setShowDiscover] = useState(false);
+  const [showMembers, setShowMembers] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationItems, setNotificationItems] = useState<NotificationItem[]>([]);
+  const [notifications, setNotifications] = useState(0);
+  const [mobileChannels, setMobileChannels] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const lastRenderedMessageId = useRef<string | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingNonce = useRef<string | null>(null);
+  const pendingContent = useRef<string | null>(null);
+  const realtimeRef = useRef<RealtimeChannel[]>([]);
+  const activeChannel = channels.find((channel) => channel.id === activeId) ?? null;
+  const joinedIds = useMemo(() => new Set(memberships.map((item) => item.channel_id)), [memberships]);
+  const joinedChannels = channels.filter((channel) => joinedIds.has(channel.id));
+  const availableChannels = channels.filter((channel) => !joinedIds.has(channel.id));
+  const messageProfiles = profiles;
+
+  const loadDirectory = useCallback(async () => {
+    const data = await api<{ channels: Channel[]; memberships: Membership[]; unread: Record<string, number> }>('GET', 'resource=channels');
+    setChannels(data.channels);
+    setMemberships(data.memberships);
+    setUnread(data.unread);
+    if (!activeId) {
+      const first = data.memberships[0]?.channel_id ?? data.channels.find((item) => item.slug === 'general')?.id ?? '';
+      if (first) setActiveId(first);
+    }
+  }, [activeId]);
+
+  useEffect(() => {
+    let alive = true;
+    const boot = async () => {
+      try {
+        const client = createSupabaseBrowserClient();
+        const [{ data: { user } }, { data: adminValue }, directory, profileData, notificationData] = await Promise.all([
+          client.auth.getUser(),
+          client.rpc('is_nerdlyy_admin'),
+          api<{ channels: Channel[]; memberships: Membership[]; unread: Record<string, number> }>('GET', 'resource=channels'),
+          api<{ profile: Profile | null }>('GET', 'resource=my-profile'),
+          api<{ notifications: NotificationItem[] }>('GET', 'resource=notifications').catch(() => ({ notifications: [] })),
+        ]);
+        if (!alive) return;
+        if (!user) { setError('Sign in to join the Nerdlyy community.'); setLoading(false); return; }
+        setUserId(user.id);
+        setIsAdmin(adminValue === true);
+        setMyProfile(profileData.profile);
+        setNotificationItems(notificationData.notifications);
+        setNotifications(notificationData.notifications.filter((item) => !item.read_at).length);
+        setChannels(directory.channels);
+        setMemberships(directory.memberships);
+        setUnread(directory.unread);
+        const first = directory.memberships[0]?.channel_id ?? directory.channels.find((item) => item.slug === 'general')?.id ?? '';
+        setActiveId(first);
+      } catch (cause) {
+        if (alive) setError(cause instanceof Error ? cause.message : 'Connect could not load.');
+      } finally {
+        if (alive) setLoading(false);
+      }
+    };
+    void boot();
+    return () => { alive = false; };
+  }, []);
+
+  const loadMessages = useCallback(async (channelId: string, preserveOlder = false) => {
+    if (!channelId) return;
+    setMessagesLoading(true);
+    setHasMoreMessages(false);
+    try {
+      const data = await api<{ messages: Message[]; profiles: Profile[]; reactions: Reaction[]; pinnedMessageIds: string[]; hasMore: boolean }>(
+        'GET', 'resource=messages&channelId=' + encodeURIComponent(channelId),
+      );
+      if (preserveOlder) {
+        const newestCursor = data.messages[0];
+        setMessages((current) => {
+          const older = current.filter((message) => message.channel_id === channelId && newestCursor &&
+            (message.created_at < newestCursor.created_at || (message.created_at === newestCursor.created_at && message.id < newestCursor.id)));
+          return newestCursor ? [...older, ...data.messages] : current.filter((message) => message.channel_id === channelId);
+        });
+        setProfiles((current) => ({ ...current, ...Object.fromEntries(data.profiles.map((profile) => [profile.user_id, profile])) }));
+        setReactions((current) => [...current.filter((item) => !data.messages.some((message) => message.id === item.message_id)), ...data.reactions]);
+        setPinnedIds((current) => [...new Set([...current.filter((id) => !data.messages.some((message) => message.id === id)), ...data.pinnedMessageIds])]);
+      } else {
+        setMessages(data.messages);
+        setProfiles(Object.fromEntries(data.profiles.map((profile) => [profile.user_id, profile])));
+        setReactions(data.reactions);
+        setPinnedIds(data.pinnedMessageIds);
+      }
+      setHasMoreMessages(data.hasMore);
+      setError('');
+      void api('POST', undefined, { action: 'mark-read', channelId }).then(() => {
+        setUnread((current) => ({ ...current, [channelId]: 0 }));
+      }).catch(() => undefined);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Messages could not be loaded.');
+    } finally {
+      setMessagesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeId || !userId) return;
+    void Promise.resolve().then(() => loadMessages(activeId));
+    const client = createSupabaseBrowserClient();
+    const presenceChannel = client.channel('connect:' + activeId, {
+      config: { private: true, presence: { key: userId } },
+    })
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'nerdlyy_connect_messages', filter: 'channel_id=eq.' + activeId,
+      }, () => { void loadMessages(activeId, true); })
+      .on('presence', { event: 'sync' }, () => {
+        const state = presenceChannel.presenceState<Record<string, unknown>>();
+        const peers = Object.values(state).flat().filter((item) => item.user_id !== userId);
+        const peerIds = new Set(peers.map((item) => String(item.user_id)));
+        if (peerIds.size === 0) { setOnline([]); return; }
+        void api<{ profiles: Profile[] }>('GET', 'resource=members&channelId=' + encodeURIComponent(activeId))
+          .then(({ profiles: memberProfiles }) => setOnline(memberProfiles.filter((profile) => peerIds.has(profile.user_id))))
+          .catch(() => setOnline([...peerIds].map((id) => ({ user_id: id, display_name: 'Learner', avatar_url: null }))));
+      })
+      .on('broadcast', { event: 'typing' }, ({ payload }) => {
+        const id = typeof payload?.userId === 'string' ? payload.userId : '';
+        if (!id || id === userId) return;
+        setTyping((current) => payload?.isTyping ? [...new Set([...current, id])] : current.filter((value) => value !== id));
+      });
+    presenceChannel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await presenceChannel.track({
+          user_id: userId,
+          display_name: myProfile?.display_name || 'Learner',
+          avatar_url: myProfile?.avatar_url || null,
+          online_at: new Date().toISOString(),
+        });
+      }
+    });
+    realtimeRef.current = [presenceChannel];
+    return () => {
+      realtimeRef.current.forEach((channel) => { void client.removeChannel(channel); });
+      realtimeRef.current = [];
+      setOnline([]);
+      setTyping([]);
+    };
+  }, [activeId, userId, loadMessages, myProfile?.display_name, myProfile?.avatar_url]);
+
+  const latestMessageId = messages[messages.length - 1]?.id ?? null;
+  useEffect(() => {
+    if (latestMessageId && lastRenderedMessageId.current !== latestMessageId) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+    lastRenderedMessageId.current = latestMessageId;
+  }, [latestMessageId, activeId]);
+
+  const loadOlderMessages = async () => {
+    const oldest = messages[0];
+    if (!activeId || !oldest || loadingOlder || !hasMoreMessages) return;
+    setLoadingOlder(true);
+    try {
+      const data = await api<{ messages: Message[]; profiles: Profile[]; reactions: Reaction[]; pinnedMessageIds: string[]; hasMore: boolean }>(
+        'GET', 'resource=messages&channelId=' + encodeURIComponent(activeId) + '&before=' + encodeURIComponent(oldest.created_at) + '&beforeId=' + encodeURIComponent(oldest.id),
+      );
+      setMessages((current) => [...data.messages.filter((message) => !current.some((item) => item.id === message.id)), ...current]);
+      setProfiles((current) => ({ ...current, ...Object.fromEntries(data.profiles.map((profile) => [profile.user_id, profile])) }));
+      setReactions((current) => [...current, ...data.reactions.filter((reaction) => !current.some((item) => item.message_id === reaction.message_id && item.user_id === reaction.user_id && item.emoji === reaction.emoji))]);
+      setPinnedIds((current) => [...new Set([...current, ...data.pinnedMessageIds])]);
+      setHasMoreMessages(data.hasMore);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Older messages could not be loaded.'); }
+    finally { setLoadingOlder(false); }
+  };
+
+  const runAction = async (body: Record<string, unknown>) => api<{ message?: Message; ok?: boolean; error?: string }>('POST', undefined, body);
+
+  const joinChannel = async (channel: Channel) => {
+    setBusyChannel(channel.id); setError('');
+    try {
+      await runAction({ action: 'join', channelId: channel.id });
+      await loadDirectory();
+      setActiveId(channel.id); setShowDiscover(false); setMobileChannels(false);
+      setNotice('Joined #' + channel.slug + '.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not join channel.'); }
+    finally { setBusyChannel(''); }
+  };
+
+  const leaveChannel = async (channel: Channel) => {
+    if (channel.slug === 'general') { setNotice('General is your default community channel and cannot be left.'); return; }
+    setBusyChannel(channel.id);
+    try {
+      await runAction({ action: 'leave', channelId: channel.id });
+      await loadDirectory();
+      setActiveId(joinedChannels.find((item) => item.id !== channel.id)?.id ?? '');
+      setMessages([]);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not leave channel.'); }
+    finally { setBusyChannel(''); }
+  };
+
+  const sendMessage = async () => {
+    const content = draft.trim();
+    if (!content || !activeChannel || sending) return;
+    setSending(true); setError(''); setNotice('');
+    try {
+      const nonce = pendingContent.current === content && pendingNonce.current
+        ? pendingNonce.current
+        : crypto.randomUUID();
+      if (!editing) { pendingNonce.current = nonce; pendingContent.current = content; }
+      const mentionNames = [...new Set([...content.matchAll(/@([a-z0-9_]{3,24})/giu)].map((match) => match[1].toLowerCase()))];
+      let mentionIds: string[] = [];
+      if (!editing && mentionNames.length) {
+        const memberData = await api<{ profiles: Profile[] }>('GET', 'resource=members&channelId=' + encodeURIComponent(activeId));
+        mentionIds = memberData.profiles.filter((profile) => profile.community_username && mentionNames.includes(profile.community_username.toLowerCase())).map((profile) => profile.user_id);
+      }
+      const payload = editing
+        ? { action: 'edit', channelId: activeId, messageId: editing.id, content }
+        : { action: 'send', channelId: activeId, clientNonce: nonce, parentMessageId: replyTo?.id ?? null, mentions: mentionIds, content };
+      const data = await runAction(payload);
+      if (data.message) {
+        setMessages((current) => editing
+          ? current.map((item) => item.id === data.message!.id ? data.message! : item)
+          : [...current.filter((item) => item.id !== data.message!.id), data.message!]);
+      }
+      pendingNonce.current = null; pendingContent.current = null;
+      setDraft(''); setReplyTo(null); setEditing(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Message was not sent.');
+      // Keep the rejected text in the local composer so the sender can correct it.
+    } finally { setSending(false); }
+  };
+
+  const setTypingState = () => {
+    const channel = realtimeRef.current[0];
+    if (!channel) return;
+    void channel.send({ type: 'broadcast', event: 'typing', payload: { userId, isTyping: true } });
+    if (typingTimer.current) clearTimeout(typingTimer.current);
+    typingTimer.current = setTimeout(() => {
+      void channel.send({ type: 'broadcast', event: 'typing', payload: { userId, isTyping: false } });
+    }, 1600);
+  };
+
+  const react = async (message: Message, emoji: string) => {
+    try {
+      await runAction({ action: 'react', channelId: activeId, messageId: message.id, emoji });
+      const data = await api<{ messages: Message[]; profiles: Profile[]; reactions: Reaction[]; pinnedMessageIds: string[] }>(
+        'GET', 'resource=messages&channelId=' + encodeURIComponent(activeId),
+      );
+      setReactions(data.reactions);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Reaction failed.'); }
+  };
+
+  const removeMessage = async (message: Message) => {
+    if (!window.confirm('Remove this message from the channel?')) return;
+    try {
+      await runAction({ action: 'delete', channelId: activeId, messageId: message.id });
+      setMessages((current) => current.map((item) => item.id === message.id ? { ...item, content: '[Message removed]', deleted_at: new Date().toISOString() } : item));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not remove message.'); }
+  };
+
+  const pinMessage = async (message: Message) => {
+    const pinnedNow = pinnedIds.includes(message.id);
+    try {
+      await runAction({ action: pinnedNow ? 'unpin' : 'pin', channelId: activeId, messageId: message.id });
+      setPinnedIds((current) => pinnedNow ? current.filter((id) => id !== message.id) : [...current, message.id]);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update pinned message.'); }
+  };
+
+  const reportMessage = async (message: Message) => {
+    try {
+      await runAction({ action: 'report', messageId: message.id, reason: 'abuse' });
+      setNotice('Report submitted to the Nerdlyy moderation team.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not submit report.'); }
+  };
+
+  const blockUser = async (targetUserId: string) => {
+    if (!window.confirm('Block this learner? Their messages will be hidden from you in Connect.')) return;
+    try {
+      await runAction({ action: 'block', targetUserId });
+      setMessages((current) => current.filter((message) => message.user_id !== targetUserId));
+      setNotice('Learner blocked. You can manage blocks in your community settings.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not block learner.'); }
+  };
+
+  const openNotifications = async () => {
+    setShowNotifications((current) => !current);
+    if (showNotifications) return;
+    try {
+      const data = await api<{ notifications: NotificationItem[] }>('GET', 'resource=notifications');
+      setNotificationItems(data.notifications);
+      setNotifications(data.notifications.filter((item) => !item.read_at).length);
+      await runAction({ action: 'mark-notifications-read' });
+      setNotificationItems((current) => current.map((item) => ({ ...item, read_at: item.read_at ?? new Date().toISOString() })));
+      setNotifications(0);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Notifications could not be loaded.'); }
+  };
+
+  const searchMessages = async () => {
+    if (messageSearch.trim().length < 2) { setSearchResults(null); return; }
+    try {
+      const data = await api<{ messages: Message[] }>('GET', 'resource=search&q=' + encodeURIComponent(messageSearch.trim()) + '&channelId=' + encodeURIComponent(activeId));
+      setSearchResults(data.messages);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Search failed.'); }
+  };
+
+  const messagesToShow = searchResults ?? messages;
+  const pinned = messages.find((message) => pinnedIds.includes(message.id));
+  const canModerate = isAdmin || memberships.some((item) => item.channel_id === activeId && item.role === 'moderator');
+  const grouped = useMemo(() => {
+    const roots = messagesToShow.filter((message) => !message.parent_message_id);
+    return roots.map((message) => ({
+      message,
+      replies: messagesToShow.filter((reply) => reply.parent_message_id === message.id),
+    }));
+  }, [messagesToShow]);
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <span className={styles.eyebrow}><span className={styles.liveDot} /> NERDLYY GLOBAL COMMUNITY</span>
+          <h1>Learn together. <span>Go further.</span></h1>
+          <p>Meet curious minds, exchange ideas and make progress with learners around the world.</p>
+        </div>
+        <div className={styles.heroStats}>
+          <div><strong>{channels.length}</strong><span>Channels</span></div>
+          <div><strong>{memberships.length}</strong><span>Joined</span></div>
+          <div><strong>{online.length + 1}</strong><span>Here now</span></div>
+        </div>
+      </header>
+
+      {error && <div className={styles.alert} role="alert"><ShieldAlert size={17} /> <span>{error}</span><button onClick={() => setError('')} aria-label="Dismiss"><X size={15} /></button></div>}
+      {notice && <div className={styles.notice} role="status"><Check size={16} /> <span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15} /></button></div>}
+
+      <section className={styles.workspace} aria-label="Nerdlyy Connect">
+        <aside className={styles.sidebar + (mobileChannels ? ' ' + styles.sidebarMobileOpen : '')}>
+          <div className={styles.sidebarTop}>
+            <div><span className={styles.sideEyebrow}>YOUR SPACE</span><h2>Channels</h2></div>
+            <button className={styles.iconButton} onClick={() => setShowDiscover((value) => !value)} aria-label="Discover channels" title="Discover channels"><Plus size={18} /></button>
+          </div>
+          <div className={styles.sideSearch}>
+            <Search size={15} />
+            <input aria-label="Search channels" placeholder="Find a channel" value={search} onChange={(event) => { setSearch(event.target.value); setSearchResults(null); }} />
+          </div>
+          <div className={styles.channelList}>
+            {loading ? <div className={styles.loading}><LoaderCircle className={styles.spin} /> Loading channels…</div> : (
+              <>
+                <span className={styles.listLabel}>JOINED CHANNELS</span>
+                {joinedChannels.filter((item) => item.name.toLowerCase().includes(search.toLowerCase())).map((channel) => (
+                  <button key={channel.id} className={styles.channelButton + (activeId === channel.id ? ' ' + styles.channelActive : '')}
+                    onClick={() => { setActiveId(channel.id); setMobileChannels(false); setSearchResults(null); }}>
+                    <Hash size={16} /><span>{channel.name}</span>
+                    {unread[channel.id] > 0 && <b className={styles.unread}>{unread[channel.id] > 99 ? '99+' : unread[channel.id]}</b>}
+                  </button>
+                ))}
+                {joinedChannels.length === 0 && <p className={styles.emptySide}>Join a channel to start connecting.</p>}
+                <button className={styles.discoverInline} onClick={() => setShowDiscover(true)}><Plus size={14} /> Explore channels</button>
+              </>
+            )}
+          </div>
+          <div className={styles.sidebarBottom}>
+            <button className={styles.sideUtility} onClick={() => setShowProfile(true)}><UserRound size={15} /> Edit community profile</button>
+            <div className={styles.onlineSummary}><span className={styles.onlineDot} /><strong>{online.length + 1} online</strong><span>in this channel</span></div>
+            <button className={styles.sideUtility} onClick={() => setShowMembers((value) => !value)}><Users size={15} /> Members <ChevronDown size={14} /></button>
+          </div>
+        </aside>
+
+        <section className={styles.chatPanel}>
+          <div className={styles.channelHeader}>
+            <button className={styles.mobileChannelToggle} onClick={() => setMobileChannels((value) => !value)} aria-label="Show channels"><Hash size={18} /></button>
+            <div className={styles.channelIdentity}>
+              <span className={styles.channelIcon}><Hash size={19} /></span>
+              <div><h2>{activeChannel?.name ?? 'Welcome to Connect'}</h2><p>{activeChannel?.description ?? 'Choose a channel to join the conversation.'}</p></div>
+            </div>
+            <div className={styles.channelActions}>
+              {activeChannel && <span className={styles.memberCount}><Users size={15} /> {activeChannel.member_count.toLocaleString()} members</span>}
+              <button className={styles.iconButton} onClick={() => void openNotifications()} aria-label="Notifications" title="Notifications"><Bell size={16} />{notifications > 0 && <b className={styles.headerBadge}>{notifications > 9 ? '9+' : notifications}</b>}</button>
+              <button className={styles.iconButton} onClick={() => setShowMembers((value) => !value)} aria-label="Channel members"><Users size={17} /></button>
+              <button className={styles.iconButton} onClick={() => activeChannel && void leaveChannel(activeChannel)} aria-label="Leave channel" title="Leave channel"><LogOut size={16} /></button>
+              <button className={styles.iconButton} onClick={() => setShowDiscover(true)} aria-label="Discover channels"><Plus size={17} /></button>
+            </div>
+          </div>
+
+          {activeChannel?.is_announcement && <div className={styles.announcementBanner}><Pin size={15} /> Official community announcements. Only authorized moderators can post here.</div>}
+          {pinned && <button className={styles.pinnedBanner} onClick={() => document.getElementById('message-' + pinned.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Pin size={14} /> Pinned: {pinned.content.slice(0, 100)}</button>}
+
+          {showMembers && (
+            <MembersPanel channelId={activeId} online={online} onClose={() => setShowMembers(false)} />
+          )}
+
+          <div className={styles.messageSearchBar}>
+            <Search size={15} />
+            <input aria-label="Search messages in this channel" placeholder="Search this conversation" value={messageSearch} onChange={(event) => setMessageSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void searchMessages(); if (event.key === 'Escape') { setSearchResults(null); setMessageSearch(''); } }} />
+            {messageSearch && <button onClick={() => { setMessageSearch(''); setSearchResults(null); }} aria-label="Clear message search"><X size={14} /></button>}
+            <button onClick={() => void searchMessages()} aria-label="Search messages"><Search size={15} /></button>
+          </div>
+          <div className={styles.messageArea}>
+            {!activeChannel ? (
+              <div className={styles.emptyConversation}><MessageCircle size={34} /><h3>Find your people</h3><p>Join a public channel to start learning with the community.</p><button onClick={() => setShowDiscover(true)}>Discover channels</button></div>
+            ) : messagesLoading ? (
+              <div className={styles.loadingCenter}><LoaderCircle className={styles.spin} /> Loading conversation…</div>
+            ) : grouped.length === 0 ? (
+              <div className={styles.emptyConversation}><div className={styles.emptyOrb}><MessageCircle size={28} /></div><h3>Start the conversation</h3><p>This is the beginning of #{activeChannel.slug}. Share a question, an idea or something you have learned.</p></div>
+            ) : (
+              <>
+              {hasMoreMessages && <button className={styles.loadOlder} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? 'Loading older messages…' : 'Load older messages'}</button>}
+              {grouped.map(({ message, replies }) => (
+                <article className={styles.messageGroup} id={'message-' + message.id} key={message.id}>
+                  <MessageRow message={message} profile={messageProfiles[message.user_id]} currentUserId={userId}
+                    reactions={reactions.filter((item) => item.message_id === message.id)} onReact={react}
+                    onReply={() => { setReplyTo(message); setEditing(null); }} onEdit={() => { setEditing(message); setReplyTo(null); setDraft(message.content); }}
+                    onDelete={removeMessage} onReport={reportMessage} onBlock={blockUser} onPin={pinMessage} canModerate={canModerate} pinned={pinnedIds.includes(message.id)} />
+                  {replies.map((reply) => (
+                    <div className={styles.replyWrap} key={reply.id}>
+                      <MessageRow message={reply} profile={messageProfiles[reply.user_id]} currentUserId={userId}
+                        reactions={reactions.filter((item) => item.message_id === reply.id)} onReact={react}
+                        onReply={() => { setReplyTo(reply); setEditing(null); }} onEdit={() => { setEditing(reply); setReplyTo(null); setDraft(reply.content); }}
+                        onDelete={removeMessage} onReport={reportMessage} onBlock={blockUser} onPin={pinMessage} canModerate={canModerate} pinned={pinnedIds.includes(reply.id)} />
+                    </div>
+                  ))}
+                </article>
+              ))}
+              </>
+            )}
+            {typing.length > 0 && <div className={styles.typingIndicator}><span /><span /><span /> Someone is typing…</div>}
+            <div ref={endRef} />
+          </div>
+
+          {searchResults && <div className={styles.searchNotice}>Showing {searchResults.length} search result(s). <button onClick={() => { setSearchResults(null); setSearch(''); }}>Clear search</button></div>}
+          {activeChannel && joinedIds.has(activeId) ? (
+            <div className={styles.composerWrap}>
+              {replyTo && <div className={styles.replyContext}><span>Replying to {profiles[replyTo.user_id]?.display_name || 'learner'}</span><p>{replyTo.content.slice(0, 120)}</p><button onClick={() => setReplyTo(null)} aria-label="Cancel reply"><X size={14} /></button></div>}
+              {editing && <div className={styles.replyContext}><span>Editing your message</span><button onClick={() => { setEditing(null); setDraft(''); }} aria-label="Cancel edit"><X size={14} /></button></div>}
+              <div className={styles.composer}>
+                <button className={styles.composerTool} title="Attachments are held until scanning is configured" aria-label="Attachments unavailable" disabled><Plus size={19} /></button>
+                <textarea value={draft} onChange={(event) => { setDraft(event.target.value); setTypingState(); }}
+                  onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage(); } }}
+                  placeholder={activeChannel.is_read_only ? 'Only moderators can post in this channel.' : 'Share an idea or ask a question…'}
+                  aria-label="Write a community message" maxLength={4000} rows={1}
+                  disabled={activeChannel.is_read_only && !isAdmin && !memberships.find((item) => item.channel_id === activeId && item.role === 'moderator')} />
+                <span className={styles.charCount}>{draft.length}/4000</span>
+                <button className={styles.sendButton} onClick={() => void sendMessage()} disabled={!draft.trim() || sending} aria-label="Send message">
+                  {sending ? <LoaderCircle className={styles.spin} size={18} /> : <Send size={18} />}
+                </button>
+              </div>
+              <div className={styles.composerFoot}><span>Enter to send · Shift + Enter for a new line · Type @username to mention a member</span><span>Be curious. Be kind.</span></div>
+            </div>
+          ) : activeChannel ? (
+            <div className={styles.joinPrompt}><span>Join #{activeChannel.slug} to participate in this discussion.</span><button onClick={() => void joinChannel(activeChannel)} disabled={busyChannel === activeChannel.id}>{busyChannel === activeChannel.id ? 'Joining…' : 'Join channel'}</button></div>
+          ) : null}
+        </section>
+
+        <aside className={styles.rightPanel}>
+          <div className={styles.rightHeading}><span className={styles.sideEyebrow}>COMMUNITY PULSE</span><button className={styles.notificationButton} onClick={() => void openNotifications()} aria-label="Notifications"><Bell size={17} />{notifications > 0 && <b>{notifications > 9 ? '9+' : notifications}</b>}</button></div>
+          <div className={styles.pulseCard}><div className={styles.pulseIcon}><Users size={18} /></div><strong>{online.length + 1}</strong><span>learners online here</span><div className={styles.avatarStack}>{online.slice(0, 4).map((item) => <span key={item.user_id} title={item.display_name}>{item.avatar_url ? <img src={item.avatar_url} alt="" /> : item.display_name.slice(0,1)}</span>)}</div><button className={styles.profileEdit} onClick={() => setShowProfile(true)}>Edit community profile</button></div>
+          <div className={styles.rightSection}><h3>Popular channels</h3>{channels.slice(0, 5).map((channel) => <button key={channel.id} className={styles.popularChannel} onClick={() => joinedIds.has(channel.id) ? setActiveId(channel.id) : void joinChannel(channel)}><Hash size={14} /><span>{channel.name}</span><small>{channel.member_count}</small></button>)}</div>
+          <div className={styles.guidelines}><ShieldAlert size={17} /><strong>Community guidelines</strong><p>Keep discussions respectful, constructive and focused on learning. Every message is checked before publication.</p><a href="/connect/guidelines">Read guidelines</a></div>
+          <div className={styles.rightFooter}>Nerdlyy Connect · Learn together</div>
+        </aside>
+      </section>
+
+      {showNotifications && <div className={styles.notificationPanel}><header><strong>Notifications</strong><button onClick={() => setShowNotifications(false)} aria-label="Close notifications"><X size={15} /></button></header>{notificationItems.map((item) => <button key={item.id} onClick={() => { if (item.channel_id) setActiveId(item.channel_id); setShowNotifications(false); }}><strong>{item.title}</strong><span>{item.body}</span><small>{formatTime(item.created_at)}</small></button>)}{notificationItems.length === 0 && <p>No notifications yet.</p>}</div>}
+      {showDiscover && <DiscoverModal channels={availableChannels} busyChannel={busyChannel} onJoin={joinChannel} onClose={() => setShowDiscover(false)} />}
+      {showProfile && <ProfileModal profile={myProfile} onClose={() => setShowProfile(false)} onSave={async (value) => {
+        await runAction({ action: 'profile-update', ...value });
+        const data = await api<{ profile: Profile | null }>('GET', 'resource=my-profile');
+        setMyProfile(data.profile);
+        if (data.profile) setProfiles((current) => ({ ...current, [userId]: data.profile! }));
+        setNotice('Your moderated community profile has been updated.');
+        setShowProfile(false);
+      }} />}
+      <div className={styles.mobileBottom}><button onClick={() => setMobileChannels(true)}><Hash size={17} /> Channels</button><button onClick={() => setShowDiscover(true)}><Search size={17} /> Discover</button><button onClick={() => setShowMembers((value) => !value)}><Users size={17} /> Members</button><button onClick={() => void openNotifications()}><Bell size={17} /> Alerts{notifications > 0 ? ' (' + notifications + ')' : ''}</button></div>
+    </main>
+  );
+}
+
+function MessageRow({
+  message, profile, currentUserId, reactions, onReact, onReply, onEdit, onDelete, onReport, onBlock, onPin, canModerate, pinned,
+}: {
+  message: Message; profile?: Profile; currentUserId: string; reactions: Reaction[];
+  onReact: (message: Message, emoji: string) => void; onReply: () => void; onEdit: () => void;
+  onDelete: (message: Message) => void; onReport: (message: Message) => void; onBlock: (userId: string) => void;
+  onPin: (message: Message) => void; canModerate: boolean; pinned: boolean;
+}) {
+  const own = message.user_id === currentUserId;
+  const deleted = Boolean(message.deleted_at);
+  const groups = EMOJIS.map((emoji) => ({ emoji, count: reactions.filter((item) => item.emoji === emoji).length, mine: reactions.some((item) => item.emoji === emoji && item.user_id === currentUserId) })).filter((item) => item.count > 0);
+  return (
+    <div className={styles.messageRow}>
+      <span className={styles.messageAvatar}>{profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : avatarLabel(profile)}</span>
+      <div className={styles.messageBody}>
+        <div className={styles.messageMeta}><strong>{profile?.display_name || 'Nerdlyy learner'}</strong>{profile?.community_username && <span className={styles.username}>@{profile.community_username}</span>}<time dateTime={message.created_at}>{formatTime(message.created_at)}</time>{message.edited_at && <small>edited</small>}{pinned && <Pin size={12} />}</div>
+        <p className={deleted ? styles.deletedMessage : styles.messageText}>{message.content}</p>
+        {!deleted && <div className={styles.messageActions}>
+          <button onClick={onReply} title="Reply"><MessageCircle size={13} /> Reply</button>
+          <details className={styles.emojiMenu}><summary aria-label="Add reaction" title="Add reaction"><Smile size={14} /></summary><div>{EMOJIS.map((emoji) => <button key={emoji} onClick={() => onReact(message,emoji)}>{emoji}</button>)}</div></details>
+          <div className={styles.reactionGroup}>{groups.map((item) => <button key={item.emoji} className={item.mine ? styles.reactionMine : ''} onClick={() => onReact(message,item.emoji)}>{item.emoji} {item.count}</button>)}</div>
+          <details className={styles.moreMenu}><summary aria-label="More message actions"><MoreHorizontal size={15} /></summary><div>
+            {own && <button onClick={onEdit}>Edit message</button>}
+            {own && <button onClick={() => onDelete(message)}>Delete message</button>}
+            {!own && <button onClick={() => onReport(message)}>Report message</button>}
+            {!own && <button onClick={() => onBlock(message.user_id)}>Block learner</button>}
+            {canModerate && <button onClick={() => onPin(message)}>{pinned ? 'Unpin message' : 'Pin message'}</button>}
+          </div></details>
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+function ProfileModal({ profile, onClose, onSave }: {
+  profile: Profile | null; onClose: () => void;
+  onSave: (value: { displayName: string; username: string; bio: string; interests: string[] }) => Promise<void>;
+}) {
+  const [displayName, setDisplayName] = useState(profile?.display_name === 'Learner' ? '' : profile?.display_name ?? '');
+  const [username, setUsername] = useState(profile?.community_username ?? '');
+  const [bio, setBio] = useState(profile?.community_bio ?? '');
+  const [interests, setInterests] = useState((profile?.community_interests ?? []).join(', '));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault(); setSaving(true); setError('');
+    try { await onSave({ displayName: displayName.trim(), username: username.trim(), bio: bio.trim(), interests: interests.split(',').map((item) => item.trim()).filter(Boolean).slice(0,12) }); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Profile could not be saved.'); }
+    finally { setSaving(false); }
+  };
+  return <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className={styles.discoverModal} role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <header><div><span className={styles.sideEyebrow}>YOUR COMMUNITY IDENTITY</span><h2 id="profile-title">Edit community profile</h2><p>Your display name and bio are checked before they appear to others.</p></div><button className={styles.iconButton} onClick={onClose} aria-label="Close"><X size={18} /></button></header>
+      {error && <div className={styles.alert} role="alert">{error}</div>}
+      <form className={styles.profileForm} onSubmit={submit}>
+        <label>Display name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} required minLength={1} maxLength={80} /></label>
+        <label>Username<input value={username} onChange={(event) => setUsername(event.target.value.toLowerCase())} required minLength={3} maxLength={24} pattern="[a-z0-9_]{3,24}" placeholder="your_username" /><small>3–24 letters, numbers or underscores.</small></label>
+        <label>Short bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label>
+        <label>Learning interests<input value={interests} onChange={(event) => setInterests(event.target.value)} placeholder="Physics, Python, Algebra" /></label>
+        <button className={styles.profileSave} type="submit" disabled={saving}>{saving ? 'Checking profile…' : 'Save community profile'}</button>
+      </form>
+    </section>
+  </div>;
+}
+
+function DiscoverModal({ channels, busyChannel, onJoin, onClose }: {
+  channels: Channel[]; busyChannel: string; onJoin: (channel: Channel) => void; onClose: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const filtered = channels.filter((channel) => (channel.name + ' ' + channel.description).toLowerCase().includes(query.toLowerCase()));
+  const groups = [...new Set(filtered.map((channel) => channel.category_slug ?? 'community'))];
+  return (
+    <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className={styles.discoverModal} role="dialog" aria-modal="true" aria-labelledby="discover-title">
+        <header><div><span className={styles.sideEyebrow}>FIND YOUR COMMUNITY</span><h2 id="discover-title">Discover channels</h2><p>Join a space that matches what you're learning.</p></div><button className={styles.iconButton} onClick={onClose} aria-label="Close"><X size={18} /></button></header>
+        <div className={styles.modalSearch}><Search size={17} /><input autoFocus placeholder="Search topics and channels" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
+        <div className={styles.discoverList}>
+          {groups.map((group) => <div key={group}><span className={styles.listLabel}>{categoryNames[group] ?? 'Community'}</span>{filtered.filter((channel) => (channel.category_slug ?? 'community') === group).map((channel) => <article className={styles.discoverCard} key={channel.id}><span className={styles.discoverIcon}><Hash size={18} /></span><div><strong>{channel.name}</strong><p>{channel.description}</p><small>{channel.member_count.toLocaleString()} members</small></div><button onClick={() => onJoin(channel)} disabled={busyChannel === channel.id}>{busyChannel === channel.id ? 'Joining…' : 'Join'}</button></article>)}</div>)}
+          {filtered.length === 0 && <p className={styles.emptySide}>No matching channels found.</p>}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function MembersPanel({ channelId, online, onClose }: { channelId: string; online: Profile[]; onClose: () => void }) {
+  const [members, setMembers] = useState<Profile[]>([]);
+  useEffect(() => {
+    let active = true;
+    void api<{ profiles: Profile[] }>('GET', 'resource=members&channelId=' + encodeURIComponent(channelId))
+      .then((data) => { if (active) setMembers(data.profiles); })
+      .catch(() => { if (active) setMembers([]); });
+    return () => { active = false; };
+  }, [channelId]);
+  return <div className={styles.membersPanel}><header><strong>Channel members</strong><button onClick={onClose} aria-label="Close members"><X size={16} /></button></header>
+    <div className={styles.membersOnline}><span className={styles.onlineDot} /> {online.length + 1} online</div>
+    {members.map((member) => <div className={styles.memberRow} key={member.user_id}><span className={styles.memberAvatar}>{member.avatar_url ? <img src={member.avatar_url} alt="" /> : avatarLabel(member)}</span><span>{member.display_name}</span>{online.some((item) => item.user_id === member.user_id) && <i />}</div>)}
+    {members.length === 0 && <p className={styles.emptySide}>No member list available yet.</p>}
+  </div>;
+}

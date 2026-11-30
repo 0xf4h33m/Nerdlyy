@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, Ban, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Crown, Download,
+  Activity, Ban, CheckCircle2, ChevronLeft, ChevronRight, Crown, Download,
   Eye, KeyRound, LoaderCircle, RefreshCw, Search, Shield, ShieldOff,
   Users, XCircle,
 } from 'lucide-react';
@@ -26,6 +26,16 @@ type AdminUser = {
   banned: boolean;
   isAdmin: boolean;
   aiRequests24h: number;
+};
+
+type UserDossier = {
+  id: string; email: string | null; phone: string | null; createdAt: string; updatedAt: string | null;
+  lastSignInAt: string | null; emailConfirmedAt: string | null; phoneConfirmedAt: string | null;
+  confirmedAt: string | null; bannedUntil: string | null; isBanned: boolean; isAdmin: boolean;
+  authProviders: string[]; profile: Record<string, unknown>; publicMetadata: Record<string, unknown>;
+  activity: Record<string, number | string | null>;
+  adminAudit: Array<{ id: number; actorEmail: string | null; action: string; metadata: Record<string, unknown>; createdAt: string }>;
+  asOf: string;
 };
 
 type AuditRow = {
@@ -105,6 +115,9 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [userDossier, setUserDossier] = useState<UserDossier | null>(null);
+  const [dossierLoading, setDossierLoading] = useState(false);
+  const [dossierError, setDossierError] = useState<string | null>(null);
 
   const load = useCallback(async (nextOffset = offset, nextQuery = query) => {
     setLoading(true);
@@ -226,6 +239,29 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
     void runAction('reset-ai-quota', { userId: user.id }, 'AI quota history reset.');
   }
 
+  async function toggleUserDetails(user: AdminUser) {
+    if (selectedUserId === user.id) {
+      setSelectedUserId(null);
+      setUserDossier(null);
+      setDossierError(null);
+      return;
+    }
+    setSelectedUserId(user.id);
+    setUserDossier(null);
+    setDossierError(null);
+    setDossierLoading(true);
+    try {
+      const response = await fetch('/api/admin/users/' + encodeURIComponent(user.id), { cache: 'no-store' });
+      const body = await response.json() as { user?: UserDossier; error?: string };
+      if (!response.ok || !body.user) throw new Error(body.error || 'Could not load this user dossier.');
+      setUserDossier(body.user);
+    } catch (error) {
+      setDossierError(error instanceof Error ? error.message : 'Could not load this user dossier.');
+    } finally {
+      setDossierLoading(false);
+    }
+  }
+
   function deleteUser(user: AdminUser) {
     if (!user.email) return;
     const confirmation = window.prompt('Permanently delete this account and its learner data? Type the exact email to confirm:\n\n' + user.email);
@@ -309,7 +345,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
                           : <button type="button" className={styles.dangerAction} onClick={() => suspend(user)} disabled={busy}><Ban size={13} /> Suspend</button>
                       )}
                       <button type="button" className={styles.actionButton} onClick={() => resetQuota(user)} disabled={busy}><RefreshCw size={13} /> Reset AI</button>
-                      <button type="button" className={styles.actionButton} onClick={() => setSelectedUserId(selectedUserId === user.id ? null : user.id)} aria-expanded={selectedUserId === user.id}>
+                      <button type="button" className={styles.actionButton} onClick={() => void toggleUserDetails(user)} aria-expanded={selectedUserId === user.id}>
                         <Eye size={13} /> {selectedUserId === user.id ? 'Hide' : 'Details'}
                       </button>
                       {!user.isAdmin && user.id !== currentUserId && user.email && <button type="button" className={styles.dangerAction} onClick={() => deleteUser(user)} disabled={busy}>Delete</button>}
@@ -352,7 +388,46 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
               <div className={styles.userDetailItem}><span>Suspension</span><strong>{selectedUser.banned ? 'Until ' + when(selectedUser.bannedUntil) : 'No active suspension'}</strong></div>
               <div className={styles.userDetailItem}><span>AI usage · 24h</span><strong>{selectedUser.aiRequests24h} requests</strong></div>
             </div>
-            <p className={styles.userDetailFootnote}>Only profile fields and account metadata are shown. Passwords, access tokens, refresh tokens, and private authentication secrets are never exposed.</p>
+            {dossierLoading ? <p className={styles.emptyState}><LoaderCircle size={16} className={styles.spin} /> Loading complete user dossier…</p> : null}
+            {dossierError ? <p className={styles.errorNotice} role="alert">{dossierError}</p> : null}
+            {userDossier && userDossier.id === selectedUser.id ? (
+              <>
+                <div className={styles.dossierSectionTitle}>Complete account & profile information</div>
+                <div className={styles.userDetailGrid}>
+                  <div className={styles.userDetailItem}><span>Account updated</span><strong>{when(userDossier.updatedAt)}</strong></div>
+                  <div className={styles.userDetailItem}><span>Confirmation state</span><strong>{userDossier.confirmedAt ? 'Confirmed · ' + when(userDossier.confirmedAt) : 'Not confirmed'}</strong></div>
+                  <div className={styles.userDetailItem}><span>Authentication providers</span><strong>{userDossier.authProviders?.map(actionLabel).join(', ') || 'Email'}</strong></div>
+                  <div className={styles.userDetailItem}><span>Profile bio</span><strong>{String(userDossier.publicMetadata.bio || 'Not provided')}</strong></div>
+                  <div className={styles.userDetailItem}><span>Interests</span><strong>{Array.isArray(userDossier.publicMetadata.interests) ? (userDossier.publicMetadata.interests as string[]).join(', ') : 'Not provided'}</strong></div>
+                  <div className={styles.userDetailItem}><span>Profile appearance</span><strong>{[userDossier.publicMetadata.accentColor, userDossier.publicMetadata.profileStyle, userDossier.publicMetadata.avatarShape].filter(Boolean).join(' · ') || 'Default'}</strong></div>
+                  <div className={styles.userDetailItem}><span>Username</span><strong>{String(userDossier.publicMetadata.username || 'Not set')}</strong></div>
+                  <div className={styles.userDetailItem}><span>Profile display name</span><strong>{String(userDossier.publicMetadata.displayName || 'Not set')}</strong></div>
+                  <div className={styles.userDetailItem}><span>Admin access</span><strong>{userDossier.isAdmin ? 'Administrator' : 'Learner'}</strong></div>
+                  <div className={styles.userDetailItem}><span>Last dossier refresh</span><strong>{when(userDossier.asOf)}</strong></div>
+                </div>
+                <div className={styles.dossierSectionTitle}>Learning, AI & community activity</div>
+                <div className={styles.userDetailGrid}>
+                  {([
+                    ['Learning sessions', 'learningSessions'], ['Teaching turns', 'learningTurns'], ['Learning messages', 'learningMessages'],
+                    ['Learner observations', 'learnerObservations'], ['Test sessions', 'testSessions'], ['Tests submitted', 'testsSubmitted'],
+                    ['Average test score', 'averageTestScore'], ['Arena rooms joined', 'arenaRoomsJoined'], ['Arena events sent', 'arenaEventsSent'],
+                    ['Connect messages', 'connectMessages'], ['Connect channels', 'connectChannels'], ['AI requests · 24h', 'aiRequests24h'],
+                    ['AI requests · 7d', 'aiRequests7d'], ['AI requests · all time', 'aiRequestsAllTime'],
+                    ['Last AI request', 'aiLastRequestAt'], ['Subject progress updated', 'subjectProgressUpdatedAt'],
+                  ] as const).map(([label, key]) => {
+                    const value = userDossier.activity[key];
+                    const display = key.endsWith('At') ? when(typeof value === 'string' ? value : null) : value === null || value === undefined ? 'No data' : String(value) + (key === 'averageTestScore' ? '%' : '');
+                    return <div className={styles.userDetailItem} key={key}><span>{label}</span><strong>{display}</strong></div>;
+                  })}
+                </div>
+                <div className={styles.dossierSectionTitle}>Recent administrator actions for this user</div>
+                <div className={styles.dossierAuditList}>
+                  {userDossier.adminAudit.map((entry) => <div key={entry.id}><strong>{actionLabel(entry.action)}</strong><span>{entry.actorEmail || 'System'} · {when(entry.createdAt)}</span></div>)}
+                  {userDossier.adminAudit.length === 0 ? <span>No recorded admin actions for this account.</span> : null}
+                </div>
+              </>
+            ) : null}
+            <p className={styles.userDetailFootnote}>This dossier contains account, profile and product activity data only. Passwords, access tokens, refresh tokens, MFA secrets, and private authentication credentials are never exposed.</p>
           </section>
         )}
         <div className={styles.pagination}>

@@ -195,6 +195,8 @@ export default async function AdminPage() {
             <a href="#guest-ai-policy">AI controls <ArrowUpRight size={13} /></a>
             <a href="#admin-access">Admin access <ArrowUpRight size={13} /></a>
             <a href="#arena-moderation">Arena <ArrowUpRight size={13} /></a>
+            <a href="/admin/connect">Connect moderation <ArrowUpRight size={13} /></a>
+            <a href="/admin/test-yourself">Test Yourself bank <ArrowUpRight size={13} /></a>
             <a href="#admin-audit-log">Audit log <ArrowUpRight size={13} /></a>
           </nav>
         </section>

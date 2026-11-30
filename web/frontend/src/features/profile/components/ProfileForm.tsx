@@ -12,10 +12,15 @@ export type LearnerProfile = {
   gradeLevel: string;
   preferredLanguage: string;
   avatarUrl?: string | null;
+  bio: string;
+  interests: string[];
+  accentColor: 'blue' | 'orange' | 'violet' | 'mint' | 'rose';
+  profileStyle: 'aurora' | 'midnight' | 'minimal';
+  avatarShape: 'rounded' | 'circle' | 'square';
 };
 
 type ProfileResponse = {
-  profile?: { display_name: string; grade_level: string; preferred_language: string };
+  profile?: { display_name: string; grade_level: string; preferred_language: string; bio: string; interests: string[]; accent_color: LearnerProfile['accentColor']; profile_style: LearnerProfile['profileStyle']; avatar_shape: LearnerProfile['avatarShape'] };
   error?: string;
 };
 
@@ -55,7 +60,7 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
   const [failed, setFailed] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const update = (key: keyof LearnerProfile, value: string) => {
+  const update = (key: keyof LearnerProfile, value: string | string[]) => {
     setProfile((current) => ({ ...current, [key]: value }));
     if (message) {
       setMessage('');
@@ -76,6 +81,7 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
           displayName: profile.displayName,
           gradeLevel: profile.gradeLevel,
           preferredLanguage: profile.preferredLanguage,
+          bio: profile.bio, interests: profile.interests, accentColor: profile.accentColor, profileStyle: profile.profileStyle, avatarShape: profile.avatarShape,
         }),
       });
       const body = (await response.json()) as ProfileResponse;
@@ -85,6 +91,7 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
         displayName: body.profile.display_name,
         gradeLevel: body.profile.grade_level,
         preferredLanguage: body.profile.preferred_language,
+        bio: body.profile.bio, interests: body.profile.interests, accentColor: body.profile.accent_color, profileStyle: body.profile.profile_style, avatarShape: body.profile.avatar_shape,
       };
       setProfile(nextProfile);
       announceProfileUpdate(nextProfile.displayName, nextProfile.avatarUrl);
@@ -194,6 +201,48 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
           <p className={styles.avatarHelp}>PNG, JPG or WebP · optimized to 512 px · maximum 2 MB after optimization</p>
           <p className={styles.avatarStatus} role="status" aria-live="polite">{avatarMessage}</p>
         </div>
+      </section>
+
+      <section className={styles.customize} aria-label="Profile customization">
+        <div className={styles.customizeHeading}>
+          <span className={styles.customizeEyebrow}>Your identity</span>
+          <h3>Make it unmistakably yours</h3>
+          <p>Choose a profile look and tell the Nerdlyy community what you enjoy learning.</p>
+        </div>
+        <label className={styles.field}>
+          <span>About you <small>{profile.bio.length}/180</small></span>
+          <textarea maxLength={180} rows={3} value={profile.bio} onChange={(event) => update('bio', event.target.value)} placeholder="A little about what you're learning or building…" />
+        </label>
+        <div className={styles.customizeGrid}>
+          <fieldset className={styles.choiceGroup}>
+            <legend>Profile accent</legend>
+            <div className={styles.swatches}>
+              {(['blue', 'orange', 'violet', 'mint', 'rose'] as const).map((color) => (
+                <button key={color} type="button" className={styles.swatch} data-color={color} aria-label={color} aria-pressed={profile.accentColor === color} onClick={() => update('accentColor', color)} />
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className={styles.choiceGroup}>
+            <legend>Profile atmosphere</legend>
+            <div className={styles.styleChoices}>
+              {(['aurora', 'midnight', 'minimal'] as const).map((style) => (
+                <button key={style} type="button" className={styles.styleChoice} aria-pressed={profile.profileStyle === style} onClick={() => update('profileStyle', style)}>{style}</button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className={styles.choiceGroup}>
+            <legend>Avatar shape</legend>
+            <div className={styles.styleChoices}>
+              {(['rounded', 'circle', 'square'] as const).map((shape) => (
+                <button key={shape} type="button" className={styles.styleChoice} aria-pressed={profile.avatarShape === shape} onClick={() => update('avatarShape', shape)}>{shape}</button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <label className={styles.field}>
+          <span>Learning interests <small>Up to 8 · separate with commas</small></span>
+          <input value={profile.interests.join(', ')} onChange={(event) => update('interests', event.target.value.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 8))} placeholder="Physics, Python, mathematics…" />
+        </label>
       </section>
 
       <div className={styles.fields}>

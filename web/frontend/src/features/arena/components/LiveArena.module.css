@@ -1631,3 +1631,325 @@
     flex: none;
   }
 }
+
+/* Live room: host identity and scoreboard run full width above the workspace,
+   with the IDE on the left and the conversation rail on the right. */
+.hostBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.15rem;
+}
+.hostBarTopline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.85rem 1.5rem;
+}
+.hostIdentity {
+  flex: 0 1 auto;
+  min-width: 13rem;
+}
+.hostIdentityHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.hostIdentity .modeDesc {
+  margin-top: 0.35rem;
+}
+.hostCode {
+  color: var(--color-navy);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.hostScoreboard {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+.hostScoreboardTitle {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hostScoreList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hostScoreList .playerRow {
+  flex: 1 1 10.5rem;
+  max-width: 20rem;
+  padding: 0.5rem 0.65rem;
+}
+.hostActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+.hostBar .roomNotice {
+  margin-top: 0.2rem;
+}
+.hostBar .roomActionGrid {
+  margin-top: 0;
+}
+
+.matchLayoutLive {
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.8fr);
+}
+.matchLayoutLive > section:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+.matchLayoutLive > .chatPanel {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+@media (max-width: 680px) {
+  .matchLayoutLive {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matchLayoutLive > section:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .matchLayoutLive > .chatPanel {
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    height: auto;
+    max-height: none;
+  }
+  .hostBar {
+    padding: 0.85rem;
+  }
+  .hostActions {
+    margin-left: 0;
+  }
+}
+
+:global(:root[data-theme='dark']) .hostCode,
+:global(:root[data-theme='dark']) .hostScoreboardTitle {
+  color: #e7eff9;
+}
+
+/* Arena lobby: guide on the left, match setup on the right. No chat rail until a room exists. */
+.matchLayoutLobby {
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.8fr);
+}
+.matchLayoutLobby > section:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+.matchLayoutLobby > aside {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+@media (max-width: 1180px) {
+  .matchLayoutLobby {
+    grid-template-columns: minmax(230px, 0.72fr) minmax(0, 1.8fr);
+  }
+  .matchLayoutLobby > section:first-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .matchLayoutLobby > aside {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .matchLayoutLobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matchLayoutLobby > section:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .matchLayoutLobby > aside {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+
+/* Alignment pass: keep Arena's editor, side rail and cards inside their grid tracks. */
+.arenaPage,
+.arenaPage * {
+  box-sizing: border-box;
+}
+
+.matchLayout,
+.matchLayout > section,
+.matchLayout > aside,
+.matchLayout > .chatPanel,
+.matchLayoutLive,
+.matchLayoutLobby,
+.arenaShell,
+.arenaShell > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.matchLayout {
+  width: 100%;
+  align-items: start;
+}
+
+.matchLayout > section:first-child,
+.matchLayout > aside,
+.matchLayout > .chatPanel {
+  align-self: start;
+}
+
+.matchLayoutLive {
+  grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 0.36fr);
+  column-gap: clamp(0.85rem, 1.5vw, 1.25rem);
+}
+
+.matchLayoutLive > section:first-child,
+.matchLayoutLive > .chatPanel {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.matchLayoutLive > .chatPanel {
+  position: sticky;
+  top: 1rem;
+  height: min(44rem, calc(100dvh - 2rem));
+  min-height: 30rem;
+  max-height: calc(100dvh - 2rem);
+}
+
+.matchLayoutLobby {
+  grid-template-columns: minmax(14rem, 0.72fr) minmax(0, 1.8fr);
+  gap: clamp(0.85rem, 1.5vw, 1.25rem);
+}
+
+.matchLayoutLobby > section:first-child,
+.matchLayoutLobby > aside {
+  width: 100%;
+  min-width: 0;
+}
+
+.panel,
+.arenaShell,
+.challengeCard,
+.resultCard,
+.judgeLog {
+  overflow-wrap: anywhere;
+}
+
+.arenaShell {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inverse);
+}
+
+.arenaShell > * {
+  width: 100%;
+}
+
+.arenaShell :global(.ideShell) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.arenaShell :global(.ideToolbar) {
+  flex-wrap: wrap;
+}
+
+.arenaShell :global(.workspaceGrid) {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .matchLayoutLive {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .matchLayoutLive > section:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .matchLayoutLive > .chatPanel {
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    height: auto;
+    min-height: 24rem;
+    max-height: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .matchLayoutLobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .matchLayoutLobby > section:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .matchLayoutLobby > aside {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 680px) {
+  .matchLayout,
+  .matchLayoutLive,
+  .matchLayoutLobby {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .matchLayoutLive > section:first-child,
+  .matchLayoutLive > .chatPanel,
+  .matchLayoutLobby > section:first-child,
+  .matchLayoutLobby > aside {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .hostBarTopline {
+    align-items: stretch;
+  }
+
+  .hostIdentity,
+  .hostScoreboard,
+  .hostActions {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hostActions {
+    margin-left: 0;
+  }
+}

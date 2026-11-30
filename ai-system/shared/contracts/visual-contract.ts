@@ -64,6 +64,12 @@ const ThreePrimitiveSchema = Type.Union([
 ]);
 
 export const VisualSceneSchema = Type.Union([
+  Type.Object({
+    ...Base2DSchema,
+    kind: Type.Literal('image'),
+    assetId: id,
+    fit: Type.Optional(Type.Union([Type.Literal('contain'), Type.Literal('cover')])),
+  }, { additionalProperties: false }),
   Type.Object({ ...Base2DSchema, kind: Type.Literal('diagram'), elements: Type.Array(DiagramElementSchema, { maxItems: 500 }) }, { additionalProperties: false }),
   Type.Object({
     ...Base2DSchema, kind: Type.Literal('graph'), xRange: RangeSchema, yRange: RangeSchema,
@@ -112,6 +118,7 @@ export type Point3 = Static<typeof Point3Schema>;
 export type DiagramElement = Static<typeof DiagramElementSchema>;
 export type MathInstruction = Static<typeof MathInstructionSchema>;
 export type VisualScene = Static<typeof VisualSceneSchema>;
+export type ImageScene = Extract<VisualScene, { kind: 'image' }>;
 export type DiagramScene = Extract<VisualScene, { kind: 'diagram' }>;
 export type GraphScene = Extract<VisualScene, { kind: 'graph' }>;
 export type SimulationScene = Extract<VisualScene, { kind: 'simulation' }>;

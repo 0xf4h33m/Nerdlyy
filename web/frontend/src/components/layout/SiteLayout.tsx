@@ -37,6 +37,7 @@ function getSiteSurface(pathname: string | null): string {
   if (pathname.startsWith('/physics')) return 'physics';
   if (pathname.startsWith('/computer') || pathname.startsWith('/python') || pathname.startsWith('/ide') || pathname.startsWith('/labs')) return 'developer';
   if (pathname.startsWith('/arena')) return 'arena';
+  if (pathname.startsWith('/connect')) return 'community';
   if (pathname.startsWith('/profile') || pathname.startsWith('/settings') || pathname.startsWith('/auth') || pathname.startsWith('/signin') || pathname.startsWith('/sign-in') || pathname.startsWith('/account')) return 'account';
   if (pathname.startsWith('/about')) return 'about';
   if (pathname.startsWith('/subjects')) return 'learning';

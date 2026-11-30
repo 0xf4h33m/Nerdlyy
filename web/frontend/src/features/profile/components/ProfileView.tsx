@@ -26,7 +26,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
   const address = email || 'Nerdlyy learner';
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-accent={profile.accentColor} data-profile-style={profile.profileStyle} data-avatar-shape={profile.avatarShape}>
       <section className={styles.hero} aria-labelledby="profile-title">
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
@@ -71,6 +71,8 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                       {displayName || 'Add your name'}
                     </h2>
                     <p className={styles.identityEmail}>{address}</p>
+                    {profile.bio ? <p className={styles.identityBio}>{profile.bio}</p> : null}
+                    {profile.interests.length ? <div className={styles.interestTags}>{profile.interests.map((interest) => <span key={interest}>{interest}</span>)}</div> : null}
                   </div>
                 </div>
 

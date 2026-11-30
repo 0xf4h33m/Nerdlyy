@@ -22,7 +22,7 @@ const qualityRatio: Record<RenderQuality, number> = { low: 1, balanced: 1.25, hi
 export class CanvasSceneRenderer {
   readonly #canvas: HTMLCanvasElement;
   readonly #context: CanvasRenderingContext2D;
-  readonly #scene: Exclude<VisualScene, { kind: 'three' }>;
+  readonly #scene: Exclude<VisualScene, { kind: 'three' | 'image' }>;
   readonly #scheduler: FrameScheduler;
   readonly #listeners = new Set<(event: RendererPlaybackEvent) => void>();
   #quality: RenderQuality;
@@ -34,7 +34,7 @@ export class CanvasSceneRenderer {
 
   constructor(canvas: HTMLCanvasElement, sceneValue: unknown, options: { readonly quality?: RenderQuality; readonly scheduler?: FrameScheduler } = {}) {
     const scene = validateVisualScene(sceneValue);
-    if (scene.kind === 'three') throw new RendererError('INVALID_SCENE', 'Canvas2D can render diagrams, graphs, and 2D simulations only.');
+    if (scene.kind === 'three' || scene.kind === 'image') throw new RendererError('INVALID_SCENE', 'Canvas2D can render generated diagrams, graphs, and 2D simulations only; use the SVG renderer for approved images.');
     const context = canvas.getContext('2d', { alpha: true, desynchronized: true });
     if (!context) throw new RendererError('RENDER_FAILED', 'Canvas2D is unavailable in this browser.');
     this.#canvas = canvas;
@@ -158,4 +158,4 @@ function assertQuality(quality: RenderQuality): void {
   if (!(quality in qualityRatio)) throw new TypeError('Render quality must be low, balanced, or high.');
 }
 
-export type Browser2DScene = SimulationScene | Exclude<VisualScene, { kind: 'simulation' | 'three' }>;
+export type Browser2DScene = SimulationScene | Exclude<VisualScene, { kind: 'simulation' | 'three' | 'image' }>;

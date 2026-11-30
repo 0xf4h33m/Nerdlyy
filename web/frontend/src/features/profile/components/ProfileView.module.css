@@ -770,3 +770,32 @@
 :global(html[data-theme='dark']) .page {
   background-image: var(--asset-page-dark);
 }
+
+
+/* Profile appearance is driven by saved, validated account preferences. */
+.page[data-accent="orange"] { --profile-accent: #FF6B50; --profile-accent-soft: rgba(255,107,80,.13); }
+.page[data-accent="blue"] { --profile-accent: #8DB5F4; --profile-accent-soft: rgba(141,181,244,.16); }
+.page[data-accent="violet"] { --profile-accent: #9A83E8; --profile-accent-soft: rgba(154,131,232,.15); }
+.page[data-accent="mint"] { --profile-accent: #59BFA7; --profile-accent-soft: rgba(89,191,167,.15); }
+.page[data-accent="rose"] { --profile-accent: #E58AA8; --profile-accent-soft: rgba(229,138,168,.15); }
+.page .accent { background-image: linear-gradient(90deg,var(--profile-accent),var(--profile-accent)); background-size: 100% .12em; }
+.page .avatar { background: linear-gradient(140deg,var(--profile-accent),var(--color-navy)); }
+.page[data-avatar-shape="circle"] .avatar,
+.page[data-avatar-shape="circle"] .avatarImage { border-radius: 50%; }
+.page[data-avatar-shape="square"] .avatar,
+.page[data-avatar-shape="square"] .avatarImage { border-radius: .25rem; }
+.page[data-profile-style="midnight"] .identity { background: linear-gradient(145deg,#14263d,#0d1929); border-color: color-mix(in srgb,var(--profile-accent) 35%,#243b56); }
+.page[data-profile-style="midnight"] .identityLabel,
+.page[data-profile-style="midnight"] .identityName,
+.page[data-profile-style="midnight"] .identityEmail,
+.page[data-profile-style="midnight"] .identityBio,
+.page[data-profile-style="midnight"] .stat dt,
+.page[data-profile-style="midnight"] .stat dd { color: #e8f0fb; }
+.page[data-profile-style="midnight"] .stats,
+.page[data-profile-style="midnight"] .stat { border-color: #2a405b; }
+.page[data-profile-style="minimal"] .identity { box-shadow: none; border-radius: .5rem; }
+.identityBio { margin-top: .55rem; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.5; }
+.interestTags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .65rem; }
+.interestTags span { padding: .25rem .55rem; border: 1px solid color-mix(in srgb,var(--profile-accent) 48%,transparent); border-radius: 999px; background: var(--profile-accent-soft); color: var(--color-navy); font-size: .65rem; font-weight: 650; }
+.page[data-profile-style="midnight"] .interestTags span { color: #e7f0fc; }
+.page[data-profile-style="midnight"] .identity .avatar::after { border-color: #14263d; }

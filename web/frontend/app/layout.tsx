@@ -4,7 +4,6 @@ import '@fontsource-variable/inter';
 import '@nerdlyy/board/styles.css';
 import '../src/styles/globals.css';
 import { SiteLayout } from '../src/components/layout/SiteLayout';
-import { brandAssets } from '../src/assets/assetRegistry';
 import { welcomeStorageKey } from '../src/lib/welcome';
 import { SITE_URL, siteStructuredData } from '../src/lib/seo';
 
@@ -56,7 +55,13 @@ export const metadata: Metadata = {
       'Visual lessons, interactive laboratories, and coding practice for Physics, Mathematics, and Computer Science.',
   },
   manifest: '/manifest.webmanifest',
-  icons: { icon: brandAssets.favicon.src, apple: '/nerdlyy/branding/nerdlyy-app-icon-512.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48 64x64' },
+      { url: '/favicon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    apple: '/nerdlyy/branding/nerdlyy-app-icon-512.png',
+  },
 };
 
 const welcomeBootstrap = `if(location.pathname==='/'){try{document.documentElement.setAttribute('data-welcome',window.localStorage.getItem('${welcomeStorageKey}')===null?'pending':'seen')}catch(e){document.documentElement.setAttribute('data-welcome','seen')}}`;

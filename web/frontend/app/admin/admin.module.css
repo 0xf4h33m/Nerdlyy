@@ -273,3 +273,11 @@
 @media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboardGrid{grid-template-columns:1fr}.quickActions{align-items:flex-start;flex-direction:column}.quickActions nav{justify-content:flex-start}}
 @media(max-width:700px){.secondaryStats{grid-template-columns:1fr}.liveStamp{display:none}}
 @media(max-width:420px){.stats{grid-template-columns:1fr}.dashboardPanel{padding:1rem}.healthFooter{align-items:flex-start;flex-direction:column}.chartHint{margin-left:0}}
+
+.dossierSectionTitle{margin:1.1rem 0 .15rem;color:#54708c;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.dossierAuditList{display:grid;gap:.45rem;margin-top:.65rem}
+.dossierAuditList>div{display:flex;justify-content:space-between;gap:1rem;padding:.55rem .7rem;border:1px solid #e1eaf3;border-radius:.55rem;background:#fff;font-size:.68rem}
+.dossierAuditList>div strong{color:#35516e}.dossierAuditList>div span,.dossierAuditList>span{color:#8394a6}
+:global(:root[data-theme='dark']) .dossierSectionTitle{color:#a7c3e2}
+:global(:root[data-theme='dark']) .dossierAuditList>div{border-color:#2b4059;background:#192c43}
+:global(:root[data-theme='dark']) .dossierAuditList>div strong{color:#e2ebf5}

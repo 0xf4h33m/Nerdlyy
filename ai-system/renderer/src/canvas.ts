@@ -6,7 +6,7 @@ import { validateVisualScene } from './validation.js';
 
 export function drawSceneToCanvas(context: CanvasRenderingContext2D, value: unknown, time = 0): void {
   const scene = validateVisualScene(value);
-  if (scene.kind === 'three') throw new RendererError('INVALID_SCENE', 'Canvas2D fallback supports diagrams, graphs, and 2D simulations.');
+  if (scene.kind === 'three' || scene.kind === 'image') throw new RendererError('INVALID_SCENE', 'Canvas2D fallback supports generated diagrams, graphs, and 2D simulations; image assets require the SVG renderer.');
   context.save();
   try {
     context.clearRect(0, 0, scene.width, scene.height);

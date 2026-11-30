@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import styles from './ImmersiveRoom.module.css';
 import type { ClassroomPerformanceProfile } from './classroomPerformance';
 import { getMathRaster, latexToPlainText } from './mathRenderer';
+import { resolveBoardVisualAsset } from './boardVisualAssets';
 
 // Everything is authored in a stable 1600x900 space (the board is 16:9). The bitmap that goes
 // to the GPU is TEXTURE_SCALE times larger, so text stays crisp when the camera zooms in.
@@ -89,10 +90,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     for (const visual of visuals.slice(0, 2)) {
       try {
         const scene = visual.scene as { background?: string; title?: string };
-        const svg = renderSceneToSvg({ ...scene, background: scene.background ?? '#F7F4ED' });
-        const boardSvg = svg
-          .replace(/<rect width="100%" height="100%" fill="#[0-9A-Fa-f]{6}"\/>/iu, '')
-          .replace(/#(?:334155|24384b|526071|4a5565|1e293b|475569)\b/giu, '#26384A');
+        const boardSvg = renderSceneToSvg({ ...scene, background: '#142337' }, { theme: 'dark', resolveImageAsset: resolveBoardVisualAsset });
         const objectUrl = URL.createObjectURL(new Blob([boardSvg], { type: 'image/svg+xml' }));
         objectUrls.push(objectUrl);
         const image = new Image();
@@ -781,12 +779,12 @@ function drawBoard(
 ): void {
   // Painted edge to edge: this plate becomes the whole lit surface of the classroom board.
   const gradient = context.createLinearGradient(0, 0, 0, HEIGHT);
-  gradient.addColorStop(0, '#FBF9F4');
-  gradient.addColorStop(0.55, '#F7F4ED');
-  gradient.addColorStop(1, '#F0EDE5');
+  gradient.addColorStop(0, '#1D3047');
+  gradient.addColorStop(0.52, '#17283D');
+  gradient.addColorStop(1, '#122236');
   context.fillStyle = gradient;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.strokeStyle = 'rgba(61, 83, 108, 0.18)';
+  context.strokeStyle = 'rgba(141, 181, 244, 0.24)';
   context.lineWidth = 2;
   context.strokeRect(18, 18, WIDTH - 36, HEIGHT - 36);
   context.textBaseline = 'top';
@@ -795,7 +793,7 @@ function drawBoard(
 
   if (pageCount > 1) {
     context.textAlign = 'right';
-    context.fillStyle = '#687787';
+    context.fillStyle = '#B8CBE2';
     context.font = "600 18px 'Inter Variable', Inter, system-ui, sans-serif";
     context.fillText('BOARD  ' + pageNumber + ' / ' + pageCount, WIDTH - 70, 42);
     context.textAlign = 'left';
@@ -803,6 +801,10 @@ function drawBoard(
 
   const hasText = text.trim().length > 0;
   const visualArea = visuals.length > 0;
+  context.save();
+  context.beginPath();
+  context.rect(64, 64, WIDTH - 128, HEIGHT - 128);
+  context.clip();
   const left = 100;
   const top = 64;
   const textWidth = visualArea ? 780 : WIDTH - left * 2;
@@ -827,6 +829,7 @@ function drawBoard(
   }
 
   if (visualArea) drawVisuals(context, visuals, now, fontScale);
+  context.restore();
 }
 
 function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: number, fontScale: number): void {
@@ -849,7 +852,7 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
     WIDTH - (compact ? 160 : 180),
   );
   context.shadowBlur = 0;
-  context.fillStyle = '#687787';
+  context.fillStyle = '#C1D0E2';
   context.font = subtitleSize + "px 'Inter Variable', Inter, system-ui, sans-serif";
   context.fillText(
     busy ? 'Your lesson is on its way' : 'Ask Teacher a question to begin your lesson',
@@ -913,7 +916,9 @@ function drawLessonText(
     }
 
     if (!trimmed) {
-      y += (codeMode ? 14 : 18) * fontScale;
+      const spacing = (codeMode ? 14 : 18) * fontScale;
+      if (!ensureSpace(spacing)) return { x: lastX, y: bottom - 28, fits: false };
+      y += spacing;
       continue;
     }
 
@@ -957,13 +962,13 @@ function drawLessonText(
       continue;
     }
 
-    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/u);
+    const heading = trimmed.match(/^(#{1,6})\s+(.+)$/u);
     const bullet = trimmed.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.*)$/u);
     const displayMath = trimmed.match(/^\$\$([\s\S]+)\$\$$/u)
       ?? trimmed.match(/^\\\[([\s\S]+)\\\]$/u);
     const source = displayMath?.[1] ?? heading?.[2] ?? bullet?.[1] ?? trimmed;
     const isMathLine = mathMode || Boolean(displayMath);
-    const fontSize = (heading ? (heading[1]!.length === 1 ? 52 : heading[1]!.length === 2 ? 42 : 36) : isMathLine ? 40 : 34) * fontScale;
+    const fontSize = (heading ? Math.max(28, 52 - (heading[1]!.length - 1) * 7) : isMathLine ? 40 : 34) * fontScale;
     const indent = bullet ? 40 * fontScale : 0;
     const family = isMathLine
       ? 'Georgia, "Times New Roman", serif'
@@ -999,7 +1004,7 @@ function drawLessonText(
       let x = left + indent;
       for (const seg of row) {
         if (seg.math) {
-          const mathColor = '#2B4056';
+          const mathColor = '#D9E8FF';
           const raster = getMathRaster(seg.text, Boolean(seg.display), fontSize, mathColor, onMathReady);
           if (raster) {
             const allowedWidth = Math.max(24, maxWidth - indent);
@@ -1026,8 +1031,10 @@ function drawLessonText(
           continue;
         }
         if (!measureOnly) {
-          context.font = `${seg.bold ? '700' : weight} ${seg.italic ? 'italic ' : ''}${fontSize}px ${family}`;
-          context.fillStyle = heading ? '#1F3A55' : isMathLine ? '#2B4056' : seg.bold ? '#385A7A' : '#243244';
+          context.font = seg.code
+            ? '500 ' + (fontSize * 0.9) + 'px ui-monospace, SFMono-Regular, Consolas, monospace'
+            : (seg.bold ? '700' : weight) + ' ' + (seg.italic ? 'italic ' : '') + fontSize + 'px ' + family;
+          context.fillStyle = seg.code ? '#9ED7FF' : heading ? '#AFCFFF' : isMathLine ? '#D9E8FF' : seg.bold ? '#FFB09F' : '#F1F5FB';
           context.shadowColor = heading ? '#FF6B50' : '#8DB5F4';
           // Ordinary body text does not need an expensive per-word blur.
           context.shadowBlur = 0;
@@ -1046,7 +1053,7 @@ function drawLessonText(
   return { x: Math.min(lastX, left + maxWidth - 6), y: Math.min(y, bottom - 28), fits: true };
 }
 
-type TextSegment = { text: string; bold?: boolean; italic?: boolean; math?: boolean; display?: boolean };
+type TextSegment = { text: string; bold?: boolean; italic?: boolean; code?: boolean; math?: boolean; display?: boolean };
 
 const lineLayoutCache = new Map<string, TextSegment[][]>();
 const monoLayoutCache = new Map<string, string[]>();
@@ -1071,22 +1078,29 @@ function parseInlineMarkdown(source: string): TextSegment[] {
       .replace(/\^([0-9]+)/gu, (match) => [...match.slice(1)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)] ?? d).join(''))
       .replace(/\\[a-zA-Z]+/gu, '');
 
-    const re = /(\*\*|__|\*|_)(.+?)\1/gu;
+    // Links are shown as readable labels rather than raw Markdown URL syntax.
+    const normalized = cleaned.replace(/\[([^\]]+)\]\((?:https?:\/\/)?[^)]+\)/gu, '$1');
+    const re = /(\x60[^\x60]+\x60|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/gu;
     let last = 0;
     let match: RegExpExecArray | null;
-    while ((match = re.exec(cleaned)) !== null) {
-      if (match.index > last) segments.push({ text: cleaned.slice(last, match.index) });
-      const marker = match[1]!;
-      segments.push({
-        text: match[2]!,
-        bold: marker === '**' || marker === '__',
-        italic: marker === '*' || marker === '_',
-      });
-      last = match.index + match[0].length;
+    while ((match = re.exec(normalized)) !== null) {
+      if (match.index > last) segments.push({ text: normalized.slice(last, match.index) });
+      const token = match[0];
+      if (token.charCodeAt(0) === 96) {
+        segments.push({ text: token.slice(1, -1), code: true });
+      } else {
+        const marker = token.startsWith('**') || token.startsWith('__') ? 2 : 1;
+        segments.push({
+          text: token.slice(marker, -marker),
+          bold: marker === 2,
+          italic: marker === 1,
+        });
+      }
+      last = match.index + token.length;
     }
-    if (!cleaned.length) return;
-    if (last === 0) segments.push({ text: cleaned });
-    else if (last < cleaned.length) segments.push({ text: cleaned.slice(last) });
+    if (!normalized.length) return;
+    if (last === 0) segments.push({ text: normalized });
+    else if (last < normalized.length) segments.push({ text: normalized.slice(last) });
   };
 
   while (index < source.length) {
@@ -1145,7 +1159,9 @@ function wrapSegments(
   const baseWeight = baseFont.match(/^(\d+)/u)?.[1] ?? '400';
 
   const measure = (seg: TextSegment, text: string) => {
-    context.font = `${seg.bold ? '700' : baseWeight} ${seg.italic ? 'italic ' : ''}${size}px ${family}`;
+    context.font = seg.code
+      ? '500 ' + (size * 0.9) + 'px ui-monospace, SFMono-Regular, Consolas, monospace'
+      : (seg.bold ? '700' : baseWeight) + ' ' + (seg.italic ? 'italic ' : '') + size + 'px ' + family;
     return context.measureText(text).width;
   };
 
@@ -1164,10 +1180,10 @@ function wrapSegments(
 
   const appendRun = (text: string, style: TextSegment) => {
     const previous = current[current.length - 1];
-    if (previous && !previous.math && previous.bold === style.bold && previous.italic === style.italic) {
+    if (previous && !previous.math && previous.bold === style.bold && previous.italic === style.italic && previous.code === style.code) {
       previous.text += text;
     } else {
-      current.push({ text, bold: style.bold, italic: style.italic });
+      current.push({ text, bold: style.bold, italic: style.italic, code: style.code });
     }
   };
 
@@ -1272,14 +1288,14 @@ function drawMonoBlock(
 
   // Soft card background so diagrams / code read cleanly on the board
   context.shadowBlur = 0;
-  context.fillStyle = isDiagram ? 'rgba(231, 237, 242, 0.96)' : 'rgba(241, 238, 231, 0.98)';
+  context.fillStyle = isDiagram ? 'rgba(35, 55, 78, 0.98)' : 'rgba(29, 47, 68, 0.98)';
   roundRect(context, left - 4, startY - 6, maxWidth + 8, blockHeight + 4, 12);
   context.fill();
-  context.strokeStyle = isDiagram ? 'rgba(73, 112, 158, 0.34)' : 'rgba(255, 107, 80, 0.44)';
+  context.strokeStyle = isDiagram ? 'rgba(141, 181, 244, 0.55)' : 'rgba(255, 107, 80, 0.62)';
   context.lineWidth = 1.5 * fontScale;
   context.stroke();
 
-  context.fillStyle = '#26384A';
+  context.fillStyle = '#F1F5FB';
   context.shadowColor = '#8DB5F4';
   context.shadowBlur = 0;
 
@@ -1316,16 +1332,60 @@ function drawVisuals(context: CanvasRenderingContext2D, visuals: LoadedVisual[],
     const itemY = y + index * (itemHeight + gap);
     const reveal = Math.min(1, Math.max(0, (now - visual.readyAt) / 700));
     context.globalAlpha = reveal;
-    context.fillStyle = '#385A7A';
-    context.shadowColor = '#8DB5F4';
+    context.fillStyle = 'rgba(30, 48, 70, 0.92)';
+    roundRect(context, x - 12, itemY - 8, width + 24, itemHeight + 16, 12);
+    context.fill();
+    context.fillStyle = '#DCE9F8';
     context.shadowBlur = 0;
-    context.font = "600 " + (25 * fontScale) + "px 'Inter Variable', Inter, system-ui, sans-serif";
-    context.fillText(visual.title.slice(0, 54), x, itemY - 18, width);
-    context.shadowBlur = 0;
-    const scale = Math.min(width / visual.image.width, itemHeight / visual.image.height);
+    context.font = '600 ' + (25 * fontScale) + "px 'Inter Variable', Inter, system-ui, sans-serif";
+    const titleLines = wrapCanvasText(context, visual.title, width, 2);
+    titleLines.forEach((line, lineIndex) => {
+      context.fillText(line, x, itemY + 8 + lineIndex * 30 * fontScale);
+    });
+    const imageTop = itemY + 18 + titleLines.length * 30 * fontScale;
+    const imageHeightLimit = Math.max(40, itemHeight - (imageTop - itemY) - 14);
+    const scale = Math.min(width / visual.image.width, imageHeightLimit / visual.image.height);
     const imageWidth = visual.image.width * scale;
     const imageHeight = visual.image.height * scale;
-    context.drawImage(visual.image, x + (width - imageWidth) / 2, itemY + (itemHeight - imageHeight) / 2, imageWidth, imageHeight);
+    context.drawImage(visual.image, x + (width - imageWidth) / 2, imageTop + (imageHeightLimit - imageHeight) / 2, imageWidth, imageHeight);
     context.globalAlpha = 1;
   });
+}
+
+function wrapCanvasText(context: CanvasRenderingContext2D, value: string, maxWidth: number, maxLines: number): string[] {
+  const words = value.trim().split(/\\s+/u).filter(Boolean);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    if (context.measureText(word).width > maxWidth) {
+      if (line) lines.push(line);
+      let fragment = '';
+      for (const glyph of splitGraphemes(word)) {
+        if (fragment && context.measureText(fragment + glyph).width > maxWidth) {
+          lines.push(fragment);
+          fragment = glyph;
+        } else {
+          fragment += glyph;
+        }
+      }
+      line = fragment;
+      continue;
+    }
+    const candidate = line ? line + ' ' + word : word;
+    if (line && context.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  let finalLine = kept[maxLines - 1] ?? '';
+  while (finalLine && context.measureText(finalLine + '…').width > maxWidth) {
+    finalLine = splitGraphemes(finalLine).slice(0, -1).join('');
+  }
+  kept[maxLines - 1] = finalLine + '…';
+  return kept;
 }
