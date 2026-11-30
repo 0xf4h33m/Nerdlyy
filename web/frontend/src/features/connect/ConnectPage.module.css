@@ -234,3 +234,212 @@
 .emojiMenu > div button { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: .4rem; font-size: 1rem; }
 .emojiMenu > div button:hover { background: #edf4fd; }
 :global(html[data-theme='dark']) .emojiMenu > div { border-color: #2a3d55; background: #101e30; }
+
+
+/* Complete dark palette for every Connect surface (including menus and overlays). */
+:global(html[data-theme='dark']) .eyebrow,
+:global(html[data-theme='dark']) .sideEyebrow,
+:global(html[data-theme='dark']) .listLabel,
+:global(html[data-theme='dark']) .hero p,
+:global(html[data-theme='dark']) .heroStats span,
+:global(html[data-theme='dark']) .channelIdentity p,
+:global(html[data-theme='dark']) .memberCount,
+:global(html[data-theme='dark']) .messageMeta time,
+:global(html[data-theme='dark']) .messageMeta small,
+:global(html[data-theme='dark']) .username,
+:global(html[data-theme='dark']) .composerFoot,
+:global(html[data-theme='dark']) .charCount,
+:global(html[data-theme='dark']) .rightFooter,
+:global(html[data-theme='dark']) .membersOnline,
+:global(html[data-theme='dark']) .discoverModal header p,
+:global(html[data-theme='dark']) .discoverCard small,
+:global(html[data-theme='dark']) .profileForm small {
+  color: #91a5bd;
+}
+:global(html[data-theme='dark']) .hero h1 span { color: #a9cbff; }
+:global(html[data-theme='dark']) .alert {
+  border-color: rgba(255, 145, 137, .25);
+  background: #351f29;
+  color: #ffb2aa;
+}
+:global(html[data-theme='dark']) .notice {
+  border-color: rgba(120, 217, 173, .24);
+  background: #142d2b;
+  color: #8fe0bd;
+}
+:global(html[data-theme='dark']) .sidebarTop h2,
+:global(html[data-theme='dark']) .membersPanel header,
+:global(html[data-theme='dark']) .notificationPanel header,
+:global(html[data-theme='dark']) .profileForm label {
+  color: #dce7f5;
+}
+:global(html[data-theme='dark']) .sidebarBottom,
+:global(html[data-theme='dark']) .channelHeader,
+:global(html[data-theme='dark']) .messageSearchBar,
+:global(html[data-theme='dark']) .composerWrap {
+  border-color: #2a3d55;
+}
+:global(html[data-theme='dark']) .iconButton:hover,
+:global(html[data-theme='dark']) .messageActions > button:hover,
+:global(html[data-theme='dark']) .reactionGroup button:hover,
+:global(html[data-theme='dark']) .moreMenu > div button:hover,
+:global(html[data-theme='dark']) .emojiMenu > div button:hover,
+:global(html[data-theme='dark']) .messageSearchBar button:hover {
+  background: #203650;
+  color: #dceaff;
+}
+:global(html[data-theme='dark']) .channelButton:hover,
+:global(html[data-theme='dark']) .popularChannel:hover,
+:global(html[data-theme='dark']) .sideUtility:hover {
+  background: #172b42;
+  color: #dceaff;
+}
+:global(html[data-theme='dark']) .channelIcon,
+:global(html[data-theme='dark']) .emptyOrb,
+:global(html[data-theme='dark']) .discoverIcon,
+:global(html[data-theme='dark']) .mobileChannelToggle {
+  background: #1b304a;
+  color: #a9cbff;
+}
+:global(html[data-theme='dark']) .announcementBanner {
+  border-color: #4a3b2c;
+  background: #30291f;
+  color: #e7c58d;
+}
+:global(html[data-theme='dark']) .pinnedBanner,
+:global(html[data-theme='dark']) .replyContext {
+  border-color: #304966;
+  background: #172b42;
+  color: #b3c9e4;
+}
+:global(html[data-theme='dark']) .replyContext p,
+:global(html[data-theme='dark']) .emptySide,
+:global(html[data-theme='dark']) .emptyConversation,
+:global(html[data-theme='dark']) .loading,
+:global(html[data-theme='dark']) .loadingCenter,
+:global(html[data-theme='dark']) .typingIndicator {
+  color: #91a5bd;
+}
+:global(html[data-theme='dark']) .messageAvatar,
+:global(html[data-theme='dark']) .memberAvatar,
+:global(html[data-theme='dark']) .avatarStack span {
+  border-color: #203650;
+  background: #203650;
+  color: #c5d9f2;
+}
+:global(html[data-theme='dark']) .deletedMessage { color: #8498b1; }
+:global(html[data-theme='dark']) .messageActions > button,
+:global(html[data-theme='dark']) .reactionGroup button,
+:global(html[data-theme='dark']) .moreMenu summary,
+:global(html[data-theme='dark']) .emojiMenu summary,
+:global(html[data-theme='dark']) .messageSearchBar button {
+  color: #9db1ca;
+}
+:global(html[data-theme='dark']) .reactionGroup button {
+  border-color: #30445d;
+  background: #14253a;
+}
+:global(html[data-theme='dark']) .reactionGroup .reactionMine {
+  border-color: #5478a4;
+  background: #203a59;
+  color: #d6e7ff;
+}
+:global(html[data-theme='dark']) .moreMenu > div,
+:global(html[data-theme='dark']) .emojiMenu > div {
+  border-color: #30445d;
+  background: #14253a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+}
+:global(html[data-theme='dark']) .moreMenu > div button { color: #c1d0e2; }
+:global(html[data-theme='dark']) .composer {
+  border-color: #30445d;
+  background: #0c1929;
+}
+:global(html[data-theme='dark']) .composer textarea::placeholder,
+:global(html[data-theme='dark']) .profileForm input::placeholder,
+:global(html[data-theme='dark']) .profileForm textarea::placeholder {
+  color: #7489a2;
+}
+:global(html[data-theme='dark']) .sendButton:disabled {
+  background: #26364b;
+  color: #7f92aa;
+}
+:global(html[data-theme='dark']) .joinPrompt {
+  border-color: #2a3d55;
+  color: #a8bad0;
+}
+:global(html[data-theme='dark']) .emptyConversation h3 { color: #dce7f5; }
+:global(html[data-theme='dark']) .rightPanel { color: #b7c8dc; }
+:global(html[data-theme='dark']) .pulseCard {
+  background: linear-gradient(145deg, #182c43, #101e30 78%);
+}
+:global(html[data-theme='dark']) .pulseIcon {
+  background: #203a59;
+  color: #a9cbff;
+}
+:global(html[data-theme='dark']) .pulseCard > span,
+:global(html[data-theme='dark']) .rightSection h3,
+:global(html[data-theme='dark']) .popularChannel small,
+:global(html[data-theme='dark']) .guidelines,
+:global(html[data-theme='dark']) .guidelines p {
+  color: #91a5bd;
+}
+:global(html[data-theme='dark']) .guidelines a,
+:global(html[data-theme='dark']) .discoverInline,
+:global(html[data-theme='dark']) .searchNotice button {
+  color: #a9cbff;
+}
+:global(html[data-theme='dark']) .membersPanel,
+:global(html[data-theme='dark']) .notificationPanel,
+:global(html[data-theme='dark']) .discoverModal {
+  border-color: #2a3d55;
+  background: #101e30;
+  color: #c1d0e2;
+}
+:global(html[data-theme='dark']) .memberRow { color: #c1d0e2; }
+:global(html[data-theme='dark']) .discoverCard {
+  border-color: #30445d;
+  background: #14253a;
+}
+:global(html[data-theme='dark']) .discoverCard p,
+:global(html[data-theme='dark']) .notificationPanel > button span,
+:global(html[data-theme='dark']) .notificationPanel > button small,
+:global(html[data-theme='dark']) .notificationPanel > p {
+  color: #91a5bd;
+}
+:global(html[data-theme='dark']) .searchNotice {
+  background: #172b42;
+  color: #a8bad0;
+}
+:global(html[data-theme='dark']) .profileEdit {
+  border-color: #304966;
+  background: #172b42;
+  color: #b3c9e4;
+}
+:global(html[data-theme='dark']) .profileForm input,
+:global(html[data-theme='dark']) .profileForm textarea {
+  border-color: #30445d;
+  background: #0c1929;
+  color: #dbe7f5;
+}
+:global(html[data-theme='dark']) .loadOlder {
+  border-color: #30445d;
+  background: #14263b;
+  color: #a8c4e7;
+}
+:global(html[data-theme='dark']) .notificationPanel > button {
+  border-color: #2a3d55;
+}
+:global(html[data-theme='dark']) .notificationPanel > button strong {
+  color: #dce7f5;
+}
+@media (max-width: 760px) {
+  :global(html[data-theme='dark']) .sidebar {
+    border-color: #2a3d55;
+    background: #0d1929;
+  }
+  :global(html[data-theme='dark']) .mobileChannelToggle {
+    background: #1b304a;
+    color: #b3c9e4;
+  }
+}

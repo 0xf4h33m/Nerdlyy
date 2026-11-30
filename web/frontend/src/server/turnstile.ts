@@ -14,12 +14,38 @@ export type TurnstileVerification =
 
 const DEFAULT_ALLOWED_HOSTNAMES = ['nerdlyy.vercel.app', 'localhost', '127.0.0.1'];
 
+export function getTurnstileConfiguration(): { enabled: boolean; misconfigured: boolean } {
+  const hasSiteKey = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
+  const hasSecret = Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
+  return {
+    enabled: hasSiteKey && hasSecret,
+    misconfigured: hasSiteKey !== hasSecret,
+  };
+}
+
 function allowedHostnames(): Set<string> {
   const configured = process.env.TURNSTILE_ALLOWED_HOSTNAMES
     ?.split(',')
     .map((hostname) => hostname.trim().toLowerCase())
-    .filter(Boolean);
-  return new Set(configured?.length ? configured : DEFAULT_ALLOWED_HOSTNAMES);
+    .filter(Boolean) ?? [];
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const vercelHosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .map((value) => value.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0]);
+  let siteHostname = '';
+  if (siteUrl) {
+    try {
+      siteHostname = new URL(siteUrl).hostname.toLowerCase();
+    } catch {
+      // An invalid optional site URL must not weaken hostname validation.
+    }
+  }
+  return new Set([
+    ...DEFAULT_ALLOWED_HOSTNAMES,
+    ...configured,
+    ...vercelHosts,
+    ...(siteHostname ? [siteHostname] : []),
+  ]);
 }
 
 export async function verifyTurnstileToken(

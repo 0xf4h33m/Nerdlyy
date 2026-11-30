@@ -6,3 +6,137 @@
 .novaIcon{overflow:hidden;padding:.1rem}.novaPortrait{width:100%;height:100%;object-fit:contain;object-position:center bottom}
 
 .summaryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1.3rem 0 2rem}.summaryCard{display:grid;gap:.3rem;padding:.9rem 1rem;border:1px solid #e1e8f0;border-radius:.85rem;background:#fff}.summaryCard span{color:#8292a4;font-size:.64rem;font-weight:750}.summaryCard strong{color:#354e6c;font-size:1.55rem;letter-spacing:-.05em}.summaryCard small{color:#9aa7b5;font-size:.6rem}@media(max-width:760px){.summaryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.summaryGrid{gap:.5rem}.summaryCard{padding:.7rem}.summaryCard strong{font-size:1.25rem}}:global(html[data-theme='dark']) .summaryCard{border-color:#2a3d55;background:#101e30}:global(html[data-theme='dark']) .summaryCard strong{color:#dce8f6}
+
+
+/* Finish dark-mode coverage for the learner paths dashboard and tutor panels. */
+:global(html[data-theme='dark']) .secondaryButton {
+  border-color: #344961;
+  background: #172b42;
+  color: #c0d0e2;
+}
+:global(html[data-theme='dark']) .secondaryButton:hover {
+  background: #203650;
+  border-color: #5478a4;
+  color: #e2ebf7;
+}
+:global(html[data-theme='dark']) .count,
+:global(html[data-theme='dark']) .version {
+  border-color: #2a3d55;
+  background: #14253a;
+  color: #9aadc3;
+}
+:global(html[data-theme='dark']) .active {
+  background: #183629;
+  color: #9cd8b3;
+}
+:global(html[data-theme='dark']) .paused {
+  background: #392d1d;
+  color: #f0c58a;
+}
+:global(html[data-theme='dark']) .assessing {
+  background: #1b3554;
+  color: #b9d4fa;
+}
+:global(html[data-theme='dark']) .pathCardIcon,
+:global(html[data-theme='dark']) .sectionIcon,
+:global(html[data-theme='dark']) .emptyIcon,
+:global(html[data-theme='dark']) .novaIcon {
+  background: #1b3554;
+  color: #b9d4fa;
+}
+:global(html[data-theme='dark']) .pathCardMeta,
+:global(html[data-theme='dark']) .pathCardProgress small,
+:global(html[data-theme='dark']) .lastActive,
+:global(html[data-theme='dark']) .phaseTitle small,
+:global(html[data-theme='dark']) .tutorHead small,
+:global(html[data-theme='dark']) .thinking,
+:global(html[data-theme='dark']) .assessmentCard > p,
+:global(html[data-theme='dark']) .loading,
+:global(html[data-theme='dark']) .footerNote {
+  color: #91a5bd;
+}
+:global(html[data-theme='dark']) .pathCardProgress > span,
+:global(html[data-theme='dark']) .progressTrack {
+  background: #263b52;
+}
+:global(html[data-theme='dark']) .emptyState {
+  border-color: #344961;
+  background: #101e30;
+}
+:global(html[data-theme='dark']) .emptyState p,
+:global(html[data-theme='dark']) .footerNote a {
+  color: #9aadc3;
+}
+:global(html[data-theme='dark']) .closeButton,
+:global(html[data-theme='dark']) .modalClose {
+  border-color: #30445d;
+  background: #14253a;
+  color: #a8bad0;
+}
+:global(html[data-theme='dark']) .field { color: #b7c8dc; }
+:global(html[data-theme='dark']) .error {
+  border-color: rgba(255, 145, 137, .28);
+  background: #351f29;
+  color: #ffb2aa;
+}
+:global(html[data-theme='dark']) .topline,
+:global(html[data-theme='dark']) .topline a {
+  color: #9aadc3;
+}
+:global(html[data-theme='dark']) .stats,
+:global(html[data-theme='dark']) .phase,
+:global(html[data-theme='dark']) .chatComposer {
+  border-color: #2a3d55;
+}
+:global(html[data-theme='dark']) .stats { color: #9aadc3; }
+:global(html[data-theme='dark']) .phaseTitle > span {
+  background: #1b3554;
+  color: #b9d4fa;
+}
+:global(html[data-theme='dark']) .milestone > button {
+  border-color: #30445d;
+  background: #14253a;
+  color: #b3c9e4;
+}
+:global(html[data-theme='dark']) .milestone > button:hover {
+  background: #203650;
+}
+:global(html[data-theme='dark']) .doneDot {
+  background: #183629;
+  color: #9cd8b3;
+}
+:global(html[data-theme='dark']) .todoDot {
+  background: #26364b;
+  color: #a1b2c7;
+}
+:global(html[data-theme='dark']) .online {
+  background: #52c58c;
+  box-shadow: 0 0 0 3px rgba(82, 197, 140, .16);
+}
+:global(html[data-theme='dark']) .chatWelcome {
+  color: #9ab7d9;
+}
+:global(html[data-theme='dark']) .chatWelcome strong {
+  color: #c4d7ee;
+}
+:global(html[data-theme='dark']) .chatWelcome p {
+  color: #91a5bd;
+}
+:global(html[data-theme='dark']) .userBubble {
+  background: #1b3554;
+  color: #dbe7f5;
+}
+:global(html[data-theme='dark']) .userBubble small,
+:global(html[data-theme='dark']) .novaBubble small {
+  color: #a9c2e0;
+}
+:global(html[data-theme='dark']) .question {
+  border-color: #2a3d55;
+  background: #14253a;
+}
+:global(html[data-theme='dark']) .question > strong {
+  color: #dce7f5;
+}
+:global(html[data-theme='dark']) .modalBackdrop {
+  background: rgba(3, 9, 17, .72);
+}

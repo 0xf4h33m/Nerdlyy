@@ -122,8 +122,9 @@ Deno.serve(async(req:Request)=>{
       if(!channelId)return json({error:"Choose a valid channel."},400);
       const rate=await db.rpc("consume_nerdlyy_connect_rate_limit",{p_user_id:user.id,p_action:"membership"});
       if(rate.error||rate.data!==true)return json({error:"Please wait before changing memberships again."},429);
-      const {data:c}=await db.from("nerdlyy_connect_channels").select("id,visibility,is_archived").eq("id",channelId).maybeSingle();
+      const {data:c}=await db.from("nerdlyy_connect_channels").select("id,slug,visibility,is_archived").eq("id",channelId).maybeSingle();
       if(!c||c.visibility!=="public"||c.is_archived)return json({error:"Channel unavailable."},404);
+      if(action==="leave"&&c.slug==="global-chat")return json({error:"Global Chat is the shared community room and cannot be left."},403);
       if(action==="join") {
         const {error}=await db.from("nerdlyy_connect_memberships").upsert({channel_id:channelId,user_id:user.id},{onConflict:"channel_id,user_id",ignoreDuplicates:true});
         if(error)throw error;return json({ok:true,joined:true});

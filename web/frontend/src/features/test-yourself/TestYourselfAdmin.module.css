@@ -5,7 +5,7 @@
 .content > header span { display: flex; align-items: center; gap: .5rem; color: #527fbd; font-size: .7rem; font-weight: 850; letter-spacing: .12em; }
 .content > header h1 { margin: .5rem 0; font-size: clamp(1.8rem, 4vw, 2.7rem); }
 .content > header p, .hint { color: var(--color-text-muted); font-size: .86rem; }
-.panel { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface, white); }
+.panel { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--color-border); border-radius: 18px; background: var(--surface-raised); }
 .panel h2 { margin-bottom: .9rem; font-size: 1.15rem; }
 .form, .questionForm { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .65rem; }
 .form input, .form select, .questionForm input, .questionForm select, .questionForm textarea { min-width: 0; padding: .7rem .75rem; border: 1px solid var(--color-border); border-radius: 9px; background: transparent; color: var(--color-text); font-size: .82rem; }
@@ -40,3 +40,8 @@
 .catalogList { display: grid; gap: .4rem; margin-top: .7rem; }
 .catalogList > div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem .7rem; border: 1px solid var(--color-border); border-radius: 9px; font-size: .78rem; }
 .catalogList button { color: #527fbd; font-size: .72rem; font-weight: 750; }
+
+:global(html[data-theme='dark']) .status { color: #f0cb83; }
+:global(html[data-theme='dark']) .status[data-status='approved'] { color: #8fe0bd; }
+:global(html[data-theme='dark']) .status[data-status='rejected'],
+:global(html[data-theme='dark']) .status[data-status='archived'] { color: #ff9a86; }

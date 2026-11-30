@@ -76,8 +76,12 @@
 :global(:root[data-theme='dark']) .hero { background: linear-gradient(120deg, #172a42, #122238 72%, #2a202b); }
 :global(:root[data-theme='dark']) .functionBar { background: #13243a; }
 :global(:root[data-theme='dark']) .result { background: #13243a; }
-:global(:root[data-theme='dark']) .chartWrap,
-:global(:root[data-theme='dark']) .raw pre { background: #f7f9fc; }
+:global(:root[data-theme='dark']) .chartWrap { background: #f7f9fc; }
+:global(:root[data-theme='dark']) .raw pre {
+  border-color: #344961;
+  background: #0c1929;
+  color: #d4e1f0;
+}
 :global(:root[data-theme='dark']) .notice { border-color: rgba(255,170,164,.26); background: var(--semantic-danger-surface); color: var(--semantic-danger); }
 :global(:root[data-theme='dark']) .status[data-ready='true'] { border-color: rgba(120,217,173,.28); background: var(--semantic-success-surface); color: var(--semantic-success); }
 

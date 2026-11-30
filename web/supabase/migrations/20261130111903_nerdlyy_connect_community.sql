@@ -469,8 +469,6 @@ from (values
   ('subjects','physics','Physics','Explore mechanics, electricity, waves and the ideas behind them.',false,false),
   ('subjects','mathematics','Mathematics','Work through problems, proofs, formulas and mathematical reasoning.',false,false),
   ('subjects','computer-science','Computer Science','Discuss computing concepts, systems and computer science fundamentals.',false,false),
-  ('subjects','chemistry','Chemistry','Discuss atoms, reactions, equations and laboratory concepts.',false,false),
-  ('subjects','biology','Biology','Explore living systems, cells, genetics and life sciences.',false,false),
   ('building','programming','Programming','Ask coding questions and share practical programming knowledge.',false,false),
   ('community','help-questions','Help & Questions','Ask for help and explain what you have tried so far.',false,false),
   ('building','projects-showcase','Projects & Showcase','Share educational projects, demos and constructive feedback.',false,false),

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../../../src/lib/supabase/server';
 import { getSupabasePublicEnv } from '../../../../../src/lib/supabase/env';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
-import { verifyTurnstileToken } from '../../../../../src/server/turnstile';
+import { getTurnstileConfiguration, verifyTurnstileToken } from '../../../../../src/server/turnstile';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -38,20 +38,31 @@ export async function POST(request: NextRequest) {
   const values = payload as Record<string, unknown>;
   const mode = values.mode;
   const token = typeof values.captchaToken === 'string' ? values.captchaToken.trim() : '';
-  if ((mode !== 'signin' && mode !== 'signup') || !token || token.length > 2_048) {
-    return response({ error: 'Complete the security check before continuing.' }, 400);
+  if (mode !== 'signin' && mode !== 'signup') {
+    return response({ error: 'Choose sign in or create account, then try again.' }, 400);
+  }
+  if (token.length > 2_048) {
+    return response({ error: 'The security token is not valid. Please try again.' }, 400);
   }
 
-  const verification = await verifyTurnstileToken(token, mode === 'signup' ? 'auth-signup' : 'auth-signin');
-  if (!verification.ok) {
-    if (verification.reason === 'missing-secret') {
-      console.error('auth.google.turnstile_secret_missing');
-      return response({ error: 'Google sign-in security verification is not configured yet.' }, 503);
+  // Keep OAuth consistent with the auth form: CAPTCHA is optional when both
+  // Turnstile keys are absent, but a half-configured integration fails closed.
+  const turnstile = getTurnstileConfiguration();
+  if (turnstile.misconfigured) {
+    console.error('auth.google.turnstile_configuration_mismatch');
+    return response({ error: 'Google sign-in security is not configured correctly. Please try again later.' }, 503);
+  }
+  if (turnstile.enabled) {
+    if (!token) {
+      return response({ error: 'Wait for the security check to finish, then try again.' }, 400);
     }
-    if (verification.reason === 'unavailable') {
-      return response({ error: 'The security service is temporarily unavailable. Please try again.' }, 503);
+    const verification = await verifyTurnstileToken(token, mode === 'signup' ? 'auth-signup' : 'auth-signin');
+    if (!verification.ok) {
+      if (verification.reason === 'unavailable') {
+        return response({ error: 'The security service is temporarily unavailable. Please try again.' }, 503);
+      }
+      return response({ error: 'The security check expired or could not be verified. Complete it again.' }, 400);
     }
-    return response({ error: 'The security check expired or could not be verified. Complete it again.' }, 400);
   }
 
   try {

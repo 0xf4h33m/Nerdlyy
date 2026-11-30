@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell, Check, ChevronDown, Hash, LoaderCircle, LogOut, MessageCircle, Smile, UserRound,
-  MoreHorizontal, Pin, Plus, Search, Send, ShieldAlert, Users, X,
+  MoreHorizontal, Pin, Plus, Search, Send, ShieldAlert, Users, X, Globe,
 } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
@@ -94,7 +94,7 @@ export function ConnectPage() {
   const realtimeRef = useRef<RealtimeChannel[]>([]);
   const activeChannel = channels.find((channel) => channel.id === activeId) ?? null;
   const joinedIds = useMemo(() => new Set(memberships.map((item) => item.channel_id)), [memberships]);
-  const joinedChannels = channels.filter((channel) => joinedIds.has(channel.id));
+  const joinedChannels = channels.filter((channel) => joinedIds.has(channel.id)).sort((a, b) => Number(b.slug === 'global-chat') - Number(a.slug === 'global-chat'));
   const availableChannels = channels.filter((channel) => !joinedIds.has(channel.id));
   const messageProfiles = profiles;
 
@@ -123,15 +123,27 @@ export function ConnectPage() {
         ]);
         if (!alive) return;
         if (!user) { setError('Sign in to join the Nerdlyy community.'); setLoading(false); return; }
+        let connectDirectory = directory;
+        const globalChannel = directory.channels.find((item) => item.slug === 'global-chat');
+        if (globalChannel && !directory.memberships.some((item) => item.channel_id === globalChannel.id)) {
+          try {
+            await api('POST', undefined, { action: 'join', channelId: globalChannel.id });
+            connectDirectory = await api<{ channels: Channel[]; memberships: Membership[]; unread: Record<string, number> }>('GET', 'resource=channels');
+          } catch {
+            // A restricted account must not be silently granted community access.
+            // The public channel remains discoverable and the server enforces membership.
+          }
+        }
         setUserId(user.id);
         setIsAdmin(adminValue === true);
         setMyProfile(profileData.profile);
         setNotificationItems(notificationData.notifications);
         setNotifications(notificationData.notifications.filter((item) => !item.read_at).length);
-        setChannels(directory.channels);
-        setMemberships(directory.memberships);
-        setUnread(directory.unread);
-        const first = directory.memberships[0]?.channel_id ?? directory.channels.find((item) => item.slug === 'general')?.id ?? '';
+        setChannels(connectDirectory.channels);
+        setMemberships(connectDirectory.memberships);
+        setUnread(connectDirectory.unread);
+        const globalId = connectDirectory.channels.find((item) => item.slug === 'global-chat' && connectDirectory.memberships.some((membership) => membership.channel_id === item.id))?.id;
+        const first = globalId ?? connectDirectory.memberships[0]?.channel_id ?? connectDirectory.channels.find((item) => item.slug === 'general')?.id ?? '';
         setActiveId(first);
       } catch (cause) {
         if (alive) setError(cause instanceof Error ? cause.message : 'Connect could not load.');
@@ -255,13 +267,16 @@ export function ConnectPage() {
       await runAction({ action: 'join', channelId: channel.id });
       await loadDirectory();
       setActiveId(channel.id); setShowDiscover(false); setMobileChannels(false);
-      setNotice('Joined #' + channel.slug + '.');
+      setNotice(channel.slug === 'global-chat' ? 'You are in Global Chat. Everyone on Nerdlyy can join the conversation.' : 'Joined #' + channel.slug + '.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not join channel.'); }
     finally { setBusyChannel(''); }
   };
 
   const leaveChannel = async (channel: Channel) => {
-    if (channel.slug === 'general') { setNotice('General is your default community channel and cannot be left.'); return; }
+    if (channel.slug === 'general' || channel.slug === 'global-chat') {
+      setNotice(channel.slug === 'global-chat' ? 'Global Chat is the shared community room and cannot be left.' : 'General is your default community channel and cannot be left.');
+      return;
+    }
     setBusyChannel(channel.id);
     try {
       await runAction({ action: 'leave', channelId: channel.id });
@@ -423,7 +438,7 @@ export function ConnectPage() {
                 {joinedChannels.filter((item) => item.name.toLowerCase().includes(search.toLowerCase())).map((channel) => (
                   <button key={channel.id} className={styles.channelButton + (activeId === channel.id ? ' ' + styles.channelActive : '')}
                     onClick={() => { setActiveId(channel.id); setMobileChannels(false); setSearchResults(null); }}>
-                    <Hash size={16} /><span>{channel.name}</span>
+                    {channel.slug === 'global-chat' ? <Globe size={16} /> : <Hash size={16} />}<span>{channel.name}</span>
                     {unread[channel.id] > 0 && <b className={styles.unread}>{unread[channel.id] > 99 ? '99+' : unread[channel.id]}</b>}
                   </button>
                 ))}
@@ -443,14 +458,14 @@ export function ConnectPage() {
           <div className={styles.channelHeader}>
             <button className={styles.mobileChannelToggle} onClick={() => setMobileChannels((value) => !value)} aria-label="Show channels"><Hash size={18} /></button>
             <div className={styles.channelIdentity}>
-              <span className={styles.channelIcon}><Hash size={19} /></span>
+              <span className={styles.channelIcon}>{activeChannel?.slug === 'global-chat' ? <Globe size={19} /> : <Hash size={19} />}</span>
               <div><h2>{activeChannel?.name ?? 'Welcome to Connect'}</h2><p>{activeChannel?.description ?? 'Choose a channel to join the conversation.'}</p></div>
             </div>
             <div className={styles.channelActions}>
               {activeChannel && <span className={styles.memberCount}><Users size={15} /> {activeChannel.member_count.toLocaleString()} members</span>}
               <button className={styles.iconButton} onClick={() => void openNotifications()} aria-label="Notifications" title="Notifications"><Bell size={16} />{notifications > 0 && <b className={styles.headerBadge}>{notifications > 9 ? '9+' : notifications}</b>}</button>
               <button className={styles.iconButton} onClick={() => setShowMembers((value) => !value)} aria-label="Channel members"><Users size={17} /></button>
-              <button className={styles.iconButton} onClick={() => activeChannel && void leaveChannel(activeChannel)} aria-label="Leave channel" title="Leave channel"><LogOut size={16} /></button>
+              {activeChannel && activeChannel.slug !== 'general' && activeChannel.slug !== 'global-chat' && <button className={styles.iconButton} onClick={() => void leaveChannel(activeChannel)} aria-label="Leave channel" title="Leave channel"><LogOut size={16} /></button>}
               <button className={styles.iconButton} onClick={() => setShowDiscover(true)} aria-label="Discover channels"><Plus size={17} /></button>
             </div>
           </div>
@@ -474,7 +489,7 @@ export function ConnectPage() {
             ) : messagesLoading ? (
               <div className={styles.loadingCenter}><LoaderCircle className={styles.spin} /> Loading conversation…</div>
             ) : grouped.length === 0 ? (
-              <div className={styles.emptyConversation}><div className={styles.emptyOrb}><MessageCircle size={28} /></div><h3>Start the conversation</h3><p>This is the beginning of #{activeChannel.slug}. Share a question, an idea or something you have learned.</p></div>
+              <div className={styles.emptyConversation}><div className={styles.emptyOrb}><MessageCircle size={28} /></div><h3>Start the conversation</h3><p>{activeChannel.slug === 'global-chat' ? 'This is the shared Nerdlyy conversation. Say hello, ask a question or share something you have learned.' : 'This is the beginning of #' + activeChannel.slug + '. Share a question, an idea or something you have learned.'}</p></div>
             ) : (
               <>
               {hasMoreMessages && <button className={styles.loadOlder} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? 'Loading older messages…' : 'Load older messages'}</button>}
@@ -509,7 +524,7 @@ export function ConnectPage() {
                 <button className={styles.composerTool} title="Attachments are held until scanning is configured" aria-label="Attachments unavailable" disabled><Plus size={19} /></button>
                 <textarea value={draft} onChange={(event) => { setDraft(event.target.value); setTypingState(); }}
                   onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage(); } }}
-                  placeholder={activeChannel.is_read_only ? 'Only moderators can post in this channel.' : 'Share an idea or ask a question…'}
+                  placeholder={activeChannel.is_read_only ? 'Only moderators can post in this channel.' : activeChannel.slug === 'global-chat' ? 'Message everyone on Nerdlyy…' : 'Share an idea or ask a question…'}
                   aria-label="Write a community message" maxLength={4000} rows={1}
                   disabled={activeChannel.is_read_only && !isAdmin && !memberships.find((item) => item.channel_id === activeId && item.role === 'moderator')} />
                 <span className={styles.charCount}>{draft.length}/4000</span>

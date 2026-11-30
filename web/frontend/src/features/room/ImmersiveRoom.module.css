@@ -20,13 +20,18 @@
 .atmosphere {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  /* This is a fixed, lightweight lighting pass above the model. It was previously
+     behind the opaque model-viewer (z-index 1 vs 2), so none of its fake lighting
+     reached the classroom. It uses gradients only: no live lights or render loop. */
+  z-index: 3;
   pointer-events: none;
+  opacity: .82;
+  mix-blend-mode: screen;
   background:
-    radial-gradient(ellipse 58% 38% at 50% 24%, #7fb7ef24 0%, transparent 68%),
-    radial-gradient(ellipse 34% 22% at 72% 58%, #f0a56c12 0%, transparent 72%),
-    linear-gradient(180deg, #08132638 0%, transparent 18%, transparent 58%, #06101f9c 100%),
-    linear-gradient(90deg, #08132640, transparent 34%, transparent 66%, #08132638);
+    radial-gradient(ellipse 42% 24% at 48% 8%, rgba(174, 215, 255, .24) 0%, rgba(141, 181, 244, .08) 38%, transparent 76%),
+    radial-gradient(ellipse 30% 30% at 14% 62%, rgba(105, 169, 235, .16) 0%, transparent 74%),
+    radial-gradient(ellipse 34% 28% at 84% 58%, rgba(255, 153, 104, .15) 0%, transparent 74%),
+    linear-gradient(180deg, rgba(141, 181, 244, .08) 0%, transparent 30%, transparent 78%, rgba(255, 155, 110, .05) 100%);
 }
 .atmosphere::before,
 .atmosphere::after {
@@ -37,14 +42,15 @@
 }
 .atmosphere::before {
   background:
-    linear-gradient(112deg, transparent 27%, #a8d4ff0b 39%, transparent 51%),
-    linear-gradient(72deg, transparent 49%, #f7c58a09 58%, transparent 68%);
+    linear-gradient(108deg, transparent 24%, rgba(174, 215, 255, .13) 37%, transparent 48%),
+    linear-gradient(74deg, transparent 50%, rgba(255, 197, 138, .10) 59%, transparent 69%);
   mix-blend-mode: screen;
-  opacity: .85;
+  opacity: .9;
 }
 .atmosphere::after {
-  background: radial-gradient(ellipse at center, transparent 48%, #02091455 100%);
-  box-shadow: inset 0 0 100px #02091440;
+  background:
+    radial-gradient(ellipse 54% 26% at 50% 0%, rgba(255,255,255,.10), transparent 78%),
+    radial-gradient(ellipse at center, transparent 58%, rgba(2, 9, 20, .12) 100%);
 }
 
 /* —— Top chrome —— */

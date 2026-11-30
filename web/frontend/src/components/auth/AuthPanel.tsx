@@ -41,6 +41,9 @@ function friendlyAuthError(error: unknown): string {
   if (text.includes('email not confirmed') || code === 'email_not_confirmed') {
     return 'Confirm your email first. Check your inbox for the confirmation link.';
   }
+  if (text.includes('captcha') || text.includes('turnstile')) {
+    return 'The security check expired or could not be verified. Please try again.';
+  }
   if (text.includes('user already registered') || code === 'user_already_exists') {
     return 'An account with that email already exists. Sign in instead.';
   }
@@ -214,7 +217,7 @@ export function AuthPanel({
           transitioning = true;
           showTransition(destination);
         } else {
-          setCustomMessage('Check your email to confirm your account, then sign in to start a lesson.');
+          setCustomMessage('Check your inbox and confirm your email. We’ll bring you back to Nerdlyy automatically.');
         }
       } else if (mode === 'forgot') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -384,7 +387,7 @@ export function AuthPanel({
               <Turnstile
                 ref={turnstileRef}
                 siteKey={turnstileSiteKey}
-                options={{ theme: 'light', size: 'flexible', action: `auth-${mode}` }}
+                options={{ theme: 'light', size: 'invisible', appearance: 'interaction-only', action: `auth-${mode}` }}
                 onSuccess={(token) => {
                   setCaptchaToken(token);
                   setError('');
@@ -399,7 +402,7 @@ export function AuthPanel({
                 }}
               />
               <p className={styles.captchaHint}>
-                Complete the security check to continue with Google or email.
+                Nerdlyy checks quietly in the background and only asks you to interact if needed.
               </p>
             </div>
           )}

@@ -21,7 +21,7 @@ const MIN_PLAY_MS = 780;
 const REDUCED_PLAY_MS = 180;
 const EXIT_MS = 280;
 const REDUCED_EXIT_MS = 30;
-const VERIFY_TIMEOUT_MS = 3500;
+const VERIFY_TIMEOUT_MS = 8000;
 
 function firstNameFrom(user: User): string {
   const metadata = user.user_metadata ?? {};
@@ -97,12 +97,9 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
       };
     }
 
-    let timedOut = false;
+    let timeoutId: number | null = null;
     const timeout = new Promise<null>((resolve) => {
-      window.setTimeout(() => {
-        timedOut = true;
-        resolve(null);
-      }, VERIFY_TIMEOUT_MS);
+      timeoutId = window.setTimeout(() => resolve(null), VERIFY_TIMEOUT_MS);
     });
 
     const lookup = supabase.auth
@@ -111,7 +108,8 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
       .catch(() => ({ user: null, error: new Error('network') }));
 
     const result = await Promise.race([lookup, timeout]);
-    if (result === null || timedOut) return { status: 'unknown' };
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
+    if (result === null) return { status: 'unknown' };
     if (result.user) {
       return { status: 'user', name: firstNameFrom(result.user), avatarUrl: avatarFrom(result.user) };
     }
@@ -180,8 +178,11 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
       const outcome = await verifySession(mode === 'hash');
       if (!active) return;
 
-      if (outcome.status === 'anonymous') {
-        const errorCode = outcome.code ?? 'session-missing';
+      if (outcome.status !== 'user') {
+        // Never send an unverified/unknown session into a protected destination.
+        const errorCode = outcome.status === 'anonymous'
+          ? outcome.code ?? 'session-missing'
+          : 'session-missing';
         const nextQuery =
           safeTarget !== '/' ? `&next=${encodeURIComponent(safeTarget)}` : '';
         router.replace(`/signin?message=${encodeURIComponent(errorCode)}${nextQuery}`);

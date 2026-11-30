@@ -859,7 +859,7 @@ export function ImmersiveRoom() {
         fieldOfView={pov.fov}
         cameraControls={false}
         environmentImage="/nerdlyy/studio/spruit-sunrise-1k.hdr"
-        exposure={1.22}
+        exposure={1.3}
         toneMapping="aces"
         shadowIntensity={0}
         shadowSoftness={1}

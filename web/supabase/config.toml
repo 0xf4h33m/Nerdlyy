@@ -4,3 +4,11 @@ verify_jwt = true
 
 [functions.nerdlyy-connect]
 verify_jwt = true
+
+[auth.email.template.confirmation]
+subject = "Confirm your Nerdlyy account"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Nerdlyy password"
+content_path = "./supabase/templates/recovery.html"

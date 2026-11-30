@@ -841,7 +841,9 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
   const subtitleY = HEIGHT / 2 + (compact ? 35 : 53);
 
   context.textAlign = 'center';
-  context.fillStyle = `rgba(32, 47, 64, ${busy ? 0.82 : pulse})`;
+  // The board itself is dark navy; use the light brand ink so the welcome title
+  // remains readable instead of blending into the board surface.
+  context.fillStyle = `rgba(241, 245, 251, ${busy ? 0.98 : 0.94 + pulse * 0.06})`;
   context.shadowColor = '#8DB5F4';
   context.shadowBlur = compact ? 2 : 4;
   context.font = "600 " + titleSize + "px 'Inter Variable', Inter, system-ui, sans-serif";
@@ -919,6 +921,24 @@ function drawLessonText(
       const spacing = (codeMode ? 14 : 18) * fontScale;
       if (!ensureSpace(spacing)) return { x: lastX, y: bottom - 28, fits: false };
       y += spacing;
+      continue;
+    }
+
+    // Markdown tables must be handled before ASCII-diagram detection. A table's
+    // pipes and separator row previously caused it to be painted as a mono diagram,
+    // which made normal lesson text tiny, misaligned, and hard to read on the board.
+    if (i + 1 < lines.length && isMarkdownTableSeparator(lines[i + 1]!.trim())) {
+      const tableRows = [splitMarkdownTableRow(rawLine)];
+      let j = i + 2;
+      while (j < lines.length && lines[j]!.trim().includes('|') && lines[j]!.trim()) {
+        tableRows.push(splitMarkdownTableRow(lines[j]!));
+        j += 1;
+      }
+      const result = drawMarkdownTable(context, tableRows, left, y, maxWidth, bottom, fontScale, measureOnly);
+      if (!result.ok) return { x: lastX, y: bottom - 28, fits: false };
+      y = result.y + 16 * fontScale;
+      lastX = left + maxWidth;
+      i = j - 1;
       continue;
     }
 
@@ -1235,6 +1255,81 @@ function isAsciiDiagramLine(line: string): boolean {
   return false;
 }
 
+
+function isMarkdownTableSeparator(line: string): boolean {
+  const cells = line.trim().replace(/^\|/u, '').replace(/\|$/u, '').split('|');
+  return cells.length >= 2 && cells.every((cell) => /^\s*:?-{3,}:?\s*$/u.test(cell));
+}
+
+function splitMarkdownTableRow(line: string): string[] {
+  return line.trim().replace(/^\|/u, '').replace(/\|$/u, '').split('|').map((cell) =>
+    cell.trim().replace(/\\\|/gu, '|').replace(/\*\*(.*?)\*\*/gu, '$1').replace(/`([^`]+)`/gu, '$1'),
+  );
+}
+
+function drawMarkdownTable(
+  context: CanvasRenderingContext2D,
+  rows: string[][],
+  left: number,
+  startY: number,
+  maxWidth: number,
+  bottom: number,
+  fontScale: number,
+  measureOnly: boolean,
+): { ok: boolean; y: number } {
+  const columnCount = Math.max(2, ...rows.map((row) => row.length));
+  const padX = 13 * fontScale;
+  const padY = 10 * fontScale;
+  const fontSize = (columnCount > 4 ? 21 : 25) * fontScale;
+  const lineHeight = fontSize * 1.3;
+  const columnWidth = maxWidth / columnCount;
+  const font = `400 ${fontSize}px 'Inter Variable', Inter, system-ui, sans-serif`;
+  const headerFont = `700 ${fontSize}px 'Inter Variable', Inter, system-ui, sans-serif`;
+  const prepared = rows.map((row, rowIndex) => {
+    context.font = rowIndex === 0 ? headerFont : font;
+    const cells = Array.from({ length: columnCount }, (_, index) =>
+      wrapCanvasText(context, row[index] ?? '', Math.max(24, columnWidth - padX * 2), 4),
+    );
+    return { cells, height: Math.max(1, ...cells.map((cell) => cell.length)) * lineHeight + padY * 2 };
+  });
+  const totalHeight = prepared.reduce((sum, row) => sum + row.height, 0);
+  if (startY + totalHeight > bottom) return { ok: false, y: bottom - 28 };
+  if (measureOnly) return { ok: true, y: startY + totalHeight };
+
+  context.save();
+  context.fillStyle = 'rgba(20, 36, 55, 0.96)';
+  roundRect(context, left - 3, startY - 3, maxWidth + 6, totalHeight + 6, 12);
+  context.fill();
+  let rowY = startY;
+  prepared.forEach((row, rowIndex) => {
+    context.fillStyle = rowIndex === 0 ? 'rgba(141, 181, 244, 0.20)' : rowIndex % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.075)';
+    context.fillRect(left, rowY, maxWidth, row.height);
+    context.font = rowIndex === 0 ? headerFont : font;
+    context.fillStyle = rowIndex === 0 ? '#BFD8FA' : '#F1F5FB';
+    row.cells.forEach((cell, columnIndex) => {
+      cell.forEach((line, lineIndex) => {
+        context.fillText(line, left + columnIndex * columnWidth + padX, rowY + padY + lineIndex * lineHeight);
+      });
+      if (columnIndex > 0) {
+        context.strokeStyle = 'rgba(141, 181, 244, 0.18)';
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(left + columnIndex * columnWidth, rowY);
+        context.lineTo(left + columnIndex * columnWidth, rowY + row.height);
+        context.stroke();
+      }
+    });
+    context.strokeStyle = 'rgba(141, 181, 244, 0.18)';
+    context.beginPath();
+    context.moveTo(left, rowY + row.height);
+    context.lineTo(left + maxWidth, rowY + row.height);
+    context.stroke();
+    rowY += row.height;
+  });
+  context.restore();
+  return { ok: true, y: startY + totalHeight };
+}
+
 function drawMonoBlock(
   context: CanvasRenderingContext2D,
   lines: string[],
@@ -1286,6 +1381,11 @@ function drawMonoBlock(
 
   if (measureOnly) return { ok: true, y: startY + blockHeight };
 
+  // Always restore the intended monospace face. The layout cache can be warm
+  // during the paint pass, so relying on the font set only during measurement
+  // made code blocks inherit whichever font a previous paragraph happened to use.
+  context.font = monoFont;
+
   // Soft card background so diagrams / code read cleanly on the board
   context.shadowBlur = 0;
   context.fillStyle = isDiagram ? 'rgba(35, 55, 78, 0.98)' : 'rgba(29, 47, 68, 0.98)';
@@ -1302,7 +1402,7 @@ function drawMonoBlock(
   let y = startY + padY;
   for (const line of wrappedLines) {
     // Preserve leading spaces for alignment in diagrams.
-    context.fillText(line, left + padX, y, textWidth);
+    context.fillText(line, left + padX, y);
     y += lineHeight;
   }
   context.shadowBlur = 0;

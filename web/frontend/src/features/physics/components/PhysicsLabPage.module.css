@@ -128,5 +128,5 @@
 }
 
 :global(html[data-theme='dark']) .legacyStage { border-color: var(--color-border); background: var(--surface-raised); }
-:global(html[data-theme='dark']) .legacyFrame { background: var(--color-warm-white); }
-:global(html[data-theme='dark']) .frameLoading { background: var(--color-warm-white); }
+:global(html[data-theme='dark']) .legacyFrame { background: var(--surface-raised); }
+:global(html[data-theme='dark']) .frameLoading { background: var(--surface-raised); color: var(--color-text-muted); }
