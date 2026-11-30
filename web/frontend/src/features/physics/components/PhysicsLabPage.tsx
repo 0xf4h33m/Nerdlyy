@@ -12,6 +12,7 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
   const [frameHeight, setFrameHeight] = useState(1400);
   const [frameLoaded, setFrameLoaded] = useState(false);
   const resizeObserver = useRef<ResizeObserver | null>(null);
+  const themeObserver = useRef<MutationObserver | null>(null);
 
   const handleFrameLoad = useCallback((event: SyntheticEvent<HTMLIFrameElement>) => {
     const frame = event.currentTarget;
@@ -20,9 +21,35 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
       const document = frame.contentDocument;
       if (!document) throw new Error('The experiment document is unavailable.');
 
-      // The current Next.js shell owns the global navigation and footer.
+      // The current Next.js shell owns global navigation and footer.
       document.querySelector('#site-header')?.setAttribute('hidden', '');
       document.querySelector('#site-footer')?.setAttribute('hidden', '');
+
+      // The legacy experiment engines remain intact, but their standalone
+      // presentation is bridged to Nerdlyy's current design system.
+      const themeStylesheet = '/physics-legacy/css/nerdlyy-theme.css';
+      if (!document.querySelector('link[data-nerdlyy-theme]')) {
+        const themeLink = document.createElement('link');
+        themeLink.rel = 'stylesheet';
+        themeLink.href = themeStylesheet;
+        themeLink.dataset.nerdlyyTheme = 'true';
+        document.head.appendChild(themeLink);
+      }
+
+      const syncTheme = () => {
+        const theme = window.document.documentElement.getAttribute('data-theme');
+        if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+      };
+      themeObserver.current?.disconnect();
+      syncTheme();
+      if (typeof MutationObserver !== 'undefined') {
+        themeObserver.current = new MutationObserver(syncTheme);
+        themeObserver.current.observe(window.document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      }
 
       // Keep navigation between the old static Physics shell and the current
       // application. Links from one lab to another stay inside the lab runtime.
@@ -82,7 +109,7 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
     }
   }, []);
 
-  useEffect(() => () => resizeObserver.current?.disconnect(), []);
+  useEffect(() => () => { resizeObserver.current?.disconnect(); themeObserver.current?.disconnect(); }, []);
 
   if (!lab) {
     return (

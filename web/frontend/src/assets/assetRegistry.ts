@@ -80,14 +80,14 @@ export const brandAssets = {
     src: teacher.src,
     width: teacher.width,
     height: teacher.height,
-    alt: 'Teacher, the Nerdlyy robotic teacher, standing with arms open',
+    alt: 'NOVA, Nerdlyy’s robotic AI Teacher, standing with arms open',
   },
   // Same render with a real transparent background (no baked white box, no blend-mode tricks).
   teacherCutout: {
     src: teacherCutout.src,
     width: teacherCutout.width,
     height: teacherCutout.height,
-    alt: 'Teacher, the Nerdlyy robotic teacher, standing with arms open',
+    alt: 'NOVA, Nerdlyy’s robotic AI Teacher, standing with arms open',
   },
   favicon: { src: favicon.src },
 } as const;
@@ -107,7 +107,7 @@ export const profileAssets = {
     src: assistantExplaining.src,
     width: 480,
     height: 360,
-    alt: 'Teacher teaching illustration',
+    alt: 'NOVA teaching illustration',
   },
   profileCardIcon: { src: iconProfileCard.src },
   studentCapIcon: { src: iconStudentCap.src },

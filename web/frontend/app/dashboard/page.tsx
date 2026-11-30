@@ -41,7 +41,7 @@ export default async function Page() {
       {recent.length ? <div className={styles.turnList}>{recent.map((turn) => {
         const responseText = turn.response?.response?.text || 'Lesson response saved.';
         return <article className={styles.turn} key={turn.turn_id}><span className={styles.turnMark}><BookOpen size={17} /></span><div className={styles.turnCopy}><h3>{turn.response?.teaching?.intent?.replaceAll('-', ' ') || 'Lesson turn'}</h3><p>{responseText.length > 180 ? `${responseText.slice(0, 180)}…` : responseText}</p><time dateTime={turn.created_at}>{new Date(turn.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time></div><Link className={styles.openTurn} href={`/classroom?session=${encodeURIComponent(turn.session_id)}`} aria-label="Continue lesson">→</Link></article>;
-      })}</div> : <div className={styles.emptyHistory}><div className={styles.emptyIcon}><Sparkles size={22} /></div><h3>Your first lesson is waiting.</h3><p>Ask Teacher to explain something, work through an example, or help you revise.</p><Link href="/classroom" className={styles.primaryLink}>Start a lesson <Sparkles size={16} /></Link></div>}
+      })}</div> : <div className={styles.emptyHistory}><div className={styles.emptyIcon}><Sparkles size={22} /></div><h3>Your first lesson is waiting.</h3><p>Ask NOVA to explain something, work through an example, or help you revise.</p><Link href="/classroom" className={styles.primaryLink}>Start a lesson <Sparkles size={16} /></Link></div>}
     </section>
   </main>;
 }

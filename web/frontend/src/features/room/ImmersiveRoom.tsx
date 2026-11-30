@@ -105,7 +105,7 @@ function zoomToRadius(zoom: number) {
 
 const POV_PRESETS: PovPreset[] = [
   { id: 'front', label: 'Front', hint: 'Teacher and the board', theta: 0, phi: 84, zoom: 75, fov: '55deg', icon: User },
-  { id: 'close', label: 'Close', hint: 'Closer to Teacher', theta: 0, phi: 83, zoom: 125, fov: '52deg', icon: Focus },
+  { id: 'close', label: 'Close', hint: 'Closer to NOVA', theta: 0, phi: 83, zoom: 125, fov: '52deg', icon: Focus },
   { id: 'wide', label: 'Wide', hint: 'The whole studio', theta: 0, phi: 86, zoom: 25, fov: '58deg', icon: Maximize2 },
   { id: 'left', label: 'Left', hint: 'From the left side', theta: -7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronLeft },
   { id: 'right', label: 'Right', hint: 'From the right side', theta: 7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronRight },
@@ -141,7 +141,7 @@ export function ImmersiveRoom() {
   const setZoom = (value: number) => setZoomOverride(value);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('Teacher is loading');
+  const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('NOVA is loading');
   const [voiceNotice, setVoiceNotice] = useState('');
   const [roomSize, setRoomSize] = useState({ width: 0, height: 0 });
   const [boardPage, setBoardPage] = useState(0);
@@ -556,7 +556,7 @@ export function ImmersiveRoom() {
       if (!activeSession) {
         const sessionsResponse = await fetch('/api/sessions', { cache: 'no-store', signal: abort.signal });
         const sessionsBody = await sessionsResponse.json() as { sessions?: Array<{ session_id: string; status: string }>; error?: string };
-        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson with Teacher.');
+        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson with NOVA.');
         activeSession = sessionsBody.sessions?.find((item) => item.status === 'active')?.session_id ?? '';
         if (!activeSession) {
           const created = await fetch('/api/sessions', { method: 'POST', signal: abort.signal });
@@ -583,7 +583,7 @@ export function ImmersiveRoom() {
       });
       if (!response.ok || !response.body) {
         const body = await response.json().catch(() => ({})) as { error?: string };
-        throw new Error(body.error || 'Teacher could not answer right now.');
+        throw new Error(body.error || 'NOVA could not answer right now.');
       }
 
       const reader = response.body.getReader();
@@ -606,7 +606,7 @@ export function ImmersiveRoom() {
         } else if (parsed.event === 'lesson.completed') {
           completed = parsed.data as BrainResponse;
         } else if (parsed.event === 'lesson.error') {
-          streamError = (parsed.data as { message?: string }).message || 'Teacher could not finish the lesson.';
+          streamError = (parsed.data as { message?: string }).message || 'NOVA could not finish the lesson.';
         }
       };
 
@@ -934,7 +934,7 @@ export function ImmersiveRoom() {
         <span className={styles.divider} aria-hidden="true">/</span>
         Teacher
         <SoundToggle compact />
-        {busy ? <span className={styles.srOnly} role="status">Teacher is preparing a lesson</span> : null}
+        {busy ? <span className={styles.srOnly} role="status">NOVA is preparing a lesson</span> : null}
       </div>
 
       {boardPageCount > 1 ? (
@@ -1014,7 +1014,7 @@ export function ImmersiveRoom() {
 
       </div>
 
-      <section className={styles.lesson} aria-label="Ask Teacher">
+      <section className={styles.lesson} aria-label="Ask NOVA">
         <div className={styles.lessonHeader}><span>YOUR LESSON</span><span>Private · One to one</span></div>
 
         <aside className={styles.mobileNotice} role="note" aria-label="Desktop experience recommended">
@@ -1059,7 +1059,7 @@ export function ImmersiveRoom() {
                 <span className={styles.answerStatus}>{mode === 'text' ? 'Text answer' : 'Text + voice'}</span>
               )}
             </div>
-            <p className={styles.answerText} tabIndex={0} aria-live="polite">{streamText || answer || 'Teacher is preparing her explanation…'}</p>
+            <p className={styles.answerText} tabIndex={0} aria-live="polite">{streamText || answer || 'NOVA is preparing the explanation…'}</p>
           </div>
         )}
 
@@ -1071,7 +1071,7 @@ export function ImmersiveRoom() {
             value={question}
             onChange={(event) => handleQuestionChange(event.target.value)}
             onKeyDown={handleComposerKeyDown}
-            placeholder={mode === 'voice' ? 'Speak your question, or type it here…' : 'Ask Teacher anything you’re learning…'}
+            placeholder={mode === 'voice' ? 'Speak your question, or type it here…' : 'Ask NOVA anything you’re learning…'}
             maxLength={12000}
             rows={1}
             disabled={busy}
@@ -1099,7 +1099,7 @@ export function ImmersiveRoom() {
             <button
               type="submit"
               className={styles.sendButton}
-              aria-label="Ask Teacher"
+              aria-label="Ask NOVA"
               disabled={busy || !question.trim()}
             >
               {busy ? <LoaderCircle size={19} className={styles.spinner} aria-hidden="true" /> : <ArrowUp size={19} aria-hidden="true" />}

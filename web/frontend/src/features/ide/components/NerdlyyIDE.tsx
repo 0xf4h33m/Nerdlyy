@@ -89,6 +89,7 @@ export interface NerdlyyIDEProps {
   onWorkspaceChange?: (workspace: IDEWorkspace) => void;
   onRunCode?: (code: string, options: IDEExternalRunOptions) => Promise<IDEExternalRunResult>;
   onResetCode?: () => void;
+  singleFileMode?: boolean;
 }
 
 const OUTPUT_CLASS: Record<OutputTone, string> = {
@@ -207,8 +208,10 @@ export function NerdlyyIDE({
   onWorkspaceChange,
   onRunCode,
   onResetCode,
+  singleFileMode = false,
 }: NerdlyyIDEProps = {}) {
   const embeddedMode = sourceKey !== undefined;
+  const showFileNavigation = !singleFileMode;
   const externalRunEnabled = Boolean(onRunCode);
   const [files, setFiles] = useState<IDEFile[]>(() => (
     embeddedMode
@@ -306,6 +309,8 @@ export function NerdlyyIDE({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const terminalCommandRef = useRef<HTMLInputElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const terminalDockRef = useRef<HTMLElement | null>(null);
+  const terminalResizeActiveRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -357,7 +362,10 @@ export function NerdlyyIDE({
   }, [terminalHeight]);
 
   useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === shellRef.current);
+    const syncFullscreen = () => {
+      setIsFullscreen(document.fullscreenElement === shellRef.current);
+      window.requestAnimationFrame(() => editorRef.current?.refresh());
+    };
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
   }, []);
@@ -1090,16 +1098,16 @@ export function NerdlyyIDE({
     { id: 'debug', title: 'Debug current file', detail: 'Trace executed lines' },
     { id: 'format', title: 'Format document', detail: 'Format Python indentation' },
     { id: 'save', title: 'Save all files', detail: 'Persist workspace locally' },
-    { id: 'explorer', title: explorerOpen ? 'Hide Explorer' : 'Show Explorer', detail: 'Ctrl / Cmd + B' },
+    ...(!showFileNavigation ? [] : [{ id: 'explorer', title: explorerOpen ? 'Hide Explorer' : 'Show Explorer', detail: 'Ctrl / Cmd + B' }]),
     { id: 'terminal', title: terminalOpen ? 'Hide Terminal' : 'Show Terminal', detail: 'Ctrl / Cmd + J' },
-    { id: 'split', title: splitOpen ? 'Close Split Editor' : 'Open Split Editor', detail: 'Two files side by side' },
+    ...(!showFileNavigation ? [] : [{ id: 'split', title: splitOpen ? 'Close Split Editor' : 'Open Split Editor', detail: 'Two files side by side' }]),
     { id: 'outline', title: outlineOpen ? 'Hide Code Outline' : 'Show Code Outline', detail: 'Jump to a function or class' },
     { id: 'packages', title: 'Manage Python packages', detail: 'Install and inspect packages' },
     { id: 'download', title: 'Download current file', detail: activeFile.name },
     { id: 'fullscreen', title: isFullscreen ? 'Exit fullscreen IDE' : 'Enter fullscreen IDE', detail: 'Expand or restore the IDE' },
-    { id: 'new-file', title: 'Create a new Python file', detail: 'Add a file to the Explorer' },
+    ...(!showFileNavigation ? [] : [{ id: 'new-file', title: 'Create a new Python file', detail: 'Add a file to the Explorer' }]),
     { id: 'stop', title: 'Stop running program', detail: 'Terminate the Python worker' },
-  ], [explorerOpen, terminalOpen, splitOpen, outlineOpen, activeFile.name, isFullscreen]);
+  ], [explorerOpen, terminalOpen, splitOpen, outlineOpen, activeFile.name, isFullscreen, showFileNavigation]);
   const paletteItems = useMemo<PaletteItem[]>(() => {
     const source: PaletteItem[] = paletteMode === 'files'
       ? files.map((file) => ({
@@ -1126,7 +1134,7 @@ export function NerdlyyIDE({
       const key = event.key.toLowerCase();
       if (key === 'p') {
         event.preventDefault();
-        openPalette(event.shiftKey ? 'commands' : 'files');
+        openPalette(event.shiftKey || !showFileNavigation ? 'commands' : 'files');
       } else if (key === 'b') {
         event.preventDefault();
         setExplorerOpen((prev) => !prev);
@@ -1140,7 +1148,7 @@ export function NerdlyyIDE({
     };
     window.addEventListener('keydown', onShortcut);
     return () => window.removeEventListener('keydown', onShortcut);
-  }, [openPalette, paletteOpen]);
+  }, [openPalette, paletteOpen, showFileNavigation]);
 
   const engineChip = normaliseState(engineState);
   const activeLineCount = activeFile.content.split('\n').length;
@@ -1280,7 +1288,7 @@ export function NerdlyyIDE({
               </div>
 
               <div className={styles.toolbarGroup} aria-label="Editor panels and preferences">
-                <Button
+                {showFileNavigation && <Button
                   size="md"
                   variant="ghost"
                   icon={<PanelLeft aria-hidden="true" />}
@@ -1291,7 +1299,7 @@ export function NerdlyyIDE({
                   aria-pressed={explorerOpen}
                 >
                   Explorer
-                </Button>
+                </Button>}
                 <Button
                   size="md"
                   variant="ghost"
@@ -1365,8 +1373,8 @@ export function NerdlyyIDE({
               </div>
             </div>
 
-            <div className={`${styles.workspaceGrid} ${!explorerOpen ? styles.workspaceGridExplorerClosed : ''}`}>
-              <nav className={styles.activityBar} aria-label="IDE activity bar">
+            <div className={`${styles.workspaceGrid} ${!explorerOpen || !showFileNavigation ? styles.workspaceGridExplorerClosed : ''} ${!showFileNavigation ? styles.workspaceGridSingleFile : ''}`}>
+              {showFileNavigation && <nav className={styles.activityBar} aria-label="IDE activity bar">
                 <button type="button" aria-label="Explorer" aria-pressed={explorerOpen} title="Explorer (Ctrl/Cmd + B)" onClick={() => setExplorerOpen((prev) => !prev)}>
                   <PanelLeft size={18} aria-hidden="true" />
                 </button>
@@ -1376,8 +1384,8 @@ export function NerdlyyIDE({
                 <button type="button" aria-label="Python packages" title="Python packages" onClick={openPackages}>
                   <Package size={18} aria-hidden="true" />
                 </button>
-              </nav>
-              {explorerOpen && <aside className={styles.explorerPane} aria-label="Project files">
+              </nav>}
+              {showFileNavigation && explorerOpen && <aside className={styles.explorerPane} aria-label="Project files">
                 <div className={styles.paneHeader}>
                   <span>Files</span>
                   <span>{files.length}</span>
@@ -1435,7 +1443,7 @@ export function NerdlyyIDE({
               </aside>}
 
               <section className={styles.editorPane} aria-label="Code editor">
-                <div className={styles.tabStrip} role="tablist" aria-label="Open files">
+                {showFileNavigation && <div className={styles.tabStrip} role="tablist" aria-label="Open files">
                   {openTabIds.map((tabId) => {
                     const tabFile = files.find((file) => file.id === tabId);
                     if (!tabFile) return null;
@@ -1466,7 +1474,7 @@ export function NerdlyyIDE({
                     );
                   })}
                   <span className={styles.tabStripSpacer} />
-                </div>
+                </div>}
 
                 <div className={styles.breadcrumb} aria-hidden="true">
                   <span>project</span>
@@ -1552,7 +1560,40 @@ export function NerdlyyIDE({
               </section>
             </div>
 
-            {terminalOpen && <section className={styles.terminalDock} aria-label="Terminal, input, and debug panels">
+            {terminalOpen && <section ref={terminalDockRef} className={styles.terminalDock} aria-label="Terminal, input, and debug panels">
+              <div
+                className={styles.terminalDragHandle}
+                role="separator"
+                aria-label="Resize terminal panel"
+                aria-orientation="horizontal"
+                aria-valuemin={140}
+                aria-valuemax={500}
+                aria-valuenow={terminalHeight}
+                tabIndex={0}
+                onPointerDown={(event) => {
+                  if (event.button !== 0) return;
+                  terminalResizeActiveRef.current = true;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  event.preventDefault();
+                }}
+                onPointerMove={(event) => {
+                  if (!terminalResizeActiveRef.current || !terminalDockRef.current) return;
+                  const header = terminalDockRef.current.querySelector(`.${styles.terminalHeader}`);
+                  const headerHeight = header instanceof HTMLElement ? header.offsetHeight : 0;
+                  const nextHeight = terminalDockRef.current.getBoundingClientRect().bottom - event.clientY - headerHeight;
+                  setTerminalHeight(Math.max(140, Math.min(500, Math.round(nextHeight))));
+                }}
+                onPointerUp={(event) => {
+                  terminalResizeActiveRef.current = false;
+                  if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                }}
+                onPointerCancel={() => { terminalResizeActiveRef.current = false; }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                  event.preventDefault();
+                  setTerminalHeight((height) => Math.max(140, Math.min(500, height + (event.key === 'ArrowUp' ? 20 : -20))));
+                }}
+              />
               <div className={styles.terminalHeader}>
                 <div className={styles.terminalTabs} role="tablist" aria-label="Output panels">
                   {(['terminal', 'input', 'debug', 'variables'] as const).map((tab) => (
@@ -1575,20 +1616,6 @@ export function NerdlyyIDE({
                   ))}
                 </div>
                 <div className={styles.terminalActions}>
-                  <label className={styles.terminalResize} htmlFor="studio-terminal-height">
-                    <span>Height</span>
-                    <input
-                      id="studio-terminal-height"
-                      type="range"
-                      min={140}
-                      max={500}
-                      step={20}
-                      value={terminalHeight}
-                      onChange={(event) => setTerminalHeight(Number(event.target.value))}
-                      aria-label="Terminal panel height"
-                    />
-                    <output htmlFor="studio-terminal-height">{terminalHeight}px</output>
-                  </label>
                   <span className={styles.terminalMeta}>{terminalMeta}</span>
                   <button
                     type="button"

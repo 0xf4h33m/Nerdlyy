@@ -317,6 +317,7 @@ export function PracticeLabs() {
                 <div className={styles.editorLoading} role="status">Restoring your saved challenge draft…</div>
               ) : (
                 <NerdlyyIDE
+                  singleFileMode
                   key={`${activeChallenge.id}:${sourceRevision}`}
                   sourceKey={`${activeChallenge.id}:${sourceRevision}`}
                   initialWorkspace={currentWorkspace}

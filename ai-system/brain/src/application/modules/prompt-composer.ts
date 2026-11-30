@@ -5,6 +5,7 @@ import type { ReasoningDepth } from './reasoning-plan.js';
 
 export interface PromptInput {
   readonly profileId: string;
+  readonly systemPrompt?: string;
   readonly intent: IntentKind;
   readonly objective?: string;
   readonly learnerLevel?: LearnerLevel;
@@ -25,6 +26,7 @@ export function composePrompt(input: PromptInput): readonly ProviderMessage[] {
   const reasoningDepth = input.reasoningDepth ?? 'balanced';
   const boardComplexity = input.boardComplexity ?? (reasoningDepth === 'deep' ? 'complex' : reasoningDepth === 'fast' ? 'simple' : 'moderate');
   const system = [
+    input.systemPrompt?.trim(),
     'Prompt contract: nerdlyy.brain.teaching/3.',
     'You are an evidence-grounded teaching assistant. Follow the selected strategy while answering the learner objective.',
     `Intent: ${input.intent}. Strategy: ${input.strategy}.`,

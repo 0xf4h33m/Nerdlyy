@@ -18,7 +18,7 @@ export function ClosingCta() {
               Bring a question. Leave with the idea.
             </h2>
             <p className={styles.body}>
-              Step into Teacher’s full-screen teaching room, ask a question, and keep your lessons in
+              Step into NOVA’s full-screen teaching room, ask a question, and keep your lessons in
               your learning space.
             </p>
           </div>

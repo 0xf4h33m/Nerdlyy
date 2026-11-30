@@ -1573,6 +1573,7 @@ export function LiveArena() {
                   <div className={styles.arenaShell}>
                     {room.challenge && (
                       <NerdlyyIDE
+                        singleFileMode
                         key={`${room.challenge.id}:${editorRevision}`}
                         sourceKey={`arena:${room.challenge.id}:${editorRevision}`}
                         initialWorkspace={loadArenaWorkspace(room.challenge.id, room.challenge.starter || '')}

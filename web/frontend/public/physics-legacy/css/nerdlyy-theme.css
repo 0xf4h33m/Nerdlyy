@@ -1,0 +1,190 @@
+/* Nerdlyy current design-system bridge for the legacy Physics lab runtime.
+   Keep the experiment DOM, physics engines and simulation canvas untouched. */
+:root {
+  --nerdlyy-ink: #192D4F;
+  --nerdlyy-coral: #FF6B50;
+  --nerdlyy-paper: #FAFAF8;
+  --nerdlyy-blue: #8DB5F4;
+  --nerdlyy-yellow: #FFD166;
+  --nerdlyy-mint: #9DD9C7;
+
+  --bg: #FAFAF8;
+  --bg-2: #EEF5FF;
+  --panel: #FFFFFF;
+  --panel-2: #F5F8FC;
+  --panel-3: #DCE6F2;
+  --line: #E6EAF0;
+  --line-soft: #E6EAF0;
+  --text: #192D4F;
+  --text-2: #58687D;
+  --text-3: #748196;
+  --accent: #365F9E;
+  --accent-dim: #2E527F;
+  --accent-deep: #365F9E;
+  --accent-soft: #EEF5FF;
+  --blue: #8DB5F4;
+  --blue-deep: #365F9E;
+  --ok: #267A59;
+  --ok-soft: #EAF6EF;
+  --warn: #946A16;
+  --warn-soft: #FFF5DD;
+  --err: #B42318;
+  --err-soft: #FEF0EE;
+  --gold: #FFD166;
+  --shadow: 0 12px 32px -22px rgba(19, 37, 65, .26), 0 2px 8px rgba(19, 37, 65, .045);
+  --shadow-sm: 0 2px 8px rgba(19, 37, 65, .045), 0 1px 2px rgba(19, 37, 65, .04);
+  --r-lg: 22px;
+  --r-md: 15px;
+  --r-sm: 10px;
+  color-scheme: light;
+}
+html, body { background: var(--bg) !important; color: var(--text); }
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 15px;
+  line-height: 1.65;
+}
+h1, h2, h3, h4 { color: var(--text); letter-spacing: -.025em; }
+a { color: var(--accent-deep); }
+.container { max-width: 1280px; }
+.page-head { border-color: var(--line); }
+.page-head h1 { font-size: clamp(2rem, 3.2vw, 2.8rem); letter-spacing: -.04em; }
+.page-head .desc { color: var(--text-2); line-height: 1.7; }
+.page-head .meta-row a { color: var(--accent-deep); }
+.subnav {
+  background: linear-gradient(180deg, var(--bg) 75%, transparent);
+}
+.subnav a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-2);
+  padding: 7px 13px;
+  font-weight: 650;
+}
+.subnav a:hover { background: var(--accent-soft); border-color: var(--blue); color: var(--accent-deep); }
+.section h2 { color: var(--text); letter-spacing: -.025em; }
+.panel {
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.panel-head {
+  background: var(--panel-2) !important;
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h3 { color: var(--text); }
+.panel-head .ic { color: var(--accent-deep); }
+.panel-body { color: var(--text-2); }
+.card, .modal, .table-wrap { background: var(--panel); border-color: var(--line); }
+.card-flagship { background: linear-gradient(180deg, var(--accent-soft), var(--panel) 58%); border-color: rgba(141,181,244,.6); }
+.btn-primary {
+  background: #365F9E !important;
+  border-color: #365F9E !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(54,95,158,.2);
+}
+.btn-primary:hover:not(:disabled) { background: #2E527F !important; border-color: #2E527F !important; }
+.btn-ghost { background: var(--panel); border-color: var(--line); color: var(--text-2); }
+.btn-ghost:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--blue); color: var(--accent-deep); }
+.btn-ink { background: var(--text); }
+.btn-ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(38,122,89,.25); }
+.badge-info, .badge-flag { color: var(--accent-deep); background: var(--accent-soft); border-color: rgba(141,181,244,.5); }
+.badge-flag { font-weight: 800; }
+.badge-ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(38,122,89,.22); }
+.badge-dim { color: var(--text-2); background: var(--panel-2); border-color: var(--line); }
+.field-label .name, .control-group-title { color: var(--text); }
+.field-label .val { color: var(--accent-deep); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea, .notes-input, .num-input {
+  border-color: var(--line) !important;
+  border-radius: 10px;
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  font: inherit;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 0;
+  border-color: var(--blue) !important;
+  box-shadow: 0 0 0 3px rgba(141,181,244,.2);
+}
+input[type="range"] { accent-color: #365F9E; }
+input[type="checkbox"], input[type="radio"] { accent-color: #365F9E; }
+.switch input:checked + .track { background: #365F9E; }
+.kv { background: var(--panel-2); border-color: var(--line); }
+.kv .k, .kv .v .unit { color: var(--text-2); }
+.kv.hl .v { color: var(--accent-deep); }
+.eq { background: var(--panel-2); border-color: var(--line); color: var(--text); }
+.eq .what { color: var(--text-2); }
+.note-info { border-color: rgba(141,181,244,.65); background: var(--accent-soft); color: var(--text-2); }
+.table-wrap { border-color: var(--line); }
+table.data th { background: var(--panel-2); color: var(--text-2); }
+table.data td { border-color: var(--line); color: var(--text); }
+code { background: var(--panel-2); border-color: var(--line); color: var(--accent-deep); }
+pre { color: var(--text); }
+hr { border-color: var(--line); }
+.sim-wrap {
+  /* The renderer owns its canvas palette; retain a clear, high-contrast
+     simulation surface in both site themes. */
+  background: linear-gradient(180deg, #EAF1FA, #F0F5FC) !important;
+  border-color: #D3DCE8;
+  border-radius: 15px;
+}
+.sim-badge, .sim-hint { color: #365F9E; background: rgba(255,255,255,.96); border-color: #D3DCE8; }
+.sim-loading { background: #EEF5FF; color: #58687D; }
+.modal-back { background: rgba(10,20,34,.58); }
+.modal { background: var(--panel); border-color: var(--line); }
+.modal h3, .modal h4 { color: var(--text); }
+.note, .result, .kv, .test-row, .test-io > div { border-color: var(--line); }
+@media (max-width: 650px) {
+  .container { padding-left: 16px; padding-right: 16px; }
+  .section { padding: 25px 0; }
+  .panel-head { padding: 12px 14px; }
+  .panel-body { padding: 14px; }
+}
+
+/* Follow the parent Nerdlyy appearance setting. The 3D viewport intentionally
+   stays light so model geometry, axes and measurement overlays remain legible. */
+:root[data-theme="dark"] {
+  --bg: #0A1422;
+  --bg-2: #13243A;
+  --panel: #111F31;
+  --panel-2: #172A42;
+  --panel-3: #29405B;
+  --line: #26364B;
+  --line-soft: #26364B;
+  --text: #E4EDF8;
+  --text-2: #B0BFD2;
+  --text-3: #8799AF;
+  --accent: #A9CBFF;
+  --accent-dim: #C3DCFF;
+  --accent-deep: #A9CBFF;
+  --accent-soft: #1B2C43;
+  --blue: #8DB5F4;
+  --blue-deep: #A9CBFF;
+  --ok: #9CD8B3;
+  --ok-soft: #183629;
+  --warn: #F0C979;
+  --warn-soft: #3A3020;
+  --err: #FFAAA4;
+  --err-soft: #3B2028;
+  --shadow: 0 12px 32px -22px rgba(0,0,0,.58), 0 2px 8px rgba(0,0,0,.22);
+  --shadow-sm: 0 2px 10px rgba(0,0,0,.2), 0 1px 2px rgba(0,0,0,.16);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] html,
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body { background: var(--bg) !important; color: var(--text) !important; }
+:root[data-theme="dark"] .btn-primary { background: #365F9E !important; border-color: #365F9E !important; color: #fff !important; }
+:root[data-theme="dark"] .btn-ghost { background: var(--panel-2); border-color: var(--line); color: var(--text-2); }
+:root[data-theme="dark"] .btn-ghost:hover:not(:disabled) { background: var(--accent-soft); border-color: #5679A6; color: var(--text); }
+:root[data-theme="dark"] .badge-info,
+:root[data-theme="dark"] .badge-flag { color: #B9D4FA; background: #1B3554; border-color: #354F70; }
+:root[data-theme="dark"] .badge-dim { color: var(--text-2); background: var(--panel-2); border-color: var(--line); }
+:root[data-theme="dark"] .badge-ok { color: var(--ok); background: var(--ok-soft); border-color: #315B48; }
+:root[data-theme="dark"] .note-info { background: #1B2C43; border-color: #354F70; color: var(--text-2); }
+:root[data-theme="dark"] .card-flagship { background: linear-gradient(180deg, #1B2C43, var(--panel) 58%); }
+:root[data-theme="dark"] .sim-wrap { background: linear-gradient(180deg, #EAF1FA, #F0F5FC) !important; }

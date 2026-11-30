@@ -2769,33 +2769,38 @@
 }
 
 /* Terminal resizing and true IDE full-screen workspace. */
-.terminalResize {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--color-text-inverse-muted);
-  font-size: 0.65rem;
-  font-weight: 650;
-  white-space: nowrap;
+.terminalDragHandle {
+  position: relative;
+  z-index: 2;
+  height: 7px;
+  margin-top: -3px;
+  cursor: ns-resize;
+  touch-action: none;
+  background: transparent;
 }
-.terminalResize input[type='range'] {
-  width: clamp(4.5rem, 8vw, 7rem);
-  height: 1.1rem;
-  margin: 0;
-  accent-color: var(--color-blue);
-  cursor: ew-resize;
+
+.terminalDragHandle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 42px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--color-text-inverse-muted) 55%, transparent);
+  transition: width 140ms ease, background 140ms ease;
 }
-.terminalResize output {
-  min-width: 2.8rem;
-  color: var(--color-text-inverse);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.63rem;
-  font-variant-numeric: tabular-nums;
+
+.terminalDragHandle:hover::after,
+.terminalDragHandle:focus-visible::after {
+  width: 64px;
+  background: var(--color-blue);
 }
-.terminalResize input:focus-visible {
+
+.terminalDragHandle:focus-visible {
   outline: 2px solid var(--color-blue);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline-offset: -1px;
 }
 
 .terminalBody {
@@ -2875,9 +2880,6 @@
     width: 100%;
     flex-wrap: wrap;
     justify-content: space-between;
-  }
-  .terminalResize {
-    order: 0;
   }
   .terminalMeta {
     max-width: 100%;
@@ -3022,11 +3024,6 @@
   align-items: center;
 }
 
-.terminalResize {
-  min-width: 0;
-  flex-wrap: wrap;
-}
-
 .statusBar {
   min-width: 0;
   align-items: center;
@@ -3142,4 +3139,36 @@
   .statusBar {
     gap: 0.35rem 0.6rem;
   }
+}
+
+
+/* Arena and Labs embed a single challenge file, so omit file-navigation columns. */
+.workspaceGridSingleFile {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspaceGridSingleFile > .editorPane {
+  grid-column: 1;
+  min-width: 0;
+}
+
+/* The custom editor has a large standalone minimum height; fullscreen must let it fill the available viewport. */
+.ideShellFullscreen .editorHost,
+.ideShell:fullscreen .editorHost {
+  min-height: 0;
+  height: 100%;
+}
+
+.ideShellFullscreen .editorHost :global(.cse-wrap),
+.ideShell:fullscreen .editorHost :global(.cse-wrap),
+.ideShellFullscreen .editorHost :global(.cse-text),
+.ideShell:fullscreen .editorHost :global(.cse-text) {
+  min-height: 0;
+  height: 100%;
+}
+
+.ideShellFullscreen .editorCanvas,
+.ideShell:fullscreen .editorCanvas {
+  min-height: 0;
+  flex: 1 1 auto;
 }

@@ -32,6 +32,8 @@ const privateNoIndexSources = [
   '/ide/:path*',
   '/leaderboard/:path*',
   '/profile/:path*',
+  '/paths',
+  '/paths/:path*',
   '/reset-password',
   '/room/:path*',
   '/settings/:path*',

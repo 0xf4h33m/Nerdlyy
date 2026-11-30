@@ -103,6 +103,19 @@ export function CodeEditor({
   }, [ariaLabel]);
 
   useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const refresh = () => editorRef.current?.refresh();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refresh) : null;
+    observer?.observe(host);
+    window.addEventListener('resize', refresh);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
     const editor = editorRef.current;
     if (!editor || editor.get() === value) return;
     syncingValueRef.current = true;

@@ -98,7 +98,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       setLessonReady(snapshot.lessonReady);
       setSessionId(snapshot.sessionId);
     }).catch((error: unknown) => {
-      if (mounted) setPageError(error instanceof Error ? error.message : 'Teacher could not connect to your classroom.');
+      if (mounted) setPageError(error instanceof Error ? error.message : 'NOVA could not connect to your classroom.');
     });
     return () => { mounted = false; recognition.current?.stop(); };
   }, [initialNotice, fetchSessions]);
@@ -195,7 +195,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       });
       if (!response.ok || !response.body) {
         const body = await response.json().catch(() => ({})) as { error?: string };
-        throw new Error(body.error || 'Teacher could not answer right now.');
+        throw new Error(body.error || 'NOVA could not answer right now.');
       }
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -212,7 +212,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
         } else if (parsed.event === 'lesson.completed') {
           finalResponse.current = parsed.data as BrainResponse;
         } else if (parsed.event === 'lesson.error') {
-          throw new Error((parsed.data as { message?: string }).message || 'Teacher could not finish the lesson.');
+          throw new Error((parsed.data as { message?: string }).message || 'NOVA could not finish the lesson.');
         }
       };
       while (true) {
@@ -284,7 +284,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
         <Link className={styles.brand} href="/">Nerdlyy <span>LEARNING STUDIO</span></Link>
         <div className={styles.teacherCard}>
           <div className={styles.portrait}><img src={brandAssets.teacher.src} alt={brandAssets.teacher.alt} /></div>
-          <div className={styles.teacherInfo}><span className={`${styles.onlineDot} ${!lessonReady ? styles.offlineDot : ''}`} /> <span>{lessonReady ? 'Teacher is ready' : 'Classroom setup needed'}</span></div>
+          <div className={styles.teacherInfo}><span className={`${styles.onlineDot} ${!lessonReady ? styles.offlineDot : ''}`} /> <span>{lessonReady ? 'NOVA is ready' : 'Classroom setup needed'}</span></div>
           <p>Ask a question, work through an idea, or request an example. We’ll put it on the board together.</p>
         </div>
         <div className={styles.sessionHeading}><span>Recent lessons</span><button type="button" onClick={startNewLesson} aria-label="Start a new lesson"><Plus size={17} /></button></div>
@@ -319,12 +319,12 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
                   {message.role === 'assistant' && message.content && <button className={styles.speakButton} type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(message.content)); }}><Volume2 size={15} /> Listen</button>}
                 </div>
               </article>)}
-              {busy && !messages.some((message) => message.pending) && <div className={styles.activity}><LoaderCircle size={16} className={styles.spin} /> Teacher is preparing the lesson…</div>}
+              {busy && !messages.some((message) => message.pending) && <div className={styles.activity}><LoaderCircle size={16} className={styles.spin} /> NOVA is preparing the lesson…</div>}
               <div ref={threadEnd} />
             </div>
             {pageError && <p className={styles.errorNotice} role="alert">{pageError}</p>}
             <form className={styles.composer} onSubmit={sendMessage}>
-              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask Teacher anything you’re learning…" maxLength={12000} rows={2} disabled={busy || !sessionId} aria-label="Your question for Teacher" />
+              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask NOVA anything you’re learning…" maxLength={12000} rows={2} disabled={busy || !sessionId} aria-label="Your question for NOVA" />
               <div className={styles.composerActions}><div><button type="button" className={`${styles.toolButton} ${listening ? styles.listening : ''}`} onClick={toggleMicrophone} aria-label={listening ? 'Stop voice input' : 'Use voice input'}><Mic size={17} />{listening ? 'Listening' : 'Speak'}</button><label className={styles.voiceToggle}><input type="checkbox" checked={voiceEnabled} onChange={(event) => setVoiceEnabled(event.target.checked)} /> Read answers aloud</label></div><button type="submit" className={styles.sendButton} disabled={busy || !draft.trim() || !sessionId} aria-label="Send message"><ArrowUp size={19} /></button></div>
             </form>
             <p className={styles.disclaimer}>Teacher can make mistakes. Ask follow-up questions and check important facts.</p>

@@ -44,6 +44,8 @@ export interface CreateSessionInput extends CreateSessionRequest {
 export interface TeachingTurnCommand extends TeachingTurnRequest {
   readonly requestId?: string;
   readonly signal?: AbortSignal;
+  /** Trusted server-side instruction appended to the system prompt; never accepted from TeachingTurnRequest. */
+  readonly systemPrompt?: string;
 }
 
 export interface ProcessTurnInput extends TeachingTurnCommand {
@@ -268,6 +270,9 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
   async function processTeachingTurn(principal: Principal, command: TeachingTurnCommand): Promise<BrainResponse> {
     assertTrustedPrincipal(principal);
     if (!command || typeof command !== 'object') throw new BrainError('INVALID_REQUEST', 'Turn request is invalid.');
+    if (command.systemPrompt !== undefined && (typeof command.systemPrompt !== 'string' || command.systemPrompt.length > 20_000)) {
+      throw new BrainError('INVALID_REQUEST', 'Trusted teaching instructions are invalid.');
+    }
     const request = {
       ...(command.version !== undefined ? { version: command.version } : {}),
       ...(command.requestId !== undefined ? { requestId: command.requestId } : {}),
@@ -490,6 +495,7 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
 
       const responseMessages = composePrompt({
         profileId: profile.id,
+        ...(command.systemPrompt ? { systemPrompt: command.systemPrompt } : {}),
         intent,
         ...(analysis ? { objective: analysis.objective } : {}),
         learnerLevel,

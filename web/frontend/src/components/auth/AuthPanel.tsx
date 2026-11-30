@@ -297,7 +297,7 @@ export function AuthPanel({
     'set-password': 'Choose a new password.',
   };
   const descriptions: Record<AuthMode, string> = {
-    signin: 'Pick up where you left off and continue learning with Teacher.',
+    signin: 'Pick up where you left off and continue learning with NOVA.',
     signup: 'Create a learner account to save lessons and build your progress over time.',
     forgot: 'We’ll send a secure reset link if an account matches your email.',
     'set-password': 'Choose a new password for your Nerdlyy account.',

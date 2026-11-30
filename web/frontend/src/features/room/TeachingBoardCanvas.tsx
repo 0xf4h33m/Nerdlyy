@@ -855,7 +855,7 @@ function drawWelcome(context: CanvasRenderingContext2D, busy: boolean, now: numb
   context.fillStyle = '#C1D0E2';
   context.font = subtitleSize + "px 'Inter Variable', Inter, system-ui, sans-serif";
   context.fillText(
-    busy ? 'Your lesson is on its way' : 'Ask Teacher a question to begin your lesson',
+    busy ? 'Your lesson is on its way' : 'Ask NOVA a question to begin your lesson',
     WIDTH / 2,
     subtitleY,
     WIDTH - 200,

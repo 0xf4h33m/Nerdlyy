@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Trophy, UserRound, UsersRound, X } from 'lucide-react';
+import { Route, ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Trophy, UserRound, UsersRound, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -259,7 +259,7 @@ export function SiteHeader() {
 
   // Profile actions live in the top-right account control, not in the sidebar list.
   const navigation = primaryNavigation;
-  const navigationIcons = [House, BookOpen, Code2, Swords, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
+  const navigationIcons = [House, BookOpen, Code2, Swords, Route, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
 
   const switchSubject = (target: SubjectId) => {
     const destination = getSubjectSwitchHref(pathname, target);
@@ -576,7 +576,7 @@ export function SiteHeader() {
             </ButtonLink>
           </div>
 
-          <p className={styles.mobileNote}>Teacher is ready for your questions.</p>
+          <p className={styles.mobileNote}>NOVA is ready for your questions.</p>
         </div>
       ) : null}
     </header>

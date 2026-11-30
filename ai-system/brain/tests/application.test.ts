@@ -39,6 +39,32 @@ describe('in-process Brain application', () => {
     })).rejects.toMatchObject({ code: 'INVALID_REQUEST' });
   });
 
+  it('injects trusted host-only teaching instructions into the system message', async () => {
+    let systemContent = '';
+    const model: ModelProvider = {
+      providerId: 'test', modelId: 'trusted-prompt',
+      async generate(request) {
+        systemContent = request.messages.filter((message) => message.role === 'system').map((message) => message.content).join('\n');
+        return {
+          text: JSON.stringify({ text: 'A focused teaching response.', contextUpdate: { summary: null }, visuals: [] }),
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 30, outputTokens: 12, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const fixture = createTestBrain({ modelProvider: model });
+    const session = await fixture.brain.createSession(fixture.principal);
+    await fixture.brain.processTurn({
+      principal: fixture.principal, sessionId: session.sessionId, message: 'Explain the topic.',
+      systemPrompt: 'NOVA PATH TUTOR TEST CONTRACT: follow the active learner checkpoint.',
+    });
+    expect(systemContent).toContain('NOVA PATH TUTOR TEST CONTRACT');
+    await expect(fixture.brain.processTurn({
+      principal: fixture.principal, sessionId: session.sessionId, message: 'Another question.',
+      systemPrompt: 'x'.repeat(20_001),
+    })).rejects.toMatchObject({ code: 'INVALID_REQUEST' });
+  });
+
   it('creates a session and stores a validated response under the host-supplied principal', async () => {
     const fixture = createTestBrain();
     const session = await fixture.brain.createSession(fixture.principal);

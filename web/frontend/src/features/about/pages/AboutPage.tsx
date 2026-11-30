@@ -21,8 +21,8 @@ export default function AboutPage() {
         <div className={styles.container}>
           <PageHeader
             kicker="About Nerdlyy"
-            title="A teacher you can talk to."
-            intro="Nerdlyy is an interactive learning studio built around Teacher, a custom robotic teacher. Its classroom connects a server-side teaching Brain, Supabase accounts and saved sessions, a structured digital board, and a safe browser renderer."
+            title="Meet NOVA, your AI Teacher."
+            intro="Nerdlyy is an interactive learning studio built around NOVA, its custom robotic AI Teacher. Its classroom connects a server-side teaching Brain, Supabase accounts and saved sessions, a structured digital board, and a safe browser renderer."
           />
         </div>
       </div>
@@ -38,7 +38,7 @@ export default function AboutPage() {
               something better: the chance to say “not yet” and have the explanation change.
             </p>
             <p>
-              Nerdlyy is built around that exchange. Teacher speaks, listens, and uses the board to make
+              Nerdlyy is built around that exchange. NOVA speaks, listens, and uses the board to make
               an idea visible. The interface stays out of the way so the explanation can take the
               time it needs.
             </p>
@@ -62,11 +62,11 @@ export default function AboutPage() {
           <div className={styles.teacherCopy}>
             <p className={styles.kicker}>The character</p>
             <h2 id="teacher-title" className={styles.sectionTitle}>
-              Teacher
+              NOVA
             </h2>
             <p className={styles.teacherBody}>
-              Teacher is Nerdlyy’s custom robotic teacher. The existing character art gives the classroom its
-              teacher; the web experience uses the approved Teacher portrait while interactive animation
+              NOVA is Nerdlyy’s custom robotic AI Teacher. The existing character art gives the classroom its
+              teacher; the web experience uses the approved NOVA portrait while interactive animation
               integration continues.
             </p>
             <dl className={styles.facts}>
@@ -178,7 +178,7 @@ export default function AboutPage() {
               See where the classroom stands.
             </h2>
             <p className={styles.ctaBody}>
-              Open a saved classroom, ask Teacher a question, and review your recent lessons.
+              Open a saved classroom, ask NOVA a question, and review your recent lessons.
             </p>
           </div>
           <ButtonLink to="/classroom" size="lg" icon={<ArrowRight aria-hidden="true" />}>
