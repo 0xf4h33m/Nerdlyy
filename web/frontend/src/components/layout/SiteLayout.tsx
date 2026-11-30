@@ -6,6 +6,8 @@ import { siteFeatureAssets } from '../../assets/generated/feature-assets/siteAss
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from '../navigation/SiteHeader';
 import { WelcomeScreen } from '../welcome/WelcomeScreen';
+import { FeedbackWidget } from '../../features/feedback/FeedbackWidget';
+import { NerdlyyAgent } from '../../features/agent/NerdlyyAgent';
 import styles from './SiteLayout.module.css';
 
 const siteBackgroundVariables = {
@@ -71,6 +73,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       {!bare && <SiteFooter />}
+      {!authTransition && <NerdlyyAgent />}
+      {!bare && <FeedbackWidget />}
     </div>
   );
 }

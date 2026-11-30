@@ -4,8 +4,8 @@ import { redirect } from 'next/navigation';
 import {
   ArrowDownRight, ArrowRight, Atom, BookOpen, BrainCircuit,
   CalendarDays, ChevronRight, Code2, Compass,
-  Flame, GraduationCap, LayoutDashboard, ListChecks, MessageSquareText,
-  Route, Settings2, ShieldCheck, Sparkles, Swords, Target, Trophy,
+  Flame, GraduationCap, ListChecks, MessageSquareText,
+  Route, ShieldCheck, Sparkles, Target, Trophy,
 } from 'lucide-react';
 import { getSupabasePublicEnv } from '../../src/lib/supabase/env';
 import { createSupabaseServerClient } from '../../src/lib/supabase/server';
@@ -124,29 +124,6 @@ export default async function Page() {
 
   return (
     <div className={styles.dashboard}>
-      <aside className={styles.sidebar} aria-label="Dashboard navigation">
-        <Link href="/" className={styles.brand}><span className={styles.brandMark}><Sparkles size={19} /></span><span>Nerdlyy<span className={styles.brandDot}>.</span></span></Link>
-        <span className={styles.sideLabel}>WORKSPACE</span>
-        <nav className={styles.sideNav}>
-          <Link href="/dashboard" className={`${styles.sideLink} ${styles.sideLinkActive}`}><LayoutDashboard size={17} />Overview</Link>
-          <Link href="/classroom" className={styles.sideLink}><BrainCircuit size={17} />NOVA classroom<span className={styles.navArrow}>↗</span></Link>
-          <Link href="/paths" className={styles.sideLink}><Route size={17} />Learning paths</Link>
-          <Link href="/test-yourself" className={styles.sideLink}><ListChecks size={17} />Test yourself</Link>
-        </nav>
-        <span className={styles.sideLabel}>EXPLORE</span>
-        <nav className={styles.sideNav}>
-          <Link href="/physics" className={styles.sideLink}><Atom size={17} />Physics</Link>
-          <Link href="/maths" className={styles.sideLink}><Target size={17} />Mathematics</Link>
-          <Link href="/computer" className={styles.sideLink}><Code2 size={17} />Computer science</Link>
-          <Link href="/arena" className={styles.sideLink}><Swords size={17} />Arena</Link>
-          <Link href="/connect" className={styles.sideLink}><MessageSquareText size={17} />Connect</Link>
-        </nav>
-        <div className={styles.sidebarBottom}>
-          <div className={styles.sidebarTip}><span><Sparkles size={15} />A small reminder</span><p>Consistency beats cramming. One focused session today is progress.</p></div>
-          <Link href="/profile" className={styles.accountLink}><span className={styles.avatar} role={avatarUrl ? 'img' : undefined} aria-label={avatarUrl ? `${shortName} profile picture` : undefined}>{avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : firstName.slice(0, 1).toUpperCase()}</span><span className={styles.accountCopy}><strong>{shortName}</strong><small>{profileQuery.data?.grade_level || 'Your account'}</small></span><Settings2 size={16} /></Link>
-        </div>
-      </aside>
-
       <div className={styles.main}>
         <header className={styles.topbar}>
           <div className={styles.breadcrumb}><span>Workspace</span><ChevronRight size={14} /><strong>Overview</strong></div>

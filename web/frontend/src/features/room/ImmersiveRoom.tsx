@@ -33,8 +33,6 @@ import { createTeacherAnimationController, type TeacherAnimationController } fro
 import {
   createClassroomPerformanceProfile,
   detectClassroomHardware,
-  getRememberedClassroomTier,
-  rememberClassroomTier,
   tierAt,
   tierIndex,
   type ClassroomPerformanceProfile,
@@ -148,7 +146,7 @@ export function ImmersiveRoom() {
   const [boardPageCount, setBoardPageCount] = useState(1);
   const [hardwareAssessment] = useState(() => detectClassroomHardware());
   const [performanceProfile, setPerformanceProfile] = useState<ClassroomPerformanceProfile>(
-    () => createClassroomPerformanceProfile(getRememberedClassroomTier(hardwareAssessment), hardwareAssessment),
+    () => createClassroomPerformanceProfile(hardwareAssessment.tier, hardwareAssessment),
   );
   const [classroomReady, setClassroomReady] = useState(false);
 
@@ -245,14 +243,12 @@ export function ImmersiveRoom() {
     let boardWorkMilliseconds = 0;
     let lastBoardFrameAt = 0;
     let slowGpuWindows = 0;
-    let healthyGpuWindows = 0;
     let slowCpuWindows = 0;
     let healthyCpuWindows = 0;
     let cpuBudgetLevel = 0;
     const monitorStartedAt = performance.now();
     const warmupDurationMs = 7_000;
-    const baseTierIndex = tierIndex(hardwareAssessment.tier);
-    let activeTierIndex = tierIndex(getRememberedClassroomTier(hardwareAssessment));
+    let activeTierIndex = tierIndex(hardwareAssessment.tier);
 
     let longTaskObserver: PerformanceObserver | null = null;
     if (typeof PerformanceObserver !== 'undefined') {
@@ -282,7 +278,6 @@ export function ImmersiveRoom() {
           }
         : baseProfile;
       setPerformanceProfile(nextProfile);
-      rememberClassroomTier(hardwareAssessment, tier);
       return nextProfile;
     };
 
@@ -376,15 +371,13 @@ export function ImmersiveRoom() {
         // Page rAF gaps alone are not sufficient evidence: they can be caused by JavaScript or canvas work.
         if (!cpuBound && gpuBound) {
           slowGpuWindows += 1;
-          healthyGpuWindows = 0;
-        } else if (!cpuBound && !gpuBound && healthyFrames) {
-          healthyGpuWindows += 1;
-          slowGpuWindows = 0;
         } else {
           slowGpuWindows = Math.max(0, slowGpuWindows - 1);
-          healthyGpuWindows = 0;
         }
 
+        // Runtime quality only moves downward during a session. Automatic
+        // upshifts used to oscillate the renderer under marginal GPU load,
+        // causing repeated shader/texture work and visible instability.
         if (slowGpuWindows >= 3 && activeTierIndex < 4) {
           activeTierIndex += 1;
           slowGpuWindows = 0;
@@ -396,16 +389,6 @@ export function ImmersiveRoom() {
               slowFrameRatio: Number(slowFrameRatio.toFixed(2)),
               longTaskRatio: Number(longTaskRatio.toFixed(2)),
               boardWorkRatio: Number(boardWorkRatio.toFixed(2)),
-            });
-          }
-        } else if (healthyGpuWindows >= 4 && activeTierIndex > baseTierIndex) {
-          activeTierIndex -= 1;
-          healthyGpuWindows = 0;
-          const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
-          if (process.env.NODE_ENV === 'development') {
-            console.info('[Nerdlyy Classroom] Restored 3D quality after sustained smooth frames', {
-              tier: nextProfile.tier,
-              p95FrameMs: Number(p95.toFixed(1)),
             });
           }
         }

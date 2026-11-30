@@ -1115,33 +1115,12 @@ export function NerdlyyIDE({
       });
   }, [refreshPackages]);
 
-  const toggleFullscreen = useCallback(async () => {
-    const shell = shellRef.current;
-    if (!shell) return;
-
-    if (isFullscreen) {
-      if (document.fullscreenElement === shell) {
-        try {
-          await document.exitFullscreen();
-        } catch {
-          setIsFullscreen(false);
-        }
-      } else {
-        setIsFullscreen(false);
-      }
-      return;
-    }
-
-    if (typeof shell.requestFullscreen === 'function') {
-      try {
-        await shell.requestFullscreen();
-        return;
-      } catch {
-        // Use the fixed-position fallback when browser fullscreen is unavailable.
-      }
-    }
-    setIsFullscreen(true);
-  }, [isFullscreen]);
+  const toggleFullscreen = useCallback(() => {
+    // Keep fullscreen inside the app's fixed-position workspace instead of the
+    // browser Fullscreen API. Browsers reserve Escape to leave native fullscreen,
+    // which used to collapse the IDE while its command palette was still open.
+    setIsFullscreen((current) => !current);
+  }, []);
 
   const commandItems = useMemo<PaletteItem[]>(() => [
     { id: 'run', title: 'Run current file', detail: 'Ctrl / Cmd + Enter' },
@@ -1427,7 +1406,7 @@ export function NerdlyyIDE({
                   icon={isFullscreen ? <Shrink aria-hidden="true" /> : <Expand aria-hidden="true" />}
                   className={`${styles.toolbarIconAction} ${isFullscreen ? styles.toolbarIconActive : ''}`}
                   onClick={() => void toggleFullscreen()}
-                  title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Enter fullscreen'}
+                  title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                   aria-label={isFullscreen ? 'Exit fullscreen IDE' : 'Enter fullscreen IDE'}
                   aria-pressed={isFullscreen}
                 >
@@ -1643,9 +1622,9 @@ export function NerdlyyIDE({
                 onPointerMove={(event) => {
                   const start = terminalResizeStartRef.current;
                   if (!terminalResizeActiveRef.current || !start) return;
-                  // The separator sits above a bottom-anchored dock: dragging up
-                  // increases the terminal; dragging down gives space back to the editor.
-                  const delta = start.pointerY - event.clientY;
+                  // Keep the resize gesture intuitive for this dock: dragging
+                  // the separator down expands the terminal body downward.
+                  const delta = event.clientY - start.pointerY;
                   setTerminalHeight(Math.max(140, Math.min(500, Math.round(start.height + delta))));
                 }}
                 onPointerUp={(event) => {

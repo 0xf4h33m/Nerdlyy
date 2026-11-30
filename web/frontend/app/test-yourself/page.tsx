@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
+import { noIndexMetadata } from '../../src/lib/seo';
 import { TestYourself } from '../../src/features/test-yourself/TestYourself';
 
-export const metadata: Metadata = {
-  title: 'Test Yourself',
-  description: 'Build confidence with personalized AI practice, verified question banks, quick quizzes and performance insights.',
-};
+export const metadata = noIndexMetadata('Test Yourself');
 export const dynamic = 'force-dynamic';
 
 export default function TestYourselfPage() {

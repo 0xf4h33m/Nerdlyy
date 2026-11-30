@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUp, BookOpen, LoaderCircle, LogOut, Mic, Plus, Volume2 } from 'lucide-react';
+import { ArrowUp, BookOpen, LoaderCircle, LogOut, Mic, Plus } from 'lucide-react';
 import type { BrainResponse } from '@nerdlyy/brain';
 import { createSupabaseBrowserClient } from '../../../lib/supabase/browser';
 import { brandAssets, studioAssets } from '../../../assets/assetRegistry';
@@ -11,7 +11,7 @@ import { ModelViewer } from '../../../components/3d/ModelViewer';
 import studioStyles from '../../../components/3d/TeachingStudioStage.module.css';
 import styles from './LiveClassroom.module.css';
 
-type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; pending?: boolean };
+type ChatMessage = { id: string; role: 'user'; content: string };
 type SessionRow = { session_id: string; status: 'active' | 'closed'; updated_at: string };
 type StreamEvent = { event: string; data: unknown };
 
@@ -43,7 +43,6 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [answer, setAnswer] = useState<BrainResponse | null>(null);
   const [draft, setDraft] = useState('');
-  const [streamText, setStreamText] = useState('');
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [pageError, setPageError] = useState(initialNotice);
@@ -115,7 +114,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
         };
         if (!response.ok) throw new Error(body.error || 'Lesson history could not be loaded.');
         if (!mounted) return;
-        setMessages((body.messages ?? []).map((item) => ({ id: item.message_id, role: item.role, content: item.content })));
+        setMessages((body.messages ?? []).filter((item) => item.role === 'user').map((item) => ({ id: item.message_id, role: 'user' as const, content: item.content })));
         setAnswer(body.turns?.at(-1)?.response ?? null);
         setPageError('');
       })
@@ -125,7 +124,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
 
   useEffect(() => {
     threadEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, streamText, busy]);
+  }, [messages, busy]);
 
   useEffect(() => {
     if (!answer || !boardHost.current) return;
@@ -182,11 +181,10 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
     if (!message || busy || !sessionId) return;
     setDraft('');
     setBusy(true);
-    setStreamText('');
     setPageError('');
     const userMessage: ChatMessage = { id: `local-user-${crypto.randomUUID()}`, role: 'user', content: message };
-    const assistantId = `local-assistant-${crypto.randomUUID()}`;
-    setMessages((items) => [...items, userMessage, { id: assistantId, role: 'assistant', content: '', pending: true }]);
+    // Teacher explanations are rendered on the teaching board, never duplicated in chat.
+    setMessages((items) => [...items, userMessage]);
     try {
       const response = await fetch('/api/lesson', {
         method: 'POST',
@@ -204,12 +202,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       const handleFrame = (frame: string) => {
         const parsed = receiveEvent(frame);
         if (!parsed || typeof parsed.data !== 'object' || parsed.data === null) return;
-        if (parsed.event === 'content.text.delta') {
-          const delta = (parsed.data as { data?: { text?: string } }).data?.text;
-          if (delta) setStreamText((current) => current + delta);
-        } else if (parsed.event === 'content.text.reset') {
-          setStreamText('');
-        } else if (parsed.event === 'lesson.completed') {
+        if (parsed.event === 'lesson.completed') {
           finalResponse.current = parsed.data as BrainResponse;
         } else if (parsed.event === 'lesson.error') {
           throw new Error((parsed.data as { message?: string }).message || 'NOVA could not finish the lesson.');
@@ -227,27 +220,21 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       const completed = finalResponse.current;
       if (!completed) throw new Error('The lesson stream ended before Teacher completed a response.');
       setAnswer(completed);
-      setMessages((items) => items.map((item) => item.id === assistantId
-        ? { ...item, content: completed.response.text, pending: false }
-        : item));
       if (voiceEnabled && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(completed.response.text));
       }
-      setStreamText('');
       void fetchSessions().then((snapshot) => {
         setSessions(snapshot.sessions);
         setLessonReady(snapshot.lessonReady);
       }).catch(() => {});
     } catch (error) {
-      setMessages((items) => items.filter((item) => item.id !== assistantId));
       const internalMessage = error instanceof Error ? error.message : '';
       setPageError(internalMessage.toLowerCase().includes('sign in')
         ? 'Please sign in to continue your lesson.'
         : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
     } finally {
       setBusy(false);
-      setStreamText('');
     }
   };
 
@@ -312,14 +299,10 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
           <section className={styles.conversation} aria-label="Lesson conversation">
             {messages.length === 0 && <div className={styles.welcome}><div className={styles.welcomeIcon}><BookOpen size={24} /></div><h2>What would you like to understand?</h2><p>Try asking for an explanation, a worked example, or a step-by-step lesson.</p><div className={styles.suggestions}>{['Explain a tricky idea simply', 'Help me solve a problem', 'Show me an example'].map((item) => <button type="button" key={item} onClick={() => setDraft(item)}>{item}</button>)}</div></div>}
             <div className={styles.messageList}>
-              {messages.map((message) => <article key={message.id} className={`${styles.message} ${message.role === 'user' ? styles.userMessage : styles.assistantMessage}`}>
-                {message.role === 'assistant' && <img className={styles.messageAvatar} src={brandAssets.teacher.src} alt="" />}
-                <div className={styles.bubble}><span className={styles.messageRole}>{message.role === 'user' ? 'You' : 'Teacher'}</span>
-                  <p>{message.pending ? (streamText || 'Thinking through this with you…') : message.content}</p>
-                  {message.role === 'assistant' && message.content && <button className={styles.speakButton} type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(message.content)); }}><Volume2 size={15} /> Listen</button>}
-                </div>
+              {messages.map((message) => <article key={message.id} className={`${styles.message} ${styles.userMessage}`}>
+                <div className={styles.bubble}><span className={styles.messageRole}>You</span><p>{message.content}</p></div>
               </article>)}
-              {busy && !messages.some((message) => message.pending) && <div className={styles.activity}><LoaderCircle size={16} className={styles.spin} /> NOVA is preparing the lesson…</div>}
+              {busy && <div className={styles.activity}><LoaderCircle size={16} className={styles.spin} /> NOVA is preparing the lesson…</div>}
               <div ref={threadEnd} />
             </div>
             {pageError && <p className={styles.errorNotice} role="alert">{pageError}</p>}

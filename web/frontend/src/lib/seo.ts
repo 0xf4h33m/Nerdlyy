@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 export const SITE_URL = (configuredSiteUrl || 'https://nerdlyy.vercel.app').replace(/\/+$/, '');
+export const HOME_TITLE = 'Nerdlyy: Interactive Physics, Maths & Computer Science';
+export const HOME_DESCRIPTION = 'Learn Physics, Mathematics and Computer Science with interactive lessons, visual simulations, formula guides, Python practice and hands-on coding challenges.';
 
 type SeoPageOptions = {
   title: string;
@@ -20,13 +22,13 @@ export function createSeoMetadata({
     title,
     description,
     ...(keywords?.length ? { keywords } : {}),
-    alternates: { canonical: path },
+    alternates: { canonical: new URL(path, SITE_URL).toString() },
     openGraph: {
       type: 'website',
       siteName: 'Nerdlyy',
       title,
       description,
-      url: path,
+      url: new URL(path, SITE_URL).toString(),
       locale: 'en_PK',
       images: [
         {
@@ -64,7 +66,7 @@ export const siteStructuredData = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       name: 'Nerdlyy',
-      alternateName: ['Nerdlyy Learning', 'nerdlyy.vercel.app'],
+      alternateName: 'Nerdlyy Learning',
       url: SITE_URL + '/',
       inLanguage: 'en-PK',
       publisher: { '@id': `${SITE_URL}/#organization` },

@@ -55,78 +55,6 @@ const TIER_ORDER: readonly ClassroomQualityTier[] = [
 ];
 
 
-const PERFORMANCE_STORAGE_KEY = 'nerdlyy.classroom-performance.v1';
-const PERFORMANCE_PREFERENCE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
-
-type StoredPerformancePreference = {
-  version: 1;
-  fingerprint: string;
-  tier: ClassroomQualityTier;
-  savedAt: number;
-};
-
-function hardwareFingerprint(assessment: ClassroomHardwareAssessment): string {
-  const signals = assessment.signals;
-  return [
-    signals.logicalCores ?? 'unknown',
-    signals.deviceMemoryGb ?? 'unknown',
-    signals.renderer ?? 'renderer-hidden',
-    signals.webgl2 ? 'webgl2' : 'webgl1',
-    signals.acceleratedWebgl ? 'accelerated' : 'software',
-  ].join('|');
-}
-
-export function getRememberedClassroomTier(
-  assessment: ClassroomHardwareAssessment,
-): ClassroomQualityTier {
-  if (typeof window === 'undefined') return assessment.tier;
-  try {
-    const raw = window.localStorage.getItem(PERFORMANCE_STORAGE_KEY);
-    if (!raw) return assessment.tier;
-    const saved = JSON.parse(raw) as Partial<StoredPerformancePreference>;
-    if (
-      saved.version !== 1
-      || saved.fingerprint !== hardwareFingerprint(assessment)
-      || typeof saved.savedAt !== 'number'
-      || Date.now() - saved.savedAt > PERFORMANCE_PREFERENCE_MAX_AGE_MS
-      || Date.now() < saved.savedAt
-      || !TIER_ORDER.includes(saved.tier as ClassroomQualityTier)
-    ) {
-      window.localStorage.removeItem(PERFORMANCE_STORAGE_KEY);
-      return assessment.tier;
-    }
-
-    const rememberedTier = saved.tier as ClassroomQualityTier;
-    return tierIndex(rememberedTier) > tierIndex(assessment.tier)
-      ? rememberedTier
-      : assessment.tier;
-  } catch {
-    return assessment.tier;
-  }
-}
-
-export function rememberClassroomTier(
-  assessment: ClassroomHardwareAssessment,
-  tier: ClassroomQualityTier,
-): void {
-  if (typeof window === 'undefined') return;
-  try {
-    if (tier === assessment.tier) {
-      window.localStorage.removeItem(PERFORMANCE_STORAGE_KEY);
-      return;
-    }
-    const preference: StoredPerformancePreference = {
-      version: 1,
-      fingerprint: hardwareFingerprint(assessment),
-      tier,
-      savedAt: Date.now(),
-    };
-    window.localStorage.setItem(PERFORMANCE_STORAGE_KEY, JSON.stringify(preference));
-  } catch {
-    // Private browsing/storage restrictions must never prevent the classroom from loading.
-  }
-}
-
 const ALL_FACE_ROLES: readonly TeacherFaceRole[] = [
   'idle',
   'greeting',
@@ -422,12 +350,12 @@ export function createClassroomPerformanceProfile(
       boardLayoutIntervalMs: 320,
     },
     minimal: {
-      minimumRenderScale: 0.25,
+      minimumRenderScale: 0.31,
       shadowIntensity: 0,
       shadowSoftness: 1,
       useHdrEnvironment: false,
       faceAnimationRoles: ['speaking'],
-      ambientIdleAnimation: true,
+      ambientIdleAnimation: false,
       boardRevealGraphemesPerSecond: 360,
       boardPublishIntervalMs: 66,
       boardLayoutIntervalMs: 420,

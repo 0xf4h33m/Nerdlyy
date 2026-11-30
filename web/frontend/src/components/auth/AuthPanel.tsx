@@ -387,7 +387,7 @@ export function AuthPanel({
               <Turnstile
                 ref={turnstileRef}
                 siteKey={turnstileSiteKey}
-                options={{ theme: 'light', size: 'invisible', appearance: 'interaction-only', action: `auth-${mode}` }}
+                options={{ theme: 'auto', size: 'normal', appearance: 'always', action: `auth-${mode}` }}
                 onSuccess={(token) => {
                   setCaptchaToken(token);
                   setError('');
@@ -402,7 +402,7 @@ export function AuthPanel({
                 }}
               />
               <p className={styles.captchaHint}>
-                Nerdlyy checks quietly in the background and only asks you to interact if needed.
+                Complete the Cloudflare security check below before signing in or creating your account.
               </p>
             </div>
           )}

@@ -1,8 +1,10 @@
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '../../src/lib/supabase/server';
+import { noIndexMetadata } from '../../src/lib/seo';
 import { ConnectPage } from '../../src/features/connect/ConnectPage';
 
 export const dynamic = 'force-dynamic';
+export const metadata = noIndexMetadata('Nerdlyy Connect');
 
 export default async function NerdlyyConnectRoute() {
   const supabase = await createSupabaseServerClient();

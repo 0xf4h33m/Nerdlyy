@@ -540,3 +540,58 @@
     transition: none !important;
   }
 }
+
+
+/* Keep NOVA's full explanation on the board; chat is a compact prompt/history rail. */
+.lessonArea {
+  grid-template-columns: minmax(17rem, .72fr) minmax(0, 1.48fr);
+  align-items: stretch;
+  min-height: 0;
+}
+
+.conversation,
+.boardPanel {
+  min-width: 0;
+  min-height: clamp(27rem, calc(100vh - 14rem), 45rem);
+}
+
+.conversation {
+  max-height: clamp(27rem, calc(100vh - 14rem), 45rem);
+}
+
+.messageList {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.boardHost {
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 1100px) {
+  .lessonArea {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boardPanel {
+    order: -1;
+    min-height: clamp(24rem, 58vh, 38rem);
+  }
+
+  .conversation {
+    min-height: 23rem;
+    max-height: 31rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .boardPanel {
+    min-height: 22rem;
+  }
+
+  .conversation {
+    min-height: 22rem;
+    max-height: 29rem;
+  }
+}

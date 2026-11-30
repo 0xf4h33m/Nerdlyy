@@ -21,12 +21,14 @@ const isolationHeaders = [
 
 const privateNoIndexSources = [
   '/admin/:path*',
+  '/achievements',
   '/auth/:path*',
   '/arena/:path*',
   '/classroom/:path*',
   '/computer/arena/:path*',
   '/computer/ide/:path*',
   '/computer/playground/:path*',
+  '/connect',
   '/dashboard/:path*',
   '/forgot-password',
   '/ide/:path*',
@@ -37,6 +39,7 @@ const privateNoIndexSources = [
   '/reset-password',
   '/room/:path*',
   '/settings/:path*',
+  '/test-yourself',
   '/signin',
   '/signup',
   '/studio/:path*',
