@@ -100,7 +100,7 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
         ) : null}
 
         <div className={styles.layout}>
-          <main className={styles.main}>
+          <section className={styles.main}>
             <section className={styles.section}>
               <div className={styles.sectionHead}><span>01</span><h2>Learning objectives</h2></div>
               <ul className={styles.objectives}>{(topic.objectives ?? []).map((item) => <li key={item}><CheckCircle2 size={16} />{item}</li>)}</ul>
@@ -194,7 +194,7 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
               {previous ? <Link href={'/computer/lesson/' + previous.id}><small>Previous lesson</small><strong><ArrowLeft size={15} />{previous.name}</strong></Link> : <span />}
               {next ? <Link href={'/computer/lesson/' + next.id}><small>Next lesson</small><strong>{next.name}<ArrowRight size={15} /></strong></Link> : <span />}
             </nav>
-          </main>
+          </section>
           <aside className={styles.aside}>
             <div className={styles.asideCard}>
               <div className={styles.asideTitle}><Code2 size={18} /><h2>Practice this topic</h2></div>

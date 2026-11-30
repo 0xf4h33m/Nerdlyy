@@ -181,3 +181,14 @@
 .quizActions { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem .9rem; margin-top:1rem; }
 .quizStatus { color:var(--color-text-secondary); font-size:.74rem; }
 :global(html[data-theme='dark']) .quizStatus { color:#a9bfd9; }
+
+/* Dark-mode polish: keep lesson surfaces coherent without dimming diagrams. */
+:global(html[data-theme='dark']) .example { background: #13243a; border-color: #304966; }
+:global(html[data-theme='dark']) .checkCard,
+:global(html[data-theme='dark']) .faq details { border-color: var(--color-border); background: var(--surface-raised); }
+:global(html[data-theme='dark']) .option { border-color: #30445d; background: #101e30; color: #c1d0e2; }
+:global(html[data-theme='dark']) .option:hover { border-color: #648fc2; background: #1b304a; }
+:global(html[data-theme='dark']) .equation { border-color: #30445d; background: #101e30; }
+:global(html[data-theme='dark']) .misconceptions article { border-color: #30445d; background: #101e30; }
+:global(html[data-theme='dark']) .lessonNav a { border-color: #30445d; background: #101e30; }
+:global(html[data-theme='dark']) .lessonVisual { background: #f4f7fb; }

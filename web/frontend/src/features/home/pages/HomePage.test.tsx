@@ -12,7 +12,7 @@ describe('HomePage', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /a classroom that answers back/i }),
+      screen.getByRole('heading', { level: 1, name: /the moment it clicks, everything opens up./i }),
     ).toBeInTheDocument();
 
     expect(
@@ -22,6 +22,8 @@ describe('HomePage', () => {
     const startLinks = screen.getAllByRole('link', { name: /start learning/i });
     expect(startLinks[0]).toHaveAttribute('href', '/classroom');
 
+    expect(screen.getByRole('heading', { level: 2, name: /three fields. a thousand ways in/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /nerdlyy connect/i })).toHaveAttribute('href', '/connect');
     expect(
       screen.getByRole('heading', { level: 2, name: /a room built for attention/i }),
     ).toBeInTheDocument();

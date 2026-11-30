@@ -1,11 +1,10 @@
 import { createHmac, randomUUID } from 'node:crypto';
-import { createClient } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../src/server/request-supabase';
 import { createNerdlyyBrain, nerdlyyGuestPrincipal, nerdlyyPrincipal } from '../../../src/server/brain';
 import type { Brain, Principal } from '@nerdlyy/brain';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
-import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
+import { createPathsAdminClient } from '../../../src/server/paths-admin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,11 +36,9 @@ function guestClientFingerprint(request: NextRequest): string {
 }
 
 async function consumeGuestQuota(request: NextRequest): Promise<GuestQuota> {
-  const config = getSupabasePublicEnv();
-  if (!config) throw new Error('Guest quota database is not configured.');
-  const supabase = createClient(config.url, config.key, {
-    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-  });
+  // The quota RPC is SECURITY DEFINER and must never be exposed as an
+  // anonymous Data API endpoint. Invoke it only from this trusted server route.
+  const supabase = createPathsAdminClient();
   const { data, error } = await supabase.rpc('consume_nerdlyy_guest_ai_quota', {
     p_fingerprint: guestClientFingerprint(request),
   });
@@ -291,6 +288,7 @@ export async function POST(request: NextRequest) {
         sessionId,
         message,
         principal,
+        productContext: ['code', 'debug', 'programming'].includes(mode) ? 'programming' : 'nova',
         signal: request.signal,
       }) as unknown as Parameters<typeof brain.processTurn>[0]);
     } catch (error) {
@@ -306,6 +304,7 @@ export async function POST(request: NextRequest) {
         sessionId,
         message,
         principal,
+        productContext: ['code', 'debug', 'programming'].includes(mode) ? 'programming' : 'nova',
         signal: request.signal,
       }) as unknown as Parameters<typeof brain.processTurn>[0]);
     }

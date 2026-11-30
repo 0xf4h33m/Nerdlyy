@@ -20,3 +20,8 @@
     linear-gradient(120deg, rgba(19, 36, 58, 0.92), rgba(14, 29, 48, 0.94)),
     var(--asset-developer-dark);
 }
+
+:global(html[data-theme='dark']) .hero { border-color: #2b4059; background: linear-gradient(120deg, #172a42, #122238 72%, #2a202b); }
+:global(html[data-theme='dark']) .card { border-color: var(--color-border); background: var(--surface-raised); }
+:global(html[data-theme='dark']) .search { border-color: #344961; background: #0c1929; }
+:global(html[data-theme='dark']) .search input { background: transparent; color: #dbe7f5; }

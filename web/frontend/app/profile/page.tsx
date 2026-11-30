@@ -57,7 +57,7 @@ export default async function Page() {
         : ''),
     gradeLevel: data?.grade_level ?? '',
     preferredLanguage: data?.preferred_language ?? '',
-    avatarUrl: data ? data.avatar_url : (typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : (typeof user.user_metadata?.picture === 'string' ? user.user_metadata.picture : null)),
+    avatarUrl: data?.avatar_url || (typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : (typeof user.user_metadata?.picture === 'string' ? user.user_metadata.picture : null)),
     bio: data?.bio ?? '',
     interests: data?.interests ?? [],
     accentColor: data?.accent_color ?? 'blue',

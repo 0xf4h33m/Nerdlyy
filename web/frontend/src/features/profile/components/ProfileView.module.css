@@ -332,15 +332,55 @@
 }
 
 .signOut {
-  justify-self: center;
-  padding: 0.25rem 0.5rem;
+  display: flex;
+  justify-content: stretch;
+  width: 100%;
+  margin-top: 0.15rem;
 }
 
-.signOut button {
-  color: var(--color-text-muted);
+.signOut :global(.profileSignOutButton) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(210, 76, 76, 0.24);
+  border-radius: 0.8rem;
+  background: linear-gradient(135deg, rgba(255, 245, 244, 0.96), rgba(255, 237, 235, 0.72));
+  color: #b83f3f;
   font-size: var(--text-sm);
-  font-weight: 500;
-  transition: color var(--duration-fast) var(--ease-out);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(137, 48, 48, 0.045), inset 0 1px 0 rgba(255,255,255,.8);
+  transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+
+.signOut :global(.profileSignOutIcon) {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  stroke-width: 2;
+}
+
+.signOut :global(.profileSignOutButton:focus-visible) {
+  outline: 3px solid rgba(141, 181, 244, 0.7);
+  outline-offset: 3px;
+}
+
+.signOut :global(.profileSignOutButton:disabled) {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.signOut :global(.profileSignOutSpinner) {
+  animation: profileSignOutSpin 900ms linear infinite;
+}
+
+@keyframes profileSignOutSpin {
+  to { transform: rotate(360deg); }
 }
 
 .learningNote {
@@ -518,8 +558,17 @@
 }
 
 @media (--hover) {
-  .signOut button:hover {
-    color: var(--color-navy);
+  .signOut :global(.profileSignOutButton:hover:not(:disabled)) {
+    border-color: rgba(190, 58, 58, 0.42);
+    background: linear-gradient(135deg, #fff0ee, #ffe5e2);
+    color: #9f2929;
+    box-shadow: 0 7px 18px rgba(137, 48, 48, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .signOut :global(.profileSignOutButton:active:not(:disabled)) {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(137, 48, 48, 0.08);
   }
 
   .unavailableLink:hover svg {
@@ -724,12 +773,18 @@
   color: #aebed1;
 }
 
-:global(:root[data-theme='dark']) .signOut button {
-  color: #aebed1;
+:global(:root[data-theme='dark']) .signOut :global(.profileSignOutButton) {
+  border-color: rgba(255, 126, 116, 0.28);
+  background: linear-gradient(135deg, rgba(111, 42, 47, 0.22), rgba(76, 35, 42, 0.3));
+  color: #ffaaa3;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
 }
 
-:global(:root[data-theme='dark']) .signOut button:hover {
-  color: #f2f6fc;
+:global(:root[data-theme='dark']) .signOut :global(.profileSignOutButton:hover:not(:disabled)) {
+  border-color: rgba(255, 126, 116, 0.52);
+  background: linear-gradient(135deg, rgba(133, 48, 53, 0.38), rgba(91, 39, 46, 0.44));
+  color: #ffd0cb;
+  box-shadow: 0 7px 20px rgba(0,0,0,.18);
 }
 
 @media (--bp-md) {

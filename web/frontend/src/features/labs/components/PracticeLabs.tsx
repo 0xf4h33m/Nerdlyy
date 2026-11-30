@@ -318,13 +318,15 @@ export function PracticeLabs() {
               ) : (
                 <NerdlyyIDE
                   singleFileMode
+                  arenaMode
                   key={`${activeChallenge.id}:${sourceRevision}`}
                   sourceKey={`${activeChallenge.id}:${sourceRevision}`}
                   initialWorkspace={currentWorkspace}
                   workspaceLabel={`Practice lab · ${activeChallenge.title}`}
-                  runLabel={running ? 'Judging…' : 'Run tests'}
+                  runLabel="Run"
+                  submitLabel={running ? 'Submitting…' : 'Submit solution'}
                   onWorkspaceChange={handleWorkspaceChange}
-                  onRunCode={handleRunTests}
+                  onSubmitCode={handleRunTests}
                   onResetCode={handleReset}
                 />
               )}

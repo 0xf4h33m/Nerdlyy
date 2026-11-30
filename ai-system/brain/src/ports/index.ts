@@ -77,6 +77,9 @@ export interface ConversationMessage {
   readonly requestId: string;
 }
 
+export type MemoryCategory = 'user_profile' | 'knowledge' | 'project_goal' | 'conversation';
+export type MemoryScopeType = 'user' | 'project' | 'conversation' | 'product';
+
 export interface LearnerObservation {
   readonly observationId: string;
   readonly kind: string;
@@ -86,6 +89,11 @@ export interface LearnerObservation {
   readonly confidence: number;
   readonly createdAt: string;
   readonly expiresAt: string | null;
+  readonly category?: MemoryCategory;
+  readonly scopeType?: MemoryScopeType;
+  readonly scopeId?: string | null;
+  readonly origin?: 'explicit' | 'inferred' | 'system';
+  readonly updatedAt?: string;
 }
 
 export interface EducationalContextItem {
@@ -216,6 +224,7 @@ export interface ContextInput {
   readonly memories: readonly LearnerObservation[];
   readonly retrieved?: readonly EducationalContextItem[];
   readonly now?: Date;
+  readonly memoryScope?: { readonly type: MemoryScopeType; readonly id: string };
 }
 
 export type CapabilityPlan = readonly CapabilityRequest[];

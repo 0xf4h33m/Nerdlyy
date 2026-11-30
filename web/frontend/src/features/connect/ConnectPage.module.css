@@ -76,7 +76,7 @@
 .announcementBanner, .pinnedBanner { display: flex; align-items: center; gap: .5rem; padding: .65rem 1.1rem; border-bottom: 1px solid #f0e2c9; background: #fffaf0; color: #876b3b; font-size: .72rem; text-align: left; }
 .pinnedBanner { width: 100%; border-color: #e5edf8; background: #f6f9fe; color: #55739a; cursor: pointer; }
 .messageArea { display: flex; min-height: 20rem; flex: 1; flex-direction: column; gap: .2rem; padding: 1.1rem clamp(.85rem, 2vw, 1.55rem); overflow-y: auto; overscroll-behavior: contain; }
-.messageGroup { display: grid; gap: .35rem; }
+.messageGroup { display: grid; gap: .35rem; content-visibility: auto; contain-intrinsic-size: auto 7.5rem; }
 .messageRow { display: flex; align-items: flex-start; gap: .72rem; padding: .55rem .15rem; }
 .messageAvatar, .memberAvatar { display: grid; width: 2.15rem; height: 2.15rem; flex: none; place-items: center; overflow: hidden; border-radius: 50%; background: #eaf1fa; color: #426b9d; font-size: .76rem; font-weight: 750; }
 .messageAvatar img, .memberAvatar img, .avatarStack img { width: 100%; height: 100%; object-fit: cover; }

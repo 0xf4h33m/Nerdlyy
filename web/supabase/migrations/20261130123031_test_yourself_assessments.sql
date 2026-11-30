@@ -179,14 +179,26 @@ language plpgsql
 security definer
 set search_path = ''
 as $function$
-declare v_user uuid := auth.uid();
+declare
+  v_user uuid := auth.uid();
+  v_test public.nerdlyy_test_sessions%rowtype;
+  v_now timestamptz;
 begin
   if v_user is null then raise exception 'authenticated learner required' using errcode = '42501'; end if;
   if p_answers is null or jsonb_typeof(p_answers) <> 'object' or pg_catalog.octet_length(p_answers::text) > 65536 then
     raise exception 'invalid answers payload' using errcode = '22023';
   end if;
+  select * into v_test from public.nerdlyy_test_sessions
+    where id = p_session_id and user_id = v_user for update;
+  if not found or v_test.status <> 'in_progress' then return false; end if;
+  v_now := clock_timestamp();
+  if v_test.expires_at <= v_now then
+    update public.nerdlyy_test_sessions set status = 'expired'
+      where id = p_session_id and user_id = v_user and status = 'in_progress';
+    return false;
+  end if;
   update public.nerdlyy_test_sessions set answers = p_answers
-    where id = p_session_id and user_id = v_user and status = 'in_progress' and expires_at > clock_timestamp();
+    where id = p_session_id and user_id = v_user and status = 'in_progress';
   return found;
 end;
 $function$;
@@ -213,7 +225,7 @@ declare
   v_negative numeric(9,2);
   v_review jsonb := '[]'::jsonb;
   v_index integer := 0;
-  v_submitted_at timestamptz := clock_timestamp();
+  v_submitted_at timestamptz;
   v_is_correct boolean;
   v_expected_text text;
   v_answer_text text;
@@ -225,8 +237,14 @@ begin
   end if;
   select * into v_test from public.nerdlyy_test_sessions where id = p_session_id and user_id = v_user for update;
   if not found then raise exception 'test session not found' using errcode = 'P0002'; end if;
+  v_submitted_at := clock_timestamp();
   if v_test.status <> 'in_progress' then
     return coalesce(v_test.result, pg_catalog.jsonb_build_object('status', v_test.status, 'score', v_test.score));
+  end if;
+  if v_test.expires_at <= v_submitted_at then
+    update public.nerdlyy_test_sessions set status = 'expired', submitted_at = v_submitted_at
+      where id = p_session_id and user_id = v_user and status = 'in_progress';
+    return pg_catalog.jsonb_build_object('status', 'expired');
   end if;
   for v_q in select value from pg_catalog.jsonb_array_elements(v_test.question_snapshot) loop
     v_index := v_index + 1;
@@ -420,10 +438,5 @@ grant execute on function public.get_nerdlyy_test_session_view(uuid) to authenti
 insert into public.nerdlyy_test_subjects(name,slug,description,sort_order) values
  ('Physics','physics','Explore physical laws, matter, energy and motion.',10),
  ('Mathematics','mathematics','Build mathematical fluency and problem-solving.',20),
- ('Computer Science','computer-science','Understand computing, systems and algorithms.',30),
- ('Chemistry','chemistry','Explore matter, reactions and chemical principles.',40),
- ('Biology','biology','Study living systems and life sciences.',50),
- ('English','english','Practice language, reading and communication.',60),
- ('General Knowledge','general-knowledge','Build broad knowledge across disciplines.',70),
- ('Programming','programming','Practice programming concepts and problem solving.',80)
+ ('Computer Science','computer-science','Understand computing, systems and algorithms.',30)
 on conflict(slug) do nothing;

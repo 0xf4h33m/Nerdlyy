@@ -42,6 +42,7 @@ export function selectContext(
   const eligibleMemories = selectLearnerMemory(validMemories, {
     ...(input.now ? { now: input.now } : {}),
     query: input.currentMessage,
+    ...(input.memoryScope ? { memoryScope: input.memoryScope } : {}),
     limit: maxMemories,
   });
   const validHistory = input.recentMessages.slice(-100).filter((message) => message !== null && typeof message === 'object'
@@ -84,6 +85,9 @@ export function selectContext(
       } catch { /* Malformed host memory is omitted as an instruction source. */ }
       return {
         kind: item.kind.slice(0, 80),
+        ...(item.category ? { category: item.category } : {}),
+        ...(item.scopeType ? { scopeType: item.scopeType } : {}),
+        ...(item.scopeId ? { scopeId: item.scopeId.slice(0, 128) } : {}),
         value,
         status: item.status,
         source: item.source.slice(0, 120),

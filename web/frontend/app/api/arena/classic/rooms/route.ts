@@ -72,11 +72,18 @@ export async function POST(request: NextRequest) {
     if (body.action === 'join') {
       const roomCode = typeof body.code === 'string' ? body.code.toUpperCase() : '';
       const displayName = typeof body.displayName === 'string' ? body.displayName.trim().slice(0, 16) : '';
-      const avatarUrl = typeof body.avatarUrl === 'string' ? body.avatarUrl.slice(0, 400) : null;
       if (!validRoomCode(roomCode) || !displayName) {
         return reply({ error: 'A valid six-character room ID and display name are required.' }, 400);
       }
 
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) return reply({ error: 'Sign in again to join this room.' }, 401);
+      const { data: profile } = await supabase.from('nerdlyy_profiles')
+        .select('avatar_url').eq('user_id', user.id).maybeSingle();
+      const metadataAvatar = user.user_metadata?.avatar_url ?? user.user_metadata?.picture;
+      const avatarUrl = typeof profile?.avatar_url === 'string' && profile.avatar_url.startsWith('https://')
+        ? profile.avatar_url
+        : typeof metadataAvatar === 'string' && metadataAvatar.startsWith('https://') ? metadataAvatar : null;
       const { data, error } = await supabase.rpc('join_nerdlyy_classic_arena_room', {
         p_room_code: roomCode,
         p_display_name: displayName,

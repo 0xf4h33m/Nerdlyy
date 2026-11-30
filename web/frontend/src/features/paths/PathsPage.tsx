@@ -222,11 +222,11 @@ export function PathsPage() {
     finally { setMasteryBusy(false); }
   };
 
-  if (loading || loadedKey !== (pathId || 'list')) return <main className={styles.page}><div className={styles.loading}><LoaderCircle className={styles.spin} /> Loading your learning space…</div></main>;
+  if (loading || loadedKey !== (pathId || 'list')) return <section className={styles.page}><div className={styles.loading}><LoaderCircle className={styles.spin} /> Loading your learning space…</div></section>;
 
   if (pathId && path) {
     const questions = path.assessment?.questions || [];
-    return <main className={styles.page}>
+    return <section className={styles.page}>
       <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY PATHS</span></div>
       <header className={styles.pathHero}>
         <div><span className={styles.eyebrow}><Route size={14} /> PERSONAL LEARNING JOURNEY</span><h1>{path.title}</h1><p>{path.goal}</p></div>
@@ -260,10 +260,10 @@ export function PathsPage() {
         {goalCompletionOpen && <div className={styles.modalBackdrop}><section className={styles.masteryModal}><button className={styles.modalClose} onClick={() => setGoalCompletionOpen(false)}>×</button><span className={styles.eyebrow}>FINAL GOAL VERIFICATION</span><h2>Show NOVA what you can do now</h2><p>All roadmap milestones have verified evidence. Give a final explanation, solve a representative problem, or describe a practical project that demonstrates the original goal.</p><textarea rows={7} value={goalEvidence} onChange={(event) => setGoalEvidence(event.target.value)} placeholder="Describe your final demonstration, solution, or project…" /><button className={styles.primaryButton} onClick={verifyGoalCompletion} disabled={goalCompletionBusy || goalEvidence.trim().length < 20}>{goalCompletionBusy ? <LoaderCircle className={styles.spin} /> : <Trophy size={16} />} Submit final evidence</button></section></div>}
         {activeMilestone && <div className={styles.modalBackdrop}><section className={styles.masteryModal}><button className={styles.modalClose} onClick={() => setActiveMilestone(null)}>×</button><span className={styles.eyebrow}>MASTERY CHECK</span><h2>{activeMilestone.title}</h2><p>Explain the concept in your own words and show how you would solve or apply it. NOVA will review the evidence before this milestone can count as mastered.</p><textarea rows={7} value={evidence} onChange={(event) => setEvidence(event.target.value)} placeholder="Write your explanation, solution steps, or practical result…" /><button className={styles.primaryButton} onClick={verifyMastery} disabled={masteryBusy || evidence.trim().length < 20}>{masteryBusy ? <LoaderCircle className={styles.spin} /> : <CheckCircle2 size={16} />} Submit evidence for review</button></section></div>}
       </>}
-    </main>;
+    </section>;
   }
 
-  return <main className={styles.page}>
+  return <section className={styles.page}>
     <header className={styles.dashboardHero}><div><span className={styles.eyebrow}><Route size={14} /> GOAL-DRIVEN LEARNING</span><h1>Learn with a direction.</h1><p>Tell NOVA what you want to achieve. Get a personal roadmap, build real skills, and pick up exactly where you left off.</p></div><button className={styles.primaryButton} onClick={() => setCreating((value) => !value)}><Plus size={17} /> Create a learning path</button></header>
     {error && <div className={styles.error}>{error}</div>}
     {paths.length > 0 && <div className={styles.summaryGrid}>
@@ -281,6 +281,6 @@ export function PathsPage() {
     <section className={styles.dashboardSection}><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>YOUR LEARNING SPACE</span><h2>Your learning paths</h2></div><span className={styles.count}>{paths.length} paths</span></div>
       {paths.length ? <div className={styles.pathCards}>{paths.map((item) => <Link className={styles.pathCard} href={'/paths/' + item.id} key={item.id}><div className={styles.pathCardIcon}><BookOpen size={19} /></div><div className={styles.pathCardContent}><div className={styles.pathCardMeta}><span>{item.category.replaceAll('-', ' ')}</span><span className={item.status === 'paused' ? styles.paused : item.status === 'assessment' ? styles.assessing : styles.active}>{item.status}</span></div><h3>{item.title}</h3><p>{item.goal}</p><div className={styles.pathCardProgress}><span><i style={{ width: item.progress_percent + '%' }} /></span><small>{item.progress_percent}% complete</small></div><small className={styles.lastActive}>Updated {dateLabel(item.last_active_at || item.created_at)}</small></div><ArrowRight className={styles.cardArrow} size={18} /></Link>)}</div> : <div className={styles.emptyState}><div className={styles.emptyIcon}><Compass size={27} /></div><h2>Your next achievement starts here.</h2><p>Create a learning path around any goal — from mastering calculus to building a real software project.</p><button className={styles.primaryButton} onClick={() => setCreating(true)}><Plus size={16} /> Create your first path</button></div>}
     </section>
-    <footer className={styles.footerNote}><Sparkles size={15} /> Powered by NOVA, your existing Nerdlyy AI Teacher. <Link href="/achievements"><Trophy size={13} /> View achievements</Link></footer>
-  </main>;
+    <footer className={styles.footerNote}><Link href="/achievements"><Trophy size={13} /> View achievements</Link></footer>
+  </section>;
 }

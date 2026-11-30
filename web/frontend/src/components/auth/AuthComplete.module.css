@@ -10,6 +10,7 @@
   color: var(--color-navy);
   isolation: isolate;
   animation: page-in 0.45s var(--ease-out) both;
+  backface-visibility: hidden;
 }
 
 .page::before {
@@ -229,7 +230,9 @@
   background: var(--gradient-brand);
   content: '';
   transform-origin: left center;
-  animation: bar-fill 0.78s 0.05s cubic-bezier(0.4, 0, 0.2, 1) both;
+  width: 34%;
+  transform: translateX(-115%);
+  animation: bar-travel 1.55s 0.1s cubic-bezier(0.45, 0, 0.35, 1) infinite;
 }
 
 .status {
@@ -252,7 +255,7 @@
 }
 
 .leaving {
-  animation: page-out 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: page-out 0.48s cubic-bezier(0.22, 0.72, 0.2, 1) both;
 }
 
 @keyframes page-in {
@@ -268,12 +271,10 @@
   from {
     opacity: 1;
     transform: scale(1);
-    filter: blur(0);
   }
   to {
     opacity: 0;
     transform: scale(1.03);
-    filter: blur(8px);
   }
 }
 
@@ -354,13 +355,10 @@
   }
 }
 
-@keyframes bar-fill {
-  from {
-    transform: scaleX(0.05);
-  }
-  to {
-    transform: scaleX(1);
-  }
+@keyframes bar-travel {
+  0% { transform: translateX(-115%); opacity: 0.55; }
+  45% { opacity: 1; }
+  100% { transform: translateX(310%); opacity: 0.55; }
 }
 
 @media (--hover) {
@@ -392,7 +390,8 @@
 
   .bar::after {
     animation: none;
-    transform: scaleX(1);
+    width: 38%;
+    transform: translateX(0);
   }
 }
 

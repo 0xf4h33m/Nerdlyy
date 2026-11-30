@@ -11,6 +11,6 @@ export default async function Page() {
   if (!getSupabasePublicEnv()) redirect('/signin?message=supabase-not-configured');
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/signin');
+  if (!user) redirect('/signin?next=/classroom');
   return <ImmersiveRoom />;
 }

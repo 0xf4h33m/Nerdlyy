@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { LogOut, LoaderCircle } from 'lucide-react';
 import { createSupabaseBrowserClient } from '../../../lib/supabase/browser';
 
 export function SignOutButton() {
@@ -21,8 +22,17 @@ export function SignOutButton() {
   };
 
   return (
-    <button type="button" onClick={signOut} disabled={signingOut}>
-      {signingOut ? 'Signing out…' : 'Sign out'}
+    <button
+      className="profileSignOutButton"
+      type="button"
+      onClick={signOut}
+      disabled={signingOut}
+      aria-label={signingOut ? 'Signing out' : 'Sign out of Nerdlyy'}
+    >
+      {signingOut
+        ? <LoaderCircle aria-hidden="true" className="profileSignOutIcon profileSignOutSpinner" />
+        : <LogOut aria-hidden="true" className="profileSignOutIcon" />}
+      <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
     </button>
   );
 }

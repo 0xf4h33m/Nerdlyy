@@ -8,6 +8,7 @@ import {
   type CreateSessionRequest,
   type DecisionTrace,
   type IntentAnalysis,
+  type MemoryCandidate,
   type TeachingTurnRequest,
 } from '../contracts/index.js';
 import { Value } from 'typebox/value';
@@ -23,6 +24,7 @@ import { makeDecision, resolvedIntentKind } from './modules/decision.js';
 import { understandIntent } from './modules/intent.js';
 import { composePrompt } from './modules/prompt-composer.js';
 import { inferLearnerLevel, selectLearnerMemory } from './modules/memory.js';
+import { resolveUserPreferences, sanitizeTemporaryPreferences } from './modules/personalization.js';
 import { planReasoning } from './modules/reasoning-plan.js';
 import { buildBrainResponse } from './modules/safety.js';
 import { chooseTeachingStrategy, type TeachingProfile } from './modules/strategy.js';
@@ -46,6 +48,10 @@ export interface TeachingTurnCommand extends TeachingTurnRequest {
   readonly signal?: AbortSignal;
   /** Trusted server-side instruction appended to the system prompt; never accepted from TeachingTurnRequest. */
   readonly systemPrompt?: string;
+  /** Trusted host-provided context scope; never accepted from browser request bodies. */
+  readonly memoryScope?: { readonly type: 'project' | 'product' | 'conversation'; readonly id: string; readonly label?: string };
+  /** Trusted host-provided product key used to select context-specific preferences. */
+  readonly productContext?: string;
 }
 
 export interface ProcessTurnInput extends TeachingTurnCommand {
@@ -297,6 +303,15 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       throw new BrainError('INVALID_REQUEST', 'Turn request is invalid or exceeds the configured message limit.');
     }
     const requestId = makeRequestId(request.requestId);
+    if (command.memoryScope !== undefined && (!command.memoryScope || typeof command.memoryScope !== 'object'
+      || !['project', 'product', 'conversation'].includes(command.memoryScope.type)
+      || typeof command.memoryScope.id !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(command.memoryScope.id)
+      || (command.memoryScope.label !== undefined && (typeof command.memoryScope.label !== 'string' || command.memoryScope.label.length > 120)))) {
+      throw new BrainError('INVALID_REQUEST', 'Memory context scope is invalid.');
+    }
+    if (command.productContext !== undefined && (typeof command.productContext !== 'string' || !/^[a-z0-9_-]{1,40}$/i.test(command.productContext))) {
+      throw new BrainError('INVALID_REQUEST', 'Product context is invalid.');
+    }
     if (command.signal !== undefined && (!command.signal
       || typeof command.signal.aborted !== 'boolean'
       || typeof command.signal.addEventListener !== 'function'
@@ -405,6 +420,13 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
           : Promise.resolve([] as const),
       ]);
       ensureTurnActive();
+      const userPreferences = resolveUserPreferences(memories, command.productContext);
+      const temporaryPreferences = sanitizeTemporaryPreferences(command.preferences);
+      const turnLanguage = temporaryPreferences.language ?? (typeof command.locale === 'string' && /^[\p{L}][\p{L}\p{M} -]{0,34}$/u.test(command.locale.trim()) ? command.locale.trim() : undefined);
+      const memoryEnabled = userPreferences.memoryEnabled !== false;
+      const contextualMemories = memoryEnabled
+        ? memories.filter((item) => userPreferences.inferredMemoryEnabled !== false || item.status === 'verified' || item.origin === 'explicit')
+        : memories.filter((item) => item.kind === 'user-preferences');
       const heuristicIntent = understandIntent({ message });
       const plan = planReasoning({
         message,
@@ -416,9 +438,10 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
         scope,
         currentMessage: message,
         recentMessages,
-        memories,
+        memories: contextualMemories,
         retrieved,
         now: ports.clock.now(),
+        ...(command.memoryScope ? { memoryScope: { type: command.memoryScope.type, id: command.memoryScope.id } } : {}),
       }, contextMessageLimit, Math.max(256, options.modelGateway.maxInputTokens - 512), learnerMemoryLimit);
       if (context.approximateTokens > options.modelGateway.maxInputTokens) {
         throw new BrainError('BUDGET_EXCEEDED', 'The selected context exceeds the configured input token budget.');
@@ -479,7 +502,10 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
         : boardComplexity === 'moderate'
           ? Math.min(900, options.modelGateway.maxOutputTokens)
           : Math.min(512, options.modelGateway.maxOutputTokens);
-      const eligibleMemory = selectLearnerMemory(memories, { now: ports.clock.now(), query: message, limit: learnerMemoryLimit });
+      const eligibleMemory = selectLearnerMemory(contextualMemories, {
+        now: ports.clock.now(), query: message, limit: learnerMemoryLimit,
+        ...(command.memoryScope ? { memoryScope: { type: command.memoryScope.type, id: command.memoryScope.id } } : {}),
+      });
       const learnerLevel = inferLearnerLevel(eligibleMemory);
       const strategy = chooseTeachingStrategy({
         intent,
@@ -503,9 +529,13 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
         boardComplexity,
         strategy: strategy.strategy,
         currentMessage: message,
-        ...(command.locale ? { locale: command.locale } : {}),
+        ...((turnLanguage ?? userPreferences.language)
+          ? { locale: turnLanguage ?? userPreferences.language } : {}),
         ...((command.preferences?.responseStyle ?? profile.responseStyle)
           ? { responseStyle: command.preferences?.responseStyle ?? profile.responseStyle } : {}),
+        personalization: userPreferences,
+        temporaryPreferences,
+        ...(command.memoryScope ? { memoryScope: command.memoryScope } : {}),
         history: context.messages,
       });
       let responseBudgetAvailable = true;
@@ -542,6 +572,7 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       }
       let responseText: string;
       let responseSummary: string | null = null;
+      let responseMemoryCandidates: readonly MemoryCandidate[] = [];
       let responseVisuals: BrainResponse['response']['presentation']['visuals'] = [];
       let completionState: BrainResponse['completion']['state'] = 'complete';
       if (decision.selectedAction === 'finish') {
@@ -589,6 +620,7 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
           }, budget);
           responseText = result.answer.text;
           responseSummary = result.answer.contextUpdate?.summary?.trim() || null;
+          responseMemoryCandidates = result.answer.contextUpdate?.memoryCandidates ?? [];
           responseVisuals = result.answer.visuals;
           providerFallbackUsed ||= result.fallbackUsed;
           if (providerFallbackUsed && !stages.includes('provider-fallback')) stages.push('provider-fallback');
@@ -673,6 +705,70 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
         if (turnSignal.aborted || error instanceof BrainError) throw error;
         throw persistenceError(error, 'The completed turn could not be saved.');
       });
+      // Conversation summaries are updated only after the turn has committed.
+      // They are user-scoped, bounded, replaceable records—not raw message dumps.
+      if (responseSummary && principal.userId && memoryEnabled && userPreferences.inferredMemoryEnabled !== false) {
+        const summaryScope = command.memoryScope ?? { type: 'conversation' as const, id: command.sessionId };
+        const safeScopeId = summaryScope.id.replace(/[^A-Za-z0-9._:-]/g, '_').slice(0, 96);
+        const observationId = `summary_${summaryScope.type}_${safeScopeId}`.slice(0, 128);
+        const category = summaryScope.type === 'project' ? 'project_goal' as const : 'conversation' as const;
+        const existingSummary = memories.find((item) => item.observationId === observationId);
+        if (existingSummary?.origin !== 'explicit') {
+          try {
+            await ports.memory.addObservation(identity, {
+              observationId,
+              kind: 'conversation-summary',
+              value: { summary: responseSummary.slice(0, 2_000), scopeLabel: command.memoryScope?.label?.slice(0, 120) ?? null, sessionId: command.sessionId },
+              status: 'inferred',
+              source: 'brain:validated-conversation-summary',
+              confidence: 0.92,
+              createdAt: now,
+              updatedAt: now,
+              expiresAt: null,
+              category,
+              scopeType: summaryScope.type,
+              scopeId: safeScopeId,
+              origin: 'inferred',
+            });
+          } catch (error) {
+            logSafely(ports.logger, 'warn', { requestId, turnId, dependency: 'conversation-summary', causeName: error instanceof Error ? error.name : undefined }, 'turn.memory_summary_save_failed');
+          }
+        }
+      }
+      if (principal.userId && memoryEnabled && userPreferences.inferredMemoryEnabled !== false && responseMemoryCandidates.length > 0) {
+        const normalizedValue = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
+        const stableHash = (value: string) => {
+          let hash = 2166136261;
+          for (const character of normalizedValue(value)) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+          return (hash >>> 0).toString(36);
+        };
+        for (const candidate of responseMemoryCandidates) {
+          if (!candidate || candidate.confidence < 0.85 || !candidate.value.trim() || candidate.evidence.trim().length < 8) continue;
+          if (candidate.category === 'project_goal' && command.memoryScope?.type !== 'project') continue;
+          const matching = memories.find((item) => item.category === candidate.category && item.kind === candidate.kind
+            && (candidate.category !== 'project_goal' || item.scopeId === command.memoryScope?.id));
+          if (matching?.status === 'verified' || matching?.origin === 'explicit') continue;
+          if (matching?.status === 'inferred' && matching.confidence >= candidate.confidence) continue;
+          const candidateScope = candidate.category === 'project_goal'
+            ? { type: 'project' as const, id: command.memoryScope!.id }
+            : { type: 'user' as const, id: principal.userId };
+          const observationId = matching?.observationId
+            ?? `candidate_${candidate.category}_${stableHash(candidate.kind + ':' + candidateScope.id + ':' + candidate.value)}`.slice(0, 128);
+          try {
+            await ports.memory.addObservation(identity, {
+              observationId,
+              kind: candidate.kind,
+              value: { value: candidate.value.slice(0, 1_000), evidence: candidate.evidence.slice(0, 500) },
+              status: 'inferred', source: 'brain:validated-memory-candidate', confidence: candidate.confidence,
+              createdAt: now, updatedAt: now, expiresAt: null,
+              category: candidate.category, scopeType: candidateScope.type, scopeId: candidateScope.id,
+              origin: 'inferred',
+            });
+          } catch (error) {
+            logSafely(ports.logger, 'warn', { requestId, turnId, dependency: 'memory-candidate', causeName: error instanceof Error ? error.name : undefined }, 'turn.memory_candidate_save_failed');
+          }
+        }
+      }
       const committedEventBase = { ...eventBase, occurredAt: now };
       const eventSequenceDeadline = AbortSignal.timeout(1_000);
       for (const [index, block] of response.response.blocks.entries()) {
@@ -815,7 +911,11 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       || !Number.isFinite(Date.parse(observation.createdAt))
       || (observation.expiresAt !== null && typeof observation.expiresAt !== 'string')
       || (observation.expiresAt !== null && !Number.isFinite(Date.parse(observation.expiresAt)))
-      || serializedValue === undefined || serializedValue.length > 4_000) {
+      || serializedValue === undefined || serializedValue.length > 4_000
+      || (observation.category !== undefined && !['user_profile', 'knowledge', 'project_goal', 'conversation'].includes(observation.category))
+      || (observation.scopeType !== undefined && !['user', 'project', 'conversation', 'product'].includes(observation.scopeType))
+      || (observation.scopeId !== undefined && observation.scopeId !== null && (typeof observation.scopeId !== 'string' || observation.scopeId.length > 128))
+      || (observation.origin !== undefined && !['explicit', 'inferred', 'system'].includes(observation.origin))) {
       throw new BrainError('INVALID_REQUEST', 'Learner observation is invalid.');
     }
     const safeObservation: LearnerObservation = { ...observation, value: JSON.parse(serializedValue) as unknown };

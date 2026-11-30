@@ -118,7 +118,7 @@ export function ConnectPage() {
           client.auth.getUser(),
           client.rpc('is_nerdlyy_admin'),
           api<{ channels: Channel[]; memberships: Membership[]; unread: Record<string, number> }>('GET', 'resource=channels'),
-          api<{ profile: Profile | null }>('GET', 'resource=my-profile'),
+          api<{ profile: Profile | null }>('GET', 'resource=my-profile').catch(() => ({ profile: null })),
           api<{ notifications: NotificationItem[] }>('GET', 'resource=notifications').catch(() => ({ notifications: [] })),
         ]);
         if (!alive) return;
@@ -181,9 +181,12 @@ export function ConnectPage() {
       }
       setHasMoreMessages(data.hasMore);
       setError('');
-      void api('POST', undefined, { action: 'mark-read', channelId }).then(() => {
-        setUnread((current) => ({ ...current, [channelId]: 0 }));
-      }).catch(() => undefined);
+      // Reading messages in a background tab must not clear the user's unread count.
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        void api('POST', undefined, { action: 'mark-read', channelId }).then(() => {
+          setUnread((current) => ({ ...current, [channelId]: 0 }));
+        }).catch(() => undefined);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Messages could not be loaded.');
     } finally {
@@ -195,21 +198,44 @@ export function ConnectPage() {
     if (!activeId || !userId) return;
     void Promise.resolve().then(() => loadMessages(activeId));
     const client = createSupabaseBrowserClient();
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    let refreshInFlight = false;
+    let refreshQueued = false;
+    const refreshMessages = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (refreshInFlight) { refreshQueued = true; return; }
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(async () => {
+        refreshTimer = null;
+        refreshInFlight = true;
+        try { await loadMessages(activeId, true); }
+        finally {
+          refreshInFlight = false;
+          if (refreshQueued) { refreshQueued = false; refreshMessages(); }
+        }
+      }, 250);
+    };
+    const handleVisibility = () => { if (document.visibilityState === 'visible') refreshMessages(); };
+    document.addEventListener('visibilitychange', handleVisibility);
+    let presenceHeartbeat: ReturnType<typeof setInterval> | null = null;
+    const refreshOnline = () => {
+      void api<{ profiles: Profile[]; onlineUserIds: string[] }>('GET', 'resource=members&channelId=' + encodeURIComponent(activeId))
+        .then(({ profiles: memberProfiles, onlineUserIds }) => {
+          const onlineIds = new Set(onlineUserIds);
+          setOnline(memberProfiles.filter((profile) => onlineIds.has(profile.user_id)));
+        })
+        .catch(() => setOnline([]));
+    };
+    const sendPresenceHeartbeat = () => {
+      void api<{ ok: boolean }>('POST', undefined, { action: 'presence-heartbeat', channelId: activeId }).catch(() => undefined);
+    };
     const presenceChannel = client.channel('connect:' + activeId, {
-      config: { private: true, presence: { key: userId } },
+      config: { private: true, presence: { key: crypto.randomUUID() } },
     })
       .on('postgres_changes', {
         event: '*', schema: 'public', table: 'nerdlyy_connect_messages', filter: 'channel_id=eq.' + activeId,
-      }, () => { void loadMessages(activeId, true); })
-      .on('presence', { event: 'sync' }, () => {
-        const state = presenceChannel.presenceState<Record<string, unknown>>();
-        const peers = Object.values(state).flat().filter((item) => item.user_id !== userId);
-        const peerIds = new Set(peers.map((item) => String(item.user_id)));
-        if (peerIds.size === 0) { setOnline([]); return; }
-        void api<{ profiles: Profile[] }>('GET', 'resource=members&channelId=' + encodeURIComponent(activeId))
-          .then(({ profiles: memberProfiles }) => setOnline(memberProfiles.filter((profile) => peerIds.has(profile.user_id))))
-          .catch(() => setOnline([...peerIds].map((id) => ({ user_id: id, display_name: 'Learner', avatar_url: null }))));
-      })
+      }, refreshMessages)
+      .on('presence', { event: 'sync' }, refreshOnline)
       .on('broadcast', { event: 'typing' }, ({ payload }) => {
         const id = typeof payload?.userId === 'string' ? payload.userId : '';
         if (!id || id === userId) return;
@@ -217,16 +243,21 @@ export function ConnectPage() {
       });
     presenceChannel.subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
-        await presenceChannel.track({
-          user_id: userId,
-          display_name: myProfile?.display_name || 'Learner',
-          avatar_url: myProfile?.avatar_url || null,
-          online_at: new Date().toISOString(),
-        });
+        await presenceChannel.track({ connected: true });
+        sendPresenceHeartbeat();
+        refreshOnline();
+        if (presenceHeartbeat) clearInterval(presenceHeartbeat);
+        presenceHeartbeat = setInterval(() => {
+          sendPresenceHeartbeat();
+          refreshOnline();
+        }, 25_000);
       }
     });
     realtimeRef.current = [presenceChannel];
     return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      if (presenceHeartbeat) clearInterval(presenceHeartbeat);
+      document.removeEventListener('visibilitychange', handleVisibility);
       realtimeRef.current.forEach((channel) => { void client.removeChannel(channel); });
       realtimeRef.current = [];
       setOnline([]);
@@ -273,8 +304,8 @@ export function ConnectPage() {
   };
 
   const leaveChannel = async (channel: Channel) => {
-    if (channel.slug === 'general' || channel.slug === 'global-chat') {
-      setNotice(channel.slug === 'global-chat' ? 'Global Chat is the shared community room and cannot be left.' : 'General is your default community channel and cannot be left.');
+    if (channel.slug === 'global-chat') {
+      setNotice('Global Chat is the shared community room and cannot be left.');
       return;
     }
     setBusyChannel(channel.id);
@@ -385,7 +416,11 @@ export function ConnectPage() {
   };
 
   const searchMessages = async () => {
-    if (messageSearch.trim().length < 2) { setSearchResults(null); return; }
+    if (messageSearch.trim().length < 3) {
+      setSearchResults(null);
+      setError('Enter at least 3 characters to search messages.');
+      return;
+    }
     try {
       const data = await api<{ messages: Message[] }>('GET', 'resource=search&q=' + encodeURIComponent(messageSearch.trim()) + '&channelId=' + encodeURIComponent(activeId));
       setSearchResults(data.messages);
@@ -404,17 +439,16 @@ export function ConnectPage() {
   }, [messagesToShow]);
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}><span className={styles.liveDot} /> NERDLYY GLOBAL COMMUNITY</span>
-          <h1>Learn together. <span>Go further.</span></h1>
-          <p>Meet curious minds, exchange ideas and make progress with learners around the world.</p>
+          <span className={styles.eyebrow}><span className={styles.liveDot} /> NERDLYY GLOBAL CHAT</span>
+          <h1>One room. <span>Every perspective.</span></h1>
+          <p>A shared conversation for the whole Nerdlyy community. Ask questions, exchange ideas and learn from people around the world.</p>
         </div>
         <div className={styles.heroStats}>
-          <div><strong>{channels.length}</strong><span>Channels</span></div>
-          <div><strong>{memberships.length}</strong><span>Joined</span></div>
-          <div><strong>{online.length + 1}</strong><span>Here now</span></div>
+          <div><strong>{channels.find((item) => item.slug === 'global-chat')?.member_count ?? 0}</strong><span>Learners here</span></div>
+          <div><strong>{online.length + 1}</strong><span>Online now</span></div>
         </div>
       </header>
 
@@ -425,7 +459,7 @@ export function ConnectPage() {
         <aside className={styles.sidebar + (mobileChannels ? ' ' + styles.sidebarMobileOpen : '')}>
           <div className={styles.sidebarTop}>
             <div><span className={styles.sideEyebrow}>YOUR SPACE</span><h2>Channels</h2></div>
-            <button className={styles.iconButton} onClick={() => setShowDiscover((value) => !value)} aria-label="Discover channels" title="Discover channels"><Plus size={18} /></button>
+            {availableChannels.length > 0 && <button className={styles.iconButton} onClick={() => setShowDiscover((value) => !value)} aria-label="Browse channels" title="Browse channels"><Plus size={18} /></button>}
           </div>
           <div className={styles.sideSearch}>
             <Search size={15} />
@@ -443,7 +477,6 @@ export function ConnectPage() {
                   </button>
                 ))}
                 {joinedChannels.length === 0 && <p className={styles.emptySide}>Join a channel to start connecting.</p>}
-                <button className={styles.discoverInline} onClick={() => setShowDiscover(true)}><Plus size={14} /> Explore channels</button>
               </>
             )}
           </div>
@@ -466,7 +499,6 @@ export function ConnectPage() {
               <button className={styles.iconButton} onClick={() => void openNotifications()} aria-label="Notifications" title="Notifications"><Bell size={16} />{notifications > 0 && <b className={styles.headerBadge}>{notifications > 9 ? '9+' : notifications}</b>}</button>
               <button className={styles.iconButton} onClick={() => setShowMembers((value) => !value)} aria-label="Channel members"><Users size={17} /></button>
               {activeChannel && activeChannel.slug !== 'general' && activeChannel.slug !== 'global-chat' && <button className={styles.iconButton} onClick={() => void leaveChannel(activeChannel)} aria-label="Leave channel" title="Leave channel"><LogOut size={16} /></button>}
-              <button className={styles.iconButton} onClick={() => setShowDiscover(true)} aria-label="Discover channels"><Plus size={17} /></button>
             </div>
           </div>
 
@@ -559,7 +591,7 @@ export function ConnectPage() {
         setShowProfile(false);
       }} />}
       <div className={styles.mobileBottom}><button onClick={() => setMobileChannels(true)}><Hash size={17} /> Channels</button><button onClick={() => setShowDiscover(true)}><Search size={17} /> Discover</button><button onClick={() => setShowMembers((value) => !value)}><Users size={17} /> Members</button><button onClick={() => void openNotifications()}><Bell size={17} /> Alerts{notifications > 0 ? ' (' + notifications + ')' : ''}</button></div>
-    </main>
+    </section>
   );
 }
 

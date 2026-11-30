@@ -27,3 +27,24 @@
     linear-gradient(120deg, rgba(19, 36, 58, 0.92), rgba(14, 29, 48, 0.94)),
     var(--asset-learning-dark);
 }
+
+:global(html[data-theme='dark']) .hero { border-color: #2b4059; background: linear-gradient(120deg, #172a42, #122238 70%, #2a202b); }
+:global(html[data-theme='dark']) .search { border-color: #344961; background: #0c1929; }
+:global(html[data-theme='dark']) .search input { color: #dbe7f5; }
+
+/* Mathematics lab artwork: quiet geometric atmosphere, not a tiled worksheet image. */
+.hero {
+  background-color: #f4f7fc;
+  background-image:
+    radial-gradient(ellipse at 88% 18%, rgba(255, 107, 80, 0.13), transparent 34%),
+    radial-gradient(ellipse at 72% 92%, rgba(86, 139, 207, 0.17), transparent 42%),
+    linear-gradient(118deg, #fbfcfe 0%, #edf3fb 58%, #f7f4f1 100%);
+  background-size: auto;
+}
+:global(html[data-theme='dark']) .hero {
+  background-color: #14243a;
+  background-image:
+    radial-gradient(ellipse at 88% 18%, rgba(255, 107, 80, 0.11), transparent 34%),
+    radial-gradient(ellipse at 72% 92%, rgba(103, 153, 218, 0.16), transparent 42%),
+    linear-gradient(118deg, #172a42 0%, #122238 58%, #1d2939 100%);
+}

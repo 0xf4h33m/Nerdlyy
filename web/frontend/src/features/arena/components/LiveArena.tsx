@@ -230,6 +230,7 @@ export function LiveArena() {
   const [joinCode, setJoinCode] = useState('');
   const [lobbyAction, setLobbyAction] = useState<'create' | 'join'>('create');
   const [room, setRoom] = useState<ArenaRoom | null>(null);
+  const [roomMotion, setRoomMotion] = useState<'creating' | 'created' | null>(null);
   const [isHost, setIsHost] = useState(false);
   const [judging, setJudging] = useState(false);
   const [judgeLog, setJudgeLog] = useState<JudgeLine[]>([]);
@@ -242,6 +243,7 @@ export function LiveArena() {
   const [serverRoomCode, setServerRoomCode] = useState('');
   const [chatInput, setChatInput] = useState('');
   const [chatReady, setChatReady] = useState(false);
+  const [chatSelfPeerId, setChatSelfPeerId] = useState('');
   const [chatStatus, setChatStatus] = useState('Sign in to enable cross-device chat history.');
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const chatCursorRef = useRef(0);
@@ -326,6 +328,7 @@ export function LiveArena() {
       setChatEvents([]);
       chatBearerRef.current = '';
       chatSelfPeerRef.current = '';
+      setChatSelfPeerId('');
       setJudgeLog([]);
       setJudging(false);
       judgeBusyRef.current = false;
@@ -411,9 +414,9 @@ export function LiveArena() {
         onMessage: handleMessage,
         onRemoteStatus: (status) => {
           setTransportNote(
-            status === 'connected'
-              ? 'Supabase Realtime connected — the code now works across browsers.'
-              : 'Local room mode — use another tab in this browser (Supabase Realtime unavailable).',
+            status === 'local-only'
+              ? 'Local practice only — this room works in tabs on this browser. Cross-device matches use the server judge.'
+              : 'Local room transport is unavailable in this browser. Use a server-authoritative room for multiplayer.',
           );
         },
       });
@@ -434,6 +437,7 @@ export function LiveArena() {
     chatCursorRef.current = 0;
     chatBearerRef.current = '';
     chatSelfPeerRef.current = '';
+    setChatSelfPeerId('');
     try {
       const supabase = createSupabaseBrowserClient();
       const { data: { session } } = await supabase.auth.getSession();
@@ -474,6 +478,7 @@ export function LiveArena() {
         throw new Error(joinedBody.error || 'Could not join the chat room.');
       }
       chatSelfPeerRef.current = joinedBody.membership.peerId;
+      setChatSelfPeerId(joinedBody.membership.peerId);
       chatCursorRef.current = 0;
       setServerRoomCode(code);
       setChatReady(true);
@@ -600,9 +605,11 @@ export function LiveArena() {
 
   const startRoom = useCallback(
     async (demo: boolean) => {
+      setRoomMotion('creating');
       const validated = ARENA_CORE.validateSettings(settings);
       const challenge = randomPoolChallenge(validated.difficulty, validated.topic);
       if (!challenge) {
+        setRoomMotion(null);
         setLobbyNote('No arena-compatible challenge matches those filters. Try another difficulty or topic.');
         return;
       }
@@ -640,16 +647,19 @@ export function LiveArena() {
       });
       if (serverReady) {
         commitRoom(created);
+        setRoomMotion('created');
         try {
           await postArenaCommand({ action: 'start', code: roomCode, challengeId: challenge.id });
           setLobbyNote('Server-authoritative room open. Share the code with signed-in players. Submissions are judged on the server.');
         } catch (error) {
+          setRoomMotion(null);
           resetRoom(error instanceof Error ? error.message : 'The server could not start this round.');
           return;
         }
       } else {
         openTransport(roomCode);
         commitRoom(created);
+        setRoomMotion('created');
         scheduleBots(created);
         setLobbyNote(
           demo || wantedBots > 0
@@ -936,9 +946,12 @@ export function LiveArena() {
     let active = true;
     let inFlight = false;
     let lastHeartbeat = 0;
+    let idlePolls = 0;
+    let pollTimer: number | null = null;
     const poll = async () => {
-      if (inFlight || !chatBearerRef.current) return;
+      if (!active || document.visibilityState !== 'visible' || inFlight || !chatBearerRef.current) return;
       inFlight = true;
+      let receivedEvents = false;
       try {
         if (Date.now() - lastHeartbeat >= 15_000) {
           lastHeartbeat = Date.now();
@@ -961,6 +974,8 @@ export function LiveArena() {
         const incoming = Array.isArray(body.events) ? body.events.filter((event) => (
           event && Number.isSafeInteger(event.seq) && event.message && typeof event.message === 'object'
         )) : [];
+        receivedEvents = incoming.length > 0;
+        if (receivedEvents) idlePolls = 0;
         if (incoming.length) {
           const chatIncoming = incoming.filter((event) => event.message.t === 'chat' || event.message.t === 'react');
           if (chatIncoming.length) {
@@ -1085,11 +1100,28 @@ export function LiveArena() {
         if (active) setChatStatus(error instanceof Error ? error.message : 'Live chat connection was interrupted.');
       } finally {
         inFlight = false;
+        // Keep active rooms responsive, but back off idle rooms to avoid
+        // continuously polling the database at a fixed 1.5-second rate.
+        if (active && document.visibilityState === 'visible') {
+          const delay = receivedEvents ? 1_500 : Math.min(6_000, 1_500 * (2 ** Math.min(idlePolls, 2)));
+          if (!receivedEvents) idlePolls += 1;
+          pollTimer = window.setTimeout(() => { void poll(); }, delay);
+        }
       }
     };
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (pollTimer) window.clearTimeout(pollTimer);
+      pollTimer = null;
+      void poll();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
     void poll();
-    const timer = window.setInterval(() => { void poll(); }, 1500);
-    return () => { active = false; window.clearInterval(timer); };
+    return () => {
+      active = false;
+      if (pollTimer) window.clearTimeout(pollTimer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, [chatReady, clearJoinTimeout, postArenaCommand, postClassicChatEvent, resetRoom, serverRoomCode]);
 
   useEffect(() => {
@@ -1098,6 +1130,7 @@ export function LiveArena() {
     container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
   }, [chatEvents.length]);
 
+  const localPlayerId = chatSelfPeerId || selfId;
   const roomPhase = room?.phase;
   const roomDeadline = room?.deadline ?? null;
   const chatMessages = useMemo(() => chatEvents.filter((event) => event.message.t === 'chat'), [chatEvents]);
@@ -1115,14 +1148,14 @@ export function LiveArena() {
       const [mid, peer, emote] = key.split(':');
       const countKey = `${mid}:${emote}`;
       const current = counts.get(countKey) ?? { count: 0, mine: false };
-      counts.set(countKey, { count: current.count + 1, mine: current.mine || peer === chatSelfPeerRef.current });
+      counts.set(countKey, { count: current.count + 1, mine: current.mine || peer === chatSelfPeerId });
     }
     return counts;
-  }, [chatEvents]);
+  }, [chatEvents, chatSelfPeerId]);
 
   useEffect(() => {
     if (roomPhase !== 'playing') return;
-    const timer = window.setInterval(() => setNow(Date.now()), 500);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [roomPhase]);
 
@@ -1275,7 +1308,7 @@ export function LiveArena() {
                     {players.map((player) => {
                       const submission = room.submissions[player.id];
                       const score = room.scores[player.id] || 0;
-                      const isMe = player.id === (chatReady ? chatSelfPeerRef.current : selfId);
+                      const isMe = player.id === (chatReady ? chatSelfPeerId : selfId);
                       return (
                         <li
                           key={player.id}
@@ -1330,7 +1363,7 @@ export function LiveArena() {
             </section>
           )}
 
-          <div className={`${styles.matchLayout} ${room ? styles.matchLayoutLive : styles.matchLayoutLobby}`}>
+          <div className={`${styles.matchLayout} ${room ? styles.matchLayoutLive : styles.matchLayoutLobby} ${roomMotion === 'creating' ? styles.roomCreating : ''} ${roomMotion === 'created' ? styles.roomCreated : ''}`} aria-busy={roomMotion === 'creating'}>
             <section className={styles.panel} aria-label={room ? 'Arena challenge editor' : 'Arena lobby'}>
               {!room && (
                 <>
@@ -1494,10 +1527,10 @@ export function LiveArena() {
                   </p>
 
                   <div className={styles.roomActionGrid}>
-                    <Button icon={<Users aria-hidden="true" />} onClick={() => startRoom(false)}>
-                      Create room
+                    <Button icon={<Users aria-hidden="true" />} disabled={roomMotion === 'creating'} onClick={() => startRoom(false)}>
+                      {roomMotion === 'creating' ? 'Creating room…' : 'Create room'}
                     </Button>
-                    <Button variant="secondary" icon={<Bot aria-hidden="true" />} onClick={() => startRoom(true)}>
+                    <Button variant="secondary" icon={<Bot aria-hidden="true" />} disabled={roomMotion === 'creating'} onClick={() => startRoom(true)}>
                       Practice against {Math.min(settings.maxPlayers - 1, Math.max(2, botCount))} {Math.min(settings.maxPlayers - 1, Math.max(2, botCount)) === 1 ? 'bot' : 'bots'}
                     </Button>
                   </div>
@@ -1574,13 +1607,15 @@ export function LiveArena() {
                     {room.challenge && (
                       <NerdlyyIDE
                         singleFileMode
+                        arenaMode
                         key={`${room.challenge.id}:${editorRevision}`}
                         sourceKey={`arena:${room.challenge.id}:${editorRevision}`}
                         initialWorkspace={loadArenaWorkspace(room.challenge.id, room.challenge.starter || '')}
                         workspaceLabel={`Arena · ${room.challenge.title}`}
-                        runLabel={judging ? 'Judging…' : 'Judge & submit'}
+                        runLabel="Run"
+                        submitLabel={judging ? 'Judging…' : 'Submit solution'}
                         onWorkspaceChange={persistArenaWorkspace}
-                        onRunCode={judge}
+                        onSubmitCode={judge}
                         onResetCode={resetArenaWorkspace}
                       />
                     )}
@@ -1616,7 +1651,7 @@ export function LiveArena() {
                   )}
 
                   {room.result && (
-                    <div className={styles.resultCard}>
+                    <div key={room.result.round} className={`${styles.resultCard} ${room.result.winnerId === localPlayerId || room.matchWinners.includes(localPlayerId) ? styles.resultWin : room.result.winnerId || room.result.eliminatedId === localPlayerId ? styles.resultLoss : styles.resultDraw}`}>
                       <h3 className={styles.resultTitle}>
                         {room.result.isLast
                           ? room.matchWinners.length > 0
@@ -1750,7 +1785,7 @@ export function LiveArena() {
                             {chatMessages.slice(-60).map((event) => {
                               const msg = event.message;
                               const mid = typeof msg.mid === 'string' ? msg.mid : String(event.seq);
-                              const own = msg.from === chatSelfPeerRef.current;
+                              const own = msg.from === chatSelfPeerId;
                               const sender = own ? 'You' : String(msg.name || 'Learner').slice(0, 16);
                               const activeReactions = [...chatReactionState.entries()].filter(([key]) => key.startsWith(`${mid}:`));
                               return (

@@ -72,7 +72,7 @@ export function TestYourselfAdmin() {
     if (saved) { setPrompt(''); setOptions(''); setCorrectAnswer(''); setExplanation(''); setEditingId(''); }
   };
 
-  return <main className={styles.page}><div className={styles.content}>
+  return <section className={styles.page}><div className={styles.content}>
     <Link href="/admin" className={styles.back}><ArrowLeft size={16} /> Admin overview</Link>
     <header><span><ShieldCheck size={20} /> NERDLYY · CONTENT ADMINISTRATION</span><h1>Test Yourself question bank</h1><p>Manage the expandable subject catalog and review questions before students can use them.</p></header>
     {message ? <p className={styles.message}>{message}</p> : null}
@@ -111,5 +111,5 @@ export function TestYourselfAdmin() {
       </article>)}</div>
       {!data.questions.length ? <p className={styles.empty}>No questions yet. Add a question above to begin building the verified bank.</p> : null}
     </section>
-  </div></main>;
+  </div></section>;
 }

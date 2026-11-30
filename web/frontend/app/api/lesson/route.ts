@@ -85,7 +85,11 @@ export async function POST(request: NextRequest) {
         publisher = (name, body) => controller.enqueue(sse(name, body));
         void (async () => {
           try {
-            const response = await brain.processTurn({ ...lessonPayload, principal, signal: request.signal } as Parameters<typeof brain.processTurn>[0]);
+            const trustedLessonPayload = { ...lessonPayload } as Record<string, unknown>;
+            // Scope is host-owned; never accept project/product memory routing from a lesson request body.
+            delete trustedLessonPayload.memoryScope;
+            delete trustedLessonPayload.productContext;
+            const response = await brain.processTurn({ ...trustedLessonPayload, principal, signal: request.signal, productContext: 'teaching' } as unknown as Parameters<typeof brain.processTurn>[0]);
             try { controller.enqueue(sse('lesson.completed', response)); } catch { /* client disconnected */ }
           } catch (error) {
             if (!request.signal.aborted) {

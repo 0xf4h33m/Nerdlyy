@@ -17,10 +17,13 @@ type VerifyOutcome =
   | { status: 'anonymous'; code?: string }
   | { status: 'unknown' };
 
-const MIN_PLAY_MS = 780;
-const REDUCED_PLAY_MS = 180;
-const EXIT_MS = 280;
-const REDUCED_EXIT_MS = 30;
+// Keep the signed-in moment on screen long enough for the full reveal to land.
+// The portrait, confirmation mark and copy animate for ~1.3s; 2.6s gives the
+// learner a calm beat to register success before the route transition begins.
+const MIN_PLAY_MS = 2600;
+const REDUCED_PLAY_MS = 420;
+const EXIT_MS = 480;
+const REDUCED_EXIT_MS = 100;
 const VERIFY_TIMEOUT_MS = 8000;
 
 function firstNameFrom(user: User): string {
@@ -192,7 +195,7 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
       if (outcome.status === 'user') {
         setName(outcome.name);
         setAvatarUrl(outcome.avatarUrl);
-        setStatusText(outcome.name ? `Welcome back, ${outcome.name}` : 'You are signed in');
+        setStatusText('Preparing your learning space');
       } else {
         setStatusText('Finishing sign-in');
       }
@@ -219,6 +222,7 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
     <div
       className={cx(styles.page, phase === 'leaving' && styles.leaving)}
       aria-label="Signing you in"
+      aria-busy={phase === 'in'}
     >
       <div
         className={styles.backdrop}
@@ -228,7 +232,7 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
       <span className={styles.orbCoral} aria-hidden="true" />
       <span className={styles.orbSky} aria-hidden="true" />
 
-      <main className={styles.stage}>
+      <section className={styles.stage}>
         <div className={styles.logo} aria-label="Nerdlyy">
           <img
             className={styles.logoLight}
@@ -302,7 +306,7 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
         <button type="button" className={styles.skip} onClick={skip}>
           Continue now
         </button>
-      </main>
+      </section>
     </div>
   );
 }

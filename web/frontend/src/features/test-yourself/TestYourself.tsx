@@ -61,8 +61,13 @@ export function TestYourself() {
   const [customSubtopic, setCustomSubtopic] = useState('');
   const [customLanguage, setCustomLanguage] = useState('');
   const [pendingSubmit, setPendingSubmit] = useState(false);
+  const [submissionError, setSubmissionError] = useState(false);
   const [saveStatus, setSaveStatus] = useState('Saved');
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveController = useRef<AbortController | null>(null);
+  const saveAttempts = useRef(0);
+  const autoSubmitAttempts = useRef(0);
+  const autoSubmitLastAttemptAt = useRef(0);
   const current = questions[index];
 
   const load = useCallback(async () => {
@@ -117,8 +122,10 @@ export function TestYourself() {
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'The test could not be started.');
+      autoSubmitAttempts.current = 0;
+      autoSubmitLastAttemptAt.current = 0;
       setSession({ ...body.session, config: body.config, mode }); setQuestions(body.questions); setAnswers({});
-      setReviewed([]); setIndex(0); setResult(null); setPendingSubmit(false); setSaveStatus('Saved');
+      setReviewed([]); setIndex(0); setResult(null); setPendingSubmit(false); setSubmissionError(false); setSaveStatus('Saved');
       setRemaining(Math.max(0, Math.floor((Date.parse(body.session.expires_at || body.session.expiresAt) - Date.now()) / 1000)));
       setActiveModule('exam'); setNotice('');
     } catch (error) { setNotice(error instanceof Error ? error.message : 'The test could not be started.'); }
@@ -128,41 +135,89 @@ export function TestYourself() {
   const submitTest = useCallback(async (automatic = false) => {
     if (!session || pendingSubmit || result) return;
     setPendingSubmit(true);
+    setSubmissionError(false);
     try {
       const response = await fetch(`/api/test-yourself/sessions/${session.id}/submit`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }),
       });
       const body = await response.json();
+      if (response.status === 409 && body.code === 'TEST_EXPIRED') {
+        setSession((currentSession) => currentSession ? { ...currentSession, status: 'expired' } : currentSession);
+        setActiveModule('results');
+        await load();
+        setNotice('Time expired before the server received your submission. This attempt is closed and was not graded.');
+        return;
+      }
       if (!response.ok) throw new Error(body.error || 'Submission failed.');
+      setSubmissionError(false);
+      autoSubmitAttempts.current = 0;
+      autoSubmitLastAttemptAt.current = 0;
       setResult(body.result); setActiveModule('result'); setNotice(automatic ? 'Time expired. Your answers were submitted automatically.' : 'Your test has been submitted.');
       await load();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Submission failed.');
-      if (automatic) setResult({ score: 0, maxScore: 0, correctCount: 0, totalCount: 0, accuracy: 0, review: [] });
+      setSubmissionError(true);
+      if (automatic) {
+        autoSubmitAttempts.current += 1;
+        autoSubmitLastAttemptAt.current = Date.now();
+      }
+      setNotice(error instanceof Error ? error.message : 'Submission failed. Your answers are preserved; retry when the connection is available.');
     } finally { setPendingSubmit(false); }
   }, [session, pendingSubmit, result, answers, reviewed, load]);
 
   useEffect(() => {
     if (!session || activeModule !== 'exam' || result) return;
-    const timer = window.setInterval(() => {
-      const deadline = Date.parse(session.expires_at || session.expiresAt || '');
-      const next = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      setRemaining(next);
-      if (next === 0) void submitTest(true);
-    }, 500);
+    const deadline = Date.parse(session.expires_at || session.expiresAt || '');
+    if (!Number.isFinite(deadline)) return;
+    const tick = () => {
+      const secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setRemaining(secondsLeft);
+      if (secondsLeft > 0 || pendingSubmit || result) return;
+      const retryAfter = Math.min(30_000, 5_000 * (2 ** Math.min(autoSubmitAttempts.current, 3)));
+      if (Date.now() - autoSubmitLastAttemptAt.current < retryAfter) return;
+      autoSubmitLastAttemptAt.current = Date.now();
+      void submitTest(true);
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
-  }, [session, activeModule, result, submitTest]);
+  }, [session, activeModule, result, pendingSubmit, submitTest]);
 
   useEffect(() => {
     if (!session || activeModule !== 'exam' || result) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
+    saveController.current?.abort();
+    const controller = new AbortController();
+    saveController.current = controller;
+    saveAttempts.current = 0;
+    const persistAnswers = async () => {
+      if (controller.signal.aborted) return;
       setSaveStatus('Saving…');
-      void fetch(`/api/test-yourself/sessions/${session.id}`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }),
-      }).then((response) => setSaveStatus(response.ok ? 'Saved' : 'Save pending')).catch(() => setSaveStatus('Save pending'));
-    }, 1200);
-    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
+      try {
+        const response = await fetch('/api/test-yourself/sessions/' + session.id, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Autosave was rejected.');
+        if (!controller.signal.aborted) {
+          saveAttempts.current = 0;
+          setSaveStatus('Saved');
+        }
+      } catch {
+        if (controller.signal.aborted) return;
+        setSaveStatus('Save pending');
+        const attempt = ++saveAttempts.current;
+        const retryDelay = Math.min(15_000, 1_500 * (2 ** Math.min(attempt - 1, 3)));
+        saveTimer.current = setTimeout(() => { void persistAnswers(); }, retryDelay);
+      }
+    };
+    saveTimer.current = setTimeout(() => { void persistAnswers(); }, 1200);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      controller.abort();
+      if (saveController.current === controller) saveController.current = null;
+    };
   }, [answers, reviewed, session, activeModule, result]);
 
   const openSession = async (id: string) => {
@@ -172,11 +227,13 @@ export function TestYourself() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'This test could not be opened.');
       const storedAnswers = body.session.answers ?? {};
+      autoSubmitAttempts.current = 0;
+      autoSubmitLastAttemptAt.current = 0;
       setSession(body.session); setQuestions(body.questions);
       setAnswers(Object.fromEntries(Object.entries(storedAnswers).filter(([key]) => key !== '__reviewed')));
       setReviewed(Array.isArray(storedAnswers.__reviewed) ? storedAnswers.__reviewed : []);
       setSaveStatus('Saved');
-      setResult(body.session.result ?? null); setIndex(0); setPendingSubmit(false);
+      setResult(body.session.result ?? null); setIndex(0); setPendingSubmit(false); setSubmissionError(false);
       if (body.session.status === 'submitted') setActiveModule('result');
       else {
         setRemaining(Math.max(0, Math.floor((Date.parse(body.session.expiresAt) - Date.now()) / 1000)));
@@ -216,7 +273,7 @@ export function TestYourself() {
 
   if (activeModule === 'exam' && session) {
     return (
-      <main className={styles.page}>
+      <section className={styles.page}>
         <div className={styles.examShell}>
           <header className={styles.examTop}>
             <button className={styles.backButton} onClick={async () => { if (window.confirm('Leave this examination? Your saved answers will remain in your test history.')) { await fetch(`/api/test-yourself/sessions/${session.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }) }); setActiveModule('results'); void load(); } }}><ArrowLeft size={17} /> Exit exam</button>
@@ -267,24 +324,24 @@ export function TestYourself() {
               ))}</div>
               <div className={styles.legend}><span><i className={styles.legendAnswered} /> Answered</span><span><i className={styles.legendReview} /> Review</span><span><i /> Not answered</span></div>
               <button className={styles.submitButton} disabled={pendingSubmit} onClick={() => { if (window.confirm('Submit this examination now? You cannot change answers afterwards.')) void submitTest(); }}>
-                {pendingSubmit ? 'Submitting…' : 'Submit examination'}
+                {pendingSubmit ? 'Submitting…' : submissionError ? 'Retry submission' : 'Submit examination'}
               </button>
             </aside>
           </div>
           {notice ? <p className={styles.notice}>{notice}</p> : null}
         </div>
-      </main>
+      </section>
     );
   }
 
   if (activeModule === 'result' && result) {
-    return <main className={styles.page}><div className={styles.content}>
+    return <section className={styles.page}><div className={styles.content}>
       <button className={styles.backButton} onClick={() => { setActiveModule('results'); void load(); }}><ArrowLeft size={16} /> Back to Test Yourself</button>
       <section className={styles.resultHero}><div className={styles.resultIcon}><Trophy size={28} /></div><span className={styles.eyebrow}>EXAMINATION COMPLETE</span><h1>{result.score} <small>/ {result.maxScore}</small></h1><p>{result.accuracy}% accuracy · {result.correctCount} correct out of {result.totalCount} · {Math.ceil((result.timeTakenSeconds ?? 0) / 60)} min taken</p></section>
       <section className={styles.reviewList}><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>ANSWER REVIEW</span><h2>Learn from every question</h2></div></div>
         {result.review.map((item, i) => <article className={styles.reviewCard} key={item.id}><div className={styles.reviewHeading}><span>Q{i + 1}</span><strong>{item.question}</strong><b data-correct={item.isCorrect}>{item.isCorrect ? 'Correct' : 'Review'}</b></div><p><strong>Your answer:</strong> {Array.isArray(item.studentAnswer) ? item.studentAnswer.join(', ') : String(item.studentAnswer ?? 'Not answered')}</p><p><strong>Correct answer:</strong> {Array.isArray(item.correctAnswer) ? item.correctAnswer.join(', ') : String(item.correctAnswer)}</p><p><strong>Marks:</strong> {item.earned} / {item.marks}</p>{item.options?.length ? <p><strong>Options:</strong> {item.options.join(' · ')}</p> : null}{item.rubric && Array.isArray(item.rubric.criteria) ? <p><strong>Grading rubric:</strong> {(item.rubric.criteria as string[]).join(' · ')}</p> : null}<p className={styles.explanation}>{item.explanation}</p></article>)}
       </section><div className={styles.heroActions}><button className={styles.primaryButton} onClick={retakeTest}><RotateCcw size={16} /> Retake this test</button><button className={styles.secondaryButton} onClick={() => { setActiveModule('ai'); setSession(null); setResult(null); }}>Create another test <ArrowRight size={17} /></button></div>
-    </div></main>;
+    </div></section>;
   }
 
   const startModule = (id: string) => {
@@ -293,7 +350,7 @@ export function TestYourself() {
   };
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <div className={styles.content}>
         <header className={styles.hero}>
           <div className={styles.heroCopy}><span className={styles.eyebrow}><span className={styles.liveDot} /> YOUR PERSONAL EXAM SPACE</span>
@@ -355,6 +412,6 @@ export function TestYourself() {
 
         <section className={styles.bottomInfo}><div><span className={styles.infoIcon}><CircleHelp size={18} /></span><div><strong>Don’t see your subject or topic?</strong><p>Enter a custom subject, chapter or topic above. The catalog is expandable and administrators can add more verified content.</p></div></div></section>
       </div>
-    </main>
+    </section>
   );
 }

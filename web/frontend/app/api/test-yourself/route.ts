@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
 import { cleanText, isQuestionTypeArray, isRecord, publicSnapshot } from '../../../src/server/test-yourself';
+import { createPathsAdminClient } from '../../../src/server/paths-admin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,31 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'Sign in before starting a test.' }, { status: 401 });
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = await request.json();
+    const maxBodyBytes = 16_384;
+    const declaredLength = Number(request.headers.get('content-length'));
+    if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) {
+      return NextResponse.json({ error: 'Test configuration is too large.' }, { status: 413 });
+    }
+
+    const reader = request.body?.getReader();
+    if (!reader) throw new Error('empty');
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBodyBytes) {
+        await reader.cancel();
+        return NextResponse.json({ error: 'Test configuration is too large.' }, { status: 413 });
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    const rawBody = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const parsed: unknown = JSON.parse(rawBody);
     if (!isRecord(parsed)) throw new Error('invalid');
     body = parsed;
   } catch {
@@ -73,6 +98,12 @@ export async function POST(request: NextRequest) {
     });
     if (error) {
       if (error.code === 'P0002') return NextResponse.json({ error: error.message || 'Not enough approved questions. No AI replacements are generated.' }, { status: 409 });
+      if (error.code === 'P0001' && /active verified tests/i.test(error.message)) {
+        return NextResponse.json({ error: 'You already have the maximum number of active tests. Finish one or wait for it to expire.' }, { status: 409 });
+      }
+      if (error.code === 'P0001' && /creation limit reached/i.test(error.message)) {
+        return NextResponse.json({ error: 'Your verified test creation limit has been reached. Please try again later.' }, { status: 429 });
+      }
       return NextResponse.json({ error: 'The verified question bank could not start this test.' }, { status: 503 });
     }
     if (!isRecord(data) || !isRecord(data.session) || !Array.isArray(data.questions)) return NextResponse.json({ error: 'The question bank returned an invalid test.' }, { status: 503 });
@@ -143,7 +174,7 @@ export async function POST(request: NextRequest) {
     ].join('\n');
     const result = await brain.processTurn({
       version: '1', sessionId: session.sessionId, message: requestText,
-      principal, signal: request.signal,
+      principal, signal: request.signal, productContext: 'test-yourself',
     } as Parameters<typeof brain.processTurn>[0]);
     const parsed = parseModelJson(result.response.text);
     const questions = validateGeneratedQuestions(parsed, count, allowedTypes, difficulty);
@@ -160,8 +191,15 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const { data: created, error: createError } = await auth.supabase.rpc('create_nerdlyy_ai_test_session', {
-    p_config: config, p_snapshot: snapshot, p_duration_seconds: durationMinutes * 60,
+  // Only the trusted server may persist AI-generated question snapshots.
+  // The public RPC is revoked for learner JWTs; ownership is passed explicitly
+  // to a service-role-only function after the request user is authenticated.
+  const admin = createPathsAdminClient();
+  const { data: created, error: createError } = await admin.rpc('create_nerdlyy_ai_test_session_for_user', {
+    p_user_id: auth.user.id,
+    p_config: config,
+    p_snapshot: snapshot,
+    p_duration_seconds: durationMinutes * 60,
   });
   if (createError || !isRecord(created)) return NextResponse.json({ error: 'The examination could not be saved. Please retry.' }, { status: 503 });
   return NextResponse.json({ session: created, config, questions: publicSnapshot(snapshot) }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });

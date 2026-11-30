@@ -17,9 +17,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: 'Invalid submission.' }, { status: 400 });
   }
   const { data, error } = await auth.supabase.rpc('submit_nerdlyy_test', { p_session_id: sessionId, p_answers: body.answers });
-  if (error) {
-    const expired = error.code === 'P0001';
-    return NextResponse.json({ error: expired ? 'Time expired. Your test has been closed.' : 'Your test could not be submitted.' }, { status: expired ? 409 : 503 });
+  if (error) return NextResponse.json({ error: 'Your test could not be submitted.' }, { status: 503 });
+  if (isRecord(data) && data.status === 'expired') {
+    return NextResponse.json({ code: 'TEST_EXPIRED', error: 'Time expired. This attempt has been closed without a grade.' }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } });
   }
   return NextResponse.json({ result: data }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

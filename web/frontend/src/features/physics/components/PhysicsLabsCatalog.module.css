@@ -99,3 +99,8 @@
 }
 :global(html[data-theme='dark']) .threeDTag { color:#a8c9fa; }
 :global(html[data-theme='dark']) .cardTop .completedStatus { color:#9cd8b3; }
+
+:global(html[data-theme='dark']) .hero { border-color: #2b4059; background: linear-gradient(120deg, #172a42, #122238 70%, #2a202b); }
+:global(html[data-theme='dark']) .search { border-color: #344961; background: #0c1929; }
+:global(html[data-theme='dark']) .search input { color: #dbe7f5; }
+:global(html[data-theme='dark']) .cardTop .pendingStatus { color: #91a5bd; }

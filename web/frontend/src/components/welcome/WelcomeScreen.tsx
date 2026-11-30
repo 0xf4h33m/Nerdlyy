@@ -175,7 +175,7 @@ export function WelcomeScreen() {
         </div>
       </header>
 
-      <main className={styles.stage}>
+      <div className={styles.stage}>
         <div className={styles.content}>
           <div className={styles.visualSpacer} aria-hidden="true">
             <div className={styles.orbitSystem}>
@@ -199,13 +199,13 @@ export function WelcomeScreen() {
               <span className={cx(styles.spark, styles.sparkFour)} />
             </div>
           </div>
-          <p className={styles.kicker}><span className={styles.kickerDot} /> A NEW WAY TO LEARN</p>
+          <p className={styles.kicker}><span className={styles.kickerDot} /> A WORLD BUILT AROUND CURIOSITY</p>
           <h1 id="welcome-title" className={styles.title}>
-            <span className={styles.titleLine}>Make room for</span>
-            <span className={styles.titleLine}><span className={styles.titleAccent}>curiosity.</span></span>
+            <span className={styles.titleLine}>Ideas are</span>
+            <span className={styles.titleLine}><span className={styles.titleAccent}>just the beginning.</span></span>
           </h1>
           <p id="welcome-lede" className={styles.lede}>
-            Explore big ideas, build real understanding, and move at your own pace. Your next discovery starts here.
+            Learn something new. Try it for yourself. Make something real. Find your people along the way.
           </p>
           <div className={styles.actions}>
             <Button
@@ -217,16 +217,8 @@ export function WelcomeScreen() {
               Enter Nerdlyy
             </Button>
           </div>
-          <div className={styles.principles} aria-label="Explore, understand, create">
-            <span>Explore</span>
-            <i />
-            <span>Understand</span>
-            <i />
-            <span>Create</span>
-          </div>
         </div>
-      </main>
-      <div className={styles.bottomNote} aria-hidden="true">A little more curious. A lot more capable.</div>
+      </div>
     </div>
   );
 }

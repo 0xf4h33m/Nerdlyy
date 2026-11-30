@@ -13,19 +13,18 @@ export function Hero() {
         <div className={styles.copy}>
           <p className={styles.eyebrow}>
             <span className={styles.dot} aria-hidden="true" />
-            Nerdlyy — meet Teacher, your teaching companion
+            A different kind of learning space
           </p>
 
           <h1 id="hero-title" className={styles.title}>
-            <span className={styles.line}>A classroom that</span>
+            <span className={styles.line}>The moment it clicks,</span>
             <span className={styles.line}>
-              <span className={styles.accent}>answers</span> back.
+              <span className={styles.accent}>everything opens up.</span>
             </span>
           </h1>
 
           <p className={styles.lede}>
-            Teacher teaches through conversation — listening, explaining, and working through the
-            idea on the board until it lands.
+            Meet Teacher, then take the idea further: explore a concept, test it in a lab, build with code, and share what you discover.
           </p>
 
           <div className={styles.actions}>
@@ -38,9 +37,9 @@ export function Hero() {
           </div>
 
           <ul className={styles.meta} aria-label="Teaching approach">
-            <li>Voice-first</li>
-            <li>Wall-sized board</li>
-            <li>One-to-one</li>
+            <li>Learn by exploring</li>
+            <li>Build by doing</li>
+            <li>Grow together</li>
           </ul>
         </div>
 

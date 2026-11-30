@@ -98,3 +98,29 @@
     linear-gradient(120deg, rgba(19, 36, 58, 0.9), rgba(14, 29, 48, 0.92)),
     var(--asset-learning-dark);
 }
+
+:global(html[data-theme='dark']) .functionBar select,
+:global(html[data-theme='dark']) .field input,
+:global(html[data-theme='dark']) .field textarea { border-color: #344961; background: #0c1929; color: #dbe7f5; color-scheme: dark; }
+:global(html[data-theme='dark']) .field input::placeholder,
+:global(html[data-theme='dark']) .field textarea::placeholder { color: #8194aa; }
+:global(html[data-theme='dark']) .chartWrap { background: #f7f9fc; }
+:global(html[data-theme='dark']) .features dt { color: #91a5bd; }
+:global(html[data-theme='dark']) .features dd { color: #dbe7f5; }
+
+/* Keep the experiment header focused; avoid the oversized graph-paper backdrop. */
+.hero {
+  background-color: #f4f7fc;
+  background-image:
+    radial-gradient(ellipse at 90% 12%, rgba(255, 107, 80, 0.12), transparent 32%),
+    radial-gradient(ellipse at 76% 100%, rgba(86, 139, 207, 0.16), transparent 42%),
+    linear-gradient(118deg, #fbfcfe 0%, #edf3fb 62%, #f7f4f1 100%);
+  background-size: auto;
+}
+:global(html[data-theme='dark']) .hero {
+  background-color: #14243a;
+  background-image:
+    radial-gradient(ellipse at 90% 12%, rgba(255, 107, 80, 0.1), transparent 32%),
+    radial-gradient(ellipse at 76% 100%, rgba(103, 153, 218, 0.15), transparent 42%),
+    linear-gradient(118deg, #172a42 0%, #122238 62%, #1d2939 100%);
+}

@@ -295,7 +295,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
         </div>
         <div className={styles.sidebarFooter}><button onClick={signOut} type="button"><LogOut size={16} /> Sign out</button></div>
       </aside>
-      <main className={styles.workroom}>
+      <section className={styles.workroom}>
         <header className={styles.topbar}><div><span className={styles.eyebrow}>Teacher · PERSONAL CLASSROOM</span><h1>Let’s learn something.</h1></div><Link href="/dashboard" className={styles.progressLink}>Learning progress <ArrowUp size={14} /></Link></header>
         <section className={studioStyles.stage} aria-label="Nerdlyy 3D teaching room">
           <ModelViewer
@@ -334,7 +334,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
             <div className={styles.roomNote}><span className={styles.roomLight} /> SESSION SAVES AS YOU LEARN</div>
           </aside>
         </div>
-      </main>
+      </section>
     </div>
   );
 }

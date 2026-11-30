@@ -14,6 +14,7 @@ import {
 } from '@nerdlyy/brain';
 import type { BrainDb } from './brain-repositories';
 import { createSupabaseBrainRepositories } from './brain-repositories';
+import { createPathsAdminClient } from './paths-admin';
 
 const brainLogger: Logger = {
   debug(fields, message) {
@@ -133,7 +134,7 @@ export function createNerdlyyBrain(
   }
   if (!db && !options.ephemeralStorage) throw new Error('An authenticated Supabase client or request-scoped memory store is required.');
   const events: EventPublisher = { publish: async (event) => publish?.(event) };
-  const repositories = db ? createSupabaseBrainRepositories(db) : createMemoryRepositories();
+  const repositories = db ? createSupabaseBrainRepositories(db, createPathsAdminClient()) : createMemoryRepositories();
 
   return createBrain({
     modelProvider: providerAdapter,

@@ -8,16 +8,19 @@ import styles from './LeaderboardPage.module.css';
 interface Leader {
   rank: number;
   physicsRank?: number;
+  mathRank?: number;
   csRank?: number;
   name: string;
   avatar?: string | null;
-  csSolved: number;
-  labs: number;
-  physicsLessons: number;
-  csLessons: number;
+  physicsTests: number;
+  mathTests: number;
+  csTests: number;
+  totalTests: number;
   physicsScore: number;
+  mathScore: number;
   csScore: number;
   score: number;
+  averageScore: number;
   xp: number;
   isMe: boolean;
 }
@@ -31,16 +34,17 @@ interface LeaderboardData {
   totalActive: number;
   leaders: Leader[];
   physicsLeaders: Leader[];
+  mathLeaders: Leader[];
   csLeaders: Leader[];
   me: Leader | null;
   error?: string;
 }
 
-type BoardTab = 'overall' | 'physics' | 'computer';
+type BoardTab = 'overall' | 'physics' | 'mathematics' | 'computer';
 
 const EMPTY: LeaderboardData = {
   ok: false, signedIn: false, myOptIn: false, optinSupported: false, xpActive: false,
-  totalActive: 0, leaders: [], physicsLeaders: [], csLeaders: [], me: null,
+  totalActive: 0, leaders: [], physicsLeaders: [], mathLeaders: [], csLeaders: [], me: null,
 };
 
 export default function LeaderboardPage() {
@@ -52,6 +56,7 @@ export default function LeaderboardPage() {
 
   const leaders = useMemo(() => {
     if (tab === 'physics') return data.physicsLeaders ?? [];
+    if (tab === 'mathematics') return data.mathLeaders ?? [];
     if (tab === 'computer') return data.csLeaders ?? [];
     return data.leaders ?? [];
   }, [data, tab]);
@@ -118,11 +123,11 @@ export default function LeaderboardPage() {
           <div>
             <p className={styles.eyebrow}>Nerdlyy community</p>
             <h1>Learning, measured by progress.</h1>
-            <p>Public rankings include only students who explicitly opt in. Physics and Computer Science scores are calculated from verified learning activity, not from client-submitted Arena claims.</p>
+            <p>Public rankings include only students who explicitly opt in. Scores come from submitted, server-graded Physics, Mathematics and Computer Science assessments. Browser-reported progress and unjudged Arena submissions do not count.</p>
             <div className={styles.metrics}>
-              <div><strong>{data.totalActive}</strong><span>Opted-in learners</span></div>
+              <div><strong>{data.totalActive}</strong><span>Ranked learners</span></div>
               <div><strong>{data.me?.rank ? '#' + data.me.rank : '—'}</strong><span>Your overall rank</span></div>
-              <div><strong>{data.me?.score ?? 0}</strong><span>Your score</span></div>
+              <div><strong>{data.me?.averageScore ?? 0}%</strong><span>Your average</span></div>
             </div>
           </div>
           <div className={styles.heroIcon}><Trophy size={46} strokeWidth={1.3} /></div>
@@ -133,6 +138,7 @@ export default function LeaderboardPage() {
             <div className={styles.tabs} role="tablist" aria-label="Leaderboard category">
               <button type="button" role="tab" aria-selected={tab === 'overall'} className={tab === 'overall' ? styles.tabActive : styles.tab} onClick={() => setTab('overall')}>Overall</button>
               <button type="button" role="tab" aria-selected={tab === 'physics'} className={tab === 'physics' ? styles.tabActive : styles.tab} onClick={() => setTab('physics')}>Physics</button>
+              <button type="button" role="tab" aria-selected={tab === 'mathematics'} className={tab === 'mathematics' ? styles.tabActive : styles.tab} onClick={() => setTab('mathematics')}>Mathematics</button>
               <button type="button" role="tab" aria-selected={tab === 'computer'} className={tab === 'computer' ? styles.tabActive : styles.tab} onClick={() => setTab('computer')}>Computer Science</button>
             </div>
             <Button variant="secondary" size="md" icon={<RefreshCw size={15} />} onClick={() => void load()} disabled={loading}>Refresh</Button>
@@ -152,15 +158,14 @@ export default function LeaderboardPage() {
             <div className={styles.tableWrap}>
               {leaders.length ? (
                 <table>
-                  <thead><tr><th>Rank</th><th>Student</th><th>Lessons</th><th>Labs / solved</th><th>Score</th></tr></thead>
+                  <thead><tr><th>Rank</th><th>Student</th><th>Verified tests</th><th>Average score</th></tr></thead>
                   <tbody>
                     {leaders.map((leader, index) => (
                       <tr key={leader.name + '-' + leader.rank} className={leader.isMe ? styles.meRow : ''}>
-                        <td><span className={styles.rank}>{tab === 'physics' ? leader.physicsRank ?? index + 1 : tab === 'computer' ? leader.csRank ?? index + 1 : leader.rank ?? index + 1}</span></td>
-                        <td><div className={styles.student}>{index < 3 ? <span className={styles.medal}>{index === 0 ? <Crown size={15} /> : <Medal size={15} />}</span> : null}<strong>{leader.name}{leader.isMe ? ' · You' : ''}</strong></div></td>
-                        <td>{tab === 'physics' ? leader.physicsLessons : tab === 'computer' ? leader.csLessons : leader.physicsLessons + leader.csLessons}</td>
-                        <td>{tab === 'physics' ? leader.labs : tab === 'computer' ? leader.csSolved : leader.labs + leader.csSolved}</td>
-                        <td><strong className={styles.score}>{tab === 'physics' ? leader.physicsScore : tab === 'computer' ? leader.csScore : leader.score}</strong></td>
+                        <td><span className={styles.rank}>{tab === 'physics' ? leader.physicsRank ?? index + 1 : tab === 'mathematics' ? leader.mathRank ?? index + 1 : tab === 'computer' ? leader.csRank ?? index + 1 : leader.rank ?? index + 1}</span></td>
+                        <td><div className={styles.student}>{leader.avatar ? <img className={styles.studentAvatar} src={leader.avatar} alt="" loading="lazy" referrerPolicy="no-referrer" /> : null}{index < 3 ? <span className={styles.medal}>{index === 0 ? <Crown size={15} /> : <Medal size={15} />}</span> : null}<strong>{leader.name}{leader.isMe ? ' · You' : ''}</strong></div></td>
+                        <td>{tab === 'physics' ? leader.physicsTests : tab === 'mathematics' ? leader.mathTests : tab === 'computer' ? leader.csTests : leader.totalTests}</td>
+                        <td><strong className={styles.score}>{tab === 'physics' ? leader.physicsScore : tab === 'mathematics' ? leader.mathScore : tab === 'computer' ? leader.csScore : leader.averageScore}%</strong></td>
                       </tr>
                     ))}
                   </tbody>
@@ -169,12 +174,12 @@ export default function LeaderboardPage() {
                 <div className={styles.empty}>
                   <Trophy size={28} />
                   <h2>No public rankings yet</h2>
-                  <p>Learning activity appears here when students opt in to share their progress.</p>
+                  <p>Verified assessment results appear here when students complete a Physics, Mathematics or Computer Science test and opt in to share their ranking.</p>
                 </div>
               )}
             </div>
           )}
-          <p className={styles.footnote}>Only opted-in learners are listed. XP is not active for this leaderboard; rankings use lesson completions, lab completions and solved Computer Science challenges.</p>
+          <p className={styles.footnote}>Only opted-in learners with at least one submitted, server-graded assessment are ranked. Subject scores are weighted averages across verified test points. XP, browser-only lesson/lab claims and unjudged Arena submissions are excluded.</p>
         </section>
       </div>
     </div>

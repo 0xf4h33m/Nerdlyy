@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   Accessibility,
   ArrowLeft,
   ArrowUpRight,
   BookOpen,
+  Brain,
   Camera,
   Code2,
   Monitor,
@@ -55,10 +56,30 @@ type Preferences = {
   roomDefaultPov: RoomPov;
 };
 
+type AiMemoryItem = {
+  observation_id: string;
+  kind: string;
+  value: unknown;
+  category: string;
+  scope_type: string;
+  scope_id: string | null;
+  status: string;
+  updated_at: string;
+};
+
+function memoryScopeLabel(item: AiMemoryItem): string {
+  if (item.value && typeof item.value === 'object' && !Array.isArray(item.value)) {
+    const label = (item.value as Record<string, unknown>).scopeLabel;
+    if (typeof label === 'string' && label.trim()) return label.trim();
+  }
+  return item.scope_type.replaceAll('_', ' ');
+}
+
 type SettingsPageProps = {
   email: string;
   memberSince: string;
   displayName: string;
+  avatarUrl: string | null;
   gradeLevel: string;
   preferredLanguage: string;
 };
@@ -161,6 +182,7 @@ export function SettingsPage({
   email,
   memberSince,
   displayName,
+  avatarUrl,
   gradeLevel,
   preferredLanguage,
 }: SettingsPageProps) {
@@ -178,6 +200,34 @@ export function SettingsPage({
     ideTimeoutMs, ideExplorerOpen, ideTerminalOpen, roomDefaultPov,
   };
   const [saveMessage, setSaveMessage] = useState('');
+  const [aiMemoryPreferences, setAiMemoryPreferences] = useState<Record<string, unknown>>({ memoryEnabled: true, inferredMemoryEnabled: true });
+  const [aiMemories, setAiMemories] = useState<AiMemoryItem[]>([]);
+  const [aiMemoryDrafts, setAiMemoryDrafts] = useState<Record<string, string>>({});
+  const [aiMemoryLoading, setAiMemoryLoading] = useState(true);
+  const [aiMemoryBusy, setAiMemoryBusy] = useState(false);
+  const [aiMemoryMessage, setAiMemoryMessage] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/ai-memory', { cache: 'no-store' }).then(async (response) => {
+      const data: unknown = await response.json();
+      if (!response.ok || !data || typeof data !== 'object') throw new Error('Could not load AI memory.');
+      const payload = data as { preferences?: Record<string, unknown>; memories?: AiMemoryItem[] };
+      if (!active) return;
+      setAiMemoryPreferences({ memoryEnabled: true, inferredMemoryEnabled: true, ...(payload.preferences ?? {}) });
+      const memories = Array.isArray(payload.memories) ? payload.memories : [];
+      setAiMemories(memories);
+      setAiMemoryDrafts(Object.fromEntries(memories.map((item) => {
+        const value = item.value && typeof item.value === 'object' && 'summary' in item.value
+          ? String((item.value as { summary?: unknown }).summary ?? '')
+          : typeof item.value === 'string' ? item.value : JSON.stringify(item.value, null, 2);
+        return [item.observation_id, value];
+      })));
+    }).catch((error: unknown) => {
+      if (active) setAiMemoryMessage(error instanceof Error ? error.message : 'Could not load AI memory.');
+    }).finally(() => { if (active) setAiMemoryLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const updatePreference = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
     const saved = saveUserPreference(STORAGE_KEYS[key], value);
@@ -186,6 +236,65 @@ export function SettingsPage({
       applyGlobalPreferences(next);
     }
     setSaveMessage(saved ? 'Saved on this device' : 'Storage is unavailable. This change may last only for this visit.');
+  };
+
+  const saveAiMemoryPreferences = async () => {
+    setAiMemoryBusy(true);
+    setAiMemoryMessage('Saving your AI preferences…');
+    try {
+      const response = await fetch('/api/ai-memory', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preferences: aiMemoryPreferences }),
+      });
+      const data = await response.json() as { error?: string; preferences?: Record<string, unknown> };
+      if (!response.ok) throw new Error(data.error || 'Could not save preferences.');
+      setAiMemoryPreferences({ memoryEnabled: true, inferredMemoryEnabled: true, ...(data.preferences ?? {}) });
+      setAiMemoryMessage('AI preferences saved to your Nerdlyy account.');
+    } catch (error) {
+      setAiMemoryMessage(error instanceof Error ? error.message : 'Could not save preferences.');
+    } finally { setAiMemoryBusy(false); }
+  };
+
+  const saveAiMemoryItem = async (item: AiMemoryItem) => {
+    const draft = aiMemoryDrafts[item.observation_id] ?? '';
+    let value: unknown = draft;
+    if (item.value && typeof item.value === 'object' && 'summary' in item.value) value = { ...(item.value as Record<string, unknown>), summary: draft };
+    else if (typeof item.value !== 'string') {
+      try { value = JSON.parse(draft) as unknown; } catch { setAiMemoryMessage('This memory needs valid JSON to save.'); return; }
+    }
+    setAiMemoryBusy(true);
+    try {
+      const response = await fetch('/api/ai-memory', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ observationId: item.observation_id, value }) });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not update memory.');
+      setAiMemories((items) => items.map((current) => current.observation_id === item.observation_id ? { ...current, value } : current));
+      setAiMemoryMessage('Memory updated.');
+    } catch (error) { setAiMemoryMessage(error instanceof Error ? error.message : 'Could not update memory.'); }
+    finally { setAiMemoryBusy(false); }
+  };
+
+  const deleteAiMemory = async (observationId: string) => {
+    setAiMemoryBusy(true);
+    try {
+      const response = await fetch('/api/ai-memory', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ observationId }) });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not delete memory.');
+      setAiMemories((items) => items.filter((item) => item.observation_id !== observationId));
+      setAiMemoryMessage('Memory deleted.');
+    } catch (error) { setAiMemoryMessage(error instanceof Error ? error.message : 'Could not delete memory.'); }
+    finally { setAiMemoryBusy(false); }
+  };
+
+  const clearConversationMemories = async () => {
+    setAiMemoryBusy(true);
+    try {
+      const response = await fetch('/api/ai-memory', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clearConversationMemories: true }) });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not clear conversation memories.');
+      setAiMemories((items) => items.filter((item) => item.category !== 'conversation'));
+      setAiMemoryMessage('Conversation summaries cleared. Your preferences, project memories and learning evidence remain.');
+    } catch (error) { setAiMemoryMessage(error instanceof Error ? error.message : 'Could not clear conversation memories.'); }
+    finally { setAiMemoryBusy(false); }
   };
 
   const resetPreferences = () => {
@@ -205,7 +314,7 @@ export function SettingsPage({
   };
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <div className={styles.shell}>
         <header className={styles.header}>
           <Link href="/dashboard" className={styles.backLink}>
@@ -231,6 +340,7 @@ export function SettingsPage({
             <a href="#appearance"><Monitor size={16} /> Appearance</a>
             <a href="#accessibility"><Accessibility size={16} /> Accessibility</a>
             <a href="#learning"><BookOpen size={16} /> Learning</a>
+            <a href="#ai-memory"><Brain size={16} /> My AI Memory</a>
             <a href="#python-ide"><Code2 size={16} /> Python IDE</a>
             <a href="#classroom"><Camera size={16} /> Classroom</a>
             <a href="#account"><ShieldCheck size={16} /> Account & security</a>
@@ -289,6 +399,69 @@ export function SettingsPage({
                 <div className={styles.profileLine}><span>Preferred lesson language</span><strong>{preferredLanguage || 'Follow browser language'}</strong></div>
                 <Link href="/profile" className={styles.inlineLink}>Edit learning profile <ArrowUpRight size={15} /></Link>
               </div>
+            </section>
+
+            <section id="ai-memory" className={styles.section}>
+              <div className={styles.sectionHeading}>
+                <span className={styles.sectionIcon}><Brain size={18} /></span>
+                <div><h2>My AI Memory</h2><p>Control what NOVA and Nerdlyy Brain remember between conversations.</p></div>
+              </div>
+              <div className={styles.rows}>
+                <div className={styles.settingRow}>
+                  <div className={styles.settingCopy}><strong>Persistent memory</strong><span>Use saved preferences, learning context and relevant project summaries in new chats.</span></div>
+                  <Switch checked={aiMemoryPreferences.memoryEnabled !== false} onChange={(value) => setAiMemoryPreferences((current) => ({ ...current, memoryEnabled: value }))} label="Enable persistent AI memory" />
+                </div>
+                <div className={styles.settingRow}>
+                  <div className={styles.settingCopy}><strong>Inferred conversation memory</strong><span>Allow the Brain to maintain concise summaries and inferred context. Explicit preferences remain separate.</span></div>
+                  <Switch checked={aiMemoryPreferences.inferredMemoryEnabled !== false} onChange={(value) => setAiMemoryPreferences((current) => ({ ...current, inferredMemoryEnabled: value }))} label="Allow inferred AI memory" />
+                </div>
+                <div className={styles.settingRow}>
+                  <div className={styles.settingCopy}><strong>Preferred AI language</strong><span>Used across supported AI experiences unless you ask for another language.</span></div>
+                  <label className={styles.controlLabel}><span className={styles.visuallyHidden}>Preferred AI language</span>
+                    <select value={String(aiMemoryPreferences.language ?? preferredLanguage ?? 'English')} onChange={(event) => setAiMemoryPreferences((current) => ({ ...current, language: event.target.value }))}>
+                      {['English', 'Urdu', 'Arabic', 'Hindi', 'Spanish', 'French', 'German', 'Chinese', 'Japanese'].map((language) => <option key={language} value={language}>{language}</option>)}
+                    </select>
+                  </label>
+                </div>
+                {([['tone', 'Communication tone', ['casual', 'balanced', 'formal']], ['responseLength', 'Response length', ['short', 'balanced', 'detailed']], ['explanationDepth', 'Explanation depth', ['simple', 'balanced', 'advanced']], ['technicalTerminology', 'Technical terminology', ['avoid', 'balanced', 'technical']], ['examples', 'Examples and analogies', ['frequent', 'when-useful', 'minimal']], ['formatting', 'Preferred formatting', ['structured', 'prose', 'bullets']]] as const).map(([key, label, values]) => (
+                  <div className={styles.settingRow} key={key}>
+                    <div className={styles.settingCopy}><strong>{label}</strong><span>Saved as an explicit preference for future AI conversations.</span></div>
+                    <label className={styles.controlLabel}><span className={styles.visuallyHidden}>{label}</span>
+                      <select value={String(aiMemoryPreferences[key] ?? 'balanced')} onChange={(event) => setAiMemoryPreferences((current) => ({ ...current, [key]: event.target.value }))}>
+                        {values.map((value) => <option key={value} value={value}>{value.replaceAll('-', ' ')}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                ))}
+                <div className={styles.settingRow}>
+                  <div className={styles.settingCopy}><strong>Step-by-step explanations</strong><span>Prefer guided steps when learning or solving a problem.</span></div>
+                  <Switch checked={aiMemoryPreferences.stepByStep === true} onChange={(value) => setAiMemoryPreferences((current) => ({ ...current, stepByStep: value }))} label="Prefer step-by-step explanations" />
+                </div>
+                <div className={styles.memoryActions}>
+                  <button type="button" className={styles.secondaryAction} disabled={aiMemoryBusy} onClick={() => void saveAiMemoryPreferences()}>Save AI preferences</button>
+                  <span className={styles.note}>Latest instructions in a chat can override these preferences for that turn only.</span>
+                </div>
+              </div>
+              <div className={styles.memoryListHeading}><strong>Saved memories</strong><span>{aiMemoryLoading ? 'Loading…' : `${aiMemories.length} items`}</span></div>
+              {aiMemoryLoading ? <p className={styles.note}>Loading your private AI memory…</p> : aiMemories.length === 0 ? <p className={styles.note}>No saved conversation or project memories yet. As you use Nerdlyy, useful summaries may appear here when inferred memory is enabled.</p> : (
+                <div className={styles.memoryList}>
+                  {aiMemories.map((item) => (
+                    <article className={styles.memoryItem} key={item.observation_id}>
+                      <div className={styles.memoryItemMeta}><strong>{item.category.replaceAll('_', ' ')}</strong><span>{memoryScopeLabel(item)} · {item.status}</span></div>
+                      <textarea aria-label="Edit saved memory" value={aiMemoryDrafts[item.observation_id] ?? ''} onChange={(event) => setAiMemoryDrafts((current) => ({ ...current, [item.observation_id]: event.target.value }))} rows={3} />
+                      <div className={styles.memoryItemActions}>
+                        <button type="button" className={styles.secondaryAction} disabled={aiMemoryBusy} aria-label={`Save ${item.category.replaceAll('_', ' ')} memory`} onClick={() => void saveAiMemoryItem(item)}>Save edit</button>
+                        <button type="button" className={styles.memoryDelete} disabled={aiMemoryBusy} aria-label={`Delete ${item.category.replaceAll('_', ' ')} memory`} onClick={() => void deleteAiMemory(item.observation_id)}>Delete</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+              <div className={styles.memoryActions}>
+                <button type="button" className={styles.memoryDelete} disabled={aiMemoryBusy || !aiMemories.some((item) => item.category === 'conversation')} onClick={() => void clearConversationMemories()}>Clear conversation memories</button>
+                <span className={styles.note}>Project memories and learning evidence are kept when conversation summaries are cleared.</span>
+              </div>
+              {aiMemoryMessage ? <p className={styles.memoryStatus} role="status">{aiMemoryMessage}</p> : null}
             </section>
 
             <section id="python-ide" className={styles.section}>
@@ -364,7 +537,7 @@ export function SettingsPage({
               </div>
               <div className={styles.accountCard}>
                 <div className={styles.accountIdentity}>
-                  <span className={styles.accountAvatar}><UserRound size={20} /></span>
+                  <span className={styles.accountAvatar}>{avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : <UserRound size={20} />}</span>
                   <div><strong>{email}</strong><span>Signed in to Nerdlyy{memberSince ? ' · Member since ' + memberSince : ''}</span></div>
                 </div>
                 <div className={styles.accountActions}>
@@ -393,6 +566,6 @@ export function SettingsPage({
           </div>
         </div>
       </div>
-    </main>
+    </section>
   );
 }

@@ -26,7 +26,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
   const address = email || 'Nerdlyy learner';
 
   return (
-    <main className={styles.page} data-accent={profile.accentColor} data-profile-style={profile.profileStyle} data-avatar-shape={profile.avatarShape}>
+    <section className={styles.page} data-accent={profile.accentColor} data-profile-style={profile.profileStyle} data-avatar-shape={profile.avatarShape}>
       <section className={styles.hero} aria-labelledby="profile-title">
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
@@ -141,13 +141,13 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
           </div>
         </div>
       </section>
-    </main>
+    </section>
   );
 }
 
 export function ProfileUnavailable() {
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <div className={styles.unavailable}>
         <img
           className={styles.unavailableMedia}
@@ -166,6 +166,6 @@ export function ProfileUnavailable() {
           Back home <ArrowRight aria-hidden="true" />
         </Link>
       </div>
-    </main>
+    </section>
   );
 }

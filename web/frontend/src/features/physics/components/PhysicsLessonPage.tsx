@@ -92,7 +92,7 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
         </header>
 
         <div className={styles.layout}>
-          <main className={styles.lesson}>
+          <section className={styles.lesson}>
             <section className={styles.section}>
               <div className={styles.sectionHead}><span>01</span><h2>Learning objectives</h2></div>
               <p className={styles.sectionIntro}>By the end of this lesson, you should be able to:</p>
@@ -223,7 +223,7 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
               {previous ? <Link href={'/physics/lessons/' + previous.id}><small>Previous lesson</small><strong>{previous.name}</strong></Link> : <span />}
               {next ? <Link href={'/physics/lessons/' + next.id}><small>Next lesson</small><strong>{next.name}</strong><ArrowRight size={16} /></Link> : <span />}
             </nav>
-          </main>
+          </section>
 
           <aside className={styles.aside}>
             <div className={styles.asideCard}>

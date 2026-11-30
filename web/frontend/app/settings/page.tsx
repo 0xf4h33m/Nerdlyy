@@ -10,12 +10,12 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
   if (!getSupabasePublicEnv()) {
     return (
-      <main style={{ minHeight: '60vh', display: 'grid', placeItems: 'center', padding: '2rem' }}>
+      <section style={{ minHeight: '60vh', display: 'grid', placeItems: 'center', padding: '2rem' }}>
         <div style={{ maxWidth: '32rem', textAlign: 'center' }}>
           <h1>Settings are unavailable</h1>
           <p style={{ marginTop: '.75rem' }}>Account settings need Nerdlyy account services to be configured.</p>
         </div>
-      </main>
+      </section>
     );
   }
 
@@ -26,7 +26,7 @@ export default async function Page() {
 
   const { data: profile, error: profileError } = await supabase
     .from('nerdlyy_profiles')
-    .select('display_name,grade_level,preferred_language')
+    .select('display_name,grade_level,preferred_language,avatar_url')
     .eq('user_id', user.id)
     .maybeSingle();
 
@@ -48,6 +48,7 @@ export default async function Page() {
       email={user.email ?? ''}
       memberSince={memberSince}
       displayName={profile?.display_name ?? metadataName}
+      avatarUrl={profile?.avatar_url || (typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : typeof user.user_metadata?.picture === 'string' ? user.user_metadata.picture : null)}
       gradeLevel={profile?.grade_level ?? ''}
       preferredLanguage={profile?.preferred_language ?? ''}
     />

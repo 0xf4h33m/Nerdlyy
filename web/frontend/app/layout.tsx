@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: '%s | Nerdlyy',
   },
   description:
-    'Learn Physics, Mathematics, and Computer Science through visual lessons, interactive laboratories, and browser-based coding practice.',
+    'Learn, create, compete, and connect with Nerdlyy through interactive lessons, hands-on experiments, coding, Arena challenges, and a community for curious minds.',
   applicationName: 'Nerdlyy',
   verification: { google: 'T_Vd_WgNvWLv-MZGKfHiBa8Pjcg3VBZYA0eXex5OHJY' },
   category: 'education',
@@ -45,14 +45,14 @@ export const metadata: Metadata = {
     siteName: 'Nerdlyy',
     title: 'Nerdlyy | Interactive Learning Platform',
     description:
-      'Learn Physics, Mathematics, and Computer Science through visual lessons, interactive laboratories, and browser-based coding practice.',
+      'Learn, create, compete, and connect with Nerdlyy through interactive lessons, hands-on experiments, coding, Arena challenges, and a community for curious minds.',
     locale: 'en_PK',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Nerdlyy | Interactive Learning Platform',
     description:
-      'Visual lessons, interactive laboratories, and coding practice for Physics, Mathematics, and Computer Science.',
+      'Learn, create, compete, and connect with Nerdlyy through interactive lessons, hands-on experiments, coding, Arena challenges, and a community for curious minds.',
   },
   manifest: '/manifest.webmanifest',
   icons: {

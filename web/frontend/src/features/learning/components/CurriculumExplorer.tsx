@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
-import { plainText, RichText } from '../../../components/ui/RichText';
+import { RichText } from '../../../components/ui/RichText';
+import { plainText } from '../../../components/ui/rich-text-utils';
 import { uiAssets } from '../../../assets/assetRegistry';
 import { isTopicStudied, useStudyProgress, type StudySubject } from '../../progress/studyProgress';
 import styles from './CurriculumExplorer.module.css';
@@ -135,7 +136,7 @@ export function CurriculumExplorer({
             </div>
           </aside>
 
-          <main className={styles.content}>
+          <section className={styles.content}>
             <div className={styles.contentHead}>
               <div>
                 <p className={styles.eyebrow}>Chapter {active?.code ?? active?.num ?? ''}</p>
@@ -187,7 +188,7 @@ export function CurriculumExplorer({
               )}
             </div>
 
-          </main>
+          </section>
         </div>
       </div>
     </div>

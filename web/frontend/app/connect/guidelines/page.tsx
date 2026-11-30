@@ -6,7 +6,7 @@ export const metadata = { title: 'Community Guidelines' };
 
 export default function ConnectGuidelinesPage() {
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <Link href="/connect" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#4779b4', fontSize: 13, fontWeight: 700 }}>
         <ArrowLeft size={16} /> Back to Nerdlyy Connect
       </Link>
@@ -24,6 +24,6 @@ export default function ConnectGuidelinesPage() {
           <section><h2 style={{ color: 'var(--color-navy,#172b45)', fontSize: 19 }}>Moderation limitations</h2><p>Automated moderation is designed to reject abusive content before publication and to fail closed when its service is unavailable or uncertain. Automated systems are not perfect; language coverage and accuracy are evaluated and updated over time.</p></section>
         </div>
       </section>
-    </main>
+    </section>
   );
 }

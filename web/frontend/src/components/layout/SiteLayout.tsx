@@ -46,10 +46,12 @@ function getSiteSurface(pathname: string | null): string {
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const classroomApp = pathname === '/classroom' || pathname === '/dashboard';
-  const immersiveRoom = pathname === '/room' || pathname === '/classroom';
+  // The learning dashboard is a normal site page and must retain the shared
+  // navigation. Only the dedicated classroom experience owns a standalone shell.
+  const standaloneClassroom = pathname === '/classroom';
+  const immersiveRoom = pathname === '/room' || standaloneClassroom;
   const authTransition = pathname === '/auth/complete';
-  const bare = classroomApp || immersiveRoom || authTransition;
+  const bare = standaloneClassroom || immersiveRoom || authTransition;
 
   return (
     <div className={styles.site} style={siteBackgroundVariables}>
@@ -62,7 +64,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       {!bare && <SiteHeader />}
       <main
         id="main"
-        className={immersiveRoom || authTransition ? styles.immersiveMain : classroomApp ? styles.standaloneMain : styles.main}
+        className={immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom ? styles.standaloneMain : styles.main}
         data-site-surface={getSiteSurface(pathname)}
         tabIndex={-1}
       >

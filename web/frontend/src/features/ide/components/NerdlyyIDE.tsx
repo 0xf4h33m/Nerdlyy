@@ -9,6 +9,7 @@ import {
   type FormEvent,
   type CSSProperties,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CheckCircle2,
   Download,
@@ -18,6 +19,7 @@ import {
   Package,
   Play,
   Search,
+  Send,
   SlidersHorizontal,
   Shrink,
   RotateCcw,
@@ -85,11 +87,14 @@ export interface NerdlyyIDEProps {
   sourceKey?: string;
   workspaceLabel?: string;
   runLabel?: string;
+  submitLabel?: string;
   onCodeChange?: (code: string) => void;
   onWorkspaceChange?: (workspace: IDEWorkspace) => void;
   onRunCode?: (code: string, options: IDEExternalRunOptions) => Promise<IDEExternalRunResult>;
+  onSubmitCode?: (code: string, options: IDEExternalRunOptions) => Promise<IDEExternalRunResult>;
   onResetCode?: () => void;
   singleFileMode?: boolean;
+  arenaMode?: boolean;
 }
 
 const OUTPUT_CLASS: Record<OutputTone, string> = {
@@ -204,11 +209,14 @@ export function NerdlyyIDE({
   initialWorkspace,
   sourceKey,
   runLabel = 'Run',
+  submitLabel = 'Submit',
   onCodeChange,
   onWorkspaceChange,
   onRunCode,
+  onSubmitCode,
   onResetCode,
   singleFileMode = false,
+  arenaMode = false,
 }: NerdlyyIDEProps = {}) {
   const embeddedMode = sourceKey !== undefined;
   const showFileNavigation = !singleFileMode;
@@ -309,8 +317,14 @@ export function NerdlyyIDE({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const terminalCommandRef = useRef<HTMLInputElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const [shellElement, setShellElement] = useState<HTMLDivElement | null>(null);
+  const setShellNode = useCallback((node: HTMLDivElement | null) => {
+    shellRef.current = node;
+    setShellElement(node);
+  }, []);
   const terminalDockRef = useRef<HTMLElement | null>(null);
   const terminalResizeActiveRef = useRef(false);
+  const terminalResizeStartRef = useRef<{ pointerY: number; height: number } | null>(null);
 
   useEffect(() => {
     try {
@@ -339,18 +353,23 @@ export function NerdlyyIDE({
 
   useEffect(() => {
     if (embeddedMode) return;
-    try {
-      window.localStorage.setItem(IDE_STORAGE_KEYS.files, JSON.stringify(files));
-      window.localStorage.setItem(IDE_STORAGE_KEYS.activeFileId, activeFile.id);
-      window.localStorage.setItem(IDE_STORAGE_KEYS.openTabIds, JSON.stringify(openTabIds));
-      window.localStorage.setItem(IDE_STORAGE_KEYS.fontSize, String(fontSize));
-      window.localStorage.setItem(IDE_STORAGE_KEYS.wordWrap, String(wordWrap));
-      window.localStorage.setItem(IDE_STORAGE_KEYS.timeoutMs, String(timeoutMs));
-      window.localStorage.setItem('nerdlyy-ide-explorer-open', String(explorerOpen));
-      window.localStorage.setItem('nerdlyy-ide-terminal-open', String(terminalOpen));
-    } catch {
-      // Storage is optional; editing and downloads remain available.
-    }
+    // Coalesce rapid editor updates so serializing a large workspace does not
+    // synchronously block the typing path on every keystroke.
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(IDE_STORAGE_KEYS.files, JSON.stringify(files));
+        window.localStorage.setItem(IDE_STORAGE_KEYS.activeFileId, activeFile.id);
+        window.localStorage.setItem(IDE_STORAGE_KEYS.openTabIds, JSON.stringify(openTabIds));
+        window.localStorage.setItem(IDE_STORAGE_KEYS.fontSize, String(fontSize));
+        window.localStorage.setItem(IDE_STORAGE_KEYS.wordWrap, String(wordWrap));
+        window.localStorage.setItem(IDE_STORAGE_KEYS.timeoutMs, String(timeoutMs));
+        window.localStorage.setItem('nerdlyy-ide-explorer-open', String(explorerOpen));
+        window.localStorage.setItem('nerdlyy-ide-terminal-open', String(terminalOpen));
+      } catch {
+        // Storage is optional; editing and downloads remain available.
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
   }, [files, activeFile.id, openTabIds, fontSize, wordWrap, timeoutMs, explorerOpen, terminalOpen, embeddedMode]);
 
   useEffect(() => {
@@ -402,10 +421,9 @@ export function NerdlyyIDE({
         if (cancelled) return;
         setInteractive(engine.interactiveAvailable());
         setInstalledSpecs(engine.installedSpecs());
+        // Import lightweight engine metadata on mount, but do not spawn the
+        // Pyodide worker until the learner actually runs Python code.
         setEngineVersion(engine.version());
-        if (externalRunEnabled) return;
-        const version = await ensurePythonReady();
-        if (!cancelled) setEngineVersion(version);
       })
       .catch(() => {
         // The status chip and the first Run action surface retryable boot errors.
@@ -413,7 +431,7 @@ export function NerdlyyIDE({
     return () => {
       cancelled = true;
     };
-  }, [externalRunEnabled]);
+  }, []);
 
   useEffect(() => {
     if (inputPrompt !== null) inputRef.current?.focus();
@@ -767,6 +785,39 @@ export function NerdlyyIDE({
     },
     [activeFile.content, activeFile.name, activeFile.stdin, clearConsole, engineState, interactive, timeoutMs, onRunCode, recoverPythonEngine, writeConsole],
   );
+
+  const handleSubmitCode = useCallback(async () => {
+    if (!onSubmitCode || runningRef.current) return;
+    const token = ++runTokenRef.current;
+    runningRef.current = true;
+    setRunning(true);
+    setIsChallengeRun(true);
+    setInputPrompt(null);
+    setTerminalTab('terminal');
+    clearConsole();
+    setTerminalMeta('sending solution for judging…');
+    writeConsole(`$ submit ${activeFile.name}\n`, 'meta');
+    try {
+      const result = await onSubmitCode(activeFile.content, { timeoutMs });
+      if (token !== runTokenRef.current) return;
+      if (result.output) {
+        writeConsole(result.output.endsWith('\n') ? result.output : `${result.output}\n`, result.success ? 'stdout' : 'stderr');
+      }
+      writeConsole(result.success ? '✓ Submission accepted\n' : 'Submission evaluated — review the results above.\n', result.success ? 'ok' : 'warn');
+      setTerminalMeta(result.statusText ?? (result.success ? 'submission accepted' : 'submission evaluated'));
+    } catch (error) {
+      if (token !== runTokenRef.current) return;
+      const message = error instanceof Error ? error.message : String(error);
+      writeConsole(`${message}\n`, 'error');
+      setTerminalMeta('submission failed');
+    } finally {
+      if (token === runTokenRef.current) {
+        runningRef.current = false;
+        setRunning(false);
+        setIsChallengeRun(false);
+      }
+    }
+  }, [activeFile.content, activeFile.name, clearConsole, onSubmitCode, timeoutMs, writeConsole]);
 
   const handleStop = useCallback(() => {
     const wasRunning = runningRef.current || engineState === 'running';
@@ -1209,8 +1260,8 @@ export function NerdlyyIDE({
           </div>
 
           <div
-            ref={shellRef}
-            className={`${styles.ideShell} ${isFullscreen ? styles.ideShellFullscreen : ''}`}
+            ref={setShellNode}
+            className={`${styles.ideShell} ${arenaMode ? styles.ideShellArena : ''} ${isFullscreen ? styles.ideShellFullscreen : ''}`}
             data-studio-shell
             data-ide-theme={ideTheme}
             data-studio-theme={selectedIdeTheme.colorScheme === 'light' ? 'warm-light' : 'obsidian'}
@@ -1243,10 +1294,22 @@ export function NerdlyyIDE({
                   icon={<Play aria-hidden="true" />}
                   onClick={() => void runCode()}
                   disabled={running}
-                  title="Run (Ctrl/Cmd + Enter)"
+                  title="Run code locally without submitting it (Ctrl/Cmd + Enter)"
                 >
                   {runLabel}
                 </Button>
+                {onSubmitCode && (
+                  <Button
+                    size="md"
+                    variant="secondary"
+                    icon={<Send aria-hidden="true" />}
+                    onClick={() => void handleSubmitCode()}
+                    disabled={running}
+                    title="Submit this solution for Arena judging"
+                  >
+                    {running && isChallengeRun ? 'Submitting…' : submitLabel}
+                  </Button>
+                )}
                 {onResetCode && (
                   <Button
                     size="md"
@@ -1573,21 +1636,24 @@ export function NerdlyyIDE({
                 onPointerDown={(event) => {
                   if (event.button !== 0) return;
                   terminalResizeActiveRef.current = true;
+                  terminalResizeStartRef.current = { pointerY: event.clientY, height: terminalHeight };
                   event.currentTarget.setPointerCapture(event.pointerId);
                   event.preventDefault();
                 }}
                 onPointerMove={(event) => {
-                  if (!terminalResizeActiveRef.current || !terminalDockRef.current) return;
-                  const header = terminalDockRef.current.querySelector(`.${styles.terminalHeader}`);
-                  const headerHeight = header instanceof HTMLElement ? header.offsetHeight : 0;
-                  const nextHeight = terminalDockRef.current.getBoundingClientRect().bottom - event.clientY - headerHeight;
-                  setTerminalHeight(Math.max(140, Math.min(500, Math.round(nextHeight))));
+                  const start = terminalResizeStartRef.current;
+                  if (!terminalResizeActiveRef.current || !start) return;
+                  // The separator sits above a bottom-anchored dock: dragging up
+                  // increases the terminal; dragging down gives space back to the editor.
+                  const delta = start.pointerY - event.clientY;
+                  setTerminalHeight(Math.max(140, Math.min(500, Math.round(start.height + delta))));
                 }}
                 onPointerUp={(event) => {
                   terminalResizeActiveRef.current = false;
+                  terminalResizeStartRef.current = null;
                   if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
                 }}
-                onPointerCancel={() => { terminalResizeActiveRef.current = false; }}
+                onPointerCancel={() => { terminalResizeActiveRef.current = false; terminalResizeStartRef.current = null; }}
                 onKeyDown={(event) => {
                   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
                   event.preventDefault();
@@ -1778,7 +1844,7 @@ export function NerdlyyIDE({
                 </form>
               )}
 
-              {terminalTab === 'terminal' && (
+              {!arenaMode && terminalTab === 'terminal' && (
                 <form className={styles.terminalForm} onSubmit={handleTerminalSubmit}>
                   <span className={styles.terminalPrompt} aria-hidden="true">$</span>
                   <input
@@ -1796,7 +1862,7 @@ export function NerdlyyIDE({
               )}
             </section>}
 
-            <div className={styles.statusBar} aria-label="IDE status">
+            {!arenaMode && <div className={styles.statusBar} aria-label="IDE status">
               <span className={styles.statusItem}>
                 <span className={styles.statusDot} data-state={isChallengeRun ? (running ? 'running' : 'ready') : engineState} aria-hidden="true" />
                 {isChallengeRun ? (running ? 'Running tests' : 'Challenge ready') : engineChip}
@@ -1819,9 +1885,9 @@ export function NerdlyyIDE({
               </span>
               <span className={styles.statusItem}>{activeFile.name}</span>
               <span className={styles.statusItem}>{isChallengeRun ? 'Graded challenge' : 'Python 3 · Worker'}</span>
-            </div>
+            </div>}
 
-            <div className={styles.examplesBar}>
+            {!arenaMode && <div className={styles.examplesBar}>
               <span className={styles.examplesLabel}>Examples:</span>
               {IDE_EXAMPLES.map((example) => (
                 <button
@@ -1852,12 +1918,12 @@ export function NerdlyyIDE({
               >
                 Demo cell
               </button>
-            </div>
+            </div>}
           </div>
         </div>
       </section>
 
-      {paletteOpen && (
+      {paletteOpen && shellElement && createPortal((
         <div className={styles.modalOverlay} role="presentation" onClick={() => setPaletteOpen(false)}>
           <section
             className={styles.paletteDialog}
@@ -1962,9 +2028,9 @@ export function NerdlyyIDE({
             </div>
           </section>
         </div>
-      )}
+      ), shellElement)}
 
-      {packagesOpen && (
+      {packagesOpen && shellElement && createPortal((
         <div className={styles.modalOverlay} role="presentation" onClick={() => setPackagesOpen(false)}>
           <div
             className={styles.modal}
@@ -2047,7 +2113,7 @@ export function NerdlyyIDE({
             </p>
           </div>
         </div>
-      )}
+      ), shellElement)}
     </div>
   );
 }

@@ -3172,3 +3172,248 @@
   min-height: 0;
   flex: 1 1 auto;
 }
+
+/* Arena embeds the shared IDE, but intentionally omits standalone workspace chrome. */
+.ideShellArena {
+  display: flex;
+  height: min(780px, 82vh);
+  min-height: 520px;
+  flex-direction: column;
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.ideShellArena .workspaceGrid,
+.ideShellArena .workspaceGridExplorerClosed {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.ideShellArena .editorPane,
+.ideShellArena .editorCanvas,
+.ideShellArena .editorHost {
+  min-height: 0;
+  height: 100%;
+}
+.ideShellArena .terminalDock {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.ideShellArena .terminalBody {
+  flex: 0 0 auto;
+  min-height: 140px;
+  max-height: min(500px, 62vh);
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  .ideShellArena {
+    height: min(720px, 78vh);
+    min-height: 460px;
+  }
+  .ideShellArena .terminalBody {
+    max-height: 48vh;
+  }
+}
+.ideShellArena .terminalForm,
+.ideShellArena .statusBar,
+.ideShellArena .examplesBar {
+  display: none;
+}
+.ideShellArena .terminalDock {
+  border-top: 1px solid var(--color-border-inverse);
+}
+
+/* Command Palette follows the active workbench theme, not the page theme. */
+.ideShell[data-studio-theme='obsidian'] .paletteDialog {
+  border-color: #34465d;
+  background: #111c2b;
+  color: #e5edf8;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .58);
+}
+.ideShell[data-studio-theme='obsidian'] .paletteTopline {
+  border-color: #2c3c51;
+  color: #edf4ff;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteTopline kbd {
+  border-color: #40536b;
+  background: #1d2b3e;
+  color: #b8c8dc;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteInput {
+  border-color: #3b506a;
+  background: #0b1522;
+  color: #edf4ff;
+  caret-color: #8db5f4;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteInput::placeholder {
+  color: #8495aa;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteInput:focus {
+  border-color: #8db5f4;
+  box-shadow: 0 0 0 3px rgba(141,181,244,.17);
+}
+.ideShell[data-studio-theme='obsidian'] .paletteItem,
+.ideShell[data-studio-theme='obsidian'] .paletteItemActive {
+  color: #e2ebf7;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteItem small,
+.ideShell[data-studio-theme='obsidian'] .paletteItemActive small,
+.ideShell[data-studio-theme='obsidian'] .paletteEmpty {
+  color: #9eafc4;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteItem:hover {
+  background: #1a2a3e;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteItemActive {
+  border-color: rgba(141,181,244,.55);
+  background: #203955;
+}
+.ideShell[data-studio-theme='obsidian'] .paletteFooter {
+  border-color: #2c3c51;
+  background: #172538;
+  color: #aabbd0;
+}
+.ideShell .modalOverlay {
+  z-index: 1200;
+}
+.ideShellFullscreen .modalOverlay,
+.ideShell:fullscreen .modalOverlay {
+  position: absolute;
+  z-index: 2000;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(.75rem, 3vh, 2rem);
+}
+.ideShellFullscreen .paletteDialog,
+.ideShell:fullscreen .paletteDialog {
+  max-height: min(74vh, 680px);
+}
+@media (max-width: 560px) {
+  .paletteDialog { width: 100%; max-height: 82vh; }
+  .paletteFooter { gap: .35rem .6rem; font-size: 10px; }
+}
+
+/* Dialog surfaces inherit the selected IDE palette, independent of the site theme. */
+.ideShell[data-studio-theme='warm-light'] .paletteDialog,
+.ideShell[data-studio-theme='warm-light'] .modal {
+  border-color: #d8e1ed;
+  background: #ffffff;
+  color: #142b4d;
+  box-shadow: 0 28px 90px rgba(18, 39, 68, .24);
+}
+.ideShell[data-studio-theme='warm-light'] .paletteTopline,
+.ideShell[data-studio-theme='warm-light'] .modalTitle,
+.ideShell[data-studio-theme='warm-light'] .packageHeading {
+  color: #142b4d;
+}
+.ideShell[data-studio-theme='warm-light'] .paletteInput,
+.ideShell[data-studio-theme='warm-light'] .packageInput {
+  border-color: #cbd8e8;
+  background: #f7f9fc;
+  color: #142b4d;
+}
+.ideShell[data-studio-theme='warm-light'] .paletteInput::placeholder,
+.ideShell[data-studio-theme='warm-light'] .modalCopy,
+.ideShell[data-studio-theme='warm-light'] .panelHint {
+  color: #64758d;
+}
+.ideShell[data-studio-theme='warm-light'] .paletteItem,
+.ideShell[data-studio-theme='warm-light'] .paletteItemActive {
+  color: #142b4d;
+}
+.ideShell[data-studio-theme='warm-light'] .paletteItem small,
+.ideShell[data-studio-theme='warm-light'] .paletteItemActive small {
+  color: #65758c;
+}
+.ideShell[data-studio-theme='warm-light'] .paletteItem:hover {
+  background: #f0f5fc;
+}
+.ideShell[data-studio-theme='warm-light'] .paletteItemActive {
+  border-color: #9bbcf0;
+  background: #eaf2ff;
+}
+.ideShell[data-studio-theme='warm-light'] .paletteFooter {
+  border-color: #e0e7f0;
+  background: #f6f8fb;
+  color: #66758b;
+}
+.ideShell[data-studio-theme='warm-light'] .packageList li {
+  border-color: #e0e7f0;
+  background: #f7f9fc;
+  color: #34465e;
+}
+
+.ideShell[data-studio-theme='obsidian'] .modal {
+  border-color: #34465d;
+  background: radial-gradient(34rem 18rem at 100% 0%, rgba(141,181,244,.09), transparent 72%), #111c2b;
+  color: #e5edf8;
+}
+.ideShell[data-studio-theme='obsidian'] .modalTitle,
+.ideShell[data-studio-theme='obsidian'] .packageHeading {
+  color: #edf4ff;
+}
+.ideShell[data-studio-theme='obsidian'] .modalCopy,
+.ideShell[data-studio-theme='obsidian'] .panelHint {
+  color: #a8b8cc;
+}
+.ideShell[data-studio-theme='obsidian'] .modalClose {
+  border-color: #40536b;
+  background: #1d2b3e;
+  color: #dce8f7;
+}
+.ideShell[data-studio-theme='obsidian'] .packageInput {
+  border-color: #3b506a;
+  background: #0b1522;
+  color: #edf4ff;
+  caret-color: #8db5f4;
+}
+.ideShell[data-studio-theme='obsidian'] .packageInput::placeholder {
+  color: #8495aa;
+}
+.ideShell[data-studio-theme='obsidian'] .packageChips .exampleChip {
+  border-color: #40536b;
+  background: #1b2a3d;
+  color: #c8d7e9;
+}
+.ideShell[data-studio-theme='obsidian'] .packageList li {
+  border-color: #34465d;
+  background: #172538;
+  color: #cbd8e8;
+}
+
+/* Keep overlays inside the fullscreen element: browsers hide every sibling of it. */
+.ideShellFullscreen .modalOverlay,
+.ideShell:fullscreen .modalOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  place-items: center;
+  overflow: auto;
+  padding: clamp(.75rem, 3vh, 2rem);
+  background: rgba(8, 18, 35, .68);
+  backdrop-filter: blur(5px);
+}
+.ideShellFullscreen .modal,
+.ideShell:fullscreen .modal {
+  width: min(620px, 100%);
+  max-height: min(84vh, 780px);
+  overflow: auto;
+}
+.ideShellFullscreen .paletteDialog,
+.ideShell:fullscreen .paletteDialog {
+  width: min(640px, 100%);
+  max-height: min(78vh, 680px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .paletteDialog,
+  .modal { scroll-behavior: auto; }
+}

@@ -327,3 +327,26 @@
 :global(:root[data-theme='dark']) .customizeHeading h3,
 :global(:root[data-theme='dark']) .choiceGroup legend { color: #e6eef9; }
 :global(:root[data-theme='dark']) .field textarea { border-color: #38506c; background: #0d1a2a; color: #e6eef9; }
+
+/* Quiet, persistent autosave feedback replaces a manual submit action. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  line-height: 1.45;
+}
+.status svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.saving {
+  color: var(--color-text-secondary);
+}
+.savedTime {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+:global(:root[data-theme='dark']) .saving {
+  color: #b9c9dc;
+}

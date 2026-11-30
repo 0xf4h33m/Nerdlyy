@@ -437,7 +437,7 @@ export function MathsLabPage({ labId }: { labId: string }) {
     } finally {
       setRunning(false);
     }
-  }, [descriptor, fields, functionName, functions, values]);
+  }, [descriptor, fields, functionName, functions, setResult, setResultValue, setRunError, setRunning, values]);
 
   useEffect(() => {
     if (!runtimeReady || !functionName) return;
@@ -495,7 +495,7 @@ export function MathsLabPage({ labId }: { labId: string }) {
         </header>
 
         <div className={styles.labGrid}>
-          <main className={styles.main}>
+          <section className={styles.main}>
             <section className={styles.panel}>
               <div className={styles.panelHead}>
                 <div><p className={styles.kicker}>Experiment model</p><h2>Interactive maths workbench</h2></div>
@@ -564,7 +564,7 @@ export function MathsLabPage({ labId }: { labId: string }) {
               <p className={styles.summary}><RichText value={lab.summary} /></p>
               {topic ? <ButtonLink to={'/maths/lessons/' + topic.id} variant="secondary">Review: <RichText value={topic.name} /></ButtonLink> : null}
             </section>
-          </main>
+          </section>
 
           <aside className={styles.aside}>
             <div className={styles.panel}>

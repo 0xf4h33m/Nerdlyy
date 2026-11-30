@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../../src/lib/supabase/server';
+import { createPathsAdminClient } from '../../../../src/server/paths-admin';
 import { PYTHON_TOPICS } from '../../../../src/features/python/curriculumData';
 import { PRACTICE_CHALLENGES } from '../../../../src/features/labs/challengeCatalog';
 import { isSameOriginRequest } from '../../../../src/server/request-origin';
@@ -12,10 +13,6 @@ function response(body: unknown, status = 200) {
     status,
     headers: { 'Cache-Control': 'private, no-store' },
   });
-}
-
-function hasSafeOrigin(request: NextRequest) {
-  return isSameOriginRequest(request);
 }
 
 export async function GET() {
@@ -41,15 +38,40 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!hasSafeOrigin(request)) return response({ error: 'Cross-origin requests are not allowed.' }, 403);
+    if (!isSameOriginRequest(request)) return response({ error: 'Cross-origin requests are not allowed.' }, 403);
 
     const supabase = await createSupabaseServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return response({ error: 'Sign in to sync learning progress.' }, 401);
 
-    const rawBody = await request.text();
-    if (Buffer.byteLength(rawBody, 'utf8') > 4_096) {
+    const maxBodyBytes = 4_096;
+    const declaredLength = Number(request.headers.get('content-length'));
+    if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) {
       return response({ error: 'The progress update is too large.' }, 413);
+    }
+
+    let rawBody = '';
+    try {
+      const reader = request.body?.getReader();
+      if (!reader) return response({ error: 'The progress update is empty.' }, 400);
+      const chunks: Uint8Array[] = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBodyBytes) {
+          await reader.cancel();
+          return response({ error: 'The progress update is too large.' }, 413);
+        }
+        chunks.push(value);
+      }
+      const bytes = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      rawBody = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      return response({ error: 'The progress update is not valid UTF-8.' }, 400);
     }
 
     let body: unknown;
@@ -71,6 +93,7 @@ export async function POST(request: NextRequest) {
       || !/^[a-z0-9-]{1,100}$/u.test(itemId)
       || (status !== 'started' && status !== 'completed')
       || !Number.isInteger(score) || score < 0 || score > 100
+      || (status === 'started' && score !== 0)
       || (status === 'completed' && score !== 100)
     ) {
       return response({ error: 'Check the progress details and try again.' }, 400);
@@ -90,11 +113,15 @@ export async function POST(request: NextRequest) {
     } else {
       const challengeExists = PRACTICE_CHALLENGES.some((item) => item.id === itemId);
       if (!challengeExists) return response({ error: 'That practice challenge does not exist.' }, 404);
-      // Practice Labs currently executes Pyodide in the browser. This records learner
-      // progress only; it is not a trusted result and is never used for Arena rankings.
+      // Practice Labs executes in the browser. Its completion remains learner-reported,
+      // informational progress and must never be treated as verified assessment evidence.
     }
 
-    const { data, error } = await supabase.rpc('record_nerdlyy_progress', {
+    // The authenticated user is resolved above. Only this server-side service-role
+    // call can write progress; learner JWTs cannot invoke the underlying RPC directly.
+    const admin = createPathsAdminClient();
+    const { data, error } = await admin.rpc('record_nerdlyy_progress_for_user', {
+      p_user_id: user.id,
       p_feature: feature,
       p_item_id: itemId,
       p_status: status,

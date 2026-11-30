@@ -121,7 +121,7 @@ export default async function AdminPage() {
   ];
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <div className={styles.content}>
         <header className={styles.header}>
           <div className={styles.headingIcon}><ShieldCheck size={21} aria-hidden="true" /></div>
@@ -210,6 +210,6 @@ export default async function AdminPage() {
         <AdminManagement currentAdminEmail={user.email ?? ''} currentUserId={user.id} />
         <p className={styles.updated}>Snapshot {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(dashboard.asOf))} UTC</p>
       </div>
-    </main>
+    </section>
   );
 }

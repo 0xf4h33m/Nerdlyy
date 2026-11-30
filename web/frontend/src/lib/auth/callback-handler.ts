@@ -16,30 +16,53 @@ function firstHeaderValue(value: string | null): string | undefined {
 }
 
 /**
- * Rebuilds the public origin from the request the browser actually made.
- * The Host header matches the cookie scope, and x-forwarded-* covers TLS
- * termination and reverse proxies.
+ * Redirect only to an origin controlled by deployment configuration.
+ * Forwarded host/proto headers are not an allow-list: a caller may be able
+ * to influence them before the trusted proxy has normalized the request.
  */
 function requestOrigin(request: NextRequest): string {
-  const forwardedProto = firstHeaderValue(request.headers.get('x-forwarded-proto'));
-  const protocol =
-    forwardedProto === 'http' || forwardedProto === 'https'
-      ? forwardedProto
-      : request.nextUrl.protocol.replace(':', '');
+  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://nerdlyy.vercel.app';
+  const allowed = new Map<string, string>();
 
-  const candidates = [
-    firstHeaderValue(request.headers.get('x-forwarded-host')),
-    request.headers.get('host'),
-    request.nextUrl.host,
-  ];
+  const addAllowedOrigin = (raw: string | undefined, defaultProtocol = 'https') => {
+    if (!raw) return;
+    try {
+      const value = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `${defaultProtocol}://${raw}`;
+      const parsed = new URL(value);
+      if ((parsed.protocol === 'https:' || parsed.protocol === 'http:')
+        && parsed.username === '' && parsed.password === ''
+        && parsed.pathname === '/' && !parsed.search && !parsed.hash) {
+        allowed.set(parsed.host.toLowerCase(), parsed.origin);
+      }
+    } catch {
+      // Invalid deployment configuration is ignored; the canonical fallback remains.
+    }
+  };
 
-  for (const host of candidates) {
-    if (host && /^(\[[0-9a-f:]+\]|[a-z0-9.-]+)(?::\d+)?$/i.test(host)) {
-      return `${protocol}://${host}`;
+  addAllowedOrigin(configuredSite);
+  addAllowedOrigin(process.env.VERCEL_URL);
+  addAllowedOrigin(process.env.VERCEL_BRANCH_URL);
+
+  const canonical = (() => {
+    try { return new URL(configuredSite).origin; }
+    catch { return 'https://nerdlyy.vercel.app'; }
+  })();
+
+  const requestHost = firstHeaderValue(request.headers.get('host'))?.toLowerCase();
+  if (requestHost) {
+    const trustedOrigin = allowed.get(requestHost);
+    if (trustedOrigin) return trustedOrigin;
+
+    // Local development is the only dynamic-host exception. It cannot be used
+    // to redirect a deployed callback to an arbitrary external domain.
+    if (requestHost === 'localhost' || requestHost.startsWith('localhost:')
+      || requestHost === '127.0.0.1' || requestHost.startsWith('127.0.0.1:')
+      || requestHost === '[::1]' || requestHost.startsWith('[::1]:')) {
+      return request.nextUrl.protocol === 'http:' ? `http://${requestHost}` : `https://${requestHost}`;
     }
   }
 
-  return request.nextUrl.origin;
+  return canonical;
 }
 
 function noStoreRedirect(target: string, origin: string): NextResponse {

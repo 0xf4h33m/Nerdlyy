@@ -130,3 +130,11 @@
 :global(html[data-theme='dark']) .legacyStage { border-color: var(--color-border); background: var(--surface-raised); }
 :global(html[data-theme='dark']) .legacyFrame { background: var(--surface-raised); }
 :global(html[data-theme='dark']) .frameLoading { background: var(--surface-raised); color: var(--color-text-muted); }
+
+:global(html[data-theme='dark']) .functionBar select,
+:global(html[data-theme='dark']) .field input,
+:global(html[data-theme='dark']) .field textarea { border-color: #344961; background: #0c1929; color: #dbe7f5; color-scheme: dark; }
+:global(html[data-theme='dark']) .field input::placeholder,
+:global(html[data-theme='dark']) .field textarea::placeholder { color: #8194aa; }
+:global(html[data-theme='dark']) .functionBar label,
+:global(html[data-theme='dark']) .field > span { color: #b0bfd2; }

@@ -138,3 +138,36 @@
 .progression > div { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: end; gap: .4rem; height: 120px; min-width: 0; }
 .progression span { width: min(100%, 28px); min-height: 5px; border-radius: 7px 7px 2px 2px; background: linear-gradient(180deg, #8DB5F4, rgba(141,181,244,.42)); }
 .progression small { color: var(--color-text-muted); font-size: .62rem; white-space: nowrap; }
+
+/* Complete the dark palette for surfaces that previously fell back to white. */
+:global(html[data-theme='dark']) .secondaryButton,
+:global(html[data-theme='dark']) .backButton,
+:global(html[data-theme='dark']) .artChip,
+:global(html[data-theme='dark']) .moduleCard,
+:global(html[data-theme='dark']) .builder,
+:global(html[data-theme='dark']) .timer,
+:global(html[data-theme='dark']) .questionPanel,
+:global(html[data-theme='dark']) .questionNav,
+:global(html[data-theme='dark']) .reviewCard {
+  border-color: #2a405a;
+  background: #111f31;
+  color: #dbe7f5;
+}
+:global(html[data-theme='dark']) .artOrb {
+  border-color: #385473;
+  background: radial-gradient(circle at 35% 25%, #29476a, #172b43 62%, #30252e);
+  color: #b9d4fa;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .22);
+}
+:global(html[data-theme='dark']) .field select,
+:global(html[data-theme='dark']) .field input,
+:global(html[data-theme='dark']) .answerField textarea {
+  border-color: #344961;
+  background: #0c1929;
+  color: #dbe7f5;
+  color-scheme: dark;
+}
+:global(html[data-theme='dark']) .option { border-color: #30445d; color: #c1d0e2; }
+:global(html[data-theme='dark']) .optionSelected { border-color: #6f9edc; background: #1b3554; }
+:global(html[data-theme='dark']) .reviewCard .explanation { background: #172b42; color: #b0bfd2; }
+:global(html[data-theme='dark']) .moduleCard:hover { border-color: #648fc2; background: #172b42; }

@@ -338,7 +338,7 @@ export function ComputerChallengeBank({ initialChallengeId }: { initialChallenge
           </aside>
 
           {selected ? (
-            <main className={styles.workspace}>
+            <section className={styles.workspace}>
               <div className={styles.workspaceHead}>
                 <div>
                   <p className={styles.eyebrow}>{COMPUTER_MODULES.find((item) => item.id === unitForChallenge(selected.chapter ?? ''))?.name ?? 'Python'} · {selected.difficulty} · {selected.xp ?? 0} XP</p>
@@ -385,9 +385,9 @@ export function ComputerChallengeBank({ initialChallengeId }: { initialChallenge
                   ))}
                 </div>
               ) : null}
-            </main>
+            </section>
           ) : (
-            <main className={styles.workspace}><p className={styles.empty}>{visible.length ? 'Choose a challenge from the library.' : 'No coding challenges are mapped to this textbook unit yet. Explore its lessons from the Computer Science curriculum.'}</p></main>
+            <section className={styles.workspace}><p className={styles.empty}>{visible.length ? 'Choose a challenge from the library.' : 'No coding challenges are mapped to this textbook unit yet. Explore its lessons from the Computer Science curriculum.'}</p></section>
           )}
         </section>
       </div>

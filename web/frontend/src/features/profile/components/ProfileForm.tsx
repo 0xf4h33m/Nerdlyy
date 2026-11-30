@@ -1,9 +1,8 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Camera, Save, Trash2, UserRound } from 'lucide-react';
-import { Button } from '../../../components/ui/Button';
+import { Camera, Check, Cloud, Trash2, UserRound } from 'lucide-react';
 import { cx } from '../../../lib/cx';
 import styles from './ProfileForm.module.css';
 
@@ -54,6 +53,11 @@ async function prepareAvatar(file: File): Promise<Blob> {
 export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile }) {
   const [profile, setProfile] = useState(initialProfile);
   const [saving, setSaving] = useState(false);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const persistedRef = useRef(JSON.stringify(initialProfile));
+  const queuedProfileRef = useRef<LearnerProfile | null>(null);
+  const savingRef = useRef(false);
+  const firstRenderRef = useRef(true);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [avatarMessage, setAvatarMessage] = useState('');
@@ -68,40 +72,80 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
     }
   };
 
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSaving(true);
-    setMessage('');
+  const persistProfile = async (snapshot: LearnerProfile) => {
+    const response = await fetch('/api/profile', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        displayName: snapshot.displayName,
+        gradeLevel: snapshot.gradeLevel,
+        preferredLanguage: snapshot.preferredLanguage,
+        bio: snapshot.bio,
+        interests: snapshot.interests,
+        accentColor: snapshot.accentColor,
+        profileStyle: snapshot.profileStyle,
+        avatarShape: snapshot.avatarShape,
+      }),
+    });
+    const body = (await response.json()) as ProfileResponse;
+    if (!response.ok || !body.profile) throw new Error(body.error || 'Your profile could not be saved.');
+    const savedProfile: LearnerProfile = {
+      ...snapshot,
+      displayName: body.profile.display_name,
+      gradeLevel: body.profile.grade_level,
+      preferredLanguage: body.profile.preferred_language,
+      bio: body.profile.bio,
+      interests: body.profile.interests,
+      accentColor: body.profile.accent_color,
+      profileStyle: body.profile.profile_style,
+      avatarShape: body.profile.avatar_shape,
+    };
+    persistedRef.current = JSON.stringify(savedProfile);
+    announceProfileUpdate(savedProfile.displayName, savedProfile.avatarUrl);
+    setSavedAt(Date.now());
+    setMessage('All changes saved automatically.');
     setFailed(false);
-    try {
-      const response = await fetch('/api/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          displayName: profile.displayName,
-          gradeLevel: profile.gradeLevel,
-          preferredLanguage: profile.preferredLanguage,
-          bio: profile.bio, interests: profile.interests, accentColor: profile.accentColor, profileStyle: profile.profileStyle, avatarShape: profile.avatarShape,
-        }),
-      });
-      const body = (await response.json()) as ProfileResponse;
-      if (!response.ok || !body.profile) throw new Error(body.error || 'Your profile could not be saved.');
-      const nextProfile = {
-        ...profile,
-        displayName: body.profile.display_name,
-        gradeLevel: body.profile.grade_level,
-        preferredLanguage: body.profile.preferred_language,
-        bio: body.profile.bio, interests: body.profile.interests, accentColor: body.profile.accent_color, profileStyle: body.profile.profile_style, avatarShape: body.profile.avatar_shape,
-      };
-      setProfile(nextProfile);
-      announceProfileUpdate(nextProfile.displayName, nextProfile.avatarUrl);
-      setMessage('Profile saved to your account.');
-    } catch (error) {
-      setFailed(true);
-      setMessage(error instanceof Error ? error.message : 'Your profile could not be saved.');
-    } finally {
-      setSaving(false);
+    // Do not replace newer edits with an older server response.
+    setProfile((current) => JSON.stringify(current) === JSON.stringify(snapshot) ? savedProfile : current);
+  };
+
+  useEffect(() => {
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
     }
+    if (JSON.stringify(profile) === persistedRef.current) return;
+
+    setMessage('Changes are being saved automatically…');
+    setFailed(false);
+    const timeout = window.setTimeout(() => {
+      queuedProfileRef.current = profile;
+      if (savingRef.current) return;
+      savingRef.current = true;
+      setSaving(true);
+      void (async () => {
+        try {
+          while (queuedProfileRef.current) {
+            const snapshot = queuedProfileRef.current;
+            queuedProfileRef.current = null;
+            if (JSON.stringify(snapshot) === persistedRef.current) continue;
+            await persistProfile(snapshot);
+          }
+        } catch (error) {
+          queuedProfileRef.current = null;
+          setFailed(true);
+          setMessage(error instanceof Error ? error.message : 'Your profile could not be saved. Your changes are still here; edit again to retry.');
+        } finally {
+          savingRef.current = false;
+          setSaving(false);
+        }
+      })();
+    }, 650);
+    return () => window.clearTimeout(timeout);
+  }, [profile]);
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
   };
 
   const uploadAvatar = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -160,7 +204,7 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
         <p className={styles.kicker}>Profile &amp; preferences</p>
         <h2 className={styles.title}>Make the classroom yours.</h2>
         <p className={styles.intro}>
-          These details are saved to your account and used to personalize every lesson.
+          Your profile updates are saved automatically as you make changes — there is nothing to submit.
         </p>
       </header>
 
@@ -290,15 +334,13 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
       </div>
 
       <div className={styles.actions}>
-        <Button type="submit" icon={<Save aria-hidden="true" />} disabled={saving}>
-          {saving ? 'Saving…' : 'Save profile'}
-        </Button>
+        <p className={cx(styles.status, saving && styles.saving, failed && styles.error)} role="status" aria-live="polite">
+          {saving ? <><Cloud aria-hidden="true" /> Saving your changes…</> : failed ? message : message || <><Check aria-hidden="true" /> Changes save automatically as you edit.</>}
+          {!saving && !failed && savedAt ? <span className={styles.savedTime}> · Saved just now</span> : null}
+        </p>
         <Link className={styles.cancel} href="/dashboard">
           Back to learning space
         </Link>
-        <p className={cx(styles.status, failed && styles.error)} role="status" aria-live="polite">
-          {message}
-        </p>
       </div>
     </form>
   );

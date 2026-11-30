@@ -64,7 +64,7 @@ export const siteStructuredData = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       name: 'Nerdlyy',
-      alternateName: 'Nerdlyy Learning',
+      alternateName: ['Nerdlyy Learning', 'nerdlyy.vercel.app'],
       url: SITE_URL + '/',
       inLanguage: 'en-PK',
       publisher: { '@id': `${SITE_URL}/#organization` },
@@ -79,7 +79,7 @@ export const siteStructuredData = {
       slogan: 'A classroom for ideas that deserve a better explanation.',
       operatingSystem: 'Web',
       description:
-        'An interactive learning platform for Physics, Mathematics, and Computer Science, with visual lessons, browser-based coding practice, and interactive laboratory simulations.',
+        'A learning ecosystem for interactive lessons, hands-on experiments, coding, Arena challenges, and learner connections through Nerdlyy Connect.',
       publisher: { '@id': `${SITE_URL}/#organization` },
     },
   ],

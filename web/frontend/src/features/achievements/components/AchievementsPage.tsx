@@ -88,7 +88,7 @@ export function AchievementsPage() {
   const recentUnlocked = ACHIEVEMENT_DEFINITIONS.filter((item) => unlockedNotice.includes(item.id));
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <div className={styles.container}>
         <header className={styles.hero}>
           <div className={styles.heroCopy}>
@@ -174,6 +174,6 @@ export function AchievementsPage() {
           </div>
         </section>
       </div>
-    </main>
+    </section>
   );
 }

@@ -4,6 +4,8 @@ export interface MemorySelectionOptions {
   readonly limit?: number;
   readonly now?: Date;
   readonly query?: string;
+  readonly categories?: readonly string[];
+  readonly memoryScope?: { readonly type: string; readonly id: string };
 }
 
 const stopWords = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'do', 'for', 'from', 'how', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or', 'please', 'the', 'this', 'to', 'what', 'when', 'where', 'why', 'with', 'you']);
@@ -36,10 +38,14 @@ export function selectLearnerMemory(
   return observations
     .filter((item) => {
       if (!item || typeof item !== 'object'
+        || (item.value !== null && typeof item.value === 'object' && !Array.isArray(item.value) && (item.value as Record<string, unknown>).deleted === true)
         || typeof item.observationId !== 'string' || typeof item.kind !== 'string'
         || typeof item.source !== 'string' || typeof item.createdAt !== 'string'
         || !Number.isFinite(Date.parse(item.createdAt))) return false;
       if (item.status !== 'verified' && (item.status !== 'inferred' || item.confidence < 0.8)) return false;
+      if (options.categories?.length && item.category && !options.categories.includes(item.category)) return false;
+      if (options.memoryScope && item.scopeType && item.scopeType !== 'user'
+        && !(item.scopeType === options.memoryScope.type && item.scopeId === options.memoryScope.id)) return false;
       if (!Number.isFinite(item.confidence) || item.confidence < 0 || item.confidence > 1) return false;
       if (item.expiresAt === null) return true;
       const expiry = Date.parse(item.expiresAt);

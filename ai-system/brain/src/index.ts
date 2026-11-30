@@ -14,3 +14,5 @@ export * from './ports/index.js';
 export * from './adapters/model/index.js';
 export { MemoryRepositories, createMemoryRepositories, type MemoryRepositoryPorts } from './adapters/storage/memory/index.js';
 export { StaticCapabilityRegistry } from './adapters/capabilities.js';
+
+export { resolveUserPreferences, sanitizeTemporaryPreferences, type UserPreferenceProfile } from './application/modules/personalization.js';

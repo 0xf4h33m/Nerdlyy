@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
+import { createPathsAdminClient } from '../../../src/server/paths-admin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,15 +32,9 @@ export async function GET(request: NextRequest) {
       if (channelsError) throw channelsError;
       if (membershipsError) throw membershipsError;
       const memberRows = memberships ?? [];
-      const unread = await Promise.all(memberRows.map(async (membership) => {
-        const { count, error } = await supabase.from('nerdlyy_connect_messages')
-          .select('id', { count: 'exact', head: true })
-          .eq('channel_id', membership.channel_id)
-          .gt('created_at', membership.last_read_at)
-          .neq('user_id', user.id);
-        if (error) return [membership.channel_id, 0] as const;
-        return [membership.channel_id, count ?? 0] as const;
-      }));
+      const { data: unreadRows, error: unreadError } = await supabase.rpc('get_nerdlyy_connect_unread_counts');
+      if (unreadError) throw unreadError;
+      const unread = (unreadRows ?? []).map((row: { channel_id: string; unread_count: number | string }) => [row.channel_id, Number(row.unread_count) || 0] as const);
       return reply({
         channels: channels ?? [],
         memberships: memberRows,
@@ -94,27 +89,35 @@ export async function GET(request: NextRequest) {
     if (resource === 'members') {
       const channelId = request.nextUrl.searchParams.get('channelId');
       if (!channelId || !/^[0-9a-f-]{36}$/iu.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
-      const { data: members, error } = await supabase.from('nerdlyy_connect_memberships')
-        .select('user_id,role,joined_at,last_read_at')
+      const { data: ownMembership, error: ownMembershipError } = await supabase.from('nerdlyy_connect_memberships')
+        .select('channel_id').eq('channel_id', channelId).eq('user_id', user.id).maybeSingle();
+      if (ownMembershipError) throw ownMembershipError;
+      if (!ownMembership) return reply({ error: 'Join this channel to view its members.' }, 403);
+      // Read the roster through the server client after verifying the caller's
+      // own membership. Peer clients never receive other members' read markers.
+      const admin = createPathsAdminClient();
+      const { data: members, error } = await admin.from('nerdlyy_connect_memberships')
+        .select('user_id,role,joined_at')
         .eq('channel_id', channelId)
         .order('joined_at', { ascending: true })
         .limit(100);
       if (error) throw error;
       const ids = (members ?? []).map((member) => member.user_id);
-      const { data: profiles, error: profileError } = ids.length
-        ? await supabase.from('nerdlyy_connect_profile_cards').select('user_id,display_name,avatar_url,community_username,community_bio,community_interests').in('user_id', ids)
-        : { data: [], error: null };
-      if (profileError) throw profileError;
-      return reply({ members: members ?? [], profiles: profiles ?? [] });
+      const [{ data: profiles, error: profileError }, { data: presence, error: presenceError }] = await Promise.all([
+        ids.length ? supabase.from('nerdlyy_connect_profile_cards').select('user_id,display_name,avatar_url,community_username,community_bio,community_interests').in('user_id', ids) : Promise.resolve({ data: [], error: null }),
+        ids.length ? admin.from('nerdlyy_connect_presence').select('user_id').eq('channel_id', channelId).in('user_id', ids).gte('last_seen_at', new Date(Date.now() - 75_000).toISOString()) : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (profileError || presenceError) throw profileError ?? presenceError;
+      return reply({ members: members ?? [], profiles: profiles ?? [], onlineUserIds: (presence ?? []).map((row) => row.user_id) });
     }
 
     if (resource === 'search') {
-      const term = (request.nextUrl.searchParams.get('q') ?? '').trim().slice(0, 80);
+      const term = (request.nextUrl.searchParams.get('q') ?? '').trim().replace(/[,%_\\]/gu, ' ').replace(/\s+/gu, ' ').slice(0, 80);
       const channelId = request.nextUrl.searchParams.get('channelId');
-      if (term.length < 2) return reply({ messages: [] });
+      if (term.length < 3) return reply({ messages: [], minimumLength: 3 });
       let query = supabase.from('nerdlyy_connect_messages')
         .select('id,channel_id,user_id,content,created_at')
-        .ilike('content', '%' + term.replace(/[,%_]/gu, ' ') + '%')
+        .ilike('content', '%' + term + '%')
         .is('deleted_at', null)
         .order('created_at', { ascending: false }).limit(30);
       if (channelId && /^[0-9a-f-]{36}$/iu.test(channelId)) query = query.eq('channel_id', channelId);
@@ -164,6 +167,24 @@ export async function POST(request: NextRequest) {
 
     const { supabase, user } = await authenticated();
     if (!user) return reply({ error: 'Sign in to use Nerdlyy Connect.' }, 401);
+
+    // Presence identity comes from the verified session, never from a client payload.
+    if ((body as { action?: unknown }).action === 'presence-heartbeat') {
+      const channelId = (body as { channelId?: unknown }).channelId;
+      if (typeof channelId !== 'string' || !/^[0-9a-f-]{36}$/iu.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
+      const admin = createPathsAdminClient();
+      const { data: membership, error: membershipError } = await admin.from('nerdlyy_connect_memberships')
+        .select('channel_id').eq('channel_id', channelId).eq('user_id', user.id).maybeSingle();
+      if (membershipError) throw membershipError;
+      if (!membership) return reply({ error: 'Join this channel before sending presence.' }, 403);
+      const { error: presenceError } = await admin.from('nerdlyy_connect_presence').upsert(
+        { channel_id: channelId, user_id: user.id, last_seen_at: new Date().toISOString() },
+        { onConflict: 'channel_id,user_id' },
+      );
+      if (presenceError) throw presenceError;
+      return reply({ ok: true });
+    }
+
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.access_token) return reply({ error: 'Your session expired. Sign in again.' }, 401);
     const config = getSupabasePublicEnv();

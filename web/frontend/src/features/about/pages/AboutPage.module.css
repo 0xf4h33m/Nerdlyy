@@ -4,6 +4,19 @@
   padding: 0 var(--gutter);
 }
 
+.aboutPageHeader h1 {
+  max-width: 15ch;
+  color: #192d4f;
+  font-size: clamp(2.8rem, 5.2vw, 4.65rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+:global(html[data-theme='dark']) .aboutPageHeader h1 {
+  color: #f0f5fc;
+}
+
 .introWrap {
   background:
     radial-gradient(54rem 26rem at 88% 0%, rgba(237, 243, 252, 0.9) 0%, rgba(237, 243, 252, 0) 68%),
@@ -366,6 +379,10 @@
   width: 1.35rem;
   height: 1.35rem;
   object-fit: contain;
+}
+
+:global(html[data-theme='dark']) .socialCard[href*="github.com"] .socialIcon img {
+  filter: brightness(0) invert(1);
 }
 
 .socialCardCopy {

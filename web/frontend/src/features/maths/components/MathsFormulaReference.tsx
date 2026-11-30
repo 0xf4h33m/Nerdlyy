@@ -2,7 +2,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
-import { plainText, RichText } from '../../../components/ui/RichText';
+import { RichText } from '../../../components/ui/RichText';
+import { plainText } from '../../../components/ui/rich-text-utils';
 import { MATHS_MODULES, MATHS_TOPIC_LIST } from '../mathsData';
 import styles from './MathsFormulaReference.module.css';
 

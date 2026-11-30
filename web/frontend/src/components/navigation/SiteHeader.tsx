@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Route, ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Trophy, UserRound, UsersRound, X } from 'lucide-react';
+import { Route, ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Trophy, UsersRound, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -72,7 +72,7 @@ function accountFrom(user: User, preferredName?: string, preferredAvatarUrl?: st
     name,
     email: user.email ?? '',
     initial: name.charAt(0).toUpperCase(),
-    avatarUrl: safeAvatarUrl(preferredAvatarUrl !== undefined ? preferredAvatarUrl : (metadata.avatar_url ?? metadata.picture)),
+    avatarUrl: safeAvatarUrl(preferredAvatarUrl || metadata.avatar_url || metadata.picture),
   };
 }
 
@@ -412,7 +412,7 @@ export function SiteHeader() {
                         onError={() => setAvatarFailed(true)}
                       />
                     ) : (
-                      <UserRound size={16} aria-hidden="true" />
+                      <span aria-hidden="true">{account.initial}</span>
                     )}
                   </span>
                 </Link>
@@ -504,7 +504,7 @@ export function SiteHeader() {
                     onError={() => setAvatarFailed(true)}
                   />
                 ) : (
-                  <UserRound size={16} aria-hidden="true" />
+                  <span aria-hidden="true">{account.initial}</span>
                 )}
               </Link>
               <div className={styles.mobileIdentity}>

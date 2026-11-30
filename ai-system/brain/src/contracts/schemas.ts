@@ -58,6 +58,14 @@ export const TeachingTurnRequestSchema = Type.Object({
   preferences: Type.Optional(Type.Object({
     strategy: Type.Optional(StrategySchema),
     responseStyle: Type.Optional(Type.String({ maxLength: 80 })),
+    language: Type.Optional(Type.String({ minLength: 2, maxLength: 35 })),
+    tone: Type.Optional(Type.Union([Type.Literal('casual'), Type.Literal('balanced'), Type.Literal('formal')])),
+    responseLength: Type.Optional(Type.Union([Type.Literal('short'), Type.Literal('balanced'), Type.Literal('detailed')])),
+    explanationDepth: Type.Optional(Type.Union([Type.Literal('simple'), Type.Literal('balanced'), Type.Literal('advanced')])),
+    technicalTerminology: Type.Optional(Type.Union([Type.Literal('avoid'), Type.Literal('balanced'), Type.Literal('technical')])),
+    examples: Type.Optional(Type.Union([Type.Literal('frequent'), Type.Literal('when-useful'), Type.Literal('minimal')])),
+    formatting: Type.Optional(Type.Union([Type.Literal('structured'), Type.Literal('prose'), Type.Literal('bullets')])),
+    stepByStep: Type.Optional(Type.Boolean()),
   }, { additionalProperties: false })),
   deadlineAt: Type.Optional(Type.String({ minLength: 20, maxLength: 40 })),
 }, { additionalProperties: false });
@@ -192,10 +200,31 @@ export const StoredTurnSchema = Type.Object({
   createdAt: Type.String({ minLength: 1, maxLength: 40 }),
 }, { additionalProperties: false });
 
+const MemoryCandidateFields = {
+  value: Type.String({ minLength: 4, maxLength: 1_000, pattern: '\\S' }),
+  evidence: Type.String({ minLength: 8, maxLength: 500, pattern: '\\S' }),
+  confidence: Type.Number({ minimum: 0.85, maximum: 1 }),
+};
+
+// Keep inferred evidence separate from verified mastery and learner-profile controls.
+export const MemoryCandidateSchema = Type.Union([
+  Type.Object({
+    ...MemoryCandidateFields,
+    category: Type.Literal('knowledge'),
+    kind: Type.Union([Type.Literal('demonstrated-skill'), Type.Literal('misconception'), Type.Literal('knowledge-gap')]),
+  }, { additionalProperties: false }),
+  Type.Object({
+    ...MemoryCandidateFields,
+    category: Type.Literal('project_goal'),
+    kind: Type.Union([Type.Literal('project-decision'), Type.Literal('project-constraint'), Type.Literal('project-milestone'), Type.Literal('project-pending-task')]),
+  }, { additionalProperties: false }),
+]);
+
 export const ModelAnswerSchema = Type.Object({
   text: Type.String({ minLength: 1, maxLength: 24_000, pattern: '\\S' }),
   contextUpdate: Type.Optional(Type.Object({
-    summary: Type.Union([Type.String({ maxLength: 2_000 }), Type.Null()]),
+    summary: Type.Optional(Type.Union([Type.String({ maxLength: 2_000 }), Type.Null()])),
+    memoryCandidates: Type.Optional(Type.Array(MemoryCandidateSchema, { maxItems: 4 })),
   }, { additionalProperties: false })),
   visuals: Type.Array(LessonVisualSchema, { maxItems: 4 }),
 }, { additionalProperties: false });
@@ -213,4 +242,5 @@ export type DecisionTrace = Static<typeof DecisionTraceSchema>;
 export type BrainResponse = Static<typeof BrainResponseSchema>;
 export type StoredTurnContract = Static<typeof StoredTurnSchema>;
 export type ModelAnswer = Static<typeof ModelAnswerSchema>;
+export type MemoryCandidate = Static<typeof MemoryCandidateSchema>;
 export type ModelUsageSummary = Static<typeof ModelUsageSummarySchema>;

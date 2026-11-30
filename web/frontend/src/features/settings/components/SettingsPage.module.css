@@ -373,6 +373,14 @@
   border-radius: .85rem;
   background: var(--color-blue-pale);
   color: var(--color-blue);
+  overflow: hidden;
+}
+
+.accountAvatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .accountIdentity > div {
@@ -676,4 +684,61 @@
   .resetButton {
     transition: none;
   }
+}
+
+
+.memoryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  padding: .85rem .15rem;
+  border-top: 1px solid var(--color-border);
+}
+.memoryListHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  padding: .8rem .15rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-navy);
+  font-size: .84rem;
+}
+.memoryListHeading span, .memoryItemMeta span { color: var(--color-text-muted); font-size: .7rem; }
+.memoryList { display: grid; gap: .7rem; }
+.memoryItem { min-width: 0; padding: .9rem; border: 1px solid var(--color-border); border-radius: .8rem; background: var(--surface-raised); }
+.memoryItemMeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-bottom: .55rem; color: var(--color-navy); font-size: .74rem; text-transform: capitalize; }
+.memoryItem textarea { width: 100%; min-height: 4.5rem; resize: vertical; padding: .7rem; border: 1px solid var(--color-border-strong); border-radius: .55rem; background: var(--color-warm-white); color: var(--color-text); font: inherit; font-size: .75rem; line-height: 1.5; }
+.memoryItemActions { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; }
+.memoryDelete { min-height: 2.25rem; padding: .45rem .7rem; border: 1px solid rgba(220, 80, 80, .3); border-radius: .6rem; background: transparent; color: #c34b4b; font-size: .72rem; font-weight: 650; cursor: pointer; }
+.memoryDelete:disabled, .memoryActions button:disabled { opacity: .5; cursor: not-allowed; }
+.memoryStatus { margin-top: .75rem; color: var(--color-text-secondary); font-size: .75rem; }
+@media (max-width: 720px) { .memoryItemMeta { display: grid; } }
+
+
+:global(html[data-theme='dark']) .memoryListHeading,
+:global(html[data-theme='dark']) .memoryItemMeta {
+  color: #e4edf8;
+}
+
+:global(html[data-theme='dark']) .memoryItem {
+  border-color: #30455f;
+  background: #13263d;
+}
+
+:global(html[data-theme='dark']) .memoryItem textarea {
+  border-color: #344961;
+  background: #0d1d30;
+  color: #e4edf8;
+}
+
+:global(html[data-theme='dark']) .memoryDelete {
+  border-color: rgba(255, 154, 134, .32);
+  color: #ffad9c;
+}
+
+:global(html[data-theme='dark']) .memoryStatus {
+  color: #b6c7db;
 }

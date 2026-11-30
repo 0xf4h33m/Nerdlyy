@@ -23,6 +23,7 @@ export default function AboutPage() {
             kicker="About Nerdlyy"
             title="Meet NOVA, your AI Teacher."
             intro="Nerdlyy is an interactive learning studio built around NOVA, its custom robotic AI Teacher. Its classroom connects a server-side teaching Brain, Supabase accounts and saved sessions, a structured digital board, and a safe browser renderer."
+            className={styles.aboutPageHeader}
           />
         </div>
       </div>

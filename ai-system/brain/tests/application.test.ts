@@ -65,6 +65,43 @@ describe('in-process Brain application', () => {
     })).rejects.toMatchObject({ code: 'INVALID_REQUEST' });
   });
 
+
+  it('carries validated summaries and evidence into a separate session for the same learner', async () => {
+    let responseCount = 0;
+    let secondSessionContext = '';
+    const model: ModelProvider = {
+      providerId: 'test', modelId: 'persistent-memory',
+      async generate(request) {
+        if (request.task === 'analysis') {
+          return {
+            text: JSON.stringify({ intent: 'question', objective: 'Continue the project plan', complexity: 'simple', confidence: 0.95, ambiguous: false, needsClarification: false, learnerLevel: 'unknown', candidateStrategies: [] }),
+            provider: this.providerId, model: this.modelId, usage: { inputTokens: 20, outputTokens: 10, estimatedCostUsd: 0 },
+          };
+        }
+        responseCount += 1;
+        if (responseCount > 1) secondSessionContext = request.messages.map((message) => message.content).join('\n');
+        return {
+          text: JSON.stringify({
+            text: 'Let us continue with the next project step.',
+            contextUpdate: responseCount === 1 ? {
+              summary: 'The learner is building a Python study project and chose SQLite for local progress storage.',
+              memoryCandidates: [{ category: 'knowledge', kind: 'demonstrated-skill', value: 'Can explain why SQLite fits a local-first study app.', evidence: 'Compared local persistence needs and justified SQLite for the project.', confidence: 0.91 }],
+            } : { summary: null },
+            visuals: [],
+          }),
+          provider: this.providerId, model: this.modelId, usage: { inputTokens: 30, outputTokens: 18, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const fixture = createTestBrain({ modelProvider: model });
+    const firstSession = await fixture.brain.createSession(fixture.principal);
+    await fixture.brain.processTurn({ principal: fixture.principal, sessionId: firstSession.sessionId, message: 'I chose SQLite for my Python study project.' });
+    const secondSession = await fixture.brain.createSession(fixture.principal);
+    await fixture.brain.processTurn({ principal: fixture.principal, sessionId: secondSession.sessionId, message: 'Continue the project plan.' });
+    expect(secondSessionContext).toContain('The learner is building a Python study project');
+    expect(secondSessionContext).toContain('Can explain why SQLite fits a local-first study app');
+  });
+
   it('creates a session and stores a validated response under the host-supplied principal', async () => {
     const fixture = createTestBrain();
     const session = await fixture.brain.createSession(fixture.principal);

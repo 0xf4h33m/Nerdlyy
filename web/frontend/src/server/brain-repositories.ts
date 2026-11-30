@@ -112,10 +112,10 @@ function messageFromRow(value: unknown): ConversationMessage {
   };
 }
 
-export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
+export function createSupabaseBrainRepositories(db: BrainDb, writeDb: BrainDb = db): RepositoryPorts {
   const sessions = {
     async create(scope: SessionScope, session: ConversationSession) {
-      const { error } = await db.from('nerdlyy_sessions').insert(sessionRow(scope, session));
+      const { error } = await writeDb.from('nerdlyy_sessions').insert(sessionRow(scope, session));
       dbError(error);
     },
     async getSession(scope: SessionScope, signal?: AbortSignal) {
@@ -127,7 +127,7 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
     },
     async close(scope: SessionScope, updatedAt: string) {
       const { data, error } = await scoped(
-        db.from('nerdlyy_sessions').update({ status: 'closed', updated_at: updatedAt }).eq('session_id', scope.sessionId), scope,
+        writeDb.from('nerdlyy_sessions').update({ status: 'closed', updated_at: updatedAt }).eq('session_id', scope.sessionId), scope,
       ).select('session_id').maybeSingle();
       dbError(error);
       return Boolean(data);
@@ -146,7 +146,7 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
     },
     async appendMessages(scope: SessionScope, rows: readonly ConversationMessage[]) {
       if (!rows.length) return;
-      const { error } = await db.from('nerdlyy_messages').insert(rows.map((row) => messageRow(scope, row)));
+      const { error } = await writeDb.from('nerdlyy_messages').insert(rows.map((row) => messageRow(scope, row)));
       dbError(error);
     },
   };
@@ -154,11 +154,14 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
   const memory = {
     async listObservations(scope: IdentityScope, limit: number, signal?: AbortSignal) {
       let query = scoped(db.from('nerdlyy_learner_observations').select('*'), scope)
-        .order('created_at', { ascending: false }).limit(Math.max(0, Math.trunc(limit)));
+        .order('updated_at', { ascending: false }).limit(Math.max(0, Math.trunc(limit)));
       if (signal) query = query.abortSignal(signal);
-      const { data, error } = await query;
+      const [{ data, error }, { data: profile, error: profileError }] = await Promise.all([
+        query, db.from('nerdlyy_profiles').select('preferred_language').eq('user_id', requireUser(scope)).maybeSingle(),
+      ]);
       dbError(error);
-      return (data ?? []).map((value: unknown): LearnerObservation => {
+      dbError(profileError);
+      const observations = (data ?? []).map((value: unknown): LearnerObservation => {
         const row = rowRecord(value);
         return {
           observationId: rowString(row, 'observation_id'),
@@ -169,11 +172,23 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
           confidence: rowNumber(row, 'confidence'),
           createdAt: rowString(row, 'created_at'),
           expiresAt: rowNullableString(row, 'expires_at'),
+          ...(typeof row.category === 'string' ? { category: row.category as LearnerObservation['category'] } : {}),
+          ...(typeof row.scope_type === 'string' ? { scopeType: row.scope_type as LearnerObservation['scopeType'] } : {}),
+          ...(typeof row.scope_id === 'string' ? { scopeId: row.scope_id } : {}),
+          ...(typeof row.origin === 'string' ? { origin: row.origin as LearnerObservation['origin'] } : {}),
+          ...(typeof row.updated_at === 'string' ? { updatedAt: row.updated_at } : {}),
         };
       });
+      const preferredLanguage = typeof profile?.preferred_language === 'string' ? profile.preferred_language.trim() : '';
+      if (preferredLanguage) observations.push({
+        observationId: 'profile-language', kind: 'user-preferences', value: { language: preferredLanguage },
+        status: 'verified', source: 'nerdlyy_profiles', confidence: 1, createdAt: new Date(0).toISOString(),
+        updatedAt: new Date(0).toISOString(), expiresAt: null, category: 'user_profile', scopeType: 'user', origin: 'explicit',
+      });
+      return observations;
     },
     async addObservation(scope: IdentityScope, observation: LearnerObservation) {
-      const { error } = await db.from('nerdlyy_learner_observations').upsert({
+      const { error } = await writeDb.from('nerdlyy_learner_observations').upsert({
         application_id: scope.applicationId,
         tenant_id: scope.tenantId,
         user_id: requireUser(scope),
@@ -185,12 +200,17 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
         confidence: observation.confidence,
         created_at: observation.createdAt,
         expires_at: observation.expiresAt,
+        category: observation.category ?? 'knowledge',
+        scope_type: observation.scopeType ?? 'user',
+        scope_id: observation.scopeId ?? null,
+        origin: observation.origin ?? (observation.status === 'verified' ? 'explicit' : 'inferred'),
+        updated_at: observation.updatedAt ?? observation.createdAt,
       }, { onConflict: 'application_id,tenant_id,user_id,observation_id' });
       dbError(error);
     },
     async deleteObservation(scope: IdentityScope, observationId: string) {
       const { data, error } = await scoped(
-        db.from('nerdlyy_learner_observations').delete().eq('observation_id', observationId), scope,
+        writeDb.from('nerdlyy_learner_observations').delete().eq('observation_id', observationId), scope,
       ).select('observation_id');
       dbError(error);
       return Boolean(data?.length);
@@ -199,7 +219,7 @@ export function createSupabaseBrainRepositories(db: BrainDb): RepositoryPorts {
 
   const turns = {
     async commitTurn(scope: SessionScope, turn: StoredTurn, rows: readonly ConversationMessage[], signal?: AbortSignal) {
-      let query = db.rpc('commit_nerdlyy_turn', {
+      let query = writeDb.rpc('commit_nerdlyy_turn', {
         p_application_id: scope.applicationId,
         p_tenant_id: scope.tenantId,
         p_user_id: requireUser(scope),
