@@ -7,6 +7,7 @@ import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from '../navigation/SiteHeader';
 import { WelcomeScreen } from '../welcome/WelcomeScreen';
 import { FeedbackWidget } from '../../features/feedback/FeedbackWidget';
+import { CookieConsent } from '../legal/CookieConsent';
 import { NerdlyyAgent } from '../../features/agent/NerdlyyAgent';
 import styles from './SiteLayout.module.css';
 
@@ -73,8 +74,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       {!bare && <SiteFooter />}
-      {!authTransition && <NerdlyyAgent />}
+      {!authTransition && !immersiveRoom && <NerdlyyAgent />}
       {!bare && <FeedbackWidget />}
+      <CookieConsent />
     </div>
   );
 }

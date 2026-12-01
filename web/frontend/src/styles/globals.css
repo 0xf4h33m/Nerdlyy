@@ -1,5 +1,9 @@
 @import './tokens.css';
 @import './fonts.css';
+/* Astryx component styles only. We intentionally keep Nerdlyy's existing reset
+   and global CSS so this library cannot replace the site's visual foundation. */
+@import '@astryxdesign/core/astryx.css';
+@import './astryx-nerdlyy-theme.css';
 
 *,
 *::before,

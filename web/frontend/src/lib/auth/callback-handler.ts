@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getSupabasePublicEnv } from '../supabase/env';
 import { createSupabaseServerClient } from '../supabase/server';
 import { AUTH_NEXT_COOKIE, decodeCookieValue, safeNextPath } from './redirect';
+import { GOOGLE_TERMS_COOKIE, TERMS_VERSION } from '../legal';
 
 const EMAIL_OTP_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
 type EmailOtpType = (typeof EMAIL_OTP_TYPES)[number];
@@ -73,6 +74,19 @@ function noStoreRedirect(target: string, origin: string): NextResponse {
   return response;
 }
 
+function clearTermsCookie(response: NextResponse, origin: string): NextResponse {
+  response.cookies.set({
+    name: GOOGLE_TERMS_COOKIE,
+    value: '',
+    path: '/',
+    maxAge: 0,
+    sameSite: 'lax',
+    secure: origin.startsWith('https://'),
+    httpOnly: true,
+  });
+  return response;
+}
+
 function clearNextCookie(response: NextResponse, origin: string): NextResponse {
   response.cookies.set({
     name: AUTH_NEXT_COOKIE,
@@ -82,7 +96,7 @@ function clearNextCookie(response: NextResponse, origin: string): NextResponse {
     sameSite: 'lax',
     secure: origin.startsWith('https://'),
   });
-  return response;
+  return clearTermsCookie(response, origin);
 }
 
 function failure(origin: string, message: string, next: string): NextResponse {
@@ -177,7 +191,26 @@ export async function handleAuthCallback(
 
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) return success(origin, next);
+      if (!error) {
+        const acceptedTermsVersion = request.cookies.get(GOOGLE_TERMS_COOKIE)?.value;
+        if (acceptedTermsVersion === TERMS_VERSION) {
+          const { error: termsError } = await supabase.auth.updateUser({
+            data: {
+              terms_accepted: true,
+              terms_version: TERMS_VERSION,
+              terms_accepted_at: new Date().toISOString(),
+            },
+          });
+          if (termsError) {
+            console.error('auth.terms.acceptance_record_failed', termsError);
+            return failure(origin, 'oauth-callback-failed', next);
+          } else {
+            return success(origin, next);
+          }
+        } else {
+          return success(origin, next);
+        }
+      }
       message = classifyVerificationError(error, false);
     } else if (tokenHash && isEmailOtpType(type)) {
       const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });

@@ -283,6 +283,29 @@
   }
 }
 
+.termsConsent {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  margin: 1.1rem 0 .15rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.termsConsent input {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  margin-top: .15rem;
+  accent-color: var(--color-blue);
+}
+.termsConsent a {
+  color: var(--color-blue);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
 .authLink {
   margin-top: 1rem;
   color: var(--color-text-secondary);
@@ -408,4 +431,14 @@
   background-image:
     linear-gradient(rgba(10, 20, 34, 0.48), rgba(10, 20, 34, 0.48)),
     var(--asset-account-dark);
+}
+
+:global(:root[data-theme='dark']) .googleButton {
+  border-color: #3a506b;
+  background-color: #111f31 !important;
+  color: #e4edf8;
+}
+
+:global(:root[data-theme='dark']) .googleButton:hover:not(:disabled) {
+  background-color: #1b2c43 !important;
 }

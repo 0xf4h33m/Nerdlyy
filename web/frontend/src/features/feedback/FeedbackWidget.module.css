@@ -49,17 +49,6 @@
   outline-offset: 3px;
 }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: var(--feedback-backdrop);
-  backdrop-filter: blur(7px);
-}
-
 .dialog {
   width: min(100%, 550px);
   max-height: min(90vh, 770px);
@@ -69,7 +58,6 @@
   border-radius: 1.35rem;
   background: var(--surface-raised);
   color: var(--color-text);
-  color-scheme: light;
   box-shadow: 0 30px 100px rgba(0, 0, 0, .3);
 }
 

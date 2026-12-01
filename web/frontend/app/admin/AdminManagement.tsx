@@ -1,5 +1,6 @@
 'use client';
 
+import { LearnerAvatar } from '../../src/components/ui/LearnerAvatar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, Ban, CheckCircle2, ChevronLeft, ChevronRight, Crown, Download,
@@ -26,6 +27,11 @@ type AdminUser = {
   banned: boolean;
   isAdmin: boolean;
   aiRequests24h: number;
+  learningSessions?: number;
+  testsSubmitted?: number;
+  averageTestScore?: number | null;
+  connectMessages?: number;
+  profileBio?: string | null;
 };
 
 type UserDossier = {
@@ -63,7 +69,10 @@ type ConsoleData = {
   auditLog: AuditRow[];
   guestAiPolicy: GuestAiPolicy | null;
   asOf: string;
+  stats?: { total: number; active7d: number; suspended: number; verified: number; unverified: number; new7d: number; profilesComplete: number };
 };
+
+type DirectoryFilters = { status: 'all' | 'active' | 'suspended'; role: 'all' | 'admin' | 'learner'; verification: 'all' | 'verified' | 'unverified'; provider: 'all' | 'google' | 'email' | 'github' | 'apple'; sort: 'newest' | 'oldest' | 'recent' | 'ai' };
 
 const PAGE_SIZE = 25;
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -97,13 +106,15 @@ function actionLabel(value: string) {
   return value.replace(/[._]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export function AdminManagement({ currentAdminEmail, currentUserId }: {
+export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
   currentAdminEmail: string;
   currentUserId: string;
+  view: 'users' | 'ai' | 'access' | 'arena' | 'audit';
 }) {
   const [data, setData] = useState<ConsoleData | null>(null);
   const [queryInput, setQueryInput] = useState('');
   const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<DirectoryFilters>({ status: 'all', role: 'all', verification: 'all', provider: 'all', sort: 'newest' });
   const [offset, setOffset] = useState(0);
   const [adminEmail, setAdminEmail] = useState('');
   const [roomCode, setRoomCode] = useState('');
@@ -123,26 +134,35 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
     setLoading(true);
     try {
       const params = new URLSearchParams({ q: nextQuery, limit: String(PAGE_SIZE), offset: String(nextOffset) });
-      const response = await fetch('/api/admin/console?' + params.toString(), { cache: 'no-store' });
-      const body = await response.json() as { console?: ConsoleData; error?: string };
-      if (!response.ok || !body.console) throw new Error(body.error || 'Could not load administrator data.');
-      setData(body.console);
-      if (body.console.guestAiPolicy) {
-        setGuestAiEnabled(body.console.guestAiPolicy.enabled);
-        setGuestAiPerMinute(body.console.guestAiPolicy.requestsPerMinute);
-        setGuestAiPerDay(body.console.guestAiPolicy.requestsPerDay);
+      if (view === 'users') {
+        Object.entries(filters).forEach(([key, value]) => params.set(key, value));
+        const response = await fetch('/api/admin/users?' + params.toString(), { cache: 'no-store' });
+        const body = await response.json() as { directory?: ConsoleData; error?: string };
+        if (!response.ok || !body.directory) throw new Error(body.error || 'Could not load the user directory.');
+        setData({ ...body.directory, admins: [], auditLog: [], guestAiPolicy: null });
+      } else {
+        const response = await fetch('/api/admin/console?' + params.toString(), { cache: 'no-store' });
+        const body = await response.json() as { console?: ConsoleData; error?: string };
+        if (!response.ok || !body.console) throw new Error(body.error || 'Could not load administrator data.');
+        setData(body.console);
+        if (body.console.guestAiPolicy) {
+          setGuestAiEnabled(body.console.guestAiPolicy.enabled);
+          setGuestAiPerMinute(body.console.guestAiPolicy.requestsPerMinute);
+          setGuestAiPerDay(body.console.guestAiPolicy.requestsPerDay);
+        }
       }
+      setNotice((current) => current?.kind === 'error' ? null : current);
     } catch (error) {
       setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not load administrator data.' });
     } finally {
       setLoading(false);
     }
-  }, [offset, query]);
+  }, [offset, query, filters, view]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void load(0, ''); }, 0);
+    const timer = window.setTimeout(() => { void load(offset, query); }, 0);
     return () => window.clearTimeout(timer);
-  }, [load]);
+  }, [load, offset, query]);
 
   const runAction = useCallback(async (
     action: string,
@@ -171,12 +191,12 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
   const exportUsers = () => {
     if (!data?.users.length) return;
     downloadCsv('nerdlyy-users-page-' + currentPage + '.csv',
-      ['display_name', 'email', 'user_id', 'phone', 'auth_providers', 'grade_level', 'preferred_language', 'avatar_url', 'created_at', 'last_sign_in_at', 'email_confirmed_at', 'phone_confirmed_at', 'banned_until', 'is_admin', 'ai_requests_24h'],
+      ['display_name', 'email', 'user_id', 'phone', 'auth_providers', 'grade_level', 'preferred_language', 'avatar_url', 'created_at', 'last_sign_in_at', 'email_confirmed_at', 'phone_confirmed_at', 'banned_until', 'is_admin', 'ai_requests_24h', 'learning_sessions', 'tests_submitted', 'average_test_score', 'connect_messages'],
       data.users.map((user) => [
         user.displayName, user.email, user.id, user.phone, user.authProviders.join('|'),
         user.gradeLevel, user.preferredLanguage, user.avatarUrl, user.createdAt,
         user.lastSignInAt, user.emailConfirmedAt, user.phoneConfirmedAt,
-        user.bannedUntil, user.isAdmin, user.aiRequests24h,
+        user.bannedUntil, user.isAdmin, user.aiRequests24h, user.learningSessions ?? '', user.testsSubmitted ?? '', user.averageTestScore ?? '', user.connectMessages ?? '',
       ]));
   };
 
@@ -221,7 +241,6 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
     const next = queryInput.trim().slice(0, 100);
     setQuery(next);
     setOffset(0);
-    void load(0, next);
   }
 
   function suspend(user: AdminUser) {
@@ -262,6 +281,32 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
     }
   }
 
+  function exportUserDossier() {
+    if (!userDossier) return;
+    const contents = JSON.stringify({
+      account: {
+        id: userDossier.id, email: userDossier.email, phone: userDossier.phone,
+        createdAt: userDossier.createdAt, updatedAt: userDossier.updatedAt,
+        lastSignInAt: userDossier.lastSignInAt, emailConfirmedAt: userDossier.emailConfirmedAt,
+        phoneConfirmedAt: userDossier.phoneConfirmedAt, bannedUntil: userDossier.bannedUntil,
+        isBanned: userDossier.isBanned, isAdmin: userDossier.isAdmin,
+        authProviders: userDossier.authProviders,
+      },
+      profile: userDossier.publicMetadata,
+      activity: userDossier.activity,
+      adminAudit: userDossier.adminAudit,
+      generatedAt: userDossier.asOf,
+    }, null, 2);
+    const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'nerdlyy-user-' + userDossier.id.slice(0, 8) + '-dossier.json';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function deleteUser(user: AdminUser) {
     if (!user.email) return;
     const confirmation = window.prompt('Permanently delete this account and its learner data? Type the exact email to confirm:\n\n' + user.email);
@@ -274,13 +319,13 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
       <div className={styles.managementHeader}>
         <div>
           <span className={styles.eyebrow}>CONTROL CENTER</span>
-          <h2>Management console</h2>
-          <p>Account controls, administrator access, Arena moderation and an immutable action trail.</p>
+          <h2>{({ users: 'User management', ai: 'AI abuse controls', access: 'Administrator access', arena: 'Arena moderation', audit: 'Administrator audit log' })[view]}</h2>
+          <p>{({ users: 'Search learner accounts, inspect activity and manage account access.', ai: 'Control guest AI access and usage limits.', access: 'Manage the protected administrator allowlist.', arena: 'Moderate live Arena rooms with server-authorized actions.', audit: 'Review and export the administrator action trail.' })[view]}</p>
         </div>
         <div className={styles.managementHeaderActions}>
-          <button className={styles.refreshButton} type="button" onClick={exportUsers} disabled={!data?.users.length || loading || busy}>
+          {view === 'users' && <button className={styles.refreshButton} type="button" onClick={exportUsers} disabled={!data?.users.length || loading || busy}>
             <Download size={15} /> Export page
-          </button>
+          </button>}
           <button className={styles.refreshButton} type="button" onClick={() => void load()} disabled={loading || busy}>
             {loading ? <LoaderCircle size={15} className={styles.spin} /> : <RefreshCw size={15} />}
             Refresh
@@ -296,32 +341,38 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
         </div>
       )}
 
+      {view === 'users' && (
       <section className={styles.consoleSection} id="user-directory">
         <div className={styles.consoleSectionHeader}>
           <div><span className={styles.eyebrow}>IDENTITY & ACCESS</span><h3>User directory</h3></div>
           <span className={styles.totalPill}><Users size={14} /> {data?.totalUsers ?? '—'} accounts</span>
         </div>
+        {data?.stats && <div className={styles.directoryStats}><div><span>Total accounts</span><strong>{data.stats.total.toLocaleString()}</strong></div><div><span>Active · 7 days</span><strong>{data.stats.active7d.toLocaleString()}</strong></div><div><span>Verified email</span><strong>{data.stats.verified.toLocaleString()}</strong></div><div><span>Unverified</span><strong>{data.stats.unverified.toLocaleString()}</strong></div><div><span>Suspended</span><strong>{data.stats.suspended.toLocaleString()}</strong></div><div><span>Complete profiles</span><strong>{data.stats.profilesComplete.toLocaleString()}</strong></div><div><span>New · 7 days</span><strong>{data.stats.new7d.toLocaleString()}</strong></div></div>}
         <form className={styles.searchForm} onSubmit={submitSearch}>
           <label className={styles.searchBox}>
             <Search size={17} />
-            <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Search by email or user ID" maxLength={100} />
+            <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Search by name, email, user ID or grade" maxLength={100} />
           </label>
           <button className={styles.primaryAction} type="submit" disabled={loading || busy}>Search users</button>
-          {query && <button className={styles.secondaryAction} type="button" onClick={() => { setQueryInput(''); setQuery(''); setOffset(0); void load(0, ''); }}>Clear</button>}
+          {query && <button className={styles.secondaryAction} type="button" onClick={() => { setQueryInput(''); setQuery(''); setOffset(0); }}>Clear search</button>}
         </form>
+        <div className={styles.directoryFilters}>
+          <label>Status<select value={filters.status} onChange={(event) => { setFilters((f) => ({ ...f, status: event.target.value as DirectoryFilters['status'] })); setOffset(0); }}><option value="all">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select></label>
+          <label>Account type<select value={filters.role} onChange={(event) => { setFilters((f) => ({ ...f, role: event.target.value as DirectoryFilters['role'] })); setOffset(0); }}><option value="all">All accounts</option><option value="learner">Learners</option><option value="admin">Administrators</option></select></label>
+          <label>Email verification<select value={filters.verification} onChange={(event) => { setFilters((f) => ({ ...f, verification: event.target.value as DirectoryFilters['verification'] })); setOffset(0); }}><option value="all">Any verification</option><option value="verified">Verified</option><option value="unverified">Unverified</option></select></label>
+          <label>Provider<select value={filters.provider} onChange={(event) => { setFilters((f) => ({ ...f, provider: event.target.value as DirectoryFilters['provider'] })); setOffset(0); }}><option value="all">Any provider</option><option value="google">Google</option><option value="email">Email</option><option value="github">GitHub</option><option value="apple">Apple</option></select></label>
+          <label>Sort by<select value={filters.sort} onChange={(event) => { setFilters((f) => ({ ...f, sort: event.target.value as DirectoryFilters['sort'] })); setOffset(0); }}><option value="newest">Newest joined</option><option value="oldest">Oldest joined</option><option value="recent">Recently active</option><option value="ai">Most AI usage</option></select></label>
+        </div>
 
         <div className={styles.tableWrap}>
           <table className={styles.userTable}>
-            <thead><tr><th>Account</th><th>Status</th><th>AI · 24h</th><th>Last sign-in</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Account</th><th>Profile</th><th>Status</th><th>Learning</th><th>AI · 24h</th><th>Last sign-in</th><th>Actions</th></tr></thead>
             <tbody>
               {data?.users.map((user) => (
                 <tr key={user.id}>
                   <td>
                     <div className={styles.userIdentity}>
-                      <div className={styles.userAvatar} aria-hidden="true">
-                        <span>{(user.displayName || user.email || 'U').trim().charAt(0).toUpperCase()}</span>
-                        {user.avatarUrl && <img src={user.avatarUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
-                      </div>
+                      <LearnerAvatar className={styles.userAvatar} name={user.displayName || user.email || 'Nerdlyy learner'} src={user.avatarUrl} size={40} />
                       <div className={styles.userIdentityCopy}>
                         <strong className={styles.userDisplayName}>{user.displayName || 'Learner'}</strong>
                         <span className={styles.userEmail}>{user.email || 'No email'}</span>
@@ -329,12 +380,14 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
                       </div>
                     </div>
                   </td>
+                  <td><div className={styles.profileCell}><strong>{user.gradeLevel || 'Level not set'}</strong><span>{user.preferredLanguage || 'Language not set'}</span><small>{user.emailConfirmedAt ? 'Email verified' : 'Email unverified'}</small></div></td>
                   <td>
                     <div className={styles.statusStack}>
                       <span className={user.banned ? styles.statusSuspended : styles.statusActive}>{user.banned ? 'Suspended' : 'Active'}</span>
                       {user.isAdmin && <span className={styles.adminStatus}><Crown size={12} /> Admin</span>}
                     </div>
                   </td>
+                  <td><div className={styles.profileCell}><strong>{user.learningSessions ?? 0} sessions</strong><span>{user.testsSubmitted ?? 0} tests submitted</span><small>{user.averageTestScore == null ? 'No test score' : 'Average ' + user.averageTestScore + '%'}</small></div></td>
                   <td><strong className={styles.quotaNumber}>{user.aiRequests24h}</strong><span className={styles.userMeta}>requests</span></td>
                   <td><span className={styles.lastSeen}>{when(user.lastSignInAt)}</span></td>
                   <td>
@@ -353,8 +406,8 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
                   </td>
                 </tr>
               ))}
-              {loading && <tr><td colSpan={5} className={styles.emptyState}><LoaderCircle size={18} className={styles.spin} /> Loading users…</td></tr>}
-              {!loading && data?.users.length === 0 && <tr><td colSpan={5} className={styles.emptyState}>No matching accounts.</td></tr>}
+              {loading && <tr><td colSpan={7} className={styles.emptyState}><LoaderCircle size={18} className={styles.spin} /> Loading users…</td></tr>}
+              {!loading && data?.users.length === 0 && <tr><td colSpan={7} className={styles.emptyState}>No matching accounts.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -362,17 +415,14 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
           <section className={styles.userDetailPanel} aria-label={'Account details for ' + (selectedUser.email || selectedUser.id)}>
             <div className={styles.userDetailHeader}>
               <div className={styles.userIdentity}>
-                <div className={styles.userAvatar + ' ' + styles.userAvatarLarge} aria-hidden="true">
-                  <span>{(selectedUser.displayName || selectedUser.email || 'U').trim().charAt(0).toUpperCase()}</span>
-                  {selectedUser.avatarUrl && <img src={selectedUser.avatarUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
-                </div>
+                <LearnerAvatar className={styles.userAvatar + ' ' + styles.userAvatarLarge} name={selectedUser.displayName || selectedUser.email || 'Nerdlyy learner'} src={selectedUser.avatarUrl} size={60} />
                 <div className={styles.userIdentityCopy}>
                   <strong className={styles.userDisplayName}>{selectedUser.displayName || 'Learner'}</strong>
                   <span className={styles.userEmail}>{selectedUser.email || 'No email'}</span>
                   <span className={styles.userMeta}>{selectedUser.isAdmin ? 'Administrator account' : 'Learner account'} · {selectedUser.banned ? 'Suspended' : 'Active'}</span>
                 </div>
               </div>
-              <button type="button" className={styles.secondaryAction} onClick={() => setSelectedUserId(null)}><XCircle size={14} /> Close details</button>
+              <div className={styles.detailActions}><button type="button" className={styles.secondaryAction} onClick={() => { void navigator.clipboard.writeText(selectedUser.id).then(() => setNotice({ kind: 'success', text: 'User ID copied.' })).catch(() => setNotice({ kind: 'error', text: 'Could not copy user ID.' })); }}><KeyRound size={14} /> Copy user ID</button>{userDossier?.id === selectedUser.id && <button type="button" className={styles.secondaryAction} onClick={exportUserDossier}><Download size={14} /> Export dossier</button>}<button type="button" className={styles.secondaryAction} onClick={() => setSelectedUserId(null)}><XCircle size={14} /> Close details</button></div>
             </div>
             <div className={styles.userDetailGrid}>
               <div className={styles.userDetailItem}><span>User ID</span><strong className={styles.monoValue}>{selectedUser.id}</strong></div>
@@ -385,6 +435,10 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
               <div className={styles.userDetailItem}><span>Email verification</span><strong>{selectedUser.emailConfirmedAt ? 'Verified · ' + when(selectedUser.emailConfirmedAt) : 'Not verified'}</strong></div>
               <div className={styles.userDetailItem}><span>Phone verification</span><strong>{selectedUser.phoneConfirmedAt ? 'Verified · ' + when(selectedUser.phoneConfirmedAt) : 'Not verified'}</strong></div>
               <div className={styles.userDetailItem}><span>Profile last updated</span><strong>{when(selectedUser.profileUpdatedAt)}</strong></div>
+              <div className={styles.userDetailItem}><span>Learning sessions</span><strong>{selectedUser.learningSessions ?? 'Not available'}</strong></div>
+              <div className={styles.userDetailItem}><span>Tests submitted</span><strong>{selectedUser.testsSubmitted ?? 'Not available'}</strong></div>
+              <div className={styles.userDetailItem}><span>Average test score</span><strong>{selectedUser.averageTestScore == null ? 'No submitted tests' : selectedUser.averageTestScore + '%'}</strong></div>
+              <div className={styles.userDetailItem}><span>Connect messages</span><strong>{selectedUser.connectMessages ?? 'Not available'}</strong></div>
               <div className={styles.userDetailItem}><span>Suspension</span><strong>{selectedUser.banned ? 'Until ' + when(selectedUser.bannedUntil) : 'No active suspension'}</strong></div>
               <div className={styles.userDetailItem}><span>AI usage · 24h</span><strong>{selectedUser.aiRequests24h} requests</strong></div>
             </div>
@@ -393,6 +447,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
             {userDossier && userDossier.id === selectedUser.id ? (
               <>
                 <div className={styles.dossierSectionTitle}>Complete account & profile information</div>
+                <div className={styles.userDetailGrid}><div className={styles.userDetailItem}><span>Profile picture</span><strong>{userDossier.publicMetadata.avatarUrl ? 'Uploaded' : 'Not set'}</strong></div><div className={styles.userDetailItem}><span>Profile record</span><strong>{Object.keys(userDossier.profile || {}).length ? 'Present' : 'Not created'}</strong></div><div className={styles.userDetailItem}><span>Account age</span><strong>{Math.max(0, Math.floor((new Date(userDossier.asOf).getTime() - new Date(userDossier.createdAt).getTime()) / 86400000))} days</strong></div></div>
                 <div className={styles.userDetailGrid}>
                   <div className={styles.userDetailItem}><span>Account updated</span><strong>{when(userDossier.updatedAt)}</strong></div>
                   <div className={styles.userDetailItem}><span>Confirmation state</span><strong>{userDossier.confirmedAt ? 'Confirmed · ' + when(userDossier.confirmedAt) : 'Not confirmed'}</strong></div>
@@ -433,9 +488,9 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
         <div className={styles.pagination}>
           <span>{pageRange}</span>
           <div>
-            <button type="button" aria-label="Previous page" onClick={() => { const next = Math.max(0, offset - PAGE_SIZE); setOffset(next); void load(next); }} disabled={offset === 0 || loading}><ChevronLeft size={16} /></button>
+            <button type="button" aria-label="Previous page" onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} disabled={offset === 0 || loading}><ChevronLeft size={16} /></button>
             <span>Page {currentPage} / {totalPages}</span>
-            <button type="button" aria-label="Next page" onClick={() => { const next = offset + PAGE_SIZE; setOffset(next); void load(next); }} disabled={loading || currentPage >= totalPages}><ChevronRight size={16} /></button>
+            <button type="button" aria-label="Next page" onClick={() => setOffset(offset + PAGE_SIZE)} disabled={loading || currentPage >= totalPages}><ChevronRight size={16} /></button>
           </div>
         </div>
         <div className={styles.suspensionTools}>
@@ -448,7 +503,8 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
           </select>
         </div>
       </section>
-
+      )}
+      {view === 'ai' && (
       <section className={styles.consoleSection} id="guest-ai-policy">
         <div className={styles.consoleSectionHeader}>
           <div><span className={styles.eyebrow}>AI CAPACITY & ABUSE CONTROL</span><h3>Guest AI policy</h3></div>
@@ -480,8 +536,9 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
         )}
       </section>
 
-      <div className={styles.managementGrid}>
-        <section className={styles.consoleSection} id="admin-access">
+      )}
+      {view === 'access' && (
+      <section className={styles.consoleSection} id="admin-access">
           <div className={styles.consoleSectionHeader}>
             <div><span className={styles.eyebrow}>PRIVILEGED ACCESS</span><h3>Admin allowlist</h3></div>
             <span className={styles.totalPill}><Shield size={14} /> {data?.admins.length ?? '—'} admins</span>
@@ -509,8 +566,9 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
             {!data?.admins.length && <li className={styles.emptyState}>No administrator emails returned.</li>}
           </ul>
           <p className={styles.helperText}>Admins are controlled by a database allowlist. Admin accounts cannot be suspended through the user directory, and you cannot revoke your own access.</p>
-        </section>
-
+      </section>
+      )}
+      {view === 'arena' && (
         <section className={styles.consoleSection} id="arena-moderation">
           <div className={styles.consoleSectionHeader}>
             <div><span className={styles.eyebrow}>LIVE MODERATION</span><h3>Arena rooms</h3></div>
@@ -533,8 +591,8 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
           </form>
           <p className={styles.helperText}>Emergency room closure is server-authorized and recorded in the audit log. It does not delete player accounts or their learning data.</p>
         </section>
-      </div>
-
+      )}
+      {view === 'audit' && (
       <section className={styles.consoleSection} id="admin-audit-log">
         <div className={styles.consoleSectionHeader}>
           <div><span className={styles.eyebrow}>ACCOUNTABILITY</span><h3>Administrator audit log</h3></div>
@@ -554,6 +612,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId }: {
         </div>
         <p className={styles.helperText}>Changes made from this console are written to the protected database audit table. User and authentication secrets are never included.</p>
       </section>
+      )}
     </section>
   );
 }

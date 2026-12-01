@@ -897,7 +897,8 @@ export function ImmersiveRoom() {
           />
         )}
       />
-      <div className={styles.atmosphere} aria-hidden="true" />
+      <div className={styles.lightingShade} data-lighting="static" aria-hidden="true" />
+      <div className={styles.lightingGlow} aria-hidden="true" />
       <div className={styles.identity}>
         <Link href="/" className={styles.backButton}>
           <ArrowLeft size={14} aria-hidden="true" />

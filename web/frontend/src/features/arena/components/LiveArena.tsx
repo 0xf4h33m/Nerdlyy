@@ -1750,13 +1750,9 @@ export function LiveArena() {
                         </div>
                       </div>
                       <div className={styles.chatHeaderRight}>
-                        <div className={styles.chatPresence} aria-label={`${players.length} players in this room`}>
-                          {players.slice(0, 4).map((player, index) => (
-                            <span key={player.id} className={`${styles.chatPresenceAvatar} ${index === 0 ? styles.chatPresenceBlue : index === 1 ? styles.chatPresenceOrange : ''}`} title={player.name}>
-                              {player.name.trim().slice(0, 1).toUpperCase() || 'L'}
-                            </span>
-                          ))}
-                          {players.length > 4 && <span className={styles.chatPresenceMore}>+{players.length - 4}</span>}
+                        <div className={styles.chatPresenceCount} aria-label={`${players.length} players in this room`}>
+                          <Users size={13} aria-hidden="true" />
+                          <span>{players.length} {players.length === 1 ? 'player' : 'players'}</span>
                         </div>
                         <span className={chatReady ? styles.chatOnline : styles.chatOffline}><i />{chatReady ? 'CONNECTED' : 'SIGN IN'}</span>
                       </div>

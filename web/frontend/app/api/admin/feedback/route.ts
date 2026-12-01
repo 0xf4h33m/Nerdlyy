@@ -32,3 +32,19 @@ export async function PATCH(request: NextRequest) {
   if (error) return reply({ error: 'Could not update this report.' }, 503);
   return reply({ ok: true });
 }
+
+export async function DELETE(request: NextRequest) {
+  if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
+  const auth = await admin(request);
+  if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
+  const raw = await request.text();
+  if (Buffer.byteLength(raw, 'utf8') > 1024) return reply({ error: 'Invalid request.' }, 413);
+  let body: unknown;
+  try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid request.' }, 400); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid request.' }, 400);
+  const id = (body as Record<string, unknown>).id;
+  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return reply({ error: 'A valid message ID is required.' }, 400);
+  const { error } = await auth.supabase.from('feedback').delete().eq('id', id);
+  if (error) return reply({ error: 'Could not delete this message.' }, 503);
+  return reply({ ok: true });
+}

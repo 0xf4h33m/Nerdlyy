@@ -104,6 +104,15 @@
   gap: .65rem;
 }
 
+.topbarActions :global(button[aria-label*='theme']) {
+  width: 2.45rem;
+  min-height: 2.45rem;
+  flex: none;
+  justify-content: center;
+  padding-inline: 0;
+  border-radius: 999px;
+}
+
 .skip {
   min-height: 2.45rem;
   padding: .5rem .86rem;

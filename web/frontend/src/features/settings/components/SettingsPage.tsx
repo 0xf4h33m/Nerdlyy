@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { LearnerAvatar } from '../../../components/ui/LearnerAvatar';
+import { Card } from '@astryxdesign/core/Card';
 import {
   Accessibility,
   ArrowLeft,
@@ -14,7 +16,6 @@ import {
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
-  UserRound,
 } from 'lucide-react';
 import { ThemeToggle } from '../../../components/layout/ThemeToggle';
 import { SoundToggle } from '../../../components/layout/SoundToggle';
@@ -535,16 +536,16 @@ export function SettingsPage({
                 <span className={styles.sectionIcon}><ShieldCheck size={18} /></span>
                 <div><h2>Account & security</h2><p>Review your account details and account-access options.</p></div>
               </div>
-              <div className={styles.accountCard}>
+              <Card className={styles.accountCard} variant="transparent" padding={0} role="group" aria-label="Account details">
                 <div className={styles.accountIdentity}>
-                  <span className={styles.accountAvatar}>{avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : <UserRound size={20} />}</span>
+                  <LearnerAvatar className={styles.accountAvatar} name={email || 'Nerdlyy learner'} src={avatarUrl} size={40} shape="rounded" />
                   <div><strong>{email}</strong><span>Signed in to Nerdlyy{memberSince ? ' · Member since ' + memberSince : ''}</span></div>
                 </div>
                 <div className={styles.accountActions}>
                   <Link href="/profile" className={styles.secondaryAction}>Manage profile <ArrowUpRight size={15} /></Link>
                   <Link href="/forgot-password" className={styles.secondaryAction}>Reset password <ArrowUpRight size={15} /></Link>
                 </div>
-              </div>
+              </Card>
               <div className={styles.privacyNote}>
                 <ShieldCheck size={17} aria-hidden="true" />
                 <p><strong>About local preferences</strong><span>Appearance, sound, editor defaults, and classroom view preferences are saved in this browser on this device. They are not synced to another device. Your learning profile is saved to your Nerdlyy account.</span></p>

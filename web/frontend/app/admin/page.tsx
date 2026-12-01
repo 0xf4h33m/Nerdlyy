@@ -7,8 +7,6 @@ import {
 import { createSupabaseServerClient } from '../../src/lib/supabase/server';
 import { getSupabasePublicEnv } from '../../src/lib/supabase/env';
 import styles from './admin.module.css';
-import { AdminManagement } from './AdminManagement';
-import { FeedbackInbox } from './FeedbackInbox';
 
 export const metadata: Metadata = { title: 'Admin overview' };
 export const dynamic = 'force-dynamic';
@@ -192,14 +190,14 @@ export default async function AdminPage() {
         <section className={styles.quickActions} aria-label="Admin quick navigation">
           <div><span className={styles.eyebrow}>QUICK ACCESS</span><strong>Go straight to an operation</strong></div>
           <nav>
-            <a href="#user-directory">Users <ArrowUpRight size={13} /></a>
-            <a href="#student-feedback">Student feedback <ArrowUpRight size={13} /></a>
-            <a href="#guest-ai-policy">AI controls <ArrowUpRight size={13} /></a>
-            <a href="#admin-access">Admin access <ArrowUpRight size={13} /></a>
-            <a href="#arena-moderation">Arena <ArrowUpRight size={13} /></a>
+            <a href="/admin/users">Users <ArrowUpRight size={13} /></a>
+            <a href="/admin/messages">Messages <ArrowUpRight size={13} /></a>
+            <a href="/admin/ai">AI controls <ArrowUpRight size={13} /></a>
+            <a href="/admin/access">Admin access <ArrowUpRight size={13} /></a>
+            <a href="/admin/arena">Arena <ArrowUpRight size={13} /></a>
             <a href="/admin/connect">Connect moderation <ArrowUpRight size={13} /></a>
             <a href="/admin/test-yourself">Test Yourself bank <ArrowUpRight size={13} /></a>
-            <a href="#admin-audit-log">Audit log <ArrowUpRight size={13} /></a>
+            <a href="/admin/audit">Audit log <ArrowUpRight size={13} /></a>
           </nav>
         </section>
 
@@ -209,8 +207,6 @@ export default async function AdminPage() {
           <div><CheckCircle2 size={15} /><span>Admin identities</span><strong>{numberFormat.format(overview.adminEmails.length)}</strong></div>
         </div>
 
-        <FeedbackInbox />
-        <AdminManagement currentAdminEmail={user.email ?? ''} currentUserId={user.id} />
         <p className={styles.updated}>Snapshot {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(dashboard.asOf))} UTC</p>
       </div>
     </section>

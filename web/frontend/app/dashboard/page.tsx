@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Avatar } from '@astryxdesign/core/Avatar';
+import { Button } from '@astryxdesign/core/Button';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Card } from '@astryxdesign/core/Card';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { redirect } from 'next/navigation';
 import {
   ArrowDownRight, ArrowRight, Atom, BookOpen, BrainCircuit,
@@ -127,19 +132,19 @@ export default async function Page() {
       <div className={styles.main}>
         <header className={styles.topbar}>
           <div className={styles.breadcrumb}><span>Workspace</span><ChevronRight size={14} /><strong>Overview</strong></div>
-          <div className={styles.topActions}><span className={styles.today}><CalendarDays size={15} />{new Intl.DateTimeFormat('en', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())}</span><ThemeToggle /><Link href="/profile" className={styles.topAvatar} aria-label="Open profile">{avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : firstName.slice(0, 1).toUpperCase()}</Link><SignOutButton /></div>
+          <div className={styles.topActions}><span className={styles.today}><CalendarDays size={15} />{new Intl.DateTimeFormat('en', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())}</span><ThemeToggle /><Link href="/profile" className={styles.topAvatar} aria-label="Open profile"><Avatar src={avatarUrl || undefined} name={shortName} size={32} tooltip={false} /></Link><SignOutButton /></div>
         </header>
 
         <section className={styles.welcome}>
-          <div className={styles.welcomeText}><span className={styles.eyebrow}>YOUR LEARNING, IN MOTION</span><h1>Good to see you, {firstName}<span>.</span></h1><p>Pick up a thread, test what you know, or make room for a new idea.</p><div className={styles.welcomeActions}><Link href="/classroom" className={styles.primaryAction}><BrainCircuit size={17} />Enter NOVA classroom <ArrowRight size={16} /></Link><Link href="/subjects" className={styles.secondaryAction}>Explore subjects</Link></div></div>
+          <div className={styles.welcomeText}><span className={styles.eyebrow}>YOUR LEARNING, IN MOTION</span><h1>Good to see you, {firstName}<span>.</span></h1><p>Pick up a thread, test what you know, or make room for a new idea.</p><div className={styles.welcomeActions}><Button label="Enter NOVA classroom" href="/classroom" as={Link} variant="primary" size="lg" icon={<BrainCircuit size={17} />} endContent={<ArrowRight size={16} />} className={styles.primaryAction} /><Button label="Explore subjects" href="/subjects" as={Link} variant="secondary" size="lg" className={styles.secondaryAction} /></div></div>
           <div className={styles.welcomeArt} aria-hidden="true"><div className={`${styles.orbit} ${styles.orbitOne}`} /><div className={`${styles.orbit} ${styles.orbitTwo}`} /><div className={styles.artCore}><Sparkles size={38} strokeWidth={1.4} /></div><span className={styles.artTag}>THINK · BUILD · GROW</span><span className={`${styles.artNode} ${styles.artNodeOne}`}><Atom size={17} /></span><span className={`${styles.artNode} ${styles.artNodeTwo}`}><Code2 size={16} /></span><span className={`${styles.artNode} ${styles.artNodeThree}`}><BookOpen size={16} /></span></div>
         </section>
 
         <section className={styles.metricGrid} aria-label="Your learning at a glance">
-          <article className={styles.metricCard}><span className={`${styles.metricIcon} ${styles.blueIcon}`}><MessageSquareText size={18} /></span><span className={styles.metricLabel}>NOVA lesson turns</span><strong>{turnsQuery.count ?? 0}</strong><small>Questions and explanations saved</small></article>
-          <article className={styles.metricCard}><span className={`${styles.metricIcon} ${styles.orangeIcon}`}><BookOpen size={18} /></span><span className={styles.metricLabel}>Classroom sessions</span><strong>{sessions.length}</strong><small>{activeSessions ? `${activeSessions} active right now` : 'Your learning conversations'}</small></article>
-          <article className={styles.metricCard}><span className={`${styles.metricIcon} ${styles.greenIcon}`}><Code2 size={18} /></span><span className={styles.metricLabel}>Python lessons</span><strong>{completedPython}</strong><small>Completed concept checks</small></article>
-          <article className={styles.metricCard}><span className={`${styles.metricIcon} ${styles.purpleIcon}`}><ListChecks size={18} /></span><span className={styles.metricLabel}>Practice labs</span><strong>{completedLabs}</strong><small>Recorded completions</small></article>
+          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.blueIcon}`}><MessageSquareText size={18} /></span><span className={styles.metricLabel}>NOVA lesson turns</span><strong>{turnsQuery.count ?? 0}</strong><small>Questions and explanations saved</small></Card>
+          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.orangeIcon}`}><BookOpen size={18} /></span><span className={styles.metricLabel}>Classroom sessions</span><strong>{sessions.length}</strong><small>{activeSessions ? <><Badge variant="success" label={`${activeSessions} active`} /> right now</> : 'Your learning conversations'}</small></Card>
+          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.greenIcon}`}><Code2 size={18} /></span><span className={styles.metricLabel}>Python lessons</span><strong>{completedPython}</strong><small>Completed concept checks</small></Card>
+          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.purpleIcon}`}><ListChecks size={18} /></span><span className={styles.metricLabel}>Practice labs</span><strong>{completedLabs}</strong><small>Recorded completions</small></Card>
         </section>
 
         <div className={styles.contentGrid}>
@@ -148,7 +153,7 @@ export default async function Page() {
               <div className={styles.sectionTitle}><div><span className={styles.eyebrow}>KEEP YOUR MOMENTUM</span><h2>Your next move</h2></div><span className={styles.sectionIndex}>01 / CONTINUE</span></div>
               <Link href={nextStepHref} className={styles.nextCard}>
                 <span className={styles.nextIcon}><Route size={21} /></span><span className={styles.nextCopy}><small>{activePath ? 'YOUR LEARNING PATH' : 'PERSONALISED LEARNING'}</small><strong>{nextStepTitle}</strong><span>{nextStepCopy}</span></span><span className={styles.nextGo}><ArrowRight size={18} /></span>
-                {activePath && <span className={styles.pathProgress}><i style={{ width: `${Math.max(0, Math.min(100, activePath.progress_percent))}%` }} /></span>}
+                {activePath && <ProgressBar className={styles.astryxProgress} value={Math.max(0, Math.min(100, activePath.progress_percent))} label="Learning path progress" isLabelHidden /> }
               </Link>
             </section>
 

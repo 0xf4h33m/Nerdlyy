@@ -1,0 +1,149 @@
+-- Nerdlyy Paths: server-authoritative personalized learning state.
+create table if not exists public.nerdlyy_learning_paths (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null check (char_length(title) between 3 and 120),
+  goal text not null check (char_length(goal) between 10 and 2000),
+  category text not null default 'custom' check (char_length(category) <= 80),
+  current_level text not null default 'unknown' check (current_level in ('beginner','intermediate','advanced','unknown')),
+  target_level text not null default 'proficient' check (char_length(target_level) <= 80),
+  weekly_minutes integer not null default 300 check (weekly_minutes between 30 and 3000),
+  target_date date,
+  pace text not null default 'steady' check (pace in ('relaxed','steady','intensive')),
+  requirements text not null default '' check (char_length(requirements) <= 2000),
+  status text not null default 'assessment' check (status in ('assessment','active','paused','completed','archived')),
+  assessment jsonb not null default '{}'::jsonb,
+  roadmap jsonb not null default '{}'::jsonb,
+  roadmap_version integer not null default 0 check (roadmap_version >= 0),
+  state_version bigint not null default 1 check (state_version >= 1),
+  learner_state jsonb not null default '{}'::jsonb,
+  checkpoint jsonb not null default '{}'::jsonb,
+  progress_percent integer not null default 0 check (progress_percent between 0 and 100),
+  brain_session_id text,
+  session_summary text not null default '' check (char_length(session_summary) <= 4000),
+  total_study_seconds bigint not null default 0 check (total_study_seconds >= 0),
+  last_active_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists nerdlyy_learning_paths_user_updated
+  on public.nerdlyy_learning_paths(user_id, updated_at desc);
+create index if not exists nerdlyy_learning_paths_user_status
+  on public.nerdlyy_learning_paths(user_id, status, updated_at desc);
+
+create table if not exists public.nerdlyy_learning_path_events (
+  id bigint generated always as identity primary key,
+  path_id uuid not null references public.nerdlyy_learning_paths(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  idempotency_key text not null check (char_length(idempotency_key) between 8 and 128),
+  event_type text not null check (event_type in ('checkpoint','activity_completed','concept_mastered','mistake_recorded','session_summary','paused','resumed','goal_updated','roadmap_revised')),
+  payload jsonb not null default '{}'::jsonb check (octet_length(payload::text) <= 16000),
+  state_version bigint not null,
+  created_at timestamptz not null default now(),
+  unique(path_id, idempotency_key)
+);
+create index if not exists nerdlyy_learning_path_events_user_path
+  on public.nerdlyy_learning_path_events(user_id, path_id, created_at desc);
+
+alter table public.nerdlyy_learning_paths enable row level security;
+alter table public.nerdlyy_learning_path_events enable row level security;
+drop policy if exists "Learners read own paths" on public.nerdlyy_learning_paths;
+create policy "Learners read own paths" on public.nerdlyy_learning_paths for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "Learners create own paths" on public.nerdlyy_learning_paths;
+create policy "Learners create own paths" on public.nerdlyy_learning_paths for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "Learners read own path events" on public.nerdlyy_learning_path_events;
+create policy "Learners read own path events" on public.nerdlyy_learning_path_events for select to authenticated using (auth.uid() = user_id);
+revoke all on public.nerdlyy_learning_paths, public.nerdlyy_learning_path_events from public, anon;
+revoke insert, update, delete on public.nerdlyy_learning_path_events from authenticated;
+grant select, insert on public.nerdlyy_learning_paths to authenticated;
+grant select on public.nerdlyy_learning_path_events to authenticated;
+grant all on public.nerdlyy_learning_paths, public.nerdlyy_learning_path_events to service_role;
+
+create or replace function public.save_nerdlyy_path_roadmap(
+  p_path_id uuid, p_user_id uuid, p_expected_state_version bigint, p_assessment jsonb, p_roadmap jsonb, p_learner_state jsonb
+) returns public.nerdlyy_learning_paths
+language plpgsql security definer set search_path = public as $$
+declare v_path public.nerdlyy_learning_paths;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
+  if jsonb_typeof(p_assessment) <> 'object' or jsonb_typeof(p_roadmap) <> 'object'
+    or jsonb_typeof(p_learner_state) <> 'object'
+    or octet_length(p_roadmap::text) > 100000 or octet_length(p_learner_state::text) > 20000 then
+    raise exception 'invalid roadmap payload' using errcode='22023';
+  end if;
+  select * into v_path from public.nerdlyy_learning_paths
+    where id=p_path_id and user_id=p_user_id for update;
+  if not found then raise exception 'path not found' using errcode='P0002'; end if;
+  if v_path.state_version <> p_expected_state_version then
+    raise exception 'path state conflict' using errcode='40001';
+  end if;
+  update public.nerdlyy_learning_paths set assessment=p_assessment, roadmap=p_roadmap,
+    learner_state=p_learner_state, roadmap_version=roadmap_version+1, state_version=state_version+1,
+    status='active', updated_at=now(), last_active_at=now()
+    where id=p_path_id returning * into v_path;
+  return v_path;
+end;
+$$;
+revoke all on function public.save_nerdlyy_path_roadmap(uuid,uuid,bigint,jsonb,jsonb,jsonb) from public, anon;
+grant execute on function public.save_nerdlyy_path_roadmap(uuid,uuid,bigint,jsonb,jsonb,jsonb) to service_role;
+
+create or replace function public.commit_nerdlyy_path_checkpoint(
+  p_path_id uuid, p_user_id uuid, p_expected_state_version bigint, p_idempotency_key text,
+  p_event_type text, p_payload jsonb
+) returns public.nerdlyy_learning_paths
+language plpgsql security definer set search_path = public as $$
+declare v_path public.nerdlyy_learning_paths; v_existing public.nerdlyy_learning_path_events;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
+  if p_idempotency_key !~ '^[A-Za-z0-9._:-]{8,128}$'
+    or p_event_type not in ('checkpoint','activity_completed','concept_mastered','mistake_recorded','session_summary','paused','resumed','goal_updated','roadmap_revised')
+    or jsonb_typeof(p_payload) <> 'object' or octet_length(p_payload::text) > 16000 then
+    raise exception 'invalid checkpoint payload' using errcode='22023';
+  end if;
+  select * into v_path from public.nerdlyy_learning_paths
+    where id=p_path_id and user_id=p_user_id for update;
+  if not found then raise exception 'path not found' using errcode='P0002'; end if;
+  select * into v_existing from public.nerdlyy_learning_path_events
+    where path_id=p_path_id and idempotency_key=p_idempotency_key;
+  if found then return v_path; end if;
+  if v_path.state_version <> p_expected_state_version then
+    raise exception 'path state conflict' using errcode='40001';
+  end if;
+  if v_path.status in ('completed','archived') then raise exception 'path is not editable' using errcode='23514'; end if;
+  update public.nerdlyy_learning_paths set
+    checkpoint=case when p_payload ? 'checkpoint' then p_payload->'checkpoint' else checkpoint end,
+    session_summary=case when p_payload ? 'sessionSummary' then left(p_payload->>'sessionSummary',4000) else session_summary end,
+    learner_state=case when p_event_type in ('concept_mastered','mistake_recorded') and p_payload ? 'learnerState' then learner_state || (p_payload->'learnerState') else learner_state end,
+    progress_percent=case when p_event_type='concept_mastered' and p_payload ? 'progressPercent' then greatest(progress_percent,least(99,greatest(0,(p_payload->>'progressPercent')::integer))) else progress_percent end,
+    status=case when p_event_type='paused' then 'paused' when p_event_type='resumed' then 'active' else status end,
+    total_study_seconds=case when p_payload ? 'addStudySeconds' then total_study_seconds + least(3600,greatest(0,(p_payload->>'addStudySeconds')::integer)) else total_study_seconds end,
+    state_version=state_version+1, updated_at=now(), last_active_at=now()
+    where id=p_path_id returning * into v_path;
+  insert into public.nerdlyy_learning_path_events(path_id,user_id,idempotency_key,event_type,payload,state_version)
+    values(p_path_id,p_user_id,p_idempotency_key,p_event_type,p_payload,v_path.state_version);
+  return v_path;
+end;
+$$;
+revoke all on function public.commit_nerdlyy_path_checkpoint(uuid,uuid,bigint,text,text,jsonb) from public, anon;
+grant execute on function public.commit_nerdlyy_path_checkpoint(uuid,uuid,bigint,text,text,jsonb) to service_role;
+
+create or replace function public.archive_nerdlyy_learning_path(p_path_id uuid, p_user_id uuid, p_expected_state_version bigint)
+returns public.nerdlyy_learning_paths language plpgsql security definer set search_path=public as $$
+declare v_path public.nerdlyy_learning_paths;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' or p_user_id is null then raise exception 'service role required' using errcode='42501'; end if;
+  update public.nerdlyy_learning_paths set status='archived', state_version=state_version+1, updated_at=now()
+    where id=p_path_id and user_id=p_user_id and state_version=p_expected_state_version
+    returning * into v_path;
+  if not found then raise exception 'path not found or state conflict' using errcode='40001'; end if;
+  return v_path;
+end;
+$$;
+revoke all on function public.archive_nerdlyy_learning_path(uuid,uuid,bigint) from public, anon, authenticated;
+grant execute on function public.archive_nerdlyy_learning_path(uuid,uuid,bigint) to service_role;
+
+do $$ begin
+  alter publication supabase_realtime add table public.nerdlyy_learning_paths;
+exception when duplicate_object then null;
+when undefined_object then null;
+end $$;

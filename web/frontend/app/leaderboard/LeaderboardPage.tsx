@@ -1,5 +1,6 @@
 'use client';
 
+import { LearnerAvatar } from '../../src/components/ui/LearnerAvatar';
 import { useEffect, useMemo, useState } from 'react';
 import { Crown, Medal, RefreshCw, ShieldCheck, Trophy } from 'lucide-react';
 import { Button } from '../../src/components/ui/Button';
@@ -163,7 +164,7 @@ export default function LeaderboardPage() {
                     {leaders.map((leader, index) => (
                       <tr key={leader.name + '-' + leader.rank} className={leader.isMe ? styles.meRow : ''}>
                         <td><span className={styles.rank}>{tab === 'physics' ? leader.physicsRank ?? index + 1 : tab === 'mathematics' ? leader.mathRank ?? index + 1 : tab === 'computer' ? leader.csRank ?? index + 1 : leader.rank ?? index + 1}</span></td>
-                        <td><div className={styles.student}>{leader.avatar ? <img className={styles.studentAvatar} src={leader.avatar} alt="" loading="lazy" referrerPolicy="no-referrer" /> : null}{index < 3 ? <span className={styles.medal}>{index === 0 ? <Crown size={15} /> : <Medal size={15} />}</span> : null}<strong>{leader.name}{leader.isMe ? ' · You' : ''}</strong></div></td>
+                        <td><div className={styles.student}><LearnerAvatar className={styles.studentAvatar} name={leader.name} src={leader.avatar} size={32} />{index < 3 ? <span className={styles.medal}>{index === 0 ? <Crown size={15} /> : <Medal size={15} />}</span> : null}<strong>{leader.name}{leader.isMe ? ' · You' : ''}</strong></div></td>
                         <td>{tab === 'physics' ? leader.physicsTests : tab === 'mathematics' ? leader.mathTests : tab === 'computer' ? leader.csTests : leader.totalTests}</td>
                         <td><strong className={styles.score}>{tab === 'physics' ? leader.physicsScore : tab === 'mathematics' ? leader.mathScore : tab === 'computer' ? leader.csScore : leader.averageScore}%</strong></td>
                       </tr>

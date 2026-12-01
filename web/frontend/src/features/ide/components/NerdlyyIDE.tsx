@@ -382,7 +382,7 @@ export function NerdlyyIDE({
 
   useEffect(() => {
     const syncFullscreen = () => {
-      setIsFullscreen(document.fullscreenElement === shellRef.current);
+      setIsFullscreen(document.fullscreenElement === shellRef.current || (!document.fullscreenElement && shellRef.current?.classList.contains(styles.ideShellFullscreen) === true));
       window.requestAnimationFrame(() => editorRef.current?.refresh());
     };
     document.addEventListener('fullscreenchange', syncFullscreen);
@@ -1115,12 +1115,36 @@ export function NerdlyyIDE({
       });
   }, [refreshPackages]);
 
-  const toggleFullscreen = useCallback(() => {
-    // Keep fullscreen inside the app's fixed-position workspace instead of the
-    // browser Fullscreen API. Browsers reserve Escape to leave native fullscreen,
-    // which used to collapse the IDE while its command palette was still open.
-    setIsFullscreen((current) => !current);
-  }, []);
+  const toggleFullscreen = useCallback(async () => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    // Prefer the browser Fullscreen API so the IDE genuinely occupies the
+    // viewport. The fixed-position class is retained only as a fallback.
+    if (document.fullscreenElement === shell) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        setIsFullscreen(false);
+      }
+      return;
+    }
+
+    if (isFullscreen && !document.fullscreenElement) {
+      setIsFullscreen(false);
+      return;
+    }
+
+    if (typeof shell.requestFullscreen === 'function') {
+      try {
+        await shell.requestFullscreen({ navigationUI: 'hide' });
+        return;
+      } catch {
+        // Embedded browsers and restrictive contexts may reject fullscreen.
+      }
+    }
+    setIsFullscreen(true);
+  }, [isFullscreen]);
 
   const commandItems = useMemo<PaletteItem[]>(() => [
     { id: 'run', title: 'Run current file', detail: 'Ctrl / Cmd + Enter' },

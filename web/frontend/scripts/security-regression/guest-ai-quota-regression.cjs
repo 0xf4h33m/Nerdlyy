@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(
-  path.resolve(__dirname, '..', '..', 'app/api/ai-teacher/route.ts'),
+  path.resolve(__dirname, '..', '..', 'src/server/ai-teacher-handler.ts'),
   'utf8'
 );
 const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');

@@ -33,8 +33,8 @@ for (const [id, topic] of Object.entries(physics.topics)) {
   }
 }
 
-assert.equal(computer.modules.length, 10, 'Computer Science must expose all 10 modules');
-assert.equal(Object.keys(computer.topics).length, 35, 'Computer Science must expose all 35 lesson records');
+assert.equal(computer.modules.length, 9, 'Computer Science must expose all 9 published modules');
+assert.equal(Object.keys(computer.topics).length, 72, 'Computer Science must expose all 72 structured lessons');
 assert.equal(challenges.length, 219, 'the challenge bank must contain all 219 challenges');
 for (const challenge of challenges) {
   assert.ok(challenge.id && challenge.title && Array.isArray(challenge.tests), 'invalid challenge record');
@@ -43,4 +43,4 @@ for (const challenge of challenges) {
 
 console.log('PASS 12 Physics chapters / 129 lessons / 139 model-backed labs');
 console.log('PASS all Physics topics link to valid lesson and experiment data');
-console.log('PASS 10 Computer Science modules / 35 lessons / 219 challenges');
+console.log('PASS 9 Computer Science modules / 72 lessons / 219 challenges');

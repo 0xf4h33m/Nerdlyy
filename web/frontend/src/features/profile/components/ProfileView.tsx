@@ -1,7 +1,10 @@
 import Link from 'next/link';
+import { Card } from '@astryxdesign/core/Card';
 import { ArrowRight, CalendarDays, GraduationCap, Languages, Mail, UserRound } from 'lucide-react';
 import { profileAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
+import { LearnerAvatar } from '../../../components/ui/LearnerAvatar';
+import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { cx } from '../../../lib/cx';
 import { SignOutButton } from '../../dashboard/components/SignOutButton';
 import { ProfileForm, type LearnerProfile } from './ProfileForm';
@@ -58,13 +61,9 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
         <div className={styles.bodyInner}>
           <div className={styles.layout}>
             <aside className={styles.aside}>
-              <section className={cx(styles.card, styles.identity)} aria-labelledby="identity-title">
+              <Card className={cx(styles.card, styles.identity)} variant="transparent" padding={0} role="region" aria-labelledby="identity-title">
                 <div className={styles.identityTop}>
-                  <span className={cx(styles.avatar, !profile.avatarUrl && styles.avatarEmpty)}>
-                    {profile.avatarUrl
-                      ? <img className={styles.avatarImage} src={profile.avatarUrl} alt={displayName ? displayName + ' profile picture' : 'Profile picture'} />
-                      : <UserRound aria-hidden="true" />}
-                  </span>
+                  <LearnerAvatar className={cx(styles.avatar, !profile.avatarUrl && styles.avatarEmpty)} name={displayName || 'Nerdlyy learner'} src={profile.avatarUrl} size={64} shape={profile.avatarShape} />
                   <div>
                     <span className={styles.identityLabel}>Learner</span>
                     <h2 id="identity-title" className={styles.identityName}>
@@ -72,7 +71,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                     </h2>
                     <p className={styles.identityEmail}>{address}</p>
                     {profile.bio ? <p className={styles.identityBio}>{profile.bio}</p> : null}
-                    {profile.interests.length ? <div className={styles.interestTags}>{profile.interests.map((interest) => <span key={interest}>{interest}</span>)}</div> : null}
+                    {profile.interests.length ? <div className={styles.interestTags}>{profile.interests.map((interest) => <StatusBadge key={interest} variant="blue">{interest}</StatusBadge>)}</div> : null}
                   </div>
                 </div>
 
@@ -103,7 +102,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                     <SignOutButton />
                   </div>
                 </div>
-              </section>
+              </Card>
 
               <section className={styles.learningNote} aria-label="Personalized learning">
                 <p className={styles.kicker}>A more personal learning experience</p>
@@ -117,7 +116,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
             <div className={styles.formColumn}>
               <ProfileForm initialProfile={profile} />
 
-              <section className={cx(styles.card, styles.guide)} aria-label="How Teacher uses your profile">
+              <Card className={cx(styles.card, styles.guide)} variant="transparent" padding={0} role="region" aria-label="How Teacher uses your profile">
                 <p className={styles.kicker}>How Teacher uses this</p>
                 <div className={styles.guideGrid}>
                   <div className={styles.guideItem}>
@@ -136,7 +135,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                     <p className={styles.guideText}>Lessons follow the language you choose to learn in.</p>
                   </div>
                 </div>
-              </section>
+              </Card>
             </div>
           </div>
         </div>

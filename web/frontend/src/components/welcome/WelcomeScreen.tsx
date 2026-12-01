@@ -10,6 +10,7 @@ import { cx } from '../../lib/cx';
 import { welcomeStorageKey } from '../../lib/welcome';
 import { Button } from '../ui/Button';
 import { SoundToggle } from '../layout/SoundToggle';
+import { ThemeToggle } from '../layout/ThemeToggle';
 import styles from './WelcomeScreen.module.css';
 
 type Phase = 'checking' | 'open' | 'leaving' | 'closed';
@@ -168,6 +169,7 @@ export function WelcomeScreen() {
           />
         </div>
         <div className={styles.topbarActions}>
+          <ThemeToggle compact />
           <SoundToggle compact />
           <button type="button" className={styles.skip} onClick={dismiss}>
             Skip intro

@@ -7,6 +7,8 @@ import { createPathsAdminClient } from '../../../src/server/paths-admin';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+
 function reply(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 }
@@ -54,17 +56,20 @@ export async function GET(request: NextRequest) {
       const channelId = request.nextUrl.searchParams.get('channelId');
       const before = request.nextUrl.searchParams.get('before');
       const beforeId = request.nextUrl.searchParams.get('beforeId');
-      if (!channelId || !/^[0-9a-f-]{36}$/iu.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
+      if (!channelId || !UUID_PATTERN.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
+      const beforeTime = before ? Date.parse(before) : null;
+      if (before && !Number.isFinite(beforeTime)) return reply({ error: 'Invalid message cursor.' }, 400);
+      const beforeTimestamp = beforeTime === null ? null : new Date(beforeTime).toISOString();
       let query = supabase.from('nerdlyy_connect_messages')
         .select('id,channel_id,user_id,client_nonce,parent_message_id,content,mentions,edited_at,deleted_at,created_at')
         .eq('channel_id', channelId)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
         .limit(50);
-      if (before && beforeId && /^[0-9a-f-]{36}$/iu.test(beforeId)) {
-        query = query.or('created_at.lt.' + before + ',and(created_at.eq.' + before + ',id.lt.' + beforeId + ')');
-      } else if (before) {
-        query = query.lt('created_at', before);
+      if (beforeTimestamp && beforeId && UUID_PATTERN.test(beforeId)) {
+        query = query.or('created_at.lt.' + beforeTimestamp + ',and(created_at.eq.' + beforeTimestamp + ',id.lt.' + beforeId + ')');
+      } else if (beforeTimestamp) {
+        query = query.lt('created_at', beforeTimestamp);
       }
       const { data: rows, error } = await query;
       if (error) throw error;
@@ -88,7 +93,7 @@ export async function GET(request: NextRequest) {
 
     if (resource === 'members') {
       const channelId = request.nextUrl.searchParams.get('channelId');
-      if (!channelId || !/^[0-9a-f-]{36}$/iu.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
+      if (!channelId || !UUID_PATTERN.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
       const { data: ownMembership, error: ownMembershipError } = await supabase.from('nerdlyy_connect_memberships')
         .select('channel_id').eq('channel_id', channelId).eq('user_id', user.id).maybeSingle();
       if (ownMembershipError) throw ownMembershipError;
@@ -103,24 +108,43 @@ export async function GET(request: NextRequest) {
         .limit(100);
       if (error) throw error;
       const ids = (members ?? []).map((member) => member.user_id);
-      const [{ data: profiles, error: profileError }, { data: presence, error: presenceError }] = await Promise.all([
-        ids.length ? supabase.from('nerdlyy_connect_profile_cards').select('user_id,display_name,avatar_url,community_username,community_bio,community_interests').in('user_id', ids) : Promise.resolve({ data: [], error: null }),
-        ids.length ? admin.from('nerdlyy_connect_presence').select('user_id').eq('channel_id', channelId).in('user_id', ids).gte('last_seen_at', new Date(Date.now() - 75_000).toISOString()) : Promise.resolve({ data: [], error: null }),
-      ]);
-      if (profileError || presenceError) throw profileError ?? presenceError;
-      return reply({ members: members ?? [], profiles: profiles ?? [], onlineUserIds: (presence ?? []).map((row) => row.user_id) });
+      const { data: profiles, error: profileError } = ids.length
+        ? await supabase.from('nerdlyy_connect_profile_cards')
+          .select('user_id,display_name,avatar_url,community_username,community_bio,community_interests').in('user_id', ids)
+        : { data: [], error: null };
+      if (profileError) throw profileError;
+      // Keep the member roster separate from presence. Never expose online
+      // identities, profile cards, or user IDs through the presence response.
+      return reply({ members: members ?? [], profiles: profiles ?? [] });
+    }
+
+    if (resource === 'online-count') {
+      const channelId = request.nextUrl.searchParams.get('channelId');
+      if (!channelId || !UUID_PATTERN.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
+      const { data: ownMembership, error: ownMembershipError } = await supabase.from('nerdlyy_connect_memberships')
+        .select('channel_id').eq('channel_id', channelId).eq('user_id', user.id).maybeSingle();
+      if (ownMembershipError) throw ownMembershipError;
+      if (!ownMembership) return reply({ error: 'Join this channel to view its activity.' }, 403);
+      const admin = createPathsAdminClient();
+      const { count, error } = await admin.from('nerdlyy_connect_presence')
+        .select('user_id', { count: 'exact', head: true })
+        .eq('channel_id', channelId)
+        .gte('last_seen_at', new Date(Date.now() - 75_000).toISOString());
+      if (error) throw error;
+      return reply({ onlineCount: count ?? 0 });
     }
 
     if (resource === 'search') {
       const term = (request.nextUrl.searchParams.get('q') ?? '').trim().replace(/[,%_\\]/gu, ' ').replace(/\s+/gu, ' ').slice(0, 80);
       const channelId = request.nextUrl.searchParams.get('channelId');
+      if (!channelId || !UUID_PATTERN.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
       if (term.length < 3) return reply({ messages: [], minimumLength: 3 });
-      let query = supabase.from('nerdlyy_connect_messages')
+      const query = supabase.from('nerdlyy_connect_messages')
         .select('id,channel_id,user_id,content,created_at')
         .ilike('content', '%' + term + '%')
         .is('deleted_at', null)
+        .eq('channel_id', channelId)
         .order('created_at', { ascending: false }).limit(30);
-      if (channelId && /^[0-9a-f-]{36}$/iu.test(channelId)) query = query.eq('channel_id', channelId);
       const { data, error } = await query;
       if (error) throw error;
       return reply({ messages: data ?? [] });
@@ -171,7 +195,7 @@ export async function POST(request: NextRequest) {
     // Presence identity comes from the verified session, never from a client payload.
     if ((body as { action?: unknown }).action === 'presence-heartbeat') {
       const channelId = (body as { channelId?: unknown }).channelId;
-      if (typeof channelId !== 'string' || !/^[0-9a-f-]{36}$/iu.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
+      if (typeof channelId !== 'string' || !UUID_PATTERN.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
       const admin = createPathsAdminClient();
       const { data: membership, error: membershipError } = await admin.from('nerdlyy_connect_memberships')
         .select('channel_id').eq('channel_id', channelId).eq('user_id', user.id).maybeSingle();

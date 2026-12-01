@@ -52,6 +52,15 @@
   transition: color var(--duration-fast) var(--ease-out);
 }
 
+.legalNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.5rem;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 1rem;
+}
+
 .bottom {
   display: flex;
   justify-content: space-between;

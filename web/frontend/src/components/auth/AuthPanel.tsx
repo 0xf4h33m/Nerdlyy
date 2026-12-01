@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
+import { Card } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
@@ -15,6 +16,7 @@ import {
   safeNextPath,
 } from '../../lib/auth/redirect';
 import { cx } from '../../lib/cx';
+import { TERMS_VERSION } from '../../lib/legal';
 import styles from '../../features/auth/pages/SignInPage.module.css';
 
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'set-password';
@@ -91,6 +93,7 @@ export function AuthPanel({
   const [error, setError] = useState('');
   const [busyProvider, setBusyProvider] = useState<BusyProvider>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const turnstileRef = useRef<TurnstileInstance | null>(null);
   const [resetSession, setResetSession] = useState<ResetSessionState>(
     mode === 'set-password' ? 'checking' : 'idle',
@@ -164,6 +167,10 @@ export function AuthPanel({
       setError('Enter a valid email address.');
       return;
     }
+    if (mode === 'signup' && !termsAccepted) {
+      setError('Please accept the Terms of Service before creating your account.');
+      return;
+    }
     if (mode === 'signin' && !password) {
       setError('Enter your password.');
       return;
@@ -205,6 +212,11 @@ export function AuthPanel({
           email: email.trim(),
           password,
           options: {
+            data: {
+              terms_accepted: true,
+              terms_version: TERMS_VERSION,
+              terms_accepted_at: new Date().toISOString(),
+            },
             emailRedirectTo: `${window.location.origin}/auth/callback`,
             ...(captchaToken ? { captchaToken } : {}),
           },
@@ -250,6 +262,10 @@ export function AuthPanel({
     setCustomMessage('');
     setError('');
 
+    if (mode === 'signup' && !termsAccepted) {
+      setError('Please accept the Terms of Service before creating your account.');
+      return;
+    }
     if (captchaEnabled && !captchaToken) {
       setError('Complete the security check before continuing with Google.');
       return;
@@ -268,7 +284,7 @@ export function AuthPanel({
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
-        body: JSON.stringify({ captchaToken, mode }),
+        body: JSON.stringify({ captchaToken, mode, termsAccepted }),
       });
       const result = await response.json().catch(() => null) as { url?: unknown; error?: unknown } | null;
       if (!response.ok || typeof result?.url !== 'string') {
@@ -320,7 +336,7 @@ export function AuthPanel({
 
   const formVisible = mode !== 'set-password' || resetSession === 'ready';
   const fieldsDisabled = busy || (mode === 'set-password' && resetSession !== 'ready');
-  const submitDisabled = fieldsDisabled || (captchaEnabled && !captchaToken);
+  const submitDisabled = fieldsDisabled || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted);
 
   return (
     <div className={styles.page}>
@@ -334,12 +350,28 @@ export function AuthPanel({
           </Link>
         </div>
 
-        <div className={styles.card}>
+        <Card className={styles.card} variant="transparent" padding={0}>
           {!configured && (
             <p className={styles.previewNote}>
               Account services are being configured. Add the Supabase project URL and anon key to
               enable sign-in.
             </p>
+          )}
+
+          {mode === 'signup' && (
+            <label className={styles.termsConsent}>
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(event) => {
+                  setTermsAccepted(event.target.checked);
+                  setError('');
+                }}
+                disabled={busy}
+                required
+              />
+              <span>I agree to Nerdlyy&apos;s <Link href="/terms" target="_blank" rel="noreferrer">Terms of Service</Link>.</span>
+            </label>
           )}
 
           {(mode === 'signin' || mode === 'signup') && (
@@ -348,7 +380,7 @@ export function AuthPanel({
                 type="button"
                 className={styles.googleButton}
                 onClick={signInWithGoogle}
-                disabled={busy || !configured || (captchaEnabled && !captchaToken)}
+                disabled={busy || !configured || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted)}
                 aria-busy={busyProvider === 'google'}
               >
                 {busyProvider === 'google' ? (
@@ -524,7 +556,7 @@ export function AuthPanel({
               <Link href="/signin">Back to sign in</Link>
             </p>
           )}
-        </div>
+        </Card>
       </div>
     </div>
   );

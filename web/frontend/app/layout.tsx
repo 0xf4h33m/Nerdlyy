@@ -69,7 +69,7 @@ const sidebarBootstrap = `try{if(localStorage.getItem('nerdlyy-sidebar-hidden')=
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-astryx-theme="nerdlyy" suppressHydrationWarning>
       <head>
         {/* This must execute synchronously during HTML parsing, before the homepage can paint. */}
         <script dangerouslySetInnerHTML={{ __html: welcomeBootstrap }} />

@@ -10,6 +10,7 @@ import { cx } from '../../lib/cx';
 import { primaryNavigation } from '../../lib/navigation';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { ButtonLink } from '../ui/Button';
+import { LearnerAvatar } from '../ui/LearnerAvatar';
 import { Logo } from '../ui/Logo';
 import { ThemeToggle } from '../layout/ThemeToggle';
 import { SoundToggle } from '../layout/SoundToggle';
@@ -82,7 +83,6 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const pathname = usePathname();
@@ -137,7 +137,6 @@ export function SiteHeader() {
       const apply = (user: User | null | undefined) => {
         if (!active) return;
         currentUserRef.current = user ?? null;
-        setAvatarFailed(false);
         setAccount(user ? accountFrom(user) : null);
         setIsAdmin(false);
         if (user) {
@@ -170,8 +169,7 @@ export function SiteHeader() {
         const user = currentUserRef.current;
         if (user && active) {
           setAccount(accountFrom(user, detail?.displayName, detail?.avatarUrl));
-          setAvatarFailed(false);
-        }
+          }
       };
       window.addEventListener('nerdlyy:profile-updated', onProfileUpdated);
 
@@ -402,19 +400,7 @@ export function SiteHeader() {
                   title="Open profile"
                   onClick={() => setAccountOpen(false)}
                 >
-                  <span className={styles.avatar} aria-hidden="true">
-                    {account.avatarUrl && !avatarFailed ? (
-                      <img
-                        className={styles.avatarImage}
-                        src={account.avatarUrl}
-                        alt=""
-                        referrerPolicy="no-referrer"
-                        onError={() => setAvatarFailed(true)}
-                      />
-                    ) : (
-                      <span aria-hidden="true">{account.initial}</span>
-                    )}
-                  </span>
+                  <LearnerAvatar className={styles.avatar} name={account.name} src={account.avatarUrl} size={36} />
                 </Link>
                 <button
                   ref={accountButtonRef}
@@ -495,17 +481,7 @@ export function SiteHeader() {
                 title="Open profile"
                 onClick={() => setOpen(false)}
               >
-                {account.avatarUrl && !avatarFailed ? (
-                  <img
-                    className={styles.avatarImage}
-                    src={account.avatarUrl}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    onError={() => setAvatarFailed(true)}
-                  />
-                ) : (
-                  <span aria-hidden="true">{account.initial}</span>
-                )}
+<LearnerAvatar className={styles.mobileAvatar} name={account.name} src={account.avatarUrl} size={48} />
               </Link>
               <div className={styles.mobileIdentity}>
                 <strong>{account.name}</strong>

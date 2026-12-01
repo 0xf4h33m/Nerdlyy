@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
+import { LearnerAvatar } from '../../components/ui/LearnerAvatar';
 import styles from './ConnectPage.module.css';
 
 type Channel = {
@@ -42,9 +43,6 @@ async function api<T>(method: 'GET' | 'POST', query?: string, body?: unknown): P
   return data;
 }
 
-function avatarLabel(profile?: Profile) {
-  return profile?.display_name?.trim().slice(0, 1).toUpperCase() || 'N';
-}
 function formatTime(value: string) {
   const date = new Date(value);
   const now = new Date();
@@ -60,7 +58,7 @@ export function ConnectPage() {
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
-  const [online, setOnline] = useState<Profile[]>([]);
+  const [onlineCount, setOnlineCount] = useState(0);
   const [typing, setTyping] = useState<string[]>([]);
   const [userId, setUserId] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
@@ -87,12 +85,23 @@ export function ConnectPage() {
   const [notifications, setNotifications] = useState(0);
   const [mobileChannels, setMobileChannels] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const activeIdRef = useRef(activeId);
+  const messageRequestRef = useRef(0);
   const lastRenderedMessageId = useRef<string | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingNonce = useRef<string | null>(null);
   const pendingContent = useRef<string | null>(null);
   const realtimeRef = useRef<RealtimeChannel[]>([]);
   const activeChannel = channels.find((channel) => channel.id === activeId) ?? null;
+  const selectChannel = (channelId: string) => {
+    activeIdRef.current = channelId;
+    setActiveId(channelId);
+    setSearchResults(null);
+    setMessageSearch('');
+    setReplyTo(null);
+    setEditing(null);
+    setLoadingOlder(false);
+  };
   const joinedIds = useMemo(() => new Set(memberships.map((item) => item.channel_id)), [memberships]);
   const joinedChannels = channels.filter((channel) => joinedIds.has(channel.id)).sort((a, b) => Number(b.slug === 'global-chat') - Number(a.slug === 'global-chat'));
   const availableChannels = channels.filter((channel) => !joinedIds.has(channel.id));
@@ -156,13 +165,19 @@ export function ConnectPage() {
   }, []);
 
   const loadMessages = useCallback(async (channelId: string, preserveOlder = false) => {
-    if (!channelId) return;
-    setMessagesLoading(true);
-    setHasMoreMessages(false);
+    if (!channelId || activeIdRef.current !== channelId) return;
+    const requestId = ++messageRequestRef.current;
+    if (!preserveOlder) {
+      setMessagesLoading(true);
+      setHasMoreMessages(false);
+    }
     try {
       const data = await api<{ messages: Message[]; profiles: Profile[]; reactions: Reaction[]; pinnedMessageIds: string[]; hasMore: boolean }>(
         'GET', 'resource=messages&channelId=' + encodeURIComponent(channelId),
       );
+      // Ignore stale responses when the learner switches channels or a newer
+      // realtime refresh has already completed.
+      if (activeIdRef.current !== channelId || requestId !== messageRequestRef.current) return;
       if (preserveOlder) {
         const newestCursor = data.messages[0];
         setMessages((current) => {
@@ -182,17 +197,23 @@ export function ConnectPage() {
       setHasMoreMessages(data.hasMore);
       setError('');
       // Reading messages in a background tab must not clear the user's unread count.
-      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible' && activeIdRef.current === channelId) {
         void api('POST', undefined, { action: 'mark-read', channelId }).then(() => {
-          setUnread((current) => ({ ...current, [channelId]: 0 }));
+          if (activeIdRef.current === channelId) setUnread((current) => ({ ...current, [channelId]: 0 }));
         }).catch(() => undefined);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Messages could not be loaded.');
+      if (activeIdRef.current === channelId && requestId === messageRequestRef.current) {
+        setError(cause instanceof Error ? cause.message : 'Messages could not be loaded.');
+      }
     } finally {
-      setMessagesLoading(false);
+      if (activeIdRef.current === channelId && requestId === messageRequestRef.current) setMessagesLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
 
   useEffect(() => {
     if (!activeId || !userId) return;
@@ -218,16 +239,25 @@ export function ConnectPage() {
     const handleVisibility = () => { if (document.visibilityState === 'visible') refreshMessages(); };
     document.addEventListener('visibilitychange', handleVisibility);
     let presenceHeartbeat: ReturnType<typeof setInterval> | null = null;
+    let disposed = false;
+    let heartbeatInFlight = false;
+    const typingExpiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
     const refreshOnline = () => {
-      void api<{ profiles: Profile[]; onlineUserIds: string[] }>('GET', 'resource=members&channelId=' + encodeURIComponent(activeId))
-        .then(({ profiles: memberProfiles, onlineUserIds }) => {
-          const onlineIds = new Set(onlineUserIds);
-          setOnline(memberProfiles.filter((profile) => onlineIds.has(profile.user_id)));
+      if (disposed) return;
+      void api<{ onlineCount: number }>('GET', 'resource=online-count&channelId=' + encodeURIComponent(activeId))
+        .then(({ onlineCount: count }) => {
+          if (!disposed && activeIdRef.current === activeId) setOnlineCount(Math.max(0, Number(count) || 0));
         })
-        .catch(() => setOnline([]));
+        .catch(() => { if (!disposed && activeIdRef.current === activeId) setOnlineCount(0); });
     };
-    const sendPresenceHeartbeat = () => {
-      void api<{ ok: boolean }>('POST', undefined, { action: 'presence-heartbeat', channelId: activeId }).catch(() => undefined);
+    const sendPresenceHeartbeat = async () => {
+      if (disposed || heartbeatInFlight) return;
+      heartbeatInFlight = true;
+      try {
+        await api<{ ok: boolean }>('POST', undefined, { action: 'presence-heartbeat', channelId: activeId });
+        if (!disposed) refreshOnline();
+      } catch { /* Presence is best-effort; do not interrupt chat. */ }
+      finally { heartbeatInFlight = false; }
     };
     const presenceChannel = client.channel('connect:' + activeId, {
       config: { private: true, presence: { key: crypto.randomUUID() } },
@@ -238,29 +268,40 @@ export function ConnectPage() {
       .on('presence', { event: 'sync' }, refreshOnline)
       .on('broadcast', { event: 'typing' }, ({ payload }) => {
         const id = typeof payload?.userId === 'string' ? payload.userId : '';
-        if (!id || id === userId) return;
-        setTyping((current) => payload?.isTyping ? [...new Set([...current, id])] : current.filter((value) => value !== id));
+        if (!id || id === userId || disposed) return;
+        const previousTimer = typingExpiryTimers.get(id);
+        if (previousTimer) clearTimeout(previousTimer);
+        if (payload?.isTyping === true) {
+          setTyping((current) => [...new Set([...current, id])]);
+          typingExpiryTimers.set(id, setTimeout(() => {
+            typingExpiryTimers.delete(id);
+            setTyping((current) => current.filter((value) => value !== id));
+          }, 4_000));
+        } else {
+          typingExpiryTimers.delete(id);
+          setTyping((current) => current.filter((value) => value !== id));
+        }
       });
     presenceChannel.subscribe(async (status) => {
-      if (status === 'SUBSCRIBED') {
-        await presenceChannel.track({ connected: true });
-        sendPresenceHeartbeat();
-        refreshOnline();
-        if (presenceHeartbeat) clearInterval(presenceHeartbeat);
-        presenceHeartbeat = setInterval(() => {
-          sendPresenceHeartbeat();
-          refreshOnline();
-        }, 25_000);
-      }
+      if (status !== 'SUBSCRIBED' || disposed) return;
+      try { await presenceChannel.track({ connected: true }); } catch { return; }
+      if (disposed) return;
+      void sendPresenceHeartbeat();
+      if (presenceHeartbeat) clearInterval(presenceHeartbeat);
+      presenceHeartbeat = setInterval(() => { void sendPresenceHeartbeat(); }, 25_000);
     });
     realtimeRef.current = [presenceChannel];
     return () => {
+      disposed = true;
       if (refreshTimer) clearTimeout(refreshTimer);
       if (presenceHeartbeat) clearInterval(presenceHeartbeat);
+      if (typingTimer.current) { clearTimeout(typingTimer.current); typingTimer.current = null; }
+      typingExpiryTimers.forEach((timer) => clearTimeout(timer));
+      typingExpiryTimers.clear();
       document.removeEventListener('visibilitychange', handleVisibility);
       realtimeRef.current.forEach((channel) => { void client.removeChannel(channel); });
       realtimeRef.current = [];
-      setOnline([]);
+      setOnlineCount(0);
       setTyping([]);
     };
   }, [activeId, userId, loadMessages, myProfile?.display_name, myProfile?.avatar_url]);
@@ -274,20 +315,23 @@ export function ConnectPage() {
   }, [latestMessageId, activeId]);
 
   const loadOlderMessages = async () => {
+    const channelId = activeId;
     const oldest = messages[0];
-    if (!activeId || !oldest || loadingOlder || !hasMoreMessages) return;
+    if (!channelId || !oldest || loadingOlder || !hasMoreMessages) return;
     setLoadingOlder(true);
     try {
       const data = await api<{ messages: Message[]; profiles: Profile[]; reactions: Reaction[]; pinnedMessageIds: string[]; hasMore: boolean }>(
-        'GET', 'resource=messages&channelId=' + encodeURIComponent(activeId) + '&before=' + encodeURIComponent(oldest.created_at) + '&beforeId=' + encodeURIComponent(oldest.id),
+        'GET', 'resource=messages&channelId=' + encodeURIComponent(channelId) + '&before=' + encodeURIComponent(oldest.created_at) + '&beforeId=' + encodeURIComponent(oldest.id),
       );
+      if (activeIdRef.current !== channelId) return;
       setMessages((current) => [...data.messages.filter((message) => !current.some((item) => item.id === message.id)), ...current]);
       setProfiles((current) => ({ ...current, ...Object.fromEntries(data.profiles.map((profile) => [profile.user_id, profile])) }));
       setReactions((current) => [...current, ...data.reactions.filter((reaction) => !current.some((item) => item.message_id === reaction.message_id && item.user_id === reaction.user_id && item.emoji === reaction.emoji))]);
       setPinnedIds((current) => [...new Set([...current, ...data.pinnedMessageIds])]);
       setHasMoreMessages(data.hasMore);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Older messages could not be loaded.'); }
-    finally { setLoadingOlder(false); }
+    } catch (cause) {
+      if (activeIdRef.current === channelId) setError(cause instanceof Error ? cause.message : 'Older messages could not be loaded.');
+    } finally { if (activeIdRef.current === channelId) setLoadingOlder(false); }
   };
 
   const runAction = async (body: Record<string, unknown>) => api<{ message?: Message; ok?: boolean; error?: string }>('POST', undefined, body);
@@ -297,7 +341,7 @@ export function ConnectPage() {
     try {
       await runAction({ action: 'join', channelId: channel.id });
       await loadDirectory();
-      setActiveId(channel.id); setShowDiscover(false); setMobileChannels(false);
+      selectChannel(channel.id); setShowDiscover(false); setMobileChannels(false);
       setNotice(channel.slug === 'global-chat' ? 'You are in Global Chat. Everyone on Nerdlyy can join the conversation.' : 'Joined #' + channel.slug + '.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not join channel.'); }
     finally { setBusyChannel(''); }
@@ -312,7 +356,7 @@ export function ConnectPage() {
     try {
       await runAction({ action: 'leave', channelId: channel.id });
       await loadDirectory();
-      setActiveId(joinedChannels.find((item) => item.id !== channel.id)?.id ?? '');
+      selectChannel(joinedChannels.find((item) => item.id !== channel.id)?.id ?? '');
       setMessages([]);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not leave channel.'); }
     finally { setBusyChannel(''); }
@@ -416,15 +460,16 @@ export function ConnectPage() {
   };
 
   const searchMessages = async () => {
+    const channelId = activeId;
     if (messageSearch.trim().length < 3) {
       setSearchResults(null);
       setError('Enter at least 3 characters to search messages.');
       return;
     }
     try {
-      const data = await api<{ messages: Message[] }>('GET', 'resource=search&q=' + encodeURIComponent(messageSearch.trim()) + '&channelId=' + encodeURIComponent(activeId));
-      setSearchResults(data.messages);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Search failed.'); }
+      const data = await api<{ messages: Message[] }>('GET', 'resource=search&q=' + encodeURIComponent(messageSearch.trim()) + '&channelId=' + encodeURIComponent(channelId));
+      if (activeIdRef.current === channelId) setSearchResults(data.messages);
+    } catch (cause) { if (activeIdRef.current === channelId) setError(cause instanceof Error ? cause.message : 'Search failed.'); }
   };
 
   const messagesToShow = searchResults ?? messages;
@@ -448,7 +493,7 @@ export function ConnectPage() {
         </div>
         <div className={styles.heroStats}>
           <div><strong>{channels.find((item) => item.slug === 'global-chat')?.member_count ?? 0}</strong><span>Learners here</span></div>
-          <div><strong>{online.length + 1}</strong><span>Online now</span></div>
+          <div><strong>{onlineCount}</strong><span>Online now</span></div>
         </div>
       </header>
 
@@ -471,7 +516,7 @@ export function ConnectPage() {
                 <span className={styles.listLabel}>JOINED CHANNELS</span>
                 {joinedChannels.filter((item) => item.name.toLowerCase().includes(search.toLowerCase())).map((channel) => (
                   <button key={channel.id} className={styles.channelButton + (activeId === channel.id ? ' ' + styles.channelActive : '')}
-                    onClick={() => { setActiveId(channel.id); setMobileChannels(false); setSearchResults(null); }}>
+                    onClick={() => { selectChannel(channel.id); setMobileChannels(false); }}>
                     {channel.slug === 'global-chat' ? <Globe size={16} /> : <Hash size={16} />}<span>{channel.name}</span>
                     {unread[channel.id] > 0 && <b className={styles.unread}>{unread[channel.id] > 99 ? '99+' : unread[channel.id]}</b>}
                   </button>
@@ -482,7 +527,7 @@ export function ConnectPage() {
           </div>
           <div className={styles.sidebarBottom}>
             <button className={styles.sideUtility} onClick={() => setShowProfile(true)}><UserRound size={15} /> Edit community profile</button>
-            <div className={styles.onlineSummary}><span className={styles.onlineDot} /><strong>{online.length + 1} online</strong><span>in this channel</span></div>
+            <div className={styles.onlineSummary}><span className={styles.onlineDot} /><strong>{onlineCount} online</strong><span>in this channel</span></div>
             <button className={styles.sideUtility} onClick={() => setShowMembers((value) => !value)}><Users size={15} /> Members <ChevronDown size={14} /></button>
           </div>
         </aside>
@@ -506,7 +551,7 @@ export function ConnectPage() {
           {pinned && <button className={styles.pinnedBanner} onClick={() => document.getElementById('message-' + pinned.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Pin size={14} /> Pinned: {pinned.content.slice(0, 100)}</button>}
 
           {showMembers && (
-            <MembersPanel channelId={activeId} online={online} onClose={() => setShowMembers(false)} />
+            <MembersPanel channelId={activeId} onlineCount={onlineCount} onClose={() => setShowMembers(false)} />
           )}
 
           <div className={styles.messageSearchBar}>
@@ -517,7 +562,7 @@ export function ConnectPage() {
           </div>
           <div className={styles.messageArea}>
             {!activeChannel ? (
-              <div className={styles.emptyConversation}><MessageCircle size={34} /><h3>Find your people</h3><p>Join a public channel to start learning with the community.</p><button onClick={() => setShowDiscover(true)}>Discover channels</button></div>
+              <div className={styles.emptyConversation}><MessageCircle size={36} /><h3>Find your people</h3><p>Join a public channel to start learning with the community.</p><button onClick={() => setShowDiscover(true)}>Discover channels</button></div>
             ) : messagesLoading ? (
               <div className={styles.loadingCenter}><LoaderCircle className={styles.spin} /> Loading conversation…</div>
             ) : grouped.length === 0 ? (
@@ -573,14 +618,14 @@ export function ConnectPage() {
 
         <aside className={styles.rightPanel}>
           <div className={styles.rightHeading}><span className={styles.sideEyebrow}>COMMUNITY PULSE</span><button className={styles.notificationButton} onClick={() => void openNotifications()} aria-label="Notifications"><Bell size={17} />{notifications > 0 && <b>{notifications > 9 ? '9+' : notifications}</b>}</button></div>
-          <div className={styles.pulseCard}><div className={styles.pulseIcon}><Users size={18} /></div><strong>{online.length + 1}</strong><span>learners online here</span><div className={styles.avatarStack}>{online.slice(0, 4).map((item) => <span key={item.user_id} title={item.display_name}>{item.avatar_url ? <img src={item.avatar_url} alt="" /> : item.display_name.slice(0,1)}</span>)}</div><button className={styles.profileEdit} onClick={() => setShowProfile(true)}>Edit community profile</button></div>
-          <div className={styles.rightSection}><h3>Popular channels</h3>{channels.slice(0, 5).map((channel) => <button key={channel.id} className={styles.popularChannel} onClick={() => joinedIds.has(channel.id) ? setActiveId(channel.id) : void joinChannel(channel)}><Hash size={14} /><span>{channel.name}</span><small>{channel.member_count}</small></button>)}</div>
+          <div className={styles.pulseCard}><div className={styles.pulseIcon}><Users size={18} /></div><strong>{onlineCount}</strong><span>learners online here</span><button className={styles.profileEdit} onClick={() => setShowProfile(true)}>Edit community profile</button></div>
+          <div className={styles.rightSection}><h3>Popular channels</h3>{channels.slice(0, 5).map((channel) => <button key={channel.id} className={styles.popularChannel} onClick={() => joinedIds.has(channel.id) ? selectChannel(channel.id) : void joinChannel(channel)}><Hash size={14} /><span>{channel.name}</span><small>{channel.member_count}</small></button>)}</div>
           <div className={styles.guidelines}><ShieldAlert size={17} /><strong>Community guidelines</strong><p>Keep discussions respectful, constructive and focused on learning. Every message is checked before publication.</p><a href="/connect/guidelines">Read guidelines</a></div>
           <div className={styles.rightFooter}>Nerdlyy Connect · Learn together</div>
         </aside>
       </section>
 
-      {showNotifications && <div className={styles.notificationPanel}><header><strong>Notifications</strong><button onClick={() => setShowNotifications(false)} aria-label="Close notifications"><X size={15} /></button></header>{notificationItems.map((item) => <button key={item.id} onClick={() => { if (item.channel_id) setActiveId(item.channel_id); setShowNotifications(false); }}><strong>{item.title}</strong><span>{item.body}</span><small>{formatTime(item.created_at)}</small></button>)}{notificationItems.length === 0 && <p>No notifications yet.</p>}</div>}
+      {showNotifications && <div className={styles.notificationPanel}><header><strong>Notifications</strong><button onClick={() => setShowNotifications(false)} aria-label="Close notifications"><X size={15} /></button></header>{notificationItems.map((item) => <button key={item.id} onClick={() => { if (item.channel_id) selectChannel(item.channel_id); setShowNotifications(false); }}><strong>{item.title}</strong><span>{item.body}</span><small>{formatTime(item.created_at)}</small></button>)}{notificationItems.length === 0 && <p>No notifications yet.</p>}</div>}
       {showDiscover && <DiscoverModal channels={availableChannels} busyChannel={busyChannel} onJoin={joinChannel} onClose={() => setShowDiscover(false)} />}
       {showProfile && <ProfileModal profile={myProfile} onClose={() => setShowProfile(false)} onSave={async (value) => {
         await runAction({ action: 'profile-update', ...value });
@@ -608,7 +653,7 @@ function MessageRow({
   const groups = EMOJIS.map((emoji) => ({ emoji, count: reactions.filter((item) => item.emoji === emoji).length, mine: reactions.some((item) => item.emoji === emoji && item.user_id === currentUserId) })).filter((item) => item.count > 0);
   return (
     <div className={styles.messageRow}>
-      <span className={styles.messageAvatar}>{profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : avatarLabel(profile)}</span>
+      <LearnerAvatar className={styles.messageAvatar} name={profile?.display_name || 'Nerdlyy learner'} src={profile?.avatar_url} size={36} />
       <div className={styles.messageBody}>
         <div className={styles.messageMeta}><strong>{profile?.display_name || 'Nerdlyy learner'}</strong>{profile?.community_username && <span className={styles.username}>@{profile.community_username}</span>}<time dateTime={message.created_at}>{formatTime(message.created_at)}</time>{message.edited_at && <small>edited</small>}{pinned && <Pin size={12} />}</div>
         <p className={deleted ? styles.deletedMessage : styles.messageText}>{message.content}</p>
@@ -680,7 +725,7 @@ function DiscoverModal({ channels, busyChannel, onJoin, onClose }: {
   );
 }
 
-function MembersPanel({ channelId, online, onClose }: { channelId: string; online: Profile[]; onClose: () => void }) {
+function MembersPanel({ channelId, onlineCount, onClose }: { channelId: string; onlineCount: number; onClose: () => void }) {
   const [members, setMembers] = useState<Profile[]>([]);
   useEffect(() => {
     let active = true;
@@ -690,8 +735,8 @@ function MembersPanel({ channelId, online, onClose }: { channelId: string; onlin
     return () => { active = false; };
   }, [channelId]);
   return <div className={styles.membersPanel}><header><strong>Channel members</strong><button onClick={onClose} aria-label="Close members"><X size={16} /></button></header>
-    <div className={styles.membersOnline}><span className={styles.onlineDot} /> {online.length + 1} online</div>
-    {members.map((member) => <div className={styles.memberRow} key={member.user_id}><span className={styles.memberAvatar}>{member.avatar_url ? <img src={member.avatar_url} alt="" /> : avatarLabel(member)}</span><span>{member.display_name}</span>{online.some((item) => item.user_id === member.user_id) && <i />}</div>)}
+    <div className={styles.membersOnline}><span className={styles.onlineDot} /> {onlineCount} online</div>
+    {members.map((member) => <div className={styles.memberRow} key={member.user_id}><LearnerAvatar className={styles.memberAvatar} name={member.display_name || 'Nerdlyy learner'} src={member.avatar_url} size={24} /><span>{member.display_name}</span></div>)}
     {members.length === 0 && <p className={styles.emptySide}>No member list available yet.</p>}
   </div>;
 }

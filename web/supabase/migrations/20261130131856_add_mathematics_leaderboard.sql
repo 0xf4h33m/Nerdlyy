@@ -128,7 +128,7 @@ begin
         'physicsScore', l.physics_score, 'mathScore', l.math_score, 'csScore', l.cs_score,
         'score', l.cs_score, 'averageScore', l.cs_score,
         'physicsLessons', l.physics_tests, 'mathLessons', l.math_tests, 'csLessons', l.cs_tests,
-        'labs', 0, 'csSolved', 0, 'physicsXp', 0, 'mathXp', 0, 'csXp', 0, 'xp', 0, 'isMe', l.is_me
+        'labs', 0, 'csSolved', 0, 'physicsXp', 0, 'mathXp', 0, 'csXp', 0, 'isMe', l.is_me
       ) order by l.cs_rank) from limited_cs as l
     ), '[]'::jsonb),
     'me', (
@@ -139,7 +139,7 @@ begin
         'physicsScore', l.physics_score, 'mathScore', l.math_score, 'csScore', l.cs_score,
         'score', l.total_score, 'averageScore', l.total_score,
         'physicsLessons', l.physics_tests, 'mathLessons', l.math_tests, 'csLessons', l.cs_tests,
-        'labs', 0, 'csSolved', 0, 'physicsXp', 0, 'mathXp', 0, 'csXp', 0, 'xp', 0, 'isMe', true
+        'labs', 0, 'csSolved', 0, 'physicsXp', 0, 'mathXp', 0, 'csXp', 0, 'isMe', true
       ) from ranked as l where l.user_id = v_user_id
     )
   ) into v_result;

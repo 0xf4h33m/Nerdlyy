@@ -1,6 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { Dialog } from '@astryxdesign/core/Dialog';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Selector } from '@astryxdesign/core/Selector';
 import { Lightbulb, MessageSquareText, Send, X } from 'lucide-react';
 import styles from './FeedbackWidget.module.css';
 
@@ -21,7 +26,18 @@ export function FeedbackWidget() {
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function submit() {
-    if (message.trim().length < 10) { setNotice({ ok: false, text: 'Please add a little more detail (at least 10 characters).' }); return; }
+    if (message.trim().length < 10) {
+      setNotice({ ok: false, text: 'Please add a little more detail (at least 10 characters).' });
+      return;
+    }
+    if (contactMethod && !contactValue.trim()) {
+      setNotice({ ok: false, text: 'Add your contact detail, or choose “No reply needed”.' });
+      return;
+    }
+    if (contactMethod === 'Email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue.trim())) {
+      setNotice({ ok: false, text: 'Enter a valid email address.' });
+      return;
+    }
     setBusy(true); setNotice(null);
     try {
       const response = await fetch('/api/feedback', {
@@ -42,36 +58,66 @@ export function FeedbackWidget() {
       <button className={styles.launcher} type="button" onClick={() => { setOpen(true); setNotice(null); }} aria-label="Share feedback or report a problem" title="Share feedback">
         <MessageSquareText size={18} aria-hidden="true" /><span>Share feedback</span>
       </button>
-      {open && (
-        <div className={styles.backdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
-          <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <Dialog
+        isOpen={open}
+        onOpenChange={(nextOpen) => { if (!busy) setOpen(nextOpen); }}
+        purpose="info"
+        width={550}
+        maxHeight="min(90dvh, 770px)"
+        padding={0}
+        className={styles.dialog}
+        aria-labelledby="feedback-title"
+      >
             <header className={styles.header}>
               <span className={styles.icon}><Lightbulb size={19} /></span>
               <div><h2 id="feedback-title">Help shape Nerdlyy</h2><p>Ideas, bugs and feedback go directly to the team inbox.</p></div>
-              <button className={styles.close} type="button" onClick={() => setOpen(false)} aria-label="Close feedback"><X size={18} /></button>
+              <AstryxButton className={styles.close} type="button" variant="ghost" size="sm" label="Close feedback" isIconOnly icon={<X size={18} />} onClick={() => setOpen(false)} />
             </header>
             <div className={styles.kinds} aria-label="Feedback type">
               {kinds.map((item) => <button key={item.id} type="button" className={kind === item.id ? styles.kindActive : styles.kind} onClick={() => setKind(item.id)} aria-pressed={kind === item.id}><strong>{item.label}</strong><small>{item.hint}</small></button>)}
             </div>
-            <label className={styles.label} htmlFor="feedback-message">Your message</label>
-            <textarea id="feedback-message" className={styles.message} value={message} onChange={(event) => setMessage(event.target.value)} maxLength={4000} placeholder="Tell us what happened or what you'd love to see…" />
+            <TextArea
+              id="feedback-message"
+              label="Your message"
+              value={message}
+              onChange={(value) => setMessage(value)}
+              htmlMaxLength={4000}
+              rows={5}
+              width="100%"
+              controlClassName={styles.message}
+              placeholder="Tell us what happened or what you'd love to see…"
+              isRequired
+            />
             <label className={styles.label} htmlFor="feedback-contact-method">How can we reach you? <span>(optional)</span></label>
             <div className={styles.contactFields}>
-              <select id="feedback-contact-method" className={styles.contactMethod} value={contactMethod} onChange={(event) => setContactMethod(event.target.value)}>
-                <option value="">No reply needed</option>
-                <option value="Email">Email</option>
-                <option value="Phone / WhatsApp">Phone / WhatsApp</option>
-                <option value="Instagram">Instagram</option>
-                <option value="Discord">Discord</option>
-                <option value="Other">Other</option>
-              </select>
-              <input id="feedback-contact-value" className={styles.contactValue} type="text" value={contactValue} onChange={(event) => setContactValue(event.target.value)} maxLength={254} placeholder={contactMethod === 'Email' ? 'you@example.com' : contactMethod === 'Phone / WhatsApp' ? '+1 234 567 890' : contactMethod === 'Instagram' ? '@username' : contactMethod === 'Discord' ? 'username or handle' : contactMethod === 'Other' ? 'Your contact detail' : 'Optional contact detail'} disabled={!contactMethod} autoComplete="off" />
+              <Selector
+                id="feedback-contact-method"
+                label="Contact method"
+                isLabelHidden
+                options={['No reply needed', 'Email', 'Phone / WhatsApp', 'Instagram', 'Discord', 'Other']}
+                value={contactMethod || 'No reply needed'}
+                onChange={(value) => setContactMethod(value === 'No reply needed' ? '' : value)}
+                width="100%"
+                controlClassName={styles.contactMethod}
+                size="md"
+              />
+              <TextInput
+                id="feedback-contact-value"
+                label="Contact detail"
+                isLabelHidden
+                type="text"
+                value={contactValue}
+                onChange={(value) => setContactValue(value)}
+                placeholder={contactMethod === 'Email' ? 'you@example.com' : contactMethod === 'Phone / WhatsApp' ? '+1 234 567 890' : contactMethod === 'Instagram' ? '@username' : contactMethod === 'Discord' ? 'username or handle' : contactMethod === 'Other' ? 'Your contact detail' : 'Optional contact detail'}
+                isDisabled={!contactMethod}
+                width="100%"
+                controlClassName={styles.contactValue}
+                autoComplete="off"
+              />
             </div>
             {notice && <p className={notice.ok ? styles.success : styles.error} role="status">{notice.text}</p>}
-            <footer className={styles.footer}><span>{message.length}/4000</span><button type="button" onClick={() => void submit()} disabled={busy || message.trim().length < 10 || (Boolean(contactMethod) && !contactValue.trim())}><Send size={15} />{busy ? 'Sending…' : 'Send feedback'}</button></footer>
-          </section>
-        </div>
-      )}
+            <footer className={styles.footer}><span>{message.length}/4000</span><AstryxButton type="button" variant="primary" size="md" label={busy ? 'Sending feedback' : 'Send feedback'} icon={<Send size={15} />} isLoading={busy} isDisabled={busy || message.trim().length < 10} onClick={() => void submit()}>{busy ? 'Sending…' : 'Send feedback'}</AstryxButton></footer>
+      </Dialog>
     </>
   );
 }

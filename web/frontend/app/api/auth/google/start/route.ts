@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from '../../../../../src/lib/supabase/serv
 import { getSupabasePublicEnv } from '../../../../../src/lib/supabase/env';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { getTurnstileConfiguration, verifyTurnstileToken } from '../../../../../src/server/turnstile';
+import { GOOGLE_TERMS_COOKIE, TERMS_VERSION } from '../../../../../src/lib/legal';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -38,6 +39,9 @@ export async function POST(request: NextRequest) {
   const values = payload as Record<string, unknown>;
   const mode = values.mode;
   const token = typeof values.captchaToken === 'string' ? values.captchaToken.trim() : '';
+  if (mode === 'signup' && values.termsAccepted !== true) {
+    return response({ error: 'Accept the Terms of Service before creating an account.' }, 400);
+  }
   if (mode !== 'signin' && mode !== 'signup') {
     return response({ error: 'Choose sign in or create account, then try again.' }, 400);
   }
@@ -95,7 +99,19 @@ export async function POST(request: NextRequest) {
       return response({ error: 'Google sign-in returned an invalid authorization URL.' }, 502);
     }
 
-    return response({ url: authorizationUrl.toString() });
+    const result = response({ url: authorizationUrl.toString() });
+    if (mode === 'signup') {
+      result.cookies.set({
+        name: GOOGLE_TERMS_COOKIE,
+        value: TERMS_VERSION,
+        httpOnly: true,
+        secure: request.nextUrl.protocol === 'https:',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 10 * 60,
+      });
+    }
+    return result;
   } catch (error) {
     console.error('auth.google.oauth_route_failed', error);
     return response({ error: 'Google sign-in could not be started. Please try again.' }, 503);

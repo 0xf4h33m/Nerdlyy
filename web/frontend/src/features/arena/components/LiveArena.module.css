@@ -2218,3 +2218,296 @@
   background: #a4c5f7;
   transform: translateY(-1px);
 }
+
+/* Compact, conversation-first chat rail. Keep messages content-sized, not card-sized. */
+.matchLayoutLive {
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 310px);
+  column-gap: clamp(.85rem, 1.35vw, 1.2rem);
+}
+
+.matchLayoutLive > .chatPanel {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: min(40rem, calc(100dvh - 4.5rem));
+  max-height: calc(100dvh - 4.5rem);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.matchLayoutLive > .chatPanel .chatHeader {
+  min-height: 4.15rem;
+  padding: .7rem .8rem;
+}
+
+.matchLayoutLive > .chatPanel .chatHeadingIcon {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: .7rem;
+}
+
+.matchLayoutLive > .chatPanel .chatHeadingCopy h3 { font-size: .82rem; }
+.matchLayoutLive > .chatPanel .chatHeadingCopy p { max-width: 12rem; font-size: .6rem; }
+.matchLayoutLive > .chatPanel .chatHeaderRight { gap: .4rem; }
+
+.chatPresenceCount {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  color: var(--color-text-secondary);
+  font-size: .62rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chatPresenceCount svg { color: var(--color-blue); }
+
+.matchLayoutLive > .chatPanel .chatConversation {
+  padding: .45rem .55rem;
+}
+
+.matchLayoutLive > .chatPanel .chatMessages {
+  gap: .62rem;
+  padding: .35rem .12rem .55rem;
+}
+
+.matchLayoutLive > .chatPanel .chatMessage {
+  width: auto;
+  max-width: 94%;
+  gap: .42rem;
+}
+
+.matchLayoutLive > .chatPanel .chatAvatar {
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-bottom: 1rem;
+  border-radius: .55rem;
+  font-size: .6rem;
+}
+
+.matchLayoutLive > .chatPanel .chatMessageBody {
+  width: fit-content;
+  max-width: min(100%, 15rem);
+  gap: .22rem;
+}
+
+.matchLayoutLive > .chatPanel .chatMessageMeta {
+  gap: .28rem;
+}
+.matchLayoutLive > .chatPanel .chatMessageMeta strong { font-size: .61rem; }
+.matchLayoutLive > .chatPanel .chatMessageMeta time { font-size: .53rem; }
+
+.matchLayoutLive > .chatPanel .chatBubble {
+  width: fit-content;
+  max-width: 100%;
+  padding: .48rem .68rem;
+  border-radius: .78rem .78rem .78rem .2rem;
+  box-shadow: 0 2px 7px rgba(31,57,88,.035);
+}
+.matchLayoutLive > .chatPanel .chatMessageOwn .chatBubble {
+  border-radius: .78rem .78rem .2rem .78rem;
+}
+.matchLayoutLive > .chatPanel .chatBubble p {
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.matchLayoutLive > .chatPanel .chatMessageTools {
+  min-height: 1.2rem;
+}
+.matchLayoutLive > .chatPanel .chatReaction,
+.matchLayoutLive > .chatPanel .chatReactionActive,
+.matchLayoutLive > .chatPanel .chatQuickReaction {
+  min-width: 1.55rem;
+  min-height: 1.3rem;
+  padding: .08rem .3rem;
+  font-size: .62rem;
+}
+.matchLayoutLive > .chatPanel .chatQuickReactions { gap: .12rem; }
+
+.matchLayoutLive > .chatPanel .chatComposer {
+  gap: .4rem;
+  padding: .58rem .65rem .55rem;
+}
+.matchLayoutLive > .chatPanel .chatComposerLabel { font-size: .5rem; }
+.matchLayoutLive > .chatPanel .chatInputRow input {
+  min-height: 2.35rem;
+  font-size: .7rem;
+}
+.matchLayoutLive > .chatPanel .emojiToggle {
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+}
+.matchLayoutLive > .chatPanel .chatSend {
+  min-width: 2.25rem;
+  width: 2.25rem;
+  height: 2rem;
+}
+.matchLayoutLive > .chatPanel .chatSend span { display: none; }
+.matchLayoutLive > .chatPanel .chatComposerHint { font-size: .53rem; }
+.matchLayoutLive > .chatPanel .chatStatusText { padding: 0 .7rem .45rem; font-size: .52rem; }
+
+/* Reaction acknowledgement: a quick, restrained pop when a reaction becomes active. */
+.chatReactionActive {
+  animation: chatReactionPop 260ms cubic-bezier(.2,.85,.25,1.25);
+}
+.chatReactionActive small {
+  animation: chatReactionCount 220ms ease-out;
+}
+.chatQuickReaction:active,
+.chatReaction:active,
+.chatReactionActive:active {
+  transform: scale(.9);
+}
+.chatSend:not(:disabled):active,
+.emojiToggle:active {
+  transform: scale(.94);
+}
+@keyframes chatReactionPop {
+  0% { transform: scale(.78); }
+  65% { transform: scale(1.13); }
+  100% { transform: scale(1); }
+}
+@keyframes chatReactionCount {
+  from { opacity: .35; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 1180px) and (min-width: 1025px) {
+  .matchLayoutLive { grid-template-columns: minmax(0, 1fr) minmax(260px, 285px); }
+}
+@media (max-width: 1024px) {
+  .matchLayoutLive { grid-template-columns: minmax(0, 1fr); }
+  .matchLayoutLive > .chatPanel {
+    height: 28rem;
+    min-height: 22rem;
+    max-height: 34rem;
+  }
+  .matchLayoutLive > .chatPanel .chatMessageBody { max-width: min(100%, 24rem); }
+}
+@media (max-width: 680px) {
+  .matchLayoutLive > .chatPanel {
+    height: 27rem;
+    min-height: 22rem;
+    max-height: none;
+  }
+  .matchLayoutLive > .chatPanel .chatHeader { flex-wrap: wrap; }
+  .matchLayoutLive > .chatPanel .chatHeaderRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .matchLayoutLive > .chatPanel .chatQuickReactions { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chatReactionActive,
+  .chatReactionActive small {
+    animation: none;
+  }
+  .chatQuickReaction,
+  .chatReaction,
+  .chatReactionActive,
+  .chatSend,
+  .emojiToggle {
+    transition: none;
+  }
+}
+
+/* Compact, conversation-first chat rail. Keep messages content-sized, not card-sized. */
+.matchLayoutLive {
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 310px);
+  column-gap: clamp(.85rem, 1.35vw, 1.2rem);
+}
+.matchLayoutLive > .chatPanel {
+  width: 100%; min-width: 0; min-height: 0;
+  height: min(40rem, calc(100dvh - 4.5rem));
+  max-height: calc(100dvh - 4.5rem);
+  padding: 0; gap: 0; overflow: hidden; border-radius: 1rem;
+}
+.matchLayoutLive > .chatPanel .chatHeader { min-height: 4.15rem; padding: .7rem .8rem; }
+.matchLayoutLive > .chatPanel .chatHeadingIcon { width: 2.15rem; height: 2.15rem; border-radius: .7rem; }
+.matchLayoutLive > .chatPanel .chatHeadingCopy h3 { font-size: .82rem; }
+.matchLayoutLive > .chatPanel .chatHeadingCopy p { max-width: 12rem; font-size: .6rem; }
+.matchLayoutLive > .chatPanel .chatHeaderRight { gap: .4rem; }
+.chatPresenceCount {
+  display: inline-flex; align-items: center; gap: .32rem;
+  color: var(--color-text-secondary); font-size: .62rem; font-weight: 700; white-space: nowrap;
+}
+.chatPresenceCount svg { color: var(--color-blue); }
+.matchLayoutLive > .chatPanel .chatConversation { padding: .45rem .55rem; }
+.matchLayoutLive > .chatPanel .chatMessages { gap: .62rem; padding: .35rem .12rem .55rem; }
+.matchLayoutLive > .chatPanel .chatMessage { width: auto; max-width: 94%; gap: .42rem; }
+.matchLayoutLive > .chatPanel .chatAvatar {
+  width: 1.65rem; height: 1.65rem; margin-bottom: 1rem; border-radius: .55rem; font-size: .6rem;
+}
+.matchLayoutLive > .chatPanel .chatMessageBody { width: fit-content; max-width: min(100%, 15rem); gap: .22rem; }
+.matchLayoutLive > .chatPanel .chatMessageMeta { gap: .28rem; }
+.matchLayoutLive > .chatPanel .chatMessageMeta strong { font-size: .61rem; }
+.matchLayoutLive > .chatPanel .chatMessageMeta time { font-size: .53rem; }
+.matchLayoutLive > .chatPanel .chatBubble {
+  width: fit-content; max-width: 100%; padding: .48rem .68rem;
+  border-radius: .78rem .78rem .78rem .2rem; box-shadow: 0 2px 7px rgba(31,57,88,.035);
+}
+.matchLayoutLive > .chatPanel .chatMessageOwn .chatBubble { border-radius: .78rem .78rem .2rem .78rem; }
+.matchLayoutLive > .chatPanel .chatBubble p { font-size: .72rem; line-height: 1.45; }
+.matchLayoutLive > .chatPanel .chatMessageTools { min-height: 1.2rem; }
+.matchLayoutLive > .chatPanel .chatReaction,
+.matchLayoutLive > .chatPanel .chatReactionActive,
+.matchLayoutLive > .chatPanel .chatQuickReaction {
+  min-width: 1.55rem; min-height: 1.3rem; padding: .08rem .3rem; font-size: .62rem;
+}
+.matchLayoutLive > .chatPanel .chatQuickReactions { gap: .12rem; }
+.matchLayoutLive > .chatPanel .chatComposer { gap: .4rem; padding: .58rem .65rem .55rem; }
+.matchLayoutLive > .chatPanel .chatComposerLabel { font-size: .5rem; }
+.matchLayoutLive > .chatPanel .chatInputRow input { min-height: 2.35rem; font-size: .7rem; }
+.matchLayoutLive > .chatPanel .emojiToggle { width: 2rem; min-width: 2rem; height: 2rem; }
+.matchLayoutLive > .chatPanel .chatSend { min-width: 2.25rem; width: 2.25rem; height: 2rem; }
+.matchLayoutLive > .chatPanel .chatSend span { display: none; }
+.matchLayoutLive > .chatPanel .chatComposerHint { font-size: .53rem; }
+.matchLayoutLive > .chatPanel .chatStatusText { padding: 0 .7rem .45rem; font-size: .52rem; }
+
+.chatReactionActive { animation: chatReactionPop 260ms cubic-bezier(.2,.85,.25,1.25); }
+.chatReactionActive small { animation: chatReactionCount 220ms ease-out; }
+.chatQuickReaction:active,.chatReaction:active,.chatReactionActive:active { transform: scale(.9); }
+.chatSend:not(:disabled):active,.emojiToggle:active { transform: scale(.94); }
+@keyframes chatReactionPop {
+  0% { transform: scale(.78); }
+  65% { transform: scale(1.13); }
+  100% { transform: scale(1); }
+}
+@keyframes chatReactionCount {
+  from { opacity: .35; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 1180px) and (min-width: 1025px) {
+  .matchLayoutLive { grid-template-columns: minmax(0, 1fr) minmax(260px, 285px); }
+}
+@media (max-width: 1024px) {
+  .matchLayoutLive { grid-template-columns: minmax(0, 1fr); }
+  .matchLayoutLive > .chatPanel { height: 28rem; min-height: 22rem; max-height: 34rem; }
+  .matchLayoutLive > .chatPanel .chatMessageBody { max-width: min(100%, 24rem); }
+}
+@media (max-width: 680px) {
+  .matchLayoutLive > .chatPanel { height: 27rem; min-height: 22rem; max-height: none; }
+  .matchLayoutLive > .chatPanel .chatHeader { flex-wrap: wrap; }
+  .matchLayoutLive > .chatPanel .chatHeaderRight { width: 100%; justify-content: space-between; }
+  .matchLayoutLive > .chatPanel .chatQuickReactions { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chatReactionActive,.chatReactionActive small { animation: none; }
+  .chatQuickReaction,.chatReaction,.chatReactionActive,.chatSend,.emojiToggle { transition: none; }
+}
+
+/* Explicit surface colours keep native button/select paint in sync with dark mode. */
+:global(:root[data-theme='dark']) .modeCard {
+  background-color: #111f31 !important;
+}
+
+:global(:root[data-theme='dark']) .modeCardActive {
+  background-color: #14243a !important;
+}
+
+:global(:root[data-theme='dark']) .settingsSelect {
+  background-color: #0b1726 !important;
+  color-scheme: dark;
+}

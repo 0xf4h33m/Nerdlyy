@@ -25,6 +25,10 @@ export function SiteFooter() {
         <p>© {new Date().getFullYear()} Nerdlyy</p>
         <p>Learn at your own pace with NOVA.</p>
       </div>
+      <nav className={styles.legalNav} aria-label="Legal">
+        <Link href="/terms" className={styles.link}>Terms of Service</Link>
+        <Link href="/cookies" className={styles.link}>Cookie Policy &amp; Settings</Link>
+      </nav>
     </footer>
   );
 }
