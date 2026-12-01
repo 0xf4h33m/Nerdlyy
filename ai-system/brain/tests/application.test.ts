@@ -167,6 +167,36 @@ describe('in-process Brain application', () => {
     expect(response.usage).toMatchObject({ inputTokens: 80, outputTokens: 48, estimatedCostUsd: 0 });
   });
 
+  it('answers substantive questions when analysis is mildly ambiguous but no clarification is needed', async () => {
+    const tasks: string[] = [];
+    const model: ModelProvider = {
+      providerId: 'test', modelId: 'answer-ambiguous-topic',
+      async generate(request) {
+        tasks.push(request.task);
+        return {
+          text: request.task === 'analysis'
+            ? JSON.stringify({
+              intent: 'question', objective: 'Explain how photosynthesis works', complexity: 'moderate',
+              confidence: 0.91, ambiguous: true, needsClarification: false,
+              learnerLevel: 'unknown', candidateStrategies: ['conceptual-breakdown'],
+            })
+            : JSON.stringify({ text: 'Photosynthesis converts light energy into chemical energy in plants.', contextUpdate: { summary: null }, visuals: [] }),
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 35, outputTokens: 20, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const fixture = createTestBrain({ modelProvider: model });
+    const session = await fixture.brain.createSession(fixture.principal);
+    const response = await fixture.brain.processTurn({
+      principal: fixture.principal, sessionId: session.sessionId,
+      message: 'Explain how photosynthesis works.',
+    });
+    expect(tasks).toEqual(['analysis', 'response']);
+    expect(response.nextAction).toBe('continue');
+    expect(response.response.text).toContain('Photosynthesis converts light energy');
+  });
+
   it('asks a clarification and skips answer generation when a missing detail changes the task', async () => {
     const tasks: string[] = [];
     const model: ModelProvider = {

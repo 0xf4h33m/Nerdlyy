@@ -73,12 +73,19 @@ export async function POST(request: NextRequest) {
       ...(learnerProfile?.preferred_language ? { locale: learnerProfile.preferred_language } : {}),
     };
     let publisher: ((name: string, body: unknown) => void) | undefined;
+    // Classroom teaching responses prefer Gemini; the shared Brain router keeps
+    // Groq available as a provider fallback and retains its dedicated analysis route.
     const brain = createNerdlyyBrain((event) => {
       if (!request.signal.aborted) {
         try { publisher?.(event.type, event); } catch { /* the browser may close its stream */ }
       }
       return Promise.resolve();
-    }, {}, auth);
+    }, {
+      preferGeminiForResponses: true,
+      // Use the tested Flash Lite model for classroom responses; Groq remains the
+      // automatic fallback if Gemini is temporarily unavailable.
+      geminiModel: process.env.GEMINI_CLASSROOM_MODEL?.trim() || 'gemini-3.1-flash-lite',
+    }, auth);
     const principal = nerdlyyPrincipal(user.id);
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {

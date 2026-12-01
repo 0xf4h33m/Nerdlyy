@@ -47,7 +47,7 @@ export const nerdlyyGuestPrincipal = (requestId: string): Principal => ({
 
 export function createNerdlyyBrain(
   publish?: (event: BrainEvent) => Promise<void>,
-  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean } = {},
+  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean; geminiModel?: string } = {},
   db?: BrainDb,
 ): Brain {
   const groqKey = process.env.GROQ_API_KEY?.trim();
@@ -78,7 +78,7 @@ export function createNerdlyyBrain(
     provider: 'gemini',
     apiKey: geminiKey,
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
+    model: options.geminiModel?.trim() || process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
   }) : undefined;
   const compatDefaults = {
     openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4.1-mini' },
@@ -102,8 +102,9 @@ export function createNerdlyyBrain(
   const brainTimeoutMs = Number(process.env.BRAIN_TIMEOUT_MS || 30_000);
   const providerAttemptTimeoutMs = Number(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS || 18_000);
   // Explicit priority beats the opaque quality/latency score. Analysis runs on the
-  // schema-reliable Qwen model; the larger Groq model writes the teaching response;
-  // Gemini stays as a lower-priority fallback until its endpoint is healthy again.
+  // schema-reliable Qwen model and Groq writes the default teaching response.
+  // Selected workflows can promote Gemini and override its model without changing
+  // the shared Brain or removing Groq's provider-fallback route.
   const routes: ModelRoute[] = [];
   if (groqAnalysis) {
     routes.push({

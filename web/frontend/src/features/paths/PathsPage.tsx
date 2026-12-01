@@ -105,6 +105,20 @@ export function PathsPage() {
   }, [pathId, loadList, loadPath]);
 
   useEffect(() => {
+    if (!creating) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submitting) setCreating(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [creating, submitting]);
+
+  useEffect(() => {
     if (!pathId) return;
     const client = createSupabaseBrowserClient();
     const channel = client.channel('learning-path:' + pathId)
@@ -128,7 +142,12 @@ export function PathsPage() {
   const overallProgress = paths.length ? Math.round(paths.reduce((sum, item) => sum + item.progress_percent, 0) / paths.length) : 0;
 
   const createPath = async (event: React.FormEvent) => {
-    event.preventDefault(); setSubmitting(true); setError('');
+    event.preventDefault();
+    if (goal.trim().length < 10) {
+      setError('Please describe a learning goal in at least 10 characters so Teacher can prepare a useful assessment.');
+      return;
+    }
+    setSubmitting(true); setError('');
     try {
       const data = await requestJson('/api/paths', { method: 'POST', body: JSON.stringify({ goal, category, currentLevel: level, targetLevel, weeklyMinutes, targetDate, pace, requirements }) });
       router.push('/paths/' + (data.path as { id: string }).id);
@@ -267,19 +286,20 @@ export function PathsPage() {
 
   return <section className={styles.page}>
     <header className={styles.dashboardHero}><div><span className={styles.eyebrow}><Route size={14} /> GOAL-DRIVEN LEARNING</span><h1>Learn with a direction.</h1><p>Tell Teacher what you want to achieve. Get a personal roadmap, build real skills, and pick up exactly where you left off.</p></div><button className={styles.primaryButton} onClick={() => setCreating((value) => !value)}><Plus size={17} /> Create a learning path</button></header>
-    {error && <div className={styles.error}>{error}</div>}
+    {error && !creating && <div className={styles.error} role="alert">{error}</div>}
     {paths.length > 0 && <div className={styles.summaryGrid}>
       <article className={styles.summaryCard}><span>Active paths</span><strong>{activePathCount}</strong><small>Journeys in progress</small></article>
       <article className={styles.summaryCard}><span>Overall progress</span><strong>{overallProgress}%</strong><small>Across all your paths</small></article>
       <article className={styles.summaryCard}><span>Learning time</span><strong>{totalLearningMinutes} min</strong><small>Time spent with Teacher</small></article>
       <article className={styles.summaryCard}><span>Goals verified</span><strong>{completedPathCount}</strong><small>Completed learning paths</small></article>
     </div>}
-    {creating && <form className={styles.createCard} onSubmit={createPath}><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>NEW LEARNING GOAL</span><h2>What do you want to achieve?</h2></div><button type="button" className={styles.closeButton} onClick={() => setCreating(false)}>×</button></div>
-      <label className={styles.field}>Your goal<textarea value={goal} onChange={(e) => setGoal(e.target.value)} minLength={10} maxLength={2000} rows={3} placeholder="Example: Master JavaScript from beginner to advanced and build full-stack web applications…" required /></label>
+    {creating && <div className={styles.createBackdrop} onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setCreating(false); }}><form className={styles.createCard} onSubmit={createPath} role="dialog" aria-modal="true" aria-labelledby="create-path-title"><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>NEW LEARNING GOAL</span><h2 id="create-path-title">What do you want to achieve?</h2></div><button type="button" className={styles.closeButton} onClick={() => setCreating(false)} aria-label="Close create learning path">×</button></div>
+      <label className={styles.field}>Your goal <span className={styles.requiredMark}>(required)</span><textarea value={goal} onChange={(e) => setGoal(e.target.value)} minLength={10} maxLength={2000} rows={3} aria-describedby="path-goal-hint" placeholder="Example: Master JavaScript from beginner to advanced and build full-stack web applications…" required /></label><small id="path-goal-hint" className={styles.fieldHint}>Required · Enter at least 10 characters so Teacher can prepare your learning path.</small>
       <div className={styles.formGrid}><label className={styles.field}>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="custom">Custom goal</option><option value="programming">Programming</option><option value="computer-science">Computer Science</option><option value="physics">Physics</option><option value="mathematics">Mathematics</option><option value="exam-preparation">Exam preparation</option><option value="project">Project skills</option></select></label><label className={styles.field}>Current knowledge<select value={level} onChange={(e) => setLevel(e.target.value)}><option value="unknown">Not sure — assess me</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label><label className={styles.field}>Target proficiency<input value={targetLevel} onChange={(e) => setTargetLevel(e.target.value)} maxLength={80} /></label><label className={styles.field}>Weekly study time<select value={weeklyMinutes} onChange={(e) => setWeeklyMinutes(Number(e.target.value))}><option value={120}>2 hours</option><option value={300}>5 hours</option><option value={600}>10 hours</option><option value={900}>15 hours</option><option value={1500}>25 hours</option></select></label><label className={styles.field}>Target date (optional)<input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} min={new Date().toISOString().slice(0,10)} /></label><label className={styles.field}>Learning pace<select value={pace} onChange={(e) => setPace(e.target.value)}><option value="relaxed">Relaxed</option><option value="steady">Steady</option><option value="intensive">Intensive</option></select></label></div>
       <label className={styles.field}>Additional requirements (optional)<textarea value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={2000} rows={2} placeholder="Preferred tools, syllabus, project constraints, exam board…" /></label>
-      <button className={styles.primaryButton} type="submit" disabled={submitting || goal.trim().length < 10}>{submitting ? <LoaderCircle className={styles.spin} /> : <Sparkles size={16} />} Let Teacher assess me</button>
-    </form>}
+      {error && <div className={styles.error} role="alert">{error}</div>}
+      <button className={styles.primaryButton} type="submit" disabled={submitting}>{submitting ? <LoaderCircle className={styles.spin} /> : <Sparkles size={16} />} Let Teacher assess me</button>
+    </form></div>}
     <section className={styles.dashboardSection}><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>YOUR LEARNING SPACE</span><h2>Your learning paths</h2></div><span className={styles.count}>{paths.length} paths</span></div>
       {paths.length ? <div className={styles.pathCards}>{paths.map((item) => <Link className={styles.pathCard} href={'/paths/' + item.id} key={item.id}><div className={styles.pathCardIcon}><BookOpen size={19} /></div><div className={styles.pathCardContent}><div className={styles.pathCardMeta}><span>{item.category.replaceAll('-', ' ')}</span><span className={item.status === 'paused' ? styles.paused : item.status === 'assessment' ? styles.assessing : styles.active}>{item.status}</span></div><h3>{item.title}</h3><p>{item.goal}</p><div className={styles.pathCardProgress}><span><i style={{ width: item.progress_percent + '%' }} /></span><small>{item.progress_percent}% complete</small></div><small className={styles.lastActive}>Updated {dateLabel(item.last_active_at || item.created_at)}</small></div><ArrowRight className={styles.cardArrow} size={18} /></Link>)}</div> : <div className={styles.emptyState}><div className={styles.emptyIcon}><MotionAsset src={motionFeatureAssets.pathEmptyBreathing} width={76} height={76} /></div><h2>Your next achievement starts here.</h2><p>Create a learning path around any goal — from mastering calculus to building a real software project.</p><button className={styles.primaryButton} onClick={() => setCreating(true)}><Plus size={16} /> Create your first path</button></div>}
     </section>

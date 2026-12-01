@@ -3423,3 +3423,80 @@
   .paletteDialog,
   .modal { scroll-behavior: auto; }
 }
+
+/* Toolbar fit: normalize the panel toggles, preferences trigger and fullscreen
+   control to one shared control height and optical center. */
+.ideToolbar .toolbarGroup + .toolbarGroup {
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction {
+  box-sizing: border-box;
+  display: inline-flex;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  flex: 0 0 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction > span:first-child {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction > span:first-child > span:nth-child(2) {
+  display: none;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.ideToolbar .editorSettings {
+  display: inline-flex;
+  height: 2.5rem;
+  align-items: center;
+  margin: 0;
+}
+
+.ideToolbar .settingsTrigger {
+  box-sizing: border-box;
+  display: inline-flex;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0 0.62rem;
+  margin: 0;
+  line-height: 1;
+}
+
+.ideToolbar .settingsTrigger svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .ideToolbar .toolbarGroup + .toolbarGroup {
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.22rem;
+  }
+}

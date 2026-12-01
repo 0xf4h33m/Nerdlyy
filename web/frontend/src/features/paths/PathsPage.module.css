@@ -140,3 +140,76 @@
 :global(html[data-theme='dark']) .modalBackdrop {
   background: rgba(3, 9, 17, .72);
 }
+
+
+/* Keep the create flow in an anchored dialog instead of pushing the learning list below the fold. */
+.createBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: clamp(.75rem, 3vh, 2rem) 1rem;
+  overflow-y: auto;
+  background: rgba(15, 29, 47, .42);
+  backdrop-filter: blur(4px);
+}
+.createCard {
+  width: min(100%, 58rem);
+  max-height: min(88dvh, 48rem);
+  margin: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.createCard .sectionHeader h2 {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+}
+.createCard .field textarea {
+  min-height: 3.25rem;
+  max-height: 8rem;
+  resize: vertical;
+}
+.createCard .formGrid {
+  gap: .7rem;
+}
+.createCard .field {
+  gap: .3rem;
+}
+:global(html[data-theme='dark']) .createBackdrop {
+  background: rgba(3, 9, 17, .72);
+}
+@media (max-width: 620px) {
+  .createBackdrop { align-items: end; padding: .5rem; }
+  .createCard { max-height: 92dvh; border-radius: 1rem 1rem .75rem .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .createBackdrop { backdrop-filter: none; }
+}
+
+
+.fieldHint {
+  margin-top: -.65rem;
+  color: #8a9aad;
+  font-size: .65rem;
+  line-height: 1.45;
+}
+.createCard .primaryButton {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 2.65rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.createCard .primaryButton:disabled {
+  cursor: wait;
+}
+:global(html[data-theme='dark']) .fieldHint { color: #9aadc3; }
+
+.requiredMark {
+  color: var(--color-orange, #ff6b50);
+  font-size: .68rem;
+  font-weight: 650;
+}

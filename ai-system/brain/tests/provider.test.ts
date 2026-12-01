@@ -188,6 +188,19 @@ describe('model providers and routing', () => {
     expect(router.select({ task: 'analysis', reasoningDepth: 'deep', maxOutputTokens: 300 })[0]?.providerId).toBe('quality');
   });
 
+  it('prefers Gemini for classroom responses while keeping Groq as the fallback and analysis provider', () => {
+    const groq: ModelProvider = { providerId: 'groq', modelId: 'groq-classroom', async generate() { throw new Error('unused'); } };
+    const gemini: ModelProvider = { providerId: 'gemini', modelId: 'gemini-classroom', async generate() { throw new Error('unused'); } };
+    const router = new ConfiguredModelRouter([
+      { provider: groq, priority: 20, quality: 0.9, latency: 0.95, costEfficiency: 0.9 },
+      { provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.8, costEfficiency: 0.7 },
+    ]);
+    expect(router.select({ task: 'response', reasoningDepth: 'fast', maxOutputTokens: 300 }).map((item) => item.providerId))
+      .toEqual(['gemini', 'groq']);
+    expect(router.select({ task: 'analysis', reasoningDepth: 'fast', maxOutputTokens: 100 }).map((item) => item.providerId))
+      .toEqual(['groq']);
+  });
+
   it('fails over to a configured provider when a route is temporarily unavailable', async () => {
     const failing: ModelProvider = {
       providerId: 'primary', modelId: 'temporarily-down',

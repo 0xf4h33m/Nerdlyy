@@ -74,17 +74,15 @@ export function makeDecision(input: DecisionInput): DecisionResult {
     confidence = Math.max(input.intent.confidence, analysis?.confidence ?? 0);
     reasonCodes.push('learner-requested-pause');
     factors.push({ factor: 'explicit-interruption', outcome: 'vetoes' });
-  } else if (analysis?.needsClarification && analysis.confidence >= 0.68) {
-    selectedAction = 'clarify';
-    reasonCodes.push('analysis-found-answer-changing-missing-detail');
-    factors.push({ factor: 'missing-answer-critical-detail', outcome: 'vetoes' });
   } else if (analysis
-    ? (analysis.ambiguous && analysis.confidence >= 0.62)
+    ? (analysis.needsClarification && analysis.ambiguous && analysis.confidence >= 0.68)
       || (input.intent.ambiguous && analysis.confidence < 0.62)
     : input.intent.ambiguous) {
+    // Ambiguity alone is not a reason to interrupt teaching. The analyzer must
+    // explicitly confirm that an answer-critical detail is missing as well.
     selectedAction = 'clarify';
-    reasonCodes.push('intent-remains-ambiguous');
-    factors.push({ factor: 'intent-confidence', outcome: 'limits' });
+    reasonCodes.push(analysis ? 'analysis-found-answer-changing-missing-detail' : 'intent-remains-ambiguous');
+    factors.push({ factor: analysis ? 'missing-answer-critical-detail' : 'intent-confidence', outcome: 'vetoes' });
   } else if (intent === 'continuation' && input.contextCompleteness === 'sparse') {
     selectedAction = 'clarify';
     reasonCodes.push('continuation-context-is-missing');
