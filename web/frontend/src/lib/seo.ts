@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 export const SITE_URL = (configuredSiteUrl || 'https://nerdlyy.vercel.app').replace(/\/+$/, '');
 export const HOME_TITLE = 'Nerdlyy: Interactive Physics, Maths & Computer Science';
-export const HOME_DESCRIPTION = 'Learn Physics, Mathematics and Computer Science with interactive lessons, visual simulations, formula guides, Python practice and hands-on coding challenges.';
+export const HOME_DESCRIPTION = 'Experience a new way to learn with Nerdlyy. Explore AI-powered teaching, immersive classrooms, interactive experiments, coding and Python tools, collaborative challenges, competitive learning, and a connected student community.';
 
 type SeoPageOptions = {
   title: string;
@@ -66,7 +66,6 @@ export const siteStructuredData = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       name: 'Nerdlyy',
-      alternateName: 'Nerdlyy Learning',
       url: SITE_URL + '/',
       inLanguage: 'en-PK',
       publisher: { '@id': `${SITE_URL}/#organization` },
@@ -80,8 +79,7 @@ export const siteStructuredData = {
       brand: { '@type': 'Brand', name: 'Nerdlyy' },
       slogan: 'A classroom for ideas that deserve a better explanation.',
       operatingSystem: 'Web',
-      description:
-        'A learning ecosystem for interactive lessons, hands-on experiments, coding, Arena challenges, and learner connections through Nerdlyy Connect.',
+      description: HOME_DESCRIPTION,
       publisher: { '@id': `${SITE_URL}/#organization` },
     },
   ],
