@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Bell, Check, ChevronDown, Hash, LoaderCircle, LogOut, MessageCircle, Smile, UserRound,
+  Bell, CalendarDays, Check, ChevronDown, Hash, LoaderCircle, LogOut, MessageCircle, Smile, UserRound,
   MoreHorizontal, Pin, Plus, Search, Send, ShieldAlert, Users, X, Globe,
 } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -16,6 +16,7 @@ type Channel = {
 };
 type Membership = { channel_id: string; last_read_at: string; role: string };
 type Profile = { user_id: string; display_name: string; avatar_url: string | null; community_username?: string | null; community_bio?: string; community_interests?: string[] };
+type PublicProfile = { display_name: string; avatar_url: string | null; community_username: string | null; community_bio: string; community_interests: string[] };
 type Message = {
   id: string; channel_id: string; user_id: string; parent_message_id: string | null; content: string;
   mentions: string[]; edited_at: string | null; deleted_at: string | null; created_at: string;
@@ -64,6 +65,7 @@ export function ConnectPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [myProfile, setMyProfile] = useState<Profile | null>(null);
   const [showProfile, setShowProfile] = useState(false);
+  const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [editing, setEditing] = useState<Message | null>(null);
@@ -100,6 +102,7 @@ export function ConnectPage() {
     setMessageSearch('');
     setReplyTo(null);
     setEditing(null);
+    setViewingProfileId(null);
     setLoadingOlder(false);
   };
   const joinedIds = useMemo(() => new Set(memberships.map((item) => item.channel_id)), [memberships]);
@@ -551,7 +554,7 @@ export function ConnectPage() {
           {pinned && <button className={styles.pinnedBanner} onClick={() => document.getElementById('message-' + pinned.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Pin size={14} /> Pinned: {pinned.content.slice(0, 100)}</button>}
 
           {showMembers && (
-            <MembersPanel channelId={activeId} onlineCount={onlineCount} onClose={() => setShowMembers(false)} />
+            <MembersPanel channelId={activeId} onlineCount={onlineCount} onClose={() => setShowMembers(false)} onOpenProfile={(memberId) => setViewingProfileId(memberId)} />
           )}
 
           <div className={styles.messageSearchBar}>
@@ -572,13 +575,13 @@ export function ConnectPage() {
               {hasMoreMessages && <button className={styles.loadOlder} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? 'Loading older messages…' : 'Load older messages'}</button>}
               {grouped.map(({ message, replies }) => (
                 <article className={styles.messageGroup} id={'message-' + message.id} key={message.id}>
-                  <MessageRow message={message} profile={messageProfiles[message.user_id]} currentUserId={userId}
+                  <MessageRow message={message} profile={messageProfiles[message.user_id]} currentUserId={userId} onOpenProfile={() => setViewingProfileId(message.user_id)}
                     reactions={reactions.filter((item) => item.message_id === message.id)} onReact={react}
                     onReply={() => { setReplyTo(message); setEditing(null); }} onEdit={() => { setEditing(message); setReplyTo(null); setDraft(message.content); }}
                     onDelete={removeMessage} onReport={reportMessage} onBlock={blockUser} onPin={pinMessage} canModerate={canModerate} pinned={pinnedIds.includes(message.id)} />
                   {replies.map((reply) => (
                     <div className={styles.replyWrap} key={reply.id}>
-                      <MessageRow message={reply} profile={messageProfiles[reply.user_id]} currentUserId={userId}
+                      <MessageRow message={reply} profile={messageProfiles[reply.user_id]} currentUserId={userId} onOpenProfile={() => setViewingProfileId(reply.user_id)}
                         reactions={reactions.filter((item) => item.message_id === reply.id)} onReact={react}
                         onReply={() => { setReplyTo(reply); setEditing(null); }} onEdit={() => { setEditing(reply); setReplyTo(null); setDraft(reply.content); }}
                         onDelete={removeMessage} onReport={reportMessage} onBlock={blockUser} onPin={pinMessage} canModerate={canModerate} pinned={pinnedIds.includes(reply.id)} />
@@ -626,6 +629,7 @@ export function ConnectPage() {
       </section>
 
       {showNotifications && <div className={styles.notificationPanel}><header><strong>Notifications</strong><button onClick={() => setShowNotifications(false)} aria-label="Close notifications"><X size={15} /></button></header>{notificationItems.map((item) => <button key={item.id} onClick={() => { if (item.channel_id) selectChannel(item.channel_id); setShowNotifications(false); }}><strong>{item.title}</strong><span>{item.body}</span><small>{formatTime(item.created_at)}</small></button>)}{notificationItems.length === 0 && <p>No notifications yet.</p>}</div>}
+      {viewingProfileId && activeId && <LearnerProfilePopup userId={viewingProfileId} channelId={activeId} onClose={() => setViewingProfileId(null)} />}
       {showDiscover && <DiscoverModal channels={availableChannels} busyChannel={busyChannel} onJoin={joinChannel} onClose={() => setShowDiscover(false)} />}
       {showProfile && <ProfileModal profile={myProfile} onClose={() => setShowProfile(false)} onSave={async (value) => {
         await runAction({ action: 'profile-update', ...value });
@@ -641,9 +645,9 @@ export function ConnectPage() {
 }
 
 function MessageRow({
-  message, profile, currentUserId, reactions, onReact, onReply, onEdit, onDelete, onReport, onBlock, onPin, canModerate, pinned,
+  message, profile, currentUserId, onOpenProfile, reactions, onReact, onReply, onEdit, onDelete, onReport, onBlock, onPin, canModerate, pinned,
 }: {
-  message: Message; profile?: Profile; currentUserId: string; reactions: Reaction[];
+  message: Message; profile?: Profile; currentUserId: string; onOpenProfile: () => void; reactions: Reaction[];
   onReact: (message: Message, emoji: string) => void; onReply: () => void; onEdit: () => void;
   onDelete: (message: Message) => void; onReport: (message: Message) => void; onBlock: (userId: string) => void;
   onPin: (message: Message) => void; canModerate: boolean; pinned: boolean;
@@ -653,9 +657,9 @@ function MessageRow({
   const groups = EMOJIS.map((emoji) => ({ emoji, count: reactions.filter((item) => item.emoji === emoji).length, mine: reactions.some((item) => item.emoji === emoji && item.user_id === currentUserId) })).filter((item) => item.count > 0);
   return (
     <div className={styles.messageRow}>
-      <LearnerAvatar className={styles.messageAvatar} name={profile?.display_name || 'Nerdlyy learner'} src={profile?.avatar_url} size={36} />
+      <button className={styles.profileTrigger} onClick={onOpenProfile} aria-label={'View ' + (profile?.display_name || 'learner') + ' profile'} title="View learner profile"><LearnerAvatar className={styles.messageAvatar} name={profile?.display_name || 'Nerdlyy learner'} src={profile?.avatar_url} size={36} /></button>
       <div className={styles.messageBody}>
-        <div className={styles.messageMeta}><strong>{profile?.display_name || 'Nerdlyy learner'}</strong>{profile?.community_username && <span className={styles.username}>@{profile.community_username}</span>}<time dateTime={message.created_at}>{formatTime(message.created_at)}</time>{message.edited_at && <small>edited</small>}{pinned && <Pin size={12} />}</div>
+        <div className={styles.messageMeta}><button className={styles.profileNameButton} onClick={onOpenProfile}>{profile?.display_name || 'Nerdlyy learner'}</button>{profile?.community_username && <span className={styles.username}>@{profile.community_username}</span>}<time dateTime={message.created_at}>{formatTime(message.created_at)}</time>{message.edited_at && <small>edited</small>}{pinned && <Pin size={12} />}</div>
         <p className={deleted ? styles.deletedMessage : styles.messageText}>{message.content}</p>
         {!deleted && <div className={styles.messageActions}>
           <button onClick={onReply} title="Reply"><MessageCircle size={13} /> Reply</button>
@@ -672,6 +676,52 @@ function MessageRow({
       </div>
     </div>
   );
+}
+
+function LearnerProfilePopup({ userId, channelId, onClose }: { userId: string; channelId: string; onClose: () => void }) {
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [memberSince, setMemberSince] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    void api<{ profile: PublicProfile; memberSince: string | null }>(
+      'GET', 'resource=profile-card&channelId=' + encodeURIComponent(channelId) + '&userId=' + encodeURIComponent(userId),
+    ).then((data) => {
+      if (!active) return;
+      setProfile(data.profile);
+      setMemberSince(data.memberSince);
+    }).catch((cause) => {
+      if (active) setError(cause instanceof Error ? cause.message : 'Profile is unavailable.');
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [channelId, userId]);
+
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
+  const joinedLabel = memberSince && Number.isFinite(Date.parse(memberSince))
+    ? new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(new Date(memberSince))
+    : null;
+
+  return <div className={styles.profilePopupBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className={styles.learnerProfilePopup} role="dialog" aria-modal="true" aria-label="Learner profile">
+      <div className={styles.profilePopupTopline}><span>NERDLYY COMMUNITY</span><button className={styles.profilePopupClose} onClick={onClose} aria-label="Close profile"><X size={16} /></button></div>
+      {loading ? <div className={styles.profilePopupLoading}><LoaderCircle className={styles.spin} size={18} /> Loading profile…</div> : error ? <p className={styles.profilePopupError}>{error}</p> : profile ? <div className={styles.profilePopupContent}>
+        <div className={styles.profilePopupIdentity}>
+          <div className={styles.profilePopupAvatarRing}><LearnerAvatar className={styles.profilePopupAvatar} name={profile.display_name || 'Nerdlyy learner'} src={profile.avatar_url} size={64} /></div>
+          <div className={styles.profilePopupName}><h3>{profile.display_name || 'Nerdlyy learner'}</h3>{profile.community_username && <span>@{profile.community_username}</span>}</div>
+        </div>
+        {joinedLabel && <div className={styles.profilePopupMeta}><span className={styles.profilePopupMetaIcon}><CalendarDays size={15} /></span><span className={styles.profilePopupMetaText}>Member since<strong>{joinedLabel}</strong></span></div>}
+        {profile.community_bio?.trim() && <div className={styles.profilePopupSection}><span className={styles.profilePopupSectionLabel}>ABOUT</span><p>{profile.community_bio.trim()}</p></div>}
+        {profile.community_interests?.length > 0 && <div className={styles.profilePopupSection}><span className={styles.profilePopupSectionLabel}>LEARNING INTERESTS</span><div className={styles.profileInterestList}>{profile.community_interests.map((interest) => <span key={interest}>{interest}</span>)}</div></div>}
+      </div> : <p className={styles.profilePopupError}>Profile is unavailable.</p>}
+    </section>
+  </div>;
 }
 
 function ProfileModal({ profile, onClose, onSave }: {
@@ -725,7 +775,7 @@ function DiscoverModal({ channels, busyChannel, onJoin, onClose }: {
   );
 }
 
-function MembersPanel({ channelId, onlineCount, onClose }: { channelId: string; onlineCount: number; onClose: () => void }) {
+function MembersPanel({ channelId, onlineCount, onClose, onOpenProfile }: { channelId: string; onlineCount: number; onClose: () => void; onOpenProfile: (userId: string) => void }) {
   const [members, setMembers] = useState<Profile[]>([]);
   useEffect(() => {
     let active = true;
@@ -736,7 +786,7 @@ function MembersPanel({ channelId, onlineCount, onClose }: { channelId: string; 
   }, [channelId]);
   return <div className={styles.membersPanel}><header><strong>Channel members</strong><button onClick={onClose} aria-label="Close members"><X size={16} /></button></header>
     <div className={styles.membersOnline}><span className={styles.onlineDot} /> {onlineCount} online</div>
-    {members.map((member) => <div className={styles.memberRow} key={member.user_id}><LearnerAvatar className={styles.memberAvatar} name={member.display_name || 'Nerdlyy learner'} src={member.avatar_url} size={24} /><span>{member.display_name}</span></div>)}
+    {members.map((member) => <button className={styles.memberProfileButton} key={member.user_id} onClick={() => onOpenProfile(member.user_id)}><LearnerAvatar className={styles.memberAvatar} name={member.display_name || 'Nerdlyy learner'} src={member.avatar_url} size={24} /><span>{member.display_name || 'Nerdlyy learner'}</span></button>)}
     {members.length === 0 && <p className={styles.emptySide}>No member list available yet.</p>}
   </div>;
 }

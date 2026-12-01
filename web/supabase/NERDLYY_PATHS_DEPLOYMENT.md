@@ -1,6 +1,6 @@
 # Nerdlyy Paths — deployment prerequisites
 
-Nerdlyy Paths uses the existing Nerdlyy Brain and the existing NOVA AI Teacher. It does not create a second AI orchestration service.
+Nerdlyy Paths uses the existing Nerdlyy Brain and the existing Teacher AI Teacher. It does not create a second AI orchestration service.
 
 ## Required server environment
 
@@ -30,4 +30,4 @@ Existing Groq/Brain provider configuration is reused. No new provider adapter or
 - Authoritative writes: server-only service-role RPCs with ownership and optimistic state-version checks.
 - Conversation messages remain in the existing Brain session tables.
 - Realtime notifies clients of path-row changes; the database remains the source of truth.
-- Goal completion requires all milestone mastery records plus a final NOVA evidence review. Roadmap exhaustion alone never marks a goal complete.
+- Goal completion requires all milestone mastery records plus a final Teacher evidence review. Roadmap exhaustion alone never marks a goal complete.

@@ -13,7 +13,7 @@ export function ClosingCta() {
               Bring a question. Leave with the answer.
             </h2>
             <p className={styles.body}>
-              NOVA teaches in a full-screen 3D room with a wall-sized board. Your lessons and progress
+              Teacher teaches in a full-screen 3D room with a wall-sized board. Your lessons and progress
               stay with your account.
             </p>
           </div>

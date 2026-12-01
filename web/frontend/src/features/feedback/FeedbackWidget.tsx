@@ -103,6 +103,8 @@ export function FeedbackWidget() {
                 }}
                 width="100%"
                 controlClassName={styles.contactMethod}
+                placement="below"
+                presentation="popover"
                 size="md"
               />
               {contactMethod && <TextInput

@@ -169,3 +169,42 @@
 @media (prefers-reduced-motion: reduce) {
   .siteLink { transition: none; }
 }
+
+/* Admin workspace refinement: clear hierarchy, calm surfaces and usable focus states. */
+.workspace {
+  min-height: 100dvh;
+}
+.pageFrame {
+  width: min(100%, 96rem);
+  padding-bottom: clamp(1.5rem, 3vw, 3rem);
+}
+.pageContext {
+  position: relative;
+  margin-bottom: clamp(.85rem, 1.6vw, 1.35rem);
+}
+.pageContext > div > strong {
+  font-size: .9rem;
+  letter-spacing: -.02em;
+}
+.topBrand:focus-visible,
+.siteLink:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-blue) 65%, transparent);
+  outline-offset: 3px;
+}
+.siteLink {
+  font-weight: 650;
+}
+.sideIdentity {
+  border-color: var(--color-border);
+}
+@media (max-width: 720px) {
+  .pageFrame {
+    padding-inline: .1rem;
+  }
+  .pageContext {
+    align-items: flex-start;
+  }
+  .pageContext :global([data-variant='success']) {
+    flex: none;
+  }
+}

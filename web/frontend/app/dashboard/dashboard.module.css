@@ -476,3 +476,40 @@
     flex-direction: column;
   }
 }
+
+
+/* Quiet status treatment for active classroom sessions. */
+.activeSessions {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.38rem;
+  width: fit-content;
+  margin-top: 0.08rem;
+  padding: 0.2rem 0.48rem;
+  border: 1px solid rgba(91, 132, 185, 0.2);
+  border-radius: 999px;
+  background: rgba(141, 181, 244, 0.12);
+  color: #466b9b;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.activeSessions > span {
+  width: 0.36rem;
+  height: 0.36rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #6d91bf;
+}
+
+:global(html[data-theme='dark']) .activeSessions {
+  border-color: rgba(141, 181, 244, 0.22);
+  background: rgba(141, 181, 244, 0.1);
+  color: #b8d1f3;
+}
+
+:global(html[data-theme='dark']) .activeSessions > span {
+  background: #91b8eb;
+}

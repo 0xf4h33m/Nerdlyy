@@ -20,14 +20,14 @@ type ActiveClip = {
 type TeacherAnimationStatus = (message: string) => void;
 
 const ROLE_STATUS: Record<TeacherAnimationRole, string> = {
-  idle: 'NOVA is ready.',
-  greeting: 'NOVA is greeting you.',
-  listening: 'NOVA is listening.',
-  thinking: 'NOVA is thinking.',
-  speaking: 'NOVA is speaking.',
-  explaining: 'NOVA is explaining.',
-  pointing: 'NOVA is pointing to the board.',
-  happy: 'NOVA is responding to your progress.',
+  idle: 'Teacher is ready.',
+  greeting: 'Teacher is greeting you.',
+  listening: 'Teacher is listening.',
+  thinking: 'Teacher is thinking.',
+  speaking: 'Teacher is speaking.',
+  explaining: 'Teacher is explaining.',
+  pointing: 'Teacher is pointing to the board.',
+  happy: 'Teacher is responding to your progress.',
 };
 
 const TEACHER_MODEL_INDEX = 1;
@@ -161,7 +161,7 @@ export function createTeacherAnimationController(
     requestedLoop?: boolean,
   ): boolean => {
     if (disposed || !available.has(name)) {
-      onStatus?.('NOVA could not play that movement.');
+      onStatus?.('Teacher could not play that movement.');
       return false;
     }
 
@@ -194,7 +194,7 @@ export function createTeacherAnimationController(
       else clearAmbientPresenceTimer();
     }
     if (lane === 'face') activeFaceRole = null;
-    onStatus?.(lane === 'face' ? "NOVA's expression changed." : 'NOVA is moving.');
+    onStatus?.(lane === 'face' ? "Teacher's expression changed." : 'Teacher is moving.');
     return true;
   };
 
@@ -234,7 +234,7 @@ export function createTeacherAnimationController(
       activeFaceRole = null;
     }
 
-    onStatus?.(played ? ROLE_STATUS[role] : 'NOVA cannot play that teaching action right now.');
+    onStatus?.(played ? ROLE_STATUS[role] : 'Teacher cannot play that teaching action right now.');
     return played;
   };
 

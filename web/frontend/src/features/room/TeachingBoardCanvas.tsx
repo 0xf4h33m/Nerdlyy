@@ -30,6 +30,8 @@ type BoardTexture = { source: { element?: HTMLCanvasElement; update: () => void 
 
 type BoardMaterial = {
   name: string;
+  isLoaded?: boolean;
+  ensureLoaded?: () => Promise<void>;
   setEmissiveFactor: (rgb: [number, number, number]) => void;
   emissiveTexture: { setTexture: (texture: BoardTexture | null) => void } | null;
   pbrMetallicRoughness: {
@@ -148,12 +150,14 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
       const hasRecentVisuals = loadedVisuals.current.some((visual) => now - visual.readyAt < 700);
       const publishInterval = current.performanceProfile.boardPublishIntervalMs;
       const layoutInterval = current.performanceProfile.boardLayoutIntervalMs;
-      const isRevealing = visibleGraphemes < graphemes.length;
-      const busyCursorOnly = current.busy && !isRevealing && !hasRecentVisuals;
+      // This value describes the previous frame only. The text buffer may change
+      // below, so the final animation decision must be made after that update.
+      const wasRevealing = visibleGraphemes < graphemes.length;
+      const busyCursorOnly = current.busy && !wasRevealing && !hasRecentVisuals;
       const activePublishInterval = busyCursorOnly
         ? Math.max(180, publishInterval)
         : publishInterval;
-      const revealIsActive = isRevealing || hasRecentVisuals || current.busy;
+      const revealIsActive = wasRevealing || hasRecentVisuals || current.busy;
 
       // The GPU board texture is only published every 32 ms. Avoid repainting the same
       // 2048x1152 source canvas on the intervening browser frames: the physical board
@@ -255,6 +259,11 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
         }
       }
 
+      // Recalculate after synchronizing the text buffer. Otherwise a completed
+      // response that arrives while the previous buffer is empty can draw one frame
+      // and then stop, leaving the rest of the answer permanently unrevealed.
+      const isRevealing = visibleGraphemes < graphemes.length;
+
       const pageIndex = Math.min(Math.max(0, current.pageIndex), pages.current.length - 1);
       const page = pages.current[pageIndex] ?? pages.current[0]!;
       const pageEnd = Math.max(page.start, Math.min(page.end, visibleUtf16Length));
@@ -319,9 +328,8 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
   }, [text, busy, visuals, pageIndex, onPageCountChange, performanceProfile]);
 
 
-  // Bind the live canvas to the room's board material. The GLB includes a placeholder
-  // emissive texture slot; without it model-viewer exposes a null TextureInfo and the
-  // previous implementation threw before the first lesson could appear.
+  // Bind the live canvas to the room's board material. The GLB has a base-colour
+  // texture slot but no emissive texture; the emissive slot is therefore optional.
   useEffect(() => {
     const source = canvas.current;
     const viewer = source?.closest('model-viewer') as BoardViewer | null | undefined;
@@ -332,6 +340,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     let cancelled = false;
     let attempts = 0;
     let retryFrame = 0;
+    let attaching = false;
     let material: BoardMaterial | undefined;
     let baseColorSlot: BoardMaterial['pbrMetallicRoughness']['baseColorTexture'] = null;
     let emissiveSlot: BoardMaterial['emissiveTexture'] = null;
@@ -358,17 +367,35 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
       console.warn('[Teacher board] ' + reason + '. The physical board texture could not be attached.');
     };
 
-    attach = () => {
-      if (cancelled) return;
+    attach = async () => {
+      if (cancelled || attaching) return;
       const boardMaterial = viewer.model?.materials.find((item) => item.name === BOARD_MATERIAL);
-      const baseSlot = boardMaterial?.pbrMetallicRoughness.baseColorTexture;
-      const lightSlot = boardMaterial?.emissiveTexture ?? null;
-      if (!boardMaterial || !baseSlot || !viewer.createCanvasTexture) {
+      if (!boardMaterial || !viewer.createCanvasTexture) {
         retryOrFail(!boardMaterial
           ? 'Material "' + BOARD_MATERIAL + '" was not found'
-          : !baseSlot
-            ? 'Material "' + BOARD_MATERIAL + '" has no base-colour texture slot'
-            : 'Canvas texture support is unavailable');
+          : 'Canvas texture support is unavailable');
+        return;
+      }
+
+      // model-viewer can expose scene-graph material facades before their backing
+      // Three.js material has finished lazy loading. Accessing texture slots too
+      // early throws or leaves the board unattached, so resolve the material first.
+      attaching = true;
+      try {
+        await boardMaterial.ensureLoaded?.();
+      } catch (error) {
+        attaching = false;
+        console.warn('[Teacher board] Material load failed; retrying attachment.', error);
+        retryOrFail('Material "' + BOARD_MATERIAL + '" could not be loaded');
+        return;
+      }
+      attaching = false;
+      if (cancelled) return;
+
+      const baseSlot = boardMaterial.pbrMetallicRoughness.baseColorTexture;
+      const lightSlot = boardMaterial.emissiveTexture ?? null;
+      if (!baseSlot) {
+        retryOrFail('Material "' + BOARD_MATERIAL + '" has no base-colour texture slot');
         return;
       }
 

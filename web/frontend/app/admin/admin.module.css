@@ -846,3 +846,249 @@
     transition: none;
   }
 }
+
+/* User dossier opens as a focused inspector instead of below the full directory. */
+.userDetailPanel {
+  position: fixed;
+  z-index: 120;
+  inset: 1rem 1rem 1rem auto;
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: 0;
+  padding: 1.15rem 1.25rem 1rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border, #dce7f1);
+  border-radius: 1rem;
+  background: var(--surface-raised, #fff);
+  box-shadow: 0 18px 55px rgb(15 35 58 / 20%);
+  scrollbar-gutter: stable;
+}
+.userDetailHeader {
+  position: sticky;
+  z-index: 2;
+  top: -1.15rem;
+  margin: -1.15rem -1.25rem 0;
+  padding: 1rem 1.25rem .9rem;
+  background: var(--surface-raised, #fff);
+}
+.userDetailGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem .85rem;
+}
+.userDetailItem {
+  padding: .65rem .7rem;
+  border: 1px solid var(--color-border, #e5edf4);
+  border-radius: .6rem;
+  background: var(--surface, #fbfcfe);
+}
+.userDetailItem > span {
+  font-size: .59rem;
+}
+.userDetailItem > strong {
+  font-size: .73rem;
+}
+.dossierSectionTitle {
+  margin-top: 1rem;
+}
+.detailActions {
+  justify-content: flex-end;
+}
+:global(:root[data-theme='dark']) .userDetailPanel {
+  border-color: #344a64;
+  background: #111f31;
+  box-shadow: 0 18px 55px rgb(0 0 0 / 45%);
+}
+:global(:root[data-theme='dark']) .userDetailHeader {
+  background: #111f31;
+}
+:global(:root[data-theme='dark']) .userDetailItem {
+  border-color: #2b4059;
+  background: #17283d;
+}
+@media (max-width: 640px) {
+  .userDetailPanel {
+    inset: .4rem;
+    width: auto;
+    max-height: calc(100dvh - .8rem);
+    padding: .85rem;
+    border-radius: .8rem;
+  }
+  .userDetailHeader {
+    top: -.85rem;
+    margin: -.85rem -.85rem 0;
+    padding: .8rem .85rem .75rem;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .userDetailGrid {
+    grid-template-columns: 1fr;
+  }
+  .detailActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Cohesive admin control center */
+.page {
+  padding-top: clamp(1.4rem, 3vw, 2.5rem);
+}
+.content {
+  width: min(100%, 88rem);
+}
+.header {
+  gap: .85rem;
+}
+.headingIcon {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: .75rem;
+}
+.header h1 {
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  letter-spacing: -.045em;
+}
+.stats {
+  gap: .75rem;
+}
+.card {
+  min-height: 7.1rem;
+  border-radius: .8rem;
+  box-shadow: 0 1px 2px rgb(25 52 82 / 3%);
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, #8db5f4 55%, var(--color-border));
+  box-shadow: 0 7px 20px rgb(25 52 82 / 6%);
+}
+.dashboardPanel,
+.consoleSection,
+.quickActions {
+  border-radius: .85rem;
+  box-shadow: 0 1px 3px rgb(25 52 82 / 3%);
+}
+.panelHeading h2,
+.consoleSectionHeader h3 {
+  letter-spacing: -.03em;
+}
+.quickActions nav {
+  flex-wrap: wrap;
+}
+.quickActions a {
+  font-weight: 650;
+}
+.directoryStats {
+  gap: .55rem;
+  margin-bottom: 1rem;
+}
+.directoryStats > div {
+  min-width: 0;
+  padding: .7rem .75rem;
+  border: 1px solid var(--color-border, #e5edf4);
+  border-radius: .65rem;
+  background: var(--color-background-muted, #f9fbfd);
+}
+.directoryStats > div > span {
+  display: block;
+  margin-bottom: .25rem;
+  color: var(--color-text-secondary, #8797a8);
+  font-size: .62rem;
+}
+.directoryStats > div > strong {
+  color: var(--color-heading, #29445f);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.directoryFilters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .6rem;
+  margin: .1rem 0 1rem;
+}
+.directoryFilters label {
+  display: grid;
+  gap: .32rem;
+  min-width: 0;
+  color: var(--color-text-secondary, #8293a5);
+  font-size: .63rem;
+  font-weight: 650;
+}
+.directoryFilters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.35rem;
+  padding: 0 .55rem;
+  border: 1px solid var(--color-border, #dce5ed);
+  border-radius: .58rem;
+  background: var(--color-background-muted, #fbfcfd);
+  color: var(--color-text, #385875);
+  font: inherit;
+  font-size: .7rem;
+}
+.userTable thead {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+.userTable th {
+  white-space: nowrap;
+}
+.userTable tbody tr {
+  transition: background 120ms ease;
+}
+.userTable tbody tr:hover {
+  background: color-mix(in srgb, #8db5f4 6%, var(--color-background-surface, white));
+}
+.userActions {
+  flex-wrap: wrap;
+  max-width: 18rem;
+}
+.userActions button {
+  white-space: nowrap;
+}
+.searchBox:focus-within,
+.directoryFilters select:focus-visible,
+.refreshButton:focus-visible,
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible,
+.actionButton:focus-visible,
+.dangerAction:focus-visible,
+.pagination button:focus-visible {
+  outline: 3px solid color-mix(in srgb, #8db5f4 65%, transparent);
+  outline-offset: 2px;
+}
+:global(:root[data-theme='dark']) .directoryStats > div {
+  border-color: #26384f;
+  background: #17283d;
+}
+:global(:root[data-theme='dark']) .directoryStats > div > strong {
+  color: #e4edf8;
+}
+:global(:root[data-theme='dark']) .userTable tbody tr:hover {
+  background: #17283d;
+}
+@media (max-width: 980px) {
+  .directoryFilters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .directoryFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .userActions {
+    max-width: 12rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .userTable tbody tr {
+    transition: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+}

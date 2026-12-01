@@ -56,8 +56,9 @@
   padding: 1.45rem;
   border: 1px solid var(--color-border);
   border-radius: 1.35rem;
-  background: var(--surface-raised);
-  color: var(--color-text);
+  background: #fff;
+  background-image: none;
+  color: #17243a;
   box-shadow: 0 30px 100px rgba(0, 0, 0, .3);
 }
 
@@ -135,12 +136,20 @@
   transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
 }
 .message { min-height: 150px; padding: .82rem; resize: vertical; line-height: 1.55; }
-.contactFields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
-.contactFields:has(.contactValue) { grid-template-columns: minmax(9rem, .72fr) minmax(0, 1.28fr); }
+.contactFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .55rem;
+}
+.contactFields:has(.contactValue) {
+  grid-template-columns: minmax(8.5rem, .68fr) minmax(0, 1.32fr);
+}
+.contactFields > * { min-width: 0; }
 .contactHint { margin: .42rem 0 0; color: var(--color-text-muted); font-size: .7rem; line-height: 1.45; }
 .contactMethod,
 .contactValue { min-width: 0; min-height: 2.85rem; padding: .68rem .82rem; }
-.contactMethod { cursor: pointer; }
+.contactMethod { cursor: pointer; text-align: left; }
 .contactValue:disabled { opacity: .58; cursor: not-allowed; }
 .message::placeholder,
 .contactValue::placeholder { color: var(--color-text-muted); }
@@ -204,7 +213,12 @@
   --feedback-success-fg: #8fe0bb;
 }
 
-:global(:root[data-theme='dark']) .dialog { color-scheme: dark; }
+:global(:root[data-theme='dark']) .dialog {
+  background: #101e31;
+  background-image: none;
+  color: #e8eef7;
+  color-scheme: dark;
+}
 
 @media (max-width: 520px) {
   .launcher { left: .8rem; bottom: .8rem; width: 2.65rem; height: 2.65rem; border-radius: .9rem; }

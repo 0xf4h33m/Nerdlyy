@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
     }
     try {
     const { createNerdlyyBrain, nerdlyyPrincipal } = await import('../../../src/server/brain');
-    const brain = createNerdlyyBrain(undefined, { ephemeralStorage: true, maxOutputTokens: Math.min(7_000, Math.max(2_200, count * 180)), maxCostUsd: 0.15 });
+    const brain = createNerdlyyBrain(undefined, { ephemeralStorage: true, maxOutputTokens: Math.min(7_000, Math.max(2_200, count * 180)), maxCostUsd: 0.15, preferGeminiForResponses: true });
     const principal = nerdlyyPrincipal(auth.user.id);
     const session = await brain.createSession(principal);
     const personalization = Array.isArray(config.personalization) ? config.personalization : [];

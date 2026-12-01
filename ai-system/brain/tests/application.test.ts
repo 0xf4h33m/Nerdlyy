@@ -56,9 +56,9 @@ describe('in-process Brain application', () => {
     const session = await fixture.brain.createSession(fixture.principal);
     await fixture.brain.processTurn({
       principal: fixture.principal, sessionId: session.sessionId, message: 'Explain the topic.',
-      systemPrompt: 'NOVA PATH TUTOR TEST CONTRACT: follow the active learner checkpoint.',
+      systemPrompt: 'Teacher PATH TUTOR TEST CONTRACT: follow the active learner checkpoint.',
     });
-    expect(systemContent).toContain('NOVA PATH TUTOR TEST CONTRACT');
+    expect(systemContent).toContain('Teacher PATH TUTOR TEST CONTRACT');
     await expect(fixture.brain.processTurn({
       principal: fixture.principal, sessionId: session.sessionId, message: 'Another question.',
       systemPrompt: 'x'.repeat(20_001),

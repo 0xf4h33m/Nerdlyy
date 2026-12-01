@@ -5,27 +5,6 @@
 }
 
 .mark {
-  width: 2.5rem;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-blue-muted) 35%,
-    var(--color-orange) 65%,
-    transparent
-  );
-  animation: breathe 1.4s var(--ease-out) infinite;
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scaleX(0.7);
-  }
-  50% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
+  width: 3.25rem;
+  height: 3.25rem;
 }

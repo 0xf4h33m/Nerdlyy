@@ -1,4 +1,4 @@
-# NOVA Teacher V2
+# Teacher Teacher V2
 
 The active V2 delivery contains only the editable Blender master and the latest optimized browser GLB.
 

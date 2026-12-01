@@ -47,7 +47,7 @@ export const nerdlyyGuestPrincipal = (requestId: string): Principal => ({
 
 export function createNerdlyyBrain(
   publish?: (event: BrainEvent) => Promise<void>,
-  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number } = {},
+  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean } = {},
   db?: BrainDb,
 ): Brain {
   const groqKey = process.env.GROQ_API_KEY?.trim();
@@ -119,7 +119,9 @@ export function createNerdlyyBrain(
     routes.push({ provider: groq, priority: 20, quality: 0.90, latency: 0.95, costEfficiency: 0.88 });
   }
   if (gemini) {
-    routes.push({ provider: gemini, priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+    routes.push(options.preferGeminiForResponses
+      ? { provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.80, costEfficiency: 0.70 }
+      : { provider: gemini, priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
   }
   if (compatProviderConfig) {
     routes.push({ provider: compatProviderConfig, priority: 0, quality: 0.85, latency: 0.75, costEfficiency: 0.80 });

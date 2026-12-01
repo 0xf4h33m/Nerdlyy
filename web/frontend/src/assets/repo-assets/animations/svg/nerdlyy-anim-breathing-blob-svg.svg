@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none" role="img">
+<title>Breathing Blob</title>
+<desc>A geometric hexagon blob expands and contracts around its centre, staying perfectly angular.</desc>
+<g><animateTransform attributeName="transform" type="scale" values="1 1;1.08 0.93;0.96 1.04;1 1" dur="4.2s" begin="0s" repeatCount="indefinite"/><path d="M 150 54 L 233.14 102 L 233.14 198 L 150 246 L 66.86 198 L 66.86 102 Z" fill="#DDE9FC" stroke="#8DB5F4" stroke-width="7" stroke-linejoin="round"/></g>
+</svg>

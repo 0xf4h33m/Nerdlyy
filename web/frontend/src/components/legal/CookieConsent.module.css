@@ -151,3 +151,9 @@
 @media (prefers-reduced-motion: reduce) {
   .panel { animation: none; }
 }
+
+
+/* Let the first-visit welcome screen finish before showing cookie choices. */
+:global(html[data-welcome='pending']) .root {
+  display: none;
+}

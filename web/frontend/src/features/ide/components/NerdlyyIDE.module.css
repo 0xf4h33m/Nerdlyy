@@ -2594,16 +2594,18 @@
 }
 
 .ideToolbar .toolbarIconAction > span:first-child {
-  display: none;
-}
-
-.ideToolbar .toolbarIconAction > span:last-child {
   display: inline-flex;
   width: 1rem;
   height: 1rem;
   flex: none;
   align-items: center;
   justify-content: center;
+}
+
+/* Astryx Button wraps the icon and label inside its first content span.
+   Hide only the label for compact icon actions; never hide the content wrapper. */
+.ideToolbar .toolbarIconAction > span:first-child > span:nth-child(2) {
+  display: none;
 }
 
 .ideToolbar .toolbarIconAction svg {

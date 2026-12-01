@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,6 +32,15 @@ const selections = {
     binaryGrid: 'background-binary-grid',
     plusGrid: 'background-plus-grid-blue',
     navyDeep: 'background-deep-navy-surface',
+    profileCalendar: 'icon-calendar',
+    profileCloud: 'icon-cloud',
+    profileCamera: 'icon-camera',
+    profileCheck: 'icon-check-circle',
+    profileLogout: 'icon-logout',
+    profileTranslate: 'icon-translate',
+    profileArrowUpRight: 'icon-arrow-up-right',
+    profileClose: 'icon-close',
+    profileSparkles: 'icon-sparkles',
   },
   home: {
     paperDots: 'background-paper-dots',
@@ -72,6 +81,10 @@ const selections = {
     navyRadial: 'background-navy-radial',
     activityWave: 'nerdlyy-anim-css-pulse-bars-wave-svg',
   },
+  motion: {
+    routeLoadingRing: 'nerdlyy-anim-pulsing-dot-ring-svg',
+    pathEmptyBreathing: 'nerdlyy-anim-breathing-blob-svg',
+  },
 };
 
 const outputDir = path.join(frontendRoot, 'src/assets/generated/feature-assets');
@@ -85,8 +98,14 @@ for (const [feature, names] of Object.entries(selections)) {
     const asset = records.get(assetId);
     if (!asset) throw new Error(`Unknown asset ID: ${assetId}`);
     if (asset.status !== 'approved') throw new Error(`Asset is not approved: ${assetId}`);
-    const absolutePath = path.join(frontendAssetRoot, asset.path.replace(/^\/?assets\//, ''));
-    if (!existsSync(absolutePath)) throw new Error(`Missing asset file for ${assetId}: ${absolutePath}`);
+    const relativeAssetPath = asset.path.replace(/^\/?assets\//, '');
+    const absolutePath = path.join(frontendAssetRoot, relativeAssetPath);
+    if (!existsSync(absolutePath)) {
+      const sourcePath = path.join(assetsRoot, relativeAssetPath);
+      if (!existsSync(sourcePath)) throw new Error(`Missing canonical asset file for ${assetId}: ${sourcePath}`);
+      mkdirSync(path.dirname(absolutePath), { recursive: true });
+      copyFileSync(sourcePath, absolutePath);
+    }
 
     const importName = `asset${imports.length}`;
     let relativePath = path.relative(outputDir, absolutePath).split(path.sep).join('/');

@@ -2,7 +2,7 @@
 
 ## Product purpose
 
-Nerdlyy is a browser-based learning platform built around NOVA, its robotic teacher. The Next.js application in `web/frontend/` provides account access, subject learning areas, the classroom, IDE, Arena, profiles, and administration. NOVA teaches through structured conversation, board content, visual explanations, and demonstrations in the 3D teaching room. A successful local production build verifies the application bundle; it does not by itself verify every live provider, account, or multiplayer workflow.
+Nerdlyy is a browser-based learning platform built around Teacher, its robotic teacher. The Next.js application in `web/frontend/` provides account access, subject learning areas, the classroom, IDE, Arena, profiles, and administration. Teacher teaches through structured conversation, board content, visual explanations, and demonstrations in the 3D teaching room. A successful local production build verifies the application bundle; it does not by itself verify every live provider, account, or multiplayer workflow.
 
 ## Verified implementation map
 

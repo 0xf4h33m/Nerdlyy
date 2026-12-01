@@ -22,7 +22,6 @@ import iconLightbulb from './repo-assets/icons/ui/nerdlyy-icon-lightbulb-idea.sv
 import iconMicrophone from './repo-assets/icons/ui/nerdlyy-icon-microphone.svg';
 import iconProfileCard from './repo-assets/icons/ui/nerdlyy-icon-profile-card.svg';
 import iconQuizChecklist from './repo-assets/icons/ui/nerdlyy-icon-quiz-checklist.svg';
-import iconSparkles from './repo-assets/icons/ui/nerdlyy-icon-sparkles.svg';
 import iconStudentCap from './repo-assets/icons/ui/nerdlyy-icon-student-cap.svg';
 import iconVolumeHigh from './repo-assets/icons/ui/nerdlyy-icon-volume-high.svg';
 import iconSpeaker from './repo-assets/icons/ui/nerdlyy-icon-speaker.svg';
@@ -31,6 +30,7 @@ import iconThemeDark from './repo-assets/icons/ui/nerdlyy-icon-theme-dark.svg';
 import iconThemeLight from './repo-assets/icons/ui/nerdlyy-icon-theme-light.svg';
 import iconAtom from './repo-assets/icons/ui/nerdlyy-icon-atom.svg';
 import iconCodeBrackets from './repo-assets/icons/ui/nerdlyy-icon-code-brackets.svg';
+import { siteFeatureAssets } from './generated/feature-assets/siteAssets.generated';
 
 import profileIllustration from './repo-assets/illustrations/onboarding/nerdlyy-illustration-step-profile.svg';
 import classroomIllustration from './repo-assets/illustrations/onboarding/nerdlyy-illustration-step-classroom.svg';
@@ -80,14 +80,14 @@ export const brandAssets = {
     src: teacher.src,
     width: teacher.width,
     height: teacher.height,
-    alt: 'NOVA, Nerdlyy’s robotic AI Teacher, standing with arms open',
+    alt: 'Teacher, Nerdlyy’s robotic AI Teacher, standing with arms open',
   },
   // Same render with a real transparent background (no baked white box, no blend-mode tricks).
   teacherCutout: {
     src: teacherCutout.src,
     width: teacherCutout.width,
     height: teacherCutout.height,
-    alt: 'NOVA, Nerdlyy’s robotic AI Teacher, standing with arms open',
+    alt: 'Teacher, Nerdlyy’s robotic AI Teacher, standing with arms open',
   },
   favicon: { src: favicon.src },
 } as const;
@@ -107,10 +107,23 @@ export const profileAssets = {
     src: assistantExplaining.src,
     width: 480,
     height: 360,
-    alt: 'NOVA teaching illustration',
+    alt: 'Teacher teaching illustration',
   },
   profileCardIcon: { src: iconProfileCard.src },
   studentCapIcon: { src: iconStudentCap.src },
+  icons: {
+    calendar: siteFeatureAssets.profileCalendar,
+    cloud: siteFeatureAssets.profileCloud,
+    camera: siteFeatureAssets.profileCamera,
+    check: siteFeatureAssets.profileCheck,
+    logout: siteFeatureAssets.profileLogout,
+    translate: siteFeatureAssets.profileTranslate,
+    arrowUpRight: siteFeatureAssets.profileArrowUpRight,
+    close: siteFeatureAssets.profileClose,
+    bookOpen: iconBookOpen.src,
+    graduationCap: iconStudentCap.src,
+    sparkles: siteFeatureAssets.profileSparkles,
+  },
 } as const;
 
 export const welcomeAssets = {
@@ -128,7 +141,7 @@ export const uiAssets = {
     lightbulb: iconLightbulb.src,
     microphone: iconMicrophone.src,
     quizChecklist: iconQuizChecklist.src,
-    sparkles: iconSparkles.src,
+    sparkles: siteFeatureAssets.profileSparkles,
     volumeHigh: iconVolumeHigh.src,
     speaker: iconSpeaker.src,
     volumeMute: iconVolumeMute.src,

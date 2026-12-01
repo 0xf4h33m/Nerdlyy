@@ -11,11 +11,11 @@ export function Hero() {
           <p className={styles.eyebrow}>Physics · Mathematics · Computer science</p>
 
           <h1 id="hero-title" className={styles.title}>
-            Ask a question. NOVA draws the answer.
+            Ask a question. Teacher draws the answer.
           </h1>
 
           <p className={styles.lede}>
-            NOVA is Nerdlyy’s robotic teacher. Ask in the 3D classroom and NOVA explains the idea on a
+            Teacher is Nerdlyy’s robotic teacher. Ask in the 3D classroom and Teacher explains the idea on a
             wall-sized board, then points you to a lab, a practice set, or a coding challenge.
           </p>
 
@@ -24,7 +24,7 @@ export function Hero() {
               Open the classroom
             </ButtonLink>
             <ButtonLink to="/about#teacher" variant="secondary" size="lg">
-              About NOVA
+              About Teacher
             </ButtonLink>
           </div>
 
@@ -46,7 +46,7 @@ export function Hero() {
             decoding="async"
           />
           <p className={styles.nameplate}>
-            <span className={styles.name}>NOVA</span>
+            <span className={styles.name}>Teacher</span>
             <span className={styles.role}>Robotic teacher</span>
           </p>
         </div>

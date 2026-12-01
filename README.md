@@ -1,6 +1,6 @@
 # Nerdlyy
 
-Nerdlyy is an AI-powered learning platform centred on NOVA, a custom robotic teacher. The Next.js application lives in `web/frontend/`, uses Supabase for account and learning data, and integrates the reusable AI system through server-side routes. The workspace also contains the canonical visual assets, NOVA and teaching-room Blender/GLB deliverables, and independently testable AI-system packages.
+Nerdlyy is an AI-powered learning platform centred on Teacher, a custom robotic teacher. The Next.js application lives in `web/frontend/`, uses Supabase for account and learning data, and integrates the reusable AI system through server-side routes. The workspace also contains the canonical visual assets, Teacher and teaching-room Blender/GLB deliverables, and independently testable AI-system packages.
 
 ## Start here
 

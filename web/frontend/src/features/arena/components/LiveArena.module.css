@@ -2602,3 +2602,142 @@
   background: #1b2c43;
   box-shadow: inset 0 0 0 1px rgba(141, 181, 244, 0.2);
 }
+
+/* Final conversation polish: messages are messages, not nested cards. */
+.chatMessage {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.chatMessageOwn .chatAvatar,
+.chatYouTag {
+  display: none;
+}
+.chatMessageMeta {
+  gap: .42rem;
+  margin-bottom: .12rem;
+}
+.chatMessageMeta time {
+  margin-left: .25rem;
+}
+.chatBubble {
+  padding: .62rem .78rem;
+  border-color: var(--color-border);
+  border-radius: .72rem .72rem .72rem .2rem;
+  box-shadow: none;
+}
+.chatMessageOwn .chatBubble {
+  border-color: color-mix(in srgb, var(--color-blue) 48%, var(--color-border));
+  border-radius: .72rem .72rem .2rem .72rem;
+  background: color-mix(in srgb, var(--color-blue) 12%, var(--surface-raised));
+}
+.chatHeadingIcon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: .65rem;
+  background: color-mix(in srgb, var(--color-blue) 11%, var(--surface-raised));
+  box-shadow: none;
+}
+.chatHeader {
+  background: var(--surface-raised);
+}
+.chatConversation {
+  background: var(--surface-raised);
+}
+.chatComposer {
+  background: var(--surface-raised);
+}
+.chatComposerLabel {
+  font-size: .62rem;
+  font-weight: 650;
+  letter-spacing: .055em;
+}
+.chatInputRow {
+  border-radius: .7rem;
+  box-shadow: none;
+  background: var(--surface-raised);
+}
+.chatSend {
+  box-shadow: none;
+  border-radius: .55rem;
+}
+.chatOnline i::after {
+  animation: none;
+}
+
+@media (max-width: 680px) {
+  .chatPanel {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .chatHeader {
+    min-height: 0;
+    padding: .8rem .9rem;
+    gap: .55rem;
+  }
+  .chatHeadingGroup {
+    flex-wrap: nowrap;
+    gap: .65rem;
+  }
+  .chatHeadingCopy h3 {
+    font-size: .9rem;
+  }
+  .chatHeadingCopy p {
+    margin-top: .12rem;
+    font-size: .65rem;
+  }
+  .chatHeaderRight {
+    justify-content: flex-start;
+    gap: .75rem;
+  }
+  .chatOnline,
+  .chatOffline {
+    padding: .28rem .45rem;
+  }
+  .chatConversation {
+    flex: 0 0 auto;
+    padding: .45rem .65rem;
+  }
+  .chatMessages {
+    height: auto;
+    min-height: 0;
+    max-height: 15rem;
+    gap: .65rem;
+    padding: .35rem .1rem;
+  }
+  .chatMessage {
+    width: auto;
+    max-width: 100%;
+  }
+  .chatMessageBody {
+    max-width: min(100%, 20rem);
+  }
+  .chatComposer {
+    gap: .4rem;
+    padding: .65rem .75rem .7rem;
+  }
+  .chatInputRow input {
+    min-height: 2.55rem;
+  }
+  .chatSend {
+    min-width: 2.45rem;
+    height: 2.4rem;
+  }
+  .chatStatusText {
+    padding: 0 .8rem .5rem;
+  }
+}
+
+:global(:root[data-theme='dark']) .chatHeader,
+:global(:root[data-theme='dark']) .chatConversation,
+:global(:root[data-theme='dark']) .chatComposer {
+  background: var(--surface-raised);
+}
+:global(:root[data-theme='dark']) .chatMessageOwn .chatBubble {
+  background: color-mix(in srgb, var(--color-blue) 18%, var(--surface-raised));
+}

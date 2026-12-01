@@ -258,6 +258,12 @@ export function SiteHeader() {
   // Profile actions live in the top-right account control, not in the sidebar list.
   const navigation = primaryNavigation;
   const navigationIcons = [House, BookOpen, Code2, Swords, Route, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
+  const navigationGroups = [
+    { label: 'LEARN', indexes: [0, 1, 2, 4, 9] },
+    { label: 'PRACTICE', indexes: [3, 5] },
+    { label: 'COMMUNITY', indexes: [6, 7] },
+    { label: 'MORE', indexes: [8, 10] },
+  ];
 
   const switchSubject = (target: SubjectId) => {
     const destination = getSubjectSwitchHref(pathname, target);
@@ -308,20 +314,28 @@ export function SiteHeader() {
         <Logo className={styles.sidebarLogo} onClick={() => setOpen(false)} />
 
         <nav className={styles.desktopNav} aria-label="Primary">
-          {navigation.map((item, index) => {
-            const Icon = navigationIcons[index] ?? BookOpen;
-            return (
-              <Link
-                key={item.to}
-                href={item.to}
-                className={cx(styles.navLink, isActive(item.to) && styles.navLinkActive)}
-                aria-current={isActive(item.to) ? 'page' : undefined}
-              >
-                <Icon aria-hidden="true" className={styles.navIcon} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+          {navigationGroups.map((group) => (
+            <div className={styles.navGroup} key={group.label}>
+              <span className={styles.navGroupLabel}>{group.label}</span>
+              {group.indexes.map((index) => {
+                const item = navigation[index];
+                if (!item) return null;
+                const Icon = navigationIcons[index] ?? BookOpen;
+                const active = isActive(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    href={item.to}
+                    className={cx(styles.navLink, active && styles.navLinkActive)}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <Icon aria-hidden="true" className={styles.navIcon} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
       </aside>
@@ -415,7 +429,7 @@ export function SiteHeader() {
               </div>
 
               {accountOpen && (
-                <div id="account-menu" className={styles.accountMenu}>
+                <div id="account-menu" className={cx(styles.accountMenu, 'nerdlyy-motion-dropdown-fade-slide-down')}>
                   <div className={styles.accountMeta}>
                     <strong>{account.name}</strong>
                     {account.email ? <span>{account.email}</span> : null}
@@ -467,7 +481,7 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div id="mobile-navigation" className={styles.mobilePanel}>
+        <div id="mobile-navigation" className={cx(styles.mobilePanel, 'nerdlyy-motion-dropdown-fade-slide-down')}>
           {account ? (
             <div className={styles.mobileAccount}>
               <Link
@@ -548,7 +562,7 @@ export function SiteHeader() {
             </ButtonLink>
           </div>
 
-          <p className={styles.mobileNote}>NOVA is ready for your questions.</p>
+          <p className={styles.mobileNote}>Teacher is ready for your questions.</p>
         </div>
       ) : null}
     </header>

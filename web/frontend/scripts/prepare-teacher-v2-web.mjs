@@ -412,7 +412,7 @@ if (decoderScript === decoderModule) {
 await writeFile(decoderOutputPath, decoderScript);
 
 const report = {
-  build: 'NOVA Teacher V2 — full-detail, high-quality Meshopt web export',
+  build: 'Teacher Teacher V2 — full-detail, high-quality Meshopt web export',
   meshoptMode: 'Meshopt high-quality filter, 16-bit geometry attributes, 8-bit octahedral normals and quaternion filter',
   generatedAt: new Date().toISOString(),
   source: inputPath,

@@ -224,3 +224,20 @@
     linear-gradient(rgba(10, 20, 34, 0.72), rgba(10, 20, 34, 0.72)),
     var(--asset-developer-dark);
 }
+
+
+/* Short, consistent route arrival. Heavy 3D/classroom canvases opt out below. */
+@keyframes site-route-arrive {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+
+.main {
+  animation: site-route-arrive 260ms var(--ease-apple) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main {
+    animation: none;
+  }
+}

@@ -3,7 +3,7 @@
 Run:
   blender -b assets/3d/room/room.blend --python assets/3d/room/scripts/export_room_runtime.py
 
-The room is exported without NOVA's character meshes/rig. NOVA stays in the
+The room is exported without Teacher's character meshes/rig. Teacher stays in the
 separate animated teacher-room-v2.glb loaded by ModelViewer's extra-model.
 The stage ring remains part of the room. No rebake, theme conversion, or
 lightmap/material colour edits are performed here.

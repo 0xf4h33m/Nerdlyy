@@ -44,6 +44,39 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    if (resource === 'profile-card') {
+      const channelId = request.nextUrl.searchParams.get('channelId') ?? '';
+      const targetUserId = request.nextUrl.searchParams.get('userId') ?? '';
+      if (!UUID_PATTERN.test(channelId) || !UUID_PATTERN.test(targetUserId)) {
+        return reply({ error: 'Choose a valid learner profile.' }, 400);
+      }
+
+      // A profile preview is available only to learners who share the channel.
+      const [{ data: ownMembership, error: ownMembershipError }, { data: profile, error: profileError }] = await Promise.all([
+        supabase.from('nerdlyy_connect_memberships').select('channel_id')
+          .eq('channel_id', channelId).eq('user_id', user.id).maybeSingle(),
+        supabase.from('nerdlyy_connect_profile_cards')
+          .select('display_name,avatar_url,community_username,community_bio,community_interests')
+          .eq('user_id', targetUserId).maybeSingle(),
+      ]);
+      if (ownMembershipError || profileError) throw ownMembershipError ?? profileError;
+      if (!ownMembership) return reply({ error: 'Join this channel to view learner profiles.' }, 403);
+
+      const admin = createPathsAdminClient();
+      const [{ data: targetMembership, error: targetMembershipError }, { data: account, error: accountError }] = await Promise.all([
+        admin.from('nerdlyy_connect_memberships').select('user_id')
+          .eq('channel_id', channelId).eq('user_id', targetUserId).maybeSingle(),
+        admin.auth.admin.getUserById(targetUserId),
+      ]);
+      if (targetMembershipError || accountError) throw targetMembershipError ?? accountError;
+      if (!targetMembership || !account.user) return reply({ error: 'This learner is not a member of the selected channel.' }, 404);
+
+      return reply({
+        profile: profile ?? { display_name: 'Nerdlyy learner', avatar_url: null, community_username: null, community_bio: '', community_interests: [] },
+        memberSince: account.user.created_at ?? null,
+      });
+    }
+
     if (resource === 'my-profile') {
       const { data, error } = await supabase.from('nerdlyy_connect_profile_cards')
         .select('user_id,display_name,avatar_url,community_username,community_bio,community_interests')

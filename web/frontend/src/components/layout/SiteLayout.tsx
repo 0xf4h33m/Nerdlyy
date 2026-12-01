@@ -66,6 +66,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       )}
       {!bare && <SiteHeader />}
       <main
+        key={pathname ?? 'site'}
         id="main"
         className={immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom ? styles.standaloneMain : styles.main}
         data-site-surface={getSiteSurface(pathname)}

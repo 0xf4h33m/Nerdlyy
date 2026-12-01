@@ -229,6 +229,20 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
     () => data?.users.find((user) => user.id === selectedUserId) ?? null,
     [data?.users, selectedUserId],
   );
+
+  useEffect(() => {
+    if (!selectedUserId) return;
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedUserId(null);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedUserId]);
   const totalPages = Math.max(1, Math.ceil((data?.totalUsers ?? 0) / PAGE_SIZE));
   const currentPage = Math.floor(offset / PAGE_SIZE) + 1;
   const pageRange = useMemo(() => {
@@ -412,7 +426,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
           </table>
         </div>
         {selectedUser && (
-          <section className={styles.userDetailPanel} aria-label={'Account details for ' + (selectedUser.email || selectedUser.id)}>
+          <section className={styles.userDetailPanel} role="dialog" aria-modal="true" aria-label={'Account details for ' + (selectedUser.email || selectedUser.id)} tabIndex={-1}>
             <div className={styles.userDetailHeader}>
               <div className={styles.userIdentity}>
                 <LearnerAvatar className={styles.userAvatar + ' ' + styles.userAvatarLarge} name={selectedUser.displayName || selectedUser.email || 'Nerdlyy learner'} src={selectedUser.avatarUrl} size={60} />

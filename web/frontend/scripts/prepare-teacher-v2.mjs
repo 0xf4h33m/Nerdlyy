@@ -254,7 +254,7 @@ assert(!after.extensionUsed.includes('KHR_mesh_quantization'), 'Unexpected quant
 await rename(temporaryOutputPath, outputPath);
 
 const report = {
-  build: 'NOVA Teacher V2 — full-detail, lossless meshopt',
+  build: 'Teacher Teacher V2 — full-detail, lossless meshopt',
   meshoptMode: 'QUANTIZE encoder mode with no quantize() transform (filter NONE; lossless buffer encoding)',
   generatedAt: new Date().toISOString(),
   source: inputPath,

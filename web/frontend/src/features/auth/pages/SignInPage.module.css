@@ -442,3 +442,172 @@
 :global(:root[data-theme='dark']) .googleButton:hover:not(:disabled) {
   background-color: #1b2c43 !important;
 }
+
+
+/* Quiet, compact account surfaces: keep attention on the form. */
+.page {
+  padding-block: clamp(2rem, 4.5vw, 3.75rem) clamp(3rem, 5vw, 4.5rem);
+  background-color: var(--color-warm-white);
+  background-image:
+    radial-gradient(42rem 24rem at 92% 0%, rgba(141, 181, 244, 0.13), transparent 68%),
+    var(--asset-account-light);
+  background-position: center;
+  background-size: cover;
+}
+
+.inner {
+  max-width: 64rem;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 0.88fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.kicker {
+  margin-bottom: 0.85rem;
+  letter-spacing: 0.11em;
+}
+
+.title {
+  max-width: 12ch;
+  font-size: clamp(2.55rem, 4.3vw, 3.55rem);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+}
+
+.lede {
+  max-width: 25rem;
+  margin-top: 1rem;
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.back {
+  margin-top: 1.5rem;
+}
+
+.card {
+  width: 100%;
+  max-width: 29rem;
+  justify-self: end;
+  padding: clamp(1.35rem, 2.5vw, 1.8rem);
+  border-color: var(--color-border);
+  border-radius: 1rem;
+  background: var(--surface-raised);
+  box-shadow: 0 14px 38px -30px rgba(19, 37, 65, 0.3), 0 2px 8px rgba(19, 37, 65, 0.035);
+}
+
+.form {
+  gap: 0.95rem;
+  margin-top: 1.15rem;
+}
+
+.field {
+  gap: 0.38rem;
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 620;
+}
+
+.input {
+  height: 2.8rem;
+  border-radius: 0.65rem;
+  font-size: 0.94rem;
+}
+
+.googleButton {
+  min-height: 2.8rem;
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+}
+
+.oauthDivider {
+  margin-top: 0.9rem;
+}
+
+.captchaField {
+  margin-top: 1rem;
+  padding: 0.7rem;
+}
+
+.termsConsent {
+  margin: 0 0 0.9rem;
+  font-size: 0.82rem;
+}
+
+.authLink {
+  margin-top: 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.status,
+.errorBox {
+  margin-top: 0.85rem;
+  padding: 0.68rem 0.78rem;
+  border-radius: 0.65rem;
+}
+
+@media (--bp-lg) {
+  .inner {
+    max-width: 34rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .copy {
+    text-align: center;
+  }
+
+  .title,
+  .lede {
+    margin-inline: auto;
+  }
+
+  .back {
+    margin-top: 0.9rem;
+  }
+
+  .card {
+    max-width: none;
+    justify-self: stretch;
+  }
+}
+
+@media (--bp-sm) {
+  .page {
+    padding-block: 1.75rem 3rem;
+  }
+
+  .inner {
+    gap: 1.35rem;
+  }
+
+  .title {
+    font-size: clamp(2.25rem, 10vw, 2.8rem);
+  }
+
+  .card {
+    padding: 1.15rem;
+    border-radius: 0.85rem;
+  }
+}
+
+:global(html[data-theme='dark']) .page {
+  background-image:
+    radial-gradient(42rem 24rem at 92% 0%, rgba(55, 91, 139, 0.18), transparent 68%),
+    var(--asset-account-dark);
+}
+
+:global(html[data-theme='dark']) .card {
+  border-color: rgba(141, 181, 244, 0.2);
+  box-shadow: 0 14px 38px -30px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .googleButton,
+  .input,
+  .reveal {
+    transition: none;
+  }
+}

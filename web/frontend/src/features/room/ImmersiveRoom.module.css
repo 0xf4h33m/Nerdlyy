@@ -2419,3 +2419,275 @@
   background-color: rgba(141, 181, 244, 0.17) !important;
   color: #e2eeff !important;
 }
+
+/* Compact, movable lesson controls. Lesson content itself is rendered only on the board. */
+.lesson {
+  left: 1rem;
+  bottom: 1rem;
+  width: min(27rem, calc(100vw - 1rem));
+  max-height: min(18rem, calc(100svh - 1rem));
+  gap: 0.38rem;
+  padding: 0.58rem;
+  border-color: rgba(141, 181, 244, 0.24);
+  border-radius: 0.82rem;
+  background: rgba(8, 20, 36, 0.94);
+  box-shadow: 0 12px 38px rgba(2, 8, 16, 0.36), 0 1px 0 rgba(255,255,255,.06) inset;
+  overflow: visible;
+}
+
+.lessonHeader {
+  min-height: 1.1rem;
+  padding: 0 0.1rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  letter-spacing: 0.12em;
+}
+
+.lessonHeader:active { cursor: grabbing; }
+.lessonHeader > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+.lessonHeader > span:first-child svg { color: #8db5f4; }
+.lessonHeader span + span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.2rem;
+  font-size: 0.58rem;
+}
+.headerVoiceControl {
+  padding: 0.12rem 0.38rem;
+  border: 1px solid rgba(141,181,244,.22);
+  border-radius: .35rem;
+  background: rgba(141,181,244,.1);
+  color: #dbeaff;
+  font: inherit;
+  font-size: .58rem;
+  cursor: pointer;
+}
+.modeBar {
+  gap: 0.16rem;
+  padding: 0.16rem;
+  border-radius: 0.62rem;
+}
+.modeButton {
+  min-height: 2.35rem;
+  gap: 0.34rem;
+  padding: 0.28rem 0.38rem;
+  border-radius: 0.48rem;
+}
+.modeIcon {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 0.38rem;
+}
+.modeCopy { gap: 0; }
+.modeCopy strong { font-size: 0.61rem; }
+.modeCopy small { font-size: 0.5rem; }
+.composer {
+  padding: 0.36rem 0.48rem 0.34rem;
+  border-radius: 0.62rem;
+}
+.composer textarea {
+  min-height: 1.65rem;
+  max-height: 4.2rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+.composerActions {
+  gap: 0.4rem;
+  margin-top: 0.16rem;
+  padding-top: 0.26rem;
+}
+.sendButton {
+  width: 1.9rem;
+  height: 1.9rem;
+  min-height: 1.9rem;
+  border-radius: 0.55rem;
+}
+.composerTools { gap: 0.3rem; }
+.modeHint { font-size: 0.53rem; }
+.micButton {
+  min-height: 1.7rem;
+  padding: 0.25rem 0.42rem;
+  font-size: 0.58rem;
+}
+.voiceNotice {
+  margin: 0;
+  font-size: 0.58rem;
+  line-height: 1.35;
+}
+.error {
+  margin: 0;
+  padding: 0.36rem 0.48rem;
+  font-size: 0.62rem;
+}
+@media (max-width: 700px) {
+  .lesson {
+    left: 0.5rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    width: min(27rem, calc(100vw - 1rem));
+    max-height: min(16rem, calc(100svh - 1rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson { transition: none; }
+}
+
+
+/* Minimal camera toolbar: quiet surfaces, compact controls, no pill-shaped chrome. */
+.povStack {
+  gap: 0.45rem;
+}
+
+.povBar,
+.zoomBar {
+  border: 1px solid var(--room-control-border, rgba(89, 111, 139, 0.2));
+  border-radius: 0.7rem;
+  background: var(--room-control-bg, rgba(255, 255, 255, 0.94));
+  box-shadow: 0 2px 8px rgba(18, 35, 58, 0.08);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.povBar {
+  gap: 0.12rem;
+  padding: 0.22rem;
+}
+
+.povButton {
+  min-width: 2.2rem;
+  min-height: 2.05rem;
+  gap: 0.34rem;
+  padding: 0.38rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--room-control-text, #52647a);
+  font-size: 0.68rem;
+  font-weight: 550;
+  box-shadow: none;
+}
+
+.povButton:hover:not(.povActive) {
+  border-color: transparent;
+  background: var(--room-control-hover, #f0f4f9);
+  color: var(--room-control-text-strong, #263b55);
+}
+
+.povActive,
+.povActive:hover {
+  border-color: var(--room-control-active-border, #c5d9f5);
+  background: var(--room-control-active, #eaf2fd);
+  color: var(--room-control-active-text, #244b7d);
+  box-shadow: none;
+}
+
+.zoomBar {
+  width: 13.5rem;
+  gap: 0.5rem;
+  padding: 0.32rem 0.55rem;
+}
+
+.zoomLabel {
+  color: var(--room-control-muted, #718198);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.zoomIcon {
+  color: var(--room-control-muted, #718198);
+}
+
+.zoomValue {
+  min-width: 1.9rem;
+  color: var(--room-control-text, #52647a);
+  font-size: 0.65rem;
+  font-weight: 550;
+}
+
+:global(html:not([data-theme='dark'])) .room {
+  --room-control-bg: rgba(255, 255, 255, 0.96);
+  --room-control-border: rgba(89, 111, 139, 0.2);
+  --room-control-text: #52647a;
+  --room-control-text-strong: #263b55;
+  --room-control-muted: #718198;
+  --room-control-hover: #f0f4f9;
+  --room-control-active: #eaf2fd;
+  --room-control-active-border: #c5d9f5;
+  --room-control-active-text: #244b7d;
+}
+
+:global(html[data-theme='dark']) .room {
+  --room-control-bg: rgba(12, 25, 43, 0.94);
+  --room-control-border: rgba(166, 190, 219, 0.18);
+  --room-control-text: #c6d5e6;
+  --room-control-text-strong: #f0f6ff;
+  --room-control-muted: #91a4bb;
+  --room-control-hover: rgba(255, 255, 255, 0.07);
+  --room-control-active: rgba(141, 181, 244, 0.16);
+  --room-control-active-border: rgba(141, 181, 244, 0.3);
+  --room-control-active-text: #e2eeff;
+}
+
+:global(html[data-theme='dark']) .room .povButton,
+:global(html[data-theme='dark']) .room .povButton:not(.povActive) {
+  background-color: transparent !important;
+  color: var(--room-control-text) !important;
+}
+
+:global(html[data-theme='dark']) .room .povButton:hover:not(.povActive) {
+  background: var(--room-control-hover) !important;
+  color: var(--room-control-text-strong) !important;
+}
+
+:global(html[data-theme='dark']) .room .povActive,
+:global(html[data-theme='dark']) .room .povActive:hover {
+  border-color: var(--room-control-active-border) !important;
+  background: var(--room-control-active) !important;
+  color: var(--room-control-active-text) !important;
+}
+
+@media (max-width: 700px) {
+  .povBar {
+    gap: 0.08rem;
+    padding: 0.18rem;
+  }
+
+  .povButton {
+    min-width: 0;
+    min-height: 2.15rem;
+    padding: 0.42rem 0.22rem;
+  }
+
+  .zoomBar {
+    width: 100%;
+  }
+}
+
+
+/* Minimal classroom chrome: retain only the back navigation control. */
+.identity {
+  width: max-content;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-size: inherit;
+  letter-spacing: normal;
+}
+
+.identity .backButton {
+  min-height: 2.15rem;
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.7rem;
+  font-size: 0.72rem;
+}

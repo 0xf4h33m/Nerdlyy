@@ -1,4 +1,4 @@
-"""Generate biomechanically grounded human & teacher motion library (v2) for NOVA.
+"""Generate biomechanically grounded human & teacher motion library (v2) for Teacher.
 
 Run headless with Blender 5.2.3:
   /home/kali/apps/blender-5.2.3-linux-x64/blender -b \

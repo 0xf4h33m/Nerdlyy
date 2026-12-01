@@ -1,0 +1,35 @@
+/* Generated from assets/ASSET_MANIFEST.json and assets/motion/presets. Do not edit by hand. */
+
+/* nerdlyy-motion-page-fade-up: Fades the new page in while lifting it 18px from below, so the content feels anchored to the viewport. */
+
+@keyframes page-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.nerdlyy-motion-page-fade-up { animation: page-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both; }
+
+@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-page-fade-up, .page-fade-up { animation: none; } }
+
+/* nerdlyy-motion-dropdown-fade-slide-down: Drops the menu 10px from its trigger and fades it in, the default menu entrance. */
+
+@keyframes dropdown-fade-slide-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.nerdlyy-motion-dropdown-fade-slide-down { animation: dropdown-fade-slide-down 200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both; }
+
+@media (prefers-reduced-motion: reduce) { .nerdlyy-motion-dropdown-fade-slide-down, .dropdown-fade-slide-down { animation: none; } }

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { brandAssets } from '../../assets/assetRegistry';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
@@ -91,11 +92,13 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
 
 export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: string }) {
   const router = useRouter();
+  const [verified, setVerified] = useState(false);
 
   useLockBodyScroll(true);
 
   useEffect(() => {
     let active = true;
+    let redirectTimer: number | null = null;
     const safeTarget = safeNextPath(nextPath, window.location.origin, '/');
 
     void (async () => {
@@ -113,12 +116,17 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
         return;
       }
 
-      router.replace(safeTarget);
-      router.refresh();
+      setVerified(true);
+      redirectTimer = window.setTimeout(() => {
+        if (!active) return;
+        router.replace(safeTarget);
+        router.refresh();
+      }, 520);
     })();
 
     return () => {
       active = false;
+      if (redirectTimer !== null) window.clearTimeout(redirectTimer);
     };
   }, [mode, nextPath, router]);
 
@@ -143,8 +151,11 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
             decoding="async"
           />
         </div>
-        <h1 className={styles.title}>Signing you in</h1>
-        <p className={styles.lede}>Checking your session.</p>
+        <span className={verified ? styles.successMark : styles.progressMark} aria-hidden="true">
+          {verified ? <Check /> : null}
+        </span>
+        <h1 className={styles.title}>{verified ? 'You’re signed in' : 'Signing you in'}</h1>
+        <p className={styles.lede}>{verified ? 'Taking you to your learning space.' : 'Checking your session.'}</p>
       </div>
     </div>
   );

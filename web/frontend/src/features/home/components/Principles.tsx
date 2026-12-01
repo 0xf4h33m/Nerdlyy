@@ -5,7 +5,7 @@ const principles = [
   {
     icon: AudioLines,
     title: 'Spoken first',
-    body: 'Ask out loud. NOVA replies in conversation, not a wall of text.',
+    body: 'Ask out loud. Teacher replies in conversation, not a wall of text.',
   },
   {
     icon: Presentation,
@@ -15,7 +15,7 @@ const principles = [
   {
     icon: Gauge,
     title: 'Your pace, kept',
-    body: 'NOVA revisits an idea when it has not landed, and moves on once it has.',
+    body: 'Teacher revisits an idea when it has not landed, and moves on once it has.',
   },
 ];
 
@@ -27,7 +27,7 @@ export function Principles() {
           <div>
             <p className={styles.kicker}>The experience</p>
             <h2 id="principles-title" className={styles.title}>
-              How NOVA teaches.
+              How Teacher teaches.
             </h2>
           </div>
           <p className={styles.intro}>

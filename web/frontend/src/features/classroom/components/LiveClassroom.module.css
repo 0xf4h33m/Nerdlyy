@@ -542,7 +542,7 @@
 }
 
 
-/* Keep NOVA's full explanation on the board; chat is a compact prompt/history rail. */
+/* Keep Teacher's full explanation on the board; chat is a compact prompt/history rail. */
 .lessonArea {
   grid-template-columns: minmax(17rem, .72fr) minmax(0, 1.48fr);
   align-items: stretch;

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Button } from '@astryxdesign/core/Button';
-import { Badge } from '@astryxdesign/core/Badge';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { redirect } from 'next/navigation';
 import { ArrowRight, CalendarDays, ChevronRight } from 'lucide-react';
@@ -137,7 +136,7 @@ export default async function Page() {
   const nextStepCopy = pathsQuery.error
     ? 'Saved learning paths could not be loaded. Open the paths page to try again.'
     : activePath
-      ? activePath.status === 'assessment' ? 'Finish the starting assessment so NOVA can build your roadmap.' : `${activePath.progress_percent}% complete.`
+      ? activePath.status === 'assessment' ? 'Finish the starting assessment so Teacher can build your roadmap.' : `${activePath.progress_percent}% complete.`
       : 'Set a goal to create a learning path.';
   const admin = adminQuery.data === true;
 
@@ -157,14 +156,14 @@ export default async function Page() {
         <section className={styles.intro}>
           <h1>Welcome back, {firstName}</h1>
           <div className={styles.introActions}>
-            <Button label="Enter NOVA classroom" href="/classroom" variant="primary" size="lg" endContent={<ArrowRight size={16} />} className={styles.primaryAction} />
+            <Button label="Enter Teacher classroom" href="/classroom" variant="primary" size="lg" endContent={<ArrowRight size={16} />} className={styles.primaryAction} />
             <Button label="Explore subjects" href="/subjects" variant="secondary" size="lg" className={styles.secondaryAction} />
           </div>
         </section>
 
         <section className={styles.stats} aria-label="Your learning at a glance">
-          <div className={styles.stat}><span>NOVA lesson turns</span><strong>{turnsQuery.count ?? 0}</strong></div>
-          <div className={styles.stat}><span>Classroom sessions</span><strong>{sessions.length}</strong>{activeSessions > 0 && <Badge variant="success" label={`${activeSessions} active`} />}</div>
+          <div className={styles.stat}><span>Teacher lesson turns</span><strong>{turnsQuery.count ?? 0}</strong></div>
+          <div className={styles.stat}><span>Classroom sessions</span><strong>{sessions.length}</strong>{activeSessions > 0 && <span className={styles.activeSessions} aria-label={`${activeSessions} active classroom sessions`}><span aria-hidden="true" />{activeSessions} active</span>}</div>
           <div className={styles.stat}><span>Python lessons completed</span><strong>{progressQuery.error ? '—' : completedPython}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
           <div className={styles.stat}><span>Practice labs completed</span><strong>{progressQuery.error ? '—' : completedLabs}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
         </section>
@@ -199,7 +198,7 @@ export default async function Page() {
                   })}
                 </ul>
               ) : (
-                <p className={styles.empty}>No lessons yet. <Link href="/classroom">Open the classroom</Link> and ask NOVA a question.</p>
+                <p className={styles.empty}>No lessons yet. <Link href="/classroom">Open the classroom</Link> and ask Teacher a question.</p>
               )}
             </section>
 

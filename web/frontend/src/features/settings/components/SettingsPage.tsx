@@ -405,7 +405,7 @@ export function SettingsPage({
             <section id="ai-memory" className={styles.section}>
               <div className={styles.sectionHeading}>
                 <span className={styles.sectionIcon}><Brain size={18} /></span>
-                <div><h2>My AI Memory</h2><p>Control what NOVA and Nerdlyy Brain remember between conversations.</p></div>
+                <div><h2>My AI Memory</h2><p>Control what Teacher and Nerdlyy Brain remember between conversations.</p></div>
               </div>
               <div className={styles.rows}>
                 <div className={styles.settingRow}>

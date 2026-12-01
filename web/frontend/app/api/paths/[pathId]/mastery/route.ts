@@ -41,7 +41,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
     ].join('\n');
     const result=await brain.processTurn({sessionId:session,message:prompt,principal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:NOVA_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+NOVA_PATH_TUTOR_PROMPT_VERSION+'\nFor this turn, verify mastery evidence only. Do not update learner state yourself.'});
     const review=parse(result.response.text);
-    if(!review||typeof review.passed!=='boolean')return json({error:'NOVA could not reliably assess that evidence. Please try again.'},503);
+    if(!review||typeof review.passed!=='boolean')return json({error:'Teacher could not reliably assess that evidence. Please try again.'},503);
     const feedback=clean(review.feedback,1200)||'Please add more reasoning or a practical example.';
     const reviewedWeak=Array.isArray(review.weakConcepts)?review.weakConcepts.filter((x):x is string=>typeof x==='string').map(x=>x.slice(0,160)).slice(0,8):[];
     if(!review.passed){
@@ -76,5 +76,5 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
     });
     if(saveError)return json({error:saveError.code==='40001'?'This path changed on another device. Refresh before submitting again.':'Mastery was verified but progress could not be synchronized. Refresh and retry.'},saveError.code==='40001'?409:503);
     return json({passed:true,feedback,path:saved});
-  }catch(error){console.error('paths.mastery_failed',error);return json({error:'NOVA could not verify mastery right now. Your previous progress remains safe.'},503);}
+  }catch(error){console.error('paths.mastery_failed',error);return json({error:'Teacher could not verify mastery right now. Your previous progress remains safe.'},503);}
 }

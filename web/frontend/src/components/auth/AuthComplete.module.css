@@ -53,3 +53,38 @@
   color: var(--color-text-secondary);
   font-size: var(--text-sm-plus);
 }
+
+
+.progressMark,
+.successMark {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  margin-bottom: .15rem;
+  border-radius: 50%;
+}
+.progressMark {
+  border: 2px solid rgba(141, 181, 244, .28);
+  border-top-color: var(--color-blue);
+  animation: auth-spin 850ms linear infinite;
+}
+.successMark {
+  background: rgba(141, 181, 244, .18);
+  color: #4779b8;
+  animation: auth-success 420ms cubic-bezier(.2, .8, .2, 1) both;
+}
+.successMark svg { width: 1.2rem; height: 1.2rem; stroke-width: 2.5; }
+.stage { animation: auth-stage-in 360ms ease-out both; }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+@keyframes auth-success {
+  from { opacity: 0; transform: scale(.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes auth-stage-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progressMark, .successMark, .stage { animation: none; }
+}

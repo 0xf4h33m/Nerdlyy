@@ -94,7 +94,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   { id: 'card-shark', name: 'Card Shark', description: 'Review twenty-five flashcards.', category: 'exploration', icon: 'cards', isUnlocked: (p) => flashcardReviews(p) >= 25 },
   { id: 'predictor', name: 'Hypothesis Tester', description: 'Record five lab predictions.', category: 'labs', icon: 'lightbulb', isUnlocked: (p) => predictionCount(p) >= 5 },
   { id: 'tinkerer', name: 'Playground Tinkerer', description: 'Save a scene in the 3D Playground.', category: 'exploration', icon: 'wrench', isUnlocked: (p) => eventCount(p, 'playground-save') >= 1 },
-  { id: 'ai-student', name: 'AI Study Partner', description: 'Ask NOVA five questions.', category: 'exploration', icon: 'sparkles', isUnlocked: (p) => eventCount(p, 'ai-ask') >= 5 },
+  { id: 'ai-student', name: 'AI Study Partner', description: 'Ask Teacher five questions.', category: 'exploration', icon: 'sparkles', isUnlocked: (p) => eventCount(p, 'ai-ask') >= 5 },
   { id: 'xp-500', name: 'Rising Star', description: 'Earn 500 XP.', category: 'xp', icon: 'zap', isUnlocked: (p) => (Number(p.xp) || 0) >= 500 },
   { id: 'xp-1500', name: 'Supernova', description: 'Earn 1,500 XP.', category: 'xp', icon: 'star', isUnlocked: (p) => (Number(p.xp) || 0) >= 1500 },
 ];

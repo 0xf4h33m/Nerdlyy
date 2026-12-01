@@ -287,7 +287,7 @@ function preferredAnimation(group) {
   const newMotions = group.filter((animation) =>
     animation.getName().startsWith('NOVA_Human_') || animation.getName().startsWith('NOVA_Teacher_Human_'));
   if (newMotions.length > 1) {
-    throw new Error('Two new NOVA motion clips contain identical animation data: ' +
+    throw new Error('Two new Teacher motion clips contain identical animation data: ' +
       newMotions.map((animation) => animation.getName()).join(', '));
   }
   if (newMotions.length === 1) return newMotions[0];
@@ -343,7 +343,7 @@ const deduplicatedDocument = await io.readBinary(repairedOutput);
 const duplicateAudit = deduplicateExactAnimationClips(deduplicatedDocument);
 await deduplicatedDocument.transform(prune());
 const deduplicatedSource = await io.writeBinary(deduplicatedDocument);
-const runtimeSourceJson = parseGlbJson(deduplicatedSource, 'Deduplicated NOVA source GLB');
+const runtimeSourceJson = parseGlbJson(deduplicatedSource, 'Deduplicated Teacher source GLB');
 if (new Set(runtimeSourceJson.animations.map((animation) => animation.name)).size !== runtimeSourceJson.animations.length) {
   throw new Error('Deduplicated source still contains duplicate animation names.');
 }
@@ -382,10 +382,10 @@ const expectedRuntimeStructure = {
   primitiveCount: primitiveCount(runtimeSourceJson),
   sourceTriangles: countTriangles(runtimeSourceJson),
 };
-const fullValidation = validateRuntimeGlb(compressed, 'Full NOVA runtime GLB', expectedRuntimeStructure, 'full');
+const fullValidation = validateRuntimeGlb(compressed, 'Full Teacher runtime GLB', expectedRuntimeStructure, 'full');
 const efficientValidation = validateRuntimeGlb(
   efficientCompressed,
-  'Efficient NOVA runtime GLB',
+  'Efficient Teacher runtime GLB',
   expectedRuntimeStructure,
   'efficient',
 );
@@ -398,7 +398,7 @@ const decoderScript = decoderModule.replace(/\nexport \{ MeshoptDecoder \};\s*$/
 if (decoderScript === decoderModule) throw new Error('Meshopt decoder output format changed; review the decoder export before publishing.');
 await writeFile(decoderOutputPath, decoderScript);
 console.log(
-  `Prepared NOVA runtime assets from the untouched source: repaired ${repairedNodeCount} invalid static skin binding; ` +
+  `Prepared Teacher runtime assets from the untouched source: repaired ${repairedNodeCount} invalid static skin binding; ` +
   `removed ${removedFullChannels.toLocaleString()} redundant constant animation channels from the full model and ` +
   `${removedEfficientChannels.toLocaleString()} redundant plus ${removedEfficientIdleChannels.toLocaleString()} low-priority idle channels from the Efficient LOD; ` +
   `full model ${(source.length / 1024 / 1024).toFixed(2)} → ${(compressed.byteLength / 1024 / 1024).toFixed(2)} MB; ` +

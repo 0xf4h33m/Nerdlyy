@@ -310,13 +310,13 @@ export function AuthPanel({
   };
 
   const titles: Record<AuthMode, string> = {
-    signin: 'Sign in.',
-    signup: 'Create your account.',
-    forgot: 'Reset your password.',
-    'set-password': 'Choose a new password.',
+    signin: 'Sign in',
+    signup: 'Create your account',
+    forgot: 'Reset your password',
+    'set-password': 'Choose a new password',
   };
   const descriptions: Record<AuthMode, string> = {
-    signin: 'Pick up where you left off and continue learning with NOVA.',
+    signin: '',
     signup: 'Create a learner account to save lessons and build your progress over time.',
     forgot: 'We’ll send a secure reset link if an account matches your email.',
     'set-password': 'Choose a new password for your Nerdlyy account.',
@@ -344,7 +344,7 @@ export function AuthPanel({
         <div className={styles.copy}>
           <p className={styles.kicker}>Your learning space</p>
           <h1 className={styles.title}>{titles[mode]}</h1>
-          <p className={styles.lede}>{descriptions[mode]}</p>
+          {descriptions[mode] && <p className={styles.lede}>{descriptions[mode]}</p>}
           <Link href="/" className={styles.back}>
             Back to home
           </Link>

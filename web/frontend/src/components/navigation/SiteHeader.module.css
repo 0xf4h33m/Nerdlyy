@@ -21,7 +21,7 @@
 
 .sidebarLogo {
   align-self: flex-start;
-  margin: 0 0 1.25rem 0.25rem;
+  margin: 0 0 0.8rem 0.25rem;
   padding: 0.2rem;
 }
 
@@ -32,22 +32,37 @@
 .desktopNav {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
-  margin-top: 1.4rem;
+  gap: 0.72rem;
+  margin-top: 0.75rem;
+}
+
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.navGroupLabel {
+  padding: 0.12rem 0.78rem 0.24rem;
+  color: var(--color-text-muted);
+  font-size: 0.61rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
 }
 
 .navLink {
   position: relative;
   display: flex;
-  min-height: 2.8rem;
+  min-height: 2.55rem;
   align-items: center;
-  gap: 0.78rem;
-  padding: 0.65rem 0.78rem;
+  gap: 0.76rem;
+  padding: 0.58rem 0.78rem;
   border: 1px solid transparent;
   border-radius: 0.72rem;
   color: var(--color-text-secondary);
   font-size: 0.875rem;
-  font-weight: 550;
+  font-weight: 560;
   letter-spacing: -0.008em;
   transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
@@ -61,24 +76,24 @@
 }
 
 .navLinkActive {
-  border-color: rgba(141, 181, 244, 0.28);
-  background: var(--color-sky-pale);
-  color: var(--color-coral-deep);
-  font-weight: 700;
+  border-color: rgba(141, 181, 244, 0.42);
+  background: #edf4ff;
+  color: #24466f;
+  font-weight: 680;
 }
 
 .navLinkActive .navIcon {
-  color: var(--color-coral-deep);
+  color: #4779b8;
 }
 
 .navLinkActive::before {
   position: absolute;
-  top: 0.55rem;
-  bottom: 0.55rem;
-  left: -1.06rem;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--gradient-brand);
+  top: 0.58rem;
+  bottom: 0.58rem;
+  left: 0.22rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--brand-orange, #ff6b50);
   content: "";
 }
 
@@ -219,7 +234,6 @@
   background: var(--surface-raised);
   box-shadow: 0 18px 44px rgba(13, 25, 43, 0.14), 0 2px 8px rgba(13, 25, 43, 0.06);
   transform-origin: top right;
-  animation: menu-in 0.18s var(--ease-out) both;
 }
 
 .accountMeta {
@@ -395,17 +409,9 @@
   font-size: var(--text-sm);
 }
 
-@keyframes panel-in {
-  from { opacity: 0; transform: translateY(-0.375rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
 @keyframes account-in {
   from { opacity: 0; transform: translateY(-0.25rem); }
   to { opacity: 1; transform: translateY(0); }
-}
-@keyframes menu-in {
-  from { opacity: 0; transform: translateY(-0.35rem) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -416,8 +422,8 @@
     transform: translateX(2px);
   }
   .navLinkActive:hover {
-    border-color: rgba(141, 181, 244, 0.38);
-    background: var(--color-sky-pale);
+    border-color: rgba(141, 181, 244, 0.5);
+    background: #e8f1ff;
   }
   .signIn:hover { color: var(--color-coral-deep); }
   .accountButton:hover {
@@ -469,7 +475,6 @@
       var(--color-warm-white);
     box-shadow: 0 18px 35px rgba(19, 37, 65, 0.12);
     pointer-events: auto;
-    animation: panel-in var(--duration-base) var(--ease-out);
   }
 }
 
@@ -804,4 +809,24 @@
 }
 :global(html[data-theme='dark']) .mobileSignIn svg {
   color: var(--color-text-secondary);
+}
+
+
+:global(:root[data-theme='dark']) .navGroupLabel {
+  color: #8fa3bd;
+}
+
+:global(:root[data-theme='dark']) .navLinkActive {
+  border-color: rgba(141, 181, 244, 0.32);
+  background: #172b43;
+  color: #e5efff;
+}
+
+:global(:root[data-theme='dark']) .navLinkActive .navIcon {
+  color: #a9cbff;
+}
+
+.navLink:focus-visible {
+  outline: 2px solid rgba(141, 181, 244, 0.8);
+  outline-offset: 2px;
 }

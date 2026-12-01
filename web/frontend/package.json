@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Nerdlyy teaching platform — Next.js web application",
+  "description": "Nerdlyy teaching platform \u2014 Next.js web application",
   "engines": {
     "node": "^22.13.0 || ^24.0.0"
   },
@@ -18,7 +18,8 @@
     "screenshots": "node scripts/capture-screenshots.mjs",
     "pretypecheck": "node scripts/generate-feature-assets.mjs",
     "seo:indexnow": "node scripts/submit-indexnow.mjs",
-    "astryx:theme": "node scripts/build-astryx-theme.mjs"
+    "astryx:theme": "node scripts/build-astryx-theme.mjs",
+    "motion:generate": "node scripts/generate-motion-presets.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.17",

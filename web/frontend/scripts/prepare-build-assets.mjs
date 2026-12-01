@@ -37,10 +37,10 @@ if (!useCheckedInAssets) {
     throw new Error(`Vercel build is missing checked-in feature asset bundles: ${missingBundles.join(', ')}`);
   }
   for (const [name, path] of [
-    ['NOVA V2 runtime GLB', teacherRuntime],
+    ['Teacher V2 runtime GLB', teacherRuntime],
     ['Meshopt decoder', meshoptDecoder],
   ]) {
     if (!existsSync(path)) throw new Error(`Vercel build is missing ${name}: ${path}`);
   }
-  console.log('[BUILD_ASSETS] Using checked-in feature bundles and NOVA V2 runtime assets; repository-root source assets are not part of the Vercel root directory.');
+  console.log('[BUILD_ASSETS] Using checked-in feature bundles and Teacher V2 runtime assets; repository-root source assets are not part of the Vercel root directory.');
 }

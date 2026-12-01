@@ -37,7 +37,7 @@ const destinations = [
 ];
 
 const experiences = [
-  { href: '/classroom', label: 'NOVA classroom', detail: 'Ask a question and work through it on the live board.', icon: Presentation },
+  { href: '/classroom', label: 'Teacher classroom', detail: 'Ask a question and work through it on the live board.', icon: Presentation },
   { href: '/studio', label: 'Learning Studio', detail: 'Follow structured lessons and keep a record of what you complete.', icon: BookOpenText },
   { href: '/labs', label: 'Interactive labs', detail: 'Change the variables and watch the model respond.', icon: FlaskConical },
   { href: '/ide', label: 'Python IDE', detail: 'Write and run Python in the browser, with checked exercises.', icon: Code2 },

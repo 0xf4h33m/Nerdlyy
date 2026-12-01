@@ -11,15 +11,15 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
   if(!isSameOriginRequest(request))return json({error:'Cross-origin requests are not allowed.'},403);
   try {
     const {pathId}=await params; if(!/^[0-9a-f-]{36}$/i.test(pathId))return json({error:'Learning path not found.'},404);
-    const parsed=await readPathsJson(request,8000);if(!parsed.ok)return json({error:parsed.error},parsed.status);const body=parsed.value;if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Write a message to NOVA.'},400);
+    const parsed=await readPathsJson(request,8000);if(!parsed.ok)return json({error:parsed.error},parsed.status);const body=parsed.value;if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Write a message to Teacher.'},400);
     const value=body as Record<string,unknown>; const message=typeof value.message==='string'?value.message.trim().slice(0,5000):'';
     const requestId=typeof value.requestId==='string'&&/^[A-Za-z0-9._:-]{8,100}$/.test(value.requestId)?value.requestId:crypto.randomUUID();
-    if(message.length<1)return json({error:'Write a message to NOVA.'},400);
+    if(message.length<1)return json({error:'Write a message to Teacher.'},400);
     const db=await createSupabaseServerClient(); const {data:{user},error:authError}=await db.auth.getUser();
-    if(authError||!user)return json({error:'Sign in to continue learning with NOVA.'},401);
+    if(authError||!user)return json({error:'Sign in to continue learning with Teacher.'},401);
     const {data:path,error}=await db.from('nerdlyy_learning_paths').select('id,user_id,title,goal,roadmap,roadmap_version,state_version,checkpoint,learner_state,progress_percent,session_summary,last_active_at,brain_session_id,status').eq('id',pathId).eq('user_id',user.id).maybeSingle();
     if(error)throw error; if(!path)return json({error:'Learning path not found.'},404);
-    if(path.status!=='active'||!path.brain_session_id)return json({error:'Resume this learning path before chatting with NOVA.'},409);
+    if(path.status!=='active'||!path.brain_session_id)return json({error:'Resume this learning path before chatting with Teacher.'},409);
     const brain=createNerdlyyBrain(undefined,{},db); const principal=nerdlyyPrincipal(user.id);
     // Check the idempotency record before charging quota. A client retry after a
     // completed turn must return the original answer without consuming another turn.
@@ -33,7 +33,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
       const trustedContext='\n\nAUTHORITATIVE PATH CONTEXT (server loaded; do not infer missing fields):\n'+JSON.stringify(state).slice(0,14000);
       result=await brain.processTurn({requestId,sessionId:path.brain_session_id,message,principal,signal:request.signal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:NOVA_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+NOVA_PATH_TUTOR_PROMPT_VERSION+trustedContext});
     }
-    if(!result)throw new Error('NOVA returned no learning-path response.');
+    if(!result)throw new Error('Teacher returned no learning-path response.');
     const summary=result.contextUpdate.summary||path.session_summary||'';
     const elapsedSinceCheckpoint=path.last_active_at?Math.floor((Date.now()-Date.parse(path.last_active_at))/1000):0;
     const addStudySeconds=Math.max(0,Math.min(300,Number.isFinite(elapsedSinceCheckpoint)?elapsedSinceCheckpoint:0));
@@ -42,7 +42,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
       p_path_id:pathId,p_user_id:user.id,p_expected_state_version:path.state_version,p_idempotency_key:'turn-'+requestId,
       p_event_type:'checkpoint',p_payload:{checkpoint:{lastInteractionAt:new Date().toISOString(),lastMessage:message.slice(0,300)},sessionSummary:summary,addStudySeconds},
     });
-    if(checkpointError)return json({error:checkpointError.code==='40001'?'Your path changed in another tab. Refresh to load the latest checkpoint.':'NOVA replied, but the checkpoint could not be synchronized. Refresh before continuing.'},checkpointError.code==='40001'?409:503);
+    if(checkpointError)return json({error:checkpointError.code==='40001'?'Your path changed in another tab. Refresh to load the latest checkpoint.':'Teacher replied, but the checkpoint could not be synchronized. Refresh before continuing.'},checkpointError.code==='40001'?409:503);
     return json({reply:result.response.text,visuals:result.response.presentation.visuals,path:Object.fromEntries(Object.entries(saved).filter(([key])=>key!=='brain_session_id')),requestId});
-  } catch(error){console.error('paths.tutor_failed',error);return json({error:'NOVA could not respond right now. Your previous checkpoint remains safe.'},503);}
+  } catch(error){console.error('paths.tutor_failed',error);return json({error:'Teacher could not respond right now. Your previous checkpoint remains safe.'},503);}
 }

@@ -443,3 +443,63 @@
     color: #b3c9e4;
   }
 }
+
+/* Refined learner profile popover — short, motion-led transitions. */
+.profileTrigger { display: grid; flex: none; padding: 0; border-radius: 50%; cursor: pointer; }
+.profileTrigger:focus-visible, .profileNameButton:focus-visible { outline: 2px solid #6b9bd4; outline-offset: 3px; }
+.profileNameButton { padding: 0; color: #263b55; font-size: .79rem; font-weight: 750; text-align: left; cursor: pointer; transition: color 160ms ease; }
+.profileNameButton:hover { color: #477fbd; }
+.profilePopupBackdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 1rem; background: rgba(12,25,43,.25); backdrop-filter: blur(7px) saturate(115%); animation: profileBackdropIn 180ms ease-out both; }
+.learnerProfilePopup { position: relative; width: min(100%, 22rem); max-height: min(82vh, 30rem); padding: 1.05rem 1.2rem 1.2rem; overflow-y: auto; border: 1px solid rgba(220,230,241,.9); border-radius: 1.25rem; background: rgba(255,255,255,.97); box-shadow: 0 24px 70px rgba(16,35,58,.19), 0 3px 12px rgba(16,35,58,.06); transform-origin: center; animation: profileCardIn 260ms cubic-bezier(.2,.8,.2,1) both; }
+.profilePopupTopline { display: flex; min-height: 1.9rem; align-items: center; justify-content: space-between; color: #9aa8b8; font-size: .58rem; font-weight: 750; letter-spacing: .13em; }
+.profilePopupClose { display: grid; width: 1.9rem; height: 1.9rem; place-items: center; border-radius: 50%; color: #8796a8; background: #f3f6f9; cursor: pointer; transition: background 160ms ease, color 160ms ease, transform 180ms cubic-bezier(.2,.8,.2,1); }
+.profilePopupClose:hover { transform: rotate(90deg); background: #e9eff6; color: #334b66; }
+.profilePopupClose:active { transform: scale(.92); }
+.profilePopupContent { animation: profileContentIn 300ms 35ms cubic-bezier(.2,.8,.2,1) both; }
+.profilePopupIdentity { display: flex; align-items: center; gap: .9rem; padding: .75rem 0 1.05rem; }
+.profilePopupAvatarRing { display: grid; width: 4.15rem; height: 4.15rem; flex: none; place-items: center; border: 1px solid #e5edf6; border-radius: 50%; background: #f4f8fd; box-shadow: 0 3px 10px rgba(40,75,115,.08); }
+.profilePopupAvatar { display: grid; width: 3.6rem; height: 3.6rem; place-items: center; overflow: hidden; border-radius: 50%; background: #eaf1fa; color: #426b9d; font-size: .95rem; font-weight: 750; }
+.profilePopupAvatar img { width: 100%; height: 100%; object-fit: cover; }
+.profilePopupName { min-width: 0; }
+.profilePopupName h3 { margin: 0; color: #243b56; font-size: 1.08rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.25; overflow-wrap: anywhere; }
+.profilePopupName > span { display: block; margin-top: .28rem; color: #8495a9; font-size: .73rem; }
+.profilePopupMeta { display: flex; align-items: center; gap: .7rem; padding: .72rem .8rem; border: 1px solid #edf1f6; border-radius: .85rem; background: #f8fafc; }
+.profilePopupMetaIcon { display: grid; width: 2rem; height: 2rem; flex: none; place-items: center; border-radius: .65rem; background: #edf4fc; color: #6b91bd; }
+.profilePopupMetaText { display: grid; gap: .12rem; color: #8795a5; font-size: .65rem; }
+.profilePopupMetaText strong { color: #3c536e; font-size: .76rem; font-weight: 700; }
+.profilePopupSection { display: grid; gap: .48rem; padding-top: 1rem; }
+.profilePopupSectionLabel { color: #9aa7b5; font-size: .57rem; font-weight: 800; letter-spacing: .12em; }
+.profilePopupSection p { margin: 0; color: #53677f; font-size: .77rem; line-height: 1.6; overflow-wrap: anywhere; }
+.profileInterestList { display: flex; flex-wrap: wrap; gap: .38rem; }
+.profileInterestList span { padding: .34rem .58rem; border: 1px solid #e6edf5; border-radius: 999px; background: #f7f9fc; color: #5c7593; font-size: .67rem; transition: transform 160ms ease, background 160ms ease, border-color 160ms ease; }
+.profileInterestList span:hover { transform: translateY(-1px); border-color: #d4e3f4; background: #eef5fc; }
+.profilePopupLoading { display: flex; min-height: 7rem; align-items: center; justify-content: center; gap: .55rem; color: #78899d; font-size: .75rem; }
+.profilePopupError { margin: 1rem 0; color: #9a5c58; font-size: .75rem; }
+@keyframes profileBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes profileCardIn { from { opacity: 0; transform: translateY(9px) scale(.975); filter: blur(3px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes profileContentIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+:global(html[data-theme='dark']) .profileNameButton { color: #e3edf9; }
+:global(html[data-theme='dark']) .profileNameButton:hover { color: #8db5f4; }
+:global(html[data-theme='dark']) .learnerProfilePopup { border-color: rgba(56,77,102,.8); background: rgba(16,30,48,.97); box-shadow: 0 24px 70px rgba(0,0,0,.38); }
+:global(html[data-theme='dark']) .profilePopupTopline { color: #8297b0; }
+:global(html[data-theme='dark']) .profilePopupClose { background: #1b3048; color: #9fb3cb; }
+:global(html[data-theme='dark']) .profilePopupClose:hover { background: #29415e; color: #e3edf9; }
+:global(html[data-theme='dark']) .profilePopupAvatarRing { border-color: #2b405a; background: #172b42; }
+:global(html[data-theme='dark']) .profilePopupName h3 { color: #e3edf9; }
+:global(html[data-theme='dark']) .profilePopupName > span, :global(html[data-theme='dark']) .profilePopupMetaText { color: #91a5bd; }
+:global(html[data-theme='dark']) .profilePopupMeta { border-color: #2a3d55; background: #14263b; }
+:global(html[data-theme='dark']) .profilePopupMetaIcon { background: #203a59; color: #a9cbff; }
+:global(html[data-theme='dark']) .profilePopupMetaText strong, :global(html[data-theme='dark']) .profilePopupSection p { color: #c1d0e2; }
+:global(html[data-theme='dark']) .profilePopupSectionLabel { color: #8297b0; }
+:global(html[data-theme='dark']) .profileInterestList span { border-color: #2a405c; background: #172a40; color: #b7cce5; }
+:global(html[data-theme='dark']) .profileInterestList span:hover { border-color: #3c5a7b; background: #203a56; }
+:global(html[data-theme='dark']) .profilePopupError { color: #f1a39b; }
+@media (prefers-reduced-motion: reduce) {
+  .profilePopupBackdrop, .learnerProfilePopup, .profilePopupContent { animation: none; }
+  .profilePopupClose, .profileNameButton, .profileInterestList span { transition: none; }
+}
+.memberProfileButton { display: flex; width: 100%; align-items: center; gap: .55rem; padding: .4rem 0; color: #596d84; font-size: .72rem; text-align: left; cursor: pointer; }
+.memberProfileButton:hover { color: #477fbd; }
+.memberProfileButton:focus-visible { outline: 2px solid #6b9bd4; outline-offset: 2px; border-radius: .35rem; }
+:global(html[data-theme='dark']) .memberProfileButton { color: #c1d0e2; }
+:global(html[data-theme='dark']) .memberProfileButton:hover { color: #8db5f4; }

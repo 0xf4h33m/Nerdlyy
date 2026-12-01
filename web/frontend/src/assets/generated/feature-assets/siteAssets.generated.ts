@@ -19,6 +19,15 @@ import asset16 from '../../repo-assets/backgrounds/abstract/nerdlyy-bg-layered-c
 import asset17 from '../../repo-assets/backgrounds/educational/nerdlyy-bg-binary-grid.svg';
 import asset18 from '../../repo-assets/backgrounds/geometric/nerdlyy-bg-plus-grid-blue.svg';
 import asset19 from '../../repo-assets/backgrounds/dark/nerdlyy-bg-deep-navy-surface.svg';
+import asset20 from '../../repo-assets/icons/ui/nerdlyy-icon-calendar.svg';
+import asset21 from '../../repo-assets/icons/ui/nerdlyy-icon-cloud.svg';
+import asset22 from '../../repo-assets/icons/ui/nerdlyy-icon-camera.svg';
+import asset23 from '../../repo-assets/icons/ui/nerdlyy-icon-check-circle.svg';
+import asset24 from '../../repo-assets/icons/ui/nerdlyy-icon-logout.svg';
+import asset25 from '../../repo-assets/icons/ui/nerdlyy-icon-translate.svg';
+import asset26 from '../../repo-assets/icons/ui/nerdlyy-icon-arrow-up-right.svg';
+import asset27 from '../../repo-assets/icons/ui/nerdlyy-icon-close.svg';
+import asset28 from '../../repo-assets/icons/ui/nerdlyy-icon-sparkles.svg';
 
 export const siteFeatureAssets = {
   pageLight: asset0.src,
@@ -41,4 +50,13 @@ export const siteFeatureAssets = {
   binaryGrid: asset17.src,
   plusGrid: asset18.src,
   navyDeep: asset19.src,
+  profileCalendar: asset20.src,
+  profileCloud: asset21.src,
+  profileCamera: asset22.src,
+  profileCheck: asset23.src,
+  profileLogout: asset24.src,
+  profileTranslate: asset25.src,
+  profileArrowUpRight: asset26.src,
+  profileClose: asset27.src,
+  profileSparkles: asset28.src,
 } as const;

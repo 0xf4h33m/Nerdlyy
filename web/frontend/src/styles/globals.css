@@ -5,6 +5,7 @@
    and global CSS so this library cannot replace the site's visual foundation. */
 @import '@astryxdesign/core/astryx.css';
 @import './astryx-nerdlyy-theme.css';
+@import './motion-presets.css';
 
 *,
 *::before,
@@ -151,30 +152,13 @@ select {
   }
 }
 
-/* Coordinated theme-change transition: animate the surfaces, then reveal a soft brand glow. */
+/* Theme changes stay short and quiet: animate surfaces without a full-screen glow. */
 :root[data-theme-transition='true'] *,
 :root[data-theme-transition='true'] *::before,
 :root[data-theme-transition='true'] *::after {
-  transition-property: background-color, color, border-color, box-shadow, fill, stroke, outline-color, opacity, transform !important;
-  transition-duration: 420ms !important;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-:root[data-theme-transition='true']::after {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at var(--theme-origin, 92% 6%), var(--theme-transition-glow), transparent 58%);
-  content: '';
-  animation: nerdlyy-theme-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes nerdlyy-theme-reveal {
-  0% { opacity: 0; transform: scale(0.86); }
-  22% { opacity: 0.72; }
-  100% { opacity: 0; transform: scale(1.12); }
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke, outline-color !important;
+  transition-duration: 220ms !important;
+  transition-timing-function: var(--ease-apple) !important;
 }
 
 :root[data-theme='dark'] {
@@ -203,10 +187,6 @@ select {
   :root[data-theme-transition='true'] *::after {
     transition-duration: 0.01ms !important;
   }
-
-  :root[data-theme-transition='true']::after {
-    animation-duration: 0.01ms !important;
-  }
 }
 
 :root[data-motion='reduced'] *,
@@ -216,4 +196,61 @@ select {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* Nerdlyy motion foundation                                                  */
+/* Shared by every route, learning surface, dashboard and installable view.   */
+/* -------------------------------------------------------------------------- */
+:where(
+  button:not(:disabled),
+  a[href],
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  input:not(:disabled),
+  select:not(:disabled),
+  textarea:not(:disabled)
+) {
+  transition-property: color, background-color, border-color, box-shadow, outline-color, opacity, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+:where(button:not(:disabled), [role='button']:not([aria-disabled='true']), summary):active {
+  transform: scale(0.985);
+  transition-duration: var(--duration-instant);
+}
+
+:where(a[href], button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
+  transition: outline-offset var(--duration-fast) var(--ease-apple), box-shadow var(--duration-fast) var(--ease-apple);
+}
+
+/* Opt-in surface motion for cards and controls added across feature modules. */
+[data-motion='surface'] {
+  transition:
+    transform var(--duration-base) var(--ease-apple),
+    border-color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-motion='lift']:hover {
+    transform: translateY(-2px);
+  }
+}
+
+[data-motion='press']:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion='surface'],
+  [data-motion='lift'],
+  [data-motion='press'] {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
 }
