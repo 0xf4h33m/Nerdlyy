@@ -105,13 +105,27 @@ export function CodeEditor({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const refresh = () => editorRef.current?.refresh();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refresh) : null;
+    let frame = 0;
+    let previousWidth = -1;
+    let previousHeight = -1;
+    const scheduleLayout = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const { width, height } = host.getBoundingClientRect();
+        if (Math.abs(width - previousWidth) < 0.5 && Math.abs(height - previousHeight) < 0.5) return;
+        previousWidth = width;
+        previousHeight = height;
+        editorRef.current?.layout();
+      });
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleLayout) : null;
     observer?.observe(host);
-    window.addEventListener('resize', refresh);
+    if (!observer) window.addEventListener('resize', scheduleLayout);
     return () => {
       observer?.disconnect();
-      window.removeEventListener('resize', refresh);
+      if (!observer) window.removeEventListener('resize', scheduleLayout);
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Camera, Check, Cloud, Trash2, UserRound } from 'lucide-react';
 import { cx } from '../../../lib/cx';
 import styles from './ProfileForm.module.css';
@@ -201,15 +203,13 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
   return (
     <form className={styles.card} onSubmit={save}>
       <header className={styles.head}>
-        <p className={styles.kicker}>Profile &amp; preferences</p>
-        <h2 className={styles.title}>Make the classroom yours.</h2>
-        <p className={styles.intro}>
-          Your profile updates are saved automatically as you make changes — there is nothing to submit.
-        </p>
+        <p className={styles.kicker}>PROFILE DETAILS</p>
+        <Heading level={2} className={styles.title}>Personal details</Heading>
+        <p className={styles.intro}>Keep your account details and learning preferences up to date.</p>
       </header>
 
       <section className={styles.avatarEditor} aria-label="Profile picture">
-        <span className={styles.avatarPreview}>
+        <span className={styles.avatarPreview} data-shape={profile.avatarShape}>
           {profile.avatarUrl
             ? <img src={profile.avatarUrl} alt="Your current profile picture" />
             : <UserRound aria-hidden="true" />}
@@ -227,66 +227,28 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
               disabled={avatarBusy}
               aria-label="Choose profile picture"
             />
-            <button
-              type="button"
-              className={styles.avatarUpload}
+            <AstryxButton
+              label={avatarBusy ? 'Working…' : profile.avatarUrl ? 'Change picture' : 'Upload picture'}
+              variant="secondary"
+              size="sm"
+              icon={<Camera size={15} aria-hidden="true" />}
               onClick={() => fileInput.current?.click()}
-              disabled={avatarBusy}
-            >
-              <Camera size={15} aria-hidden="true" />
-              {avatarBusy ? 'Working…' : profile.avatarUrl ? 'Change picture' : 'Upload picture'}
-            </button>
+              isDisabled={avatarBusy}
+            />
             {profile.avatarUrl ? (
-              <button type="button" className={styles.avatarRemove} onClick={removeAvatar} disabled={avatarBusy}>
-                <Trash2 size={14} aria-hidden="true" /> Remove
-              </button>
+              <AstryxButton
+                label="Remove picture"
+                variant="destructive"
+                size="sm"
+                icon={<Trash2 size={14} aria-hidden="true" />}
+                onClick={removeAvatar}
+                isDisabled={avatarBusy}
+              />
             ) : null}
           </div>
           <p className={styles.avatarHelp}>PNG, JPG or WebP · optimized to 512 px · maximum 2 MB after optimization</p>
           <p className={styles.avatarStatus} role="status" aria-live="polite">{avatarMessage}</p>
         </div>
-      </section>
-
-      <section className={styles.customize} aria-label="Profile customization">
-        <div className={styles.customizeHeading}>
-          <span className={styles.customizeEyebrow}>Your identity</span>
-          <h3>Make it unmistakably yours</h3>
-          <p>Choose a profile look and tell the Nerdlyy community what you enjoy learning.</p>
-        </div>
-        <label className={styles.field}>
-          <span>About you <small>{profile.bio.length}/180</small></span>
-          <textarea maxLength={180} rows={3} value={profile.bio} onChange={(event) => update('bio', event.target.value)} placeholder="A little about what you're learning or building…" />
-        </label>
-        <div className={styles.customizeGrid}>
-          <fieldset className={styles.choiceGroup}>
-            <legend>Profile accent</legend>
-            <div className={styles.swatches}>
-              {(['blue', 'orange', 'violet', 'mint', 'rose'] as const).map((color) => (
-                <button key={color} type="button" className={styles.swatch} data-color={color} aria-label={color} aria-pressed={profile.accentColor === color} onClick={() => update('accentColor', color)} />
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className={styles.choiceGroup}>
-            <legend>Profile atmosphere</legend>
-            <div className={styles.styleChoices}>
-              {(['aurora', 'midnight', 'minimal'] as const).map((style) => (
-                <button key={style} type="button" className={styles.styleChoice} aria-pressed={profile.profileStyle === style} onClick={() => update('profileStyle', style)}>{style}</button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className={styles.choiceGroup}>
-            <legend>Avatar shape</legend>
-            <div className={styles.styleChoices}>
-              {(['rounded', 'circle', 'square'] as const).map((shape) => (
-                <button key={shape} type="button" className={styles.styleChoice} aria-pressed={profile.avatarShape === shape} onClick={() => update('avatarShape', shape)}>{shape}</button>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-        <label className={styles.field}>
-          <span>Learning interests <small>Up to 8 · separate with commas</small></span>
-          <input value={profile.interests.join(', ')} onChange={(event) => update('interests', event.target.value.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 8))} placeholder="Physics, Python, mathematics…" />
-        </label>
       </section>
 
       <div className={styles.fields}>
@@ -297,15 +259,13 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
             maxLength={80}
             value={profile.displayName}
             onChange={(event) => update('displayName', event.target.value)}
-            placeholder="What should Teacher call you?"
+            placeholder="What should NOVA call you?"
           />
         </label>
 
         <div className={styles.row}>
           <label className={styles.field}>
-            <span>
-              Learning level <small>Optional</small>
-            </span>
+            <span>Learning level <small>Optional</small></span>
             <input
               maxLength={60}
               value={profile.gradeLevel}
@@ -315,23 +275,33 @@ export function ProfileForm({ initialProfile }: { initialProfile: LearnerProfile
           </label>
 
           <label className={styles.field}>
-            <span>
-              Lesson language <small>Optional</small>
-            </span>
+            <span>Lesson language <small>Optional</small></span>
             <input
               maxLength={35}
               value={profile.preferredLanguage}
               onChange={(event) => update('preferredLanguage', event.target.value)}
-              placeholder="Language code, e.g. en, ur, or ur-PK"
+              placeholder="Language code, e.g. en or ur-PK"
               aria-describedby="language-help"
             />
           </label>
         </div>
-
-        <p id="language-help" className={styles.helper}>
-          Leave the language blank to follow the language set by your browser.
-        </p>
+        <p id="language-help" className={styles.helper}>Leave blank to follow your browser language.</p>
       </div>
+
+      <section className={styles.customize} aria-label="About your learning">
+        <div className={styles.customizeHeading}>
+          <Heading level={3} className={styles.customizeTitle}>About your learning</Heading>
+          <p>Help NOVA tailor explanations and examples to you.</p>
+        </div>
+        <label className={styles.field}>
+          <span>About you <small>{profile.bio.length}/180</small></span>
+          <textarea maxLength={180} rows={3} value={profile.bio} onChange={(event) => update('bio', event.target.value)} placeholder="What are you learning or building?" />
+        </label>
+        <label className={styles.field}>
+          <span>Learning interests <small>Up to 8 · separate with commas</small></span>
+          <input value={profile.interests.join(', ')} onChange={(event) => update('interests', event.target.value.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 8))} placeholder="Physics, Python, mathematics…" />
+        </label>
+      </section>
 
       <div className={styles.actions}>
         <p className={cx(styles.status, saving && styles.saving, failed && styles.error)} role="status" aria-live="polite">

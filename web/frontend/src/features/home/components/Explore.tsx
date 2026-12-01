@@ -13,18 +13,36 @@ import {
 import styles from './Explore.module.css';
 
 const destinations = [
-  { href: '/physics', label: 'Physics', detail: 'See the forces, fields, and ideas shaping the world.', tag: 'Understand the world', icon: Atom, tone: 'blue' },
-  { href: '/maths', label: 'Mathematics', detail: 'Make patterns visible and turn abstract problems into steps.', tag: 'Find the pattern', icon: BookOpenText, tone: 'orange' },
-  { href: '/computer', label: 'Computer science', detail: 'Learn how software works, then make something of your own.', tag: 'Think in systems', icon: Code2, tone: 'blue' },
+  {
+    href: '/physics',
+    label: 'Physics',
+    detail: 'Mechanics, waves, electricity and the labs that show them working.',
+    meta: '12 chapters · 129 lessons',
+    icon: Atom,
+  },
+  {
+    href: '/maths',
+    label: 'Mathematics',
+    detail: 'Number systems, matrices, sequences and trigonometry, with worked examples.',
+    meta: '14 chapters · 70 lessons',
+    icon: BookOpenText,
+  },
+  {
+    href: '/computer',
+    label: 'Computer science',
+    detail: 'PECTAA ICS Part I: Python fundamentals through to files and functions.',
+    meta: '10 modules · 219 challenges',
+    icon: Code2,
+  },
 ];
 
 const experiences = [
-  { href: '/classroom', label: 'NOVA teaching room', detail: 'Work through a question with Teacher and a live visual board.', icon: Presentation },
-  { href: '/studio', label: 'Learning Studio', detail: 'Follow structured learning and keep building your understanding.', icon: BookOpenText },
-  { href: '/labs', label: 'Interactive labs', detail: 'Experiment with ideas instead of only reading about them.', icon: FlaskConical },
-  { href: '/ide', label: 'CodeStudio', detail: 'Write, run, and improve code in your own workspace.', icon: Code2 },
-  { href: '/arena', label: 'Arena', detail: 'Put your skills to the test with challenges and competition.', icon: Medal },
-  { href: '/connect', label: 'Nerdlyy Connect', detail: 'Share questions and learn alongside other curious minds.', icon: UsersRound },
+  { href: '/classroom', label: 'NOVA classroom', detail: 'Ask a question and work through it on the live board.', icon: Presentation },
+  { href: '/studio', label: 'Learning Studio', detail: 'Follow structured lessons and keep a record of what you complete.', icon: BookOpenText },
+  { href: '/labs', label: 'Interactive labs', detail: 'Change the variables and watch the model respond.', icon: FlaskConical },
+  { href: '/ide', label: 'Python IDE', detail: 'Write and run Python in the browser, with checked exercises.', icon: Code2 },
+  { href: '/arena', label: 'Arena', detail: 'Solve timed challenges against other learners.', icon: Medal },
+  { href: '/connect', label: 'Nerdlyy Connect', detail: 'Compare answers and share what worked.', icon: UsersRound },
 ];
 
 export function Explore() {
@@ -33,15 +51,18 @@ export function Explore() {
       <section className={styles.subjects} aria-labelledby="subjects-title">
         <div className={styles.inner}>
           <div className={styles.sectionHead}>
-            <p className={styles.kicker}>Start with a question</p>
-            <h2 id="subjects-title" className={styles.title}>Three fields. A thousand ways in.</h2>
-            <p className={styles.intro}>Follow the subject that has your attention today. Each one is built for understanding, practice, and discovery.</p>
+            <p className={styles.kicker}>Start here</p>
+            <h2 id="subjects-title" className={styles.title}>Three subjects, one classroom.</h2>
+            <p className={styles.intro}>
+              Physics, mathematics and computer science, each with lessons, practice and interactive
+              labs.
+            </p>
           </div>
           <div className={styles.subjectGrid}>
-            {destinations.map(({ href, label, detail, tag, icon: Icon, tone }) => (
+            {destinations.map(({ href, label, detail, meta, icon: Icon }) => (
               <Link className={styles.subjectCard} href={href} key={href}>
-                <span className={`${styles.subjectIcon} ${tone === 'orange' ? styles.orange : ''}`}><Icon aria-hidden="true" /></span>
-                <span className={styles.subjectTag}>{tag}</span>
+                <span className={styles.subjectIcon}><Icon aria-hidden="true" /></span>
+                <span className={styles.subjectMeta}>{meta}</span>
                 <span className={styles.subjectName}>{label}</span>
                 <span className={styles.subjectDetail}>{detail}</span>
                 <span className={styles.cardArrow}>Explore <ArrowUpRight size={17} aria-hidden="true" /></span>
@@ -55,27 +76,33 @@ export function Explore() {
         <div className={styles.inner}>
           <div className={styles.experienceHead}>
             <div>
-              <p className={styles.kicker}>More than a lesson</p>
-              <h2 id="experiences-title" className={styles.title}>A place to put ideas into motion.</h2>
+              <p className={styles.kicker}>Where to go next</p>
+              <h2 id="experiences-title" className={styles.title}>Lessons, labs, code and competition.</h2>
             </div>
-            <p className={styles.intro}>Learning does not stop when the explanation ends. Move from practice to making, from making to challenge, and from challenge to community.</p>
+            <p className={styles.intro}>
+              The classroom is one part of Nerdlyy. Every subject connects to practice, labs and the
+              rest of the platform.
+            </p>
           </div>
-          <div className={styles.experienceGrid}>
-            {experiences.map(({ href, label, detail, icon: Icon }, index) => (
-              <Link className={styles.experienceCard} href={href} key={href}>
-                <span className={styles.experienceIndex}>0{index + 1}</span>
-                <span className={styles.experienceIcon}><Icon aria-hidden="true" /></span>
-                <span className={styles.experienceName}>{label}</span>
-                <span className={styles.experienceDetail}>{detail}</span>
-                <ArrowUpRight className={styles.experienceArrow} size={19} aria-hidden="true" />
-              </Link>
+          <ul className={styles.experienceList}>
+            {experiences.map(({ href, label, detail, icon: Icon }) => (
+              <li key={href}>
+                <Link className={styles.experienceItem} href={href}>
+                  <span className={styles.experienceIcon}><Icon aria-hidden="true" /></span>
+                  <span className={styles.experienceCopy}>
+                    <span className={styles.experienceName}>{label}</span>
+                    <span className={styles.experienceDetail}>{detail}</span>
+                  </span>
+                  <ArrowUpRight className={styles.experienceArrow} size={18} aria-hidden="true" />
+                </Link>
+              </li>
             ))}
-          </div>
-          <div className={styles.communityNote}>
-            <span className={styles.communityIcon}><MessageCircle aria-hidden="true" /></span>
-            <p><strong>Learning is better when it travels.</strong> Keep your progress moving between lessons, experiments, projects, and people.</p>
-            <Link href="/connect">Find your community <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          </div>
+          </ul>
+          <p className={styles.communityNote}>
+            <MessageCircle aria-hidden="true" />
+            <span>Nerdlyy Connect is where learners compare answers and share what worked.</span>
+            <Link href="/connect">Open Connect</Link>
+          </p>
         </div>
       </section>
     </>

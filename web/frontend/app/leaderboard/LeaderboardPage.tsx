@@ -123,15 +123,14 @@ export default function LeaderboardPage() {
         <header className={styles.hero}>
           <div>
             <p className={styles.eyebrow}>Nerdlyy community</p>
-            <h1>Learning, measured by progress.</h1>
-            <p>Public rankings include only students who explicitly opt in. Scores come from submitted, server-graded Physics, Mathematics and Computer Science assessments. Browser-reported progress and unjudged Arena submissions do not count.</p>
+            <h1>Leaderboard</h1>
+            <p>Rankings include students who opt in and are based on submitted, server-graded assessments. Browser progress and unjudged Arena submissions are excluded.</p>
             <div className={styles.metrics}>
-              <div><strong>{data.totalActive}</strong><span>Ranked learners</span></div>
+              <div><strong>{data.ok ? data.totalActive : '—'}</strong><span>Ranked learners</span></div>
               <div><strong>{data.me?.rank ? '#' + data.me.rank : '—'}</strong><span>Your overall rank</span></div>
-              <div><strong>{data.me?.averageScore ?? 0}%</strong><span>Your average</span></div>
+              <div><strong>{data.me ? `${data.me.averageScore}%` : '—'}</strong><span>Your average</span></div>
             </div>
           </div>
-          <div className={styles.heroIcon}><Trophy size={46} strokeWidth={1.3} /></div>
         </header>
 
         <section className={styles.board}>

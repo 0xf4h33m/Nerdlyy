@@ -1145,6 +1145,10 @@ const __NERDLYY$editor = {};
       set: function (v) { ta.value = String(v == null ? '' : v); render(); fireCaret(); syncSoon(2); if (opts.onChange) try { opts.onChange(ta.value); } catch (e) { /* ignore */ } },
       focus: function () { ta.focus(); },
       refresh: function () { render(); measure(); fireCaret(); syncSoon(2); },
+      /* Layout-only refresh for ResizeObserver/fullscreen changes. Rebuilding
+         syntax highlighting and the line-number gutter on every resize is
+         expensive and can cause visible jank for large files. */
+      layout: function () { measure(); syncSoon(2); },
       setFont: function (px) {
         var size = Math.max(11, Math.min(22, Number(px) || 14));
         wrap.style.setProperty('--cse-fs', size + 'px');

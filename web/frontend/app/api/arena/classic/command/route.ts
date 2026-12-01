@@ -25,18 +25,23 @@ export async function POST(request: NextRequest) {
     const action = (body as Record<string, unknown>).action;
     if (!['start', 'submit', 'finish'].includes(String(action))) return reply({ error: 'Unsupported Arena command.' }, 400);
 
-    const auth = await getRequestSupabase(request, undefined, false);
+    const auth = await getRequestSupabase(request, undefined, true);
     if (!auth) return reply({ error: 'Sign in to use server-judged Arena.' }, 401);
     const authorization = request.headers.get('authorization');
     const bearer = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+    const { data: { session } } = bearer
+      ? { data: { session: null } }
+      : await auth.supabase.auth.getSession();
+    const accessToken = bearer || session?.access_token;
     const config = getSupabasePublicEnv();
-    if (!bearer || !config) return reply({ error: 'Arena authentication is unavailable.' }, 503);
+    if (!accessToken) return reply({ error: 'Your Arena sign-in session could not be verified. Refresh your sign-in and try again.' }, 401);
+    if (!config) return reply({ error: 'Arena authentication is unavailable.' }, 503);
 
     const upstream = await fetch(`${config.url}/functions/v1/arena-judge`, {
       method: 'POST',
       headers: {
         apikey: config.key,
-        Authorization: `Bearer ${bearer}`,
+        Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),

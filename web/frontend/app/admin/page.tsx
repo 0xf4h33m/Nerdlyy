@@ -126,10 +126,10 @@ export default async function AdminPage() {
           <div className={styles.headingIcon}><ShieldCheck size={21} aria-hidden="true" /></div>
           <div className={styles.headerCopy}>
             <span className={styles.eyebrow}>NERDLYY · ADMIN</span>
-            <h1>Platform command center</h1>
-            <p>Account growth, learner health, AI usage and privileged operations in one place.</p>
+            <h1>Admin overview</h1>
+            <p>Accounts, learner profiles, AI usage and recent registrations.</p>
           </div>
-          <span className={styles.liveStamp}><span /> Live database snapshot</span>
+          <span className={styles.liveStamp}><span /> Database snapshot</span>
         </header>
 
         <section className={styles.stats} aria-label="Platform activity">
@@ -146,7 +146,7 @@ export default async function AdminPage() {
         <section className={styles.dashboardGrid} aria-label="Account health and registration activity">
           <article className={styles.dashboardPanel}>
             <div className={styles.panelHeading}>
-              <div><span className={styles.eyebrow}>ACCOUNT HEALTH</span><h2>Trust & profile coverage</h2></div>
+              <div><span className={styles.eyebrow}>ACCOUNT STATUS</span><h2>Verification & profiles</h2></div>
               <ShieldCheck size={18} aria-hidden="true" />
             </div>
             <div className={styles.healthMetric}>
@@ -188,7 +188,7 @@ export default async function AdminPage() {
         </section>
 
         <section className={styles.quickActions} aria-label="Admin quick navigation">
-          <div><span className={styles.eyebrow}>QUICK ACCESS</span><strong>Go straight to an operation</strong></div>
+          <div><span className={styles.eyebrow}>ADMINISTRATION</span><strong>Platform tools</strong></div>
           <nav>
             <a href="/admin/users">Users <ArrowUpRight size={13} /></a>
             <a href="/admin/messages">Messages <ArrowUpRight size={13} /></a>

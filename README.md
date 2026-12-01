@@ -1,6 +1,6 @@
 # Nerdlyy
 
-Nerdlyy is an in-progress browser-based AI teaching platform centred on Teacher, a custom robotic teacher. This workspace contains preserved visual assets, Teacher and teaching-room Blender/GLB deliverables, an in-process TypeScript Brain, and independently packaged Brain and eight execution engines, plus an optional reusable AI-system composer. It is not yet a complete application.
+Nerdlyy is an AI-powered learning platform centred on NOVA, a custom robotic teacher. The Next.js application lives in `web/frontend/`, uses Supabase for account and learning data, and integrates the reusable AI system through server-side routes. The workspace also contains the canonical visual assets, NOVA and teaching-room Blender/GLB deliverables, and independently testable AI-system packages.
 
 ## Start here
 
@@ -31,7 +31,7 @@ Nerdlyy is an in-progress browser-based AI teaching platform centred on Teacher,
 | Learning | Independent package complete | `ai-system/learning/` passed typecheck, lint, 7 tests, build/example, package dry-run, and a 2,000-assessment performance check (406 ms). The separate consumer verified its Brain observation bridge. |
 | Reusable AI system | Composition package complete | `ai-system/system/` passed typecheck, lint, 10 tests, example, package dry-run, and a separately installed consumer that imported all nine engines and ran server/browser compositions. |
 | Stage 3 integration | In progress | A production app/provider credential is not present; deterministic package-level integration proceeds through actual public APIs. |
-| Browser application | Not established | No production app or host backend exists at the project root |
+| Browser application | Present; local production build verified | `web/frontend/` contains the Next.js App Router application, authenticated routes, learning areas, API handlers, and Supabase integration; deployment and complete live-user flows are not verified by this workspace build |
 | Room lab | Development prototype; build passes, but its Playwright health test currently fails | dev/room-lab/ |
 
 The 2026-11-23 Brain milestone verification passed typecheck, lint, 51 tests, build, installed-consumer import, and package dry-run on Node.js 24.21.0. No production backend exists in the workspace, so host integration is unverified. The room-lab production build passes after its room GLB symlink was corrected, but its Playwright test still fails its renderer-memory assertion. See the structure audit before using that lab as integration evidence.
@@ -60,5 +60,5 @@ The asset validator and the room-lab Playwright test currently expose tracked fo
 
 ## Repository ownership
 
-Only ai-system/brain/ is currently a Git repository. Its existing Git history remains embedded and independent. The project root is still an organizational workspace, not a versioned monorepo.
+The project root is versioned. `ai-system/brain/` also retains its embedded Git repository and independent history; do not flatten or replace it as part of ordinary frontend work.
 # Nerdlyy

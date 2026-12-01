@@ -97,6 +97,7 @@ const CHAT_REACTIONS = ['👍', '❤️', '😂', '🎉', '🔥', '👏'];
 const PLAYER_ID_KEY = 'nerdlyy-arena-player-id';
 const PLAYER_NAME_KEY = 'nerdlyy-arena-player-name';
 const COI_KEY = 'nerdlyy-coi-reload';
+const ACTIVE_ROOM_KEY = 'nerdlyy-arena-active-room';
 
 function readPlayerId(): string {
   if (typeof window === 'undefined') return 'player';
@@ -244,7 +245,8 @@ export function LiveArena() {
   const [chatInput, setChatInput] = useState('');
   const [chatReady, setChatReady] = useState(false);
   const [chatSelfPeerId, setChatSelfPeerId] = useState('');
-  const [chatStatus, setChatStatus] = useState('Sign in to enable cross-device chat history.');
+  const [chatStatus, setChatStatus] = useState('Restoring your room connection…');
+  const [chatAuthChecking, setChatAuthChecking] = useState(true);
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const chatCursorRef = useRef(0);
   const chatBearerRef = useRef('');
@@ -279,7 +281,12 @@ export function LiveArena() {
       return;
     }
     try {
-      if (window.sessionStorage.getItem(COI_KEY) === '1') return;
+      const reloadState = window.sessionStorage.getItem(COI_KEY);
+      if (reloadState === '1') {
+        window.sessionStorage.setItem(COI_KEY, 'ready');
+        return;
+      }
+      if (reloadState === 'ready') return;
       window.sessionStorage.setItem(COI_KEY, '1');
       window.location.reload();
     } catch {
@@ -325,6 +332,17 @@ export function LiveArena() {
       setRoom(null);
       setServerRoomCode('');
       setChatReady(false);
+      setChatAuthChecking(false);
+      try {
+        window.localStorage.removeItem(ACTIVE_ROOM_KEY);
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('room')) {
+          url.searchParams.delete('room');
+          window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        }
+      } catch {
+        // Room cleanup must not depend on browser storage.
+      }
       setChatEvents([]);
       chatBearerRef.current = '';
       chatSelfPeerRef.current = '';
@@ -432,6 +450,7 @@ export function LiveArena() {
     name: string,
     validated?: ArenaSettings,
   ): Promise<boolean> => {
+    setChatAuthChecking(true);
     setChatReady(false);
     setChatEvents([]);
     chatCursorRef.current = 0;
@@ -440,13 +459,16 @@ export function LiveArena() {
     setChatSelfPeerId('');
     try {
       const supabase = createSupabaseBrowserClient();
-      const { data: { session } } = await supabase.auth.getSession();
+      let { data: { session } } = await supabase.auth.getSession();
+      // Supabase SSR cookies can finish hydrating after the Arena component mounts.
+      // Attempt a normal token refresh before treating this signed-in browser as anonymous.
       if (!session?.access_token) {
-        setChatStatus('Sign in to enable persistent live chat across browsers. Local practice rooms still work.');
-        return false;
+        const refreshed = await supabase.auth.refreshSession();
+        session = refreshed.data.session;
       }
-      chatBearerRef.current = session.access_token;
-      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` };
+      chatBearerRef.current = session?.access_token || '';
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (chatBearerRef.current) headers.Authorization = `Bearer ${chatBearerRef.current}`;
 
       if (action === 'create') {
         if (!validated) throw new Error('Room settings are missing.');
@@ -473,20 +495,31 @@ export function LiveArena() {
         method: 'POST', headers,
         body: JSON.stringify({ action: 'join', code, displayName: name.slice(0, 16) }),
       });
-      const joinedBody = await joined.json() as { error?: string; membership?: { peerId?: string; cursor?: number } };
+      const joinedBody = await joined.json() as { error?: string; membership?: { peerId?: string; cursor?: number; isHost?: boolean } };
       if (!joined.ok || !joinedBody.membership?.peerId) {
         throw new Error(joinedBody.error || 'Could not join the chat room.');
       }
       chatSelfPeerRef.current = joinedBody.membership.peerId;
       setChatSelfPeerId(joinedBody.membership.peerId);
+      hostRef.current = joinedBody.membership.isHost === true;
       chatCursorRef.current = 0;
       setServerRoomCode(code);
+      try {
+        window.localStorage.setItem(ACTIVE_ROOM_KEY, code);
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', code);
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      } catch {
+        // The URL still carries the room code when storage is unavailable.
+      }
+      setChatAuthChecking(false);
       setChatReady(true);
       setChatStatus('Connected · messages are saved to this room for all members.');
       return true;
     } catch (error) {
       chatBearerRef.current = '';
       setChatReady(false);
+      setChatAuthChecking(false);
       setChatStatus(error instanceof Error ? error.message : 'Live chat could not connect.');
       return false;
     }
@@ -495,11 +528,13 @@ export function LiveArena() {
   const postClassicChatEvent = useCallback(async (type: 'chat' | 'react' | 'bye' | 'ping', payload: Record<string, unknown>) => {
     const token = chatBearerRef.current;
     const code = roomRef.current?.code;
-    if (!token || !code) return false;
+    if (!code) return false;
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
       const response = await fetch('/api/arena/classic/events', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers,
         body: JSON.stringify({ code, type, payload }),
       });
       const body = await response.json() as { error?: string };
@@ -514,10 +549,12 @@ export function LiveArena() {
   const postArenaCommand = useCallback(async (payload: Record<string, unknown>): Promise<Record<string, unknown>> => {
     const token = chatBearerRef.current;
     const code = typeof payload.code === 'string' ? payload.code : roomRef.current?.code;
-    if (!token || !code) throw new Error('Sign in and join the room before using server-judged Arena.');
+    if (!code) throw new Error('Join an Arena room before submitting.');
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
     const response = await fetch('/api/arena/classic/command', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers,
       body: JSON.stringify({ ...payload, code }),
       cache: 'no-store',
     });
@@ -657,6 +694,8 @@ export function LiveArena() {
           return;
         }
       } else {
+        setChatAuthChecking(false);
+        setChatStatus('Local practice room. Chat history is not synced across devices.');
         openTransport(roomCode);
         commitRoom(created);
         setRoomMotion('created');
@@ -698,14 +737,13 @@ export function LiveArena() {
       const me: ArenaPlayer = {
         id: chatSelfPeerRef.current,
         name,
-        host: false,
+        host: hostRef.current,
         bot: false,
         hp: ARENA_CORE.HP_START,
         eliminated: false,
       };
       meRef.current = me;
-      hostRef.current = false;
-      setIsHost(false);
+      setIsHost(hostRef.current);
       setLobbyNote(`Authenticated and joined ${roomCode}. Loading the server's current match state…`);
       return;
     }
@@ -732,6 +770,43 @@ export function LiveArena() {
       setLobbyNote('No local host answered that code. Sign in for cross-device server-authoritative rooms.');
     }, 6000);
   }, [clearJoinTimeout, joinCode, openTransport, playerName, prepareClassicChat, resetRoom, selfId]);
+
+  const restoreAttemptedRef = useRef(false);
+
+  useEffect(() => {
+    if (restoreAttemptedRef.current || typeof window === 'undefined') return;
+    try {
+      if (!window.crossOriginIsolated && window.sessionStorage.getItem(COI_KEY) === '1') return;
+    } catch {
+      // Continue restoring when session storage is unavailable.
+    }
+    restoreAttemptedRef.current = true;
+    const params = new URLSearchParams(window.location.search);
+    let code = params.get('room') || '';
+    if (!code) {
+      try { code = window.localStorage.getItem(ACTIVE_ROOM_KEY) || ''; } catch { /* optional */ }
+    }
+    code = ARENA_CORE.normalizeCode(code);
+    if (!ARENA_CORE.isRoomCode(code)) return;
+    void (async () => {
+      const name = readPlayerName().trim() || 'Learner';
+      const connected = await prepareClassicChat('join', code, name);
+      setJoinCode(code);
+      setLobbyAction('join');
+      if (!connected) {
+        setLobbyNote('The saved room could not be rejoined. Check that you are signed in and that the room is still open.');
+        return;
+      }
+      const peerId = chatSelfPeerRef.current;
+      const host = hostRef.current;
+      meRef.current = {
+        id: peerId, name, host, bot: false,
+        hp: ARENA_CORE.HP_START, eliminated: false,
+      };
+      setIsHost(host);
+      setLobbyNote(`Reconnected to ${code}. Restoring the latest server match state…`);
+    })();
+  }, [prepareClassicChat]);
 
   const judge = useCallback(async (source: string, options: IDEExternalRunOptions): Promise<IDEExternalRunResult> => {
     const current = roomRef.current;
@@ -942,14 +1017,14 @@ export function LiveArena() {
 
   useEffect(() => {
     const code = serverRoomCode;
-    if (!code || !chatReady || !chatBearerRef.current) return;
+    if (!code || !chatReady) return;
     let active = true;
     let inFlight = false;
     let lastHeartbeat = 0;
     let idlePolls = 0;
     let pollTimer: number | null = null;
     const poll = async () => {
-      if (!active || document.visibilityState !== 'visible' || inFlight || !chatBearerRef.current) return;
+      if (!active || document.visibilityState !== 'visible' || inFlight) return;
       inFlight = true;
       let receivedEvents = false;
       try {
@@ -958,8 +1033,10 @@ export function LiveArena() {
           void postClassicChatEvent('ping', {});
         }
         const params = new URLSearchParams({ code, after: String(chatCursorRef.current) });
+        const headers: Record<string, string> = {};
+        if (chatBearerRef.current) headers.Authorization = `Bearer ${chatBearerRef.current}`;
         const response = await fetch('/api/arena/classic/events?' + params.toString(), {
-          cache: 'no-store', headers: { Authorization: `Bearer ${chatBearerRef.current}` },
+          cache: 'no-store', headers,
         });
         const body = await response.json() as {
           events?: ClassicChatEvent[]; cursor?: number; kicked?: boolean; closed?: boolean; left?: boolean; error?: string;
@@ -1754,15 +1831,15 @@ export function LiveArena() {
                           <Users size={13} aria-hidden="true" />
                           <span>{players.length} {players.length === 1 ? 'player' : 'players'}</span>
                         </div>
-                        <span className={chatReady ? styles.chatOnline : styles.chatOffline}><i />{chatReady ? 'CONNECTED' : 'SIGN IN'}</span>
+                        <span className={chatReady ? styles.chatOnline : styles.chatOffline}><i />{chatReady ? 'CONNECTED' : chatAuthChecking ? 'CONNECTING' : 'OFFLINE'}</span>
                       </div>
                     </header>
 
-                    {!chatReady && (
+                    {!chatReady && !chatAuthChecking && (
                       <div className={styles.chatGate}>
                         <span className={styles.chatGateIcon}><MessageCircle size={18} /></span>
                         <div><strong>Bring your room together.</strong><p>{chatStatus}</p></div>
-                        <a href="/signin?next=%2Farena">Sign in <span aria-hidden="true">↗</span></a>
+                        {(chatStatus.includes('session could not be restored') || chatStatus.toLowerCase().includes('sign in')) && <a href="/signin?next=%2Farena">Sign in <span aria-hidden="true">↗</span></a>}
                       </div>
                     )}
 

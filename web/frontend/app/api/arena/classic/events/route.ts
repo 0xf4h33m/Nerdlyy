@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       return reply({ error: 'A valid room ID and event cursor are required.' }, 400);
     }
 
-    const auth = await getRequestSupabase(request, undefined, false);
+    const auth = await getRequestSupabase(request, undefined, true);
     if (!auth) return reply({ error: 'Sign in and join the room to receive Arena events.' }, 401);
 
     const { data, error } = await auth.supabase.rpc('read_nerdlyy_classic_arena_events', {
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       return reply({ error: 'The Arena event fields are invalid.' }, 400);
     }
 
-    const auth = await getRequestSupabase(request, undefined, false);
+    const auth = await getRequestSupabase(request, undefined, true);
     if (!auth) return reply({ error: 'Sign in and join the room to send Arena events.' }, 401);
 
     const { data, error } = await auth.supabase.rpc('publish_nerdlyy_classic_arena_event', {

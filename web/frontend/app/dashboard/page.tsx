@@ -3,15 +3,9 @@ import Link from 'next/link';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Button } from '@astryxdesign/core/Button';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Card } from '@astryxdesign/core/Card';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { redirect } from 'next/navigation';
-import {
-  ArrowDownRight, ArrowRight, Atom, BookOpen, BrainCircuit,
-  CalendarDays, ChevronRight, Code2, Compass,
-  Flame, GraduationCap, ListChecks, MessageSquareText,
-  Route, ShieldCheck, Sparkles, Target, Trophy,
-} from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronRight } from 'lucide-react';
 import { getSupabasePublicEnv } from '../../src/lib/supabase/env';
 import { createSupabaseServerClient } from '../../src/lib/supabase/server';
 import { SignOutButton } from '../../src/features/dashboard/components/SignOutButton';
@@ -57,6 +51,12 @@ type TestSession = {
   submitted_at: string | null;
 };
 
+const SUBJECTS = [
+  { href: '/physics', name: 'Physics' },
+  { href: '/maths', name: 'Mathematics' },
+  { href: '/computer', name: 'Computer science' },
+];
+
 function shortDate(value: string | null | undefined) {
   if (!value) return 'Not yet';
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(value));
@@ -77,9 +77,21 @@ function cleanIntent(value: string | undefined) {
   return value?.replaceAll('-', ' ').replace(/\s+/gu, ' ').trim() || 'Classroom conversation';
 }
 
+function scorePercent(test: TestSession) {
+  return Math.round((Number(test.score ?? 0) / Math.max(1, Number(test.max_score))) * 100);
+}
+
 export default async function Page() {
   if (!getSupabasePublicEnv()) {
-    return <section className={styles.setup}><div className={styles.setupCard}><Sparkles /><span className={styles.eyebrow}>NERDLYY ACCOUNT</span><h1>Your learning space is almost ready.</h1><p>Connect the Supabase project to unlock saved lessons, progress and your personal dashboard.</p><Link href="/">Back to Nerdlyy <ArrowRight size={16} /></Link></div></section>;
+    return (
+      <section className={styles.setup}>
+        <div className={styles.setupCard}>
+          <h1>Dashboard unavailable</h1>
+          <p>Accounts are not configured on this deployment, so saved lessons and progress cannot be loaded.</p>
+          <Link href="/">Back to Nerdlyy <ArrowRight size={16} /></Link>
+        </div>
+      </section>
+    );
   }
 
   const auth = await createSupabaseServerClient();
@@ -113,7 +125,7 @@ export default async function Page() {
   const completedLabs = progress.filter((item) => item.feature === 'practice_labs' && item.status === 'completed').length;
   const submittedTests = tests.filter((item) => item.status === 'submitted');
   const averageScore = submittedTests.length
-    ? Math.round(submittedTests.reduce((sum, item) => sum + (Number(item.score ?? 0) / Math.max(1, Number(item.max_score))) * 100, 0) / submittedTests.length)
+    ? Math.round(submittedTests.reduce((sum, item) => sum + scorePercent(item), 0) / submittedTests.length)
     : null;
   const activeSessions = sessions.filter((item) => item.status === 'active').length;
   const shortName = profileQuery.data?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Learner';
@@ -121,10 +133,12 @@ export default async function Page() {
   const avatarUrl = profileQuery.data?.avatar_url || (typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : typeof user.user_metadata?.picture === 'string' ? user.user_metadata.picture : null);
   const activePath = paths.find((path) => path.status === 'active' || path.status === 'assessment') ?? paths[0];
   const nextStepHref = activePath ? `/paths/${activePath.id}` : '/paths';
-  const nextStepTitle = activePath ? activePath.title : 'Build a learning plan';
-  const nextStepCopy = activePath
-    ? activePath.status === 'assessment' ? 'Finish your starting-point assessment and let NOVA shape the roadmap.' : `${activePath.progress_percent}% complete · pick up your personalised roadmap.`
-    : 'Turn a goal into a clear, adaptive roadmap with NOVA.';
+  const nextStepTitle = pathsQuery.error ? 'Learning paths unavailable' : activePath ? activePath.title : 'Create a learning path';
+  const nextStepCopy = pathsQuery.error
+    ? 'Saved learning paths could not be loaded. Open the paths page to try again.'
+    : activePath
+      ? activePath.status === 'assessment' ? 'Finish the starting assessment so NOVA can build your roadmap.' : `${activePath.progress_percent}% complete.`
+      : 'Set a goal to create a learning path.';
   const admin = adminQuery.data === true;
 
   return (
@@ -132,70 +146,115 @@ export default async function Page() {
       <div className={styles.main}>
         <header className={styles.topbar}>
           <div className={styles.breadcrumb}><span>Workspace</span><ChevronRight size={14} /><strong>Overview</strong></div>
-          <div className={styles.topActions}><span className={styles.today}><CalendarDays size={15} />{new Intl.DateTimeFormat('en', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())}</span><ThemeToggle /><Link href="/profile" className={styles.topAvatar} aria-label="Open profile"><Avatar src={avatarUrl || undefined} name={shortName} size={32} tooltip={false} /></Link><SignOutButton /></div>
+          <div className={styles.topActions}>
+            <span className={styles.today}><CalendarDays size={15} />{new Intl.DateTimeFormat('en', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())}</span>
+            <ThemeToggle />
+            <Link href="/profile" className={styles.topAvatar} aria-label="Open profile"><Avatar src={avatarUrl || undefined} name={shortName} size={32} tooltip={false} /></Link>
+            <SignOutButton />
+          </div>
         </header>
 
-        <section className={styles.welcome}>
-          <div className={styles.welcomeText}><span className={styles.eyebrow}>YOUR LEARNING, IN MOTION</span><h1>Good to see you, {firstName}<span>.</span></h1><p>Pick up a thread, test what you know, or make room for a new idea.</p><div className={styles.welcomeActions}><Button label="Enter NOVA classroom" href="/classroom" as={Link} variant="primary" size="lg" icon={<BrainCircuit size={17} />} endContent={<ArrowRight size={16} />} className={styles.primaryAction} /><Button label="Explore subjects" href="/subjects" as={Link} variant="secondary" size="lg" className={styles.secondaryAction} /></div></div>
-          <div className={styles.welcomeArt} aria-hidden="true"><div className={`${styles.orbit} ${styles.orbitOne}`} /><div className={`${styles.orbit} ${styles.orbitTwo}`} /><div className={styles.artCore}><Sparkles size={38} strokeWidth={1.4} /></div><span className={styles.artTag}>THINK · BUILD · GROW</span><span className={`${styles.artNode} ${styles.artNodeOne}`}><Atom size={17} /></span><span className={`${styles.artNode} ${styles.artNodeTwo}`}><Code2 size={16} /></span><span className={`${styles.artNode} ${styles.artNodeThree}`}><BookOpen size={16} /></span></div>
+        <section className={styles.intro}>
+          <h1>Welcome back, {firstName}</h1>
+          <div className={styles.introActions}>
+            <Button label="Enter NOVA classroom" href="/classroom" variant="primary" size="lg" endContent={<ArrowRight size={16} />} className={styles.primaryAction} />
+            <Button label="Explore subjects" href="/subjects" variant="secondary" size="lg" className={styles.secondaryAction} />
+          </div>
         </section>
 
-        <section className={styles.metricGrid} aria-label="Your learning at a glance">
-          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.blueIcon}`}><MessageSquareText size={18} /></span><span className={styles.metricLabel}>NOVA lesson turns</span><strong>{turnsQuery.count ?? 0}</strong><small>Questions and explanations saved</small></Card>
-          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.orangeIcon}`}><BookOpen size={18} /></span><span className={styles.metricLabel}>Classroom sessions</span><strong>{sessions.length}</strong><small>{activeSessions ? <><Badge variant="success" label={`${activeSessions} active`} /> right now</> : 'Your learning conversations'}</small></Card>
-          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.greenIcon}`}><Code2 size={18} /></span><span className={styles.metricLabel}>Python lessons</span><strong>{completedPython}</strong><small>Completed concept checks</small></Card>
-          <Card className={styles.metricCard} padding={4}><span className={`${styles.metricIcon} ${styles.purpleIcon}`}><ListChecks size={18} /></span><span className={styles.metricLabel}>Practice labs</span><strong>{completedLabs}</strong><small>Recorded completions</small></Card>
+        <section className={styles.stats} aria-label="Your learning at a glance">
+          <div className={styles.stat}><span>NOVA lesson turns</span><strong>{turnsQuery.count ?? 0}</strong></div>
+          <div className={styles.stat}><span>Classroom sessions</span><strong>{sessions.length}</strong>{activeSessions > 0 && <Badge variant="success" label={`${activeSessions} active`} />}</div>
+          <div className={styles.stat}><span>Python lessons completed</span><strong>{progressQuery.error ? '—' : completedPython}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
+          <div className={styles.stat}><span>Practice labs completed</span><strong>{progressQuery.error ? '—' : completedLabs}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
         </section>
 
         <div className={styles.contentGrid}>
           <div className={styles.primaryColumn}>
-            <section className={styles.sectionBlock}>
-              <div className={styles.sectionTitle}><div><span className={styles.eyebrow}>KEEP YOUR MOMENTUM</span><h2>Your next move</h2></div><span className={styles.sectionIndex}>01 / CONTINUE</span></div>
+            <section className={styles.block}>
+              <h2>Continue</h2>
               <Link href={nextStepHref} className={styles.nextCard}>
-                <span className={styles.nextIcon}><Route size={21} /></span><span className={styles.nextCopy}><small>{activePath ? 'YOUR LEARNING PATH' : 'PERSONALISED LEARNING'}</small><strong>{nextStepTitle}</strong><span>{nextStepCopy}</span></span><span className={styles.nextGo}><ArrowRight size={18} /></span>
-                {activePath && <ProgressBar className={styles.astryxProgress} value={Math.max(0, Math.min(100, activePath.progress_percent))} label="Learning path progress" isLabelHidden /> }
+                <span className={styles.nextCopy}><strong>{nextStepTitle}</strong><span>{nextStepCopy}</span></span>
+                <ArrowRight size={18} aria-hidden="true" />
+                {activePath && <ProgressBar className={styles.progress} value={Math.max(0, Math.min(100, activePath.progress_percent))} label="Learning path progress" isLabelHidden />}
               </Link>
             </section>
 
-            <section className={styles.sectionBlock}>
-              <div className={styles.sectionTitle}><div><span className={styles.eyebrow}>YOUR LEARNING HISTORY</span><h2>Recently explored</h2></div><Link href="/classroom" className={styles.textLink}>All lessons <ArrowRight size={14} /></Link></div>
-              {recent.length ? <div className={styles.activityList}>{recent.map((turn) => {
-                const text = turn.response?.response?.text || 'Your explanation is saved and ready to revisit.';
-                return <article className={styles.activityItem} key={turn.turn_id}><span className={styles.activityIcon}><BookOpen size={17} /></span><span className={styles.activityCopy}><strong>{cleanIntent(turn.response?.teaching?.intent)}</strong><span>{text.length > 130 ? `${text.slice(0, 130)}…` : text}</span><small>{timeAgo(turn.created_at)} · Classroom</small></span><Link href={`/classroom?session=${encodeURIComponent(turn.session_id)}`} className={styles.activityOpen} aria-label="Continue this lesson"><ArrowDownRight size={17} /></Link></article>;
-              })}</div> : <div className={styles.emptyActivity}><span><BrainCircuit size={22} /></span><div><strong>Your first conversation starts here.</strong><p>Ask NOVA to unpack a difficult idea or walk through a worked example.</p></div><Link href="/classroom">Start learning <ArrowRight size={15} /></Link></div>}
+            <section className={styles.block}>
+              <div className={styles.blockHeading}><h2>Recent lessons</h2><Link href="/classroom" className={styles.textLink}>Open classroom <ArrowRight size={14} /></Link></div>
+              {recent.length ? (
+                <ul className={styles.activityList}>
+                  {recent.map((turn) => {
+                    const text = turn.response?.response?.text || 'No preview saved.';
+                    return (
+                      <li className={styles.activityItem} key={turn.turn_id}>
+                        <span className={styles.activityCopy}>
+                          <strong>{cleanIntent(turn.response?.teaching?.intent)}</strong>
+                          <span>{text.length > 130 ? `${text.slice(0, 130)}…` : text}</span>
+                          <small>{timeAgo(turn.created_at)}</small>
+                        </span>
+                        <Link href={`/classroom?session=${encodeURIComponent(turn.session_id)}`} className={styles.textLink}>Continue</Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className={styles.empty}>No lessons yet. <Link href="/classroom">Open the classroom</Link> and ask NOVA a question.</p>
+              )}
             </section>
 
-            <section className={styles.sectionBlock}>
-              <div className={styles.sectionTitle}><div><span className={styles.eyebrow}>BUILD YOUR SKILLS</span><h2>Choose a direction</h2></div><Link href="/subjects" className={styles.textLink}>All subjects <ArrowRight size={14} /></Link></div>
+            <section className={styles.block}>
+              <div className={styles.blockHeading}><h2>Subjects</h2><Link href="/subjects" className={styles.textLink}>All subjects <ArrowRight size={14} /></Link></div>
               <div className={styles.subjectGrid}>
-                <Link href="/physics" className={styles.subjectCard}><span className={`${styles.subjectIcon} ${styles.physicsIcon}`}><Atom size={21} /></span><span><strong>Physics</strong><small>Understand the rules behind reality</small></span><ArrowRight size={16} /></Link>
-                <Link href="/maths" className={styles.subjectCard}><span className={`${styles.subjectIcon} ${styles.mathIcon}`}><Target size={21} /></span><span><strong>Mathematics</strong><small>Make complex ideas make sense</small></span><ArrowRight size={16} /></Link>
-                <Link href="/computer" className={styles.subjectCard}><span className={`${styles.subjectIcon} ${styles.computerIcon}`}><Code2 size={21} /></span><span><strong>Computer science</strong><small>Learn by writing and running code</small></span><ArrowRight size={16} /></Link>
+                {SUBJECTS.map((subject) => <Link href={subject.href} className={styles.subjectLink} key={subject.href}>{subject.name}<ArrowRight size={16} aria-hidden="true" /></Link>)}
               </div>
             </section>
           </div>
 
           <aside className={styles.secondaryColumn}>
-            <section className={styles.sidePanel}>
-              <div className={styles.panelHeading}><div><span className={styles.eyebrow}>CHECK YOUR UNDERSTANDING</span><h2>Test yourself</h2></div><span className={styles.panelIcon}><Target size={18} /></span></div>
-              <p>Turn what you studied into something you can actually recall.</p>
-              <div className={styles.testStats}><span><strong>{submittedTests.length}</strong><small>Tests submitted</small></span><span><strong>{averageScore === null ? '—' : `${averageScore}%`}</strong><small>Average score</small></span></div>
-              {tests[0] && <div className={styles.lastTest}><span>Latest attempt</span><strong>{tests[0].status === 'submitted' ? `${Math.round((Number(tests[0].score ?? 0) / Math.max(1, Number(tests[0].max_score))) * 100)}% · ${tests[0].mode} test` : 'Test in progress'}</strong><small>{shortDate(tests[0].created_at)}</small></div>}
-              <Link href="/test-yourself" className={styles.panelAction}>Start an assessment <ArrowRight size={15} /></Link>
+            <section className={styles.panel}>
+              <h2>Tests</h2>
+              <div className={styles.testStats}>
+                <span><strong>{testsQuery.error ? '—' : submittedTests.length}</strong><small>Submitted</small></span>
+                <span><strong>{testsQuery.error || averageScore === null ? '—' : `${averageScore}%`}</strong><small>Average score</small></span>
+              </div>
+              {testsQuery.error ? (
+                <p className={styles.empty}>Test history could not be loaded.</p>
+              ) : tests[0] && (
+                <p className={styles.lastTest}>
+                  Latest: {tests[0].status === 'submitted' ? `${scorePercent(tests[0])}%, ${tests[0].mode} test` : 'in progress'} · {shortDate(tests[0].created_at)}
+                </p>
+              )}
+              <Link href="/test-yourself" className={styles.panelAction}>Start a test <ArrowRight size={15} /></Link>
             </section>
 
-            <section className={styles.sidePanel}>
-              <div className={styles.panelHeading}><div><span className={styles.eyebrow}>YOUR PLANS</span><h2>Learning paths</h2></div><span className={styles.panelIcon}><Compass size={18} /></span></div>
-              {paths.length ? <div className={styles.pathList}>{paths.slice(0, 3).map((path) => <Link href={`/paths/${path.id}`} className={styles.pathRow} key={path.id}><span className={styles.pathRowCopy}><strong>{path.title}</strong><small>{path.status === 'assessment' ? 'Assessment needed' : path.status === 'completed' ? 'Completed' : `${path.progress_percent}% complete`}</small></span><span className={styles.pathPercent}>{path.progress_percent}%</span></Link>)}</div> : <p className={styles.noPath}>No active plan yet. Set a goal and NOVA will map out the steps.</p>}
-              <Link href="/paths" className={styles.panelAction}>{paths.length ? 'Manage your paths' : 'Create your first path'} <ArrowRight size={15} /></Link>
+            <section className={styles.panel}>
+              <h2>Learning paths</h2>
+              {pathsQuery.error ? (
+                <p className={styles.empty}>Learning paths could not be loaded.</p>
+              ) : paths.length ? (
+                <ul className={styles.pathList}>
+                  {paths.slice(0, 3).map((path) => (
+                    <li key={path.id}>
+                      <Link href={`/paths/${path.id}`} className={styles.pathRow}>
+                        <span className={styles.pathRowCopy}><strong>{path.title}</strong><small>{path.status === 'assessment' ? 'Assessment needed' : path.status === 'completed' ? 'Completed' : `${path.progress_percent}% complete`}</small></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.empty}>No learning path yet.</p>
+              )}
+              <Link href="/paths" className={styles.panelAction}>{paths.length ? 'Manage paths' : 'Create a path'} <ArrowRight size={15} /></Link>
             </section>
 
-            <section className={styles.focusCard}><span className={styles.focusSpark}><Flame size={18} /></span><span className={styles.eyebrow}>A GOOD STUDY SESSION</span><h2>Small steps add up.</h2><p>Choose one idea. Work through it. Then explain it in your own words.</p><Link href="/classroom">Make today count <ArrowRight size={15} /></Link></section>
-
-            <div className={styles.footerLinks}><Link href="/achievements"><Trophy size={15} />Achievements</Link><Link href="/profile"><GraduationCap size={15} />Your profile</Link>{admin && <Link href="/admin"><ShieldCheck size={15} />Admin workspace</Link>}</div>
+            <nav className={styles.footerLinks} aria-label="More">
+              <Link href="/achievements">Achievements</Link>
+              <Link href="/profile">Profile</Link>
+              {admin && <Link href="/admin">Admin</Link>}
+            </nav>
           </aside>
         </div>
-        <footer className={styles.dashboardFooter}><span>NERDLYY LEARNING SPACE</span><span>Keep asking better questions.</span></footer>
       </div>
     </div>
   );

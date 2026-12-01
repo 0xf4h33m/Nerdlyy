@@ -97,7 +97,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       setLessonReady(snapshot.lessonReady);
       setSessionId(snapshot.sessionId);
     }).catch((error: unknown) => {
-      if (mounted) setPageError(error instanceof Error ? error.message : 'NOVA could not connect to your classroom.');
+      if (mounted) setPageError(error instanceof Error ? error.message : 'NOVA could not connect to the classroom.');
     });
     return () => { mounted = false; recognition.current?.stop(); };
   }, [initialNotice, fetchSessions]);

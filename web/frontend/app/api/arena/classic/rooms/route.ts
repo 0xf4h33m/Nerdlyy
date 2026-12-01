@@ -21,7 +21,7 @@ function validRoomCode(value: unknown): value is string {
 }
 
 async function getClient(request: NextRequest) {
-  const auth = await getRequestSupabase(request, undefined, false);
+  const auth = await getRequestSupabase(request, undefined, true);
   return auth?.supabase ?? null;
 }
 

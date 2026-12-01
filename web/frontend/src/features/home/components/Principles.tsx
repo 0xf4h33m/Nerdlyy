@@ -5,17 +5,17 @@ const principles = [
   {
     icon: AudioLines,
     title: 'Spoken first',
-    body: 'Ask out loud. Teacher answers in conversation, with the timing of a person rather than a page of text.',
+    body: 'Ask out loud. NOVA replies in conversation, not a wall of text.',
   },
   {
     icon: Presentation,
     title: 'The board does the drawing',
-    body: 'Diagrams and worked steps appear where you can see them, beside the explanation as it happens.',
+    body: 'Diagrams and worked steps appear on the board beside the explanation as it happens.',
   },
   {
     icon: Gauge,
     title: 'Your pace, kept',
-    body: 'Teacher notices when an idea needs another pass and stays with it before moving on.',
+    body: 'NOVA revisits an idea when it has not landed, and moves on once it has.',
   },
 ];
 
@@ -27,12 +27,12 @@ export function Principles() {
           <div>
             <p className={styles.kicker}>The experience</p>
             <h2 id="principles-title" className={styles.title}>
-              Built around the explanation.
+              How NOVA teaches.
             </h2>
           </div>
           <p className={styles.intro}>
-            Three decisions shape every lesson — what Teacher sounds like, what you can see, and how
-            long an idea is allowed to take.
+            Lessons are spoken, drawn on the board, and paced to the question — not to a fixed
+            schedule.
           </p>
         </div>
 

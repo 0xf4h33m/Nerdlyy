@@ -324,10 +324,6 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className={styles.sidebarFoot}>
-          <span>LEARN · BUILD · EXPLORE</span>
-          <span className={styles.sidebarFootMark}>NERDLYY LEARNING SPACE</span>
-        </div>
       </aside>
 
       <div className={styles.topbar}>

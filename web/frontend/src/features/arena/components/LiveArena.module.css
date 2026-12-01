@@ -2511,3 +2511,94 @@
   background-color: #0b1726 !important;
   color-scheme: dark;
 }
+
+/* Desktop-first room conversation rail. The compact treatment is reserved for
+   genuinely narrow viewports instead of shrinking the desktop chat by default. */
+@media (min-width: 1025px) {
+  .matchLayoutLive {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+    column-gap: clamp(1rem, 1.6vw, 1.5rem);
+    align-items: start;
+  }
+
+  .matchLayoutLive > .chatPanel {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    height: min(46rem, calc(100dvh - 6rem));
+    min-height: 30rem;
+    max-height: calc(100dvh - 6rem);
+  }
+
+  .matchLayoutLive > .chatPanel .chatHeader {
+    align-items: center;
+    flex-direction: row;
+    padding: .95rem 1rem;
+  }
+
+  .matchLayoutLive > .chatPanel .chatHeaderRight {
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .matchLayoutLive > .chatPanel .chatHeadingCopy h3 { font-size: .92rem; }
+  .matchLayoutLive > .chatPanel .chatHeadingCopy p { max-width: 16rem; font-size: .67rem; }
+  .matchLayoutLive > .chatPanel .chatMessageBody { max-width: min(100%, 22rem); }
+  .matchLayoutLive > .chatPanel .chatBubble { padding: .62rem .82rem; }
+  .matchLayoutLive > .chatPanel .chatBubble p { font-size: .78rem; line-height: 1.52; }
+  .matchLayoutLive > .chatPanel .chatComposer { padding: .8rem .85rem .75rem; }
+  .matchLayoutLive > .chatPanel .chatInputRow input { min-height: 2.65rem; font-size: .78rem; }
+  .matchLayoutLive > .chatPanel .chatSend { min-width: 5rem; width: auto; height: 2.45rem; }
+  .matchLayoutLive > .chatPanel .chatSend span { display: inline; }
+  .matchLayoutLive > .chatPanel .chatComposerHint { font-size: .59rem; }
+}
+
+@media (min-width: 1440px) {
+  .matchLayoutLive { grid-template-columns: minmax(0, 1fr) minmax(340px, 390px); }
+}
+
+@media (max-width: 1024px) {
+  .matchLayoutLive { grid-template-columns: minmax(0, 1fr); }
+  .matchLayoutLive > .chatPanel {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    width: 100%;
+    height: 30rem;
+    min-height: 22rem;
+    max-height: 34rem;
+  }
+}
+
+/* Editorial surface pass: let match choices and content lead, not layered effects. */
+.heroBand {
+  background: var(--color-warm-white);
+}
+
+.modeCardActive {
+  border-color: var(--color-blue);
+  background: var(--color-blue-pale);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-blue) 18%, transparent);
+}
+
+.panel {
+  box-shadow: var(--shadow-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modeCard:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+:global(:root[data-theme='dark']) .heroBand {
+  background: #0a1422;
+}
+
+:global(:root[data-theme='dark']) .modeCardActive {
+  border-color: #8db5f4;
+  background: #1b2c43;
+  box-shadow: inset 0 0 0 1px rgba(141, 181, 244, 0.2);
+}

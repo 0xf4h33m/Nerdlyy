@@ -2,16 +2,17 @@
 
 ## Product purpose
 
-Nerdlyy aims to be a browser-based AI teaching environment. Teacher, the robotic teacher, teaches through structured conversation, board content, visual explanations, and demonstrations inside a futuristic teaching room. The intended experience is broader than a chat interface, but the production application that joins those capabilities does not yet exist in this workspace.
+Nerdlyy is a browser-based learning platform built around NOVA, its robotic teacher. The Next.js application in `web/frontend/` provides account access, subject learning areas, the classroom, IDE, Arena, profiles, and administration. NOVA teaches through structured conversation, board content, visual explanations, and demonstrations in the 3D teaching room. A successful local production build verifies the application bundle; it does not by itself verify every live provider, account, or multiplayer workflow.
 
 ## Verified implementation map
 
-    Browser application (not yet established)
-      ├─ text / voice / renderer / board / Teacher engines (independently packaged)
-      └─ uses session-sync adapters (not yet wired to a production app)
+    Browser application: web/frontend/ (Next.js App Router)
+      ├─ subject learning, classroom, IDE, Arena, profiles, administration
+      └─ browser-safe UI and Supabase session client
 
-    Host backend (not yet established)
-      └─ imports @nerdlyy/brain in-process
+    Server-side application boundary: web/frontend/app/api/
+      ├─ authenticated routes and Supabase data access
+      └─ imports @nerdlyy/brain in-process where required
 
     @nerdlyy/brain (existing independent package)
       └─ emits validated text, teaching intent/strategy,
@@ -43,9 +44,9 @@ The existing white/futuristic teaching room is delivered as room.blend and nerdl
 
 ai-system/brain/ is an independently versioned TypeScript library, not a service. A host backend supplies authenticated principals, repository ports, configuration, providers, capability registry, logger, clock, and events. Brain owns intent/context/memory/strategy/decision and provider orchestration. Package version 0.5.0 validates turn-input v1 and BrainResponse v3, and can publish provisional streamed text events before the validated final response. Text, Voice, Renderer, Board, Teacher Animation, Session Sync, Room Controller, Learning, and the optional AI-system composer have independent package gates. A separate consumer smoke composes all nine engines using injected public APIs; no production host workflow exists yet. See the [AI-system architecture](../ai-system/docs/ARCHITECTURE.md) and [engine status](../ai-system/docs/ENGINE_COMPLETION_STATUS.md).
 
-## Not yet established
+## Remaining verification gaps
 
-There is no verified production web app, backend host, durable database adapter, or authentication boundary. The Learning Engine is implemented as an independent package, but its memory adapter is non-durable and no application assessment pipeline exists. Session Sync, Room Controller, and Learning have independent package implementations; the optional composition was exercised by a separate consumer, but no production application exists; no real-provider, voice, or end-to-end teaching workflow has been verified. The existing room lab is a development prototype, not a production application.
+The web application and Supabase integration exist in `web/frontend/`; this documentation does not claim that every production workflow has been end-to-end tested. Live model-provider behavior, physical microphone/browser combinations, complete voice-to-board teaching, authenticated multiplayer, and all admin operations still require targeted verification. The Learning Engine package has a non-durable memory adapter; application persistence is handled separately by the host database. The existing room lab remains a development prototype, not the production application.
 
 ## Core integration rule
 

@@ -201,6 +201,7 @@ export interface EditorApi {
   set(value: string): void;
   focus(): void;
   refresh(): void;
+  layout(): void;
   setFont(size: number): number;
   format(): { ok: boolean; reason?: string; changed?: boolean };
   caret(): { line: number; col: number };

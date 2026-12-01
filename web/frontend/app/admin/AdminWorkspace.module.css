@@ -1,0 +1,171 @@
+.workspace {
+  min-height: 100vh;
+  color: var(--color-text);
+  background: var(--color-background-body, var(--color-warm-white));
+  font-family: var(--font-family-body, var(--font-sans));
+}
+
+.workspace :global([data-astryx-theme]) {
+  color-scheme: light dark;
+}
+
+.topBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.brandMark {
+  display: grid;
+  width: 2.15rem;
+  height: 2.15rem;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+}
+
+.topBrand > span:last-child {
+  display: grid;
+  gap: .05rem;
+}
+
+.topBrand strong {
+  font-size: .83rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+
+.topBrand small {
+  color: var(--color-text-secondary);
+  font-size: .55rem;
+  font-weight: 750;
+  letter-spacing: .15em;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-width: 0;
+}
+
+.topEmail {
+  max-width: 15rem;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: .72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.siteLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.2rem;
+  padding: 0 .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-surface);
+  color: var(--color-heading);
+  font-size: .72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.siteLink:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+  transform: translateY(-1px);
+}
+
+.sideIdentity {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+  padding: .8rem .65rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.identityAvatar {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-blue-pale);
+  color: var(--color-heading);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.sideIdentity > span:last-child {
+  display: grid;
+  gap: .13rem;
+  min-width: 0;
+}
+
+.sideIdentity strong {
+  color: var(--color-heading);
+  font-size: .68rem;
+}
+
+.sideIdentity small {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: .61rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageFrame {
+  width: min(100%, 94rem);
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.pageContext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.2rem;
+  padding: 0 0 .85rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pageContext > div {
+  display: grid;
+  gap: .2rem;
+}
+
+.pageContext > div > span {
+  color: var(--color-text-secondary);
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.pageContext > div > strong {
+  color: var(--color-heading);
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .topActions { gap: .4rem; }
+  .topEmail { display: none; }
+  .siteLink { min-height: 2rem; padding-inline: .5rem; }
+  .pageContext { margin-bottom: .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siteLink { transition: none; }
+}

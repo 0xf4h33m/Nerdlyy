@@ -1,6 +1,7 @@
 .section {
   padding-block: var(--section-space);
   background: var(--surface-raised);
+  border-top: 1px solid var(--color-border);
 }
 
 .inner {
@@ -64,8 +65,17 @@
   letter-spacing: 0.12em;
 }
 
+.stepIllustration {
+  display: block;
+  width: min(100%, 10rem);
+  height: 7.25rem;
+  margin: 1rem 0 0.25rem;
+  object-fit: contain;
+  object-position: left center;
+}
+
 .stepTitle {
-  margin-top: 1.15rem;
+  margin-top: 0.5rem;
   color: var(--color-navy);
   font-size: 1.375rem;
   font-weight: 600;
@@ -97,7 +107,7 @@
   }
 
   .step {
-    padding: 1.5rem 0 1.5rem;
+    padding: 1.5rem 0;
   }
 
   .step + .step {
@@ -109,65 +119,9 @@
   .stepBody {
     max-width: 30rem;
   }
-}
 
-.step {
-  position: relative;
-  padding: 1.85rem 1.25rem 1.4rem 0;
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-  transition: background var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
-}
-.step:nth-child(2) .number { color: var(--color-sky-deep); }
-.step:nth-child(3) .number { color: var(--color-coral-deep); }
-.stepTitle { letter-spacing: -0.03em; }
-@media (hover: hover) and (pointer: fine) {
-  .step:hover { background: linear-gradient(180deg, rgba(141, 181, 244, 0.08), transparent 90%); transform: translateY(-3px); }
-  .step:nth-child(2):hover { background: linear-gradient(180deg, rgba(255, 107, 80, 0.07), transparent 90%); }
-}
-
-.section { position: relative; overflow: hidden; }
-.surfaceArt {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.12;
-  pointer-events: none;
-  user-select: none;
-}
-.inner { position: relative; z-index: 1; }
-.stepIllustration {
-  display: block;
-  width: min(100%, 10rem);
-  height: 7.25rem;
-  margin: 1rem 0 0.25rem;
-  object-fit: contain;
-  object-position: left center;
-}
-@media (max-width: 760px) {
-  .surfaceArt { opacity: 0.08; }
-  .stepIllustration { width: 8.25rem; height: 6rem; margin-top: 0.75rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .surfaceArt { opacity: 0.08; }
-}
-
-.section {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.84)),
-    var(--asset-banner-light);
-  background-position: center;
-  background-size: cover;
-}
-
-:global(html[data-theme='dark']) .section {
-  background-image:
-    linear-gradient(rgba(16, 30, 49, 0.9), rgba(16, 30, 49, 0.9)),
-    var(--asset-feature-dark);
-}
-
-:global(html[data-theme='dark']) .surfaceArt {
-  opacity: 0.1;
-  filter: brightness(0.65) saturate(0.55);
+  .stepIllustration {
+    width: 8.25rem;
+    height: 6rem;
+  }
 }

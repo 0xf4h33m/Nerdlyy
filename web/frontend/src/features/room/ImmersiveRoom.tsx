@@ -467,10 +467,12 @@ export function ImmersiveRoom() {
     pendingStreamTextRef.current = '';
   };
 
-  const handleBoardPageCountChange = useCallback((pageCount: number, writing: boolean) => {
+  const handleBoardPageCountChange = useCallback((pageCount: number) => {
     const safeCount = Math.max(1, pageCount);
     setBoardPageCount(safeCount);
-    setBoardPage((current) => writing ? safeCount - 1 : Math.min(current, safeCount - 1));
+    // Keep the learner on the page they are reading. New pages are available
+    // through the explicit Next control; streaming must never steal the page.
+    setBoardPage((current) => Math.min(current, safeCount - 1));
   }, []);
 
   const changeBoardPage = (nextPage: number) => {
@@ -539,7 +541,7 @@ export function ImmersiveRoom() {
       if (!activeSession) {
         const sessionsResponse = await fetch('/api/sessions', { cache: 'no-store', signal: abort.signal });
         const sessionsBody = await sessionsResponse.json() as { sessions?: Array<{ session_id: string; status: string }>; error?: string };
-        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson with NOVA.');
+        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson.');
         activeSession = sessionsBody.sessions?.find((item) => item.status === 'active')?.session_id ?? '';
         if (!activeSession) {
           const created = await fetch('/api/sessions', { method: 'POST', signal: abort.signal });
@@ -609,14 +611,17 @@ export function ImmersiveRoom() {
       // The stream callback assigns this value asynchronously; the cast preserves
       // the runtime guard while avoiding TypeScript's closure-mutation false negative.
       const completedResponse = completed as BrainResponse | null;
-      if (!completedResponse) throw new Error('The lesson ended before Teacher completed her explanation.');
+      if (!completedResponse) throw new Error('The lesson ended before NOVA completed the explanation.');
 
       recordStudyEvent('ai-ask');
       const finalText = completedResponse.response?.text ?? '';
       const finalVisuals = completedResponse.response?.presentation?.visuals ?? [];
       setAnswer(finalText);
       setVisuals(Array.isArray(finalVisuals) ? finalVisuals : []);
-      setStreamText('');
+      // Keep the streamed text as the board's source after completion. If the
+      // authoritative response contains a suffix omitted by the stream, append it
+      // without replacing the already-revealed prefix and restarting the animation.
+      setStreamText((current) => current + (finalText.startsWith(current) ? finalText.slice(current.length) : finalText));
       if (finalText && modeRef.current !== 'text') {
         speak(finalText);
       } else if (finalText) {
@@ -836,7 +841,7 @@ export function ImmersiveRoom() {
         loading="eager"
         src={roomModelSource}
         poster={studioAssets.roomPoster}
-        alt="Teacher stands inside the Nerdlyy teaching studio, facing the learner with the digital board behind her."
+        alt="NOVA, the robot teacher, stands in the Nerdlyy teaching studio facing the learner, with the digital board behind the robot."
         cameraTarget={cameraTarget}
         cameraOrbit={cameraOrbit}
         fieldOfView={pov.fov}
@@ -916,7 +921,7 @@ export function ImmersiveRoom() {
         <span className={styles.srOnly} role="status" aria-live="polite">{teacherAnimationStatus}</span>
         NERDLYY TEACHING STUDIO
         <span className={styles.divider} aria-hidden="true">/</span>
-        Teacher
+        NOVA
         <SoundToggle compact />
         {busy ? <span className={styles.srOnly} role="status">NOVA is preparing a lesson</span> : null}
       </div>

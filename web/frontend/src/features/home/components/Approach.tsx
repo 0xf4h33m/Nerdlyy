@@ -6,26 +6,25 @@ const steps = [
     number: '01',
     illustration: homeFeatureAssets.assistantChat,
     title: 'Ask',
-    body: 'Say what you are stuck on, in your own words. Teacher listens and replies in plain conversation.',
+    body: 'Say what you are stuck on, in your own words. NOVA listens and replies in plain conversation.',
   },
   {
     number: '02',
     illustration: homeFeatureAssets.assistantExplaining,
     title: 'See',
-    body: 'The board picks up the idea. Diagrams, steps, and worked examples appear as Teacher talks.',
+    body: 'The board picks up the idea. Diagrams, steps and worked examples appear as NOVA talks.',
   },
   {
     number: '03',
     illustration: homeFeatureAssets.assistantStepByStep,
     title: 'Stay',
-    body: 'If it has not landed, Teacher comes at it another way. When it has, the lesson moves on.',
+    body: 'If the idea has not landed, NOVA comes at it another way. Once it has, the lesson moves on.',
   },
 ];
 
 export function Approach() {
   return (
     <section id="approach" className={styles.section} aria-labelledby="approach-title">
-      <img className={styles.surfaceArt} src={homeFeatureAssets.sectionCurves} alt="" aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.head}>
           <div>
@@ -35,7 +34,7 @@ export function Approach() {
             </h2>
           </div>
           <p className={styles.intro}>
-            A lesson is a conversation, not a playlist. Teacher follows the question wherever it goes.
+            A lesson is a conversation, not a playlist. NOVA follows the question wherever it goes.
           </p>
         </div>
 
@@ -43,7 +42,14 @@ export function Approach() {
           {steps.map((step) => (
             <li key={step.number} className={styles.step}>
               <span className={styles.number}>{step.number}</span>
-              <img className={styles.stepIllustration} src={step.illustration} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              <img
+                className={styles.stepIllustration}
+                src={step.illustration}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
               <h3 className={styles.stepTitle}>{step.title}</h3>
               <p className={styles.stepBody}>{step.body}</p>
             </li>

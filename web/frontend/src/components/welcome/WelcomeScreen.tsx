@@ -143,12 +143,6 @@ export function WelcomeScreen() {
       aria-describedby="welcome-lede"
       tabIndex={-1}
     >
-      <div className={styles.ambient} aria-hidden="true">
-        <span className={cx(styles.ambientGlow, styles.glowOne)} />
-        <span className={cx(styles.ambientGlow, styles.glowTwo)} />
-        <span className={styles.ambientGrid} />
-      </div>
-
       <header className={styles.topbar}>
         <div className={styles.logo} aria-label="Nerdlyy">
           <img
@@ -179,35 +173,10 @@ export function WelcomeScreen() {
 
       <div className={styles.stage}>
         <div className={styles.content}>
-          <div className={styles.visualSpacer} aria-hidden="true">
-            <div className={styles.orbitSystem}>
-              <span className={cx(styles.orbit, styles.orbitOuter)} />
-              <span className={cx(styles.orbit, styles.orbitMiddle)} />
-              <span className={cx(styles.orbit, styles.orbitInner)} />
-              <span className={cx(styles.orbitDot, styles.dotOne)} />
-              <span className={cx(styles.orbitDot, styles.dotTwo)} />
-              <span className={cx(styles.orbitDot, styles.dotThree)} />
-              <span className={styles.coreAura} />
-              <span className={styles.core}>
-                <img className={styles.coreMark} src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="96" height="96" decoding="async" />
-                <span className={styles.coreShine} />
-              </span>
-              <span className={cx(styles.floatLabel, styles.labelPhysics)}><i />Physics</span>
-              <span className={cx(styles.floatLabel, styles.labelMaths)}><i />Maths</span>
-              <span className={cx(styles.floatLabel, styles.labelCode)}><i />Computer science</span>
-              <span className={cx(styles.spark, styles.sparkOne)} />
-              <span className={cx(styles.spark, styles.sparkTwo)} />
-              <span className={cx(styles.spark, styles.sparkThree)} />
-              <span className={cx(styles.spark, styles.sparkFour)} />
-            </div>
-          </div>
-          <p className={styles.kicker}><span className={styles.kickerDot} /> A WORLD BUILT AROUND CURIOSITY</p>
-          <h1 id="welcome-title" className={styles.title}>
-            <span className={styles.titleLine}>Ideas are</span>
-            <span className={styles.titleLine}><span className={styles.titleAccent}>just the beginning.</span></span>
-          </h1>
+          <img className={styles.coreMark} src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="96" height="96" decoding="async" />
+          <h1 id="welcome-title" className={styles.title}>Learn physics, maths and computer science with NOVA</h1>
           <p id="welcome-lede" className={styles.lede}>
-            Learn something new. Try it for yourself. Make something real. Find your people along the way.
+            Ask questions in the 3D classroom, work through labs and practice problems, and keep track of your progress.
           </p>
           <div className={styles.actions}>
             <Button

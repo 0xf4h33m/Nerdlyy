@@ -229,7 +229,7 @@ export function PathsPage() {
     return <section className={styles.page}>
       <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY PATHS</span></div>
       <header className={styles.pathHero}>
-        <div><span className={styles.eyebrow}><Route size={14} /> PERSONAL LEARNING JOURNEY</span><h1>{path.title}</h1><p>{path.goal}</p></div>
+        <div><span className={styles.eyebrow}><Route size={14} /> LEARNING PATH</span><h1>{path.title}</h1><p>{path.goal}</p></div>
         {path.status === 'completed' && <span className={styles.completedBadge}><Trophy size={15} /> Goal verified</span>}
         {path.status !== 'assessment' && path.status !== 'completed' && <div className={styles.pathActions}><button className={styles.secondaryButton} onClick={() => { setGoalDraft(path.goal); setTargetDraft(path.target_level); setWeeklyDraft(path.weekly_minutes); setPaceDraft(path.pace); setEditingGoal(true); }}>Edit goal</button><button className={styles.secondaryButton} onClick={reviseRoadmap} disabled={revising}>{revising ? <LoaderCircle className={styles.spin} /> : <Sparkles size={15} />} Revise roadmap</button><button className={styles.secondaryButton} onClick={changeStatus} disabled={submitting}>{path.status === 'paused' ? <Play size={15} /> : <Pause size={15} />}{path.status === 'paused' ? 'Resume path' : 'Pause path'}</button></div>}
       </header>

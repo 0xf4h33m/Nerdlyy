@@ -1,62 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check } from 'lucide-react';
-import type { User } from '@supabase/supabase-js';
-import { brandAssets, welcomeAssets } from '../../assets/assetRegistry';
+import { brandAssets } from '../../assets/assetRegistry';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { safeNextPath } from '../../lib/auth/redirect';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
-import { cx } from '../../lib/cx';
 import styles from './AuthComplete.module.css';
 
-type Phase = 'in' | 'leaving';
 type VerifyOutcome =
-  | { status: 'user'; name: string; avatarUrl: string }
+  | { status: 'user' }
   | { status: 'anonymous'; code?: string }
   | { status: 'unknown' };
 
-// Keep the signed-in moment on screen long enough for the full reveal to land.
-// The portrait, confirmation mark and copy animate for ~1.3s; 2.6s gives the
-// learner a calm beat to register success before the route transition begins.
-const MIN_PLAY_MS = 2600;
-const REDUCED_PLAY_MS = 420;
-const EXIT_MS = 480;
-const REDUCED_EXIT_MS = 100;
 const VERIFY_TIMEOUT_MS = 8000;
-
-function firstNameFrom(user: User): string {
-  const metadata = user.user_metadata ?? {};
-  const candidates = [metadata.full_name, metadata.name, metadata.display_name, metadata.given_name];
-  const chosen = candidates.find(
-    (value): value is string => typeof value === 'string' && value.trim().length > 0,
-  );
-  const source = chosen?.trim() || user.email?.split('@')[0] || '';
-  const cleaned = source.replace(/[._-]+/g, ' ').trim();
-  const first = cleaned.split(/\s+/)[0] ?? '';
-  if (!first) return '';
-  return first.charAt(0).toUpperCase() + first.slice(1);
-}
-
-function avatarFrom(user: User): string {
-  const metadata = user.user_metadata ?? {};
-  const candidate = metadata.avatar_url ?? metadata.picture;
-  if (typeof candidate !== 'string') return '';
-  try {
-    const parsed = new URL(candidate);
-    return parsed.protocol === 'https:' ? parsed.toString() : '';
-  } catch {
-    return '';
-  }
-}
-
-function destinationCopy(path: string): string {
-  if (path.startsWith('/profile')) return 'Opening your learner profile.';
-  if (path.startsWith('/dashboard')) return 'Opening your learning space.';
-  if (path.startsWith('/room')) return 'Stepping into the teaching studio.';
-  return 'Taking you to the Nerdlyy home page.';
-}
 
 async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
   try {
@@ -84,7 +41,7 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
         });
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
         if (!error && data.user) {
-          return { status: 'user', name: firstNameFrom(data.user), avatarUrl: avatarFrom(data.user) };
+          return { status: 'user' };
         }
         return { status: 'anonymous', code: 'oauth-callback-failed' };
       }
@@ -93,11 +50,7 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
     // Fast path: @supabase/ssr stores the verified session in cookies after the server callback.
     const { data: sessionData } = await supabase.auth.getSession();
     if (sessionData.session?.user) {
-      return {
-        status: 'user',
-        name: firstNameFrom(sessionData.session.user),
-        avatarUrl: avatarFrom(sessionData.session.user),
-      };
+      return { status: 'user' };
     }
 
     let timeoutId: number | null = null;
@@ -114,7 +67,7 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
     if (timeoutId !== null) window.clearTimeout(timeoutId);
     if (result === null) return { status: 'unknown' };
     if (result.user) {
-      return { status: 'user', name: firstNameFrom(result.user), avatarUrl: avatarFrom(result.user) };
+      return { status: 'user' };
     }
 
     if (hashMode) {
@@ -137,45 +90,13 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
 }
 
 export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: string }) {
-  const [phase, setPhase] = useState<Phase>('in');
-  const [name, setName] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
-  const [avatarFailed, setAvatarFailed] = useState(false);
-  const [statusText, setStatusText] = useState('Checking your session');
-  const resolvedTarget = useMemo(
-    () => safeNextPath(nextPath, undefined, '/'),
-    [nextPath],
-  );
   const router = useRouter();
-  const destination = useRef('/');
-  const leaving = useRef(false);
-  const playTimer = useRef<number | null>(null);
-  const exitTimer = useRef<number | null>(null);
 
   useLockBodyScroll(true);
-
-  const leave = useCallback(
-    (delay: number) => {
-      if (leaving.current) return;
-      leaving.current = true;
-      setPhase('leaving');
-      exitTimer.current = window.setTimeout(() => {
-        router.replace(destination.current);
-        router.refresh();
-      }, delay);
-    },
-    [router],
-  );
 
   useEffect(() => {
     let active = true;
     const safeTarget = safeNextPath(nextPath, window.location.origin, '/');
-    destination.current = safeTarget;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const minimumPlay = reducedMotion ? REDUCED_PLAY_MS : MIN_PLAY_MS;
-    const exitDelay = reducedMotion ? REDUCED_EXIT_MS : EXIT_MS;
-    const startedAt = performance.now();
 
     void (async () => {
       const outcome = await verifySession(mode === 'hash');
@@ -192,47 +113,18 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
         return;
       }
 
-      if (outcome.status === 'user') {
-        setName(outcome.name);
-        setAvatarUrl(outcome.avatarUrl);
-        setStatusText('Preparing your learning space');
-      } else {
-        setStatusText('Finishing sign-in');
-      }
-
-      const remaining = Math.max(0, minimumPlay - (performance.now() - startedAt));
-      playTimer.current = window.setTimeout(() => {
-        if (active) leave(exitDelay);
-      }, remaining);
+      router.replace(safeTarget);
+      router.refresh();
     })();
 
     return () => {
       active = false;
-      if (playTimer.current !== null) window.clearTimeout(playTimer.current);
-      if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
     };
-  }, [leave, mode, nextPath, router]);
-
-  const skip = () => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    leave(reducedMotion ? REDUCED_EXIT_MS : EXIT_MS);
-  };
+  }, [mode, nextPath, router]);
 
   return (
-    <div
-      className={cx(styles.page, phase === 'leaving' && styles.leaving)}
-      aria-label="Signing you in"
-      aria-busy={phase === 'in'}
-    >
-      <div
-        className={styles.backdrop}
-        style={{ backgroundImage: `url(${welcomeAssets.backdrop.src})` }}
-        aria-hidden="true"
-      />
-      <span className={styles.orbCoral} aria-hidden="true" />
-      <span className={styles.orbSky} aria-hidden="true" />
-
-      <section className={styles.stage}>
+    <div className={styles.page} role="status" aria-live="polite" aria-busy="true">
+      <div className={styles.stage}>
         <div className={styles.logo} aria-label="Nerdlyy">
           <img
             className={styles.logoLight}
@@ -251,62 +143,9 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
             decoding="async"
           />
         </div>
-
-        <div className={styles.portrait}>
-          <img
-            className={styles.halo}
-            src={welcomeAssets.halo.src}
-            alt=""
-            width={welcomeAssets.halo.width}
-            height={welcomeAssets.halo.height}
-            decoding="async"
-          />
-          <span className={styles.ring} aria-hidden="true" />
-          <span className={styles.avatar} aria-hidden="true">
-            {avatarUrl && !avatarFailed ? (
-              <img
-                className={styles.avatarImage}
-                src={avatarUrl}
-                alt=""
-                referrerPolicy="no-referrer"
-                onError={() => setAvatarFailed(true)}
-              />
-            ) : name ? (
-              <span className={styles.initial}>{name.charAt(0)}</span>
-            ) : (
-              <span className={styles.avatarDot} />
-            )}
-          </span>
-          <span className={styles.check} aria-hidden="true">
-            <Check />
-          </span>
-        </div>
-
-        <p className={styles.kicker}>{name ? 'Welcome back' : 'You’re in'}</p>
-        <h1 className={styles.title}>
-          {name ? (
-            <>
-              Hi, <span className={styles.accent}>{name}</span>.
-            </>
-          ) : (
-            <>
-              You’re <span className={styles.accent}>all set</span>.
-            </>
-          )}
-        </h1>
-        <p className={styles.lede}>{destinationCopy(resolvedTarget)}</p>
-
-        <div className={styles.progress}>
-          <span className={styles.bar} aria-hidden="true" />
-          <span className={styles.status} role="status" aria-live="polite">
-            {statusText}
-          </span>
-        </div>
-
-        <button type="button" className={styles.skip} onClick={skip}>
-          Continue now
-        </button>
-      </section>
+        <h1 className={styles.title}>Signing you in</h1>
+        <p className={styles.lede}>Checking your session.</p>
+      </div>
     </div>
   );
 }

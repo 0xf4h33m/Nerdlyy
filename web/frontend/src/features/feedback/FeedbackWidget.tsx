@@ -96,12 +96,16 @@ export function FeedbackWidget() {
                 isLabelHidden
                 options={['No reply needed', 'Email', 'Phone / WhatsApp', 'Instagram', 'Discord', 'Other']}
                 value={contactMethod || 'No reply needed'}
-                onChange={(value) => setContactMethod(value === 'No reply needed' ? '' : value)}
+                onChange={(value) => {
+                  const nextMethod = value === 'No reply needed' ? '' : value;
+                  setContactMethod(nextMethod);
+                  if (!nextMethod) setContactValue('');
+                }}
                 width="100%"
                 controlClassName={styles.contactMethod}
                 size="md"
               />
-              <TextInput
+              {contactMethod && <TextInput
                 id="feedback-contact-value"
                 label="Contact detail"
                 isLabelHidden
@@ -113,8 +117,9 @@ export function FeedbackWidget() {
                 width="100%"
                 controlClassName={styles.contactValue}
                 autoComplete="off"
-              />
+              />}
             </div>
+            {!contactMethod && <p className={styles.contactHint}>No reply needed — you can send feedback without sharing contact details.</p>}
             {notice && <p className={notice.ok ? styles.success : styles.error} role="status">{notice.text}</p>}
             <footer className={styles.footer}><span>{message.length}/4000</span><AstryxButton type="button" variant="primary" size="md" label={busy ? 'Sending feedback' : 'Send feedback'} icon={<Send size={15} />} isLoading={busy} isDisabled={busy || message.trim().length < 10} onClick={() => void submit()}>{busy ? 'Sending…' : 'Send feedback'}</AstryxButton></footer>
       </Dialog>

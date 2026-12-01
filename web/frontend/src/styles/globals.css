@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import '@astryxdesign/theme-neutral/fonts.css';
 @import './fonts.css';
 /* Astryx component styles only. We intentionally keep Nerdlyy's existing reset
    and global CSS so this library cannot replace the site's visual foundation. */
@@ -29,7 +30,7 @@ body {
   margin: 0;
   min-width: 320px;
   background-color: var(--color-warm-white);
-  background-image: var(--gradient-brand-wash);
+  background-image: none;
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -57,11 +58,15 @@ blockquote {
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading, var(--font-sans));
   font-weight: 650;
   line-height: var(--leading-heading);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.032em;
   text-wrap: balance;
+  font-kerning: normal;
 }
 
 ul,
@@ -82,7 +87,10 @@ button,
 input,
 textarea,
 select {
-  font: inherit;
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
   color: inherit;
 }
 

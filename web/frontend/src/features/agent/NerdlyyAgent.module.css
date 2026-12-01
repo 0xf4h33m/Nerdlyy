@@ -587,3 +587,28 @@
   .messageTools { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .historyPanel { animation: none; } }
+
+/* Keep the Agent launcher and disabled notice anchored at the viewport's bottom-right. */
+.launcher,
+.disabledLauncher {
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  left: auto;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+.panel {
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  left: auto;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 600px) {
+  .launcher,
+  .disabledLauncher {
+    right: calc(.75rem + env(safe-area-inset-right, 0px));
+    left: auto;
+    bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  .panel {
+    inset: auto .5rem calc(.75rem + env(safe-area-inset-bottom, 0px)) .5rem;
+    width: auto;
+  }
+}

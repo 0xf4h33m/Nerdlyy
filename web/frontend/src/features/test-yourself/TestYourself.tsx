@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, ArrowLeft, ArrowRight, BookOpenCheck, BrainCircuit, CheckCircle2,
+  Activity, ArrowLeft, ArrowRight, BookOpenCheck, BrainCircuit,
   ChevronLeft, ChevronRight, CircleHelp, Clock3, FileCheck2, Flame,
   LoaderCircle, LockKeyhole, Play, RotateCcw, Save, ShieldCheck, Sparkles,
-  Target, Timer, Trophy,
+  Timer, Trophy,
 } from 'lucide-react';
 import styles from './TestYourself.module.css';
 
@@ -30,9 +30,9 @@ const typeLabels: Record<string, string> = {
 const modules = [
   { id: 'ai', title: 'AI Practice Generator', description: 'Build a focused exam around any subject, chapter or custom topic.', icon: BrainCircuit, accent: 'blue' },
   { id: 'verified', title: 'Verified Tests', description: 'Practice from administrator-reviewed question banks only.', icon: ShieldCheck, accent: 'orange' },
-  { id: 'quick', title: 'Quick Quiz', description: 'A short objective quiz when you have a few spare minutes.', icon: Flame, accent: 'gold' },
-  { id: 'results', title: 'My Results', description: 'Review every attempt, answer and explanation.', icon: Trophy, accent: 'violet' },
-  { id: 'analytics', title: 'Performance Analytics', description: 'See your progress, accuracy and topics to revisit.', icon: Activity, accent: 'mint' },
+  { id: 'quick', title: 'Quick Quiz', description: 'A short objective quiz when you have a few spare minutes.', icon: Flame, accent: 'blue' },
+  { id: 'results', title: 'My Results', description: 'Review every attempt, answer and explanation.', icon: Trophy, accent: 'blue' },
+  { id: 'analytics', title: 'Performance Analytics', description: 'See your progress, accuracy and topics to revisit.', icon: Activity, accent: 'blue' },
 ];
 
 export function TestYourself() {
@@ -353,12 +353,12 @@ export function TestYourself() {
     <section className={styles.page}>
       <div className={styles.content}>
         <header className={styles.hero}>
-          <div className={styles.heroCopy}><span className={styles.eyebrow}><span className={styles.liveDot} /> YOUR PERSONAL EXAM SPACE</span>
-            <h1>Know what you know.<br /><em>Master what’s next.</em></h1>
-            <p>Practice with purpose, test your understanding and turn every result into your next step forward.</p>
-            <div className={styles.heroActions}><button className={styles.primaryButton} onClick={() => startModule('ai')}><Sparkles size={17} /> Build an AI practice test</button><button className={styles.secondaryButton} onClick={() => startModule('verified')}><ShieldCheck size={17} /> Browse verified tests</button></div>
+          <div className={styles.heroCopy}>
+            <span className={styles.eyebrow}>TEST YOURSELF</span>
+            <h1>Test what you know.</h1>
+            <p>Create a practice test, take a verified assessment, or review your previous results.</p>
+            <div className={styles.heroActions}><button className={styles.primaryButton} onClick={() => startModule('ai')}><Sparkles size={17} /> Create a practice test</button><button className={styles.secondaryButton} onClick={() => startModule('verified')}><ShieldCheck size={17} /> Browse verified tests</button></div>
           </div>
-          <div className={styles.heroArt}><div className={styles.artOrb}><Target size={58} strokeWidth={1.3} /></div><span className={styles.artChip}><CheckCircle2 size={14} /> Track your progress</span><span className={styles.artNumber}>01<span> / 05</span></span></div>
         </header>
 
         <section className={styles.moduleGrid} aria-label="Test Yourself modules">
@@ -372,7 +372,7 @@ export function TestYourself() {
 
         {(activeModule === 'ai' || activeModule === 'verified' || activeModule === 'quick') && (
           <section className={styles.builder}>
-            <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>{activeModule === 'ai' ? 'PERSONALIZED BY NOVA’S AI ENGINE' : activeModule === 'verified' ? 'CURATED QUESTION BANK' : 'A LITTLE PRACTICE GOES A LONG WAY'}</span><h2>{activeModule === 'ai' ? 'Create your practice test' : activeModule === 'verified' ? 'Choose a verified test' : 'Start a quick quiz'}</h2><p>{activeModule === 'verified' ? 'Only approved questions from Nerdlyy’s curated bank are used. If there are not enough questions, we will tell you.' : activeModule === 'quick' ? 'Pick a topic and jump into objective questions.' : 'Choose exactly what you want to practice. Custom subjects and topics are welcome.'}</p></div><span className={styles.modePill}>{activeModule === 'ai' ? 'AI PRACTICE' : activeModule === 'verified' ? 'VERIFIED' : 'QUICK QUIZ'}</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>{activeModule === 'ai' ? 'PERSONALIZED BY NOVA’S AI ENGINE' : activeModule === 'verified' ? 'CURATED QUESTION BANK' : 'QUICK QUIZ'}</span><h2>{activeModule === 'ai' ? 'Create your practice test' : activeModule === 'verified' ? 'Choose a verified test' : 'Start a quick quiz'}</h2><p>{activeModule === 'verified' ? 'Only approved questions from Nerdlyy’s curated bank are used. If there are not enough questions, we will tell you.' : activeModule === 'quick' ? 'Pick a topic and jump into objective questions.' : 'Choose exactly what you want to practice. Custom subjects and topics are welcome.'}</p></div><span className={styles.modePill}>{activeModule === 'ai' ? 'AI PRACTICE' : activeModule === 'verified' ? 'VERIFIED' : 'QUICK QUIZ'}</span></div>
             <label className={styles.field}><span>Search catalog</span><input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder="Search subjects, chapters and topics…" /></label>
             {!loading && subjects.length === 0 ? <p className={styles.empty}>No subjects are currently published. Enter a custom subject for AI practice or ask an administrator to expand the catalog.</p> : null}
             <div className={styles.formGrid}>
@@ -398,7 +398,7 @@ export function TestYourself() {
           <section className={styles.builder}>
             <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>{activeModule === 'results' ? 'YOUR EXAM HISTORY' : 'LEARNING INSIGHTS'}</span><h2>{activeModule === 'results' ? 'My results' : 'Performance analytics'}</h2><p>Your examination history is private to your account.</p></div><button className={styles.secondaryButton} onClick={() => void load()}><RotateCcw size={15} /> Refresh</button></div>
             <div className={styles.metricGrid}>
-              {[['Tests attempted', analytics?.attempted ?? 0], ['Average score', `${analytics?.averageScore ?? 0}%`], ['Highest score', `${analytics?.highestScore ?? 0}%`], ['Accuracy', `${analytics?.accuracy ?? 0}%`]].map(([label, value]) => <div className={styles.metric} key={String(label)}><span>{label}</span><strong>{value}</strong></div>)}
+              {[['Tests attempted', analytics?.attempted ?? '—'], ['Average score', analytics ? `${analytics.averageScore}%` : '—'], ['Highest score', analytics ? `${analytics.highestScore}%` : '—'], ['Accuracy', analytics ? `${analytics.accuracy}%` : '—']].map(([label, value]) => <div className={styles.metric} key={String(label)}><span>{label}</span><strong>{value}</strong></div>)}
             </div>
             {activeModule === 'analytics' ? <div className={styles.performance}>
               {analytics?.subjectPerformance.length ? <><h3>Subject performance</h3>{analytics.subjectPerformance.map((item) => <div key={item.subject}><span>{item.subject}<small>{item.attempted} tests</small></span><strong>{item.score}%</strong><div><i style={{ width: `${item.score}%` }} /></div></div>)}</> : null}

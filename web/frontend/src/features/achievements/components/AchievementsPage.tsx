@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Award, BookOpen, BookCopy, Layers, Flame, FlaskConical, GraduationCap,
-  Lightbulb, Medal, Sparkles, Star, Target, Trophy, Wrench, Zap,
+  Lightbulb, Medal, Sparkles, Star, Target, Wrench, Zap,
 } from 'lucide-react';
 import {
   ACHIEVEMENT_DEFINITIONS,
@@ -92,31 +92,28 @@ export function AchievementsPage() {
       <div className={styles.container}>
         <header className={styles.hero}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>Your learning milestones</p>
-            <h1>Every step <span>counts.</span></h1>
-            <p>Build knowledge one lesson, experiment and challenge at a time. Your progress is saved on this device and syncs to your account when you are signed in.</p>
+            <h1>Achievements</h1>
+            <p>Progress is saved on this device and syncs to your account when you are signed in.</p>
           </div>
-          <div className={styles.heroMark} aria-hidden="true"><Trophy size={42} strokeWidth={1.35} /><span>{unlockedCount}/{ACHIEVEMENT_DEFINITIONS.length}</span><small>UNLOCKED</small></div>
         </header>
 
         {recentUnlocked.length > 0 ? (
           <div className={styles.unlockNotice} role="status">
-            <Sparkles size={18} />
             <div><strong>Achievement unlocked</strong><span>{recentUnlocked.map((item) => item.name).join(' · ')}</span></div>
             <button type="button" onClick={() => setUnlockedNotice([])} aria-label="Dismiss achievement notification">×</button>
           </div>
         ) : null}
 
         <section className={styles.stats} aria-label="Learning statistics">
-          <article className={styles.stat}><span className={styles.statIcon}><Zap size={18} /></span><span>Experience points</span><strong>{xp.toLocaleString()}</strong><small>XP earned</small></article>
-          <article className={styles.stat}><span className={styles.statIcon}><BookOpen size={18} /></span><span>Lessons studied</span><strong>{lessonsDone}</strong><small>Across all three subjects</small></article>
-          <article className={styles.stat}><span className={styles.statIcon}><FlaskConical size={18} /></span><span>Experiments</span><strong>{labsDone}</strong><small>Completed Physics labs</small></article>
-          <article className={styles.stat}><span className={styles.statIcon}><Flame size={18} /></span><span>Study streak</span><strong>{Number(progress.streak?.current) || 0} days</strong><small>Best: {Number(progress.streak?.best) || 0} days</small></article>
+          <article className={styles.stat}><span>Experience points</span><strong>{xp.toLocaleString()}</strong></article>
+          <article className={styles.stat}><span>Lessons studied</span><strong>{lessonsDone}</strong></article>
+          <article className={styles.stat}><span>Labs completed</span><strong>{labsDone}</strong></article>
+          <article className={styles.stat}><span>Study streak</span><strong>{Number(progress.streak?.current) || 0} days</strong><small>Best: {Number(progress.streak?.best) || 0} days</small></article>
         </section>
 
         <section className={styles.levelCard} aria-labelledby="level-title">
           <div className={styles.levelTop}>
-            <div><p className={styles.eyebrow}>Your current level</p><h2 id="level-title">{level.name}</h2></div>
+            <div><h2 id="level-title">{level.name}</h2></div>
             <span className={styles.levelNumber}>LEVEL {levelIndex + 1}</span>
           </div>
           <div className={styles.progressTrack} role="progressbar" aria-label="Progress to next level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(levelProgress)}><span style={{ width: levelProgress + '%' }} /></div>
@@ -127,7 +124,7 @@ export function AchievementsPage() {
         </section>
 
         <section className={styles.heatCard} aria-labelledby="activity-title">
-          <div className={styles.sectionHead}><div><p className={styles.eyebrow}>Consistency</p><h2 id="activity-title">Your study activity</h2></div><span>Last 28 days</span></div>
+          <div className={styles.sectionHead}><div><h2 id="activity-title">Your study activity</h2></div><span>Last 28 days</span></div>
           <div className={styles.heatGrid}>
             {heat.map((day) => <span key={day.date} className={styles['heat' + day.level]} title={day.date + ': ' + day.count + ' study actions'} aria-label={day.date + ': ' + day.count + ' study actions'} />)}
           </div>
@@ -135,7 +132,7 @@ export function AchievementsPage() {
         </section>
 
         <section className={styles.achievementSection} aria-labelledby="badges-title">
-          <div className={styles.sectionHead}><div><p className={styles.eyebrow}>Milestone collection</p><h2 id="badges-title">Achievements</h2></div><span>{unlockedCount} of {ACHIEVEMENT_DEFINITIONS.length} unlocked</span></div>
+          <div className={styles.sectionHead}><div><h2 id="badges-title">Achievements</h2></div><span>{unlockedCount} of {ACHIEVEMENT_DEFINITIONS.length} unlocked</span></div>
           <div className={styles.badgeGrid}>
             {ACHIEVEMENT_DEFINITIONS.map((achievement) => {
               const unlockedAt = awards[achievement.id];
@@ -148,7 +145,7 @@ export function AchievementsPage() {
                     <span className={styles.badgeCategory}>{achievement.category}</span>
                     <h3>{achievement.name}</h3>
                     <p>{achievement.description}</p>
-                    <small>{unlocked ? 'Unlocked ' + new Date(unlockedAt).toLocaleDateString() : 'Locked · Keep learning'}</small>
+                    <small>{unlocked ? 'Unlocked ' + new Date(unlockedAt).toLocaleDateString() : 'Locked'}</small>
                   </div>
                   {unlocked ? <Award className={styles.badgeCheck} size={17} /> : null}
                 </article>
@@ -159,18 +156,18 @@ export function AchievementsPage() {
 
         <section className={styles.bottomGrid}>
           <div className={styles.recentCard}>
-            <div className={styles.sectionHead}><div><p className={styles.eyebrow}>Your activity</p><h2>Recent XP</h2></div></div>
+            <div className={styles.sectionHead}><div><h2>Recent XP</h2></div></div>
             {recentXp.length ? (
               <div className={styles.xpList}>
                 {recentXp.map((item, index) => <div key={String(item.at) + ':' + index}><span>{item.reason}</span><strong>+{item.n} XP</strong></div>)}
               </div>
-            ) : <p className={styles.empty}>Your XP history will appear here as you study lessons, complete labs and practise.</p>}
+            ) : <p className={styles.empty}>No XP earned yet.</p>}
           </div>
           <div className={styles.nextCard}>
-            <div className={styles.sectionHead}><div><p className={styles.eyebrow}>Keep going</p><h2>Choose your next step</h2></div></div>
-            <Link href="/subjects"><BookCopy size={17} /> Explore your subjects <span>→</span></Link>
-            <Link href="/physics/labs"><FlaskConical size={17} /> Try a Physics experiment <span>→</span></Link>
-            <Link href="/computer/labs"><GraduationCap size={17} /> Solve a coding challenge <span>→</span></Link>
+            <div className={styles.sectionHead}><div><h2>Next</h2></div></div>
+            <Link href="/subjects">Subjects <span>→</span></Link>
+            <Link href="/physics/labs">Physics labs <span>→</span></Link>
+            <Link href="/computer/labs">Computer science labs <span>→</span></Link>
           </div>
         </section>
       </div>

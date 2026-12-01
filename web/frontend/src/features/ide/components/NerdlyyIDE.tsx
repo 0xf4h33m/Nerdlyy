@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom';
 import {
   CheckCircle2,
+  Copy,
   Download,
   Ellipsis,
   Expand,
@@ -317,6 +318,7 @@ export function NerdlyyIDE({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const terminalCommandRef = useRef<HTMLInputElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const fallbackFullscreenRef = useRef(false);
   const [shellElement, setShellElement] = useState<HTMLDivElement | null>(null);
   const setShellNode = useCallback((node: HTMLDivElement | null) => {
     shellRef.current = node;
@@ -382,8 +384,15 @@ export function NerdlyyIDE({
 
   useEffect(() => {
     const syncFullscreen = () => {
-      setIsFullscreen(document.fullscreenElement === shellRef.current || (!document.fullscreenElement && shellRef.current?.classList.contains(styles.ideShellFullscreen) === true));
-      window.requestAnimationFrame(() => editorRef.current?.refresh());
+      const shell = shellRef.current;
+      const nativeFullscreen = Boolean(shell && document.fullscreenElement === shell);
+      setIsFullscreen(nativeFullscreen || (!document.fullscreenElement && fallbackFullscreenRef.current));
+      // Let the browser commit its fullscreen viewport dimensions before the
+      // editor measures its layers. This is a cheap layout sync, not a full
+      // syntax-highlight/render pass.
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => editorRef.current?.layout());
+      });
     };
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
@@ -1131,18 +1140,22 @@ export function NerdlyyIDE({
     }
 
     if (isFullscreen && !document.fullscreenElement) {
+      fallbackFullscreenRef.current = false;
       setIsFullscreen(false);
+      window.requestAnimationFrame(() => editorRef.current?.layout());
       return;
     }
 
     if (typeof shell.requestFullscreen === 'function') {
       try {
+        fallbackFullscreenRef.current = false;
         await shell.requestFullscreen({ navigationUI: 'hide' });
         return;
       } catch {
         // Embedded browsers and restrictive contexts may reject fullscreen.
       }
     }
+    fallbackFullscreenRef.current = true;
     setIsFullscreen(true);
   }, [isFullscreen]);
 
@@ -1181,6 +1194,12 @@ export function NerdlyyIDE({
       if (event.key === 'Escape' && paletteOpen) {
         event.preventDefault();
         setPaletteOpen(false);
+        return;
+      }
+      if (event.key === 'Escape' && fallbackFullscreenRef.current) {
+        fallbackFullscreenRef.current = false;
+        setIsFullscreen(false);
+        window.requestAnimationFrame(() => editorRef.current?.layout());
         return;
       }
       const modifier = event.metaKey || event.ctrlKey;
@@ -1533,7 +1552,7 @@ export function NerdlyyIDE({
                             title={`Close ${tabFile.name}`}
                             onClick={() => handleCloseTab(tabFile.id)}
                           >
-                            ×
+                            <X size={13} aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -1602,7 +1621,7 @@ export function NerdlyyIDE({
                         >
                           {files.map((file) => <option key={file.id} value={file.id}>{file.name}</option>)}
                         </select>
-                        <button type="button" onClick={() => setSplitOpen(false)} aria-label="Close split editor">×</button>
+                        <button type="button" onClick={() => setSplitOpen(false)} aria-label="Close split editor" title="Close split editor"><X size={14} aria-hidden="true" /></button>
                       </div>
                       <CodeEditor
                         key={`split-${splitFile.id}`}
@@ -1698,7 +1717,8 @@ export function NerdlyyIDE({
                     title="Copy terminal output"
                     aria-label="Copy terminal output"
                   >
-                    Copy
+                    <Copy size={13} aria-hidden="true" />
+                    <span>Copy</span>
                   </button>
                   <button
                     type="button"
@@ -1707,7 +1727,8 @@ export function NerdlyyIDE({
                     title="Clear terminal output"
                     aria-label="Clear terminal output"
                   >
-                    Clear
+                    <Trash2 size={13} aria-hidden="true" />
+                    <span>Clear</span>
                   </button>
                 </div>
               </div>
@@ -1840,7 +1861,7 @@ export function NerdlyyIDE({
                     autoComplete="off"
                     spellCheck={false}
                   />
-                  <Button type="submit" size="md">Send</Button>
+                  <Button type="submit" size="md" icon={<Send aria-hidden="true" />}>Send</Button>
                   <Button type="button" size="md" variant="ghost" icon={<XCircle aria-hidden="true" />} onClick={handleInputCancel}>
                     Cancel
                   </Button>
@@ -1860,7 +1881,7 @@ export function NerdlyyIDE({
                     autoComplete="off"
                     spellCheck={false}
                   />
-                  <Button type="submit" size="md" variant="secondary">Execute</Button>
+                  <Button type="submit" size="md" variant="secondary" icon={<Play aria-hidden="true" />}>Execute</Button>
                 </form>
               )}
             </section>}

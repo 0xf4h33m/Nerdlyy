@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import '@fontsource-variable/inter';
 import '@nerdlyy/board/styles.css';
 import '../src/styles/globals.css';
 import { SiteLayout } from '../src/components/layout/SiteLayout';
