@@ -39,7 +39,7 @@ async function api<T>(method: 'GET' | 'POST', query?: string, body?: unknown): P
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
   });
-  const data = await response.json() as T & ApiError;
+  const data = await response.json().catch(() => ({})) as T & ApiError;
   if (!response.ok) throw new Error(data.error || 'Connect request failed.');
   return data;
 }
@@ -86,7 +86,8 @@ export function ConnectPage() {
   const [notificationItems, setNotificationItems] = useState<NotificationItem[]>([]);
   const [notifications, setNotifications] = useState(0);
   const [mobileChannels, setMobileChannels] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const messageAreaRef = useRef<HTMLDivElement>(null);
+  const isNearMessageBottom = useRef(true);
   const activeIdRef = useRef(activeId);
   const messageRequestRef = useRef(0);
   const lastRenderedMessageId = useRef<string | null>(null);
@@ -104,6 +105,8 @@ export function ConnectPage() {
     setEditing(null);
     setViewingProfileId(null);
     setLoadingOlder(false);
+    isNearMessageBottom.current = true;
+    lastRenderedMessageId.current = null;
   };
   const joinedIds = useMemo(() => new Set(memberships.map((item) => item.channel_id)), [memberships]);
   const joinedChannels = channels.filter((channel) => joinedIds.has(channel.id)).sort((a, b) => Number(b.slug === 'global-chat') - Number(a.slug === 'global-chat'));
@@ -307,12 +310,13 @@ export function ConnectPage() {
       setOnlineCount(0);
       setTyping([]);
     };
-  }, [activeId, userId, loadMessages, myProfile?.display_name, myProfile?.avatar_url]);
+  }, [activeId, userId, loadMessages]);
 
   const latestMessageId = messages[messages.length - 1]?.id ?? null;
   useEffect(() => {
-    if (latestMessageId && lastRenderedMessageId.current !== latestMessageId) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (latestMessageId && lastRenderedMessageId.current !== latestMessageId && isNearMessageBottom.current) {
+      const area = messageAreaRef.current;
+      if (area) area.scrollTop = area.scrollHeight;
     }
     lastRenderedMessageId.current = latestMessageId;
   }, [latestMessageId, activeId]);
@@ -337,7 +341,7 @@ export function ConnectPage() {
     } finally { if (activeIdRef.current === channelId) setLoadingOlder(false); }
   };
 
-  const runAction = async (body: Record<string, unknown>) => api<{ message?: Message; ok?: boolean; error?: string }>('POST', undefined, body);
+  const runAction = async (body: Record<string, unknown>) => api<{ message?: Message; ok?: boolean; reacted?: boolean }>('POST', undefined, body);
 
   const joinChannel = async (channel: Channel) => {
     setBusyChannel(channel.id); setError('');
@@ -408,12 +412,13 @@ export function ConnectPage() {
   };
 
   const react = async (message: Message, emoji: string) => {
+    const channelId = activeId;
     try {
-      await runAction({ action: 'react', channelId: activeId, messageId: message.id, emoji });
-      const data = await api<{ messages: Message[]; profiles: Profile[]; reactions: Reaction[]; pinnedMessageIds: string[] }>(
-        'GET', 'resource=messages&channelId=' + encodeURIComponent(activeId),
-      );
-      setReactions(data.reactions);
+      const result = await runAction({ action: 'react', channelId, messageId: message.id, emoji });
+      if (activeIdRef.current !== channelId || typeof result.reacted !== 'boolean') return;
+      setReactions((current) => result.reacted
+        ? [...current.filter((item) => !(item.message_id === message.id && item.user_id === userId && item.emoji === emoji)), { message_id: message.id, user_id: userId, emoji }]
+        : current.filter((item) => !(item.message_id === message.id && item.user_id === userId && item.emoji === emoji)));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Reaction failed.'); }
   };
 
@@ -470,8 +475,11 @@ export function ConnectPage() {
       return;
     }
     try {
-      const data = await api<{ messages: Message[] }>('GET', 'resource=search&q=' + encodeURIComponent(messageSearch.trim()) + '&channelId=' + encodeURIComponent(channelId));
-      if (activeIdRef.current === channelId) setSearchResults(data.messages);
+      const data = await api<{ messages: Message[]; profiles?: Profile[] }>('GET', 'resource=search&q=' + encodeURIComponent(messageSearch.trim()) + '&channelId=' + encodeURIComponent(channelId));
+      if (activeIdRef.current === channelId) {
+        setSearchResults(data.messages);
+        if (data.profiles) setProfiles((current) => ({ ...current, ...Object.fromEntries(data.profiles!.map((profile) => [profile.user_id, profile])) }));
+      }
     } catch (cause) { if (activeIdRef.current === channelId) setError(cause instanceof Error ? cause.message : 'Search failed.'); }
   };
 
@@ -479,12 +487,28 @@ export function ConnectPage() {
   const pinned = messages.find((message) => pinnedIds.includes(message.id));
   const canModerate = isAdmin || memberships.some((item) => item.channel_id === activeId && item.role === 'moderator');
   const grouped = useMemo(() => {
-    const roots = messagesToShow.filter((message) => !message.parent_message_id);
-    return roots.map((message) => ({
-      message,
-      replies: messagesToShow.filter((reply) => reply.parent_message_id === message.id),
-    }));
+    const roots: Message[] = [];
+    const repliesByParent = new Map<string, Message[]>();
+    const visibleIds = new Set(messagesToShow.map((message) => message.id));
+    for (const message of messagesToShow) {
+      if (!message.parent_message_id || !visibleIds.has(message.parent_message_id)) roots.push(message);
+      else {
+        const replies = repliesByParent.get(message.parent_message_id) ?? [];
+        replies.push(message);
+        repliesByParent.set(message.parent_message_id, replies);
+      }
+    }
+    return roots.map((message) => ({ message, replies: repliesByParent.get(message.id) ?? [] }));
   }, [messagesToShow]);
+  const reactionsByMessage = useMemo(() => {
+    const groupedReactions = new Map<string, Reaction[]>();
+    for (const reaction of reactions) {
+      const items = groupedReactions.get(reaction.message_id) ?? [];
+      items.push(reaction);
+      groupedReactions.set(reaction.message_id, items);
+    }
+    return groupedReactions;
+  }, [reactions]);
 
   return (
     <section className={styles.page}>
@@ -507,7 +531,10 @@ export function ConnectPage() {
         <aside className={styles.sidebar + (mobileChannels ? ' ' + styles.sidebarMobileOpen : '')}>
           <div className={styles.sidebarTop}>
             <div><span className={styles.sideEyebrow}>YOUR SPACE</span><h2>Channels</h2></div>
-            {availableChannels.length > 0 && <button className={styles.iconButton} onClick={() => setShowDiscover((value) => !value)} aria-label="Browse channels" title="Browse channels"><Plus size={18} /></button>}
+            <div className={styles.sidebarTopActions}>
+              {availableChannels.length > 0 && <button className={styles.iconButton} onClick={() => setShowDiscover((value) => !value)} aria-label="Browse channels" title="Browse channels"><Plus size={18} /></button>}
+              {mobileChannels && <button className={styles.iconButton + ' ' + styles.mobileSidebarClose} onClick={() => setMobileChannels(false)} aria-label="Close channels"><X size={17} /></button>}
+            </div>
           </div>
           <div className={styles.sideSearch}>
             <Search size={15} />
@@ -563,7 +590,10 @@ export function ConnectPage() {
             {messageSearch && <button onClick={() => { setMessageSearch(''); setSearchResults(null); }} aria-label="Clear message search"><X size={14} /></button>}
             <button onClick={() => void searchMessages()} aria-label="Search messages"><Search size={15} /></button>
           </div>
-          <div className={styles.messageArea}>
+          <div className={styles.messageArea} ref={messageAreaRef} onScroll={(event) => {
+            const area = event.currentTarget;
+            isNearMessageBottom.current = area.scrollHeight - area.scrollTop - area.clientHeight < 120;
+          }}>
             {!activeChannel ? (
               <div className={styles.emptyConversation}><MessageCircle size={36} /><h3>Find your people</h3><p>Join a public channel to start learning with the community.</p><button onClick={() => setShowDiscover(true)}>Discover channels</button></div>
             ) : messagesLoading ? (
@@ -576,13 +606,13 @@ export function ConnectPage() {
               {grouped.map(({ message, replies }) => (
                 <article className={styles.messageGroup} id={'message-' + message.id} key={message.id}>
                   <MessageRow message={message} profile={messageProfiles[message.user_id]} currentUserId={userId} onOpenProfile={() => setViewingProfileId(message.user_id)}
-                    reactions={reactions.filter((item) => item.message_id === message.id)} onReact={react}
+                    reactions={reactionsByMessage.get(message.id) ?? []} onReact={react}
                     onReply={() => { setReplyTo(message); setEditing(null); }} onEdit={() => { setEditing(message); setReplyTo(null); setDraft(message.content); }}
                     onDelete={removeMessage} onReport={reportMessage} onBlock={blockUser} onPin={pinMessage} canModerate={canModerate} pinned={pinnedIds.includes(message.id)} />
                   {replies.map((reply) => (
                     <div className={styles.replyWrap} key={reply.id}>
                       <MessageRow message={reply} profile={messageProfiles[reply.user_id]} currentUserId={userId} onOpenProfile={() => setViewingProfileId(reply.user_id)}
-                        reactions={reactions.filter((item) => item.message_id === reply.id)} onReact={react}
+                        reactions={reactionsByMessage.get(reply.id) ?? []} onReact={react}
                         onReply={() => { setReplyTo(reply); setEditing(null); }} onEdit={() => { setEditing(reply); setReplyTo(null); setDraft(reply.content); }}
                         onDelete={removeMessage} onReport={reportMessage} onBlock={blockUser} onPin={pinMessage} canModerate={canModerate} pinned={pinnedIds.includes(reply.id)} />
                     </div>
@@ -592,10 +622,9 @@ export function ConnectPage() {
               </>
             )}
             {typing.length > 0 && <div className={styles.typingIndicator}><span /><span /><span /> Someone is typing…</div>}
-            <div ref={endRef} />
           </div>
 
-          {searchResults && <div className={styles.searchNotice}>Showing {searchResults.length} search result(s). <button onClick={() => { setSearchResults(null); setSearch(''); }}>Clear search</button></div>}
+          {searchResults && <div className={styles.searchNotice}>Showing {searchResults.length} search result(s). <button onClick={() => { setSearchResults(null); setMessageSearch(''); }}>Clear search</button></div>}
           {activeChannel && joinedIds.has(activeId) ? (
             <div className={styles.composerWrap}>
               {replyTo && <div className={styles.replyContext}><span>Replying to {profiles[replyTo.user_id]?.display_name || 'learner'}</span><p>{replyTo.content.slice(0, 120)}</p><button onClick={() => setReplyTo(null)} aria-label="Cancel reply"><X size={14} /></button></div>}

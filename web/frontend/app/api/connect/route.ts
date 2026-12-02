@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
 import { createPathsAdminClient } from '../../../src/server/paths-admin';
+import { readBoundedJson } from '../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -173,14 +174,19 @@ export async function GET(request: NextRequest) {
       if (!channelId || !UUID_PATTERN.test(channelId)) return reply({ error: 'Choose a valid channel.' }, 400);
       if (term.length < 3) return reply({ messages: [], minimumLength: 3 });
       const query = supabase.from('nerdlyy_connect_messages')
-        .select('id,channel_id,user_id,content,created_at')
+        .select('id,channel_id,user_id,parent_message_id,content,created_at')
         .ilike('content', '%' + term + '%')
         .is('deleted_at', null)
         .eq('channel_id', channelId)
         .order('created_at', { ascending: false }).limit(30);
       const { data, error } = await query;
       if (error) throw error;
-      return reply({ messages: data ?? [] });
+      const authorIds = [...new Set((data ?? []).map((message) => message.user_id))];
+      const { data: profiles, error: profileError } = authorIds.length
+        ? await supabase.from('nerdlyy_connect_profile_cards').select('user_id,display_name,avatar_url,community_username').in('user_id', authorIds)
+        : { data: [], error: null };
+      if (profileError) throw profileError;
+      return reply({ messages: data ?? [], profiles: profiles ?? [] });
     }
 
     if (resource === 'admin') {
@@ -216,10 +222,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, 'utf8') > 12_000) return reply({ error: 'This request is too large.' }, 413);
-    let body: unknown;
-    try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid request.' }, 400); }
+    const parsed = await readBoundedJson(request, 12_000);
+    if (!parsed.ok) return reply({ error: parsed.status === 413 ? 'This request is too large.' : 'Invalid request.' }, parsed.status);
+    const body = parsed.value;
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid request.' }, 400);
 
     const { supabase, user } = await authenticated();

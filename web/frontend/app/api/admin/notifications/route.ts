@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../src/server/request-origin';
 import { createPathsAdminClient } from '../../../../src/server/paths-admin';
+import { readBoundedJson } from '../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,10 +31,9 @@ export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
   const auth = await requireAdmin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, 'utf8') > 4096) return reply({ error: 'Message is too large.' }, 413);
-  let body: unknown;
-  try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid request.' }, 400); }
+  const parsed = await readBoundedJson(request, 4_096);
+  if (!parsed.ok) return reply({ error: parsed.status === 413 ? 'Message is too large.' : 'Invalid request.' }, parsed.status);
+  const body = parsed.value;
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid request.' }, 400);
   const value = body as Record<string, unknown>;
   const title = typeof value.title === 'string' ? value.title.trim() : '';
@@ -90,10 +90,9 @@ export async function DELETE(request: NextRequest) {
   if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
   const auth = await requireAdmin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, 'utf8') > 1024) return reply({ error: 'Invalid request.' }, 413);
-  let body: unknown;
-  try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid request.' }, 400); }
+  const parsed = await readBoundedJson(request, 1_024);
+  if (!parsed.ok) return reply({ error: 'Invalid request.' }, parsed.status);
+  const body = parsed.value;
   const value = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {};
   const id = typeof value.id === 'string' ? value.id : '';
   if (!/^[0-9a-f-]{36}$/i.test(id)) return reply({ error: 'A valid announcement ID is required.' }, 400);

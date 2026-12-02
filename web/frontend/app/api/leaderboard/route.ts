@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
 import { getRequestSupabase } from '../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
+import { readBoundedJson } from '../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -59,14 +60,9 @@ export async function POST(request: NextRequest) {
       return json({ error: 'Cross-origin requests are not allowed.' }, 403);
     }
 
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, 'utf8') > 4096) {
-      return json({ error: 'The leaderboard preference request is too large.' }, 413);
-    }
-
-    let body: unknown;
-    try { body = JSON.parse(raw) as unknown; }
-    catch { return json({ error: 'The leaderboard preference is not valid JSON.' }, 400); }
+    const parsed = await readBoundedJson(request, 4_096);
+    if (!parsed.ok) return json({ error: parsed.status === 413 ? 'The leaderboard preference request is too large.' : 'The leaderboard preference is not valid JSON.' }, parsed.status);
+    const body = parsed.value;
 
     if (!body || typeof body !== 'object' || Array.isArray(body)
       || typeof (body as Record<string, unknown>).optIn !== 'boolean') {

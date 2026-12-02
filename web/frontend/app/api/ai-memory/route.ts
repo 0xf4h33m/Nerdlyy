@@ -3,19 +3,13 @@ import { sanitizeTemporaryPreferences, type UserPreferenceProfile } from '@nerdl
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
 import { createPathsAdminClient } from '../../../src/server/paths-admin';
+import { readBoundedJson } from '../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const OBSERVATION_ID = 'user-preferences-v1';
-
-async function readJsonBody(request: NextRequest, maxBytes: number): Promise<{ ok: true; value: unknown } | { ok: false; status: 400 | 413 }> {
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, 'utf8') > maxBytes) return { ok: false, status: 413 };
-  try { return { ok: true, value: JSON.parse(raw) as unknown }; }
-  catch { return { ok: false, status: 400 }; }
-}
 
 async function authenticated() {
   const db = await createSupabaseServerClient();
@@ -53,7 +47,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const auth = await authenticated();
     if (!auth) return json({ error: 'Sign in to update AI preferences.' }, 401);
-    const parsed = await readJsonBody(request, 8_192);
+    const parsed = await readBoundedJson(request, 8_192);
     if (!parsed.ok) return json({ error: parsed.status === 413 ? 'Preference update is too large.' : 'Invalid JSON body.' }, parsed.status);
     const body = parsed.value;
     if (!isRecord(body) || !isRecord(body.preferences)) return json({ error: 'Invalid preference update.' }, 400);
@@ -91,7 +85,7 @@ export async function PUT(request: NextRequest) {
   try {
     const auth = await authenticated();
     if (!auth) return json({ error: 'Sign in to edit saved memories.' }, 401);
-    const parsed = await readJsonBody(request, 5_000);
+    const parsed = await readBoundedJson(request, 5_000);
     if (!parsed.ok) return json({ error: parsed.status === 413 ? 'Memory update is too large.' : 'Invalid JSON body.' }, parsed.status);
     const body = parsed.value;
     if (!isRecord(body) || typeof body.observationId !== 'string'
@@ -125,7 +119,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const auth = await authenticated();
     if (!auth) return json({ error: 'Sign in to delete saved memories.' }, 401);
-    const parsed = await readJsonBody(request, 1_000);
+    const parsed = await readBoundedJson(request, 1_000);
     if (!parsed.ok) return json({ error: parsed.status === 413 ? 'Memory deletion request is too large.' : 'Invalid JSON body.' }, parsed.status);
     const body = parsed.value;
     if (!isRecord(body)) return json({ error: 'Invalid memory deletion.' }, 400);

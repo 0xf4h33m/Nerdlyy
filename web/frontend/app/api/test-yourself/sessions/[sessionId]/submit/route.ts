@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../../../src/server/request-origin';
 import { isRecord } from '../../../../../../src/server/test-yourself';
+import { readBoundedJson } from '../../../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,8 +12,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const auth = await getRequestSupabase(request);
   if (!auth) return NextResponse.json({ error: 'Sign in to submit your test.' }, { status: 401 });
   const { sessionId } = await params;
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid submission.' }, { status: 400 }); }
+  const parsed = await readBoundedJson(request, 64_000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.value;
   if (!isRecord(body) || !isRecord(body.answers) || JSON.stringify(body.answers).length > 60_000) {
     return NextResponse.json({ error: 'Invalid submission.' }, { status: 400 });
   }

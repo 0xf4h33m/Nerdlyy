@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, ArrowLeft, ArrowRight, BookOpenCheck, BrainCircuit,
+  Activity, ArrowLeft, ArrowRight, BookOpenCheck,
   ChevronLeft, ChevronRight, CircleHelp, Clock3, FileCheck2, Flame,
   LoaderCircle, LockKeyhole, Play, RotateCcw, Save, ShieldCheck, Sparkles,
   Timer, Trophy,
@@ -28,7 +28,7 @@ const typeLabels: Record<string, string> = {
   short_answer: 'Short answer', numerical: 'Numerical',
 };
 const modules = [
-  { id: 'ai', title: 'AI Practice Generator', description: 'Build a focused exam around any subject, chapter or custom topic.', icon: BrainCircuit, accent: 'blue' },
+  { id: 'ai', title: 'Practice Builder', description: 'Choose a subject, chapter, or topic and create a focused practice test.', icon: BookOpenCheck, accent: 'blue' },
   { id: 'verified', title: 'Verified Tests', description: 'Practice from administrator-reviewed question banks only.', icon: ShieldCheck, accent: 'orange' },
   { id: 'quick', title: 'Quick Quiz', description: 'A short objective quiz when you have a few spare minutes.', icon: Flame, accent: 'blue' },
   { id: 'results', title: 'My Results', description: 'Review every attempt, answer and explanation.', icon: Trophy, accent: 'blue' },
@@ -53,6 +53,7 @@ export function TestYourself() {
   const [result, setResult] = useState<Session['result'] | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [notice, setNotice] = useState('');
   const [customSubject, setCustomSubject] = useState('');
   const [customChapter, setCustomChapter] = useState('');
@@ -69,6 +70,20 @@ export function TestYourself() {
   const autoSubmitAttempts = useRef(0);
   const autoSubmitLastAttemptAt = useRef(0);
   const current = questions[index];
+  const usesCatalogOnly = activeModule === 'verified' || activeModule === 'quick';
+  const hasCustomCatalogFields = Boolean(customSubject.trim() || customChapter.trim() || customTopic.trim() || customSubtopic.trim());
+  const startHint = needsSignIn ? 'Sign in before starting a test.' : loading ? '' : activeModule === 'ai'
+    ? !config.subjectId && !customSubject.trim()
+      ? 'Choose a catalog subject or enter a custom subject to continue.'
+      : config.questionTypes.length === 0
+        ? 'Select at least one question type to continue.'
+        : ''
+    : !config.subjectId
+      ? 'Choose a catalog subject to continue.'
+      : usesCatalogOnly && hasCustomCatalogFields
+        ? 'Verified Tests and Quick Quiz use catalog subjects only. Use AI Practice for custom topics.'
+        : '';
+  const canStartTest = !loading && !busy && !needsSignIn && !startHint;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -77,9 +92,15 @@ export function TestYourself() {
         fetch('/api/test-yourself', { cache: 'no-store' }),
         fetch('/api/test-yourself/results', { cache: 'no-store' }),
       ]);
-      if (catalogResponse.status === 401) { setNotice('Sign in to save your tests and see your private results.'); return; }
+      if (catalogResponse.status === 401) {
+        setNeedsSignIn(true);
+        setSubjects([]); setChapters([]); setTopics([]); setAnalytics(null); setRecent([]);
+        setNotice('Sign in to create tests and access your results.');
+        return;
+      }
       const catalog = await catalogResponse.json();
       if (!catalogResponse.ok) throw new Error(catalog.error || 'Test catalog is unavailable.');
+      setNeedsSignIn(false);
       setSubjects(catalog.subjects ?? []);
       setChapters(catalog.chapters ?? []);
       setTopics(catalog.topics ?? []);
@@ -362,19 +383,19 @@ export function TestYourself() {
         </header>
 
         <section className={styles.moduleGrid} aria-label="Test Yourself modules">
-          {modules.map(({ id, title, description, icon: Icon, accent }) => <button key={id} className={styles.moduleCard} onClick={() => startModule(id)}>
+          {modules.map(({ id, title, description, icon: Icon, accent }) => <button key={id} className={styles.moduleCard} data-motion="surface lift press" onClick={() => startModule(id)}>
             <span className={styles.moduleIcon} data-accent={accent}><Icon size={20} /></span><span className={styles.moduleTitle}>{title}</span><span className={styles.moduleDescription}>{description}</span><span className={styles.moduleArrow}><ArrowRight size={17} /></span>
           </button>)}
         </section>
 
-        {notice ? <div className={styles.notice} role="status">{notice}</div> : null}
+        {notice ? <div className={styles.notice} role={needsSignIn ? 'alert' : 'status'}>{notice}{needsSignIn ? <> <a href="/signin?next=%2Ftest-yourself">Sign in</a></> : null}</div> : null}
         {loading ? <div className={styles.loading}><LoaderCircle className={styles.spin} /> Loading your test space…</div> : null}
 
         {(activeModule === 'ai' || activeModule === 'verified' || activeModule === 'quick') && (
           <section className={styles.builder}>
-            <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>{activeModule === 'ai' ? 'PERSONALIZED BY Teacher’S AI ENGINE' : activeModule === 'verified' ? 'CURATED QUESTION BANK' : 'QUICK QUIZ'}</span><h2>{activeModule === 'ai' ? 'Create your practice test' : activeModule === 'verified' ? 'Choose a verified test' : 'Start a quick quiz'}</h2><p>{activeModule === 'verified' ? 'Only approved questions from Nerdlyy’s curated bank are used. If there are not enough questions, we will tell you.' : activeModule === 'quick' ? 'Pick a topic and jump into objective questions.' : 'Choose exactly what you want to practice. Custom subjects and topics are welcome.'}</p></div><span className={styles.modePill}>{activeModule === 'ai' ? 'AI PRACTICE' : activeModule === 'verified' ? 'VERIFIED' : 'QUICK QUIZ'}</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>{activeModule === 'ai' ? 'PRACTICE BUILDER' : activeModule === 'verified' ? 'CURATED QUESTION BANK' : 'QUICK QUIZ'}</span><h2>{activeModule === 'ai' ? 'Create your practice test' : activeModule === 'verified' ? 'Choose a verified test' : 'Start a quick quiz'}</h2><p>{activeModule === 'verified' ? 'Only approved questions from Nerdlyy’s curated bank are used. If there are not enough questions, we will tell you.' : activeModule === 'quick' ? 'Pick a topic and jump into objective questions.' : 'Choose exactly what you want to practice. Custom subjects and topics are welcome.'}</p></div><span className={styles.modePill}>{activeModule === 'ai' ? 'AI PRACTICE' : activeModule === 'verified' ? 'VERIFIED' : 'QUICK QUIZ'}</span></div>
             <label className={styles.field}><span>Search catalog</span><input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder="Search subjects, chapters and topics…" /></label>
-            {!loading && subjects.length === 0 ? <p className={styles.empty}>No subjects are currently published. Enter a custom subject for AI practice or ask an administrator to expand the catalog.</p> : null}
+            {!loading && !needsSignIn && subjects.length === 0 ? <p className={styles.empty}>No subjects are currently published. Enter a custom subject for AI practice or ask an administrator to expand the catalog.</p> : null}
             <div className={styles.formGrid}>
               <label className={styles.field}><span>Subject</span><select value={config.subjectId} onChange={(e) => { const subject = subjects.find((item) => item.id === e.target.value); setConfig((c) => ({ ...c, subjectId: e.target.value, subjectName: subject?.name || '', chapterId: '', chapterName: '', topicId: '', topicName: '' })); setCustomSubject(''); setCustomChapter(''); setCustomTopic(''); setCustomSubtopic(''); setSubtopicId(''); }}><option value="">Select a subject</option>{subjectOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><input value={customSubject} onChange={(e) => setCustomSubject(e.target.value)} placeholder="Or enter a custom subject…" /></label>
               <label className={styles.field}><span>Chapter <small>Optional</small></span><select value={config.chapterId} onChange={(e) => { const chapter = chapters.find((item) => item.id === e.target.value); setConfig((c) => ({ ...c, chapterId: e.target.value, chapterName: chapter?.name || '', topicId: '', topicName: '' })); setCustomChapter(''); setCustomTopic(''); setCustomSubtopic(''); setSubtopicId(''); }}><option value="">Any chapter</option>{subjectChapters.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><input value={customChapter} onChange={(e) => setCustomChapter(e.target.value)} placeholder="Or enter a custom chapter…" /></label>
@@ -388,9 +409,17 @@ export function TestYourself() {
             <label className={styles.switchLine}><input type="checkbox" checked={config.mixedTopics} onChange={(e) => { setConfig((c) => ({ ...c, mixedTopics: e.target.checked, topicId: e.target.checked ? '' : c.topicId, topicName: e.target.checked ? '' : c.topicName })); if (e.target.checked) { setSubtopicId(''); setCustomTopic(''); setCustomSubtopic(''); } }} /><span><strong>Mixed-topic examination</strong><small>Combine questions across topics in this subject.</small></span></label>
             {activeModule === 'ai' ? <div className={styles.types}><span>Personalize with your previous results</span><div>{[['weak_topics','Focus on weak topics'],['mistakes','Practice past mistakes'],['revision','Revision test'],['increase_difficulty','Gradually increase difficulty']].map(([key,label]) => <label key={key}><input type="checkbox" checked={config.personalization.includes(key)} onChange={(e) => setConfig((c) => ({ ...c, personalization: e.target.checked ? [...c.personalization, key] : c.personalization.filter((x) => x !== key) }))} />{label}</label>)}</div></div> : null}
             {activeModule === 'ai' ? <div className={styles.types}><span>Question types</span><div>{Object.entries(typeLabels).map(([key, label]) => <label key={key}><input type="checkbox" checked={config.questionTypes.includes(key)} onChange={(e) => setConfig((c) => ({ ...c, questionTypes: e.target.checked ? [...c.questionTypes, key] : c.questionTypes.filter((x) => x !== key) }))} />{label}</label>)}</div></div> : null}
-            {activeModule === 'ai' ? <p className={styles.bankNotice}><CircleHelp size={16} /> AI-generated practice can contain mistakes. Check important answers against trusted learning material.</p> : null}
+            {activeModule === 'ai' ? <p className={styles.bankNotice}><CircleHelp size={16} /> Generated questions can be inaccurate. Check important answers against your course material.</p> : null}
             {activeModule === 'verified' ? <p className={styles.bankNotice}><LockKeyhole size={16} /> Verified tests use approved questions only. AI will never fill gaps in the question bank.</p> : null}
-            <div className={styles.builderFooter}><span><Clock3 size={15} /> {config.count} questions · {config.durationMinutes} minutes</span><button className={styles.primaryButton} disabled={busy} onClick={() => void startTest(activeModule as 'ai' | 'verified' | 'quick')}>{busy ? <><LoaderCircle className={styles.spin} size={17} /> Preparing…</> : <><Play size={17} /> Start {activeModule === 'quick' ? 'quick quiz' : 'examination'}</>}</button></div>
+            <div className={styles.builderFooter}>
+              <span><Clock3 size={15} /> {config.count} questions · {config.durationMinutes} minutes</span>
+              <span className={styles.startAction}>
+                {startHint ? <small className={styles.startHint} id="test-start-hint">{startHint}</small> : null}
+                <button className={styles.primaryButton} disabled={!canStartTest} aria-describedby={startHint ? 'test-start-hint' : undefined} onClick={() => void startTest(activeModule as 'ai' | 'verified' | 'quick')}>
+                  {busy ? <><LoaderCircle className={styles.spin} size={17} /> Preparing…</> : <><Play size={17} /> Start {activeModule === 'quick' ? 'quick quiz' : 'examination'}</>}
+                </button>
+              </span>
+            </div>
           </section>
         )}
 

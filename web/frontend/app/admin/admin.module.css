@@ -1092,3 +1092,337 @@
     transform: none;
   }
 }
+
+/* Admin overview — restrained command-centre polish */
+.page {
+  min-height: calc(100dvh - 5rem);
+  padding: clamp(1.25rem, 2.8vw, 2.35rem) clamp(.75rem, 2.4vw, 1.6rem) 2.5rem;
+  background: #f4f7fb;
+}
+.content {
+  width: min(100%, 86rem);
+}
+.header {
+  position: relative;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  padding: .15rem 0 .4rem;
+}
+.headingIcon {
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  border-color: #d9e5f1;
+  border-radius: .85rem;
+  background: #eaf2fc;
+  color: #527da9;
+}
+.header h1 {
+  margin: .22rem 0 .28rem;
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  letter-spacing: -.05em;
+  line-height: 1.12;
+}
+.header p {
+  max-width: 42rem;
+  margin: 0;
+  color: #71849a;
+  font-size: .82rem;
+  line-height: 1.55;
+}
+.eyebrow {
+  color: #8295aa;
+  font-size: .61rem;
+  letter-spacing: .14em;
+}
+.liveStamp {
+  margin-left: auto;
+  padding: .48rem .72rem;
+  border-color: #dce8e2;
+  background: #f8fcf9;
+  color: #5d806d;
+  font-size: .63rem;
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .8rem;
+}
+.card {
+  position: relative;
+  min-width: 0;
+  min-height: 8rem;
+  padding: 1rem 1.05rem;
+  overflow: hidden;
+  border-color: #e1e8f0;
+  border-radius: .85rem;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(32 59 87 / 3%);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.card::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #8db5f4, #d5e4fa 72%, transparent);
+  content: '';
+  opacity: .8;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #cbdcf0;
+  box-shadow: 0 8px 22px rgb(32 59 87 / 7%);
+}
+.cardIcon {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid #e0eaf5;
+  border-radius: .7rem;
+  background: #f0f5fc;
+  color: #638ab8;
+}
+.cardLabel {
+  color: #71849a;
+  font-size: .7rem;
+  font-weight: 650;
+}
+.card strong {
+  margin: .12rem 0;
+  color: #203b57;
+  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.055em;
+  line-height: 1.15;
+}
+.cardNote {
+  color: #8a9aab;
+  font-size: .64rem;
+  line-height: 1.4;
+}
+.dashboardGrid {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: .85rem;
+  margin-top: .9rem;
+}
+.dashboardPanel {
+  min-width: 0;
+  padding: 1.15rem 1.2rem;
+  border-color: #e1e8f0;
+  border-radius: .85rem;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(32 59 87 / 3%);
+}
+.panelHeading {
+  margin-bottom: 1rem;
+  color: #7c96b0;
+}
+.panelHeading h2 {
+  margin-top: .28rem;
+  color: #203b57;
+  font-size: .94rem;
+  letter-spacing: -.03em;
+}
+.healthMetric {
+  gap: .5rem;
+  margin-top: .95rem;
+}
+.healthMetric > div:first-child {
+  color: #58728b;
+  font-size: .7rem;
+}
+.healthMetric > div:first-child strong {
+  color: #294762;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+.progressTrack {
+  height: .42rem;
+  background: #edf2f8;
+}
+.progressTrack > span {
+  background: linear-gradient(90deg, #8db5f4, #a9c8f3);
+}
+.metricFoot {
+  color: #8798a9;
+  font-size: .61rem;
+}
+.healthFooter,
+.chartFooter {
+  border-color: #edf1f5;
+}
+.signupChart {
+  height: 8.4rem;
+  gap: .7rem;
+  padding-inline: .2rem;
+}
+.signupDay > strong {
+  color: #607b96;
+  font-variant-numeric: tabular-nums;
+}
+.signupBarTrack {
+  border: 1px solid #edf2f7;
+  background: #f5f8fc;
+}
+.signupBarTrack > span {
+  background: linear-gradient(180deg, #8db5f4, #c2d8f6);
+}
+.chartFooter > strong {
+  color: #294762;
+  font-variant-numeric: tabular-nums;
+}
+.quickActions {
+  align-items: flex-start;
+  margin-top: .9rem;
+  padding: 1rem 1.15rem;
+  border-color: #e1e8f0;
+  border-radius: .85rem;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(32 59 87 / 3%);
+}
+.quickActions > div > strong {
+  color: #294762;
+  font-size: .78rem;
+}
+.quickActions nav {
+  justify-content: flex-end;
+  gap: .4rem;
+}
+.quickActions a {
+  min-height: 2rem;
+  padding: .42rem .62rem;
+  border-color: #e3eaf2;
+  border-radius: .55rem;
+  background: #f8fafd;
+  color: #58738d;
+  font-size: .64rem;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.quickActions a:hover {
+  transform: translateY(-1px);
+  border-color: #c5d8ee;
+  background: #eff5fc;
+  color: #315d88;
+}
+.quickActions a:focus-visible {
+  outline: 2px solid #8db5f4;
+  outline-offset: 2px;
+}
+.secondaryStats {
+  gap: .65rem;
+  margin-top: .85rem;
+}
+.secondaryStats > div {
+  min-width: 0;
+  padding: .78rem .85rem;
+  border: 1px solid #e2e9f0;
+  border-radius: .7rem;
+  background: #f9fbfd;
+  color: #7890a7;
+}
+.secondaryStats > div > span {
+  min-width: 0;
+  color: #7b8fa3;
+  font-size: .63rem;
+}
+.secondaryStats > div > strong {
+  color: #294762;
+  font-size: .92rem;
+  font-variant-numeric: tabular-nums;
+}
+.updated {
+  margin-top: .9rem;
+  color: #8798a9;
+  font-size: .63rem;
+}
+:global(:root[data-theme='dark']) .page {
+  background: transparent;
+}
+:global(:root[data-theme='dark']) .header p,
+:global(:root[data-theme='dark']) .cardLabel,
+:global(:root[data-theme='dark']) .metricFoot,
+:global(:root[data-theme='dark']) .updated {
+  color: #9aadc2;
+}
+:global(:root[data-theme='dark']) .headingIcon,
+:global(:root[data-theme='dark']) .cardIcon {
+  border-color: #314a67;
+  background: #1a3049;
+  color: #a9c9ef;
+}
+:global(:root[data-theme='dark']) .liveStamp {
+  border-color: #2b4a3c;
+  background: #14291f;
+  color: #a4d2b7;
+}
+:global(:root[data-theme='dark']) .card,
+:global(:root[data-theme='dark']) .dashboardPanel,
+:global(:root[data-theme='dark']) .quickActions {
+  border-color: #283c54;
+  background: #111f31;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 12%);
+}
+:global(:root[data-theme='dark']) .panelHeading h2,
+:global(:root[data-theme='dark']) .healthMetric > div:first-child strong,
+:global(:root[data-theme='dark']) .chartFooter > strong,
+:global(:root[data-theme='dark']) .quickActions > div > strong,
+:global(:root[data-theme='dark']) .secondaryStats > div > strong {
+  color: #e4edf8;
+}
+:global(:root[data-theme='dark']) .healthMetric > div:first-child,
+:global(:root[data-theme='dark']) .healthFooter,
+:global(:root[data-theme='dark']) .chartFooter > span {
+  color: #a5b7cb;
+}
+:global(:root[data-theme='dark']) .progressTrack,
+:global(:root[data-theme='dark']) .signupBarTrack {
+  border-color: #283c54;
+  background: #1a2b40;
+}
+:global(:root[data-theme='dark']) .quickActions a {
+  border-color: #30465f;
+  background: #17283d;
+  color: #b4c7dc;
+}
+:global(:root[data-theme='dark']) .quickActions a:hover {
+  border-color: #55759a;
+  background: #1d344e;
+  color: #e0edfc;
+}
+:global(:root[data-theme='dark']) .secondaryStats > div {
+  border-color: #283c54;
+  background: #142338;
+  color: #9fb4ca;
+}
+:global(:root[data-theme='dark']) .secondaryStats > div > span {
+  color: #a5b7cb;
+}
+@media (max-width: 1050px) {
+  .dashboardGrid { grid-template-columns: 1fr; }
+  .quickActions { flex-direction: column; }
+  .quickActions nav { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .page { padding-inline: .1rem; }
+  .header { align-items: flex-start; }
+  .liveStamp { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .secondaryStats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .stats { grid-template-columns: 1fr; }
+  .card { min-height: 6.5rem; }
+  .dashboardPanel { padding: .95rem; }
+  .healthFooter { align-items: flex-start; flex-direction: column; }
+  .chartFooter { flex-wrap: wrap; }
+  .chartHint { margin-left: 0; }
+  .secondaryStats { grid-template-columns: 1fr; }
+  .quickActions { padding: .9rem; }
+  .quickActions nav { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quickActions a { justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .quickActions a { transition: none; }
+  .card:hover, .quickActions a:hover { transform: none; }
+}

@@ -612,3 +612,78 @@
     width: auto;
   }
 }
+
+/* Keep the floating help control available without covering page actions. */
+.launcher {
+  width: 3.25rem;
+  min-width: 3.25rem;
+  height: 3.25rem;
+  min-height: 3.25rem;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+.launcherIcon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.launcherCopy,
+.launcherStatus {
+  display: none;
+}
+.launcher::after {
+  position: absolute;
+  right: calc(100% + 0.55rem);
+  padding: 0.38rem 0.58rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  color: var(--color-text);
+  content: 'Ask Nerdlyy';
+  font-size: var(--text-xs);
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0.2rem);
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+.launcher:hover::after,
+.launcher:focus-visible::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+.disabledLauncher {
+  width: 3.25rem;
+  height: 3.25rem;
+  min-height: 3.25rem;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 50%;
+  opacity: 0.68;
+}
+.disabledIcon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+}
+.disabledCopy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher::after {
+    transition: none;
+  }
+}

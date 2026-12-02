@@ -188,17 +188,18 @@ describe('model providers and routing', () => {
     expect(router.select({ task: 'analysis', reasoningDepth: 'deep', maxOutputTokens: 300 })[0]?.providerId).toBe('quality');
   });
 
-  it('prefers Gemini for classroom responses while keeping Groq as the fallback and analysis provider', () => {
+  it('prefers Gemini for classroom responses and keeps both providers eligible for analysis failover', () => {
     const groq: ModelProvider = { providerId: 'groq', modelId: 'groq-classroom', async generate() { throw new Error('unused'); } };
     const gemini: ModelProvider = { providerId: 'gemini', modelId: 'gemini-classroom', async generate() { throw new Error('unused'); } };
     const router = new ConfiguredModelRouter([
       { provider: groq, priority: 20, quality: 0.9, latency: 0.95, costEfficiency: 0.9 },
       { provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.8, costEfficiency: 0.7 },
+      { provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.8, costEfficiency: 0.7 },
     ]);
     expect(router.select({ task: 'response', reasoningDepth: 'fast', maxOutputTokens: 300 }).map((item) => item.providerId))
       .toEqual(['gemini', 'groq']);
     expect(router.select({ task: 'analysis', reasoningDepth: 'fast', maxOutputTokens: 100 }).map((item) => item.providerId))
-      .toEqual(['groq']);
+      .toEqual(['groq', 'gemini']);
   });
 
   it('fails over to a configured provider when a route is temporarily unavailable', async () => {
@@ -229,17 +230,17 @@ describe('model providers and routing', () => {
     expect(result.fallbackUsed).toBe(true);
   });
 
-  it('fails over when the primary provider rejects its key or model configuration', async () => {
+  it('fails over from a rejected Gemini key to the independent Groq provider', async () => {
     const primary: ModelProvider = {
-      providerId: 'primary', modelId: 'misconfigured',
+      providerId: 'gemini', modelId: 'misconfigured',
       async generate() {
         throw new BrainError('PROVIDER_AUTH_FAILED', 'Provider rejected its configuration.', false, {
-          details: { provider: 'primary', upstreamStatus: 401 },
+          details: { provider: 'gemini', upstreamStatus: 401 },
         });
       },
     };
     const fallback: ModelProvider = {
-      providerId: 'fallback', modelId: 'healthy',
+      providerId: 'groq', modelId: 'healthy',
       async generate() {
         return {
           text: JSON.stringify({ text: 'Secondary provider recovered the lesson.', contextUpdate: { summary: null }, visuals: [] }),
@@ -260,9 +261,47 @@ describe('model providers and routing', () => {
       messages: request.messages, maxOutputTokens: 100, reasoningDepth: 'fast',
     })).resolves.toMatchObject({
       answer: { text: 'Secondary provider recovered the lesson.' },
-      raw: { provider: 'fallback' },
+      raw: { provider: 'groq' },
       fallbackUsed: true,
     });
+  });
+
+  it('skips sibling models that share a failed provider key before using the independent key', async () => {
+    const attempts: string[] = [];
+    const groqAnalysis: ModelProvider = {
+      providerId: 'groq', modelId: 'qwen-analysis',
+      async generate() { attempts.push('groq-analysis'); throw new BrainError('PROVIDER_AUTH_FAILED', 'Key rejected.', false); },
+    };
+    const groqResponse: ModelProvider = {
+      providerId: 'groq', modelId: 'gpt-oss-response',
+      async generate() { attempts.push('groq-response'); throw new Error('must not retry the same invalid key'); },
+    };
+    const gemini: ModelProvider = {
+      providerId: 'gemini', modelId: 'gemini-analysis',
+      async generate() {
+        attempts.push('gemini');
+        return {
+          text: JSON.stringify({ intent: 'explanation', objective: 'Explain inertia', complexity: 'simple', confidence: 0.9, ambiguous: false, needsClarification: false, learnerLevel: 'unknown', candidateStrategies: [] }),
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 10, outputTokens: 12, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const gateway = new ModelGateway(new ConfiguredModelRouter([
+      { provider: groqAnalysis, tasks: ['analysis'], priority: 30, quality: 0.9, latency: 0.9, costEfficiency: 0.9 },
+      { provider: groqResponse, priority: 20, quality: 0.9, latency: 0.9, costEfficiency: 0.9 },
+      { provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.9, latency: 0.8, costEfficiency: 0.7 },
+    ]), {
+      timeoutMs: 2_000, maxInputTokens: 8_000, maxOutputTokens: 800,
+      maxCostUsd: 0, inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0, maxRetries: 0,
+    });
+    const result = await gateway.generateStructured({
+      messages: request.messages, maxOutputTokens: 100, responseSchema: IntentAnalysisSchema,
+      task: 'analysis', reasoningDepth: 'balanced',
+    });
+    expect(result.raw.provider).toBe('gemini');
+    expect(result.fallbackUsed).toBe(true);
+    expect(attempts).toEqual(['groq-analysis', 'gemini']);
   });
 
   it('fails over when the primary provider exceeds its per-attempt timeout', async () => {

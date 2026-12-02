@@ -5,7 +5,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-warm-white);
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--brand-blue, #8db5f4) 11%, transparent), transparent 43%),
+    var(--color-warm-white);
   color: var(--color-text);
 }
 
@@ -85,6 +87,8 @@
 }
 
 .stage {
+  position: relative;
+  isolation: isolate;
   display: grid;
   flex: 1;
   place-items: center;
@@ -92,17 +96,42 @@
   padding: 0 var(--space-6) var(--space-16);
 }
 
+.stage::before,
+.stage::after {
+  position: absolute;
+  z-index: -1;
+  width: min(58vw, 34rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--brand-blue, #8db5f4) 12%, transparent);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+
+.stage::before {
+  animation: welcome-orbit 34s linear infinite;
+}
+
+.stage::after {
+  width: min(72vw, 42rem);
+  border-color: color-mix(in srgb, var(--brand-orange, #ff6b50) 9%, transparent);
+  animation: welcome-orbit 46s linear infinite reverse;
+}
+
 .content {
   display: grid;
   justify-items: center;
   max-width: 40rem;
   text-align: center;
+  animation: welcome-content-in 760ms var(--ease-out) 80ms both;
 }
 
 .coreMark {
   width: 4.5rem;
   height: 4.5rem;
   margin-bottom: var(--space-6);
+  transform-origin: 50% 60%;
+  animation: welcome-mark-float 6.5s ease-in-out 900ms infinite;
 }
 
 .title {
@@ -111,6 +140,7 @@
   letter-spacing: -0.04em;
   line-height: var(--leading-tight);
   text-wrap: balance;
+  animation: welcome-item-in 620ms var(--ease-out) 180ms both;
 }
 
 .lede {
@@ -120,16 +150,27 @@
   font-size: var(--text-md);
   line-height: var(--leading-body);
   text-wrap: pretty;
+  animation: welcome-item-in 620ms var(--ease-out) 300ms both;
 }
 
 .actions {
   display: flex;
   justify-content: center;
   margin-top: var(--space-8);
+  animation: welcome-item-in 620ms var(--ease-out) 420ms both;
 }
 
 .enter {
   min-width: 11.7rem;
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+}
+
+.enter:hover {
+  transform: translateY(-2px);
+}
+
+.enter:active {
+  transform: translateY(0) scale(0.985);
 }
 
 /* One fade in, one fade out. The 420ms exit matches EXIT_MS in WelcomeScreen.tsx. */
@@ -152,8 +193,44 @@
   to { opacity: 0; }
 }
 
+@keyframes welcome-content-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes welcome-item-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes welcome-mark-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+@keyframes welcome-orbit {
+  from { transform: rotate(0deg) scale(0.96); }
+  to { transform: rotate(360deg) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entering, .leaving, .content, .coreMark, .title, .lede, .actions, .stage::before, .stage::after {
+    animation: none !important;
+  }
+  .enter { transition: none; }
+}
+
 @media (max-width: 560px) {
   .logo {
     width: 6.5rem;
+    min-height: 2.75rem;
   }
+  .topbarActions { gap: .45rem; }
+  .topbarActions :global(button[aria-label*='theme']),
+  .topbarActions :global(button[aria-label*='sound']) { width: 2.75rem; min-height: 2.75rem; }
+  .skip { min-height: 2.75rem; padding-inline: .85rem; }
+  .stage { padding-inline: var(--gutter); padding-bottom: 1.5rem; }
+  .coreMark { width: 3.75rem; height: 3.75rem; margin-bottom: 1rem; }
+  .title { font-size: clamp(1.8rem, 8vw, var(--text-3xl)); }
+  .lede { font-size: .95rem; }
 }

@@ -10,11 +10,10 @@ export function ClosingCta() {
           <div className={styles.copy}>
             <p className={styles.kicker}>Classroom access</p>
             <h2 id="cta-title" className={styles.title}>
-              Bring a question. Leave with the answer.
+              Ask a question in the 3D classroom.
             </h2>
             <p className={styles.body}>
-              Teacher teaches in a full-screen 3D room with a wall-sized board. Your lessons and progress
-              stay with your account.
+              Teacher explains on the board and links you to related lessons, labs, and practice.
             </p>
           </div>
 
@@ -25,7 +24,7 @@ export function ClosingCta() {
             <ButtonLink to="/about" variant="secondary" size="lg">
               About Nerdlyy
             </ButtonLink>
-            <p className={styles.note}>Sign in first so your lessons are saved.</p>
+            <p className={styles.note}>Sign in to ask questions and save your lessons.</p>
           </div>
         </div>
       </div>

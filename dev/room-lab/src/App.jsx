@@ -298,7 +298,7 @@ function App() {
                 <h1>Room integration lab</h1>
                 <p className="load-copy">Load the existing Teacher and teaching room GLBs, then run the deterministic projectile-motion demo.</p>
                 <button className="button button-primary button-large" onClick={loadRoom} data-testid="load-room">Load room</button>
-                <div className="asset-pair"><span>ROOM GLB · 3.2 MB</span><span>Teacher GLB · 35.8 MB · 164 CLIPS</span></div>
+                <div className="asset-pair"><span>ROOM GLB · 3.2 MB</span><span>Teacher GLB · 9.7 MB · runtime clips</span></div>
               </div>
             </div>
           )}

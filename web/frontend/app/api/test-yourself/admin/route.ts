@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../src/server/request-origin';
 import { cleanText, isQuestionType, isRecord } from '../../../../src/server/test-yourself';
+import { readBoundedJson } from '../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -33,8 +34,9 @@ export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
   const checked = await requireAdmin(request);
   if (checked.response) return checked.response;
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
+  const parsed = await readBoundedJson(request, 16_384);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.value;
   if (!isRecord(body)) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   const db = checked.auth!.supabase;
   const kind = cleanText(body.kind, 20);
@@ -130,8 +132,9 @@ export async function PATCH(request: NextRequest) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
   const checked = await requireAdmin(request);
   if (checked.response) return checked.response;
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
+  const parsed = await readBoundedJson(request, 16_384);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.value;
   if (!isRecord(body)) return NextResponse.json({ error: 'Invalid admin action.' }, { status: 400 });
   const db = checked.auth!.supabase;
   if (body.kind === 'catalog') {
@@ -216,8 +219,9 @@ export async function DELETE(request: NextRequest) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
   const checked = await requireAdmin(request);
   if (checked.response) return checked.response;
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
+  const parsed = await readBoundedJson(request, 16_384);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.value;
   if (!isRecord(body) || !cleanText(body.id, 80)) return NextResponse.json({ error: 'Select a question to remove.' }, { status: 400 });
   const { error } = await checked.auth!.supabase.from('nerdlyy_test_questions').delete().eq('id', body.id);
   if (error) return NextResponse.json({ error: 'Question could not be removed.' }, { status: 400 });

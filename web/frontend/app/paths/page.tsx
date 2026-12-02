@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '../../src/lib/supabase/server';
 import { PathsPage } from '../../src/features/paths/PathsPage';
-export const metadata: Metadata = { title: 'Nerdlyy Paths' };
+export const metadata: Metadata = { title: 'Learning paths' };
 export const dynamic = 'force-dynamic';
 export default async function Page() {
   const db = await createSupabaseServerClient();

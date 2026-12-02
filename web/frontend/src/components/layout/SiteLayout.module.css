@@ -2,6 +2,7 @@
   --sidebar-width: 15rem;
   display: flex;
   min-height: 100vh;
+  min-height: 100svh;
   flex-direction: column;
 }
 
@@ -15,6 +16,7 @@
 .standaloneMain {
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 .main:focus,
@@ -25,6 +27,7 @@
 .immersiveMain {
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
 }
 
@@ -82,7 +85,8 @@
   background-position: center top;
   background-repeat: repeat-y;
   background-size: 100% auto;
-  background-attachment: fixed;
+  /* A fixed, full-page texture forces extra repaint work while scrolling. */
+  background-attachment: scroll;
 }
 
 .main[data-site-surface='home'] {
@@ -162,12 +166,16 @@
 }
 
 :global(html[data-theme='dark']) .main[data-site-surface='community'] {
+  /* Connect is a dense, dark workspace: a bright page texture bleeds through
+     the previous translucent overlay and washes out the hero in dark mode. */
+  background-color: #0a1422;
   background-image:
-    linear-gradient(rgba(247, 245, 240, 0.76), rgba(247, 245, 240, 0.76)),
-    var(--asset-page-light);
+    radial-gradient(ellipse at 18% 0%, rgba(35, 67, 103, 0.24), transparent 48%),
+    linear-gradient(180deg, #0a1422 0%, #0b1727 100%);
+  background-repeat: no-repeat;
 }
 
-.main[data-site-surface='account'] {
+:global(html[data-theme='dark']) .main[data-site-surface='account'] {
   background-image:
     linear-gradient(rgba(10, 20, 34, 0.5), rgba(10, 20, 34, 0.5)),
     var(--asset-account-dark);

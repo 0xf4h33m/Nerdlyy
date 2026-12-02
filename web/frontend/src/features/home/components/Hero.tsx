@@ -15,8 +15,8 @@ export function Hero() {
           </h1>
 
           <p className={styles.lede}>
-            Teacher is Nerdlyy’s robotic teacher. Ask in the 3D classroom and Teacher explains the idea on a
-            wall-sized board, then points you to a lab, a practice set, or a coding challenge.
+            Ask in the 3D classroom and follow the explanation on the board. Then try a related lesson,
+            interactive lab, or coding exercise.
           </p>
 
           <div className={styles.actions}>
@@ -30,8 +30,8 @@ export function Hero() {
 
           <ul className={styles.meta} aria-label="What the classroom includes">
             <li>3D teaching room</li>
-            <li>Live visual board</li>
-            <li>Saved lessons</li>
+            <li>Worked examples on the board</li>
+            <li>Saved lessons when you sign in</li>
           </ul>
         </div>
 
@@ -39,7 +39,7 @@ export function Hero() {
           <img
             className={styles.teacher}
             src={brandAssets.teacherCutout.src}
-            alt={brandAssets.teacherCutout.alt}
+            alt="Teacher, the Nerdlyy classroom tutor"
             width={brandAssets.teacherCutout.width}
             height={brandAssets.teacherCutout.height}
             fetchPriority="high"
@@ -47,7 +47,7 @@ export function Hero() {
           />
           <p className={styles.nameplate}>
             <span className={styles.name}>Teacher</span>
-            <span className={styles.role}>Robotic teacher</span>
+            <span className={styles.role}>3D classroom tutor</span>
           </p>
         </div>
       </div>

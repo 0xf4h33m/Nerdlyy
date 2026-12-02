@@ -3,7 +3,7 @@ import { createSupabaseServerClient } from '../../../../../src/lib/supabase/serv
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../../../src/server/brain';
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
-import { NOVA_PATH_TUTOR_SYSTEM_PROMPT, NOVA_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/nova-path-tutor-prompt';
+import { TEACHER_PATH_TUTOR_SYSTEM_PROMPT, TEACHER_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/teacher-path-tutor-prompt';
 import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=60;
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -27,7 +27,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
   const quota=await db.rpc('consume_nerdlyy_ai_quota');if(quota.error)throw quota.error;if(!quota.data||typeof quota.data!=='object'||(quota.data as Record<string,unknown>).allowed!==true)return json({error:'Your AI usage limit has been reached. Try again later.'},429);
   const brain=createNerdlyyBrain(undefined,{maxOutputTokens:1800,maxCostUsd:0.08},db);const principal=nerdlyyPrincipal(user.id);
   const prompt=['Determine whether the learner has genuinely achieved the original goal. Return ONLY JSON: {"passed":true,"feedback":"...","remainingGaps":["..."]}. Require all milestone mastery records plus final evidence that demonstrates transfer/application of the skill. Do not pass based on confidence, attendance, or copied definitions. If the goal is broad, require representative practical evidence. If evidence is insufficient, passed=false and explain the remaining gap.','Original goal: '+path.goal,'Target proficiency: '+path.target_level,'Verified roadmap: '+JSON.stringify(path.roadmap).slice(0,12000),'Verified mastery evidence: '+JSON.stringify(state.masteryEvidence||[]).slice(0,9000),'Learner final evidence (untrusted): '+evidence].join('\n');
-  const result=await brain.processTurn({sessionId:path.brain_session_id,message:prompt,principal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:NOVA_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+NOVA_PATH_TUTOR_PROMPT_VERSION+'\nThis is final goal verification. Only the backend may mark the path completed.'});
+  const result=await brain.processTurn({sessionId:path.brain_session_id,message:prompt,principal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:TEACHER_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+TEACHER_PATH_TUTOR_PROMPT_VERSION+'\nThis is final goal verification. Only the backend may mark the path completed.'});
   const review=parse(result.response.text);if(!review||typeof review.passed!=='boolean')return json({error:'Teacher could not reliably verify the goal. Please try again.'},503);
   const feedback=clean(review.feedback,1200)||'Your evidence needs more detail.';
   if(!review.passed)return json({passed:false,feedback,remainingGaps:Array.isArray(review.remainingGaps)?review.remainingGaps.filter((x):x is string=>typeof x==='string').slice(0,10):[]});

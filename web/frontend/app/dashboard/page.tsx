@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Avatar } from '@astryxdesign/core/Avatar';
-import { Button } from '@astryxdesign/core/Button';
+import { ButtonLink } from '../../src/components/ui/Button';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { redirect } from 'next/navigation';
 import { ArrowRight, CalendarDays, ChevronRight } from 'lucide-react';
@@ -156,8 +156,8 @@ export default async function Page() {
         <section className={styles.intro}>
           <h1>Welcome back, {firstName}</h1>
           <div className={styles.introActions}>
-            <Button label="Enter Teacher classroom" href="/classroom" variant="primary" size="lg" endContent={<ArrowRight size={16} />} className={styles.primaryAction} />
-            <Button label="Explore subjects" href="/subjects" variant="secondary" size="lg" className={styles.secondaryAction} />
+            <ButtonLink to="/classroom" variant="primary" size="lg" icon={<ArrowRight size={16} />} className={styles.primaryAction}>Enter Teacher classroom</ButtonLink>
+            <ButtonLink to="/subjects" variant="secondary" size="lg" className={styles.secondaryAction}>Explore subjects</ButtonLink>
           </div>
         </section>
 

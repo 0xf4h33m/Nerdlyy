@@ -1,0 +1,392 @@
+export type LiveVoiceState = 'connecting' | 'listening' | 'thinking' | 'speaking' | 'interrupted' | 'closed' | 'failed';
+
+export interface LiveVoiceCallbacks {
+  onState(state: LiveVoiceState): void;
+  onUserTurn(text: string): void;
+  onTeacherTranscript(text: string): void;
+  onError(message: string): void;
+}
+
+type GeminiServerMessage = {
+  error?: { message?: string };
+  setupComplete?: unknown;
+  serverContent?: {
+    modelTurn?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string }; text?: string }> };
+    inputTranscription?: { text?: string };
+    outputTranscription?: { text?: string };
+    interrupted?: boolean;
+    turnComplete?: boolean;
+  };
+  goAway?: unknown;
+};
+
+// Ephemeral auth_tokens are only supported by the Live API v1alpha endpoint.
+const LIVE_ENDPOINT = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained';
+const INPUT_RATE = 16_000;
+const OUTPUT_RATE = 24_000;
+
+export class ClassroomLiveVoice {
+  readonly #callbacks: LiveVoiceCallbacks;
+  readonly #systemInstruction: string;
+  #socket: WebSocket | null = null;
+  #stream: MediaStream | null = null;
+  #audioContext: AudioContext | null = null;
+  #processor: ScriptProcessorNode | null = null;
+  #inputSource: MediaStreamAudioSourceNode | null = null;
+  #mutedGain: GainNode | null = null;
+  #playing = new Set<AudioBufferSourceNode>();
+  #turnFinished = false;
+  #nextPlaybackAt = 0;
+  #inputTranscript = '';
+  #teacherTranscript = '';
+  #teacherTurnActive = false;
+  #state: LiveVoiceState = 'connecting';
+  #discardAudio = false;
+  #closed = false;
+  #setupResolve: (() => void) | null = null;
+  #setupReject: ((error: Error) => void) | null = null;
+  #setupTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(callbacks: LiveVoiceCallbacks, context = '') {
+    this.#callbacks = callbacks;
+    this.#systemInstruction = [
+      'You are Teacher, the warm, patient, highly capable robot teacher inside Nerdlyy.',
+      'This is a live spoken conversation, not a one-question-at-a-time voice form.',
+      'Speak naturally and conversationally. Keep spoken answers concise, clear and age-appropriate.',
+      'Teach by asking short follow-up questions when useful. Explain concepts step by step, use examples, and adapt to the learner.',
+      'Listen continuously. If the learner interrupts, stop immediately and respond to the new thing they say. Never insist that they submit a prompt.',
+      'Do not claim to control the classroom board. The web app separately records learner turns for lesson notes.',
+      'Avoid reading markdown, code fences, JSON, or long lists aloud. For code, explain the idea verbally and offer a short snippet in the text classroom.',
+      context ? `Current classroom context: ${context.slice(0, 5000)}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  get isClosed(): boolean {
+    return this.#closed;
+  }
+
+  async start(): Promise<void> {
+    if (this.#socket || this.#closed) throw new Error('This live voice session has already been started.');
+    this.#setState('connecting');
+    const AudioContextConstructor = window.AudioContext;
+    if (!AudioContextConstructor || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Live voice needs a modern browser with microphone and audio support.');
+    }
+    try { this.#audioContext = new AudioContextConstructor({ sampleRate: 24_000, latencyHint: 'interactive' }); }
+    catch { this.#audioContext = new AudioContextConstructor({ latencyHint: 'interactive' }); }
+    await this.#audioContext.resume();
+    if (this.#closed) throw new Error('Live voice connection was cancelled.');
+
+    const tokenResponse = await fetch('/api/voice/live-token', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    const tokenBody = await tokenResponse.json() as { token?: string; model?: string; error?: string };
+    if (this.#closed) throw new Error('Live voice connection was cancelled.');
+    if (!tokenResponse.ok || !tokenBody.token || !tokenBody.model) {
+      throw new Error(tokenBody.error || 'Live voice could not be initialized.');
+    }
+
+    const socket = new WebSocket(`${LIVE_ENDPOINT}?access_token=${encodeURIComponent(tokenBody.token)}`);
+    this.#socket = socket;
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Live voice connection timed out.')), 12_000);
+      socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+      socket.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Could not connect to the live voice service.')); }, { once: true });
+      socket.addEventListener('close', (event) => {
+        clearTimeout(timer);
+        reject(new Error(event.reason || (this.#closed ? 'Live voice connection was cancelled.' : 'The live voice connection closed unexpectedly.')));
+      }, { once: true });
+    });
+    if (this.#closed) throw new Error('Live voice connection was cancelled.');
+
+    socket.addEventListener('message', (event: MessageEvent<string>) => this.#handleMessage(event.data));
+    socket.addEventListener('close', (event) => {
+      if (this.#setupReject) {
+        if (this.#setupTimer) clearTimeout(this.#setupTimer);
+        this.#setupTimer = null;
+        this.#setupReject(new Error(event.reason || 'The live voice session closed during setup.'));
+        this.#setupReject = null;
+      }
+      if (!this.#closed) {
+        this.#stopMicrophone();
+        this.#stopAudio();
+        this.#stream?.getTracks().forEach((track) => track.stop());
+        this.#stream = null;
+        void this.#audioContext?.close();
+        this.#audioContext = null;
+        this.#socket = null;
+        this.#setState('failed');
+        this.#callbacks.onError('The live voice connection ended. Start voice again to reconnect.');
+      }
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      this.#setupResolve = resolve;
+      this.#setupReject = reject;
+      this.#setupTimer = setTimeout(() => reject(new Error('The live voice model did not finish setting up.')), 12_000);
+      socket.send(JSON.stringify({
+        setup: {
+          model: `models/${tokenBody.model}`,
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } },
+          },
+          systemInstruction: { parts: [{ text: this.#systemInstruction }] },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          realtimeInputConfig: {
+            automaticActivityDetection: { disabled: false, startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH', endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', prefixPaddingMs: 100, silenceDurationMs: 850 },
+          },
+          sessionResumption: {},
+        },
+      }));
+    });
+    if (this.#closed) throw new Error('Live voice connection was cancelled.');
+
+    this.#stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+    if (this.#closed) {
+      this.#stream.getTracks().forEach((track) => track.stop());
+      this.#stream = null;
+      throw new Error('Live voice connection was cancelled.');
+    }
+    this.#startMicrophone();
+    this.#setState('listening');
+  }
+
+  sendText(text: string): void {
+    const message = text.trim();
+    if (!message || this.#closed || this.#socket?.readyState !== WebSocket.OPEN) return;
+    const wasResponding = this.#state === 'thinking' || this.#state === 'speaking'
+      || this.#teacherTurnActive || this.#playing.size > 0;
+    this.#stopAudio();
+    this.#discardAudio = wasResponding;
+    this.#turnFinished = false;
+    this.#teacherTranscript = '';
+    this.#teacherTurnActive = false;
+    this.#callbacks.onTeacherTranscript('');
+    this.#setState('thinking');
+    this.#socket.send(JSON.stringify({ clientContent: {
+      turns: [{ role: 'user', parts: [{ text: message }] }],
+      turnComplete: true,
+    } }));
+  }
+
+  interrupt(): void {
+    if (this.#closed) return;
+    this.#stopAudio();
+    // Stop audible output immediately and signal a new learner activity to Gemini.
+    // The microphone remains live so the learner can continue without restarting voice.
+    this.#discardAudio = true;
+    this.#turnFinished = false;
+    this.#teacherTranscript = '';
+    this.#teacherTurnActive = false;
+    this.#callbacks.onTeacherTranscript('');
+    if (this.#socket?.readyState === WebSocket.OPEN) {
+      // Gemini's Live API only guarantees interruption when clientContent
+      // carries turnComplete:true. Omitting turns avoids inventing a learner
+      // utterance; the continuous microphone stream remains open afterwards.
+      this.#socket.send(JSON.stringify({ clientContent: { turnComplete: true } }));
+    }
+    this.#setState('interrupted');
+  }
+
+  close(): void {
+    if (this.#closed) return;
+    this.#closed = true;
+    if (this.#setupTimer) clearTimeout(this.#setupTimer);
+    this.#stopMicrophone();
+    this.#stopAudio();
+    this.#stream?.getTracks().forEach((track) => track.stop());
+    this.#stream = null;
+    if (this.#socket && this.#socket.readyState < WebSocket.CLOSING) this.#socket.close(1000, 'Learner ended voice session');
+    this.#socket = null;
+    void this.#audioContext?.close();
+    this.#audioContext = null;
+    this.#setState('closed');
+  }
+
+  #startMicrophone(): void {
+    if (!this.#audioContext || !this.#stream || !this.#socket) throw new Error('Microphone session is not ready.');
+    const source = this.#audioContext.createMediaStreamSource(this.#stream);
+    // 1024 frames produces ~21–43 ms packets across common 24/48 kHz audio contexts.
+    const processor = this.#audioContext.createScriptProcessor(1024, 1, 1);
+    const muted = this.#audioContext.createGain();
+    muted.gain.value = 0;
+    processor.onaudioprocess = (event) => {
+      if (this.#closed || this.#socket?.readyState !== WebSocket.OPEN) return;
+      const input = event.inputBuffer.getChannelData(0);
+      const pcm = resampleToPcm16(input, this.#audioContext?.sampleRate ?? INPUT_RATE, INPUT_RATE);
+      if (pcm.length) this.#socket.send(JSON.stringify({
+        realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: encodeBase64(pcm) } },
+      }));
+    };
+    source.connect(processor);
+    processor.connect(muted);
+    muted.connect(this.#audioContext.destination);
+    this.#inputSource = source;
+    this.#processor = processor;
+    this.#mutedGain = muted;
+  }
+
+  #stopMicrophone(): void {
+    if (this.#processor) this.#processor.onaudioprocess = null;
+    this.#inputSource?.disconnect();
+    this.#processor?.disconnect();
+    this.#mutedGain?.disconnect();
+    this.#inputSource = null;
+    this.#processor = null;
+    this.#mutedGain = null;
+  }
+
+  #handleMessage(raw: string): void {
+    let message: GeminiServerMessage;
+    try { message = JSON.parse(raw) as GeminiServerMessage; }
+    catch { return; }
+    if (message.error) {
+      const error = new Error(message.error.message || 'The live voice service rejected the session.');
+      if (this.#setupReject) { this.#setupReject(error); this.#setupReject = null; }
+      else {
+        this.#callbacks.onError(error.message);
+        this.#socket?.close(1011, 'Live voice service error');
+      }
+      return;
+    }
+    if (message.setupComplete) {
+      if (this.#setupTimer) clearTimeout(this.#setupTimer);
+      this.#setupTimer = null;
+      this.#setupResolve?.();
+      this.#setupResolve = null;
+      this.#setupReject = null;
+      return;
+    }
+    const content = message.serverContent;
+    if (!content) {
+      if (message.goAway) {
+        this.#callbacks.onError('This live voice session is nearing its connection limit. Reconnect to continue.');
+        this.#socket?.close(1012, 'Live voice session is expiring');
+      }
+      return;
+    }
+    if (content.inputTranscription?.text) this.#inputTranscript += content.inputTranscription.text;
+    if (content.outputTranscription?.text) {
+      if (!this.#teacherTurnActive) {
+        this.#teacherTranscript = '';
+        this.#teacherTurnActive = true;
+      }
+      this.#teacherTranscript += content.outputTranscription.text;
+      this.#setState('speaking');
+      this.#callbacks.onTeacherTranscript(this.#teacherTranscript);
+    }
+    if (content.interrupted) {
+      this.#stopAudio();
+      this.#turnFinished = false;
+      this.#discardAudio = false;
+      this.#teacherTranscript = '';
+      this.#teacherTurnActive = false;
+      this.#callbacks.onTeacherTranscript('');
+      this.#setState('interrupted');
+    }
+    for (const part of content.modelTurn?.parts ?? []) {
+      if (part.inlineData?.data) {
+        if (!this.#teacherTurnActive) {
+          this.#teacherTranscript = '';
+          this.#teacherTurnActive = true;
+        }
+        this.#scheduleAudio(part.inlineData.data, part.inlineData.mimeType);
+      }
+    }
+    if (content.modelTurn?.parts?.some((part) => part.inlineData?.data) && !this.#discardAudio) this.#setState('speaking');
+    if (content.turnComplete) {
+      const learnerText = this.#inputTranscript.trim();
+      this.#inputTranscript = '';
+      this.#teacherTranscript = '';
+      this.#teacherTurnActive = false;
+      this.#discardAudio = false;
+      this.#turnFinished = true;
+      if (learnerText) {
+        const responseAlreadyStarted = Boolean(content.outputTranscription?.text
+          || content.modelTurn?.parts?.some((part) => Boolean(part.inlineData?.data)));
+        if (!responseAlreadyStarted) this.#setState('thinking');
+        this.#callbacks.onUserTurn(learnerText);
+      }
+      if (!content.interrupted && !learnerText && this.#playing.size === 0) this.#setState('listening');
+    }
+  }
+
+  #scheduleAudio(encoded: string, mimeType = 'audio/pcm;rate=24000'): void {
+    if (this.#discardAudio || !this.#audioContext || !mimeType.toLowerCase().includes('pcm')) return;
+    const bytes = decodeBase64(encoded);
+    const samples = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+    if (!samples.length) return;
+    this.#turnFinished = false;
+    const audio = this.#audioContext.createBuffer(1, samples.length, OUTPUT_RATE);
+    const channel = audio.getChannelData(0);
+    for (let index = 0; index < samples.length; index += 1) channel[index] = samples[index] / 32768;
+    const source = this.#audioContext.createBufferSource();
+    source.buffer = audio;
+    source.connect(this.#audioContext.destination);
+    const startAt = Math.max(this.#audioContext.currentTime + 0.025, this.#nextPlaybackAt);
+    this.#nextPlaybackAt = startAt + audio.duration;
+    this.#playing.add(source);
+    source.onended = () => {
+      this.#playing.delete(source);
+      if (this.#turnFinished && this.#playing.size === 0 && !this.#discardAudio) this.#setState('listening');
+    };
+    source.start(startAt);
+  }
+
+  #stopAudio(): void {
+    for (const source of this.#playing) {
+      try { source.stop(); } catch { /* It may already have ended. */ }
+      source.disconnect();
+    }
+    this.#playing.clear();
+    this.#nextPlaybackAt = this.#audioContext?.currentTime ?? 0;
+  }
+
+  #setState(state: LiveVoiceState): void {
+    this.#state = state;
+    this.#callbacks.onState(state);
+  }
+}
+
+function resampleToPcm16(input: Float32Array, sourceRate: number, targetRate: number): Int16Array {
+  if (sourceRate === targetRate) {
+    const output = new Int16Array(input.length);
+    for (let index = 0; index < input.length; index += 1) output[index] = Math.max(-1, Math.min(1, input[index])) * 32767;
+    return output;
+  }
+  const ratio = sourceRate / targetRate;
+  const length = Math.floor(input.length / ratio);
+  const output = new Int16Array(length);
+  for (let index = 0; index < length; index += 1) {
+    const position = index * ratio;
+    const left = Math.floor(position);
+    const right = Math.min(left + 1, input.length - 1);
+    const fraction = position - left;
+    const sample = input[left] * (1 - fraction) + input[right] * fraction;
+    output[index] = Math.max(-1, Math.min(1, sample)) * 32767;
+  }
+  return output;
+}
+
+function encodeBase64(samples: Int16Array): string {
+  const bytes = new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength);
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
+  }
+  return btoa(binary);
+}
+
+function decodeBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}

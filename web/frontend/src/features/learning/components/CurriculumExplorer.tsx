@@ -29,6 +29,8 @@ export interface CatalogTopic {
   examYear?: number;
 }
 
+type ProgressFilter = 'all' | 'not-started' | 'studied';
+
 interface CurriculumExplorerProps {
   subject: string;
   title: string;
@@ -56,6 +58,7 @@ export function CurriculumExplorer({
 }: CurriculumExplorerProps) {
   const [activeModule, setActiveModule] = useState<string>(modules[0]?.id ?? '');
   const [query, setQuery] = useState('');
+  const [progressFilter, setProgressFilter] = useState<ProgressFilter>('all');
   const subjectKey = subject.toLowerCase();
   const progress = useStudyProgress();
   const progressSubject: StudySubject = subjectKey.includes('computer') ? 'computer' : subjectKey === 'maths' ? 'maths' : 'physics';
@@ -66,14 +69,21 @@ export function CurriculumExplorer({
       : uiAssets.icons.codeBrackets;
 
   const active = modules.find((module) => module.id === activeModule) ?? modules[0];
+  const activeTopics = useMemo(
+    () => topics.filter((topic) => !activeModule || topic.module === activeModule),
+    [topics, activeModule],
+  );
   const visibleTopics = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
     return topics.filter((topic) => {
-      const inModule = !activeModule || topic.module === activeModule;
       const matches = !q || plainText(topic.name + ' ' + topic.short + ' ' + (topic.num ?? '')).toLocaleLowerCase().includes(q);
-      return inModule && matches;
+      const studied = isTopicStudied(progress, progressSubject, topic.id);
+      const matchesProgress = progressFilter === 'all'
+        || (progressFilter === 'studied' && studied)
+        || (progressFilter === 'not-started' && !studied);
+      return matches && matchesProgress && (!activeModule || topic.module === activeModule);
     });
-  }, [topics, activeModule, query]);
+  }, [topics, activeModule, query, progress, progressSubject, progressFilter]);
 
   return (
     <div className={styles.page}>
@@ -127,7 +137,7 @@ export function CurriculumExplorer({
                     <span className={styles.moduleNumber}>{String(module.num).padStart(2, '0')}</span>
                     <span className={styles.moduleText}>
                       <strong><RichText value={module.name} /></strong>
-                      <small>{count} lessons</small>
+                      <small>{topics.filter((topic) => topic.module === module.id && isTopicStudied(progress, progressSubject, topic.id)).length} of {count} studied</small>
                     </span>
                     <ArrowRight size={15} />
                   </button>
@@ -152,6 +162,15 @@ export function CurriculumExplorer({
                   aria-label="Search lessons"
                 />
               </label>
+            </div>
+
+            <div className={styles.topicToolbar} aria-label="Filter lessons by study progress">
+              <span className={styles.topicCount} aria-live="polite">{visibleTopics.length} of {activeTopics.length} lessons</span>
+              <div className={styles.progressFilters} role="group" aria-label="Study progress">
+                <button type="button" className={progressFilter === 'all' ? styles.filterActive : styles.filterButton} onClick={() => setProgressFilter('all')} aria-pressed={progressFilter === 'all'}>All</button>
+                <button type="button" className={progressFilter === 'not-started' ? styles.filterActive : styles.filterButton} onClick={() => setProgressFilter('not-started')} aria-pressed={progressFilter === 'not-started'}>Not started</button>
+                <button type="button" className={progressFilter === 'studied' ? styles.filterActive : styles.filterButton} onClick={() => setProgressFilter('studied')} aria-pressed={progressFilter === 'studied'}>Studied</button>
+              </div>
             </div>
 
             <div className={styles.topicGrid}>
@@ -183,7 +202,7 @@ export function CurriculumExplorer({
                 <div className={styles.empty} role="status">
                   <img src={uiAssets.illustrations.noSearchResults} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                   <strong>No matching lessons</strong>
-                  <p>Try a different keyword or clear your search to see the chapter again.</p>
+                  <p>{progressFilter !== 'all' ? 'Try another progress filter or choose All to see every lesson.' : 'Try a different keyword or clear your search to see the chapter again.'}</p>
                 </div>
               )}
             </div>

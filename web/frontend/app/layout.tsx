@@ -1,10 +1,23 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import Script from 'next/script';
 import '@nerdlyy/board/styles.css';
 import '../src/styles/globals.css';
 import { SiteLayout } from '../src/components/layout/SiteLayout';
 import { welcomeStorageKey } from '../src/lib/welcome';
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL, siteStructuredData } from '../src/lib/seo';
+
+const astryxFigtree = localFont({
+  src: [
+    { path: '../node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  variable: '--font-astryx-figtree',
+  fallback: ['Segoe UI', 'system-ui', 'sans-serif'],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -68,7 +81,7 @@ const sidebarBootstrap = `try{if(localStorage.getItem('nerdlyy-sidebar-hidden')=
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-astryx-theme="nerdlyy" suppressHydrationWarning>
+    <html lang="en" className={astryxFigtree.variable} data-astryx-theme="nerdlyy" suppressHydrationWarning>
       <head>
         {/* This must execute synchronously during HTML parsing, before the homepage can paint. */}
         <script dangerouslySetInnerHTML={{ __html: welcomeBootstrap }} />

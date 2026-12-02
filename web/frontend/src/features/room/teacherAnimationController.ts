@@ -31,47 +31,43 @@ const ROLE_STATUS: Record<TeacherAnimationRole, string> = {
 };
 
 const TEACHER_MODEL_INDEX = 1;
-const CROSSFADE_SECONDS = 0.18;
+const CROSSFADE_SECONDS = 0.28;
 
 const TEACHER_ROLE_CANDIDATES: Record<TeacherAnimationRole, {
   body: string[];
   face?: string[];
 }> = {
   idle: {
-    body: ['NOVA_Human_Idle_Breathing_Sway_Loop', 'NOVA_Human_Idle_Weight_Shift_Left_Right', 'NOVA_Idle_Loop_HandDynamics', 'NOVA_Idle_Loop'],
-    face: ['NOVA_Human_Idle_Breathing_Sway_Loop_Face', 'NOVA_Idle_Loop_HandDynamics_Face', 'NOVA_Idle_Loop_Face'],
+    body: ['NOVA_Human_Idle_Breathing_Sway_Loop', 'NOVA_Human_Idle_Weight_Shift_Left_Right', 'NOVA_Human_Idle_Attentive_Ready', 'NOVA_Human_Idle_Thoughtful_Posture_Shift', 'NOVA_Idle_Loop_HandDynamics', 'NOVA_Idle_Loop'],
+    face: ['NOVA_Human_Idle_Breathing_Sway_Loop_Face', 'NOVA_Human_Idle_Weight_Shift_Left_Right_Face', 'NOVA_Idle_Loop_HandDynamics_Face'],
   },
   greeting: {
-    body: ['NOVA_Teacher_Human_Warm_Greeting_Wave', 'NOVA_Teacher_Welcome_Gentle_Hello_Wave', 'NOVA_Greeting_Wave'],
-    face: ['NOVA_Teacher_Human_Warm_Greeting_Wave_Face'],
+    body: ['NOVA_Teacher_Human_Warm_Greeting_Wave', 'NOVA_Teacher_Welcome_Gentle_Hello_Wave', 'NOVA_Teacher_Welcome_Enthusiastic_Hello_Wave', 'NOVA_Teacher_Welcome_Both_Hands_Welcome', 'NOVA_Teacher_Welcome_Good_Morning', 'NOVA_Teacher_Welcome_Good_Afternoon', 'NOVA_Teacher_Welcome_Introduce_Teacher', 'NOVA_Teacher_Welcome_Meet_The_Class', 'NOVA_Teacher_Welcome_Welcome_Class', 'NOVA_Teacher_Welcome_Begin_Lesson', 'NOVA_Teacher_Welcome_Settle_In', 'NOVA_Greeting_Wave'],
+    face: ['NOVA_Teacher_Human_Warm_Greeting_Wave_Face', 'NOVA_Greeting_Wave_Face'],
   },
   listening: {
-    body: ['NOVA_Teacher_Human_Listen_Attentive_Loop', 'NOVA_Listening', 'NOVA_Teacher_Listening_Thinking_Listen_Attentively'],
-    face: ['NOVA_Teacher_Human_Listen_Attentive_Loop_Face', 'NOVA_Listening_Face'],
+    body: ['NOVA_Teacher_Human_Listen_Attentive_Loop', 'NOVA_Teacher_Listening_Thinking_Listen_Attentively', 'NOVA_Teacher_Listening_Thinking_Listen_And_Nod', 'NOVA_Teacher_Listening_Thinking_Curious_Head_Tilt', 'NOVA_Teacher_Listening_Thinking_Consider_Another_View', 'NOVA_Teacher_Listening_Thinking_Recall_An_Example', 'NOVA_Teacher_Listening_Thinking_Reconsider_An_Idea', 'NOVA_Teacher_Listening_Thinking_Wait_Thoughtfully', 'NOVA_Teacher_Questions_Wait_For_Answer', 'NOVA_Teacher_Questions_Invite_Hands_Up', 'NOVA_Teacher_Questions_Invite_Answer_Left', 'NOVA_Teacher_Questions_Invite_Answer_Right', 'NOVA_Teacher_Questions_Pose_Class_Question', 'NOVA_Listening'],
+    face: ['NOVA_Teacher_Human_Listen_Attentive_Loop_Face', 'NOVA_Human_Idle_Attentive_Ready_Face', 'NOVA_Listening_Face', 'NOVA_Nod_Acknowledge_Face'],
   },
   thinking: {
-    body: ['NOVA_Thinking', 'NOVA_Teacher_Listening_Thinking_Ponder_An_Answer'],
-    face: ['NOVA_Thinking_Face'],
+    body: ['NOVA_Thinking', 'NOVA_Teacher_Listening_Thinking_Ponder_An_Answer', 'NOVA_Teacher_Listening_Thinking_Think_Hand_To_Head', 'NOVA_Teacher_Listening_Thinking_Confused_Question', 'NOVA_Teacher_Listening_Thinking_Curious_Head_Tilt', 'NOVA_Teacher_Listening_Thinking_Recall_An_Example', 'NOVA_Teacher_Listening_Thinking_Reconsider_An_Idea', 'NOVA_Teacher_Listening_Thinking_Consider_Another_View', 'NOVA_Teacher_Listening_Thinking_Wait_Thoughtfully', 'NOVA_Teacher_Questions_Check_Understanding'],
+    face: ['NOVA_Thinking_Face', 'NOVA_Human_Idle_Thoughtful_Posture_Shift_Face', 'NOVA_Nod_Acknowledge_Face'],
   },
   speaking: {
-    body: [
-      'NOVA_Teacher_Human_Explain_Conversational_Loop',
-      'NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop_V2_Facial',
-      'NOVA_Speaking_Loop',
-    ],
+    body: ['NOVA_Teacher_Human_Explain_Conversational_Loop', 'NOVA_Teacher_Speaking_Loops_Concept_Beat_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Contrast_Beat_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Definition_Beat_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Example_Beat_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Instruction_Beat_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Quick_Emphasis_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Recap_Beat_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Slow_Emphasis_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Story_Beat_Loop_V2_Facial', 'NOVA_Teacher_Speaking_Loops_Transition_Beat_Loop_V2_Facial', 'NOVA_Speaking_Loop'],
     face: ['NOVA_Teacher_Human_Explain_Conversational_Loop_Face', 'NOVA_Face_Teacher_Definition', 'NOVA_Speaking_Loop_Face'],
   },
   explaining: {
-    body: ['NOVA_Teacher_Human_Explain_Conversational_Loop', 'NOVA_Teacher_Human_Emphasize_Key_Point', 'NOVA_Teacher_Explaining_Explain_With_Both_Hands', 'NOVA_Explain_Gesture'],
-    face: ['NOVA_Teacher_Human_Explain_Conversational_Loop_Face', 'NOVA_Face_Teacher_Definition'],
+    body: ['NOVA_Teacher_Human_Explain_Conversational_Loop', 'NOVA_Teacher_Human_Emphasize_Key_Point', 'NOVA_Teacher_Explaining_Explain_With_Both_Hands', 'NOVA_Teacher_Explaining_Cause_And_Effect', 'NOVA_Teacher_Explaining_Compare_Two_Ideas', 'NOVA_Teacher_Explaining_Elaborate_Left', 'NOVA_Teacher_Explaining_Elaborate_Right', 'NOVA_Teacher_Explaining_Emphasize_Key_Idea', 'NOVA_Teacher_Explaining_Present_Open_Palm', 'NOVA_Teacher_Explaining_Show_First_Step', 'NOVA_Teacher_Explaining_Show_Next_Step', 'NOVA_Teacher_Explaining_Summarize_Concept', 'NOVA_Teacher_Human_Compare_Concepts_Left_Right', 'NOVA_Teacher_Human_Enumerate_Points_1_2_3', 'NOVA_Teacher_Human_Present_Open_Hands', 'NOVA_Teacher_Human_Think_Hand_Chin', 'NOVA_Explain_Gesture'],
+    face: ['NOVA_Teacher_Human_Explain_Conversational_Loop_Face', 'NOVA_Teacher_Human_Emphasize_Key_Point_Face', 'NOVA_Teacher_Human_Enumerate_Points_1_2_3_Face', 'NOVA_Face_Teacher_Definition'],
   },
   pointing: {
-    body: ['NOVA_Teacher_Human_Point_Board_Upper_Right', 'NOVA_Teacher_Board_Pointing_Point_Upper_Center', 'NOVA_Point_Right'],
-    face: ['NOVA_Teacher_Human_Point_Board_Upper_Right_Face'],
+    body: ['NOVA_Teacher_Human_Point_Board_Upper_Right', 'NOVA_Teacher_Human_Point_Board_Middle_Left', 'NOVA_Teacher_Board_Pointing_Point_Upper_Center', 'NOVA_Teacher_Board_Pointing_Point_Upper_Left', 'NOVA_Teacher_Board_Pointing_Point_Upper_Right', 'NOVA_Teacher_Board_Pointing_Point_Middle_Left', 'NOVA_Teacher_Board_Pointing_Point_Middle_Right', 'NOVA_Teacher_Board_Pointing_Point_Lower_Left', 'NOVA_Teacher_Board_Pointing_Point_Lower_Center', 'NOVA_Teacher_Board_Pointing_Point_Lower_Right', 'NOVA_Teacher_Board_Pointing_Circle_Key_Idea', 'NOVA_Teacher_Board_Pointing_Underline_Key_Line', 'NOVA_Teacher_Board_Work_Point_To_Equation', 'NOVA_Point_Right', 'NOVA_Point_Left'],
+    face: ['NOVA_Teacher_Human_Point_Board_Upper_Right_Face', 'NOVA_Point_Right_Face'],
   },
   happy: {
-    body: ['NOVA_Teacher_Human_Encourage_And_Nod', 'NOVA_Happy_Reaction', 'NOVA_Teacher_Feedback_Celebrate_Success'],
-    face: ['NOVA_Teacher_Human_Encourage_And_Nod_Face', 'NOVA_Happy_Reaction_Face'],
+    body: ['NOVA_Teacher_Human_Encourage_And_Nod', 'NOVA_Happy_Reaction', 'NOVA_Teacher_Feedback_Celebrate_Success', 'NOVA_Teacher_Feedback_Approve_Answer', 'NOVA_Teacher_Feedback_Correct_Answer', 'NOVA_Teacher_Feedback_Encourage_Student', 'NOVA_Teacher_Feedback_Gentle_Correction', 'NOVA_Teacher_Feedback_Great_Work', 'NOVA_Teacher_Feedback_High_Five_Invitation', 'NOVA_Teacher_Feedback_Reassure_Class', 'NOVA_Teacher_Feedback_Thank_You_Gesture', 'NOVA_Teacher_Feedback_Try_Again', 'NOVA_Teacher_Questions_Invite_Answer_Left', 'NOVA_Teacher_Questions_Invite_Answer_Right'],
+    face: ['NOVA_Teacher_Human_Encourage_And_Nod_Face', 'NOVA_Happy_Reaction_Face', 'NOVA_Nod_Acknowledge_Face'],
   },
 };
 
@@ -94,6 +90,22 @@ function isLoopClip(name: string): boolean {
 
 function firstAvailable(names: string[] | undefined, available: Set<string>): string | null {
   return names?.find((name) => available.has(name)) ?? null;
+}
+
+function nextAvailable(
+  names: string[] | undefined,
+  available: Set<string>,
+  cursors: Map<string, number>,
+  key: string,
+  loop?: boolean,
+): string | null {
+  const matches = (names ?? []).filter((name) => available.has(name));
+  const preferred = loop === undefined ? matches : matches.filter((name) => isLoopClip(name) === loop);
+  const pool = preferred.length ? preferred : matches;
+  if (!pool.length) return null;
+  const index = cursors.get(key) ?? 0;
+  cursors.set(key, (index + 1) % pool.length);
+  return pool[index % pool.length];
 }
 
 export type TeacherAnimationController = {
@@ -136,6 +148,7 @@ export function createTeacherAnimationController(
 ): TeacherAnimationController {
   const availableAnimations = [...viewer.availableAnimations];
   const available = new Set(availableAnimations);
+  const roleCursors = new Map<string, number>();
   const active: Record<TeacherAnimationLane, ActiveClip | null> = {
     body: null,
     face: null,
@@ -201,8 +214,8 @@ export function createTeacherAnimationController(
   const playRole = (role: TeacherAnimationRole, loop?: boolean): boolean => {
     if (isSeated && role === 'idle') return playSeatedIdle();
     const candidates = TEACHER_ROLE_CANDIDATES[role];
-    const body = firstAvailable(candidates.body, available);
-    const face = firstAvailable(candidates.face, available);
+    const body = nextAvailable(candidates.body, available, roleCursors, `${role}:body`, loop);
+    const face = nextAvailable(candidates.face, available, roleCursors, `${role}:face`, loop);
     let played = false;
 
     // A request for a new classroom role while seated first performs a proper
@@ -218,11 +231,13 @@ export function createTeacherAnimationController(
     }
 
     if (body) {
-      played = playClip(body, 'body', loop) || played;
+      const bodyLoop = loop === undefined ? isLoopClip(body) : loop && isLoopClip(body);
+      played = playClip(body, 'body', bodyLoop) || played;
     }
     const faceEnabled = Boolean(performanceProfile?.faceAnimationRoles.includes(role));
     if (face && faceEnabled) {
-      const facePlayed = playClip(face, 'face', loop);
+      const faceLoop = loop === undefined ? isLoopClip(face) : loop && isLoopClip(face);
+      const facePlayed = playClip(face, 'face', faceLoop);
       played = facePlayed || played;
       if (facePlayed) activeFaceRole = role;
     } else if (active.face) {
@@ -368,9 +383,9 @@ export function createTeacherAnimationController(
     playIdle,
     playGreeting,
     playListening: () => { playRole('listening', true); },
-    playThinking: () => { playRole('thinking', true); },
+    playThinking: () => { playRole('thinking', false); },
     playSpeaking: () => { playRole('speaking', true); },
-    playExplaining: () => { playRole('explaining', true); },
+    playExplaining: () => { playRole('explaining', false); },
     playPointing: () => { playRole('pointing', false); },
     playHappy: () => { playRole('happy', false); },
     playWalk: () => {

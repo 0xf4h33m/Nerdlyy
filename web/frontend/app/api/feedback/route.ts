@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../src/server/request-supabase';
 import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
+import { readBoundedJson } from '../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,10 +15,9 @@ function reply(body: unknown, status = 200) {
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, 'utf8') > 8_192) return reply({ error: 'Your report is too large.' }, 413);
-  let body: unknown;
-  try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid request.' }, 400); }
+  const parsed = await readBoundedJson(request, 8_192);
+  if (!parsed.ok) return reply({ error: parsed.status === 413 ? 'Your report is too large.' : 'Invalid request.' }, parsed.status);
+  const body = parsed.value;
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid report.' }, 400);
   const value = body as Record<string, unknown>;
   const kind = typeof value.kind === 'string' ? value.kind : '';

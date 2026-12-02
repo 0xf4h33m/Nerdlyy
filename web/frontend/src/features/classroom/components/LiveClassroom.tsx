@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUp, BookOpen, LoaderCircle, LogOut, Mic, Plus } from 'lucide-react';
+import { ArrowUp, AudioLines, BookOpen, LoaderCircle, LogOut, Mic, MicOff, Plus, Square } from 'lucide-react';
+import { ClassroomLiveVoice, type LiveVoiceState } from '../voice/ClassroomLiveVoice';
 import type { BrainResponse } from '@nerdlyy/brain';
 import { createSupabaseBrowserClient } from '../../../lib/supabase/browser';
 import { brandAssets, studioAssets } from '../../../assets/assetRegistry';
@@ -14,16 +15,6 @@ import styles from './LiveClassroom.module.css';
 type ChatMessage = { id: string; role: 'user'; content: string };
 type SessionRow = { session_id: string; status: 'active' | 'closed'; updated_at: string };
 type StreamEvent = { event: string; data: unknown };
-
-type Recognition = {
-  lang: string;
-  interimResults: boolean;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-  start(): void;
-  stop(): void;
-};
 
 function receiveEvent(frame: string): StreamEvent | null {
   let event = 'message';
@@ -44,12 +35,21 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
   const [answer, setAnswer] = useState<BrainResponse | null>(null);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
-  const [listening, setListening] = useState(false);
+  const [voiceState, setVoiceState] = useState<LiveVoiceState | 'idle'>('idle');
+  const [teacherTranscript, setTeacherTranscript] = useState('');
   const [pageError, setPageError] = useState(initialNotice);
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const boardHost = useRef<HTMLDivElement>(null);
-  const recognition = useRef<Recognition | null>(null);
+  const liveVoice = useRef<ClassroomLiveVoice | null>(null);
   const threadEnd = useRef<HTMLDivElement>(null);
+  const sessionIdRef = useRef(sessionId);
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
+  const activeLessonRequest = useRef<AbortController | null>(null);
+  const activeVoiceRequest = useRef<AbortController | null>(null);
+  const sessionNavigationSequence = useRef(0);
+  const voiceTurnSequence = useRef(0);
+  const shouldAutoScroll = useRef(true);
   const router = useRouter();
   const classroomTeacherModel = useMemo(() => ({
     src: studioAssets.teacherModel,
@@ -99,7 +99,16 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
     }).catch((error: unknown) => {
       if (mounted) setPageError(error instanceof Error ? error.message : 'Teacher could not connect to the classroom.');
     });
-    return () => { mounted = false; recognition.current?.stop(); };
+    return () => {
+      mounted = false;
+      activeLessonRequest.current?.abort();
+      activeLessonRequest.current = null;
+      activeVoiceRequest.current?.abort();
+      activeVoiceRequest.current = null;
+      voiceTurnSequence.current += 1;
+      liveVoice.current?.close();
+      liveVoice.current = null;
+    };
   }, [initialNotice, fetchSessions]);
 
   useEffect(() => {
@@ -123,7 +132,9 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
   }, [sessionId]);
 
   useEffect(() => {
-    threadEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (shouldAutoScroll.current) {
+      threadEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
   }, [messages, busy]);
 
   useEffect(() => {
@@ -155,22 +166,37 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       });
       dispose = () => instance.destroy();
     }).catch((error: unknown) => {
+      if (cancelled) return;
       setPageError(error instanceof Error ? 'The lesson was saved, but its board could not be displayed.' : 'The board could not be displayed.');
     });
     return () => { cancelled = true; dispose?.(); };
   }, [answer]);
 
   const startNewLesson = async () => {
+    const navigationSequence = ++sessionNavigationSequence.current;
+    activeLessonRequest.current?.abort();
+    activeLessonRequest.current = null;
+    activeVoiceRequest.current?.abort();
+    activeVoiceRequest.current = null;
+    setBusy(false);
+    voiceTurnSequence.current += 1;
+    liveVoice.current?.close();
+    liveVoice.current = null;
+    setVoiceState('idle');
+    setTeacherTranscript('');
     setPageError('');
     try {
       const response = await fetch('/api/sessions', { method: 'POST' });
       const body = await response.json() as { session?: { sessionId: string }; error?: string };
       if (!response.ok || !body.session) throw new Error(body.error || 'A new lesson could not be started.');
+      if (navigationSequence !== sessionNavigationSequence.current) return;
       setSessions((items) => [{ session_id: body.session!.sessionId, status: 'active', updated_at: new Date().toISOString() }, ...items]);
       setSessionId(body.session.sessionId);
       setMessages([]);
       setAnswer(null);
+      shouldAutoScroll.current = true;
     } catch (error) {
+      if (navigationSequence !== sessionNavigationSequence.current) return;
       setPageError(error instanceof Error ? error.message : 'A new lesson could not be started.');
     }
   };
@@ -179,21 +205,35 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
     event.preventDefault();
     const message = draft.trim();
     if (!message || busy || !sessionId) return;
+    const requestSessionId = sessionId;
+    const controller = new AbortController();
+    // A newer typed turn supersedes any in-flight voice transcript response.
+    activeVoiceRequest.current?.abort();
+    activeVoiceRequest.current = null;
+    voiceTurnSequence.current += 1;
+    activeLessonRequest.current?.abort();
+    activeLessonRequest.current = controller;
     setDraft('');
     setBusy(true);
     setPageError('');
     const userMessage: ChatMessage = { id: `local-user-${crypto.randomUUID()}`, role: 'user', content: message };
     // Teacher explanations are rendered on the teaching board, never duplicated in chat.
     setMessages((items) => [...items, userMessage]);
+    liveVoice.current?.sendText(message);
     try {
       const response = await fetch('/api/lesson', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-        body: JSON.stringify({ version: '1', requestId: `req_${crypto.randomUUID()}`, turnId: `turn_${crypto.randomUUID()}`, sessionId, message, locale: navigator.language }),
+        body: JSON.stringify({ version: '1', requestId: `req_${crypto.randomUUID()}`, turnId: `turn_${crypto.randomUUID()}`, sessionId: requestSessionId, message, locale: navigator.language }),
+        signal: controller.signal,
       });
       if (!response.ok || !response.body) {
-        const body = await response.json().catch(() => ({})) as { error?: string };
-        throw new Error(body.error || 'Teacher could not answer right now.');
+        const body = await response.json().catch(() => ({})) as { error?: string; retryAfterSeconds?: number; quota?: boolean };
+        const retryAfter = Number(body.retryAfterSeconds);
+        const message = body.error || (response.status === 429
+          ? 'Teacher is receiving too many requests. Please wait briefly and try again.'
+          : 'Teacher could not answer right now.');
+        throw new Error(body.quota && retryAfter > 0 ? `${message} You can try again in ${retryAfter} seconds.` : message);
       }
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -218,46 +258,116 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       }
       if (buffer.trim()) handleFrame(buffer);
       const completed = finalResponse.current;
+      if (controller.signal.aborted || sessionIdRef.current !== requestSessionId) return;
       if (!completed) throw new Error('The lesson stream ended before Teacher completed a response.');
       setAnswer(completed);
-      if (voiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(completed.response.text));
-      }
       void fetchSessions().then((snapshot) => {
         setSessions(snapshot.sessions);
         setLessonReady(snapshot.lessonReady);
       }).catch(() => {});
     } catch (error) {
-      const internalMessage = error instanceof Error ? error.message : '';
-      setPageError(internalMessage.toLowerCase().includes('sign in')
+      if (controller.signal.aborted || sessionIdRef.current !== requestSessionId) return;
+      const messageText = error instanceof Error ? error.message : '';
+      setPageError(messageText.toLowerCase().includes('sign in')
         ? 'Please sign in to continue your lesson.'
-        : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
+        : messageText || 'Teacher could not complete that lesson. Please try again in a moment.');
     } finally {
-      setBusy(false);
+      if (activeLessonRequest.current === controller) {
+        activeLessonRequest.current = null;
+        setBusy(false);
+      }
     }
   };
 
-  const toggleMicrophone = () => {
-    if (listening) { recognition.current?.stop(); setListening(false); return; }
-    const speechWindow = window as Window & {
-      SpeechRecognition?: new () => Recognition;
-      webkitSpeechRecognition?: new () => Recognition;
-    };
-    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
-    if (!SpeechRecognition) { setPageError('Speech input is not available in this browser. You can still type your question.'); return; }
-    const instance = new SpeechRecognition();
-    instance.lang = navigator.language;
-    instance.interimResults = false;
-    instance.onresult = (result) => {
-      const phrase = Array.from(result.results).map((item) => item[0]?.transcript ?? '').join(' ').trim();
-      if (phrase) setDraft((current) => `${current}${current ? ' ' : ''}${phrase}`);
-    };
-    instance.onend = () => setListening(false);
-    instance.onerror = () => { setListening(false); setPageError('Microphone input stopped. Check your browser’s microphone permission and try again.'); };
-    recognition.current = instance;
-    try { instance.start(); setListening(true); } catch { setPageError('Microphone input could not start.'); }
+  const syncVoiceTurnToBoard = async (message: string, requestSessionId: string) => {
+    const cleanMessage = message.trim();
+    if (!cleanMessage || !requestSessionId || sessionIdRef.current !== requestSessionId) return;
+    const turnSequence = ++voiceTurnSequence.current;
+    activeVoiceRequest.current?.abort();
+    const controller = new AbortController();
+    activeVoiceRequest.current = controller;
+    setMessages((items) => [...items, { id: `voice-user-${crypto.randomUUID()}`, role: 'user', content: cleanMessage }]);
+    try {
+      const response = await fetch('/api/lesson', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        body: JSON.stringify({ version: '1', requestId: `voice_req_${crypto.randomUUID()}`, turnId: `voice_turn_${crypto.randomUUID()}`, sessionId: requestSessionId, message: cleanMessage, locale: navigator.language }),
+        signal: controller.signal,
+      });
+      if (!response.ok || !response.body) {
+        const body = await response.json().catch(() => ({})) as { error?: string };
+        throw new Error(body.error || 'The spoken question was heard, but lesson notes could not be updated.');
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let completed: BrainResponse | null = null;
+      const handleFrame = (frame: string) => {
+        const parsed = receiveEvent(frame);
+        if (parsed?.event === 'lesson.completed') completed = parsed.data as BrainResponse;
+        if (parsed?.event === 'lesson.error') throw new Error((parsed.data as { message?: string }).message || 'Lesson notes could not be updated.');
+      };
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const frames = buffer.split(/\r?\n\r?\n/u);
+        buffer = frames.pop() ?? '';
+        for (const frame of frames) handleFrame(frame);
+        if (done) break;
+      }
+      if (buffer.trim()) handleFrame(buffer);
+      if (controller.signal.aborted || sessionIdRef.current !== requestSessionId || turnSequence !== voiceTurnSequence.current) return;
+      if (completed) setAnswer(completed);
+      else throw new Error('The spoken lesson notes did not finish rendering.');
+    } catch (error) {
+      if (controller.signal.aborted || sessionIdRef.current !== requestSessionId || turnSequence !== voiceTurnSequence.current) return;
+      setPageError(error instanceof Error ? error.message : 'The spoken question could not be added to lesson notes.');
+    } finally {
+      if (activeVoiceRequest.current === controller) activeVoiceRequest.current = null;
+    }
   };
+
+  const startLiveVoice = async () => {
+    if (!sessionId || liveVoice.current) return;
+    setPageError('');
+    setTeacherTranscript('');
+    const voiceSessionId = sessionId;
+    const instance = new ClassroomLiveVoice({
+      onState: (state) => {
+        setVoiceState(state);
+        if (state === 'listening' || state === 'interrupted') setTeacherTranscript('');
+      },
+      onUserTurn: (text) => {
+        if (sessionIdRef.current === voiceSessionId) void syncVoiceTurnToBoard(text, voiceSessionId);
+      },
+      onTeacherTranscript: setTeacherTranscript,
+      onError: setPageError,
+    }, [
+      messages.slice(-8).map((item) => `Learner: ${item.content}`).join('\n'),
+      answer?.response.text ? `Latest lesson explanation: ${answer.response.text}` : 'No previous lesson notes yet.',
+    ].join('\n\n'));
+    liveVoice.current = instance;
+    try {
+      await instance.start();
+    } catch (error) {
+      // Ending a session while it is still connecting is an intentional cancel,
+      // not a connection failure. Ignore late errors from replaced sessions too.
+      if (liveVoice.current !== instance || instance.isClosed) return;
+      instance.close();
+      liveVoice.current = null;
+      setVoiceState('failed');
+      setPageError(error instanceof Error ? error.message : 'Live voice could not start.');
+    }
+  };
+
+  const stopLiveVoice = () => {
+    liveVoice.current?.close();
+    liveVoice.current = null;
+    setTeacherTranscript('');
+    setVoiceState('idle');
+  };
+
+  const interruptTeacher = () => liveVoice.current?.interrupt();
 
   const signOut = async () => {
     await createSupabaseBrowserClient().auth.signOut();
@@ -276,7 +386,24 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
         </div>
         <div className={styles.sessionHeading}><span>Recent lessons</span><button type="button" onClick={startNewLesson} aria-label="Start a new lesson"><Plus size={17} /></button></div>
         <div className={styles.sessionList}>
-          {sessions.map((session, index) => <button key={session.session_id} type="button" className={`${styles.sessionButton} ${session.session_id === sessionId ? styles.sessionActive : ''}`} onClick={() => setSessionId(session.session_id)}>
+          {sessions.map((session, index) => <button key={session.session_id} type="button" className={`${styles.sessionButton} ${session.session_id === sessionId ? styles.sessionActive : ''}`} onClick={() => {
+            sessionNavigationSequence.current += 1;
+            activeLessonRequest.current?.abort();
+            activeLessonRequest.current = null;
+            activeVoiceRequest.current?.abort();
+            activeVoiceRequest.current = null;
+            setBusy(false);
+            voiceTurnSequence.current += 1;
+            liveVoice.current?.close();
+            liveVoice.current = null;
+            setVoiceState('idle');
+            setTeacherTranscript('');
+            setMessages([]);
+            setAnswer(null);
+            setPageError('');
+            shouldAutoScroll.current = true;
+            setSessionId(session.session_id);
+          }}>
             <BookOpen size={16} aria-hidden="true" /><span>Lesson {sessions.length - index}</span>
           </button>)}
         </div>
@@ -298,7 +425,10 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
         <div className={styles.lessonArea}>
           <section className={styles.conversation} aria-label="Lesson conversation">
             {messages.length === 0 && <div className={styles.welcome}><div className={styles.welcomeIcon}><BookOpen size={24} /></div><h2>What would you like to understand?</h2><p>Try asking for an explanation, a worked example, or a step-by-step lesson.</p><div className={styles.suggestions}>{['Explain a tricky idea simply', 'Help me solve a problem', 'Show me an example'].map((item) => <button type="button" key={item} onClick={() => setDraft(item)}>{item}</button>)}</div></div>}
-            <div className={styles.messageList}>
+            <div className={styles.messageList} onScroll={(event) => {
+              const element = event.currentTarget;
+              shouldAutoScroll.current = element.scrollHeight - element.scrollTop - element.clientHeight < 120;
+            }}>
               {messages.map((message) => <article key={message.id} className={`${styles.message} ${styles.userMessage}`}>
                 <div className={styles.bubble}><span className={styles.messageRole}>You</span><p>{message.content}</p></div>
               </article>)}
@@ -308,7 +438,14 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
             {pageError && <p className={styles.errorNotice} role="alert">{pageError}</p>}
             <form className={styles.composer} onSubmit={sendMessage}>
               <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask Teacher anything you’re learning…" maxLength={12000} rows={2} disabled={busy || !sessionId} aria-label="Your question for Teacher" />
-              <div className={styles.composerActions}><div><button type="button" className={`${styles.toolButton} ${listening ? styles.listening : ''}`} onClick={toggleMicrophone} aria-label={listening ? 'Stop voice input' : 'Use voice input'}><Mic size={17} />{listening ? 'Listening' : 'Speak'}</button><label className={styles.voiceToggle}><input type="checkbox" checked={voiceEnabled} onChange={(event) => setVoiceEnabled(event.target.checked)} /> Read answers aloud</label></div><button type="submit" className={styles.sendButton} disabled={busy || !draft.trim() || !sessionId} aria-label="Send message"><ArrowUp size={19} /></button></div>
+              <div className={styles.composerActions}><div>
+                {voiceState === 'idle' || voiceState === 'failed' || voiceState === 'closed'
+                  ? <button type="button" className={styles.toolButton} onClick={() => void startLiveVoice()} disabled={!sessionId || busy} aria-label="Start live voice conversation"><Mic size={17} />Start live voice</button>
+                  : <button type="button" className={`${styles.toolButton} ${styles.listening}`} onClick={stopLiveVoice} aria-label="End live voice conversation"><MicOff size={17} />End voice</button>}
+                {voiceState !== 'idle' && voiceState !== 'failed' && voiceState !== 'closed' && <span className={styles.voiceToggle}><AudioLines size={14} />{voiceState === 'connecting' ? 'Connecting…' : voiceState === 'thinking' ? 'Teacher is thinking · you can interrupt' : voiceState === 'speaking' ? 'Teacher speaking · you can interrupt' : voiceState === 'interrupted' ? 'Interrupted · listening' : 'Listening continuously'}</span>}
+                {(voiceState === 'thinking' || voiceState === 'speaking') && <button type="button" className={styles.toolButton} onClick={interruptTeacher} aria-label="Interrupt Teacher"><Square size={14} />Interrupt</button>}
+              </div><button type="submit" className={styles.sendButton} disabled={busy || !draft.trim() || !sessionId} aria-label="Send message"><ArrowUp size={19} /></button></div>
+              {teacherTranscript && voiceState !== 'idle' && <p className={styles.voiceTranscript} aria-live="polite">Teacher: {teacherTranscript}</p>}
             </form>
             <p className={styles.disclaimer}>Teacher can make mistakes. Ask follow-up questions and check important facts.</p>
           </section>

@@ -503,3 +503,71 @@
 .memberProfileButton:focus-visible { outline: 2px solid #6b9bd4; outline-offset: 2px; border-radius: .35rem; }
 :global(html[data-theme='dark']) .memberProfileButton { color: #c1d0e2; }
 :global(html[data-theme='dark']) .memberProfileButton:hover { color: #8db5f4; }
+
+
+/* Dark-mode completion: keep inherited headings and secondary controls from
+   falling back to the light palette, including surfaces added above. */
+:global(html[data-theme='dark']) .page { color: #dce7f5; }
+:global(html[data-theme='dark']) .hero h1,
+:global(html[data-theme='dark']) .sidebarTop h2,
+:global(html[data-theme='dark']) .rightHeading,
+:global(html[data-theme='dark']) .membersPanel header,
+:global(html[data-theme='dark']) .emptyConversation h3 { color: #e3edf9; }
+:global(html[data-theme='dark']) .onlineSummary,
+:global(html[data-theme='dark']) .rightFooter,
+:global(html[data-theme='dark']) .emptySide,
+:global(html[data-theme='dark']) .emptyConversation,
+:global(html[data-theme='dark']) .loading,
+:global(html[data-theme='dark']) .loadingCenter,
+:global(html[data-theme='dark']) .typingIndicator,
+:global(html[data-theme='dark']) .replyContext p,
+:global(html[data-theme='dark']) .popularChannel small { color: #91a5bd; }
+:global(html[data-theme='dark']) .onlineSummary strong,
+:global(html[data-theme='dark']) .rightSection h3 { color: #c1d0e2; }
+:global(html[data-theme='dark']) .messageArea { scrollbar-color: #38516d #101e30; }
+:global(html[data-theme='dark']) .sidebar { scrollbar-color: #38516d #0d1929; }
+:global(html[data-theme='dark']) .notificationPanel > button:hover,
+:global(html[data-theme='dark']) .memberProfileButton:hover { background: #172b42; }
+:global(html[data-theme='dark']) .discoverCard button,
+:global(html[data-theme='dark']) .profileSave,
+:global(html[data-theme='dark']) .sendButton:not(:disabled) { color: #fff; }
+:global(html[data-theme='dark']) .avatarStack span { border-color: #101e30; }
+:global(html[data-theme='dark']) .messageSearchBar { background: #101e30; }
+:global(html[data-theme='dark']) .channelHeader,
+:global(html[data-theme='dark']) .sidebarBottom { border-color: #2a3d55; }
+:global(html[data-theme='dark']) .announcementBanner { color: #e7c58d; }
+:global(html[data-theme='dark']) .pinnedBanner { color: #b3c9e4; }
+
+/* Keep the Connect hero readable against the dark community surface. */
+:global(html[data-theme='dark']) .hero h1 span { color: #8db5f4; }
+:global(html[data-theme='dark']) .hero p { color: #a8bad0; }
+:global(html[data-theme='dark']) .eyebrow,
+:global(html[data-theme='dark']) .sideEyebrow,
+:global(html[data-theme='dark']) .listLabel { color: #91a5bd; }
+:global(html[data-theme='dark']) .heroStats strong { color: #e3edf9; }
+:global(html[data-theme='dark']) .heroStats span { color: #91a5bd; }
+:global(html[data-theme='dark']) .hero h1 { color: #e3edf9; }
+
+/* Keyboard, touch and compact-layout refinements. */
+.page { min-width: 0; overflow-x: clip; }
+.workspace { min-width: 0; }
+.chatPanel { min-width: 0; }
+.messageArea { min-width: 0; overflow-anchor: none; scrollbar-gutter: stable; }
+.messageArea:focus-visible { outline: 2px solid #6b9bd4; outline-offset: -2px; }
+.iconButton:focus-visible, .channelButton:focus-visible, .sideUtility:focus-visible,
+.messageActions button:focus-visible, .sendButton:focus-visible, .mobileBottom button:focus-visible,
+.profileNameButton:focus-visible, .profileTrigger:focus-visible { outline: 2px solid #6b9bd4; outline-offset: 2px; }
+.sidebarTopActions { display: flex; align-items: center; gap: .35rem; }
+.mobileSidebarClose { display: none; }
+@media (max-width: 760px) {
+  .mobileSidebarClose { display: grid; }
+  .workspace { min-height: 68dvh; }
+  .chatPanel { min-height: 68dvh; }
+  .messageArea { min-height: 16rem; }
+  .mobileBottom { padding-bottom: max(.45rem, env(safe-area-inset-bottom)); }
+  .page { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profilePopupBackdrop, .learnerProfilePopup, .profilePopupContent { animation: none !important; }
+  .profilePopupClose, .profileNameButton, .profileInterestList span { transition: none !important; }
+}

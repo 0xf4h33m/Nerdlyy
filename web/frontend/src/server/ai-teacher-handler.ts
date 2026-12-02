@@ -5,6 +5,7 @@ import { createNerdlyyBrain, nerdlyyGuestPrincipal, nerdlyyPrincipal } from './b
 import type { Brain, BrainEvent, Principal } from '@nerdlyy/brain';
 import { isSameOriginRequest } from './request-origin';
 import { createPathsAdminClient } from './paths-admin';
+import { readBoundedJson } from './request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -171,19 +172,14 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
       return NextResponse.json({ ok: false, error: 'Cross-origin requests are not allowed.' }, { status: 403 });
     }
 
-    const rawBody = await request.text();
-    if (Buffer.byteLength(rawBody, 'utf8') > 65_536) {
-      return NextResponse.json({ ok: false, error: 'The AI teacher request is too large.' }, { status: 413 });
+    const parsedBody = await readBoundedJson(request, 65_536);
+    if (!parsedBody.ok) {
+      return NextResponse.json({ ok: false, error: parsedBody.status === 413 ? 'The AI teacher request is too large.' : 'The AI teacher request is not valid JSON.' }, { status: parsedBody.status });
     }
-
-    let payload: Record<string, unknown>;
-    try {
-      const parsed: unknown = JSON.parse(rawBody);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid payload');
-      payload = parsed as Record<string, unknown>;
-    } catch {
+    if (!parsedBody.value || typeof parsedBody.value !== 'object' || Array.isArray(parsedBody.value)) {
       return NextResponse.json({ ok: false, error: 'The AI teacher request is not valid JSON.' }, { status: 400 });
     }
+    const payload = parsedBody.value as Record<string, unknown>;
 
     const rawMessages = Array.isArray(payload.messages) ? payload.messages.slice(-12) : [];
     const messages = rawMessages.filter((item): item is ChatMessage => (

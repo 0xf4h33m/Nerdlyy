@@ -25,7 +25,10 @@ export function getCookieConsentState(): CookieConsentState {
 }
 
 export function getServerCookieConsentState(): CookieConsentState {
-  return 'none';
+  // The server cannot read localStorage. Keep the initial render hidden until
+  // the client resolves the saved choice, so returning visitors do not see
+  // the consent panel flash on every hard navigation.
+  return 'pending';
 }
 
 export function subscribeCookieConsent(callback: () => void): () => void {

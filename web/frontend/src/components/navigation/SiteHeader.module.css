@@ -16,7 +16,7 @@
   border-right: 1px solid var(--color-border);
   background: var(--color-warm-white);
   pointer-events: auto;
-  transition: background var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+  transition: background var(--duration-base) var(--ease-apple), border-color var(--duration-base) var(--ease-apple);
 }
 
 .sidebarLogo {
@@ -64,7 +64,7 @@
   font-size: 0.875rem;
   font-weight: 560;
   letter-spacing: -0.008em;
-  transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-base) var(--ease-standard), background var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-apple);
 }
 
 .navIcon {
@@ -76,14 +76,14 @@
 }
 
 .navLinkActive {
-  border-color: rgba(141, 181, 244, 0.42);
-  background: #edf4ff;
-  color: #24466f;
+  border-color: color-mix(in srgb, var(--color-blue) 34%, var(--color-border));
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
   font-weight: 680;
 }
 
 .navLinkActive .navIcon {
-  color: #4779b8;
+  color: var(--color-blue);
 }
 
 .navLinkActive::before {
@@ -134,7 +134,7 @@
   backdrop-filter: blur(18px) saturate(1.25);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
   pointer-events: auto;
-  transition: background var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  transition: background var(--duration-base) var(--ease-apple), border-color var(--duration-base) var(--ease-apple), box-shadow var(--duration-base) var(--ease-apple);
 }
 
 .scrolled .topbar {
@@ -375,11 +375,11 @@
 }
 
 .mobileLinkActive {
-  color: var(--color-coral-deep);
+  color: var(--color-blue);
 }
 
 .mobileLinkActive svg {
-  color: var(--color-coral-deep);
+  color: var(--color-blue);
 }
 
 .mobileActions {
@@ -422,8 +422,8 @@
     transform: translateX(2px);
   }
   .navLinkActive:hover {
-    border-color: rgba(141, 181, 244, 0.5);
-    background: #e8f1ff;
+    border-color: var(--color-blue);
+    background: var(--color-blue-pale);
   }
   .signIn:hover { color: var(--color-coral-deep); }
   .accountButton:hover {
@@ -816,17 +816,20 @@
   color: #8fa3bd;
 }
 
-:global(:root[data-theme='dark']) .navLinkActive {
-  border-color: rgba(141, 181, 244, 0.32);
-  background: #172b43;
-  color: #e5efff;
-}
-
-:global(:root[data-theme='dark']) .navLinkActive .navIcon {
-  color: #a9cbff;
-}
-
 .navLink:focus-visible {
-  outline: 2px solid rgba(141, 181, 244, 0.8);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+}
+
+/* Shared navigation touch targets and narrow-device resilience. */
+.signIn { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.mobileBrand { min-height: 2.75rem; align-items: center; }
+.actions > button { min-width: 2.75rem; min-height: 2.75rem; }
+.menuButton { min-width: 2.75rem; min-height: 2.75rem; align-items: center; justify-content: center; }
+.mobileLink { min-height: 2.75rem; }
+.mobileSignIn { min-height: 2.75rem; }
+.subjectOption { min-height: 2.75rem; }
+@media (max-width: 480px) {
+  .subjectOption { width: 2.75rem; min-height: 2.75rem; }
+  .topbar { gap: .5rem; }
 }

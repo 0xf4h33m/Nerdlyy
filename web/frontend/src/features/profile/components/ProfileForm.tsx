@@ -211,7 +211,7 @@ export function ProfileForm({ initialProfile, onProfileChange }: { initialProfil
         <div>
           <p className={styles.kicker}>MAKE IT YOURS</p>
           <Heading level={2} className={styles.title}>Personal details</Heading>
-          <p className={styles.intro}>Update the details people see and the context NOVA uses to teach you.</p>
+          <p className={styles.intro}>Update the details people see and the context Teacher uses to teach you.</p>
         </div>
         <span className={styles.autoSaveTag}><img src={profileAssets.icons.cloud} alt="" aria-hidden="true" /> Auto-save</span>
       </header>
@@ -241,7 +241,7 @@ export function ProfileForm({ initialProfile, onProfileChange }: { initialProfil
         <div className={styles.fields}>
           <label className={styles.field}>
             <span>Display name</span>
-            <input autoComplete="name" maxLength={80} value={profile.displayName} onChange={(event) => update('displayName', event.target.value)} placeholder="What should NOVA call you?" />
+            <input autoComplete="name" maxLength={80} value={profile.displayName} onChange={(event) => update('displayName', event.target.value)} placeholder="What should Teacher call you?" />
           </label>
           <div className={styles.row}>
             <label className={styles.field}>
@@ -260,7 +260,7 @@ export function ProfileForm({ initialProfile, onProfileChange }: { initialProfil
       <section className={styles.formSection} aria-labelledby="learning-section-title">
         <div className={styles.sectionHeading}>
           <span className={styles.sectionNumber}>02</span>
-          <div><Heading level={3} className={styles.sectionTitle} id="learning-section-title">Learning preferences</Heading><p>Give NOVA useful context for better explanations.</p></div>
+          <div><Heading level={3} className={styles.sectionTitle} id="learning-section-title">Learning preferences</Heading><p>Give Teacher useful context for better explanations.</p></div>
         </div>
         <div className={styles.fields}>
           <label className={styles.field}>

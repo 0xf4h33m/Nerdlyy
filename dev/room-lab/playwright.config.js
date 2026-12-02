@@ -7,7 +7,7 @@ export default defineConfig({
   expect: { timeout: 15000 },
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://127.0.0.1:4174',
     browserName: 'chromium',
     headless: true,
     viewport: { width: 1440, height: 960 },
@@ -28,7 +28,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev',
-    url: 'http://127.0.0.1:4173/dev/room-lab',
+    url: 'http://127.0.0.1:4174/dev/room-lab',
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
   },

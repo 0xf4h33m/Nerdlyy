@@ -1,0 +1,45 @@
+-- Cover every currently unindexed public-schema foreign key.
+-- These indexes keep parent-row deletes/updates and FK joins from scanning
+-- child tables as Nerdlyy grows. Existing composite indexes are left untouched.
+create index if not exists idx_fk_c5a9ab4ba068 on public.nerdlyy_admin_announcements (created_by);
+create index if not exists idx_fk_21aa53fe87d1 on public.nerdlyy_admin_audit_log (actor_user_id);
+create index if not exists idx_fk_e643e91a1e0c on public.nerdlyy_arena_rooms (created_by);
+create index if not exists idx_fk_ce442de91b4e on public.nerdlyy_arena_submission_code (room_id);
+create index if not exists idx_fk_42104deb8af8 on public.nerdlyy_arena_submission_code (user_id);
+create index if not exists idx_fk_87f4501a0c0f on public.nerdlyy_arena_submissions (user_id);
+create index if not exists idx_fk_ca9fe9826e92 on public.nerdlyy_classic_arena_events (sender_user_id);
+create index if not exists idx_fk_883a7cc0b233 on public.nerdlyy_classic_arena_judge_requests (user_id);
+create index if not exists idx_fk_e62c347e617a on public.nerdlyy_classic_arena_members (user_id);
+create index if not exists idx_fk_f77977e5dc81 on public.nerdlyy_classic_arena_rooms (host_id);
+create index if not exists idx_fk_81fb04d47c8c on public.nerdlyy_classic_arena_submissions (user_id);
+create index if not exists idx_fk_c1c59395f358 on public.nerdlyy_connect_attachments (channel_id);
+create index if not exists idx_fk_8d94858e8a19 on public.nerdlyy_connect_attachments (message_id);
+create index if not exists idx_fk_20776c3548a8 on public.nerdlyy_connect_attachments (uploader_id);
+create index if not exists idx_fk_459789203599 on public.nerdlyy_connect_blocks (blocked_id);
+create index if not exists idx_fk_f55afbc0776b on public.nerdlyy_connect_channels (created_by);
+create index if not exists idx_fk_2451a4681654 on public.nerdlyy_connect_moderation_events (channel_id);
+create index if not exists idx_fk_5d9a0c878636 on public.nerdlyy_connect_moderators (assigned_by);
+create index if not exists idx_fk_d1492fef3f65 on public.nerdlyy_connect_moderators (user_id);
+create index if not exists idx_fk_ecb40530c95d on public.nerdlyy_connect_notifications (channel_id);
+create index if not exists idx_fk_b02937004cd4 on public.nerdlyy_connect_notifications (message_id);
+create index if not exists idx_fk_cd555067069e on public.nerdlyy_connect_pins (message_id);
+create index if not exists idx_fk_28284b9848a2 on public.nerdlyy_connect_pins (pinned_by);
+create index if not exists idx_fk_2f21cd4b4729 on public.nerdlyy_connect_presence (user_id);
+create index if not exists idx_fk_c390144701b3 on public.nerdlyy_connect_reactions (user_id);
+create index if not exists idx_fk_cb14c9658263 on public.nerdlyy_connect_reports (channel_id);
+create index if not exists idx_fk_36f8b82b6f8a on public.nerdlyy_connect_reports (message_id);
+create index if not exists idx_fk_e0edf7bcd5ce on public.nerdlyy_connect_reports (reported_user_id);
+create index if not exists idx_fk_739c66fe88ee on public.nerdlyy_connect_reports (reporter_id);
+create index if not exists idx_fk_e7bee7ddbe35 on public.nerdlyy_connect_reports (reviewed_by);
+create index if not exists idx_fk_6770f3344d6a on public.nerdlyy_connect_restrictions (updated_by);
+create index if not exists idx_fk_c64a7de45a2d on public.nerdlyy_guest_ai_policy (updated_by);
+create index if not exists idx_fk_d7d17c72dac2 on public.nerdlyy_learner_observations (user_id);
+create index if not exists idx_fk_6ac2a282543d on public.nerdlyy_messages (user_id);
+create index if not exists idx_fk_528f0b5fe624 on public.nerdlyy_sessions (user_id);
+create index if not exists idx_fk_690e3e419dcb on public.nerdlyy_test_questions (chapter_id);
+create index if not exists idx_fk_63a9876c1b87 on public.nerdlyy_test_questions (created_by);
+create index if not exists idx_fk_2f780c14a909 on public.nerdlyy_test_questions (reviewed_by);
+create index if not exists idx_fk_48623be0afd7 on public.nerdlyy_test_questions (topic_id);
+create index if not exists idx_fk_610101ac840b on public.nerdlyy_test_sessions (subject_id);
+create index if not exists idx_fk_6164b71d2dff on public.nerdlyy_test_topics (parent_id);
+create index if not exists idx_fk_9640e58a88c2 on public.nerdlyy_turns (user_id);

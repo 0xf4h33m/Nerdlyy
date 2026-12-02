@@ -13,19 +13,24 @@ import {
   LoaderCircle,
   Maximize2,
   Mic,
+  MicOff,
   Monitor,
   Type,
   User,
   ZoomIn,
   ZoomOut,
+  Square,
   type LucideIcon,
 } from 'lucide-react';
 import type { BrainResponse, LessonVisual } from '@nerdlyy/brain';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { studioAssets, uiAssets } from '../../assets/assetRegistry';
 import { playSfx } from '../../lib/audio/sfx';
 import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
 import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
 import { TeachingBoardCanvas } from './TeachingBoardCanvas';
+import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
 import {
   createClassroomPerformanceProfile,
@@ -61,26 +66,9 @@ type PovPreset = {
   icon: LucideIcon;
 };
 
-type SpeechResult = ArrayLike<{ transcript: string }> & { isFinal: boolean };
-type SpeechResultEvent = { resultIndex: number; results: ArrayLike<SpeechResult> };
-type SpeechErrorEvent = { error?: string };
-type SpeechRecognitionInstance = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  maxAlternatives: number;
-  onresult: ((event: SpeechResultEvent) => void) | null;
-  onend: (() => void) | null;
-  onerror: ((event: SpeechErrorEvent) => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-};
-type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
-
 const MODES: ModeOption[] = [
   { id: 'text', label: 'Text', hint: 'Type & read', io: 'Text in · Text out', icon: Type },
-  { id: 'voice', label: 'Voice', hint: 'Speak & listen', io: 'Voice in · Text + voice out', icon: Mic },
+  { id: 'voice', label: 'Live voice', hint: 'Talk naturally', io: 'Live audio · Interrupt anytime', icon: Mic },
   { id: 'text-to-voice', label: 'Text to voice', hint: 'Type & listen', io: 'Text in · Text + voice out', icon: AudioLines },
 ];
 
@@ -134,10 +122,11 @@ export function ImmersiveRoom() {
   const zoom = zoomOverride ?? POV_PRESETS.find((preset) => preset.id === povId)?.zoom ?? POV_PRESETS[0].zoom;
   const setPovId = (value: PovId) => setPovOverride(value);
   const setZoom = (value: number) => setZoomOverride(value);
-  const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('Teacher is loading');
   const [voiceNotice, setVoiceNotice] = useState('');
+  const [liveVoiceState, setLiveVoiceState] = useState<LiveVoiceState | 'idle'>('idle');
+  const [teacherTranscript, setTeacherTranscript] = useState('');
   const [roomSize, setRoomSize] = useState({ width: 0, height: 0 });
   const [boardPage, setBoardPage] = useState(0);
   const [boardPageCount, setBoardPageCount] = useState(1);
@@ -159,8 +148,7 @@ export function ImmersiveRoom() {
   const questionRef = useRef('');
   const busyRef = useRef(false);
   const modeRef = useRef<RoomMode>('text');
-  const voiceBaseRef = useRef('');
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const liveVoiceRef = useRef<ClassroomLiveVoice | null>(null);
   const speechTokenRef = useRef(0);
   const lessonAbortRef = useRef<AbortController | null>(null);
   const lessonTokenRef = useRef(0);
@@ -564,8 +552,9 @@ export function ImmersiveRoom() {
     el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
   };
 
-  const askTeacher = async (message: string) => {
+  const askTeacher = async (message: string, options: { liveVoice?: boolean } = {}) => {
     const prompt = message.trim();
+    const liveTurn = options.liveVoice === true;
     if (!prompt) return;
 
     // Cancel any in-flight lesson so rapid submits cannot interleave state.
@@ -586,8 +575,7 @@ export function ImmersiveRoom() {
     setVisuals([]);
     setBoardPage(0);
     setBoardPageCount(1);
-    stopSpeaking();
-    stopListening();
+    if (!liveTurn) stopSpeaking();
     teacherAnimationControllerRef.current?.playThinking();
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -700,10 +688,16 @@ export function ImmersiveRoom() {
       // authoritative response contains a suffix omitted by the stream, append it
       // without replacing the already-revealed prefix and restarting the animation.
       setStreamText((current) => current + (finalText.startsWith(current) ? finalText.slice(current.length) : finalText));
-      if (finalText && modeRef.current !== 'text') {
+      if (finalText && modeRef.current === 'text-to-voice') {
         speak(finalText);
-      } else if (finalText) {
+      } else if (finalText && modeRef.current === 'voice' && !liveVoiceRef.current) {
+        // Graceful browser-TTS fallback when a learner types in Voice mode without
+        // starting the live microphone session.
+        speak(finalText);
+      } else if (finalText && modeRef.current === 'text') {
         teacherAnimationControllerRef.current?.playExplaining();
+      } else if (liveVoiceRef.current) {
+        teacherAnimationControllerRef.current?.playListening();
       } else {
         teacherAnimationControllerRef.current?.playIdle();
       }
@@ -727,100 +721,58 @@ export function ImmersiveRoom() {
     }
   };
 
-  const stopListening = () => {
-    const instance = recognitionRef.current;
-    recognitionRef.current = null;
-    if (instance) {
-      instance.onresult = null;
-      instance.onend = null;
-      instance.onerror = null;
-      try { instance.abort(); } catch { /* The browser may already have stopped it. */ }
+  const startLiveVoice = async () => {
+    if (liveVoiceRef.current || busyRef.current) return;
+    setVoiceNotice('');
+    setTeacherTranscript('');
+    stopSpeaking();
+    const instance = new ClassroomLiveVoice({
+      onState: (state) => {
+        setLiveVoiceState(state);
+        if (state === 'failed' || state === 'closed') liveVoiceRef.current = null;
+        setSpeaking(state === 'thinking' || state === 'speaking');
+        if (state === 'connecting' || state === 'thinking') teacherAnimationControllerRef.current?.playThinking();
+        else if (state === 'speaking') teacherAnimationControllerRef.current?.playSpeaking();
+        else if (state === 'listening' || state === 'interrupted') teacherAnimationControllerRef.current?.playListening();
+        else if (state === 'closed' || state === 'failed') teacherAnimationControllerRef.current?.playIdle();
+      },
+      onUserTurn: (text) => { void askTeacher(text, { liveVoice: true }); },
+      onTeacherTranscript: setTeacherTranscript,
+      onError: setVoiceNotice,
+    }, answer ? `Previous lesson explanation: ${answer.slice(-4000)}` : 'No lesson has been started yet.');
+    liveVoiceRef.current = instance;
+    try {
+      await instance.start();
+    } catch (reason) {
+      instance.close();
+      if (liveVoiceRef.current === instance) liveVoiceRef.current = null;
+      setLiveVoiceState('failed');
+      setSpeaking(false);
+      setVoiceNotice(reason instanceof Error ? reason.message : 'Live voice could not start. Check microphone permission and try again.');
+      teacherAnimationControllerRef.current?.playIdle();
     }
-    setListening(false);
-    if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
   };
 
-  const startListening = () => {
-    if (busyRef.current) return;
+  const stopLiveVoice = () => {
+    liveVoiceRef.current?.close();
+    liveVoiceRef.current = null;
+    setLiveVoiceState('idle');
+    setSpeaking(false);
+    setTeacherTranscript('');
     setVoiceNotice('');
-    const speechWindow = window as Window & {
-      SpeechRecognition?: SpeechRecognitionConstructor;
-      webkitSpeechRecognition?: SpeechRecognitionConstructor;
-    };
-    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
-    if (!Recognition) {
-      setVoiceNotice('Voice input is not available in this browser. You can still type your question.');
-      return;
-    }
+    teacherAnimationControllerRef.current?.playIdle();
+  };
 
-    stopSpeaking();
-    stopListening();
-    const instance = new Recognition();
-    voiceBaseRef.current = questionRef.current.trim();
-    instance.lang = navigator.language || 'en-US';
-    instance.continuous = false;
-    instance.interimResults = true;
-    instance.maxAlternatives = 1;
-
-    instance.onresult = (event) => {
-      let interim = '';
-      let finalText = '';
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        const result = event.results[index];
-        const transcript = result?.[0]?.transcript ?? '';
-        if (result?.isFinal) finalText += `${transcript} `;
-        else interim += transcript;
-      }
-      if (interim.trim()) {
-        const base = voiceBaseRef.current;
-        updateQuestion(base ? `${base} ${interim.trim()}` : interim.trim());
-      }
-      const phrase = finalText.trim();
-      if (!phrase) return;
-      const base = voiceBaseRef.current;
-      const message = base ? `${base} ${phrase}` : phrase;
-      updateQuestion(message);
-      recognitionRef.current = null;
-      setListening(false);
-      try { instance.stop(); } catch { /* The browser may already have stopped it. */ }
-      void askTeacher(message);
-    };
-    instance.onend = () => {
-      if (recognitionRef.current === instance) recognitionRef.current = null;
-      setListening(false);
-      if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
-    };
-    instance.onerror = (event) => {
-      if (recognitionRef.current === instance) recognitionRef.current = null;
-      setListening(false);
-      if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        setVoiceNotice('Microphone access was blocked. Allow microphone access or type your question instead.');
-      } else if (event.error === 'no-speech') {
-        setVoiceNotice('I did not catch that. Try speaking again.');
-      } else if (event.error !== 'aborted') {
-        setVoiceNotice('Voice input stopped. Check your microphone and try again.');
-      }
-    };
-
-    recognitionRef.current = instance;
-    try {
-      instance.start();
-      setListening(true);
-      teacherAnimationControllerRef.current?.playListening();
-    } catch {
-      recognitionRef.current = null;
-      setListening(false);
-      teacherAnimationControllerRef.current?.playIdle();
-      setVoiceNotice('Voice input could not start. Check your microphone and try again.');
-    }
+  const interruptTeacher = () => {
+    if (liveVoiceRef.current) liveVoiceRef.current.interrupt();
+    else stopSpeaking();
   };
 
   const selectMode = (nextMode: RoomMode) => {
     modeRef.current = nextMode;
     setMode(nextMode);
     setVoiceNotice('');
-    if (nextMode !== 'voice') stopListening();
+    if (nextMode !== 'voice') stopLiveVoice();
     if (nextMode === 'text') stopSpeaking();
   };
 
@@ -834,7 +786,11 @@ export function ImmersiveRoom() {
     event.preventDefault();
     const message = question.trim();
     if (!message) return;
-    stopListening();
+    if (modeRef.current === 'voice' && liveVoiceRef.current) {
+      liveVoiceRef.current.sendText(message);
+      void askTeacher(message, { liveVoice: true });
+      return;
+    }
     void askTeacher(message);
   };
 
@@ -851,13 +807,8 @@ export function ImmersiveRoom() {
     streamFlushTimerRef.current = null;
     pendingStreamTextRef.current = '';
     lessonTokenRef.current += 1;
-    const instance = recognitionRef.current;
-    if (instance) {
-      instance.onresult = null;
-      instance.onend = null;
-      instance.onerror = null;
-      try { instance.abort(); } catch { /* The browser may already have stopped it. */ }
-    }
+    liveVoiceRef.current?.close();
+    liveVoiceRef.current = null;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, []);
 
@@ -993,30 +944,12 @@ export function ImmersiveRoom() {
 
       {boardPageCount > 1 ? (
         <div className={styles.boardPager} role="group" aria-label="Classroom board pages">
-          <button
-            type="button"
-            className={styles.boardPageButton}
-            onClick={() => changeBoardPage(boardPage - 1)}
-            disabled={boardPage <= 0}
-            aria-label="Previous board page"
-            title="Previous page"
-          >
-            <ChevronLeft size={16} aria-hidden="true" />
-          </button>
+          <IconButton label="Previous board page" tooltip="Previous page" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
           <span className={styles.boardPageLabel} aria-live="polite">
             Board <strong>{boardPage + 1}</strong> / {boardPageCount}
             {busy ? <small>Writing</small> : null}
           </span>
-          <button
-            type="button"
-            className={styles.boardPageButton}
-            onClick={() => changeBoardPage(boardPage + 1)}
-            disabled={boardPage >= boardPageCount - 1}
-            aria-label="Next board page"
-            title="Next page"
-          >
-            <ChevronRight size={16} aria-hidden="true" />
-          </button>
+          <IconButton label="Next board page" tooltip="Next page" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
         </div>
       ) : null}
 
@@ -1026,22 +959,23 @@ export function ImmersiveRoom() {
             const Icon = preset.icon;
             const active = preset.id === povId;
             return (
-              <button
+              <AstryxButton
                 key={preset.id}
-                type="button"
+                label={`${preset.label} view — ${preset.hint}`}
+                variant={active ? 'primary' : 'ghost'}
+                size="sm"
                 className={`${styles.povButton} ${active ? styles.povActive : ''}`}
                 aria-pressed={active}
-                aria-label={`${preset.label} view — ${preset.hint}`}
-                title={`${preset.label} — ${preset.hint}`}
+                tooltip={`${preset.label} — ${preset.hint}`}
                 onClick={() => {
                   playSfx('buttonPress', 0.16);
                   setPovId(preset.id);
                   setZoom(preset.zoom);
                 }}
+                icon={<Icon size={15} aria-hidden="true" />}
               >
-                <Icon size={15} aria-hidden="true" />
                 <span>{preset.label}</span>
-              </button>
+              </AstryxButton>
             );
           })}
         </div>
@@ -1070,7 +1004,7 @@ export function ImmersiveRoom() {
       <section
         ref={lessonElement}
         className={styles.lesson}
-        aria-label="Ask NOVA"
+        aria-label="Ask Teacher"
         style={lessonPosition ? { left: lessonPosition.x, top: lessonPosition.y, right: 'auto', bottom: 'auto' } : undefined}
       >
         <div
@@ -1081,11 +1015,11 @@ export function ImmersiveRoom() {
           onPointerCancel={handleLessonDragEnd}
           title="Drag to move lesson controls"
         >
-          <span><GripHorizontal size={13} aria-hidden="true" /> ASK NOVA</span>
+          <span><GripHorizontal size={13} aria-hidden="true" /> ASK TEACHER</span>
           <span>
             {speaking ? (
-              <button type="button" className={styles.headerVoiceControl} onPointerDown={(event) => event.stopPropagation()} onClick={stopSpeaking}>Stop voice</button>
-            ) : busy ? 'Preparing' : 'Move'}
+              <AstryxButton label="Interrupt Teacher" variant="secondary" size="sm" className={styles.headerVoiceControl} onPointerDown={(event) => event.stopPropagation()} onClick={interruptTeacher} icon={<Square size={12} aria-hidden="true" />}>Interrupt</AstryxButton>
+            ) : liveVoiceState === 'listening' || liveVoiceState === 'interrupted' ? 'Listening' : busy ? 'Preparing' : 'Move'}
           </span>
         </div>
 
@@ -1102,17 +1036,19 @@ export function ImmersiveRoom() {
             const Icon = item.icon;
             const active = item.id === mode;
             return (
-              <button
+              <AstryxButton
                 key={item.id}
-                type="button"
+                label={item.label}
+                variant={active ? 'primary' : 'ghost'}
+                size="sm"
                 className={`${styles.modeButton} ${active ? styles.modeActive : ''}`}
                 aria-pressed={active}
-                title={`${item.label} — ${item.io}`}
+                tooltip={`${item.label} — ${item.io}`}
                 onClick={() => selectMode(item.id)}
+                icon={<span className={styles.modeIcon}><Icon size={15} aria-hidden="true" /></span>}
               >
-                <span className={styles.modeIcon}><Icon size={15} aria-hidden="true" /></span>
                 <span className={styles.modeCopy}><strong>{item.label}</strong><small>{item.hint}</small></span>
-              </button>
+              </AstryxButton>
             );
           })}
         </div>
@@ -1125,43 +1061,45 @@ export function ImmersiveRoom() {
             value={question}
             onChange={(event) => handleQuestionChange(event.target.value)}
             onKeyDown={handleComposerKeyDown}
-            placeholder={mode === 'voice' ? 'Speak your question…' : 'Ask NOVA anything…'}
+            placeholder={mode === 'voice' ? 'Speak your question…' : 'Ask Teacher anything…'}
             maxLength={12000}
             rows={1}
             disabled={busy}
-            aria-label="Your question for NOVA"
+            aria-label="Your question for Teacher"
             autoComplete="off"
             spellCheck
           />
           <div className={styles.composerActions}>
             <div className={styles.composerTools}>
               {mode === 'voice' && (
-                <button
-                  type="button"
-                  className={`${styles.micButton} ${listening ? styles.micListening : ''}`}
-                  onClick={listening ? stopListening : startListening}
-                  disabled={busy}
-                  aria-pressed={listening}
-                  aria-label={listening ? 'Stop voice input' : 'Start voice input'}
-                >
-                  {listening ? <AudioLines size={15} aria-hidden="true" /> : <Mic size={15} aria-hidden="true" />}
-                  <span>{listening ? 'Listening…' : 'Speak'}</span>
-                </button>
+                <>
+                  {liveVoiceState === 'idle' || liveVoiceState === 'failed' || liveVoiceState === 'closed' ? (
+                    <AstryxButton label="Start live voice" variant="secondary" size="sm" className={styles.micButton} onClick={() => void startLiveVoice()} isDisabled={busy} icon={<Mic size={15} aria-hidden="true" />}>Start live voice</AstryxButton>
+                  ) : liveVoiceState === 'connecting' ? (
+                    <AstryxButton label="Cancel live voice connection" variant="secondary" size="sm" className={styles.micButton} onClick={stopLiveVoice} icon={<MicOff size={15} aria-hidden="true" />}>Cancel</AstryxButton>
+                  ) : (
+                    <AstryxButton label="End live voice" variant="destructive" size="sm" className={styles.micButton} onClick={stopLiveVoice} icon={<MicOff size={15} aria-hidden="true" />}>End voice</AstryxButton>
+                  )}
+                  {(liveVoiceState === 'thinking' || liveVoiceState === 'speaking') && <AstryxButton label="Interrupt Teacher" variant="secondary" size="sm" className={styles.micButton} onClick={interruptTeacher} icon={<Square size={14} aria-hidden="true" />}>Interrupt</AstryxButton>}
+                  <span className={styles.modeHint} aria-live="polite">{liveVoiceState === 'connecting' ? 'Connecting…' : liveVoiceState === 'thinking' ? 'Teacher is thinking · tap to interrupt' : liveVoiceState === 'speaking' ? 'Teacher is speaking · talk to interrupt' : liveVoiceState === 'listening' || liveVoiceState === 'interrupted' ? 'Listening continuously' : modeOption.io}</span>
+                </>
               )}
-              <span className={styles.modeHint}>{modeOption.io}</span>
+              {mode !== 'voice' && <span className={styles.modeHint}>{modeOption.io}</span>}
             </div>
-            <button
+            <IconButton
+              label="Ask Teacher"
+              icon={busy ? <LoaderCircle size={18} className={styles.spinner} aria-hidden="true" /> : <ArrowUp size={18} aria-hidden="true" />}
+              variant="primary"
+              size="md"
               type="submit"
               className={styles.sendButton}
-              aria-label="Ask NOVA"
-              disabled={busy || !question.trim()}
-            >
-              {busy ? <LoaderCircle size={19} className={styles.spinner} aria-hidden="true" /> : <ArrowUp size={19} aria-hidden="true" />}
-            </button>
+              isDisabled={busy || !question.trim()}
+            />
           </div>
         </form>
         {voiceNotice && <p className={styles.voiceNotice} role="status">{voiceNotice}</p>}
-        <span className={styles.srOnly} role="status" aria-live="polite">{busy ? 'NOVA is preparing the board' : streamText || answer ? 'NOVA has updated the classroom board' : ''}</span>
+        {teacherTranscript && liveVoiceState !== 'idle' && <p className={styles.voiceTranscript} aria-live="polite">Teacher: {teacherTranscript}</p>}
+        <span className={styles.srOnly} role="status" aria-live="polite">{busy ? 'Teacher is preparing the board' : streamText || answer ? 'Teacher has updated the classroom board' : ''}</span>
       </section>
     </div>
   );

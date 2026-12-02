@@ -78,3 +78,7 @@
     max-width: none;
   }
 }
+
+.panel, .copy, .actions { min-width: 0; }
+.title { text-wrap: balance; }
+.body { text-wrap: pretty; }

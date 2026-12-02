@@ -103,7 +103,7 @@ def main() -> int:
     for cat_dir in ("icons", "illustrations", "backgrounds", "motion", "animations",
                     "audio", "educational", "vfx", "models3d"):
         all_files += [f for f in glob.glob(os.path.join(ASSETS, cat_dir, "**", "*"), recursive=True)
-                      if os.path.isfile(f)]
+                      if os.path.isfile(f) and os.path.splitext(f)[1].lower() in {".svg", ".json", ".glb", ".gltf", ".wav", ".mp3", ".ogg", ".webp", ".png", ".jpg", ".jpeg"}]
     for f in sorted(all_files):
         check_file(f)
     gate("signature+parse", not sig_bad and not parse_bad,

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { LiveArena } from '../../../src/features/arena/components/LiveArena';
 
 export const metadata: Metadata = {
-  title: 'Classic Arena — Nerdlyy',
+  title: 'Classic Arena',
   description: 'The classic Nerdlyy Python Arena modes in the current Nerdlyy interface.',
 };
 

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../../src/lib/supabase/server';
 import { isSameOriginRequest } from '../../../../src/server/request-origin';
+import { readBoundedJson } from '../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -54,14 +55,9 @@ export async function POST(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return response({ error: 'Sign in to create or join an Arena room.' }, 401);
 
-    const rawBody = await request.text();
-    if (Buffer.byteLength(rawBody, 'utf8') > 2_048) {
-      return response({ error: 'The room request is too large.' }, 413);
-    }
-
-    let body: unknown;
-    try { body = JSON.parse(rawBody) as unknown; }
-    catch { return response({ error: 'The room request is not valid JSON.' }, 400); }
+    const parsed = await readBoundedJson(request, 2_048);
+    if (!parsed.ok) return response({ error: parsed.status === 413 ? 'The room request is too large.' : 'The room request is not valid JSON.' }, parsed.status);
+    const body = parsed.value;
 
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
       return response({ error: 'Enter valid room details.' }, 400);

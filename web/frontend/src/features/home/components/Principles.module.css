@@ -106,3 +106,7 @@
     max-width: 32rem;
   }
 }
+
+.head, .item { min-width: 0; }
+.title { text-wrap: balance; }
+.itemBody { text-wrap: pretty; overflow-wrap: anywhere; }

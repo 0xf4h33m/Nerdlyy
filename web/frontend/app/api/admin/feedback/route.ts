@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../src/server/request-origin';
+import { readBoundedJson } from '../../../../src/server/request-body';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 function reply(body: unknown, status = 200) { return NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } }); }
@@ -21,10 +22,9 @@ export async function PATCH(request: NextRequest) {
   if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
   const auth = await admin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, 'utf8') > 2048) return reply({ error: 'Invalid request.' }, 413);
-  let body: unknown;
-  try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid request.' }, 400); }
+  const parsed = await readBoundedJson(request, 2_048);
+  if (!parsed.ok) return reply({ error: 'Invalid request.' }, parsed.status);
+  const body = parsed.value;
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid request.' }, 400);
   const value = body as Record<string, unknown>;
   if (typeof value.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(value.id) || !['open', 'closed'].includes(String(value.status))) return reply({ error: 'Invalid feedback update.' }, 400);
@@ -37,10 +37,9 @@ export async function DELETE(request: NextRequest) {
   if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
   const auth = await admin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, 'utf8') > 1024) return reply({ error: 'Invalid request.' }, 413);
-  let body: unknown;
-  try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid request.' }, 400); }
+  const parsed = await readBoundedJson(request, 1_024);
+  if (!parsed.ok) return reply({ error: 'Invalid request.' }, parsed.status);
+  const body = parsed.value;
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid request.' }, 400);
   const id = (body as Record<string, unknown>).id;
   if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return reply({ error: 'A valid message ID is required.' }, 400);

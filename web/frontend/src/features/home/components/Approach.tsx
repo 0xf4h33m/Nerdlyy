@@ -6,19 +6,19 @@ const steps = [
     number: '01',
     illustration: homeFeatureAssets.assistantChat,
     title: 'Ask',
-    body: 'Say what you are stuck on, in your own words. Teacher listens and replies in plain conversation.',
+    body: 'Type your question, or use voice input in a supported browser.',
   },
   {
     number: '02',
     illustration: homeFeatureAssets.assistantExplaining,
     title: 'See',
-    body: 'The board picks up the idea. Diagrams, steps and worked examples appear as Teacher talks.',
+    body: 'Follow a diagram or worked example on the board as Teacher explains.',
   },
   {
     number: '03',
     illustration: homeFeatureAssets.assistantStepByStep,
-    title: 'Stay',
-    body: 'If the idea has not landed, Teacher comes at it another way. Once it has, the lesson moves on.',
+    title: 'Practice',
+    body: 'Try a related lab or question, then review the lesson if you need another look.',
   },
 ];
 
@@ -28,13 +28,13 @@ export function Approach() {
       <div className={styles.inner}>
         <div className={styles.head}>
           <div>
-            <p className={styles.kicker}>How a lesson works</p>
+            <p className={styles.kicker}>From question to practice</p>
             <h2 id="approach-title" className={styles.title}>
-              Talk. Watch. Understand.
+              Ask, follow the steps, then practice.
             </h2>
           </div>
           <p className={styles.intro}>
-            A lesson is a conversation, not a playlist. Teacher follows the question wherever it goes.
+            Start with a question, follow a worked explanation, then use a linked activity to check what you learned.
           </p>
         </div>
 

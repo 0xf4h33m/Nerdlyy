@@ -116,3 +116,6 @@
 @media (prefers-reduced-motion: reduce) {
   .footer { transition: none; }
 }
+
+.link { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.legalNav { align-items: center; row-gap: .25rem; }

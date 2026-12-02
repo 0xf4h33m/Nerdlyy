@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
+import { readBoundedJson } from '../../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -56,14 +57,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, 'utf8') > 24_576) {
-      return reply({ error: 'The Arena event is too large.' }, 413);
-    }
-
-    let body: unknown;
-    try { body = JSON.parse(raw) as unknown; }
-    catch { return reply({ error: 'The Arena event is not valid JSON.' }, 400); }
+    const parsed = await readBoundedJson(request, 24_576);
+    if (!parsed.ok) return reply({ error: parsed.status === 413 ? 'The Arena event is too large.' : 'The Arena event is not valid JSON.' }, parsed.status);
+    const body = parsed.value;
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return reply({ error: 'Enter a valid Arena event.' }, 400);
     }

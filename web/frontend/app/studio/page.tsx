@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Python IDE — Nerdlyy' };
+export const metadata = { title: 'Python IDE' };
 
 export default function StudioAlias() {
   redirect('/ide');

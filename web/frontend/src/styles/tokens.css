@@ -47,8 +47,8 @@
   --surface-glass: rgba(255, 255, 255, 0.68);
 
   /* Typography */
-  --font-sans: 'Figtree', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: 'Figtree', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-astryx-figtree), 'Figtree', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: var(--font-astryx-figtree), 'Figtree', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-sm-plus: 0.875rem;
@@ -103,10 +103,10 @@
   --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --duration-instant: 100ms;
-  --duration-fast: 160ms;
-  --duration-base: 220ms;
-  --duration-enter: 280ms;
-  --duration-slow: 420ms;
+  --duration-fast: 180ms;
+  --duration-base: 260ms;
+  --duration-enter: 340ms;
+  --duration-slow: 480ms;
 }
 
 /* User-selectable dark appearance. Brand accents remain unchanged. */

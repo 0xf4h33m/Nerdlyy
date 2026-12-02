@@ -14,6 +14,7 @@
 
 .copy {
   max-width: 39rem;
+  animation: hero-copy-enter var(--duration-enter) var(--ease-apple) both;
 }
 
 .eyebrow {
@@ -78,6 +79,7 @@
   display: grid;
   min-height: clamp(24rem, 38vw, 35rem);
   place-items: center;
+  animation: hero-stage-enter var(--duration-slow) var(--ease-apple) 80ms both;
 }
 
 .teacher {
@@ -111,6 +113,16 @@
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+@keyframes hero-copy-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes hero-stage-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @media (--bp-lg) {
@@ -171,4 +183,23 @@
     margin-top: -0.75rem;
     text-align: center;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy,
+  .stage { animation: none; }
+}
+
+/* Responsive and accessibility corrections from the homepage audit. */
+.eyebrow { flex-wrap: wrap; line-height: 1.45; }
+.title { max-width: 14ch; text-wrap: balance; }
+.lede { text-wrap: pretty; }
+.stage { min-width: 0; }
+.teacher { max-width: 100%; max-height: 38rem; object-fit: contain; object-position: center bottom; }
+.actions a { min-height: 3rem; }
+.meta { row-gap: .65rem; line-height: 1.5; }
+@media (max-width: 380px) {
+  .eyebrow { font-size: .62rem; letter-spacing: .075em; }
+  .meta { gap: .4rem .5rem; }
+  .meta li { min-width: 0; }
 }

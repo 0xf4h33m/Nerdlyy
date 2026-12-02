@@ -44,6 +44,7 @@ body {
 #root {
   isolation: isolate;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 h1,
@@ -96,6 +97,7 @@ select {
 }
 
 button {
+  touch-action: manipulation;
   border: 0;
   background: none;
   cursor: pointer;
@@ -227,7 +229,7 @@ select {
 }
 
 /* Opt-in surface motion for cards and controls added across feature modules. */
-[data-motion='surface'] {
+[data-motion~='surface'] {
   transition:
     transform var(--duration-base) var(--ease-apple),
     border-color var(--duration-base) var(--ease-standard),
@@ -236,19 +238,20 @@ select {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-motion='lift']:hover {
-    transform: translateY(-2px);
+  [data-motion~='lift']:hover {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: var(--shadow-raised);
   }
 }
 
-[data-motion='press']:active {
+[data-motion~='press']:active {
   transform: scale(0.985);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-motion='surface'],
-  [data-motion='lift'],
-  [data-motion='press'] {
+  [data-motion~='surface'],
+  [data-motion~='lift'],
+  [data-motion~='press'] {
     transition: none !important;
     animation: none !important;
     transform: none !important;

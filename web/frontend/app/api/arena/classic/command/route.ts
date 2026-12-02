@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { getSupabasePublicEnv } from '../../../../../src/lib/supabase/env';
+import { readBoundedJson } from '../../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,10 +18,9 @@ function reply(body: unknown, status = 200) {
 export async function POST(request: NextRequest) {
   try {
     if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, 'utf8') > 24_576) return reply({ error: 'The Arena command is too large.' }, 413);
-    let body: unknown;
-    try { body = JSON.parse(raw) as unknown; } catch { return reply({ error: 'Invalid Arena command JSON.' }, 400); }
+    const parsed = await readBoundedJson(request, 24_576);
+    if (!parsed.ok) return reply({ error: parsed.status === 413 ? 'The Arena command is too large.' : 'Invalid Arena command JSON.' }, parsed.status);
+    const body = parsed.value;
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid Arena command.' }, 400);
     const action = (body as Record<string, unknown>).action;
     if (!['start', 'submit', 'finish'].includes(String(action))) return reply({ error: 'Unsupported Arena command.' }, 400);

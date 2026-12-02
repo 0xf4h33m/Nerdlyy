@@ -446,11 +446,14 @@
 
 /* Quiet, compact account surfaces: keep attention on the form. */
 .page {
+  display: grid;
+  min-height: calc(100svh - var(--header-height));
+  align-items: center;
   padding-block: clamp(2rem, 4.5vw, 3.75rem) clamp(3rem, 5vw, 4.5rem);
   background-color: var(--color-warm-white);
   background-image:
     radial-gradient(42rem 24rem at 92% 0%, rgba(141, 181, 244, 0.13), transparent 68%),
-    var(--asset-account-light);
+    radial-gradient(34rem 24rem at 2% 100%, rgba(255, 107, 80, 0.055), transparent 70%);
   background-position: center;
   background-size: cover;
 }
@@ -594,9 +597,10 @@
 }
 
 :global(html[data-theme='dark']) .page {
+  background-color: #0a1422;
   background-image:
-    radial-gradient(42rem 24rem at 92% 0%, rgba(55, 91, 139, 0.18), transparent 68%),
-    var(--asset-account-dark);
+    radial-gradient(42rem 24rem at 92% 0%, rgba(55, 91, 139, 0.22), transparent 68%),
+    radial-gradient(34rem 24rem at 2% 100%, rgba(255, 107, 80, 0.055), transparent 70%);
 }
 
 :global(html[data-theme='dark']) .card {
@@ -610,4 +614,85 @@
   .reveal {
     transition: none;
   }
+}
+
+
+/* Authentication consent and Turnstile states stay aligned with the form. */
+.termsConsent {
+  align-items: flex-start;
+  gap: .62rem;
+  margin: .05rem 0 .1rem;
+  color: var(--color-text-secondary);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.termsConsent input {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: .16rem;
+  accent-color: var(--color-blue);
+}
+.termsConsent a { color: var(--color-blue); font-weight: 680; text-decoration: underline; text-underline-offset: .15em; }
+.captchaField {
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: .1rem 0;
+  padding: .75rem .6rem .65rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+  background: var(--surface-glass);
+}
+.captchaField > div { display: flex; width: 100%; min-width: 0; justify-content: center; }
+.captchaField iframe { max-width: 100%; }
+.captchaStatus, .captchaConfigStatus, .captchaSuccess, .captchaNotice {
+  width: 100%;
+  margin: 0;
+  padding: .62rem .72rem;
+  border: 1px solid var(--color-border);
+  border-radius: .62rem;
+  color: var(--color-text-secondary);
+  font-size: .73rem;
+  line-height: 1.45;
+}
+.captchaStatus, .captchaConfigStatus { background: var(--surface-glass); }
+.captchaSuccess { border-color: rgba(35, 150, 105, .24); background: rgba(35, 150, 105, .08); color: #18734f; }
+.captchaNotice { border-color: rgba(255, 107, 80, .28); background: rgba(255, 107, 80, .08); color: var(--color-error); }
+:global(html[data-theme='dark']) .captchaField { border-color: rgba(141, 181, 244, .2); background: rgba(10, 22, 38, .55); }
+:global(html[data-theme='dark']) .captchaSuccess { color: #8fe0bb; }
+:global(html[data-theme='dark']) .captchaNotice { border-color: rgba(255, 155, 134, .24); background: rgba(255, 107, 80, .1); }
+@media (max-width: 430px) {
+  .captchaField { padding: .25rem; gap: .25rem; }
+  .captchaField > div { overflow-x: auto; justify-content: center; }
+  .captchaField .captchaStatus { display: block; padding: .32rem .45rem; font-size: .65rem; }
+  .captchaConfigStatus { display: none; }
+}
+
+/* Account forms: comfortable touch targets, predictable wrapping and focus. */
+.back { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.authLink { min-height: 2.75rem; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
+.authLink a { display: inline-flex; min-height: 2.75rem; align-items: center; padding-inline: .12rem; }
+.reveal { width: 2.75rem; height: 2.75rem; }
+.termsConsent input { width: 1.15rem; height: 1.15rem; margin-top: .12rem; }
+.input { min-height: 2.8rem; }
+.googleButton { min-height: 2.9rem; }
+.card, .inner, .copy, .form, .field { min-width: 0; }
+.label { line-height: 1.4; }
+.errorBox, .status { overflow-wrap: anywhere; }
+.captchaField { overflow: visible; }
+.captchaField > div { width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; }
+.captchaField > div > div { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+.captchaField p { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.captchaField iframe { width: 100% !important; max-width: 100% !important; }
+.title { text-wrap: balance; }
+.lede { text-wrap: pretty; }
+@media (max-width: 430px) {
+  .captchaField { overflow: hidden; }
+  .captchaField > div { overflow-x: auto; overscroll-behavior-inline: contain; }
+  .authLink { margin-block: .35rem; }
 }

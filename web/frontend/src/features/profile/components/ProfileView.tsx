@@ -91,7 +91,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                 <div className={styles.sideIcon}><img src={profileAssets.icons.translate} alt="" aria-hidden="true" /></div>
                 <div><p className={styles.sideEyebrow}>PERSONALIZATION</p><h2 id="learning-style-title">Your learning style</h2></div>
               </div>
-              <p className={styles.learningBio}>{currentProfile.bio.trim() || `Add a short introduction so NOVA can shape examples around what matters to you, ${firstName}.`}</p>
+              <p className={styles.learningBio}>{currentProfile.bio.trim() || `Add a short introduction so Teacher can shape examples around what matters to you, ${firstName}.`}</p>
               <div className={styles.interestList}>
                 {interests.length ? interests.map((interest) => <span key={interest}>{interest}</span>) : <span className={styles.emptyInterest}>Add interests below</span>}
               </div>

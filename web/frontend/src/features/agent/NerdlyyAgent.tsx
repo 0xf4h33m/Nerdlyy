@@ -457,7 +457,7 @@ export function NerdlyyAgent() {
 
   if (disabledReason) {
     return (
-      <div className={styles.disabledLauncher} role="status" aria-label={`Nerdlyy Agent disabled: ${disabledReason}`}>
+      <div className={styles.disabledLauncher} role="status" aria-label={`Nerdlyy Agent disabled: ${disabledReason}`} title={disabledReason}>
         <span className={styles.disabledIcon}><AgentMark size={25} /></span>
         <span className={styles.disabledCopy}><strong>Nerdlyy Agent · Disabled</strong><small>{disabledReason}</small></span>
       </div>
@@ -466,7 +466,7 @@ export function NerdlyyAgent() {
 
   return (
     <>
-      <button className={styles.launcher} type="button" onClick={() => { if (isOpen) setOpen(false); else { setOpenPath(pathname); setOpen(true); } }} aria-label={isOpen ? 'Close Nerdlyy Agent' : 'Open Nerdlyy Agent'} aria-expanded={isOpen} aria-controls="nerdlyy-agent-panel">
+      <button className={styles.launcher} type="button" onClick={() => { if (isOpen) setOpen(false); else { setOpenPath(pathname); setOpen(true); } }} aria-label={isOpen ? 'Close Nerdlyy Agent' : 'Open Nerdlyy Agent'} title={isOpen ? 'Close chat' : 'Ask Nerdlyy'} aria-expanded={isOpen} aria-controls="nerdlyy-agent-panel">
         {isOpen ? <X size={19} /> : <span className={styles.launcherIcon}><AgentMark size={30} /></span>}
         {!isOpen && <span className={styles.launcherCopy}><strong>Ask Nerdlyy</strong><small>Your learning companion</small></span>}
         {!isOpen && <span className={styles.launcherStatus} aria-hidden="true" />}

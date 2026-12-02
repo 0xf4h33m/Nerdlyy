@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
+import { readBoundedJson } from '../../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,16 +26,11 @@ async function getClient(request: NextRequest) {
   return auth?.supabase ?? null;
 }
 
-async function parseBody(request: NextRequest): Promise<Record<string, unknown> | null> {
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, 'utf8') > 8_192) return null;
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-    return value as Record<string, unknown>;
-  } catch {
-    return null;
-  }
+async function parseBody(request: NextRequest): Promise<{ body: Record<string, unknown> | null; status: 400 | 413 }> {
+  const parsed = await readBoundedJson(request, 8_192);
+  if (!parsed.ok) return { body: null, status: parsed.status };
+  if (!parsed.value || typeof parsed.value !== 'object' || Array.isArray(parsed.value)) return { body: null, status: 400 };
+  return { body: parsed.value as Record<string, unknown>, status: 400 };
 }
 
 function rpcStatus(error: { code?: string; message?: string }): number {
@@ -61,8 +57,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     if (!safeOrigin(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
-    const body = await parseBody(request);
-    if (!body) return reply({ error: 'Enter valid Classic Arena room details.' }, 400);
+    const parsed = await parseBody(request);
+    const body = parsed.body;
+    if (!body) return reply({ error: 'Enter valid Classic Arena room details.' }, parsed.status);
 
     const supabase = await getClient(request);
     if (!supabase) {
@@ -146,9 +143,10 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     if (!safeOrigin(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
-    const body = await parseBody(request);
+    const parsed = await parseBody(request);
+    const body = parsed.body;
     if (!body || !validRoomCode(typeof body.code === 'string' ? body.code.toUpperCase() : null)) {
-      return reply({ error: 'A valid six-character room ID is required.' }, 400);
+      return reply({ error: 'A valid six-character room ID is required.' }, parsed.status);
     }
 
     const supabase = await getClient(request);
@@ -169,9 +167,10 @@ export async function PATCH(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     if (!safeOrigin(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
-    const body = await parseBody(request);
+    const parsed = await parseBody(request);
+    const body = parsed.body;
     if (!body || !validRoomCode(typeof body.code === 'string' ? body.code.toUpperCase() : null)) {
-      return reply({ error: 'A valid six-character room ID is required.' }, 400);
+      return reply({ error: 'A valid six-character room ID is required.' }, parsed.status);
     }
 
     const supabase = await getClient(request);

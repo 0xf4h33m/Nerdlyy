@@ -172,9 +172,9 @@ export function WelcomeScreen() {
       </header>
 
       <div className={styles.stage}>
-        <div className={cx(styles.content, 'nerdlyy-motion-page-fade-up')}>
+        <div className={styles.content}>
           <img className={styles.coreMark} src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="96" height="96" decoding="async" />
-          <h1 id="welcome-title" className={styles.title}>Learn physics, maths and computer science with NOVA</h1>
+          <h1 id="welcome-title" className={styles.title}>Learn physics, maths and computer science with Teacher</h1>
           <p id="welcome-lede" className={styles.lede}>
             Ask questions in the 3D classroom, work through labs and practice problems, and keep track of your progress.
           </p>

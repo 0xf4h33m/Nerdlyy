@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const BUCKET = 'nerdlyy-avatars';
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const MAX_AVATAR_REQUEST_BYTES = MAX_AVATAR_BYTES + 64 * 1024;
 
 function reply(body: unknown, status = 200) {
   return NextResponse.json(body, {
@@ -19,6 +20,23 @@ function isWebp(bytes: Buffer): boolean {
   return bytes.length >= 16
     && bytes.toString('ascii', 0, 4) === 'RIFF'
     && bytes.toString('ascii', 8, 12) === 'WEBP';
+}
+
+function ownAvatarObjectPath(avatarUrl: string | null | undefined, userId: string): string | null {
+  if (!avatarUrl) return null;
+  try {
+    const pathname = new URL(avatarUrl).pathname;
+    const marker = `/storage/v1/object/public/${BUCKET}/`;
+    const markerIndex = pathname.indexOf(marker);
+    if (markerIndex < 0) return null;
+    const objectPath = decodeURIComponent(pathname.slice(markerIndex + marker.length));
+    const segments = objectPath.split('/');
+    if (segments.length < 2 || segments[0] !== userId
+      || segments.some((segment) => !segment || segment === '.' || segment === '..')) return null;
+    return objectPath;
+  } catch {
+    return null;
+  }
 }
 
 async function authenticatedClient() {
@@ -34,7 +52,37 @@ export async function POST(request: NextRequest) {
     const { supabase, user } = await authenticatedClient();
     if (!user) return reply({ error: 'Sign in to upload a profile picture.' }, 401);
 
-    const form = await request.formData();
+    const contentType = request.headers.get('content-type') ?? '';
+    if (!contentType.toLowerCase().startsWith('multipart/form-data;')) {
+      return reply({ error: 'Choose a valid profile picture upload.' }, 400);
+    }
+    const declaredLength = Number(request.headers.get('content-length'));
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_AVATAR_REQUEST_BYTES) {
+      return reply({ error: 'The profile picture upload is too large.' }, 413);
+    }
+    const reader = request.body?.getReader();
+    if (!reader) return reply({ error: 'Choose an image to upload.' }, 400);
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_AVATAR_REQUEST_BYTES) {
+        await reader.cancel();
+        return reply({ error: 'The profile picture upload is too large.' }, 413);
+      }
+      chunks.push(value);
+    }
+    const bodyBytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) { bodyBytes.set(chunk, offset); offset += chunk.byteLength; }
+    let form: FormData;
+    try {
+      form = await new Response(bodyBytes, { headers: { 'Content-Type': contentType } }).formData();
+    } catch {
+      return reply({ error: 'The profile picture upload is not valid multipart data.' }, 400);
+    }
     const file = form.get('avatar');
     if (!(file instanceof File)) return reply({ error: 'Choose an image to upload.' }, 400);
     if (file.type !== 'image/webp' || file.size < 16 || file.size > MAX_AVATAR_BYTES) {
@@ -44,11 +92,17 @@ export async function POST(request: NextRequest) {
     const bytes = Buffer.from(await file.arrayBuffer());
     if (!isWebp(bytes)) return reply({ error: 'The uploaded file is not a valid WebP image.' }, 415);
 
-    const objectPath = user.id + '/avatar.webp';
+    const { data: previousProfile, error: previousProfileError } = await supabase.from('nerdlyy_profiles')
+      .select('avatar_url').eq('user_id', user.id).maybeSingle();
+    if (previousProfileError) throw previousProfileError;
+
+    // Immutable per-upload paths keep the previous picture intact until the
+    // database has successfully switched to the new object.
+    const objectPath = user.id + '/' + crypto.randomUUID() + '.webp';
     const { error: uploadError } = await supabase.storage.from(BUCKET).upload(objectPath, bytes, {
       contentType: 'image/webp',
-      cacheControl: '3600',
-      upsert: true,
+      cacheControl: '31536000',
+      upsert: false,
     });
     if (uploadError) {
       console.error('profile.avatar_upload_failed', uploadError);
@@ -56,7 +110,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
-    const avatarUrl = data.publicUrl + '?v=' + Date.now();
+    const avatarUrl = data.publicUrl;
     const { error: profileError } = await supabase.from('nerdlyy_profiles').upsert({
       user_id: user.id,
       avatar_url: avatarUrl,
@@ -71,7 +125,16 @@ export async function POST(request: NextRequest) {
     const { error: metadataError } = await supabase.auth.updateUser({
       data: { avatar_url: avatarUrl, picture: avatarUrl },
     });
-    if (metadataError) console.warn('profile.avatar_metadata_sync_failed', metadataError.message);
+    if (metadataError) {
+      // Keep the old object alive while auth metadata still points to it.
+      console.warn('profile.avatar_metadata_sync_failed', metadataError.message);
+    } else {
+      const previousObjectPath = ownAvatarObjectPath(previousProfile?.avatar_url, user.id);
+      if (previousObjectPath && previousObjectPath !== objectPath) {
+        const { error: cleanupError } = await supabase.storage.from(BUCKET).remove([previousObjectPath]);
+        if (cleanupError) console.warn('profile.avatar_previous_object_cleanup_failed', cleanupError.message);
+      }
+    }
 
     return reply({ ok: true, avatarUrl });
   } catch (error) {
@@ -87,13 +150,12 @@ export async function DELETE(request: NextRequest) {
     const { supabase, user } = await authenticatedClient();
     if (!user) return reply({ error: 'Sign in to remove your profile picture.' }, 401);
 
-    const objectPath = user.id + '/avatar.webp';
-    const { error: removeError } = await supabase.storage.from(BUCKET).remove([objectPath]);
-    if (removeError) {
-      console.error('profile.avatar_remove_failed', removeError);
-      return reply({ error: 'The profile picture could not be removed from storage.' }, 503);
-    }
+    const { data: previousProfile, error: previousProfileError } = await supabase.from('nerdlyy_profiles')
+      .select('avatar_url').eq('user_id', user.id).maybeSingle();
+    if (previousProfileError) throw previousProfileError;
 
+    // Clear the public profile reference first. A failed storage cleanup can
+    // leave an unreachable object, but can never leave a broken avatar URL.
     const { error: profileError } = await supabase.from('nerdlyy_profiles').upsert({
       user_id: user.id,
       avatar_url: null,
@@ -107,7 +169,17 @@ export async function DELETE(request: NextRequest) {
     const { error: metadataError } = await supabase.auth.updateUser({
       data: { avatar_url: null, picture: null },
     });
-    if (metadataError) console.warn('profile.avatar_metadata_clear_failed', metadataError.message);
+    if (metadataError) {
+      // Do not delete the old object while account metadata can still reference it.
+      console.error('profile.avatar_metadata_clear_failed', metadataError.message);
+      return reply({ error: 'The profile picture could not be fully removed. Please retry.' }, 503);
+    }
+
+    const previousObjectPath = ownAvatarObjectPath(previousProfile?.avatar_url, user.id);
+    if (previousObjectPath) {
+      const { error: removeError } = await supabase.storage.from(BUCKET).remove([previousObjectPath]);
+      if (removeError) console.warn('profile.avatar_remove_cleanup_failed', removeError.message);
+    }
 
     return reply({ ok: true, avatarUrl: null });
   } catch (error) {

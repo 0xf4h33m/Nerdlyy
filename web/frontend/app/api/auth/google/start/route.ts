@@ -4,6 +4,7 @@ import { getSupabasePublicEnv } from '../../../../../src/lib/supabase/env';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { getTurnstileConfiguration, verifyTurnstileToken } from '../../../../../src/server/turnstile';
 import { GOOGLE_TERMS_COOKIE, TERMS_VERSION } from '../../../../../src/lib/legal';
+import { readBoundedJson } from '../../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,17 +21,9 @@ export async function POST(request: NextRequest) {
     return response({ error: 'Cross-origin requests are not allowed.' }, 403);
   }
 
-  const rawBody = await request.text();
-  if (Buffer.byteLength(rawBody, 'utf8') > 8_192) {
-    return response({ error: 'The sign-in request is too large.' }, 413);
-  }
-
-  let payload: unknown;
-  try {
-    payload = JSON.parse(rawBody) as unknown;
-  } catch {
-    return response({ error: 'The sign-in request is not valid JSON.' }, 400);
-  }
+  const parsed = await readBoundedJson(request, 8_192);
+  if (!parsed.ok) return response({ error: parsed.status === 413 ? 'The sign-in request is too large.' : 'The sign-in request is not valid JSON.' }, parsed.status);
+  const payload = parsed.value;
 
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return response({ error: 'Complete the security check before continuing.' }, 400);

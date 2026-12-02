@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
+import { readBoundedJson } from '../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -45,11 +46,9 @@ export async function PATCH(request: NextRequest) {
     }
     const { supabase, user } = await currentUser();
     if (!user) return response({ error: 'Sign in to update your profile.' }, 401);
-    const rawBody = await request.text();
-    if (Buffer.byteLength(rawBody, 'utf8') > 8_192) return response({ error: 'The profile update is too large.' }, 413);
-    let body: unknown;
-    try { body = JSON.parse(rawBody) as unknown; }
-    catch { return response({ error: 'The profile update is not valid JSON.' }, 400); }
+    const parsed = await readBoundedJson(request, 8_192);
+    if (!parsed.ok) return response({ error: parsed.status === 413 ? 'The profile update is too large.' : 'The profile update is not valid JSON.' }, parsed.status);
+    const body = parsed.value;
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
       return response({ error: 'Enter valid profile details.' }, 400);
     }

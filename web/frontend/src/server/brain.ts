@@ -47,7 +47,7 @@ export const nerdlyyGuestPrincipal = (requestId: string): Principal => ({
 
 export function createNerdlyyBrain(
   publish?: (event: BrainEvent) => Promise<void>,
-  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean; geminiModel?: string } = {},
+  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean; geminiModel?: string; modelTimeoutMs?: number; providerAttemptTimeoutMs?: number } = {},
   db?: BrainDb,
 ): Brain {
   const groqKey = process.env.GROQ_API_KEY?.trim();
@@ -99,8 +99,8 @@ export function createNerdlyyBrain(
       model: process.env.MODEL_NAME?.trim() || compatDefaults[compatProviderName].model,
     })
     : undefined;
-  const brainTimeoutMs = Number(process.env.BRAIN_TIMEOUT_MS || 30_000);
-  const providerAttemptTimeoutMs = Number(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS || 18_000);
+  const brainTimeoutMs = options.modelTimeoutMs ?? Number(process.env.BRAIN_TIMEOUT_MS || 30_000);
+  const providerAttemptTimeoutMs = options.providerAttemptTimeoutMs ?? Number(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS || 18_000);
   // Explicit priority beats the opaque quality/latency score. Analysis runs on the
   // schema-reliable Qwen model and Groq writes the default teaching response.
   // Selected workflows can promote Gemini and override its model without changing
@@ -120,9 +120,14 @@ export function createNerdlyyBrain(
     routes.push({ provider: groq, priority: 20, quality: 0.90, latency: 0.95, costEfficiency: 0.88 });
   }
   if (gemini) {
-    routes.push(options.preferGeminiForResponses
-      ? { provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.80, costEfficiency: 0.70 }
-      : { provider: gemini, priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+    if (options.preferGeminiForResponses) {
+      // Gemini leads classroom response generation, but it is also a real
+      // secondary route for analysis when Groq is unavailable or misconfigured.
+      routes.push({ provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+      routes.push({ provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+    } else {
+      routes.push({ provider: gemini, priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+    }
   }
   if (compatProviderConfig) {
     routes.push({ provider: compatProviderConfig, priority: 0, quality: 0.85, latency: 0.75, costEfficiency: 0.80 });

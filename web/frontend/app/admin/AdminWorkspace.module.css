@@ -208,3 +208,41 @@
     flex: none;
   }
 }
+
+/* Consistent admin chrome across every protected section. */
+.workspace {
+  min-height: 100dvh;
+  background: var(--color-background-body, #f5f8fc);
+}
+.pageFrame {
+  width: min(100%, 98rem);
+}
+.pageContext {
+  padding-bottom: .9rem;
+}
+.pageContext > div > span {
+  font-size: .56rem;
+}
+.pageContext > div > strong {
+  font-size: .88rem;
+  letter-spacing: -.025em;
+}
+.topActions {
+  gap: .65rem;
+}
+.topEmail {
+  max-width: min(18vw, 15rem);
+}
+.siteLink {
+  border-radius: .6rem;
+}
+.sideIdentity {
+  border-top-color: var(--color-border);
+}
+@media (max-width: 720px) {
+  .pageFrame { width: 100%; }
+  .pageContext { gap: .55rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .siteLink { transition: none; }
+}

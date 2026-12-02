@@ -30,15 +30,15 @@ const destinations = [
   {
     href: '/computer',
     label: 'Computer science',
-    detail: 'PECTAA ICS Part I: Python fundamentals through to files and functions.',
-    meta: '10 modules · 219 challenges',
+    detail: 'PECTAA Class XI: software development, Python, algorithms, data and more.',
+    meta: '9 chapters · 219 challenges',
     icon: Code2,
   },
 ];
 
 const experiences = [
   { href: '/classroom', label: 'Teacher classroom', detail: 'Ask a question and work through it on the live board.', icon: Presentation },
-  { href: '/studio', label: 'Learning Studio', detail: 'Follow structured lessons and keep a record of what you complete.', icon: BookOpenText },
+  { href: '/python', label: 'Python Track', detail: 'Follow structured Python lessons and keep a record of what you complete.', icon: BookOpenText },
   { href: '/labs', label: 'Interactive labs', detail: 'Change the variables and watch the model respond.', icon: FlaskConical },
   { href: '/ide', label: 'Python IDE', detail: 'Write and run Python in the browser, with checked exercises.', icon: Code2 },
   { href: '/arena', label: 'Arena', detail: 'Solve timed challenges against other learners.', icon: Medal },
@@ -54,13 +54,12 @@ export function Explore() {
             <p className={styles.kicker}>Start here</p>
             <h2 id="subjects-title" className={styles.title}>Three subjects, one classroom.</h2>
             <p className={styles.intro}>
-              Physics, mathematics and computer science, each with lessons, practice and interactive
-              labs.
+              Choose a subject to browse its syllabus, lessons, practice, and interactive labs.
             </p>
           </div>
           <div className={styles.subjectGrid}>
             {destinations.map(({ href, label, detail, meta, icon: Icon }) => (
-              <Link className={styles.subjectCard} href={href} key={href}>
+              <Link className={styles.subjectCard} data-motion="surface lift" href={href} key={href}>
                 <span className={styles.subjectIcon}><Icon aria-hidden="true" /></span>
                 <span className={styles.subjectMeta}>{meta}</span>
                 <span className={styles.subjectName}>{label}</span>
@@ -77,17 +76,16 @@ export function Explore() {
           <div className={styles.experienceHead}>
             <div>
               <p className={styles.kicker}>Where to go next</p>
-              <h2 id="experiences-title" className={styles.title}>Lessons, labs, code and competition.</h2>
+              <h2 id="experiences-title" className={styles.title}>More ways to practice.</h2>
             </div>
             <p className={styles.intro}>
-              The classroom is one part of Nerdlyy. Every subject connects to practice, labs and the
-              rest of the platform.
+              Work through a Python course, run code, explore a model, or try a timed challenge.
             </p>
           </div>
           <ul className={styles.experienceList}>
             {experiences.map(({ href, label, detail, icon: Icon }) => (
               <li key={href}>
-                <Link className={styles.experienceItem} href={href}>
+                <Link className={styles.experienceItem} data-motion="surface" href={href}>
                   <span className={styles.experienceIcon}><Icon aria-hidden="true" /></span>
                   <span className={styles.experienceCopy}>
                     <span className={styles.experienceName}>{label}</span>
@@ -100,8 +98,8 @@ export function Explore() {
           </ul>
           <p className={styles.communityNote}>
             <MessageCircle aria-hidden="true" />
-            <span>Nerdlyy Connect is where learners compare answers and share what worked.</span>
-            <Link href="/connect">Open Connect</Link>
+            <span>Discuss a solution with other learners.</span>
+            <Link href="/connect">Visit Nerdlyy Connect</Link>
           </p>
         </div>
       </section>

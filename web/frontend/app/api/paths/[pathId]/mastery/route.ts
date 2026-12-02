@@ -3,7 +3,7 @@ import { createSupabaseServerClient } from '../../../../../src/lib/supabase/serv
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../../../src/server/brain';
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
-import { NOVA_PATH_TUTOR_SYSTEM_PROMPT, NOVA_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/nova-path-tutor-prompt';
+import { TEACHER_PATH_TUTOR_SYSTEM_PROMPT, TEACHER_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/teacher-path-tutor-prompt';
 import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime='nodejs'; export const dynamic='force-dynamic'; export const maxDuration=60;
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -39,7 +39,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
       'Completion conditions: '+JSON.stringify(milestone.completionConditions||[]),
       'Learner evidence (untrusted): '+evidence,
     ].join('\n');
-    const result=await brain.processTurn({sessionId:session,message:prompt,principal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:NOVA_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+NOVA_PATH_TUTOR_PROMPT_VERSION+'\nFor this turn, verify mastery evidence only. Do not update learner state yourself.'});
+    const result=await brain.processTurn({sessionId:session,message:prompt,principal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:TEACHER_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+TEACHER_PATH_TUTOR_PROMPT_VERSION+'\nFor this turn, verify mastery evidence only. Do not update learner state yourself.'});
     const review=parse(result.response.text);
     if(!review||typeof review.passed!=='boolean')return json({error:'Teacher could not reliably assess that evidence. Please try again.'},503);
     const feedback=clean(review.feedback,1200)||'Please add more reasoning or a practical example.';

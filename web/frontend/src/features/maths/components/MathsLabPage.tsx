@@ -203,6 +203,23 @@ function serialise(value: unknown): string {
   return String(value);
 }
 
+function formatResult(value: unknown): string {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const record = value as Record<string, unknown>;
+    if (typeof record.re === 'number' && typeof record.im === 'number') {
+      const imaginary = Math.abs(record.im);
+      const imaginaryTerm = (imaginary === 1 ? '' : String(imaginary)) + 'i';
+      if (imaginary === 0) return String(record.re);
+      return String(record.re) + (record.im < 0 ? ' − ' : ' + ') + imaginaryTerm;
+    }
+  }
+  if (typeof value === 'undefined') return 'No result returned.';
+  if (value === null || typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string') {
+    return String(value);
+  }
+  return serialise(value);
+}
+
 function pointOf(value: unknown): ChartPoint | null {
   if (Array.isArray(value) && value.length >= 2) {
     const x = Number(value[0]);
@@ -550,6 +567,7 @@ export function MathsLabPage({ labId }: { labId: string }) {
                   {result ? (
                     <div className={styles.result}>
                       <div className={styles.resultHead}><strong>Calculated result</strong><Button size="md" variant="ghost" onClick={() => { setResult(''); setResultValue(null); }}>Clear</Button></div>
+                      <p className={styles.resultValue} aria-live="polite">{formatResult(resultValue)}</p>
                       {chartValue ? <Chart value={chartValue} /> : null}
                       {chartValue ? <FeatureSummary value={chartValue} /> : null}
                       <details className={styles.raw}><summary>Raw engine output</summary><pre>{result}</pre></details>

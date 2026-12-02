@@ -212,9 +212,14 @@ export class ModelGateway {
     const deadline = AbortSignal.timeout(this.options.timeoutMs);
     const signal = request.signal ? AbortSignal.any([request.signal, deadline]) : deadline;
     let lastError: BrainError | undefined;
+    // Several task-specific routes may share one provider key (e.g. Groq Qwen
+    // analysis and Groq GPT-OSS responses). Once the key/host is known to be
+    // unhealthy, skip its sibling routes so the independent provider gets the
+    // remaining deadline instead of wasting another full attempt on the same key.
+    const unavailableProviderIds = new Set<string>();
     for (let providerIndex = 0; providerIndex < providers.length; providerIndex += 1) {
       const provider = providers[providerIndex];
-      if (!provider) continue;
+      if (!provider || unavailableProviderIds.has(provider.providerId)) continue;
       for (let attempt = 0; attempt <= this.options.maxRetries; attempt += 1) {
         if (signal.aborted) {
           throw new BrainError(abortCode(signal, request.signal), 'The model request was cancelled or timed out.', true);
@@ -295,7 +300,11 @@ export class ModelGateway {
               details: providerDetails,
             });
           lastError = normalized;
-          const hasAnotherProvider = providerIndex + 1 < providers.length;
+          if (['PROVIDER_AUTH_FAILED', 'RATE_LIMITED', 'PROVIDER_UNAVAILABLE', 'PROVIDER_TIMEOUT'].includes(normalized.code)) {
+            unavailableProviderIds.add(provider.providerId);
+          }
+          const hasAnotherProvider = providers.slice(providerIndex + 1)
+            .some((candidate) => !unavailableProviderIds.has(candidate.providerId));
           const canRetry = normalized.retryable && attempt < this.options.maxRetries;
           // HTTP 401/403/404 are terminal upstream errors but must still fail over
           // to the independently configured secondary provider.

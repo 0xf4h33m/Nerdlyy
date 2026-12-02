@@ -3,6 +3,7 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as THREE from 'three';
 import { makeAvailableTeacherRegistry } from '../data/projectileLesson.js';
 import BoardScreen from './BoardScreen.jsx';
@@ -226,8 +227,11 @@ function TeacherActor({ source, animations, onReady, onStatus, onRegistry }) {
 
 function RoomContent(props) {
   const { invalidate } = useThree();
-  const roomAsset = useLoader(GLTFLoader, ROOM_URL);
-  const teacherAsset = useLoader(GLTFLoader, TEACHER_URL);
+  const [roomAsset, teacherAsset] = useLoader(
+    GLTFLoader,
+    [ROOM_URL, TEACHER_URL],
+    (loader) => loader.setMeshoptDecoder(MeshoptDecoder),
+  );
   const room = useMemo(() => cloneRoomScene(roomAsset.scene), [roomAsset.scene, props.epoch]);
   const teacherApi = useRef(null);
   const lightObjects = useMemo(() => {

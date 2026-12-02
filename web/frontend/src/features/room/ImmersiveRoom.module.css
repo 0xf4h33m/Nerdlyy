@@ -2519,6 +2519,33 @@
   font-size: 0.58rem;
   line-height: 1.35;
 }
+
+.voiceTranscript {
+  margin: .2rem 0 0;
+  color: #a9bdd4;
+  font-size: .58rem;
+  line-height: 1.4;
+  max-height: 2.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:global(:root[data-theme='dark']) .voiceTranscript { color: #a9bdd4; }
+
+/* Astryx uses aria-disabled to keep disabled controls keyboard discoverable. */
+.micButton[aria-disabled='true'],
+.sendButton[aria-disabled='true'],
+.boardPageButton[aria-disabled='true'] {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.headerVoiceControl {
+  min-height: 1.75rem;
+  padding: .22rem .5rem;
+  border-radius: .5rem;
+  font-size: .6rem;
+}
 .error {
   margin: 0;
   padding: 0.36rem 0.48rem;

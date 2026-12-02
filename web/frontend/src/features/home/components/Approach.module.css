@@ -125,3 +125,8 @@
     height: 6rem;
   }
 }
+
+.head, .step { min-width: 0; }
+.title { text-wrap: balance; }
+.stepBody { text-wrap: pretty; overflow-wrap: anywhere; }
+.stepIllustration { max-width: 100%; }

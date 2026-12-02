@@ -38,6 +38,7 @@
 .result { margin-top: 1rem; padding: .9rem; border: 1px solid rgba(141,181,244,.36); border-radius: var(--radius-md); background: #f5f8fd; }
 .resultHead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--color-navy); }
 .resultHead strong { font-size: var(--text-sm); }
+.resultValue { margin: .7rem 0 0; color: var(--color-navy); font-size: var(--text-base); font-weight: 700; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chartWrap { margin-top: .7rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; }
 .chart { display: block; width: 100%; height: auto; }
 .gridLine { stroke: #e7edf6; stroke-width: 1; }

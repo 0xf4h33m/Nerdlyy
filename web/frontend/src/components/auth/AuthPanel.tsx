@@ -22,6 +22,7 @@ import styles from '../../features/auth/pages/SignInPage.module.css';
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'set-password';
 type ResetSessionState = 'idle' | 'checking' | 'ready' | 'missing';
 type BusyProvider = 'google' | 'email' | null;
+type TurnstileState = 'loading' | 'enabled' | 'disabled' | 'misconfigured' | 'unavailable';
 
 type AuthErrorLike = {
   code?: string;
@@ -93,6 +94,11 @@ export function AuthPanel({
   const [error, setError] = useState('');
   const [busyProvider, setBusyProvider] = useState<BusyProvider>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaState, setCaptchaState] = useState<TurnstileState>(
+    mode === 'signin' || mode === 'signup' || mode === 'forgot' ? 'loading' : 'disabled',
+  );
+  const [captchaMessage, setCaptchaMessage] = useState('');
+  const [compactCaptcha, setCompactCaptcha] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const turnstileRef = useRef<TurnstileInstance | null>(null);
   const [resetSession, setResetSession] = useState<ResetSessionState>(
@@ -101,12 +107,49 @@ export function AuthPanel({
   const router = useRouter();
   const configured = Boolean(getSupabasePublicEnv());
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
-  const captchaEnabled = Boolean(turnstileSiteKey) &&
-    (mode === 'signin' || mode === 'signup' || mode === 'forgot');
+  // Email auth hands the token to Supabase Auth; Google OAuth is verified by our server.
+  // Keep the widget available from the public site key even if the OAuth secret is missing.
+  const captchaEnabled = Boolean(turnstileSiteKey);
+  const captchaBlocked = captchaState === 'misconfigured' || captchaState === 'unavailable';
+  const captchaLoading = captchaState === 'loading';
   const resolvedNext = safeNextPath(nextPath, undefined, '/');
   const nextQuery = resolvedNext === '/' ? '' : `?next=${encodeURIComponent(resolvedNext)}`;
   const busy = busyProvider !== null;
   const message = customMessage ?? initialMessage;
+  const emailInvalid = error.startsWith('Enter a valid email address.');
+  const passwordInvalid = error.startsWith('Enter your password.') || error.startsWith('Use a password with');
+  const termsInvalid = mode === 'signup' && error.startsWith('Please accept the Terms');
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 430px)');
+    const update = () => setCompactCaptcha(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (mode !== 'signin' && mode !== 'signup' && mode !== 'forgot') return;
+    let active = true;
+    void fetch('/api/auth/turnstile/status', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Security configuration could not be checked.');
+        return response.json() as Promise<{ enabled?: boolean; misconfigured?: boolean }>;
+      })
+      .then((result) => {
+        if (!active) return;
+        setCaptchaState(result.misconfigured ? 'misconfigured' : result.enabled ? 'enabled' : 'disabled');
+      })
+      .catch(() => {
+        if (active) setCaptchaState('unavailable');
+      });
+    return () => { active = false; };
+  }, [mode]);
 
   useEffect(() => {
     const resetFromHistory = (event: PageTransitionEvent) => {
@@ -252,6 +295,7 @@ export function AuthPanel({
     } finally {
       if (captchaEnabled) {
         setCaptchaToken(null);
+        setCaptchaMessage('Complete the security check again to continue.');
         turnstileRef.current?.reset();
       }
       if (!transitioning) setBusyProvider(null);
@@ -264,6 +308,10 @@ export function AuthPanel({
 
     if (mode === 'signup' && !termsAccepted) {
       setError('Please accept the Terms of Service before creating your account.');
+      return;
+    }
+    if (captchaLoading || captchaBlocked) {
+      setError('Security verification is unavailable. Please try again later.');
       return;
     }
     if (captchaEnabled && !captchaToken) {
@@ -303,6 +351,7 @@ export function AuthPanel({
     } finally {
       if (captchaEnabled) {
         setCaptchaToken(null);
+        setCaptchaMessage('Complete the security check again to continue.');
         turnstileRef.current?.reset();
       }
       if (!transitioning) setBusyProvider(null);
@@ -358,48 +407,6 @@ export function AuthPanel({
             </p>
           )}
 
-          {mode === 'signup' && (
-            <label className={styles.termsConsent}>
-              <input
-                type="checkbox"
-                checked={termsAccepted}
-                onChange={(event) => {
-                  setTermsAccepted(event.target.checked);
-                  setError('');
-                }}
-                disabled={busy}
-                required
-              />
-              <span>I agree to Nerdlyy&apos;s <Link href="/terms" target="_blank" rel="noreferrer">Terms of Service</Link>.</span>
-            </label>
-          )}
-
-          {(mode === 'signin' || mode === 'signup') && (
-            <>
-              <button
-                type="button"
-                className={styles.googleButton}
-                onClick={signInWithGoogle}
-                disabled={busy || !configured || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted)}
-                aria-busy={busyProvider === 'google'}
-              >
-                {busyProvider === 'google' ? (
-                  <LoaderCircle aria-hidden="true" className={cx(styles.googleIcon, styles.spinner)} />
-                ) : (
-                  <svg className={styles.googleIcon} viewBox="0 0 48 48" aria-hidden="true">
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
-                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z" />
-                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z" />
-                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
-                  </svg>
-                )}
-                {busyProvider === 'google' ? 'Connecting to Google…' : 'Continue with Google'}
-              </button>
-              <div className={styles.oauthDivider}>
-                <span>or use your email</span>
-              </div>
-            </>
-          )}
 
           {mode === 'set-password' && resetSession === 'checking' && (
             <p className={styles.status} role="status">
@@ -414,27 +421,7 @@ export function AuthPanel({
             </div>
           )}
 
-          {captchaEnabled && (
-            <div className={styles.captchaField}>
-              <Turnstile
-                ref={turnstileRef}
-                siteKey={turnstileSiteKey}
-                options={{ theme: 'auto', size: 'normal', appearance: 'always', action: `auth-${mode}` }}
-                onSuccess={(token) => {
-                  setCaptchaToken(token);
-                  setError('');
-                }}
-                onExpire={() => {
-                  setCaptchaToken(null);
-                  setError('Your security check expired. Please complete it again.');
-                }}
-                onError={() => {
-                  setCaptchaToken(null);
-                  setError('The security check could not load. Check your connection and try again.');
-                }}
-              />
-            </div>
-          )}
+
 
           {formVisible && (
             <form
@@ -463,6 +450,7 @@ export function AuthPanel({
                     onChange={(event) => setEmail(event.target.value)}
                     disabled={fieldsDisabled}
                     aria-describedby={error ? 'auth-error' : undefined}
+                    aria-invalid={emailInvalid || undefined}
                   />
                 </div>
               )}
@@ -489,6 +477,7 @@ export function AuthPanel({
                       onChange={(event) => setPassword(event.target.value)}
                       disabled={fieldsDisabled}
                       aria-describedby={error ? 'auth-error' : undefined}
+                      aria-invalid={passwordInvalid || undefined}
                     />
                     <button
                       type="button"
@@ -504,6 +493,57 @@ export function AuthPanel({
                   {(mode === 'signup' || mode === 'set-password') && (
                     <p className={styles.hint}>At least 8 characters.</p>
                   )}
+                </div>
+              )}
+
+              {mode === 'signup' && (
+                <label className={styles.termsConsent}>
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(event) => {
+                      setTermsAccepted(event.target.checked);
+                      setError('');
+                    }}
+                    disabled={busy}
+                    required
+                    aria-invalid={termsInvalid || undefined}
+                    aria-describedby={termsInvalid ? 'auth-error' : undefined}
+                  />
+                  <span>I have read and agree to Nerdlyy&apos;s <Link href="/terms" target="_blank" rel="noreferrer">Terms of Service</Link>.</span>
+                </label>
+              )}
+
+              {captchaLoading && (mode === 'signin' || mode === 'signup' || mode === 'forgot') && (
+                <p className={styles.captchaConfigStatus} role="status">Checking security protection…</p>
+              )}
+              {captchaEnabled && (
+                <div className={styles.captchaField}>
+                  <Turnstile
+                    ref={turnstileRef}
+                    siteKey={turnstileSiteKey}
+                    options={{ theme: 'auto', size: compactCaptcha ? 'compact' : 'flexible', appearance: 'always', action: `auth-${mode}`, retry: 'auto', refreshExpired: 'auto' }}
+                    onSuccess={(token) => {
+                      setCaptchaToken(token);
+                      setCaptchaMessage('Security check complete.');
+                      setError('');
+                    }}
+                    onExpire={() => {
+                      setCaptchaToken(null);
+                      setCaptchaMessage('Your security check expired. Complete it again.');
+                    }}
+                    onError={() => {
+                      setCaptchaToken(null);
+                      setCaptchaMessage('The security check could not load. Check your connection and retry.');
+                    }}
+                    onTimeout={() => {
+                      setCaptchaToken(null);
+                      setCaptchaMessage('The security check timed out. Please try again.');
+                    }}
+                  />
+                  <p className={captchaToken ? styles.captchaSuccess : styles.captchaStatus} aria-live="polite">
+                    {captchaMessage || 'Complete this security check before continuing.'}
+                  </p>
                 </div>
               )}
 
@@ -524,6 +564,41 @@ export function AuthPanel({
               </Button>
             </form>
           )}
+
+          {(mode === 'signin' || mode === 'signup') && (
+            <>
+              <div className={styles.oauthDivider}>
+                <span>or continue with</span>
+              </div>
+              <button
+                type="button"
+                className={styles.googleButton}
+                onClick={signInWithGoogle}
+                disabled={busy || !configured || captchaLoading || captchaBlocked || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted)}
+                aria-busy={busyProvider === 'google'}
+              >
+                {busyProvider === 'google' ? (
+                  <LoaderCircle aria-hidden="true" className={cx(styles.googleIcon, styles.spinner)} />
+                ) : (
+                  <svg className={styles.googleIcon} viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z" />
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z" />
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
+                  </svg>
+                )}
+                {busyProvider === 'google' ? 'Connecting to Google…' : 'Continue with Google'}
+              </button>
+              {captchaBlocked && (
+                <p className={styles.captchaNotice} role="alert">
+                  {captchaState === 'misconfigured'
+                    ? 'Google sign-in is temporarily unavailable. You can still continue with email and password.'
+                    : 'We could not confirm Google sign-in security settings. You can still use email and password.'}
+                </p>
+              )}
+            </>
+          )}
+
 
           {error && (
             <p id="auth-error" className={styles.errorBox} role="alert">

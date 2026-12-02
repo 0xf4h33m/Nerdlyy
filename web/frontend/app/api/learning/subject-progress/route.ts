@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../../src/server/request-supabase';
 import { isSameOriginRequest } from '../../../../src/server/request-origin';
+import { readBoundedJson } from '../../../../src/server/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -51,14 +52,9 @@ export async function POST(request: NextRequest) {
     const auth = await authenticatedClient(request);
     if (!auth) return json({ error: 'Sign in to sync your learning progress.' }, 401);
 
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, 'utf8') > 1_500_000) {
-      return json({ error: 'The subject progress document is too large.' }, 413);
-    }
-
-    let body: unknown;
-    try { body = JSON.parse(raw) as unknown; }
-    catch { return json({ error: 'The subject progress document is not valid JSON.' }, 400); }
+    const parsed = await readBoundedJson(request, 1_048_576);
+    if (!parsed.ok) return json({ error: parsed.status === 413 ? 'The subject progress document is too large.' : 'The subject progress document is not valid JSON.' }, parsed.status);
+    const body = parsed.value;
 
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return json({ error: 'A valid subject progress document is required.' }, 400);
@@ -100,13 +96,9 @@ export async function DELETE(request: NextRequest) {
     const auth = await authenticatedClient(request);
     if (!auth) return json({ error: 'Sign in to manage your synced progress.' }, 401);
 
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, 'utf8') > 4_096) {
-      return json({ error: 'The cloud deletion request is too large.' }, 413);
-    }
-    let body: unknown;
-    try { body = JSON.parse(raw) as unknown; }
-    catch { return json({ error: 'The cloud deletion request is not valid JSON.' }, 400); }
+    const parsed = await readBoundedJson(request, 4_096);
+    if (!parsed.ok) return json({ error: parsed.status === 413 ? 'The cloud deletion request is too large.' : 'The cloud deletion request is not valid JSON.' }, parsed.status);
+    const body = parsed.value;
     const expectedUserId = body && typeof body === 'object' && !Array.isArray(body)
       ? (body as Record<string, unknown>).expectedUserId
       : null;

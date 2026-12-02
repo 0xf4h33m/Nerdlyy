@@ -34,7 +34,7 @@ const states = [
 ];
 
 export default function ClassroomPage() {
-  useDocumentTitle('Classroom — Nerdlyy');
+  useDocumentTitle('Classroom');
 
   return (
     <>

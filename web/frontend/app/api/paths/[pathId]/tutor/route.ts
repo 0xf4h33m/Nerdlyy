@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '../../../../../src/lib/supabase/server';
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../../../src/server/brain';
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
-import { NOVA_PATH_TUTOR_SYSTEM_PROMPT, NOVA_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/nova-path-tutor-prompt';
+import { TEACHER_PATH_TUTOR_SYSTEM_PROMPT, TEACHER_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/teacher-path-tutor-prompt';
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
 import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime='nodejs'; export const dynamic='force-dynamic'; export const maxDuration=60;
@@ -31,7 +31,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
       if(!quota.data||typeof quota.data!=='object'||(quota.data as Record<string,unknown>).allowed!==true)return json({error:'Your AI usage limit has been reached. Try again later.'},429);
       const state={goal:path.goal,roadmap:path.roadmap,roadmapVersion:path.roadmap_version,stateVersion:path.state_version,checkpoint:path.checkpoint,learnerState:path.learner_state,progressPercent:path.progress_percent,sessionSummary:path.session_summary};
       const trustedContext='\n\nAUTHORITATIVE PATH CONTEXT (server loaded; do not infer missing fields):\n'+JSON.stringify(state).slice(0,14000);
-      result=await brain.processTurn({requestId,sessionId:path.brain_session_id,message,principal,signal:request.signal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:NOVA_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+NOVA_PATH_TUTOR_PROMPT_VERSION+trustedContext});
+      result=await brain.processTurn({requestId,sessionId:path.brain_session_id,message,principal,signal:request.signal,productContext:'paths',memoryScope:{type:'project',id:pathId,label:path.title},systemPrompt:TEACHER_PATH_TUTOR_SYSTEM_PROMPT+'\n\nPrompt version: '+TEACHER_PATH_TUTOR_PROMPT_VERSION+trustedContext});
     }
     if(!result)throw new Error('Teacher returned no learning-path response.');
     const summary=result.contextUpdate.summary||path.session_summary||'';

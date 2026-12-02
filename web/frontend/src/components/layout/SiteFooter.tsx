@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className={styles.inner}>
         <div className={styles.brand}>
           <Logo />
-          <p className={styles.tagline}>A classroom for ideas that deserve a better explanation.</p>
+          <p className={styles.tagline}>Physics, maths, computer science, and Python practice.</p>
         </div>
 
         <nav className={styles.nav} aria-label="Footer">
@@ -23,7 +23,7 @@ export function SiteFooter() {
 
       <div className={styles.bottom}>
         <p>© {new Date().getFullYear()} Nerdlyy</p>
-        <p>Learn at your own pace with Teacher.</p>
+        <p>Lessons · labs · practice</p>
       </div>
       <nav className={styles.legalNav} aria-label="Legal">
         <Link href="/terms" className={styles.link}>Terms of Service</Link>

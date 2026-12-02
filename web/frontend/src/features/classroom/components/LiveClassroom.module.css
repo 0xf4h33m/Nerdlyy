@@ -595,3 +595,11 @@
     max-height: 29rem;
   }
 }
+
+.voiceTranscript {
+  margin: .45rem .15rem 0;
+  color: #60758b;
+  font-size: .68rem;
+  line-height: 1.45;
+}
+:global(:root[data-theme='dark']) .voiceTranscript { color: #a6bad0; }
