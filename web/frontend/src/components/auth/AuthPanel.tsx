@@ -21,7 +21,8 @@ import styles from '../../features/auth/pages/SignInPage.module.css';
 
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'set-password';
 type ResetSessionState = 'idle' | 'checking' | 'ready' | 'missing';
-type BusyProvider = 'google' | 'email' | null;
+type OAuthProvider = 'google' | 'github' | 'facebook' | 'discord';
+type BusyProvider = OAuthProvider | 'email' | null;
 type TurnstileState = 'loading' | 'enabled' | 'disabled' | 'misconfigured' | 'unavailable';
 
 type AuthErrorLike = {
@@ -65,7 +66,7 @@ function friendlyAuthError(error: unknown): string {
     return 'Too many attempts. Wait a minute, then try again.';
   }
   if (text.includes('provider is not enabled') || text.includes('provider_not_enabled')) {
-    return 'Google sign-in is not enabled for this project yet. Use your email and password.';
+    return 'This sign-in provider is not enabled for the project yet. Use another sign-in method.';
   }
   if (text.includes('auth session missing') || text.includes('session_not_found')) {
     return 'Your session expired. Sign in again to continue.';
@@ -107,7 +108,7 @@ export function AuthPanel({
   const router = useRouter();
   const configured = Boolean(getSupabasePublicEnv());
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
-  // Email auth hands the token to Supabase Auth; Google OAuth is verified by our server.
+  // Email auth hands the token to Supabase Auth; all social OAuth starts are verified by our server.
   // Keep the widget available from the public site key even if the OAuth secret is missing.
   const captchaEnabled = Boolean(turnstileSiteKey);
   const captchaBlocked = captchaState === 'misconfigured' || captchaState === 'unavailable';
@@ -159,7 +160,7 @@ export function AuthPanel({
       }
     };
     const resetOnFocus = () => {
-      setBusyProvider((current) => (current === 'google' ? null : current));
+      setBusyProvider((current) => (current ? null : current));
     };
     window.addEventListener('pageshow', resetFromHistory);
     window.addEventListener('focus', resetOnFocus);
@@ -302,7 +303,7 @@ export function AuthPanel({
     }
   };
 
-  const signInWithGoogle = async () => {
+  const signInWithProvider = async (provider: OAuthProvider) => {
     setCustomMessage('');
     setError('');
 
@@ -315,19 +316,18 @@ export function AuthPanel({
       return;
     }
     if (captchaEnabled && !captchaToken) {
-      setError('Complete the security check before continuing with Google.');
+      setError(`Complete the security check before continuing with ${provider === 'discord' ? 'Discord' : provider === 'facebook' ? 'Facebook' : provider === 'github' ? 'GitHub' : 'Google'}.`);
       return;
     }
 
-    setBusyProvider('google');
+    setBusyProvider(provider);
     playSfx('clickSoft');
     let transitioning = false;
 
     try {
       const safeNext = destinationFor(nextPath);
       rememberAuthNext(safeNext);
-
-      const response = await fetch('/api/auth/google/start', {
+      const response = await fetch(`/api/auth/${provider}/start`, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -336,13 +336,8 @@ export function AuthPanel({
       });
       const result = await response.json().catch(() => null) as { url?: unknown; error?: unknown } | null;
       if (!response.ok || typeof result?.url !== 'string') {
-        throw new Error(
-          typeof result?.error === 'string'
-            ? result.error
-            : 'Google sign-in could not be started. Please try again.',
-        );
+        throw new Error(typeof result?.error === 'string' ? result.error : `${provider} sign-in could not be started. Please try again.`);
       }
-
       transitioning = true;
       window.location.assign(result.url);
     } catch (caught) {
@@ -570,30 +565,47 @@ export function AuthPanel({
               <div className={styles.oauthDivider}>
                 <span>or continue with</span>
               </div>
-              <button
-                type="button"
-                className={styles.googleButton}
-                onClick={signInWithGoogle}
-                disabled={busy || !configured || captchaLoading || captchaBlocked || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted)}
-                aria-busy={busyProvider === 'google'}
-              >
-                {busyProvider === 'google' ? (
-                  <LoaderCircle aria-hidden="true" className={cx(styles.googleIcon, styles.spinner)} />
-                ) : (
-                  <svg className={styles.googleIcon} viewBox="0 0 48 48" aria-hidden="true">
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
-                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z" />
-                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z" />
-                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
-                  </svg>
-                )}
-                {busyProvider === 'google' ? 'Connecting to Google…' : 'Continue with Google'}
-              </button>
+              <div className={styles.oauthGrid}>
+              {(['google', 'github', 'facebook', 'discord'] as const).map((provider) => {
+                const labels: Record<OAuthProvider, string> = {
+                  google: 'Google', github: 'GitHub', facebook: 'Facebook', discord: 'Discord',
+                };
+                const label = labels[provider];
+                const active = busyProvider === provider;
+                return (
+                  <button
+                    key={provider}
+                    type="button"
+                    className={styles.googleButton}
+                    onClick={() => void signInWithProvider(provider)}
+                    aria-label={`Continue with ${label}`}
+                    disabled={busy || !configured || captchaLoading || captchaBlocked || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted)}
+                    aria-busy={active}
+                  >
+                    {active ? (
+                      <LoaderCircle aria-hidden="true" className={cx(styles.googleIcon, styles.spinner)} />
+                    ) : provider === 'github' ? (
+                      <svg aria-hidden="true" className={styles.googleIcon} viewBox="0 0 24 24" fill="currentColor"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.51-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.15 1.77 1.15 2.99 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+                    ) : provider === 'facebook' ? (
+                      <svg aria-hidden="true" className={styles.googleIcon} viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.08V12h3.045V9.35c0-3.005 1.79-4.665 4.53-4.665 1.312 0 2.685.234 2.685.234v2.95h-1.512c-1.49 0-1.953.925-1.953 1.874V12h3.323l-.531 3.47h-2.792v8.38A12.003 12.003 0 0 0 24 12Z"/></svg>
+                    ) : provider === 'discord' ? (
+                      <svg aria-hidden="true" className={styles.googleIcon} viewBox="0 0 24 24" fill="#5865F2"><path d="M19.73 5.1A18.3 18.3 0 0 0 15.2 3.7l-.56 1.14a16.9 16.9 0 0 0-5.28 0L8.8 3.7a18.2 18.2 0 0 0-4.53 1.4C1.4 9.32.62 13.43 1.01 17.48a18.3 18.3 0 0 0 5.55 2.8l1.2-1.95a11.9 11.9 0 0 1-1.9-.92l.47-.36a13 13 0 0 0 11.34 0l.48.36a12 12 0 0 1-1.91.92l1.2 1.95a18.2 18.2 0 0 0 5.55-2.8c.47-4.7-.8-8.77-3.26-12.38ZM8.8 14.9c-1.08 0-1.97-.98-1.97-2.18s.87-2.18 1.97-2.18 1.98.99 1.97 2.18c0 1.2-.87 2.18-1.97 2.18Zm6.4 0c-1.08 0-1.97-.98-1.97-2.18s.87-2.18 1.97-2.18 1.98.99 1.97 2.18c0 1.2-.87 2.18-1.97 2.18Z"/></svg>
+                    ) : (
+                      <svg className={styles.googleIcon} viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z" />
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z" />
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
+                      </svg>
+                    )}
+                    {active ? `Connecting…` : label}
+                  </button>
+                );
+              })}
+              </div>
               {captchaBlocked && (
                 <p className={styles.captchaNotice} role="alert">
-                  {captchaState === 'misconfigured'
-                    ? 'Google sign-in is temporarily unavailable. You can still continue with email and password.'
-                    : 'We could not confirm Google sign-in security settings. You can still use email and password.'}
+                  Social sign-in is temporarily unavailable. You can still continue with email and password.
                 </p>
               )}
             </>

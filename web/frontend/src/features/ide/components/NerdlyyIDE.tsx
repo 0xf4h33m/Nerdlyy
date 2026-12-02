@@ -47,7 +47,6 @@ import {
 } from '../pythonEngine';
 import {
   DEFAULT_MAIN_FILE,
-  IDE_EXAMPLES,
   IDE_STORAGE_KEYS,
   type IDEFile,
   type IDEWorkspace,
@@ -121,14 +120,6 @@ function loadInitialFiles(): IDEFile[] {
   } catch {
     return [DEFAULT_MAIN_FILE];
   }
-}
-
-function normaliseState(state: PythonEngineState): string {
-  if (state === 'booting') return 'Booting Python…';
-  if (state === 'ready') return 'Python ready';
-  if (state === 'running') return 'Running…';
-  if (state === 'crashed') return 'Engine crashed';
-  return 'Engine idle';
 }
 
 function escapeForLog(value: string): string {
@@ -259,7 +250,7 @@ export function NerdlyyIDE({
     if (typeof window === 'undefined') return true;
     return window.localStorage.getItem(IDE_STORAGE_KEYS.wordWrap) !== 'false';
   });
-  const [timeoutMs, setTimeoutMs] = useState<number>(() => {
+  const [timeoutMs] = useState<number>(() => {
     if (typeof window === 'undefined') return 12000;
     const saved = Number(window.localStorage.getItem(IDE_STORAGE_KEYS.timeoutMs));
     return TIMEOUT_OPTIONS.includes(saved) ? saved : 12000;
@@ -271,7 +262,6 @@ export function NerdlyyIDE({
   const [engineState, setEngineState] = useState<PythonEngineState>('idle');
   const [engineVersion, setEngineVersion] = useState('');
   const [interactive, setInteractive] = useState(false);
-  const [caret, setCaret] = useState({ line: 1, col: 1 });
   const [terminalTab, setTerminalTab] = useState<TerminalTab>('terminal');
   const [terminalMeta, setTerminalMeta] = useState('python3 — ready');
   const [command, setCommand] = useState('');
@@ -909,18 +899,7 @@ export function NerdlyyIDE({
     URL.revokeObjectURL(url);
   }, [activeFile.content, activeFile.name]);
 
-  const applyExample = useCallback(
-    (exampleId: string) => {
-      const example = IDE_EXAMPLES.find((item) => item.id === exampleId);
-      if (!example) return;
-      updateActiveContent(example.code);
-      if (typeof example.stdin === 'string') {
-        updateActiveStdin(example.stdin);
-      }
-      setTerminalMeta(`Loaded "${example.name}" — press Run`);
-    },
-    [updateActiveContent, updateActiveStdin],
-  );
+
 
   const runTerminalCommand = useCallback(
     async (raw: string) => {
@@ -1223,7 +1202,6 @@ export function NerdlyyIDE({
     return () => window.removeEventListener('keydown', onShortcut);
   }, [openPalette, paletteOpen, showFileNavigation]);
 
-  const engineChip = normaliseState(engineState);
   const activeLineCount = activeFile.content.split('\n').length;
   const selectedIdeTheme = IDE_THEMES.find((theme) => theme.id === ideTheme) ?? IDE_THEMES[0]!;
   const ideThemeStyle = {
@@ -1599,7 +1577,6 @@ export function NerdlyyIDE({
                     onChange={updateActiveContent}
                     onRun={() => void runCode()}
                     onSave={handleSave}
-                    onCaret={setCaret}
                     onReady={(editor) => {
                       editorRef.current = editor;
                       const current = activeFile.content;
@@ -1665,9 +1642,10 @@ export function NerdlyyIDE({
                 onPointerMove={(event) => {
                   const start = terminalResizeStartRef.current;
                   if (!terminalResizeActiveRef.current || !start) return;
-                  // Keep the resize gesture intuitive for this dock: dragging
-                  // the separator down expands the terminal body downward.
-                  const delta = event.clientY - start.pointerY;
+                  // The separator sits on the terminal's top edge: dragging it
+                  // upward must increase the terminal height, and downward must
+                  // decrease it. Keep pointer and keyboard resizing consistent.
+                  const delta = start.pointerY - event.clientY;
                   setTerminalHeight(Math.max(140, Math.min(500, Math.round(start.height + delta))));
                 }}
                 onPointerUp={(event) => {
@@ -1886,63 +1864,6 @@ export function NerdlyyIDE({
               )}
             </section>}
 
-            {!arenaMode && <div className={styles.statusBar} aria-label="IDE status">
-              <span className={styles.statusItem}>
-                <span className={styles.statusDot} data-state={isChallengeRun ? (running ? 'running' : 'ready') : engineState} aria-hidden="true" />
-                {isChallengeRun ? (running ? 'Running tests' : 'Challenge ready') : engineChip}
-                {engineVersion ? ` · ${engineVersion}` : ''}
-              </span>
-              <span className={styles.statusItem}>{isChallengeRun ? 'Automated test runner' : interactive ? 'Live input enabled' : 'stdin fallback'}</span>
-              <span className={styles.statusItem}>Ln {caret.line}, Col {caret.col}</span>
-              <span className={styles.statusItem}>
-                <label htmlFor="studio-timeout-select">Time limit</label>
-                <select
-                  id="studio-timeout-select"
-                  className={styles.statusSelect}
-                  value={timeoutMs}
-                  onChange={(event) => setTimeoutMs(Number(event.target.value))}
-                >
-                  {TIMEOUT_OPTIONS.map((value) => (
-                    <option key={value} value={value}>{value / 1000}s</option>
-                  ))}
-                </select>
-              </span>
-              <span className={styles.statusItem}>{activeFile.name}</span>
-              <span className={styles.statusItem}>{isChallengeRun ? 'Graded challenge' : 'Python 3 · Worker'}</span>
-            </div>}
-
-            {!arenaMode && <div className={styles.examplesBar}>
-              <span className={styles.examplesLabel}>Examples:</span>
-              {IDE_EXAMPLES.map((example) => (
-                <button
-                  key={example.id}
-                  type="button"
-                  className={styles.exampleChip}
-                  onClick={() => applyExample(example.id)}
-                  title={example.description}
-                >
-                  {example.name}
-                </button>
-              ))}
-              <span className={styles.examplesSpacer} />
-              <button
-                type="button"
-                className={styles.exampleChip}
-                onClick={() => {
-                  updateFileContent(activeFile.id, '# %% Cell 1\nprint("first cell")\n\n# %% Cell 2\nfor i in range(3):\n    print("cell 2:", i)\n');
-                  setTerminalMeta('Notebook cells inserted — put the caret in a cell and press Run cell');
-                }}
-              >
-                + # %% cell
-              </button>
-              <button
-                type="button"
-                className={styles.exampleChip}
-                onClick={() => void runCode('# %% demo\nfor row in range(1, 4):\n    print("row", row)\n', { persistent: true })}
-              >
-                Demo cell
-              </button>
-            </div>}
           </div>
         </div>
       </section>

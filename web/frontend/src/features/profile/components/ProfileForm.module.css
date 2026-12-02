@@ -56,3 +56,72 @@
 
 .avatarActions :global(button img) { width: .9rem; height: .9rem; object-fit: contain; }
 .avatarPreview > img[alt=""] { width: 1.55rem; height: 1.55rem; object-fit: contain; }
+
+/* Profile photo actions: make the primary upload action and destructive
+   removal action visually distinct, with consistent hit areas and focus. */
+.avatarActions :global(button) {
+  min-height: 2.45rem;
+  min-width: 7.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .55rem .85rem;
+  border: 1px solid #c9d9ee;
+  border-radius: 10px;
+  background: #f2f7ff;
+  color: #315d96;
+  font-size: .72rem;
+  font-weight: 680;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(28, 54, 88, .05);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.avatarActions :global(button:hover:not(:disabled):not([aria-disabled="true"])) {
+  border-color: #9bb8df;
+  background: #e8f1ff;
+  color: #234d83;
+  box-shadow: 0 3px 9px rgba(38, 78, 130, .1);
+}
+
+.avatarActions :global(button:focus-visible) {
+  outline: 3px solid rgba(92, 145, 218, .35);
+  outline-offset: 2px;
+}
+
+.avatarActions :global(button[data-variant="destructive"]) {
+  min-width: 6.1rem;
+  border-color: #f0caca;
+  background: #fff5f4;
+  color: #a43e3e;
+  box-shadow: none;
+}
+
+.avatarActions :global(button[data-variant="destructive"]:hover:not(:disabled):not([aria-disabled="true"])) {
+  border-color: #e5a9a9;
+  background: #ffebea;
+  color: #8f2929;
+}
+
+.avatarActions :global(button:disabled),
+.avatarActions :global(button[aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.avatarActions :global(button img) {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  opacity: .9;
+}
+
+@media (max-width: 560px) {
+  .avatarActions { gap: .55rem; }
+  .avatarActions :global(button) { min-height: 2.6rem; padding-inline: .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatarActions :global(button) { transition: none; }
+}

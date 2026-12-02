@@ -696,3 +696,32 @@
   .captchaField > div { overflow-x: auto; overscroll-behavior-inline: contain; }
   .authLink { margin-block: .35rem; }
 }
+
+
+/* Social sign-in providers: compact, equal-weight branded choices. */
+.oauthGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.8rem;
+}
+.oauthGrid .googleButton {
+  min-width: 0;
+  min-height: 3.05rem;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0.85rem;
+  text-align: left;
+  font-weight: 600;
+  transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+.oauthGrid .googleButton:active:not(:disabled) { transform: translateY(1px); }
+.oauthGrid .googleIcon { width: 1.25rem; height: 1.25rem; }
+.oauthGrid .googleButton:focus-visible { outline-offset: 3px; }
+@media (max-width: 390px) {
+  .oauthGrid { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+  .oauthGrid .googleButton { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oauthGrid .googleButton { transition: none; }
+}
