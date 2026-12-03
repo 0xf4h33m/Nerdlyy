@@ -725,3 +725,48 @@
 @media (prefers-reduced-motion: reduce) {
   .oauthGrid .googleButton { transition: none; }
 }
+
+/* Turnstile: preserve Cloudflare's native widget dimensions on narrow screens. */
+.captchaField {
+  justify-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem;
+}
+.captchaField > div {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  overflow: visible;
+}
+.captchaField iframe {
+  width: auto !important;
+  max-width: 100% !important;
+}
+.captchaRetry {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.6rem;
+  background: var(--surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.captchaRetry:focus-visible {
+  outline: 3px solid rgba(141, 181, 244, 0.35);
+  outline-offset: 2px;
+}
+.captchaNotice { display: grid; gap: 0.55rem; }
+@media (max-width: 430px) {
+  .captchaField { padding: 0.65rem 0.45rem; }
+  .captchaField > div { overflow: visible; }
+  .captchaField iframe { width: auto !important; }
+  .captchaStatus, .captchaSuccess, .captchaNotice { font-size: 0.75rem; }
+  .captchaRetry { width: 100%; }
+}

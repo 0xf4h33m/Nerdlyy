@@ -20,6 +20,7 @@ import {
   ZoomIn,
   ZoomOut,
   Square,
+  Settings2,
   type LucideIcon,
 } from 'lucide-react';
 import type { BrainResponse, LessonVisual } from '@nerdlyy/brain';
@@ -32,6 +33,7 @@ import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/
 import { TeachingBoardCanvas } from './TeachingBoardCanvas';
 import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
+import { clearClassroomActiveQualityTier, getClassroomBoardRevealPreference, getClassroomQualityPreference, getClassroomReducedMotionPreference, setClassroomActiveQualityTier } from './classroomPreferences';
 import {
   createClassroomPerformanceProfile,
   detectClassroomHardware,
@@ -131,9 +133,29 @@ export function ImmersiveRoom() {
   const [boardPage, setBoardPage] = useState(0);
   const [boardPageCount, setBoardPageCount] = useState(1);
   const [hardwareAssessment] = useState(() => detectClassroomHardware());
-  const [performanceProfile, setPerformanceProfile] = useState<ClassroomPerformanceProfile>(
-    () => createClassroomPerformanceProfile(hardwareAssessment.tier, hardwareAssessment),
-  );
+  const qualityPreference = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
+  const classroomReducedMotion = useSyncExternalStore(subscribeUserPreferences, getClassroomReducedMotionPreference, () => false);
+  const classroomBoardReveal = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardRevealPreference, () => true);
+  const selectedQuality = qualityPreference === 'auto' ? hardwareAssessment.tier : qualityPreference;
+  const profileKey = [selectedQuality, classroomReducedMotion, classroomBoardReveal].join('|');
+  const basePerformanceProfile = useMemo(() => {
+    const profile = createClassroomPerformanceProfile(selectedQuality, hardwareAssessment);
+    return classroomReducedMotion
+      ? { ...profile, prefersReducedMotion: true, ambientIdleAnimation: false, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY }
+      : !classroomBoardReveal
+        ? { ...profile, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY }
+        : profile;
+  }, [selectedQuality, hardwareAssessment, classroomReducedMotion, classroomBoardReveal]);
+  const [adaptiveProfileState, setAdaptiveProfileState] = useState<{
+    key: string;
+    profile: ClassroomPerformanceProfile;
+  } | null>(null);
+  const performanceProfile = adaptiveProfileState?.key === profileKey
+    ? adaptiveProfileState.profile
+    : basePerformanceProfile;
+  const setPerformanceProfile = useCallback((profile: ClassroomPerformanceProfile) => {
+    setAdaptiveProfileState({ key: profileKey, profile });
+  }, [profileKey]);
   const [classroomReady, setClassroomReady] = useState(false);
   const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
 
@@ -275,7 +297,12 @@ export function ImmersiveRoom() {
     performanceProfileRef.current = performanceProfile;
     teacherAnimationControllerRef.current?.setPerformanceProfile(performanceProfile);
     roomElement.current?.setAttribute('data-performance-tier', performanceProfile.tier);
+    setClassroomActiveQualityTier(performanceProfile.tier);
   }, [performanceProfile]);
+
+  useEffect(() => () => {
+    clearClassroomActiveQualityTier();
+  }, []);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development') return;
@@ -314,7 +341,7 @@ export function ImmersiveRoom() {
     let cpuBudgetLevel = 0;
     const monitorStartedAt = performance.now();
     const warmupDurationMs = 7_000;
-    let activeTierIndex = tierIndex(hardwareAssessment.tier);
+    let activeTierIndex = tierIndex(selectedQuality);
 
     let longTaskObserver: PerformanceObserver | null = null;
     if (typeof PerformanceObserver !== 'undefined') {
@@ -335,7 +362,10 @@ export function ImmersiveRoom() {
 
     const applyProfile = (tierIndexValue: number, budgetLevel: number) => {
       const tier = tierAt(tierIndexValue);
-      const baseProfile = createClassroomPerformanceProfile(tier, hardwareAssessment);
+      const detectedProfile = createClassroomPerformanceProfile(tier, hardwareAssessment);
+      const baseProfile = classroomReducedMotion
+        ? { ...detectedProfile, prefersReducedMotion: true, ambientIdleAnimation: false, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY }
+        : !classroomBoardReveal ? { ...detectedProfile, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY } : detectedProfile;
       const nextProfile = budgetLevel > 0
         ? {
             ...baseProfile,
@@ -444,7 +474,7 @@ export function ImmersiveRoom() {
         // Runtime quality only moves downward during a session. Automatic
         // upshifts used to oscillate the renderer under marginal GPU load,
         // causing repeated shader/texture work and visible instability.
-        if (slowGpuWindows >= 3 && activeTierIndex < 4) {
+        if (qualityPreference === 'auto' && slowGpuWindows >= 3 && activeTierIndex < 4) {
           activeTierIndex += 1;
           slowGpuWindows = 0;
           const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
@@ -473,7 +503,7 @@ export function ImmersiveRoom() {
       cancelAnimationFrame(animationFrame);
       longTaskObserver?.disconnect();
     };
-  }, [classroomReady, hardwareAssessment]);
+  }, [classroomReady, hardwareAssessment, selectedQuality, qualityPreference, classroomReducedMotion, classroomBoardReveal, setPerformanceProfile]);
 
   const stopSpeaking = () => {
     speechTokenRef.current += 1;
@@ -937,6 +967,10 @@ export function ImmersiveRoom() {
         <Link href="/" className={styles.backButton}>
           <ArrowLeft size={14} aria-hidden="true" />
           <span>Go back</span>
+        </Link>
+        <Link href="/classroom/settings" target="_blank" rel="noopener noreferrer" className={`${styles.backButton} ${styles.classroomSettingsButton}`} aria-label="Classroom settings (opens in a new tab)" title="Classroom settings · opens in a new tab so your lesson stays active">
+          <Settings2 size={14} aria-hidden="true" />
+          <span>Settings</span>
         </Link>
         <span className={styles.srOnly} role="status" aria-live="polite">{teacherAnimationStatus}</span>
         {busy ? <span className={styles.srOnly} role="status">Teacher is preparing a lesson</span> : null}

@@ -99,6 +99,8 @@ export function AuthPanel({
     mode === 'signin' || mode === 'signup' || mode === 'forgot' ? 'loading' : 'disabled',
   );
   const [captchaMessage, setCaptchaMessage] = useState('');
+  const [captchaWidgetError, setCaptchaWidgetError] = useState(false);
+  const [captchaCheckAttempt, setCaptchaCheckAttempt] = useState(0);
   const [compactCaptcha, setCompactCaptcha] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const turnstileRef = useRef<TurnstileInstance | null>(null);
@@ -137,6 +139,7 @@ export function AuthPanel({
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(8_000),
     })
       .then(async (response) => {
         if (!response.ok) throw new Error('Security configuration could not be checked.');
@@ -150,7 +153,7 @@ export function AuthPanel({
         if (active) setCaptchaState('unavailable');
       });
     return () => { active = false; };
-  }, [mode]);
+  }, [mode, captchaCheckAttempt]);
 
   useEffect(() => {
     const resetFromHistory = (event: PageTransitionEvent) => {
@@ -225,6 +228,10 @@ export function AuthPanel({
     }
     if (mode === 'set-password' && resetSession !== 'ready') {
       setError('This password reset link is no longer valid. Request a new one.');
+      return;
+    }
+    if (captchaLoading || captchaBlocked) {
+      setError('Security verification is temporarily unavailable. Retry the security check before continuing.');
       return;
     }
     if (captchaEnabled && !captchaToken) {
@@ -380,7 +387,7 @@ export function AuthPanel({
 
   const formVisible = mode !== 'set-password' || resetSession === 'ready';
   const fieldsDisabled = busy || (mode === 'set-password' && resetSession !== 'ready');
-  const submitDisabled = fieldsDisabled || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted);
+  const submitDisabled = fieldsDisabled || captchaLoading || captchaBlocked || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted);
 
   return (
     <div className={styles.page}>
@@ -519,6 +526,7 @@ export function AuthPanel({
                     siteKey={turnstileSiteKey}
                     options={{ theme: 'auto', size: compactCaptcha ? 'compact' : 'flexible', appearance: 'always', action: `auth-${mode}`, retry: 'auto', refreshExpired: 'auto' }}
                     onSuccess={(token) => {
+                      setCaptchaWidgetError(false);
                       setCaptchaToken(token);
                       setCaptchaMessage('Security check complete.');
                       setError('');
@@ -529,16 +537,32 @@ export function AuthPanel({
                     }}
                     onError={() => {
                       setCaptchaToken(null);
-                      setCaptchaMessage('The security check could not load. Check your connection and retry.');
+                      setCaptchaWidgetError(true);
+                      setCaptchaMessage('Cloudflare could not load the security check. Check your connection, then retry.');
                     }}
                     onTimeout={() => {
                       setCaptchaToken(null);
-                      setCaptchaMessage('The security check timed out. Please try again.');
+                      setCaptchaWidgetError(true);
+                      setCaptchaMessage('The security check timed out. Please retry.');
                     }}
                   />
                   <p className={captchaToken ? styles.captchaSuccess : styles.captchaStatus} aria-live="polite">
                     {captchaMessage || 'Complete this security check before continuing.'}
                   </p>
+                  {captchaWidgetError && (
+                    <button
+                      type="button"
+                      className={styles.captchaRetry}
+                      onClick={() => {
+                        setCaptchaWidgetError(false);
+                        setCaptchaToken(null);
+                        setCaptchaMessage('Reloading security check…');
+                        turnstileRef.current?.reset();
+                      }}
+                    >
+                      Retry security check
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -604,9 +628,10 @@ export function AuthPanel({
               })}
               </div>
               {captchaBlocked && (
-                <p className={styles.captchaNotice} role="alert">
-                  Social sign-in is temporarily unavailable. You can still continue with email and password.
-                </p>
+                <div className={styles.captchaNotice} role="alert">
+                  <p>Security verification is temporarily unavailable. Social sign-in is paused to protect your account.</p>
+                  <button type="button" className={styles.captchaRetry} onClick={() => { setCaptchaState('loading'); setCaptchaCheckAttempt((value) => value + 1); }}>Retry connection</button>
+                </div>
               )}
             </>
           )}

@@ -43,15 +43,15 @@ export async function POST(request: NextRequest) {
             uses: 1,
             expireTime: new Date(now + 30 * 60_000).toISOString(),
             newSessionExpireTime: new Date(now + 60_000).toISOString(),
-            liveConnectConstraints: {
+            // The REST AuthToken resource accepts bidiGenerateContentSetup
+            // directly (the SDK maps liveConnectConstraints into this shape).
+            // Lock only the model and audio modality; the browser supplies its
+            // system instruction, voice, transcription and VAD setup.
+            bidiGenerateContentSetup: {
               model: `models/${model}`,
-              config: {
-                responseModalities: ['AUDIO'],
-                inputAudioTranscription: {},
-                outputAudioTranscription: {},
-                sessionResumption: {},
-              },
+              generationConfig: { responseModalities: ['AUDIO'] },
             },
+            fieldMask: 'model,generationConfig.responseModalities',
           }),
           cache: 'no-store',
           signal: AbortSignal.timeout(12_000),

@@ -82,30 +82,39 @@ const nextConfig: NextConfig = {
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       })),
-      // The bundled CPython/WASM runtime is content-stable; keep it off the network across visits.
+      // API responses may contain sessions, profiles, progress, AI output, or admin data.
+      // Keep every API response out of shared and browser caches unless a handler deliberately
+      // implements a narrower, reviewed caching policy in its own response.
       {
-        source: '/generated/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+        source: '/api/:path*',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
-      {
-        source: '/nerdlyy/studio/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
-      },
-      {
-        source: '/physics-models/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-      },
-      {
-        source: '/maths-models/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-      },
-      {
-        source: '/python/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
-      },
+      // Public-folder assets use stable filenames, so browsers must revalidate while Vercel's
+      // edge keeps a warm copy. A deploy gets a fresh deployment cache; no unsafe one-year
+      // immutable browser caching is applied to mutable public URLs.
+      ...[
+        '/generated/:path*',
+        '/nerdlyy/:path*',
+        '/physics-models/:path*',
+        '/maths-models/:path*',
+        '/python/js/cs/:path*',
+        '/physics-legacy/:path*',
+        '/social-icons/:path*',
+      ].map((source) => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+          { key: 'Vercel-CDN-Cache-Control', value: 'public, s-maxage=604800, stale-while-revalidate=86400' },
+        ],
+      })),
+      // Pyodide's large runtime changes less often, but its filenames are not content-hashed.
+      // Keep a longer edge TTL only; clients still revalidate so an updated runtime is not pinned.
       {
         source: '/python/js/lib/pyodide/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+          { key: 'Vercel-CDN-Cache-Control', value: 'public, s-maxage=2592000, stale-while-revalidate=86400' },
+        ],
       },
     ];
   },

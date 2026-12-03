@@ -89,6 +89,7 @@ export function SiteHeader() {
   const router = useRouter();
   const activeSubject = getSubjectForPath(pathname);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
@@ -232,9 +233,36 @@ export function SiteHeader() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setOpen(false);
         menuButtonRef.current?.focus();
+        return;
       }
+
+      if (event.key !== 'Tab') return;
+      const panel = mobilePanelRef.current;
+      if (!panel) return;
+
+      const focusable = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      );
+      const first = focusable.item(0);
+      const last = focusable.item(focusable.length - 1);
+      if (!first || !last) return;
+
+      if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (mobilePanelRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
+      setOpen(false);
     };
 
     const onResize = () => {
@@ -242,9 +270,11 @@ export function SiteHeader() {
     };
 
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('resize', onResize);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('resize', onResize);
     };
   }, [open]);
@@ -481,7 +511,14 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div id="mobile-navigation" className={cx(styles.mobilePanel, 'nerdlyy-motion-dropdown-fade-slide-down')}>
+        <div
+          id="mobile-navigation"
+          ref={mobilePanelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+          className={cx(styles.mobilePanel, 'nerdlyy-motion-dropdown-fade-slide-down')}
+        >
           {account ? (
             <div className={styles.mobileAccount}>
               <Link

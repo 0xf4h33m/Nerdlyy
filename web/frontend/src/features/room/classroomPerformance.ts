@@ -66,6 +66,101 @@ const ALL_FACE_ROLES: readonly TeacherFaceRole[] = [
   'happy',
 ];
 
+export type ClassroomGraphicsPreset = {
+  name: string;
+  summary: string;
+  detail: string;
+  /** Lowest adaptive render scale model-viewer may select under sustained GPU pressure. */
+  minimumRenderScale: number;
+  shadowIntensity: number;
+  shadowSoftness: number;
+  useHdrEnvironment: boolean;
+  faceAnimationRoles: readonly TeacherFaceRole[];
+  ambientIdleAnimation: boolean;
+  boardRevealGraphemesPerSecond: number;
+  boardPublishIntervalMs: number;
+  boardLayoutIntervalMs: number;
+};
+
+/**
+ * Single source of truth for all five visual/performance profiles.
+ * Every tier uses the same approved room and Teacher GLBs; these values only
+ * configure the existing model-viewer renderer, shadow and environment cost,
+ * plus nonessential idle and board scheduling.
+ */
+export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomGraphicsPreset> = {
+  cinematic: {
+    name: 'Cinematic',
+    summary: 'Maximum visual fidelity',
+    detail: 'Native-resolution rendering, HDR environment and the strongest soft contact shadow. Automatic downscaling is disabled.',
+    minimumRenderScale: 1,
+    shadowIntensity: 0.28,
+    shadowSoftness: 0.56,
+    useHdrEnvironment: true,
+    faceAnimationRoles: ALL_FACE_ROLES,
+    ambientIdleAnimation: true,
+    boardRevealGraphemesPerSecond: 230,
+    boardPublishIntervalMs: 32,
+    boardLayoutIntervalMs: 180,
+  },
+  high: {
+    name: 'High',
+    summary: 'High-quality visuals',
+    detail: 'Keeps HDR and a restrained contact shadow; allows one adaptive resolution step under sustained GPU pressure.',
+    minimumRenderScale: 0.79,
+    shadowIntensity: 0.22,
+    shadowSoftness: 0.56,
+    useHdrEnvironment: true,
+    faceAnimationRoles: ALL_FACE_ROLES,
+    ambientIdleAnimation: true,
+    boardRevealGraphemesPerSecond: 215,
+    boardPublishIntervalMs: 32,
+    boardLayoutIntervalMs: 210,
+  },
+  balanced: {
+    name: 'Balanced',
+    summary: 'Recommended balance',
+    detail: 'Retains HDR materials and a subtle contact shadow while allowing adaptive rendering down to 62%.',
+    minimumRenderScale: 0.62,
+    shadowIntensity: 0.12,
+    shadowSoftness: 0.56,
+    useHdrEnvironment: true,
+    faceAnimationRoles: ALL_FACE_ROLES,
+    ambientIdleAnimation: true,
+    boardRevealGraphemesPerSecond: 195,
+    boardPublishIntervalMs: 40,
+    boardLayoutIntervalMs: 250,
+  },
+  efficient: {
+    name: 'Efficient',
+    summary: 'Lightweight for integrated graphics',
+    detail: 'Uses the built-in neutral environment, no model shadow and a 50% adaptive render floor. All Teacher expressions remain available.',
+    minimumRenderScale: 0.5,
+    shadowIntensity: 0,
+    shadowSoftness: 0.56,
+    useHdrEnvironment: false,
+    faceAnimationRoles: ALL_FACE_ROLES,
+    ambientIdleAnimation: true,
+    boardRevealGraphemesPerSecond: 170,
+    boardPublishIntervalMs: 50,
+    boardLayoutIntervalMs: 320,
+  },
+  minimal: {
+    name: 'Minimal',
+    summary: 'Lowest rendering workload',
+    detail: 'No HDR or model shadow, a 31% adaptive render floor and no decorative idle loop. Speaking, gestures, board and controls remain.',
+    minimumRenderScale: 0.31,
+    shadowIntensity: 0,
+    shadowSoftness: 0.56,
+    useHdrEnvironment: false,
+    faceAnimationRoles: ALL_FACE_ROLES,
+    ambientIdleAnimation: false,
+    boardRevealGraphemesPerSecond: 145,
+    boardPublishIntervalMs: 66,
+    boardLayoutIntervalMs: 420,
+  },
+};
+
 type NavigatorWithOptionalSignals = Navigator & {
   deviceMemory?: number;
   connection?: {
@@ -303,74 +398,21 @@ export function createClassroomPerformanceProfile(
     || assessment.signals.effectiveConnectionType === '2g'
     || (assessment.signals.connectionRttMs !== null && assessment.signals.connectionRttMs >= 500);
 
-  const settings: Record<ClassroomQualityTier, Omit<ClassroomPerformanceProfile, 'tier' | 'score' | 'prefersReducedMotion' | 'networkConstrained' | 'signals'>> = {
-    cinematic: {
-      minimumRenderScale: 0.79,
-      shadowIntensity: 1,
-      shadowSoftness: 0.05,
-      useHdrEnvironment: true,
-      faceAnimationRoles: ALL_FACE_ROLES,
-      ambientIdleAnimation: true,
-      boardRevealGraphemesPerSecond: 230,
-      boardPublishIntervalMs: 32,
-      boardLayoutIntervalMs: 180,
-    },
-    high: {
-      minimumRenderScale: 0.62,
-      shadowIntensity: 1,
-      shadowSoftness: 0.32,
-      useHdrEnvironment: true,
-      faceAnimationRoles: ALL_FACE_ROLES,
-      ambientIdleAnimation: true,
-      boardRevealGraphemesPerSecond: 215,
-      boardPublishIntervalMs: 32,
-      boardLayoutIntervalMs: 210,
-    },
-    balanced: {
-      minimumRenderScale: 0.5,
-      shadowIntensity: 0.62,
-      shadowSoftness: 0.74,
-      useHdrEnvironment: true,
-      // Three of eight face-expression roles (37.5%); all core body gestures remain.
-      faceAnimationRoles: ['greeting', 'speaking', 'happy'],
-      ambientIdleAnimation: true,
-      boardRevealGraphemesPerSecond: 195,
-      boardPublishIntervalMs: 40,
-      boardLayoutIntervalMs: 250,
-    },
-    efficient: {
-      minimumRenderScale: 0.4,
-      shadowIntensity: 0,
-      shadowSoftness: 1,
-      useHdrEnvironment: false,
-      faceAnimationRoles: ['greeting', 'speaking'],
-      ambientIdleAnimation: true,
-      boardRevealGraphemesPerSecond: 170,
-      boardPublishIntervalMs: 50,
-      boardLayoutIntervalMs: 320,
-    },
-    minimal: {
-      minimumRenderScale: 0.31,
-      shadowIntensity: 0,
-      shadowSoftness: 1,
-      useHdrEnvironment: false,
-      faceAnimationRoles: ['speaking'],
-      ambientIdleAnimation: false,
-      boardRevealGraphemesPerSecond: 145,
-      boardPublishIntervalMs: 66,
-      boardLayoutIntervalMs: 420,
-    },
-  };
-
-  const selected = settings[tier];
+  const selected = CLASSROOM_GRAPHICS_PRESETS[tier];
   return {
-    ...selected,
+    minimumRenderScale: selected.minimumRenderScale,
+    shadowIntensity: selected.shadowIntensity,
+    shadowSoftness: selected.shadowSoftness,
+    useHdrEnvironment: selected.useHdrEnvironment,
+    faceAnimationRoles: selected.faceAnimationRoles,
+    ambientIdleAnimation: selected.ambientIdleAnimation,
+    boardPublishIntervalMs: selected.boardPublishIntervalMs,
+    boardLayoutIntervalMs: selected.boardLayoutIntervalMs,
     tier,
     score: assessment.score,
     prefersReducedMotion: reducedMotion,
     networkConstrained,
     signals: assessment.signals,
-    useHdrEnvironment: selected.useHdrEnvironment && !networkConstrained,
     boardRevealGraphemesPerSecond: reducedMotion
       ? Number.POSITIVE_INFINITY
       : selected.boardRevealGraphemesPerSecond,

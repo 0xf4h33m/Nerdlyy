@@ -31,7 +31,7 @@ type ModelViewerProps = {
   performanceProfile?: ClassroomPerformanceProfile;
   /** Slowly animate one named room emissive material without live lights or frame loops. */
   rgbStrip?: boolean;
-  /** Use authored emissive materials and a fixed environment map; disable live shadows and animated lighting. */
+  /** Keep authored emissive materials and disable animated RGB lighting; profile shadows remain configurable. */
   staticLighting?: boolean;
 };
 
@@ -277,8 +277,9 @@ export function ModelViewer({
         handleLoad = () => {
           if (cancelled) return;
           if (!staticLighting) void startRgbStripCycle();
-          // Lighting is authored in the GLBs and a fixed environment map. No dynamic
-          // lights, real-time shadows, or animated emissive colour cycle is used.
+          // Lighting is authored in the GLBs and a fixed environment map. The
+          // selected profile controls only model-viewer's optional ground shadow;
+          // no extra point/directional lights or animated emissive cycle is added.
           modelReady = true;
           revealWhenReady(viewerElement);
         };
@@ -321,7 +322,7 @@ export function ModelViewer({
         viewerElement.cameraControls = cameraControls;
         viewerElement.touchAction = 'pan-y';
         viewerElement.interactionPrompt = 'none';
-        viewerElement.shadowIntensity = staticLighting ? 0 : activeProfile?.shadowIntensity ?? shadowIntensity;
+        viewerElement.shadowIntensity = activeProfile?.shadowIntensity ?? (staticLighting ? 0 : shadowIntensity);
         viewerElement.shadowSoftness = activeProfile?.shadowSoftness ?? shadowSoftness;
         viewerElement.environmentImage = activeEnvironmentImage;
         viewerElement.exposure = exposure;
@@ -422,8 +423,10 @@ export function ModelViewer({
 
     if (!performanceProfile) return;
     modelViewerModule.ModelViewerElement.minimumRenderScale = performanceProfile.minimumRenderScale;
-    viewerElement.shadowIntensity = staticLighting ? 0 : performanceProfile.shadowIntensity;
-    viewerElement.shadowSoftness = performanceProfile.shadowSoftness;
+    viewerElement.shadowIntensity = performanceProfile.shadowIntensity;
+    if (viewerElement.shadowSoftness !== performanceProfile.shadowSoftness) {
+      viewerElement.shadowSoftness = performanceProfile.shadowSoftness;
+    }
     const nextEnvironment = performanceProfile.useHdrEnvironment ? environmentImage : 'neutral';
     if (viewerElement.environmentImage !== nextEnvironment) {
       viewerElement.environmentImage = nextEnvironment;

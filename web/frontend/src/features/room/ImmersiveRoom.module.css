@@ -2718,3 +2718,6 @@
   border-radius: 0.7rem;
   font-size: 0.72rem;
 }
+
+.classroomSettingsButton{margin-left:.05rem}
+.classroomSettingsButton:hover{color:#fff}

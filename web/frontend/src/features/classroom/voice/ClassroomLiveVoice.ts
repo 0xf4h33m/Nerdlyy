@@ -77,12 +77,26 @@ export class ClassroomLiveVoice {
     await this.#audioContext.resume();
     if (this.#closed) throw new Error('Live voice connection was cancelled.');
 
+    // Request microphone access while the learner is explicitly starting voice.
+    // Doing this before network provisioning gives permission errors immediately
+    // and avoids leaving a half-open Gemini session when access is denied.
+    this.#stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+    if (this.#closed) {
+      this.#stream.getTracks().forEach((track) => track.stop());
+      this.#stream = null;
+      throw new Error('Live voice connection was cancelled.');
+    }
+
     const tokenResponse = await fetch('/api/voice/live-token', {
       method: 'POST',
       headers: { Accept: 'application/json' },
       cache: 'no-store',
+      signal: AbortSignal.timeout(15_000),
     });
-    const tokenBody = await tokenResponse.json() as { token?: string; model?: string; error?: string };
+    const tokenBody = await tokenResponse.json().catch(() => ({})) as { token?: string; model?: string; error?: string };
     if (this.#closed) throw new Error('Live voice connection was cancelled.');
     if (!tokenResponse.ok || !tokenBody.token || !tokenBody.model) {
       throw new Error(tokenBody.error || 'Live voice could not be initialized.');
@@ -96,7 +110,8 @@ export class ClassroomLiveVoice {
       socket.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Could not connect to the live voice service.')); }, { once: true });
       socket.addEventListener('close', (event) => {
         clearTimeout(timer);
-        reject(new Error(event.reason || (this.#closed ? 'Live voice connection was cancelled.' : 'The live voice connection closed unexpectedly.')));
+        const detail = event.reason || `connection closed (code ${event.code || 1006})`;
+        reject(new Error(this.#closed ? 'Live voice connection was cancelled.' : `Live voice ${detail}.`));
       }, { once: true });
     });
     if (this.#closed) throw new Error('Live voice connection was cancelled.');
@@ -118,7 +133,7 @@ export class ClassroomLiveVoice {
         this.#audioContext = null;
         this.#socket = null;
         this.#setState('failed');
-        this.#callbacks.onError('The live voice connection ended. Start voice again to reconnect.');
+        this.#callbacks.onError(`Live voice disconnected (code ${event.code || 1006}${event.reason ? `: ${event.reason}` : ''}). Start voice again to reconnect.`);
       }
     });
 
@@ -145,12 +160,8 @@ export class ClassroomLiveVoice {
     });
     if (this.#closed) throw new Error('Live voice connection was cancelled.');
 
-    this.#stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: false,
-    });
     if (this.#closed) {
-      this.#stream.getTracks().forEach((track) => track.stop());
+      this.#stream?.getTracks().forEach((track) => track.stop());
       this.#stream = null;
       throw new Error('Live voice connection was cancelled.');
     }
@@ -324,7 +335,9 @@ export class ClassroomLiveVoice {
     const samples = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
     if (!samples.length) return;
     this.#turnFinished = false;
-    const audio = this.#audioContext.createBuffer(1, samples.length, OUTPUT_RATE);
+    const parsedRate = /rate=(\d+)/u.exec(mimeType)?.[1];
+    const sampleRate = parsedRate ? Number(parsedRate) : OUTPUT_RATE;
+    const audio = this.#audioContext.createBuffer(1, samples.length, sampleRate);
     const channel = audio.getChannelData(0);
     for (let index = 0; index < samples.length; index += 1) channel[index] = samples[index] / 32768;
     const source = this.#audioContext.createBufferSource();
