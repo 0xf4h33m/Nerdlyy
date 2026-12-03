@@ -627,6 +627,14 @@ export function AuthPanel({
                 );
               })}
               </div>
+              {mode === 'signin' || mode === 'signup' ? (
+                <p className={styles.hint}>
+                  When you continue with Google, Nerdlyy receives your basic Google profile information
+                  (such as your name, email address and profile picture) to create or sign in to your
+                  Nerdlyy account. We do not access your Gmail, Drive or other Google services through
+                  sign-in. <Link href="/privacy" target="_blank" rel="noreferrer">Read our Privacy Policy</Link>.
+                </p>
+              ) : null}
               {captchaBlocked && (
                 <div className={styles.captchaNotice} role="alert">
                   <p>Security verification is temporarily unavailable. Social sign-in is paused to protect your account.</p>

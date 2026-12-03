@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": Deno.env.get("CONNECT_ALLOWED_ORIGIN") ?? "https://nerdlyy.vercel.app",
+  "Access-Control-Allow-Origin": Deno.env.get("CONNECT_ALLOWED_ORIGIN") ?? "https://www.nerdlyy.tech",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -114,7 +114,7 @@ Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
   if(req.method!=="POST") return json({error:"Method not allowed."},405);
   const origin=req.headers.get("origin");
-  const allowed=Deno.env.get("CONNECT_ALLOWED_ORIGIN")??"https://nerdlyy.vercel.app";
+  const allowed=Deno.env.get("CONNECT_ALLOWED_ORIGIN")??"https://www.nerdlyy.tech";
   if(origin&&origin!==allowed) return json({error:"Origin not allowed."},403);
   const token=req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if(!token) return json({error:"Sign in to use Nerdlyy Connect."},401);

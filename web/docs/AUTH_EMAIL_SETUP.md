@@ -19,4 +19,4 @@ An email template controls the subject and message body. It cannot replace Supab
 5. In **Authentication → Email Templates**, select the confirmation and password-recovery templates from this repository, or link the project and push the validated `web/supabase/config.toml` using the Supabase CLI.
 6. Send test confirmation and recovery emails and verify the sender, branding, callback URL, and mobile layout before relying on them in production.
 
-`nerdlyy.vercel.app` is a hosting subdomain, not a sender domain that Nerdlyy controls. A verified email-sending domain is required for a proper `@...` sender address. No SMTP credentials or production settings are changed by this repository update.
+`nerdlyy.tech` is now the production website domain. For sending mail, verify a dedicated sender subdomain such as `auth.nerdlyy.tech` with Resend; website hosting and email-sending DNS records are configured separately.

@@ -12,7 +12,7 @@ export type TurnstileVerification =
   | { ok: true }
   | { ok: false; reason: 'missing-secret' | 'rejected' | 'unavailable' };
 
-const DEFAULT_ALLOWED_HOSTNAMES = ['nerdlyy.vercel.app', 'localhost', '127.0.0.1'];
+const DEFAULT_ALLOWED_HOSTNAMES = ['www.nerdlyy.tech', 'nerdlyy.tech', 'nerdlyy.vercel.app', 'localhost', '127.0.0.1'];
 
 export function getTurnstileConfiguration(): { enabled: boolean; misconfigured: boolean } {
   const hasSiteKey = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());

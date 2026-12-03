@@ -15,7 +15,7 @@
 Configure these in the Supabase project's Edge Function secrets before deploying:
 
 - `GROQ_API_KEY` — required. If absent or the provider fails, the function rejects message/profile submissions.
-- `CONNECT_ALLOWED_ORIGIN` — exact production origin, for example `https://nerdlyy.vercel.app`.
+- `CONNECT_ALLOWED_ORIGIN` — exact production origin, for example `https://www.nerdlyy.tech`.
 - `CONNECT_MODERATION_MODEL` — optional; defaults to `openai/gpt-oss-20b`.
 
 Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Confirm those environment variables are available in the target project. Do not copy any secret into source control.

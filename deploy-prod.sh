@@ -44,8 +44,15 @@ project_install_command="$(node -e 'process.stdout.write(JSON.parse(process.argv
 project_build_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).buildCommand)' "$project_settings")"
 
 [[ "$project_root_directory" == "web/frontend" ]] || fail "Vercel Root Directory is '$project_root_directory', expected 'web/frontend'. Refusing to build/deploy the wrong directory."
-[[ "$project_install_command" == "npm ci" ]] || fail "Vercel Install Command is '$project_install_command', expected 'npm ci' for a clean, lockfile-based dependency install."
-[[ "$project_build_command" == "npm run build" ]] || fail "Vercel Build Command is '$project_build_command', expected 'npm run build'."
+
+# .vercel/project.json is a partial CLI link cache; command settings may be omitted.
+# Validate cached values when present, but let the remote Vercel project remain authoritative.
+if [[ -n "$project_install_command" && "$project_install_command" != "npm ci" ]]; then
+  fail "Cached Vercel Install Command is '$project_install_command', expected 'npm ci'."
+fi
+if [[ -n "$project_build_command" && "$project_build_command" != "npm run build" ]]; then
+  fail "Cached Vercel Build Command is '$project_build_command', expected 'npm run build'."
+fi
 
 command -v npx >/dev/null 2>&1 || fail "npx is not installed."
 command -v node >/dev/null 2>&1 || fail "Node.js is not installed."
@@ -112,8 +119,12 @@ project_root_directory="$(node -e 'process.stdout.write(JSON.parse(process.argv[
 project_install_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).installCommand ?? "")' "$refreshed_project_settings")"
 project_build_command="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).buildCommand ?? "")' "$refreshed_project_settings")"
 [[ "$project_root_directory" == "web/frontend" ]] || fail "The refreshed Vercel Root Directory is '$project_root_directory', not 'web/frontend'."
-[[ "$project_install_command" == "npm ci" ]] || fail "The refreshed Vercel Install Command is '$project_install_command', not 'npm ci'."
-[[ "$project_build_command" == "npm run build" ]] || fail "The refreshed Vercel Build Command is '$project_build_command', not 'npm run build'."
+if [[ -n "$project_install_command" && "$project_install_command" != "npm ci" ]]; then
+  fail "The refreshed cached Vercel Install Command is '$project_install_command', not 'npm ci'."
+fi
+if [[ -n "$project_build_command" && "$project_build_command" != "npm run build" ]]; then
+  fail "The refreshed cached Vercel Build Command is '$project_build_command', not 'npm run build'."
+fi
 
 # These are the actual local workspace packages consumed by web/frontend via
 # file: dependencies. npm does not run their build scripts during the Next.js

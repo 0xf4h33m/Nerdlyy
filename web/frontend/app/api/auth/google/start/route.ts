@@ -68,6 +68,9 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
+        // Request only the OpenID Connect identity scopes needed for sign-in.
+        // Do not request access to Gmail, Drive, Calendar or other Google APIs.
+        scopes: 'openid email profile',
         redirectTo: callbackUrl,
         queryParams: { prompt: 'select_account' },
       },

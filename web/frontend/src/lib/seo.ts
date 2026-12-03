@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-export const SITE_URL = (configuredSiteUrl || 'https://nerdlyy.vercel.app').replace(/\/+$/, '');
+export const SITE_URL = (configuredSiteUrl || 'https://www.nerdlyy.tech').replace(/\/+$/, '');
 export const HOME_TITLE = 'Nerdlyy: Interactive Physics, Maths & Computer Science';
 export const HOME_DESCRIPTION = 'Experience a new way to learn with Nerdlyy. Explore AI-powered teaching, immersive classrooms, interactive experiments, coding and Python tools, collaborative challenges, competitive learning, and a connected student community.';
 
