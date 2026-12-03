@@ -1,8 +1,8 @@
 /** Friendly copy for the message codes the auth callback puts on /signin. */
 const authMessages = {
   'oauth-callback-failed': 'We could not finish signing you in. Please try again.',
-  'oauth-denied': 'Google sign-in was cancelled. You can try again whenever you are ready.',
-  'oauth-provider-unavailable': 'Google sign-in is not available right now. Use your email and password instead.',
+  'oauth-denied': 'You cancelled sign-in with your provider. You can try again whenever you are ready.',
+  'oauth-provider-unavailable': 'This sign-in provider is not available right now. Use another sign-in method instead.',
   'email-link-expired': 'That email link has expired. Request a new one and try again.',
   'email-link-invalid': 'That email link is not valid. Request a new one and try again.',
   'auth-link-invalid':

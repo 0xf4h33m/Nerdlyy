@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { Card } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { getSupabasePublicEnv } from '../../lib/supabase/env';
@@ -40,16 +40,24 @@ function friendlyAuthError(error: unknown): string {
   const text = `${code ?? ''} ${message ?? ''}`.toLowerCase();
 
   if (text.includes('invalid login credentials') || code === 'invalid_credentials') {
-    return 'That email and password do not match. Try again or reset your password.';
+    return 'We could not sign you in with those details. Check your password, reset it, or create an account if you are new to Nerdlyy.';
   }
   if (text.includes('email not confirmed') || code === 'email_not_confirmed') {
-    return 'Confirm your email first. Check your inbox for the confirmation link.';
+    return 'This account still needs email confirmation. Check your inbox and spam folder; if no message arrived, request a new confirmation email below.';
+  }
+  if (
+    text.includes('could not send email') ||
+    text.includes('error sending confirmation email') ||
+    text.includes('domain is not verified') ||
+    text.includes('email address not authorized')
+  ) {
+    return 'Nerdlyy could not deliver the confirmation email because the email sender is not ready. Please try again later.';
   }
   if (text.includes('captcha') || text.includes('turnstile')) {
     return 'The security check expired or could not be verified. Please try again.';
   }
   if (text.includes('user already registered') || code === 'user_already_exists') {
-    return 'An account with that email already exists. Sign in instead.';
+    return 'If this address is already registered, sign in instead. Otherwise, try creating your account again.';
   }
   if (text.includes('password should be at least') || code === 'weak_password') {
     return 'Choose a stronger password with at least 8 characters.';
@@ -101,7 +109,8 @@ export function AuthPanel({
   const [captchaMessage, setCaptchaMessage] = useState('');
   const [captchaWidgetError, setCaptchaWidgetError] = useState(false);
   const [captchaCheckAttempt, setCaptchaCheckAttempt] = useState(0);
-  const [compactCaptcha, setCompactCaptcha] = useState(false);
+  const [canResendConfirmation, setCanResendConfirmation] = useState(false);
+  const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const turnstileRef = useRef<TurnstileInstance | null>(null);
   const [resetSession, setResetSession] = useState<ResetSessionState>(
@@ -113,6 +122,16 @@ export function AuthPanel({
   // Email auth hands the token to Supabase Auth; all social OAuth starts are verified by our server.
   // Keep the widget available from the public site key even if the OAuth secret is missing.
   const captchaEnabled = Boolean(turnstileSiteKey);
+  // Keep Turnstile options referentially stable. Changing size after hydration can
+  // recreate the iframe and make the user solve the challenge a second time.
+  const turnstileOptions = useMemo(() => ({
+    theme: 'auto' as const,
+    size: 'normal' as const,
+    appearance: 'always' as const,
+    action: `auth-${mode}`,
+    retry: 'auto' as const,
+    refreshExpired: 'auto' as const,
+  }), [mode]);
   const captchaBlocked = captchaState === 'misconfigured' || captchaState === 'unavailable';
   const captchaLoading = captchaState === 'loading';
   const resolvedNext = safeNextPath(nextPath, undefined, '/');
@@ -122,14 +141,6 @@ export function AuthPanel({
   const emailInvalid = error.startsWith('Enter a valid email address.');
   const passwordInvalid = error.startsWith('Enter your password.') || error.startsWith('Use a password with');
   const termsInvalid = mode === 'signup' && error.startsWith('Please accept the Terms');
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 430px)');
-    const update = () => setCompactCaptcha(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
 
   useEffect(() => {
     if (mode !== 'signin' && mode !== 'signup' && mode !== 'forgot') return;
@@ -147,13 +158,19 @@ export function AuthPanel({
       })
       .then((result) => {
         if (!active) return;
-        setCaptchaState(result.misconfigured ? 'misconfigured' : result.enabled ? 'enabled' : 'disabled');
+        setCaptchaState(
+          result.misconfigured || (result.enabled && !turnstileSiteKey)
+            ? 'misconfigured'
+            : result.enabled
+              ? 'enabled'
+              : 'disabled',
+        );
       })
       .catch(() => {
         if (active) setCaptchaState('unavailable');
       });
     return () => { active = false; };
-  }, [mode, captchaCheckAttempt]);
+  }, [mode, captchaCheckAttempt, turnstileSiteKey]);
 
   useEffect(() => {
     const resetFromHistory = (event: PageTransitionEvent) => {
@@ -206,6 +223,7 @@ export function AuthPanel({
     event.preventDefault();
     setCustomMessage('');
     setError('');
+    setCanResendConfirmation(false);
 
     if (
       mode !== 'set-password' &&
@@ -280,7 +298,9 @@ export function AuthPanel({
           transitioning = true;
           showTransition(destination);
         } else {
-          setCustomMessage('Check your inbox and confirm your email. We’ll bring you back to Nerdlyy automatically.');
+          // Supabase deliberately returns an obfuscated success for some existing
+          // addresses. Never claim that an email was sent or an account was created.
+          setCustomMessage('If this address can be used for a new account, confirmation instructions will arrive by email. Already have an account? Sign in instead.');
         }
       } else if (mode === 'forgot') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -299,6 +319,8 @@ export function AuthPanel({
       }
     } catch (caught) {
       forgetAuthNext();
+      const authFailure = caught as AuthErrorLike;
+      setCanResendConfirmation(authFailure?.code === 'email_not_confirmed' || String(authFailure?.message ?? '').toLowerCase().includes('email not confirmed'));
       setError(friendlyAuthError(caught));
     } finally {
       if (captchaEnabled) {
@@ -307,6 +329,36 @@ export function AuthPanel({
         turnstileRef.current?.reset();
       }
       if (!transitioning) setBusyProvider(null);
+    }
+  };
+
+  const resendConfirmation = async () => {
+    if (!email.trim() || (captchaEnabled && !captchaToken) || resendingConfirmation) return;
+    setResendingConfirmation(true);
+    setCustomMessage('');
+    setError('');
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          ...(captchaToken ? { captchaToken } : {}),
+        },
+      });
+      if (resendError) throw resendError;
+      setCanResendConfirmation(false);
+      setCustomMessage('Your confirmation request was accepted. Check your inbox and spam folder; delivery can take a few minutes.');
+    } catch (caught) {
+      setError(friendlyAuthError(caught));
+    } finally {
+      setResendingConfirmation(false);
+      if (captchaEnabled) {
+        setCaptchaToken(null);
+        setCaptchaMessage('Complete the security check again before another request.');
+        turnstileRef.current?.reset();
+      }
     }
   };
 
@@ -449,7 +501,7 @@ export function AuthPanel({
                     required
                     className={styles.input}
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
+                    onChange={(event) => { setEmail(event.target.value); if (canResendConfirmation) setError(''); setCanResendConfirmation(false); }}
                     disabled={fieldsDisabled}
                     aria-describedby={error ? 'auth-error' : undefined}
                     aria-invalid={emailInvalid || undefined}
@@ -524,12 +576,17 @@ export function AuthPanel({
                   <Turnstile
                     ref={turnstileRef}
                     siteKey={turnstileSiteKey}
-                    options={{ theme: 'auto', size: compactCaptcha ? 'compact' : 'flexible', appearance: 'always', action: `auth-${mode}`, retry: 'auto', refreshExpired: 'auto' }}
+                    options={turnstileOptions}
                     onSuccess={(token) => {
                       setCaptchaWidgetError(false);
                       setCaptchaToken(token);
                       setCaptchaMessage('Security check complete.');
-                      setError('');
+                      // Keep account errors and their recovery actions visible while
+                      // refreshing CAPTCHA; only clear an earlier CAPTCHA-specific error.
+                      setError((current) => {
+                        const lower = current.toLowerCase();
+                        return lower.includes('security check') || lower.includes('captcha') || lower.includes('cloudflare') ? '' : current;
+                      });
                     }}
                     onExpire={() => {
                       setCaptchaToken(null);
@@ -546,9 +603,11 @@ export function AuthPanel({
                       setCaptchaMessage('The security check timed out. Please retry.');
                     }}
                   />
-                  <p className={captchaToken ? styles.captchaSuccess : styles.captchaStatus} aria-live="polite">
-                    {captchaMessage || 'Complete this security check before continuing.'}
-                  </p>
+                  {!captchaToken && (
+                    <p className={styles.captchaStatus} aria-live="polite">
+                      {captchaMessage || 'Complete this security check before continuing.'}
+                    </p>
+                  )}
                   {captchaWidgetError && (
                     <button
                       type="button"
@@ -582,6 +641,19 @@ export function AuthPanel({
                 {busyProvider === 'email' ? busyText[mode] : buttonText[mode]}
               </Button>
             </form>
+          )}
+
+          {captchaBlocked && mode !== 'set-password' && (
+            <div className={styles.captchaNotice} role="alert">
+              <p>Security verification is temporarily unavailable. Account requests are paused until the security service can be checked.</p>
+              <button
+                type="button"
+                className={styles.captchaRetry}
+                onClick={() => { setCaptchaState('loading'); setCaptchaCheckAttempt((value) => value + 1); }}
+              >
+                Retry security connection
+              </button>
+            </div>
           )}
 
           {(mode === 'signin' || mode === 'signup') && (
@@ -628,27 +700,48 @@ export function AuthPanel({
               })}
               </div>
               {mode === 'signin' || mode === 'signup' ? (
-                <p className={styles.hint}>
-                  When you continue with Google, Nerdlyy receives your basic Google profile information
-                  (such as your name, email address and profile picture) to create or sign in to your
-                  Nerdlyy account. We do not access your Gmail, Drive or other Google services through
-                  sign-in. <Link href="/privacy" target="_blank" rel="noreferrer">Read our Privacy Policy</Link>.
-                </p>
+                <aside className={styles.googlePrivacy} aria-labelledby="google-privacy-title">
+                  <ShieldCheck aria-hidden="true" className={styles.googlePrivacyIcon} />
+                  <h2 className={styles.googlePrivacyTitle} id="google-privacy-title">
+                    Social sign-in privacy
+                  </h2>
+                  <p className={styles.googlePrivacyCopy}>
+                    Your chosen provider shares the basic account information it authorizes, such as
+                    your name and email address, to create or access your Nerdlyy account. Nerdlyy
+                    only requests the permissions needed for sign-in.
+                  </p>
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.googlePrivacyLink}
+                  >
+                    Read the Privacy Policy
+                    <ArrowRight aria-hidden="true" className={styles.googlePrivacyArrow} />
+                  </Link>
+                </aside>
               ) : null}
-              {captchaBlocked && (
-                <div className={styles.captchaNotice} role="alert">
-                  <p>Security verification is temporarily unavailable. Social sign-in is paused to protect your account.</p>
-                  <button type="button" className={styles.captchaRetry} onClick={() => { setCaptchaState('loading'); setCaptchaCheckAttempt((value) => value + 1); }}>Retry connection</button>
-                </div>
-              )}
             </>
           )}
 
 
           {error && (
-            <p id="auth-error" className={styles.errorBox} role="alert">
-              {error}
-            </p>
+            <div className={styles.errorBox} role="alert">
+              <p id="auth-error">{error}</p>
+              {mode === 'signin' && canResendConfirmation && (
+                <button
+                  type="button"
+                  className={styles.captchaRetry}
+                  onClick={() => void resendConfirmation()}
+                  disabled={resendingConfirmation || (captchaEnabled && !captchaToken)}
+                >
+                  {resendingConfirmation ? 'Requesting email…' : 'Resend confirmation email'}
+                </button>
+              )}
+              {mode === 'signin' && canResendConfirmation && captchaEnabled && !captchaToken && (
+                <span>Complete the security check again to request another email.</span>
+              )}
+            </div>
           )}
           {message && (
             <p className={styles.status} role="status">

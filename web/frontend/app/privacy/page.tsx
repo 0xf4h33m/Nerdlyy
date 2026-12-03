@@ -1,12 +1,12 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../src/lib/seo';
 import Link from 'next/link';
 import styles from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata = createSeoMetadata({
   title: 'Privacy Policy',
-  description:
-    'Read how Nerdlyy collects, uses, stores, protects and shares account, Google sign-in, learning and AI interaction data.',
-};
+  description: 'Read how Nerdlyy collects, uses, stores, protects and shares account, Google sign-in, learning and AI interaction data.',
+  path: '/privacy',
+});
 
 export default function PrivacyPolicyPage() {
   return (
@@ -30,7 +30,7 @@ export default function PrivacyPolicyPage() {
             (“we”, “us” or “Nerdlyy”). Nerdlyy provides interactive learning content, an AI teaching
             experience, coding and Python tools, assessments, learning progress, and optional
             community and competition features. This policy applies to the Nerdlyy website and
-            services at <strong>https://www.nerdlyy.tech</strong>.
+            services at <strong>https://nerdlyy.tech</strong>.
           </p>
           <p>
             For privacy questions, access requests, corrections or deletion requests, email

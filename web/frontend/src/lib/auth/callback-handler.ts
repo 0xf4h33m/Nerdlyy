@@ -22,7 +22,7 @@ function firstHeaderValue(value: string | null): string | undefined {
  * to influence them before the trusted proxy has normalized the request.
  */
 function requestOrigin(request: NextRequest): string {
-  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://www.nerdlyy.tech';
+  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://nerdlyy.tech';
   const allowed = new Map<string, string>();
 
   const addAllowedOrigin = (raw: string | undefined, defaultProtocol = 'https') => {
@@ -46,7 +46,7 @@ function requestOrigin(request: NextRequest): string {
 
   const canonical = (() => {
     try { return new URL(configuredSite).origin; }
-    catch { return 'https://www.nerdlyy.tech'; }
+    catch { return 'https://nerdlyy.tech'; }
   })();
 
   const requestHost = firstHeaderValue(request.headers.get('host'))?.toLowerCase();

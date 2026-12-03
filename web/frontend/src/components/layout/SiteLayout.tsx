@@ -54,6 +54,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const standaloneClassroom = pathname === '/classroom';
   const immersiveRoom = pathname === '/room' || standaloneClassroom;
   const authTransition = pathname === '/auth/complete';
+  const authenticationPage = pathname === '/signin'
+    || pathname === '/signup'
+    || pathname === '/forgot-password'
+    || pathname === '/reset-password';
   const bare = standaloneClassroom || immersiveRoom || authTransition;
 
   return (
@@ -75,8 +79,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       {!bare && <SiteFooter />}
-      {!authTransition && !immersiveRoom && <NerdlyyAgent />}
-      {!bare && <FeedbackWidget />}
+      {!authTransition && !immersiveRoom && !authenticationPage && <NerdlyyAgent />}
+      {!bare && !authenticationPage && <FeedbackWidget />}
       <CookieConsent />
     </div>
   );

@@ -11,9 +11,9 @@ Nerdlyy uses the Next.js App Router metadata conventions so crawler-facing files
 
 ## Canonical production origin
 
-The canonical origin defaults to https://www.nerdlyy.tech.
+The canonical origin is https://nerdlyy.tech. The www hostname and nerdlyy.vercel.app must permanently redirect to the matching path on the apex domain.
 
-When Nerdlyy moves to a custom domain, set NEXT_PUBLIC_SITE_URL in the Vercel Production environment to the site's exact HTTPS origin (for example, https://www.example.com) and redeploy. Do not include a path after the hostname.
+Keep NEXT_PUBLIC_SITE_URL set to https://nerdlyy.tech in Vercel Production, Preview, and Development. Redeploy after changing it. Do not include a path after the hostname.
 
 ## Indexing policy
 
@@ -30,7 +30,7 @@ Do not add authenticated or session-specific URLs to the sitemap.
 
 ## Brand search and IndexNow
 
-The homepage title, visible hero copy, Open Graph site name, and Organization/WebSite structured data explicitly identify Nerdlyy as the site brand. The WebSite node uses www.nerdlyy.tech as the canonical site hostname recommended for domain recognition. Keep this exact spelling consistent across the page title, logo alt/accessibility labels, organization schema, and official profiles.
+The homepage title is “Nerdlyy | Interactive Learning Platform”; the homepage description explains Physics, Mathematics, and Computer Science learning. The Open Graph site name and Organization/WebSite structured data explicitly identify Nerdlyy as the site brand. The WebSite node uses nerdlyy.tech as the canonical site hostname. Keep this exact spelling consistent across the page title, logo alt/accessibility labels, organization schema, and official profiles.
 
 For participating search engines, submit the production sitemap URLs through IndexNow after deployment:
 
@@ -40,4 +40,4 @@ The public IndexNow verification key is hosted at the root of the site. IndexNow
 
 ## Google Search Console ownership
 
-A person with control of the site must add the URL-prefix property https://www.nerdlyy.tech/ in Google Search Console and complete one of Google's offered ownership-verification methods. Once verified, submit sitemap.xml and inspect the homepage URL. The HTML-tag verification method can be implemented by adding Google's provided verification token to the root metadata; never invent a token.
+A person with control of the site must add the URL-prefix property https://nerdlyy.tech/ in Google Search Console and complete one of Google's offered ownership-verification methods. Once verified, submit sitemap.xml and inspect the homepage URL. The HTML-tag verification method can be implemented by adding Google's provided verification token to the root metadata; never invent a token.

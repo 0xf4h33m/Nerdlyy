@@ -68,20 +68,32 @@ export async function verifyTurnstileToken(
       }),
     });
 
-    if (!response.ok) return { ok: false, reason: 'unavailable' };
+    if (!response.ok) {
+      console.warn('auth.turnstile.siteverify_http_error', { status: response.status });
+      return { ok: false, reason: 'unavailable' };
+    }
     const result = await response.json() as SiteverifyResponse;
     const hostname = typeof result.hostname === 'string' ? result.hostname.toLowerCase() : '';
 
-    if (
-      result.success !== true
-      || result.action !== expectedAction
-      || !allowedHostnames().has(hostname)
-    ) {
+    const actionMatches = result.action === expectedAction;
+    const hostnameAllowed = allowedHostnames().has(hostname);
+    if (result.success !== true || !actionMatches || !hostnameAllowed) {
+      // Never log the token, secret, IP address or user-supplied email. These
+      // fields are enough to diagnose action/hostname/Cloudflare rejections.
+      console.warn('auth.turnstile.siteverify_rejected', {
+        errorCodes: Array.isArray(result['error-codes']) ? result['error-codes'].slice(0, 8) : [],
+        success: result.success === true,
+        actionMatches,
+        hostnameAllowed,
+      });
       return { ok: false, reason: 'rejected' };
     }
 
     return { ok: true };
-  } catch {
+  } catch (error) {
+    console.warn('auth.turnstile.siteverify_unavailable', {
+      reason: error instanceof Error ? error.name : 'unknown',
+    });
     return { ok: false, reason: 'unavailable' };
   }
 }

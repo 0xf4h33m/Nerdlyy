@@ -1,12 +1,13 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../src/lib/seo';
 import Link from 'next/link';
 import { CookieSettingsControl } from '../../src/components/legal/CookieSettingsControl';
 import styles from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata = createSeoMetadata({
   title: 'Cookie Policy',
   description: 'Learn how Nerdlyy uses essential session storage and manage your cookie preferences.',
-};
+  path: '/cookies',
+});
 
 export default function CookiePolicyPage() {
   return (

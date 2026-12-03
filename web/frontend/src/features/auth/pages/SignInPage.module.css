@@ -249,6 +249,71 @@
   color: var(--color-text-muted);
 }
 
+.googlePrivacy {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  column-gap: 0.7rem;
+  row-gap: 0.25rem;
+  margin-top: 0.9rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-blue-pale);
+}
+
+.googlePrivacyIcon {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.08rem;
+  color: var(--color-blue);
+}
+
+.googlePrivacyTitle {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: var(--text-sm-plus);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.googlePrivacyCopy {
+  margin: 0.1rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.googlePrivacyLink {
+  display: inline-flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 0.35rem;
+  width: max-content;
+  margin-top: 0.25rem;
+  color: var(--color-blue);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+
+.googlePrivacyLink:hover {
+  text-decoration: underline;
+}
+
+.googlePrivacyLink:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 3px solid rgba(141, 181, 244, 0.32);
+  outline-offset: 3px;
+}
+
+.googlePrivacyArrow {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
 .error {
   color: var(--color-error);
 }
@@ -617,7 +682,7 @@
 }
 
 
-/* Authentication consent and Turnstile states stay aligned with the form. */
+/* Authentication controls: preserve the existing page/card/form composition. */
 .termsConsent {
   align-items: flex-start;
   gap: .62rem;
@@ -627,90 +692,39 @@
   line-height: 1.5;
 }
 .termsConsent input {
-  width: 1rem;
-  height: 1rem;
+  width: 1.15rem;
+  height: 1.15rem;
   flex: none;
-  margin-top: .16rem;
+  margin: .12rem 0 0;
   accent-color: var(--color-blue);
 }
 .termsConsent a { color: var(--color-blue); font-weight: 680; text-decoration: underline; text-underline-offset: .15em; }
-.captchaField {
-  display: grid;
-  justify-items: center;
-  gap: .45rem;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin: .1rem 0;
-  padding: .75rem .6rem .65rem;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: .75rem;
-  background: var(--surface-glass);
-}
-.captchaField > div { display: flex; width: 100%; min-width: 0; justify-content: center; }
-.captchaField iframe { max-width: 100%; }
-.captchaStatus, .captchaConfigStatus, .captchaSuccess, .captchaNotice {
-  width: 100%;
-  margin: 0;
-  padding: .62rem .72rem;
-  border: 1px solid var(--color-border);
-  border-radius: .62rem;
-  color: var(--color-text-secondary);
-  font-size: .73rem;
-  line-height: 1.45;
-}
-.captchaStatus, .captchaConfigStatus { background: var(--surface-glass); }
-.captchaSuccess { border-color: rgba(35, 150, 105, .24); background: rgba(35, 150, 105, .08); color: #18734f; }
-.captchaNotice { border-color: rgba(255, 107, 80, .28); background: rgba(255, 107, 80, .08); color: var(--color-error); }
-:global(html[data-theme='dark']) .captchaField { border-color: rgba(141, 181, 244, .2); background: rgba(10, 22, 38, .55); }
-:global(html[data-theme='dark']) .captchaSuccess { color: #8fe0bb; }
-:global(html[data-theme='dark']) .captchaNotice { border-color: rgba(255, 155, 134, .24); background: rgba(255, 107, 80, .1); }
-@media (max-width: 430px) {
-  .captchaField { padding: .25rem; gap: .25rem; }
-  .captchaField > div { overflow-x: auto; justify-content: center; }
-  .captchaField .captchaStatus { display: block; padding: .32rem .45rem; font-size: .65rem; }
-  .captchaConfigStatus { display: none; }
-}
-
-/* Account forms: comfortable touch targets, predictable wrapping and focus. */
 .back { display: inline-flex; min-height: 2.75rem; align-items: center; }
 .authLink { min-height: 2.75rem; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
 .authLink a { display: inline-flex; min-height: 2.75rem; align-items: center; padding-inline: .12rem; }
 .reveal { width: 2.75rem; height: 2.75rem; }
-.termsConsent input { width: 1.15rem; height: 1.15rem; margin-top: .12rem; }
 .input { min-height: 2.8rem; }
 .googleButton { min-height: 2.9rem; }
 .card, .inner, .copy, .form, .field { min-width: 0; }
 .label { line-height: 1.4; }
 .errorBox, .status { overflow-wrap: anywhere; }
-.captchaField { overflow: visible; }
-.captchaField > div { width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; }
-.captchaField > div > div { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
-.captchaField p { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
-.captchaField iframe { width: 100% !important; max-width: 100% !important; }
+.errorBox > p { margin: 0; }
 .title { text-wrap: balance; }
 .lede { text-wrap: pretty; }
-@media (max-width: 430px) {
-  .captchaField { overflow: hidden; }
-  .captchaField > div { overflow-x: auto; overscroll-behavior-inline: contain; }
-  .authLink { margin-block: .35rem; }
-}
 
-
-/* Social sign-in providers: compact, equal-weight branded choices. */
+/* Social providers keep the existing two-column layout and equal touch targets. */
 .oauthGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
-  margin-top: 0.8rem;
+  gap: .65rem;
+  margin-top: .8rem;
 }
 .oauthGrid .googleButton {
   min-width: 0;
   min-height: 3.05rem;
   justify-content: flex-start;
-  gap: 0.7rem;
-  padding: 0.55rem 0.85rem;
+  gap: .7rem;
+  padding: .55rem .85rem;
   text-align: left;
   font-weight: 600;
   transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
@@ -718,55 +732,89 @@
 .oauthGrid .googleButton:active:not(:disabled) { transform: translateY(1px); }
 .oauthGrid .googleIcon { width: 1.25rem; height: 1.25rem; }
 .oauthGrid .googleButton:focus-visible { outline-offset: 3px; }
-@media (max-width: 390px) {
-  .oauthGrid { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
-  .oauthGrid .googleButton { justify-content: center; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .oauthGrid .googleButton { transition: none; }
-}
 
-/* Turnstile: preserve Cloudflare's native widget dimensions on narrow screens. */
+/* One native-sized, centered Turnstile widget; never stretch Cloudflare's iframe. */
 .captchaField {
+  display: grid;
   justify-items: center;
-  gap: 0.55rem;
-  padding: 0.8rem;
+  gap: .55rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: .1rem 0;
+  padding: .75rem .6rem .65rem;
+  overflow: visible;
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+  background: var(--surface-glass);
 }
 .captchaField > div {
   display: flex;
   width: 100%;
   min-width: 0;
+  max-width: 100%;
   justify-content: center;
   overflow: visible;
 }
-.captchaField iframe {
+.captchaField > div > div {
   width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex: 0 0 auto;
+}
+.captchaField iframe {
+  display: block;
+  width: 18.75rem !important;
   max-width: 100% !important;
 }
+.captchaStatus, .captchaConfigStatus, .captchaSuccess, .captchaNotice {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: .58rem .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: .62rem;
+  color: var(--color-text-secondary);
+  font-size: .73rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.captchaStatus, .captchaConfigStatus { background: var(--surface-glass); }
+.captchaSuccess { border-color: rgba(35, 150, 105, .24); background: rgba(35, 150, 105, .08); color: #18734f; }
+.captchaNotice { display: grid; gap: .55rem; border-color: rgba(255, 107, 80, .28); background: rgba(255, 107, 80, .08); color: var(--color-error); }
 .captchaRetry {
   display: inline-flex;
   min-height: 2.5rem;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem 0.8rem;
+  padding: .45rem .8rem;
   border: 1px solid var(--color-border-strong);
-  border-radius: 0.6rem;
+  border-radius: .6rem;
   background: var(--surface-raised);
   color: var(--color-text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: .8rem;
   font-weight: 650;
   cursor: pointer;
 }
-.captchaRetry:focus-visible {
-  outline: 3px solid rgba(141, 181, 244, 0.35);
-  outline-offset: 2px;
-}
-.captchaNotice { display: grid; gap: 0.55rem; }
+.captchaRetry:disabled { opacity: .55; cursor: not-allowed; }
+.captchaRetry:focus-visible { outline: 3px solid rgba(141, 181, 244, .35); outline-offset: 2px; }
+:global(html[data-theme='dark']) .captchaField { border-color: rgba(141, 181, 244, .2); background: rgba(10, 22, 38, .55); }
+:global(html[data-theme='dark']) .captchaSuccess { color: #8fe0bb; }
+:global(html[data-theme='dark']) .captchaNotice { border-color: rgba(255, 155, 134, .24); background: rgba(255, 107, 80, .1); }
+
 @media (max-width: 430px) {
-  .captchaField { padding: 0.65rem 0.45rem; }
+  .captchaField { padding: .65rem .4rem; gap: .4rem; }
   .captchaField > div { overflow: visible; }
-  .captchaField iframe { width: auto !important; }
-  .captchaStatus, .captchaSuccess, .captchaNotice { font-size: 0.75rem; }
+  .captchaField iframe { width: 18.75rem !important; max-width: 100% !important; }
+  .captchaStatus, .captchaSuccess, .captchaNotice { font-size: .72rem; }
   .captchaRetry { width: 100%; }
+  .authLink { margin-block: .35rem; }
+}
+@media (max-width: 390px) {
+  .oauthGrid { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+  .oauthGrid .googleButton { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oauthGrid .googleButton { transition: none; }
 }

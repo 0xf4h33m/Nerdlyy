@@ -1,11 +1,12 @@
-import type { Metadata } from 'next';
+import { createSeoMetadata } from '../../src/lib/seo';
 import Link from 'next/link';
 import styles from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata = createSeoMetadata({
   title: 'Terms of Service',
   description: 'The terms that govern use of the Nerdlyy learning platform.',
-};
+  path: '/terms',
+});
 
 export default function TermsPage() {
   return (

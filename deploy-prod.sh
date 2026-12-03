@@ -3,6 +3,8 @@ set -Eeuo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 frontend_root="$project_root/web/frontend"
+primary_domain="nerdlyy.tech"
+primary_origin="https://$primary_domain"
 vercel_dir="$project_root/.vercel"
 output_dir="$vercel_dir/output"
 next_build_dir="$frontend_root/.next"
@@ -164,6 +166,62 @@ rm -rf -- "$output_dir" "$vercel_dir/cache" "$next_build_dir"
 build_started_at="$(date +%s)"
 log "Building a fresh production artifact from the current source tree."
 "${vercel_cli[@]}" build --prod --yes --cwd "$project_root"
+
+# SEO release gate: inspect the exact generated artifacts before they can be
+# uploaded. This catches a stale www canonical, old-host sitemap, or robots
+# directive even when Next/Vercel reports a successful build.
+log "Validating production SEO artifacts use $primary_origin."
+node - "$project_root" "$output_dir" "$primary_origin" <<'NODE'
+const fs = require('node:fs');
+const path = require('node:path');
+const [root, output, origin] = process.argv.slice(2);
+const candidates = [output, path.join(root, 'web/frontend/.next')];
+const found = [];
+function walk(dir, depth = 0) {
+  if (depth > 12) return;
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!['node_modules', '.git', 'cache'].includes(entry.name)) walk(full, depth + 1);
+    } else if (['sitemap.xml', 'sitemap.xml.body', 'robots.txt', 'robots.txt.body', 'index.html'].includes(entry.name)) {
+      found.push(full);
+    }
+  }
+}
+for (const dir of candidates) walk(dir);
+const unique = [...new Set(found)];
+const read = (names) => unique.filter(file => names.includes(path.basename(file))).map(file => ({ file, body: fs.readFileSync(file, 'utf8') }));
+const sitemapFiles = read(['sitemap.xml', 'sitemap.xml.body']).filter(x => x.body.includes('<urlset') || x.body.includes('<sitemapindex'));
+const robotsFiles = read(['robots.txt', 'robots.txt.body']).filter(x => x.body.includes('User-agent:') || x.body.includes('User-Agent:'));
+const homepageFiles = read(['index.html']).filter(x => x.body.includes('<html') || x.body.includes('<!DOCTYPE'));
+if (!sitemapFiles.length) throw new Error('No generated sitemap XML was found in the production build output.');
+if (!robotsFiles.length) throw new Error('No generated robots.txt was found in the production build output.');
+if (!homepageFiles.length) throw new Error('No prerendered homepage HTML was found to verify its canonical.');
+let sitemapUrlCount = 0;
+for (const item of sitemapFiles) {
+  const urls = [...item.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim());
+  if (!urls.length) throw new Error('Sitemap has no <loc> URLs: ' + item.file);
+  const duplicates = urls.length - new Set(urls).size;
+  if (duplicates) throw new Error('Sitemap contains ' + duplicates + ' duplicate URLs: ' + item.file);
+  const wrongHosts = urls.filter(url => !url.startsWith(origin + '/'));
+  if (wrongHosts.length) throw new Error('Sitemap contains ' + wrongHosts.length + ' non-canonical host URLs; first: ' + wrongHosts[0]);
+  sitemapUrlCount = Math.max(sitemapUrlCount, urls.length);
+}
+for (const item of robotsFiles) {
+  if (!item.body.includes('Sitemap: ' + origin + '/sitemap.xml')) throw new Error('robots.txt does not advertise the canonical sitemap: ' + item.file);
+  if (/^Host:/im.test(item.body)) throw new Error('robots.txt contains a non-standard Host directive: ' + item.file);
+  if (/www\.nerdlyy\.tech|nerdlyy\.vercel\.app/i.test(item.body)) throw new Error('robots.txt contains an old hostname: ' + item.file);
+}
+for (const item of homepageFiles) {
+  const canonicals = [...item.body.matchAll(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/gi)].map(match => match[1]);
+  if (!canonicals.length) throw new Error('Homepage is missing a canonical link: ' + item.file);
+  if (canonicals.some(url => url !== origin && url !== origin + '/')) throw new Error('Homepage canonical is not on the primary origin ' + origin + ': ' + item.file + '; found ' + canonicals.join(', '));
+  if (/og:url" content="https:\/\/www\.nerdlyy\.tech/i.test(item.body)) throw new Error('Homepage Open Graph URL still uses www: ' + item.file);
+}
+console.log('[deploy] SEO verified: ' + sitemapUrlCount + ' unique apex-domain sitemap URLs; robots sitemap and homepage canonical use ' + origin + '.');
+NODE
 
 # Confirm Vercel's clean install linked the exact freshly-built local packages.
 for package in "${local_packages[@]}"; do

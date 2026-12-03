@@ -1,4 +1,4 @@
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nerdlyy.tech').replace(/\/+$/, '');
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://nerdlyy.tech').replace(/\/+$/, '');
 const INDEXNOW_KEY = '4efc08a5a7e964af9d070ecf4ab04926';
 const KEY_LOCATION = SITE_URL + '/' + INDEXNOW_KEY + '.txt';
 const SITEMAP_URL = SITE_URL + '/sitemap.xml';
