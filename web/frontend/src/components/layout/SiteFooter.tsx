@@ -27,6 +27,7 @@ export function SiteFooter() {
       </div>
       <nav className={styles.legalNav} aria-label="Legal">
         <Link href="/terms" className={styles.link}>Terms of Service</Link>
+        <Link href="/privacy" className={styles.link}>Privacy Policy</Link>
         <Link href="/cookies" className={styles.link}>Cookie Policy &amp; Settings</Link>
       </nav>
     </footer>

@@ -78,6 +78,8 @@ export function CookieConsent() {
               stay off unless you choose to allow them.
             </p>
             <div className={styles.links}>
+              <Link href="/privacy">Privacy policy</Link>
+              <span aria-hidden="true">·</span>
               <Link href="/cookies">Cookie policy</Link>
               <span aria-hidden="true">·</span>
               <Link href="/terms">Terms of Service</Link>

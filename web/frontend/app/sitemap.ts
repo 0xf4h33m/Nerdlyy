@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const publicPages = [
     page('/', 1, 'weekly'),
     page('/about', 0.55, 'yearly'),
+    page('/privacy', 0.35, 'yearly'),
     page('/terms', 0.35, 'yearly'),
     page('/cookies', 0.35, 'yearly'),
     page('/subjects', 0.9, 'monthly'),

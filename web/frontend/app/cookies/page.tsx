@@ -27,7 +27,7 @@ export default function CookiePolicyPage() {
           <CookieSettingsControl />
         </section>
         <section><h2>5. Third-party services</h2><p>Authentication and abuse-prevention features may involve infrastructure providers that process technical information or set essential security/session values. Their handling of information is governed by their own terms and privacy notices as well as applicable law.</p></section>
-        <section><h2>6. Contact</h2><p>For questions about privacy or cookies, use the <Link href="/about">contact and feedback options</Link>. See also our <Link href="/terms">Terms of Service</Link>.</p></section>
+        <section><h2>6. Contact</h2><p>For questions about privacy or cookies, use the site’s Share feedback or report a problem control. See also our <Link href="/privacy">Privacy Policy</Link> and <Link href="/terms">Terms of Service</Link>.</p></section>
       </div>
       <p className={styles.back}><Link href="/">← Back to Nerdlyy</Link></p>
     </article>
