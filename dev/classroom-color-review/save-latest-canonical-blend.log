@@ -1,0 +1,38 @@
+00:00.536  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room.blend"
+Info: No new files have been packed
+Info: Saved as "room-original-pre-bake.blend"
+[NERDLLY_SCENE_ARCHIVE] {"source": "/home/kali/Nerdlyy/assets/3d/room/room.blend", "destination": "/home/kali/Nerdlyy/backups/room/pre-bake-2026-12-04/source-scenes/room-original-pre-bake.blend", "bytes": 3521302, "images": 20, "packed_images": 18, "unpacked_file_images": []}
+00:01.113  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04.blend"
+Info: No new files have been packed
+Info: Saved as "room_working_2026-12-04.blend"
+[NERDLLY_SCENE_ARCHIVE] {"source": "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04.blend", "destination": "/home/kali/Nerdlyy/backups/room/pre-bake-2026-12-04/source-scenes/room_working_2026-12-04.blend", "bytes": 4784365, "images": 21, "packed_images": 19, "unpacked_file_images": []}
+00:01.607  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+Info: No new files have been packed
+Info: Saved as "room_working_2026-12-04_texture-pass.blend"
+[NERDLLY_SCENE_ARCHIVE] {"source": "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend", "destination": "/home/kali/Nerdlyy/backups/room/pre-bake-2026-12-04/source-scenes/room_working_2026-12-04_texture-pass.blend", "bytes": 3765250, "images": 21, "packed_images": 19, "unpacked_file_images": []}
+00:02.081  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_gltf-baked.blend"
+Info: No new files have been packed
+Info: Saved as "room.blend"
+[NERDLLY_LATEST_BLEND] {
+  "result": "PASS",
+  "canonical_blend": "/home/kali/Nerdlyy/assets/3d/room/room.blend",
+  "bytes": 42406499,
+  "room_meshes": 63,
+  "teacher_meshes_excluded_from_glb": 74,
+  "baked_materials": 42,
+  "images": 147,
+  "packed_images": 145,
+  "unpacked_file_images": [],
+  "web_spotlights": [
+    "LIGHT_TABLE_DOWN",
+    "WEB_BOARD_WASH",
+    "WEB_CEILING_KEY",
+    "WEB_LEFT_WALL_FILL",
+    "WEB_TEACHER_FILL"
+  ],
+  "color_management_look": "AgX - Medium Low Contrast",
+  "texture_images_all_packed": true
+}
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

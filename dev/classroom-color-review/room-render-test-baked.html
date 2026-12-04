@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Nerdlyy classroom final color verification</title>
+<script type="module" src="/web/frontend/node_modules/@google/model-viewer/dist/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7f5f0;font:14px system-ui,sans-serif}
+.stage{position:absolute;inset:0;background:#f7f5f0}
+model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent}
+body[data-theme="dark"],body[data-theme="dark"] .stage{background:#0a1526}
+.badge{display:none}
+</style></head>
+<body data-theme="light"><main class="stage" id="stage">
+<model-viewer id="room" environment-image="neutral" exposure="0.95" tone-mapping="aces" shadow-intensity="0" shadow-softness="1" camera-controls="false" camera-target="1.45m 2.55m -5m" camera-orbit="0deg 84deg 8.7m" field-of-view="55deg" min-camera-orbit="-9deg 80deg 5.2m" max-camera-orbit="9deg 90deg 12.7m" max-field-of-view="62deg">
+<extra-model id="teacher" offset="4.75 0 -4.25" scale="1.45 1.45 1.45"></extra-model>
+</model-viewer><div class="badge" id="status">Loading current classroom GLBs…</div>
+</main>
+<script type="module">
+import {ModelViewerElement} from '/web/frontend/node_modules/@google/model-viewer/dist/model-viewer.min.js';
+ModelViewerElement.meshoptDecoderLocation='/web/frontend/public/generated/meshopt-decoder.js';
+const viewer=document.getElementById('room');
+const teacher=document.getElementById('teacher');
+const tierSettings={
+ cinematic:{minimumRenderScale:1,shadowIntensity:0.36,shadowSoftness:0.72},
+ high:{minimumRenderScale:0.79,shadowIntensity:0.29,shadowSoftness:0.72},
+ balanced:{minimumRenderScale:0.62,shadowIntensity:0.21,shadowSoftness:0.72},
+ efficient:{minimumRenderScale:0.50,shadowIntensity:0.07,shadowSoftness:0.72},
+ minimal:{minimumRenderScale:0.31,shadowIntensity:0,shadowSoftness:0.72},
+};
+const initialTier=new URLSearchParams(location.search).get('tier')||'balanced';
+ModelViewerElement.minimumRenderScale=tierSettings[initialTier]?.minimumRenderScale??0.62;
+viewer.shadowIntensity=tierSettings[initialTier]?.shadowIntensity??0.21;viewer.shadowSoftness=tierSettings[initialTier]?.shadowSoftness??0.72;
+const params=new URLSearchParams(location.search);
+const activeEnvironment=params.get('env')||'/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr';
+const activeExposure=Number(params.get('exposure')||0.8);
+viewer.environmentImage=activeEnvironment;viewer.exposure=activeExposure;viewer.toneMapping='aces';
+window.roomColorTest={loaded:false,environmentReady:false,materialReady:false,errors:[],tier:initialTier,materialResults:{},activeEnvironment,activeExposure,bakedMaterials:[]};
+viewer.addEventListener('error',e=>window.roomColorTest.errors.push(String(e.detail?.type||'load-error')));
+viewer.addEventListener('environment-change',()=>{window.roomColorTest.environmentReady=true;});
+viewer.addEventListener('load',async()=>{window.roomColorTest.loaded=true;window.roomColorTest.clips=viewer.availableAnimations.length;const mats=viewer.model?.materials||[];for(const m of mats){if(!m.name.includes('__BAKED_'))continue;await m.ensureLoaded();const p=m.pbrMetallicRoughness;window.roomColorTest.bakedMaterials.push({name:m.name,base:!!p.baseColorTexture,roughness:!!p.metallicRoughnessTexture,normal:!!m.normalTexture});}window.roomColorTest.materialReady=true;document.getElementById('status').textContent='Loaded · '+window.roomColorTest.clips+' clips · baked '+window.roomColorTest.bakedMaterials.length;});
+const get=async name=>{const m=viewer.model?.getMaterialByName(name);if(m)await m.ensureLoaded();return m;};
+window.applyNerdlyyColorPalette=async()=>{
+ const results={};
+ const update=async(name,fn)=>{try{const m=await get(name);if(!m){results[name]=false;return;}fn(m);results[name]=true;}catch(error){results[name]=String(error);}};
+ await Promise.all([
+  update('MAT_ROOM_PANEL_BLUE',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');m.pbrMetallicRoughness.setMetallicFactor(0.04);m.pbrMetallicRoughness.setRoughnessFactor(0.58);}),
+  update('MAT_BLUE_LED',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');m.pbrMetallicRoughness.setMetallicFactor(0);m.pbrMetallicRoughness.setRoughnessFactor(0.36);m.setEmissiveFactor('#8DB5F4');m.setEmissiveStrength(0.82);}),
+  update('MAT_TABLE_RING_BLUE',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');m.pbrMetallicRoughness.setMetallicFactor(0.08);m.pbrMetallicRoughness.setRoughnessFactor(0.45);m.setEmissiveFactor('#8DB5F4');m.setEmissiveStrength(0.82);}),
+  update('MAT_ORANGE_ACCENT',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#FF6B50');m.setEmissiveFactor('#FF6B50');m.setEmissiveStrength(0.88);}),
+  update('MAT_ORANGE',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#FF6B50');m.pbrMetallicRoughness.setMetallicFactor(0.05);m.pbrMetallicRoughness.setRoughnessFactor(0.44);}),
+  update('MAT_TABLE_RING_ORANGE',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#FF6B50');m.pbrMetallicRoughness.setMetallicFactor(0.05);m.pbrMetallicRoughness.setRoughnessFactor(0.46);m.setEmissiveFactor('#FF6B50');m.setEmissiveStrength(0.76);}),
+  update('MAT_TABLE_EMISSION',m=>{m.setEmissiveFactor('#8DB5F4');m.setEmissiveStrength(0.82);}),
+  update('MAT_CEILING_LED',m=>m.setEmissiveStrength(0.85)),
+  update('MAT_TEAL_LED',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');m.setEmissiveFactor('#8DB5F4');m.setEmissiveStrength(0.55);}),
+  update('MAT_ROOM_RGB_STRIP',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');m.setEmissiveFactor('#8DB5F4');m.setEmissiveStrength(0.65);}),
+  update('MAT_CEILING',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#D4DCE5');m.pbrMetallicRoughness.setRoughnessFactor(0.70);m.setEmissiveFactor('#151B22');}),
+  update('MAT_ALU_BRUSHED',m=>{m.pbrMetallicRoughness.setMetallicFactor(0.32);m.pbrMetallicRoughness.setRoughnessFactor(0.42);}),
+  update('MAT_FLOOR_PORCELAIN',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#C2CBD4');m.pbrMetallicRoughness.setRoughnessFactor(0.45);m.pbrMetallicRoughness.setMetallicFactor(0);}),
+  update('MAT_ROOM_PLANT_ICE',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#438D56');m.pbrMetallicRoughness.setRoughnessFactor(0.72);m.pbrMetallicRoughness.setMetallicFactor(0);}),
+  update('MAT_ROOM_PLANT_AQUA',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#286D56');m.pbrMetallicRoughness.setRoughnessFactor(0.70);m.pbrMetallicRoughness.setMetallicFactor(0);}),
+  update('MAT_ROOM_PLANT_POT',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#BD8865');m.pbrMetallicRoughness.setRoughnessFactor(0.82);m.pbrMetallicRoughness.setMetallicFactor(0.015);}),
+  update('MAT_WALL_WHITE',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#DCE2E9');m.pbrMetallicRoughness.setRoughnessFactor(0.62);}),
+  update('MAT_WALL_WARM',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#C9C0B2');m.pbrMetallicRoughness.setRoughnessFactor(0.66);}),
+  update('MAT_WALL_SOFTGREY',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#B8C2CE');m.pbrMetallicRoughness.setRoughnessFactor(0.58);}),
+  update('MAT_PEARL',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#DFE4EB');m.pbrMetallicRoughness.setRoughnessFactor(0.48);m.pbrMetallicRoughness.setMetallicFactor(0.045);}),
+  update('MAT_CEILING',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#D4DCE5');m.pbrMetallicRoughness.setRoughnessFactor(0.70);}),
+  update('MAT_BOARD_SCREEN',m=>{m.pbrMetallicRoughness.setBaseColorFactor('#E9EDF3');m.pbrMetallicRoughness.setRoughnessFactor(0.52);m.setEmissiveFactor('#1A2028');}),
+ ]);
+ window.roomColorTest.materialResults=results;
+ return results;
+};
+window.applyDeeperClassroomNeutrals=async()=>{
+ const updates={
+  MAT_WALL_WHITE:['#CBD6E2',0.64],
+  MAT_WALL_WARM:['#BDAF9E',0.68],
+  MAT_WALL_SOFTGREY:['#A5B3C2',0.60],
+  MAT_CEILING:['#C8D2DE',0.72],
+  MAT_FLOOR_PORCELAIN:['#B7C3D0',0.48],
+  MAT_FLOOR_STAGE:['#ADB9C7',0.54],
+  MAT_PEARL:['#CFD9E4',0.52],
+  MAT_BOARD_SCREEN:['#E3EAF2',0.55],
+ };
+ const result={};
+ for(const [name,[color,roughness]] of Object.entries(updates)){
+  try{const m=await get(name);if(!m){result[name]=false;continue;}m.pbrMetallicRoughness.setBaseColorFactor(color);m.pbrMetallicRoughness.setRoughnessFactor(roughness);result[name]=true;}catch(e){result[name]=String(e);}
+ }
+ return result;
+};
+window.setTier=(tier)=>{
+ const config=tierSettings[tier];if(!config)throw new Error('Unknown tier '+tier);
+ ModelViewerElement.minimumRenderScale=config.minimumRenderScale;
+ viewer.shadowIntensity=config.shadowIntensity;viewer.shadowSoftness=config.shadowSoftness;
+ window.roomColorTest.tier=tier;
+ return {tier,minimumRenderScale:config.minimumRenderScale,shadowIntensity:config.shadowIntensity,exposure:viewer.exposure,toneMapping:viewer.toneMapping,environment:viewer.environmentImage};
+};
+window.setTheme=theme=>{document.body.dataset.theme=theme;return theme;};
+window.setRenderLook=async({environment='/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr',exposure=0.8,toneMapping='aces'}={})=>{const changedEnvironment=viewer.environmentImage!==environment;window.roomColorTest.environmentReady=!changedEnvironment||environment==='neutral';viewer.toneMapping=toneMapping;viewer.exposure=exposure;if(changedEnvironment)viewer.environmentImage=environment;if(changedEnvironment&&environment!=='neutral')await new Promise(resolve=>{const done=()=>{viewer.removeEventListener('environment-change',done);window.roomColorTest.environmentReady=true;resolve();};viewer.addEventListener('environment-change',done,{once:true});});return {environment,exposure,toneMapping:viewer.toneMapping};};
+window.setWideCamera=()=>{viewer.cameraOrbit='0deg 86deg 11.5m';viewer.fieldOfView='58deg';viewer.jumpCameraToGoal();};
+viewer.src=new URLSearchParams(location.search).get('src')||'/web/frontend/public/generated/room-v3.glb';
+teacher.src='/web/frontend/public/generated/teacher-room-v2.glb';
+</script></body></html>

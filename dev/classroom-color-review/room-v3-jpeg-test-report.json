@@ -1,0 +1,65 @@
+{
+  "source_blend": "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_gltf-baked.blend",
+  "destination": "/home/kali/Nerdlyy/dev/classroom-color-review/room-v3-jpeg-test.glb",
+  "bytes": 9844388,
+  "sha256": "2f4a211a8bead4e5e9e6e0e8803bd7766bed5e1399acaadbe637b4b61b87bc40",
+  "nodes": 68,
+  "meshes": 63,
+  "materials": 56,
+  "baked_materials": 42,
+  "base_color_textures": 42,
+  "roughness_textures": 42,
+  "normal_textures": 42,
+  "images": 128,
+  "textures": 128,
+  "animations": 0,
+  "room_meshes": 63,
+  "teacher_meshes_excluded": 74,
+  "teacher_kept_separate": true,
+  "gltf_lights": [
+    {
+      "name": "LIGHT_TABLE_DOWN",
+      "type": "spot",
+      "intensity": 298.9327718623524
+    },
+    {
+      "name": "WEB_BOARD_WASH",
+      "type": "spot",
+      "intensity": 108.70282613176452
+    },
+    {
+      "name": "WEB_CEILING_KEY",
+      "type": "spot",
+      "intensity": 271.7570653294113
+    },
+    {
+      "name": "WEB_LEFT_WALL_FILL",
+      "type": "spot",
+      "intensity": 67.93926633235283
+    },
+    {
+      "name": "WEB_TEACHER_FILL",
+      "type": "spot",
+      "intensity": 108.70282613176452
+    }
+  ],
+  "color_management_look": "AgX - Medium Low Contrast",
+  "logo_transform": {
+    "location": [
+      0.027262385934591293,
+      -2.7154383659362793,
+      1.2044878005981445
+    ],
+    "rotation": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "scale": [
+      0.9666666984558105,
+      1.3664000034332275,
+      0.769838273525238
+    ]
+  },
+  "validation": "passed"
+}

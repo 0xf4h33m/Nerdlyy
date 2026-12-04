@@ -13,9 +13,9 @@ const challengeData = read('src/features/arena/data/cs-challenges.json');
 const challenges = challengeData.challenges;
 
 assert.equal(physics.modules.length, 12, 'Physics must expose all 12 chapters');
-assert.equal(Object.keys(physics.topics).length, 129, 'Physics must expose all 129 lessons');
+assert.equal(Object.keys(physics.topics).length, 130, 'Physics must expose all 130 curriculum lessons');
 assert.equal(Object.keys(physics.labs).length, 139, 'Physics must expose all 139 laboratories');
-assert.equal(Object.keys(physicsLessons).length, 129, 'Every Physics lesson must have extracted prose/content');
+assert.equal(Object.keys(physicsLessons).length, 130, 'Every Physics lesson must have extracted prose/content');
 
 for (const [id, lab] of Object.entries(physics.labs)) {
   const mapping = physicsModels[id];
@@ -41,6 +41,6 @@ for (const challenge of challenges) {
   assert.ok(challenge.starter !== undefined, 'starter code missing for ' + challenge.id);
 }
 
-console.log('PASS 12 Physics chapters / 129 lessons / 139 model-backed labs');
+console.log('PASS 12 Physics chapters / 130 lessons / 139 model-backed labs');
 console.log('PASS all Physics topics link to valid lesson and experiment data');
 console.log('PASS 9 Computer Science modules / 72 lessons / 219 challenges');

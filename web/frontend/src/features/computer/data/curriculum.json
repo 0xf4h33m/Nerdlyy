@@ -4,55 +4,172 @@
       "id": "unit-1-software-development",
       "num": 1,
       "name": "Introduction to Software Development",
-      "blurb": "Understand how software is planned, designed, built, tested, documented and maintained — from a real problem to a reliable product."
+      "blurb": "Understand how software is planned, designed, built, tested, documented and maintained — from a real problem to a reliable product.",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 3,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 1",
+      "examNote": "Reduced: PECTAA excludes UML section 1.5 and lists specified textbook exercise questions as deleted; other Unit 1 areas remain."
     },
     {
       "id": "unit-2-python-programming",
       "num": 2,
       "name": "Python Programming",
-      "blurb": "Build a strong Python foundation: syntax, data, control flow, functions, modules, data structures and the full textbook extension topics."
+      "blurb": "Build a strong Python foundation: syntax, data, control flow, functions, modules, data structures and the full textbook extension topics.",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 2",
+      "examNote": "Reduced: PECTAA excludes OOP (2.8), Advanced Python (2.9) and Testing/Debugging (2.10), and lists selected exercise questions as deleted."
     },
     {
       "id": "unit-3-algorithms-problem-solving",
       "num": 3,
       "name": "Algorithms and Problem Solving",
-      "blurb": "Model problems, design algorithms, compare strategies, search and sort data, and reason about efficiency."
+      "blurb": "Model problems, design algorithms, compare strategies, search and sort data, and reason about efficiency.",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 3",
+      "examNote": "Reduced: PECTAA excludes Complexity Classes (3.3.3) and lists specified exercise questions as deleted."
     },
     {
       "id": "unit-4-computational-structures",
       "num": 4,
       "name": "Computational Structures",
-      "blurb": "Choose and operate the structures computers use to organise data: lists, stacks, queues, trees and graphs."
+      "blurb": "Choose and operate the structures computers use to organise data: lists, stacks, queues, trees and graphs.",
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 4",
+      "examNote": "Included: PECTAA does not list a deleted topic section for Computational Structures in the current Grade 11 ALP."
     },
     {
       "id": "unit-5-data-analytics",
       "num": 5,
       "name": "Data Analytics",
-      "blurb": "Collect, clean, summarise, analyse and communicate data while understanding statistical reasoning and visualisation."
+      "blurb": "Collect, clean, summarise, analyse and communicate data while understanding statistical reasoning and visualisation.",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 5",
+      "examNote": "Reduced: PECTAA excludes Statistical Models (5.3) and Boxplots (5.4.1.5), and lists selected exercise questions as deleted."
     },
     {
       "id": "unit-6-emerging-technologies",
       "num": 6,
       "name": "Emerging Technologies",
-      "blurb": "Understand AI, machine learning, robotics, IoT, cloud computing and blockchain, including their practical and social implications."
+      "blurb": "Understand AI, machine learning, robotics, IoT, cloud computing and blockchain, including their practical and social implications.",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 6",
+      "examNote": "Reduced: PECTAA excludes Blockchain sections 6.4–6.5 and lists specified exercise questions as deleted."
     },
     {
       "id": "unit-7-legal-ethical-computing",
       "num": 7,
       "name": "Legal and Ethical Aspects of Computing System",
-      "blurb": "Use technology responsibly: understand cyber law, intellectual property, privacy, security, ethics and digital inclusion."
+      "blurb": "Use technology responsibly: understand cyber law, intellectual property, privacy, security, ethics and digital inclusion.",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 7",
+      "examNote": "Reduced: PECTAA excludes the Digital Divide section (7.3) and lists specified exercise questions as deleted."
     },
     {
       "id": "unit-8-online-research-literacy",
       "num": 8,
       "name": "Online Research and Digital Literacy",
-      "blurb": "Find information effectively, evaluate credibility, verify claims, cite sources and participate safely in digital spaces."
+      "blurb": "Find information effectively, evaluate credibility, verify claims, cite sources and participate safely in digital spaces.",
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 8",
+      "examNote": "Included: the full Online Research and Digital Literacy unit is retained in the current PECTAA Grade 11 scope."
     },
     {
       "id": "unit-9-entrepreneurship-digital-age",
       "num": 9,
       "name": "Entrepreneurship in Digital Age",
-      "blurb": "Turn problems into opportunities, test ideas, design business models and understand digital products, markets and finance."
+      "blurb": "Turn problems into opportunities, test ideas, design business models and understand digital products, markets and finance.",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Grade 11 Computer Science and Entrepreneurship paper instructions, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "category": "official",
+      "sourceSection": "PECTAA Grade 11 Computer Science and Entrepreneurship, Unit 9",
+      "examNote": "Reduced: PECTAA excludes Financial Concepts (9.5) and lists specified exercise questions as deleted."
     }
   ],
   "topics": {
@@ -148,7 +265,9 @@
       "sourceSection": "Textbook Unit 1, sections 1.1–1.2 — Introduction to Software Development and SDLC",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "soft-methodologies": {
       "id": "soft-methodologies",
@@ -242,7 +361,9 @@
       "sourceSection": "Textbook Unit 1, section 1.3 — Software Development Methodologies",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "soft-planning-qa": {
       "id": "soft-planning-qa",
@@ -336,7 +457,9 @@
       "sourceSection": "Textbook Unit 1, section 1.4 — Project Planning and Management",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "soft-uml": {
       "id": "soft-uml",
@@ -430,7 +553,8 @@
       "sourceSection": "Textbook Unit 1, section 1.5 — Graphical Representation of Software Systems",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 1 topic 1.5 Graphical Representation of Software Systems (textbook pages 9–13) in the 2026–27 Smart Syllabus. It remains available here as supplementary learning."
+      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 1 topic 1.5 Graphical Representation of Software Systems (textbook pages 9–13) in the 2026–27 Smart Syllabus. It remains available here as supplementary learning.",
+      "examSession": "2026-27"
     },
     "soft-patterns-tools": {
       "id": "soft-patterns-tools",
@@ -524,7 +648,9 @@
       "sourceSection": "Textbook Unit 1, sections 1.6–1.8 — Design Patterns, Software Debugging and Testing, and Software Development Tools",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "py-string-formatting": {
       "id": "py-string-formatting",
@@ -643,7 +769,10 @@
       ],
       "sourceSection": "Supplemental Python practice — string methods and f-string formatting",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "fn-scope": {
       "id": "fn-scope",
@@ -761,7 +890,10 @@
       ],
       "sourceSection": "Supplemental Python practice — scope and variable lifetime",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "ds-sets": {
       "id": "ds-sets",
@@ -874,7 +1006,10 @@
       ],
       "sourceSection": "Supplemental Python practice — sets",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "ds-nested": {
       "id": "ds-nested",
@@ -993,7 +1128,10 @@
       ],
       "sourceSection": "Supplemental Python practice — nested data and two-dimensional lists",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "intro-what-python": {
       "id": "intro-what-python",
@@ -1110,7 +1248,9 @@
       "sourceSection": "Textbook Unit 2, sections 2.1–2.1.1 — Introduction and Basic Programming Concepts",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-first-program": {
       "id": "py-first-program",
@@ -1229,7 +1369,9 @@
       "sourceSection": "Textbook Unit 2, section 2.2 — Basic Python Syntax and Structure",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "intro-comments": {
       "id": "intro-comments",
@@ -1348,7 +1490,9 @@
       "sourceSection": "Textbook Unit 2, section 2.2 — Python Comments and Program Structure",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-variables-types": {
       "id": "py-variables-types",
@@ -1467,7 +1611,9 @@
       "sourceSection": "Textbook Unit 2, sections 2.2.1.1–2.2.1.3 — Variables, Naming Rules and Data Types",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-input-output": {
       "id": "py-input-output",
@@ -1587,7 +1733,9 @@
       "sourceSection": "Textbook Unit 2, section 2.2.1.4 — Input and Output Operations",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-casting": {
       "id": "py-casting",
@@ -1707,7 +1855,9 @@
       "sourceSection": "Textbook Unit 2, section 2.2.1.5 — Handling Integer and Float Inputs",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-strings": {
       "id": "py-strings",
@@ -1826,7 +1976,9 @@
       "sourceSection": "Textbook Unit 2, data types and section 2.6.3 — Indexing and Slicing",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-operators": {
       "id": "py-operators",
@@ -1945,7 +2097,9 @@
       "sourceSection": "Textbook Unit 2, sections 2.3.1–2.3.3 and 2.3.5–2.3.6 — Operators, Expressions and Precedence",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-boolean-logic": {
       "id": "py-boolean-logic",
@@ -2064,7 +2218,9 @@
       "sourceSection": "Textbook Unit 2, sections 2.3.2 and 2.3.4 — Comparison and Logical Operators",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-nested-conditions": {
       "id": "py-nested-conditions",
@@ -2184,7 +2340,10 @@
       ],
       "sourceSection": "Supplemental Python practice — nested decision structures",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "py-loop-patterns": {
       "id": "py-loop-patterns",
@@ -2302,7 +2461,10 @@
       ],
       "sourceSection": "Supplemental Python practice — loop patterns and accumulators",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "py-break-continue": {
       "id": "py-break-continue",
@@ -2421,7 +2583,10 @@
       ],
       "sourceSection": "Supplemental Python practice — break, continue and loop control",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "py-conditionals": {
       "id": "py-conditionals",
@@ -2542,7 +2707,9 @@
       "sourceSection": "Textbook Unit 2, sections 2.4.1.1–2.4.1.3 — if, if-else and if-elif-else",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-while-loops": {
       "id": "py-while-loops",
@@ -2663,7 +2830,9 @@
       "sourceSection": "Textbook Unit 2, section 2.4.2.1 — while Loop",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-for-loops": {
       "id": "py-for-loops",
@@ -2782,7 +2951,9 @@
       "sourceSection": "Textbook Unit 2, section 2.4.2.2 — for Loop",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "fn-defining": {
       "id": "fn-defining",
@@ -2902,7 +3073,9 @@
       "sourceSection": "Textbook Unit 2, section 2.5.1.1 — Defining and Invoking Functions",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "fn-parameters": {
       "id": "fn-parameters",
@@ -3021,7 +3194,9 @@
       "sourceSection": "Textbook Unit 2, sections 2.5.1.2–2.5.1.3 — Parameters, Return Values and Default Parameters",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "fn-modules": {
       "id": "fn-modules",
@@ -3140,7 +3315,9 @@
       "sourceSection": "Textbook Unit 2, sections 2.5.2–2.5.3.1 and 2.7 — Libraries, Modules, Packages and Modular Programming",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "ds-dicts": {
       "id": "ds-dicts",
@@ -3259,7 +3436,9 @@
       "sourceSection": "Textbook Unit 2, section 2.6 — Built-in Data Structures (dictionaries)",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "ds-tuples": {
       "id": "ds-tuples",
@@ -3378,7 +3557,9 @@
       "sourceSection": "Textbook Unit 2, section 2.6.2 — Tuples",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "py-oop": {
       "id": "py-oop",
@@ -3472,7 +3653,8 @@
       "sourceSection": "Textbook Unit 2, section 2.8 — Object-Oriented Programming in Python",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning.",
+      "examSession": "2026-27"
     },
     "ex-error-types": {
       "id": "ex-error-types",
@@ -3596,7 +3778,8 @@
       "sourceSection": "Textbook Unit 2, section 2.9.1 — Exception Handling",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning.",
+      "examSession": "2026-27"
     },
     "ex-try-except": {
       "id": "ex-try-except",
@@ -3716,7 +3899,8 @@
       "sourceSection": "Textbook Unit 2, section 2.9.1.1 — Try-Except Blocks",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning.",
+      "examSession": "2026-27"
     },
     "py-advanced-file-handling": {
       "id": "py-advanced-file-handling",
@@ -3810,7 +3994,8 @@
       "sourceSection": "Textbook Unit 2, sections 2.9.1.4–2.9.1.6 — File Handling",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning.",
+      "examSession": "2026-27"
     },
     "py-testing-debugging": {
       "id": "py-testing-debugging",
@@ -3904,7 +4089,8 @@
       "sourceSection": "Textbook Unit 2, section 2.10.1 — Testing and Debugging",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning.",
+      "examSession": "2026-27"
     },
     "ex-debugging": {
       "id": "ex-debugging",
@@ -4024,7 +4210,8 @@
       "sourceSection": "Textbook Unit 2, sections 2.10.1.2–2.10.1.3 — Debugging and Common Debugging Techniques",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained in Nerdlyy for deeper practical learning.",
+      "examSession": "2026-27"
     },
     "algo-recursion": {
       "id": "algo-recursion",
@@ -4143,7 +4330,10 @@
       ],
       "sourceSection": "Supplemental algorithms practice — recursion",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "algo-foundations": {
       "id": "algo-foundations",
@@ -4237,7 +4427,9 @@
       "sourceSection": "Textbook Unit 3, section 3.1 — Computational Problems and Problem Formulation",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "algo-generate-test": {
       "id": "algo-generate-test",
@@ -4331,7 +4523,9 @@
       "sourceSection": "Textbook Unit 3, section 3.2.1 — Generate-and-Test Method",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "algo-solvability": {
       "id": "algo-solvability",
@@ -4431,7 +4625,9 @@
       "sourceSection": "Textbook Unit 3, sections 3.3.1–3.3.2 — Solvable/Unsolvable and Tractable/Intractable Problems",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "algo-complexity-classes": {
       "id": "algo-complexity-classes",
@@ -4525,7 +4721,8 @@
       "sourceSection": "Textbook Unit 3, section 3.3.3 — Complexity Classes P, NP, NP-hard and NP-complete",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 3 section 3.3.3 Complexity Classes (P, NP, NP-hard and NP-complete; textbook pages 45–46) in the 2026–27 Smart Syllabus."
+      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 3 section 3.3.3 Complexity Classes (P, NP, NP-hard and NP-complete; textbook pages 45–46) in the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27"
     },
     "algo-efficiency": {
       "id": "algo-efficiency",
@@ -4645,7 +4842,9 @@
       "sourceSection": "Textbook Unit 3, sections 3.4.1–3.4.2 — Time and Space Complexity",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "algo-design": {
       "id": "algo-design",
@@ -4741,7 +4940,9 @@
       "sourceSection": "Textbook Unit 3, sections 3.5.1–3.5.4 — Algorithm Design Techniques",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "algo-sorting": {
       "id": "algo-sorting",
@@ -4861,7 +5062,9 @@
       "sourceSection": "Textbook Unit 3, section 3.6.1 — Sorting Algorithms",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "algo-searching": {
       "id": "algo-searching",
@@ -4981,7 +5184,9 @@
       "sourceSection": "Textbook Unit 3, section 3.6.2 — Search Algorithms",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "algo-graph": {
       "id": "algo-graph",
@@ -5080,7 +5285,9 @@
       "sourceSection": "Textbook Unit 3, section 3.6.3 — Graph Algorithms: BFS and DFS",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "ds-lists": {
       "id": "ds-lists",
@@ -5200,7 +5407,9 @@
       "sourceSection": "Textbook Unit 4, section 4.1.1 — Lists",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "ds-stacks": {
       "id": "ds-stacks",
@@ -5294,7 +5503,9 @@
       "sourceSection": "Textbook Unit 4, section 4.1.2 — Stacks",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "ds-queues": {
       "id": "ds-queues",
@@ -5388,7 +5599,9 @@
       "sourceSection": "Textbook Unit 4, section 4.1.3 — Queues",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "ds-trees": {
       "id": "ds-trees",
@@ -5482,7 +5695,9 @@
       "sourceSection": "Textbook Unit 4, section 4.1.4 — Trees",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "ds-graphs": {
       "id": "ds-graphs",
@@ -5576,7 +5791,9 @@
       "sourceSection": "Textbook Unit 4, section 4.1.5 — Graphs",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "da-records": {
       "id": "da-records",
@@ -5695,7 +5912,10 @@
       ],
       "sourceSection": "Supplemental data-literacy practice — records and structured tabular data",
       "examYear": 2027,
-      "supplemental": true
+      "supplemental": true,
+      "examSession": "2026-27",
+      "examStatus": "optional",
+      "examNote": "Nerdlyy enrichment content retained for learning; it is not presented as a numbered PECTAA Grade 11 exam topic."
     },
     "da-statistics": {
       "id": "da-statistics",
@@ -5836,7 +6056,9 @@
       "sourceSection": "Textbook Unit 5, sections 5.1.1–5.1.3 — Mean, Median, Mode, Variance, Standard Deviation and Probability",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "da-data-preparation": {
       "id": "da-data-preparation",
@@ -5955,7 +6177,9 @@
       "sourceSection": "Textbook Unit 5, sections 5.2.1–5.2.3 — Data Collection Methods, Data Preparation, Cleaning and Transformation",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "da-statistical-models": {
       "id": "da-statistical-models",
@@ -6049,7 +6273,8 @@
       "sourceSection": "Textbook Unit 5, section 5.3 — Building Statistical Models",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained for wider learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained for wider learning.",
+      "examSession": "2026-27"
     },
     "da-visualization": {
       "id": "da-visualization",
@@ -6143,7 +6368,9 @@
       "sourceSection": "Textbook Unit 5, sections 5.4.1.1–5.4.1.4 — Bar Charts, Line Graphs, Histograms and Scatterplots",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "da-boxplots": {
       "id": "da-boxplots",
@@ -6237,7 +6464,8 @@
       "sourceSection": "Textbook Unit 5, section 5.4.1.5 — Boxplots",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained for wider learning."
+      "examNote": "Excluded from the PECTAA Grade 11 Annual Examination 2027 under the 2026–27 Smart Syllabus. Retained for wider learning.",
+      "examSession": "2026-27"
     },
     "da-reporting": {
       "id": "da-reporting",
@@ -6358,7 +6586,9 @@
       "sourceSection": "Textbook Unit 5, section 5.4.2 — Visualizing Descriptive Statistics",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme."
+      "examNote": "Included in the 2027 Grade 11 Annual Examination scope, subject to the official PECTAA paper scheme.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "emerging-technologies": {
       "id": "emerging-technologies",
@@ -6479,7 +6709,9 @@
       "sourceSection": "Textbook Unit 6, sections 6.1–6.3 — Emerging Technologies and Cloud Computing",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "emerging-blockchain": {
       "id": "emerging-blockchain",
@@ -6593,7 +6825,8 @@
       "sourceSection": "Textbook Unit 6, sections 6.4–6.5 — Blockchain Technology",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 6 topics 6.4 Introduction to Blockchain Technology and 6.5 Applications and Implications of Blockchain (textbook pages 92–97) in the 2026–27 Smart Syllabus."
+      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 6 topics 6.4 Introduction to Blockchain Technology and 6.5 Applications and Implications of Blockchain (textbook pages 92–97) in the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27"
     },
     "digital-laws-ip": {
       "id": "digital-laws-ip",
@@ -6706,7 +6939,9 @@
       "sourceSection": "Textbook Unit 7, section 7.1 — Understanding Terms of Use",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "data-privacy-security": {
       "id": "data-privacy-security",
@@ -6819,7 +7054,9 @@
       "sourceSection": "Textbook Unit 7, section 7.2 — Privacy and Security Threats",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "digital-divide": {
       "id": "digital-divide",
@@ -6913,7 +7150,8 @@
       "sourceSection": "Textbook Unit 7, section 7.3 — The Digital Divide and Its Impacts",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 7 topic 7.3 The Digital Divide and its Impacts (textbook pages 106–108) in the 2026–27 Smart Syllabus."
+      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 7 topic 7.3 The Digital Divide and its Impacts (textbook pages 106–108) in the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27"
     },
     "digital-impact-society": {
       "id": "digital-impact-society",
@@ -7008,7 +7246,9 @@
       "sourceSection": "Textbook Unit 7, section 7.4 — Computing’s Impact on Individuals and Society",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "digital-citizenship-ethics": {
       "id": "digital-citizenship-ethics",
@@ -7104,7 +7344,9 @@
       "sourceSection": "Textbook Unit 7, section 7.5 — Digital Citizenship and Ethical Considerations",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "research-search": {
       "id": "research-search",
@@ -7212,7 +7454,9 @@
       "sourceSection": "Textbook Unit 8, section 8.1 — Online Research and Digital Literacy",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "source-evaluation": {
       "id": "source-evaluation",
@@ -7316,7 +7560,9 @@
       "sourceSection": "Textbook Unit 8, section 8.2 — Advanced Search and Digital Resources",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "research-citation-digital-citizenship": {
       "id": "research-citation-digital-citizenship",
@@ -7432,7 +7678,9 @@
       "sourceSection": "Textbook Unit 8, sections 8.3–8.4 — Research Ethics and Intellectual Property",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "important"
     },
     "entrepreneurship-ideation": {
       "id": "entrepreneurship-ideation",
@@ -7537,7 +7785,9 @@
       "sourceSection": "Textbook Unit 9, section 9.1 — Design Thinking and Business Solutions",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "entrepreneurship-business-model": {
       "id": "entrepreneurship-business-model",
@@ -7641,7 +7891,9 @@
       "sourceSection": "Textbook Unit 9, section 9.2 — Creating a Business Plan",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "entrepreneurship-digital-business": {
       "id": "entrepreneurship-digital-business",
@@ -7750,7 +8002,9 @@
       "sourceSection": "Textbook Unit 9, sections 9.3–9.4 — Market Insights, Business Pitch, Marketing and Sales",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     },
     "entrepreneurship-finance": {
       "id": "entrepreneurship-finance",
@@ -7844,7 +8098,8 @@
       "sourceSection": "Textbook Unit 9, section 9.5 — Financial Concepts for Business",
       "examYear": 2027,
       "examStatus": "excluded",
-      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 9 topic 9.5 Financial Concepts for Business (textbook pages 133–135) in the 2026–27 Smart Syllabus. This lesson remains available for practical financial literacy."
+      "examNote": "Excluded from the 2027 Grade 11 Annual Examination: PECTAA lists Unit 9 topic 9.5 Financial Concepts for Business (textbook pages 133–135) in the 2026–27 Smart Syllabus. This lesson remains available for practical financial literacy.",
+      "examSession": "2026-27"
     },
     "entrepreneurship-communication-innovation": {
       "id": "entrepreneurship-communication-innovation",
@@ -7944,19 +8199,35 @@
       "sourceSection": "Textbook Unit 9, sections 9.6–9.8 — Communication, Storytelling, Collaboration and Innovation",
       "examYear": 2027,
       "examStatus": "included",
-      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus."
+      "examNote": "Included in the PECTAA Grade 11 Annual Examination 2027 scope under the 2026–27 Smart Syllabus.",
+      "examSession": "2026-27",
+      "importance": "high-priority"
     }
   },
   "syllabus": {
     "authority": "Punjab Education, Curriculum, Training and Assessment Authority (PECTAA)",
+    "jurisdiction": "Punjab, Pakistan",
+    "board": "BISE Punjab boards",
+    "grade": 11,
+    "academicSession": "2026-27",
+    "examination": "BISE Annual Examination 2027",
+    "textbookSession": "2025-26",
+    "verifiedDate": "2026-12-04",
+    "notificationNumber": "PECTAA/C&C Unit/2026/1239",
+    "notificationDate": "2026-11-06",
+    "officialSource": {
+      "title": "PECTAA Smart Syllabus / ALP, Pairing Schemes and Model Papers for Grade 11",
+      "url": "https://pectaa.edu.pk/wp-content/uploads/2026/11/ALP-Notification-Grade-11.pdf",
+      "published": "2026-11-06"
+    },
+    "statusDefinitions": {
+      "included": "Listed for the current examination syllabus; no topic-level deletion is recorded here.",
+      "reduced": "The topic remains part of the course, but the official ALP removes specified sub-sections, examples or exercise questions.",
+      "excluded": "The referenced topic or unit is explicitly excluded from the 2027 annual examination.",
+      "optional": "Retained by Nerdlyy as additional learning; not claimed as compulsory 2027 examination content.",
+      "prerequisite": "Foundational knowledge used to support an included topic; not presented as a separate assessed unit unless the official source says so."
+    },
     "subject": "Computer Science and Entrepreneurship",
-    "class": "Grade 11 / HSSC Part I",
-    "textbookSession": "2025–26",
-    "smartSyllabusSession": "2026–27",
-    "boardExamYear": 2027,
-    "units": 9,
-    "sourceUrl": "https://pectaa.edu.pk/curriculum-compliance/",
-    "smartSyllabusUrl": "https://pectaa.edu.pk/wp-content/uploads/2026/11/ALP-Notification-Grade-11.pdf",
-    "scopeNote": "The learning library follows the nine-unit PECTAA Class XI textbook. Lessons marked excluded remain available for learning but are excluded from the 2027 Annual Examination under PECTAA Smart Syllabus 2026–27. Excluded textbook exercise MCQs, short questions and long questions are separate from the topic-level lesson labels and must be checked against the official notification."
+    "sourceDetail": "PECTAA Grade 11 Computer Science & Entrepreneurship ALP and paper instructions, 06.11.2026."
   }
 }

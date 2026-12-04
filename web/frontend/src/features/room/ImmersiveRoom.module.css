@@ -17,47 +17,6 @@
   contain: strict;
 }
 
-/* Fake classroom lighting. The room GLB keeps its authored emissive materials and
-   fixed environment map; this layer does not add lights, shadows, or a render loop.
-   It is a static screen-space shade pass (multiply) plus a single glow pass (screen),
-   so the whole classroom reads as lit from its ceiling fixtures at two composited
-   layers. Camera changes only reveal a slightly different framing, not a different
-   lighting setup. */
-.lightingShade {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  background:
-    radial-gradient(ellipse 72% 62% at 47% 43%, rgba(27, 45, 70, .04) 0%, rgba(17, 34, 56, .30) 100%),
-    linear-gradient(180deg, rgba(35, 58, 86, .26) 0%, rgba(19, 37, 60, .12) 32%, rgba(19, 37, 60, .12) 74%, rgba(12, 25, 44, .30) 100%),
-    linear-gradient(90deg, rgba(31, 52, 79, .22) 0%, transparent 19%, transparent 80%, rgba(31, 52, 79, .26) 100%);
-}
-
-.lightingGlow {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background:
-    /* Ceiling fixture bloom: centre run plus the two side coves. */
-    radial-gradient(ellipse 22% 7% at 46% 0%, rgba(255, 255, 255, .90) 0%, rgba(206, 232, 255, .28) 45%, transparent 74%),
-    radial-gradient(ellipse 14% 7% at 12.5% 3.5%, rgba(220, 240, 255, .40) 0%, transparent 72%),
-    radial-gradient(ellipse 16% 7% at 88% 3%, rgba(220, 240, 255, .36) 0%, transparent 72%),
-    /* Light spill from the ceiling onto the upper walls. */
-    radial-gradient(ellipse 30% 32% at 46% 15%, rgba(180, 220, 255, .16) 0%, transparent 78%),
-    radial-gradient(ellipse 20% 28% at 10% 38%, rgba(150, 200, 245, .14) 0%, transparent 78%),
-    radial-gradient(ellipse 18% 24% at 82% 36%, rgba(140, 190, 240, .10) 0%, transparent 78%),
-    /* Cool bounce from the board + window. */
-    radial-gradient(ellipse 31% 24% at 47% 46%, rgba(92, 150, 255, .22) 0%, transparent 78%),
-    radial-gradient(ellipse 12% 14% at 8% 15%, rgba(170, 215, 255, .16) 0%, transparent 75%),
-    /* Warm pools on the floor and the Teacher stage. */
-    radial-gradient(ellipse 44% 16% at 56% 87%, rgba(255, 246, 228, .28) 0%, transparent 78%),
-    radial-gradient(ellipse 20% 12% at 70% 79%, rgba(255, 150, 100, .20) 0%, transparent 74%);
-}
-
 /* —— Top chrome —— */
 .identity {
   position: absolute;
@@ -1695,14 +1654,6 @@
   -webkit-backdrop-filter: none;
 }
 
-.room[data-performance-tier='efficient'] .lightingShade {
-  opacity: .92;
-}
-
-.room[data-performance-tier='efficient'] .lightingGlow {
-  opacity: .8;
-}
-
 .room[data-performance-tier='efficient'] :is(.liveDot, .micListening) {
   animation: none;
 }
@@ -1710,15 +1661,6 @@
 .room[data-performance-tier='minimal'] :is(.identity, .povBar, .zoomBar, .lesson, .boardPager, .composer) {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-}
-
-/* One static shade pass is enough on the lowest tier; skip the glow pass. */
-.room[data-performance-tier='minimal'] .lightingShade {
-  opacity: .72;
-}
-
-.room[data-performance-tier='minimal'] .lightingGlow {
-  display: none;
 }
 
 .room[data-performance-tier='minimal'] :is(.liveDot, .micListening) {
@@ -1775,27 +1717,6 @@
   color-scheme: light;
   background: #f7f5f0;
   color: #20334c;
-}
-
-:global(html:not([data-theme='dark'])) .room .lightingShade {
-  background:
-    radial-gradient(ellipse 72% 62% at 47% 43%, rgba(94, 108, 124, .02) 0%, rgba(68, 86, 108, .13) 100%),
-    linear-gradient(180deg, rgba(92, 108, 128, .12) 0%, rgba(92, 108, 128, .04) 34%, rgba(92, 108, 128, .04) 76%, rgba(66, 86, 110, .14) 100%),
-    linear-gradient(90deg, rgba(92, 108, 128, .09) 0%, transparent 20%, transparent 82%, rgba(92, 108, 128, .11) 100%);
-}
-
-:global(html:not([data-theme='dark'])) .room .lightingGlow {
-  background:
-    radial-gradient(ellipse 22% 7% at 46% 0%, rgba(255, 255, 255, .9) 0%, rgba(255, 244, 224, .3) 45%, transparent 74%),
-    radial-gradient(ellipse 14% 7% at 12.5% 3.5%, rgba(255, 248, 236, .45) 0%, transparent 72%),
-    radial-gradient(ellipse 16% 7% at 88% 3%, rgba(255, 248, 236, .4) 0%, transparent 72%),
-    radial-gradient(ellipse 30% 32% at 46% 15%, rgba(255, 241, 218, .16) 0%, transparent 78%),
-    radial-gradient(ellipse 20% 28% at 10% 38%, rgba(255, 238, 216, .12) 0%, transparent 78%),
-    radial-gradient(ellipse 18% 24% at 82% 36%, rgba(255, 235, 214, .1) 0%, transparent 78%),
-    radial-gradient(ellipse 31% 24% at 47% 46%, rgba(141, 181, 244, .14) 0%, transparent 78%),
-    radial-gradient(ellipse 12% 14% at 8% 15%, rgba(220, 238, 255, .18) 0%, transparent 75%),
-    radial-gradient(ellipse 44% 16% at 56% 87%, rgba(255, 227, 190, .26) 0%, transparent 78%),
-    radial-gradient(ellipse 20% 12% at 70% 79%, rgba(255, 150, 100, .14) 0%, transparent 74%);
 }
 
 :global(html:not([data-theme='dark'])) .room .identity {
@@ -2721,3 +2642,272 @@
 
 .classroomSettingsButton{margin-left:.05rem}
 .classroomSettingsButton:hover{color:#fff}
+
+
+/* Quiet, topic-aware links below Teacher's composer. */
+
+.resourceRecommendations {
+  display: grid;
+  gap: 0.42rem;
+  margin-top: 0.58rem;
+  padding: 0.55rem 0.62rem;
+  border: 1px solid rgba(157, 185, 222, 0.2);
+  border-radius: 0.72rem;
+  background: rgba(5, 16, 31, 0.58);
+  color: #f4f7fc;
+}
+
+.resourceRecommendationHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #a9c7f5;
+  font-size: 0.61rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.resourceRecommendationList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.resourceRecommendationLink {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.48rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid rgba(188, 208, 236, 0.12);
+  border-radius: 0.55rem;
+  color: #f5f8fd;
+  background: rgba(255, 255, 255, 0.055);
+  text-decoration: none;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.resourceRecommendationLink:hover {
+  border-color: rgba(145, 190, 250, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.resourceRecommendationIcon {
+  display: grid;
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 0.45rem;
+  color: #b8d5ff;
+  background: rgba(103, 151, 221, 0.16);
+}
+
+.resourceRecommendationCopy {
+  display: grid;
+  min-width: 0;
+  gap: 0.08rem;
+}
+
+.resourceRecommendationCopy small {
+  overflow: hidden;
+  color: #a9bfdc;
+  font-size: 0.56rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resourceRecommendationCopy strong {
+  overflow: hidden;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resourceRecommendationArrow {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #9dbbe4;
+}
+
+.resourceRecommendationLoading {
+  color: #bdcbe0;
+  font-size: 0.68rem;
+}
+
+@media (max-width: 560px) {
+  .resourceRecommendationList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resourceRecommendationLink {
+    transition: none;
+  }
+}
+
+
+/* Minimal Nerdlyy chat controls only.
+   These selectors are scoped to the Ask Teacher panel; POV/camera/zoom controls
+   and the classroom scene are intentionally not affected. Theme tokens follow
+   html[data-theme] and the user's existing Nerdlyy appearance preference. */
+.lesson .modeButton,
+:global(html[data-theme]) .lesson .modeButton {
+  min-height: 2.45rem;
+  padding: 0.38rem 0.52rem;
+  gap: 0.38rem;
+  border: 1px solid transparent !important;
+  border-radius: 0.55rem;
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  transform: none;
+  transition:
+    background-color var(--duration-fast, 180ms) ease,
+    border-color var(--duration-fast, 180ms) ease,
+    color var(--duration-fast, 180ms) ease;
+}
+
+.lesson .modeButton:hover:not(.modeActive):not(:disabled),
+:global(html[data-theme]) .lesson .modeButton:hover:not(.modeActive):not(:disabled) {
+  border-color: var(--color-border) !important;
+  background: var(--surface-glass) !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+.lesson .modeActive,
+.lesson .modeActive:hover,
+:global(html[data-theme]) .lesson .modeActive,
+:global(html[data-theme]) .lesson .modeActive:hover {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-blue-pale) !important;
+  color: var(--color-text) !important;
+  box-shadow: inset 0 -2px 0 var(--brand-blue) !important;
+}
+
+.lesson .modeIcon,
+:global(html[data-theme]) .lesson .modeIcon {
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent !important;
+  color: var(--color-text-muted) !important;
+  box-shadow: none !important;
+}
+
+.lesson .modeActive .modeIcon,
+:global(html[data-theme]) .lesson .modeActive .modeIcon {
+  background: transparent !important;
+  color: var(--color-blue) !important;
+}
+
+.lesson .modeCopy strong,
+:global(html[data-theme]) .lesson .modeCopy strong {
+  color: inherit;
+  font-size: 0.64rem;
+  font-weight: 680;
+}
+
+.lesson .modeCopy small,
+.lesson .modeActive .modeCopy small,
+:global(html[data-theme]) .lesson .modeCopy small,
+:global(html[data-theme]) .lesson .modeActive .modeCopy small {
+  color: var(--color-text-muted) !important;
+  font-size: 0.54rem;
+  font-weight: 500;
+}
+
+.lesson .micButton,
+.lesson .headerVoiceControl,
+:global(html[data-theme]) .lesson .micButton,
+:global(html[data-theme]) .lesson .headerVoiceControl {
+  min-height: 1.95rem;
+  padding: 0.32rem 0.58rem;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 0.52rem;
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+  box-shadow: none !important;
+  font-size: 0.63rem;
+  font-weight: 620;
+  transition:
+    background-color var(--duration-fast, 180ms) ease,
+    border-color var(--duration-fast, 180ms) ease,
+    color var(--duration-fast, 180ms) ease;
+}
+
+.lesson .micButton:hover:not(:disabled):not([aria-disabled='true']),
+.lesson .headerVoiceControl:hover:not(:disabled),
+:global(html[data-theme]) .lesson .micButton:hover:not(:disabled):not([aria-disabled='true']),
+:global(html[data-theme]) .lesson .headerVoiceControl:hover:not(:disabled) {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-blue-pale) !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+}
+
+.lesson .sendButton,
+:global(html[data-theme]) .lesson .sendButton {
+  width: 2.15rem;
+  height: 2.15rem;
+  min-height: 2.15rem;
+  border: 1px solid transparent !important;
+  border-radius: 0.62rem;
+  background: var(--brand-blue) !important;
+  color: var(--color-navy-deep) !important;
+  box-shadow: none !important;
+  transition:
+    background-color var(--duration-fast, 180ms) ease,
+    border-color var(--duration-fast, 180ms) ease,
+    color var(--duration-fast, 180ms) ease;
+}
+
+.lesson .sendButton:hover:not(:disabled):not([aria-disabled='true']),
+:global(html[data-theme]) .lesson .sendButton:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--color-border-blue, var(--color-border-strong)) !important;
+  background: color-mix(in srgb, var(--brand-blue) 88%, white) !important;
+  color: var(--color-navy-deep) !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+.lesson .sendButton:disabled,
+.lesson .sendButton[aria-disabled='true'],
+:global(html[data-theme]) .lesson .sendButton:disabled,
+:global(html[data-theme]) .lesson .sendButton[aria-disabled='true'] {
+  border-color: var(--color-border) !important;
+  background: var(--surface-glass) !important;
+  color: var(--color-text-muted) !important;
+  box-shadow: none !important;
+  opacity: 0.72;
+}
+
+.lesson .modeButton:focus-visible,
+.lesson .micButton:focus-visible,
+.lesson .headerVoiceControl:focus-visible,
+.lesson .sendButton:focus-visible,
+:global(html[data-theme]) .lesson .modeButton:focus-visible,
+:global(html[data-theme]) .lesson .micButton:focus-visible,
+:global(html[data-theme]) .lesson .headerVoiceControl:focus-visible,
+:global(html[data-theme]) .lesson .sendButton:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson .modeButton,
+  .lesson .micButton,
+  .lesson .headerVoiceControl,
+  .lesson .sendButton {
+    transition: none;
+  }
+}

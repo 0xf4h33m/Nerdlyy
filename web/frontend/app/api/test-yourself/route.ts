@@ -61,6 +61,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid test configuration.' }, { status: 400 });
   }
   const mode = cleanText(body.mode, 20);
+  const challengeId = cleanText(body.challengeId, 80);
   const count = Number(body.count);
   const durationMinutes = Number(body.durationMinutes);
   const subjectId = cleanText(body.subjectId, 80);
@@ -72,8 +73,34 @@ export async function POST(request: NextRequest) {
   }
 
   let snapshot: Record<string, unknown>[];
+  if (challengeId) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(challengeId)
+      || !['verified', 'quick'].includes(mode) || !subjectId) {
+      return NextResponse.json({ error: 'Friend challenges require a verified or quick test from the invited catalog subject.' }, { status: 400 });
+    }
+    const [{ data: challenge, error: challengeError }, { data: catalogSubject, error: subjectError }] = await Promise.all([
+      auth.supabase.from('nerdlyy_friend_challenges').select('id,creator_id,invitee_id,subject_slug,topic_id,status,deadline_at')
+        .eq('id', challengeId).eq('status', 'accepted').maybeSingle(),
+      auth.supabase.from('nerdlyy_test_subjects').select('slug').eq('id', subjectId).maybeSingle(),
+    ]);
+    if (challengeError || subjectError) return NextResponse.json({ error: 'The challenge could not be verified.' }, { status: 503 });
+    if (!challenge || (challenge.creator_id !== auth.user.id && challenge.invitee_id !== auth.user.id)
+      || new Date(challenge.deadline_at).getTime() <= Date.now()) {
+      return NextResponse.json({ error: 'This challenge is no longer active for your account.' }, { status: 403 });
+    }
+    if (!catalogSubject || catalogSubject.slug !== challenge.subject_slug
+      || (challenge.topic_id && challenge.topic_id !== cleanText(body.topicId, 80))) {
+      return NextResponse.json({ error: 'Choose the subject and topic assigned to this friend challenge.' }, { status: 400 });
+    }
+    const { data: priorAttempt, error: attemptError } = await auth.supabase.from('nerdlyy_friend_challenge_attempts')
+      .select('test_session_id').eq('challenge_id', challengeId).eq('user_id', auth.user.id).maybeSingle();
+    if (attemptError) return NextResponse.json({ error: 'Your challenge attempt status could not be checked.' }, { status: 503 });
+    if (priorAttempt) return NextResponse.json({ error: 'You have already submitted your one counted attempt for this challenge.' }, { status: 409 });
+  }
+
   const config = {
     mode, subjectId: subjectId || null,
+    ...(challengeId ? { challengeId } : {}),
     subjectName: cleanText(body.subjectName, 100) || 'Custom subject',
     chapterId: cleanText(body.chapterId, 80),
     topicId: cleanText(body.topicId, 80),

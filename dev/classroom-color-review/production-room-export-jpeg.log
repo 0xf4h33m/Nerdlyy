@@ -1,0 +1,210 @@
+00:00.507  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room.blend"
+/home/kali/Nerdlyy/assets/3d/room/scripts/export_room_runtime.py:61: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not material.use_nodes or not material.node_tree:
+INFO Draco is available, use library at /home/kali/apps/blender-5.2.3-linux-x64/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /home/kali/apps/blender-5.2.3-linux-x64/lib/libbf_intern_meshopt_bridge.so
+19:14:35 | INFO: Starting glTF 2.0 export
+19:14:35 | INFO: Extracting primitive: BOARD_ACCENT_ORANGE
+19:14:35 | INFO: Primitives created: 1
+19:14:35 | INFO: Extracting primitive: BOARD_BEZEL
+19:14:35 | INFO: Primitives created: 1
+19:14:35 | INFO: Extracting primitive: BOARD_INNER_RECESS
+19:14:35 | INFO: Primitives created: 1
+19:14:35 | INFO: Extracting primitive: BOARD_SCREEN_SURFACE
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: BOARD_STATUS_LED
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_COFFER_RIBS
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_ENTRY_FASCIA
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_LIGHT_HOUSING
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_LIGHT_STRIPS
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_PERIMETER_COVE
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_PERIMETER_TRIM
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_SLAB
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: CEILING_VENT_GRILLE
+19:14:36 | INFO: Primitives created: 1
+19:14:36 | INFO: Extracting primitive: DECOR_TOTEM
+19:14:37 | INFO: Primitives created: 4
+19:14:37 | INFO: Extracting primitive: FLOOR_ENTRY_NOSING
+19:14:37 | INFO: Primitives created: 1
+19:14:37 | INFO: Extracting primitive: FLOOR_PANEL_SEAMS
+19:14:37 | INFO: Primitives created: 1
+19:14:37 | INFO: Extracting primitive: FLOOR_PERIMETER_TRIM
+19:14:37 | INFO: Primitives created: 1
+19:14:37 | INFO: Extracting primitive: FLOOR_SERVICE_CHANNEL
+19:14:37 | INFO: Primitives created: 1
+19:14:37 | INFO: Extracting primitive: FLOOR_SLAB
+19:14:37 | INFO: Primitives created: 1
+19:14:37 | INFO: Extracting primitive: HOLO_TABLE_BASE
+19:14:38 | INFO: Primitives created: 4
+19:14:38 | INFO: Extracting primitive: HOLO_TABLE_BEZEL
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: HOLO_TABLE_EMISSION
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: HOLO_TABLE_INNER_RING
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: HOLO_TABLE_OUTER_RING
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: HOLO_TABLE_SCREEN
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_ACCENT_CHANNEL
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_BASEBOARD
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_JAMB
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_LED_STRIP
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_PANEL_BANK_LOWER
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_PANEL_BANK_UPPER
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_REVEAL
+19:14:38 | INFO: Primitives created: 1
+19:14:38 | INFO: Extracting primitive: LEFT_WALL_SHELL
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: LEFT_WALL_TOP_TRIM
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: NERDLLY_LOGO_MOUNT_BAR
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: NERDLLY_WALL_LOGO
+19:14:39 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: NOVA_STAGE_RING_NAVY
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: NOVA_STAGE_RING_ORANGE
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: NOVA_STAGE_SURFACE
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: REAR_WALL_ACCENT_ORANGE
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: REAR_WALL_BASEBOARD
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: REAR_WALL_BAY_TRIM
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: REAR_WALL_GROOVE_BANK
+19:14:39 | INFO: Primitives created: 1
+19:14:39 | INFO: Extracting primitive: REAR_WALL_SHELL
+19:14:40 | INFO: Primitives created: 2
+19:14:40 | INFO: Extracting primitive: REAR_WALL_TOP_ACCENT
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_BASEBOARD
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_DIVIDER
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_FLUTE_BANK
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_JAMB
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_LED_STRIP
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_ORANGE_LINE
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_PANEL_BANK_LOWER
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_PANEL_BANK_UPPER
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_RECESS_BACK
+19:14:40 | INFO: Primitives created: 1
+19:14:40 | INFO: Extracting primitive: RIGHT_WALL_SHELL
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: RIGHT_WALL_TOP_TRIM
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: ROOM_CORNER_PLANT_LEFT_FOLIAGE_MESH.001
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: ROOM_CORNER_PLANT_LEFT_ORANGE_COLLAR_MESH.001
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: ROOM_CORNER_PLANT_LEFT_POT_MESH.001
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: ROOM_CORNER_PLANT_RIGHT_FOLIAGE_MESH.001
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: ROOM_CORNER_PLANT_RIGHT_ORANGE_COLLAR_MESH.001
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: ROOM_CORNER_PLANT_RIGHT_POT_MESH.001
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Extracting primitive: ROOM_WAVE_LED_CURVE_DATA
+19:14:41 | INFO: Primitives created: 1
+19:14:41 | INFO: Finished glTF 2.0 export in 5.804988861083984 s
+
+[NERDLLY_ROOM_EXPORT] {
+  "source_blend": "/home/kali/Nerdlyy/assets/3d/room/room.blend",
+  "destination": "/home/kali/Nerdlyy/web/frontend/public/generated/room-v3.glb",
+  "bytes": 9844388,
+  "sha256": "9c28c375d4bbff8af4728e290aa0d3ad7fd5b032a47138db56a02b5782ebf203",
+  "nodes": 68,
+  "meshes": 63,
+  "materials": 56,
+  "baked_materials": 42,
+  "base_color_textures": 42,
+  "roughness_textures": 42,
+  "normal_textures": 42,
+  "images": 128,
+  "image_mime_types": [
+    "image/jpeg",
+    "image/png"
+  ],
+  "baked_pbr_map_mime_types": [
+    "image/jpeg"
+  ],
+  "textures": 128,
+  "animations": 0,
+  "room_meshes": 63,
+  "teacher_meshes_excluded": 74,
+  "teacher_kept_separate": true,
+  "gltf_lights": [
+    {
+      "name": "LIGHT_TABLE_DOWN",
+      "type": "spot",
+      "intensity": 298.9327718623524
+    },
+    {
+      "name": "WEB_BOARD_WASH",
+      "type": "spot",
+      "intensity": 108.70282613176452
+    },
+    {
+      "name": "WEB_CEILING_KEY",
+      "type": "spot",
+      "intensity": 271.7570653294113
+    },
+    {
+      "name": "WEB_LEFT_WALL_FILL",
+      "type": "spot",
+      "intensity": 67.93926633235283
+    },
+    {
+      "name": "WEB_TEACHER_FILL",
+      "type": "spot",
+      "intensity": 108.70282613176452
+    }
+  ],
+  "color_management_look": "AgX - Medium Low Contrast",
+  "logo_transform": {
+    "location": [
+      0.027262385934591293,
+      -2.7154383659362793,
+      1.2044878005981445
+    ],
+    "rotation": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "scale": [
+      0.9666666984558105,
+      1.3664000034332275,
+      0.769838273525238
+    ]
+  },
+  "validation": "passed"
+}
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

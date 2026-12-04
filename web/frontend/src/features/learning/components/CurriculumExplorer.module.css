@@ -148,6 +148,8 @@
 }
 .sidebarHead span:last-child { color: var(--color-text-muted); }
 .moduleList { display: grid; gap: 0.25rem; padding: 0.55rem; }
+.moduleGroup { display: grid; gap: 0.25rem; }
+.moduleGroupHeading { margin: 0.65rem 0.35rem 0.2rem; color: var(--color-text-muted); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.45; }
 .moduleButton, .moduleActive {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) 1rem;
@@ -167,6 +169,12 @@
   background: linear-gradient(110deg, rgba(238, 245, 255, 0.95), rgba(255, 240, 236, 0.55));
   color: var(--color-navy);
 }
+.moduleExamStatus { display: inline-flex; width: fit-content; padding: .13rem .36rem; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-muted); font-size: .58rem; font-weight: 800; line-height: 1.25; text-transform: uppercase; letter-spacing: .04em; }
+.moduleExamStatus[data-status='included'] { border-color: rgba(35,136,110,.25); background: #eff8f4; color: #17694f; }
+.moduleExamStatus[data-status='reduced'] { border-color: rgba(180,130,47,.28); background: #fff8e9; color: #805c1e; }
+.moduleExamStatus[data-status='excluded'] { border-color: rgba(184,104,61,.28); background: #fff4ee; color: #914a2c; }
+.moduleExamStatus[data-status='optional'], .moduleExamStatus[data-status='prerequisite'] { border-color: rgba(74,117,163,.28); background: #f0f5fa; color: #355a7d; }
+:global(:root[data-theme='dark']) .moduleExamStatus { border-color: #344a63; background: #17283d; color: #b8cde3; }
 .moduleNumber {
   display: grid;
   place-items: center;
@@ -208,12 +216,38 @@
 .search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-navy); font-size: var(--text-sm); }
 .topicToolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.7rem;
   margin: 0 0 0.85rem;
 }
+.filterGroups { display: grid; justify-items: end; gap: 0.45rem; max-width: 100%; }
+.chapterNotice, .pairingNote, .importanceNote { margin-top: 0.65rem; max-width: 48rem; padding: 0.65rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: var(--text-xs); line-height: 1.55; }
+.pairingNote { border-color: rgba(141, 181, 244, 0.35); background: var(--color-blue-pale); color: var(--color-navy); }
+.importanceNote { border-color: rgba(255, 107, 80, 0.28); background: var(--color-orange-pale); }
+.examStatus, .highPriority, .important {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.2rem 0.42rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--color-text-secondary);
+  font-size: 0.61rem;
+  font-weight: 750;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.examStatus[data-status='included'] { border-color: rgba(35, 136, 110, 0.25); background: #eff8f4; color: #17694f; }
+.examStatus[data-status='reduced'] { border-color: rgba(180, 130, 47, 0.28); background: #fff8e9; color: #805c1e; }
+.examStatus[data-status='excluded'] { border-color: rgba(184, 104, 61, 0.28); background: #fff4ee; color: #914a2c; }
+.examStatus[data-status='optional'], .examStatus[data-status='prerequisite'] { border-color: rgba(74, 117, 163, 0.28); background: #f0f5fa; color: #355a7d; }
+.highPriority { border-color: rgba(255, 107, 80, 0.32); color: var(--color-coral-deep); }
+.important { border-color: rgba(141, 181, 244, 0.42); color: var(--color-navy); }
+.topicBadges { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.25rem; }
 .topicCount { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 650; }
 .progressFilters {
   display: inline-flex;
@@ -282,6 +316,8 @@
   .browser { grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); }
   .contentHead { align-items: flex-start; flex-direction: column; }
   .search { width: 100%; flex-basis: auto; }
+  .filterGroups { justify-items: stretch; width: 100%; }
+  .progressFilters { justify-content: flex-start; }
 }
 @media (max-width: 700px) {
   .hero { align-items: flex-start; }
@@ -316,6 +352,20 @@
   background: linear-gradient(110deg, #1b304b, #2b2531);
   color: var(--color-navy);
 }
+:global(:root[data-theme='dark']) .examStatus,
+:global(:root[data-theme='dark']) .highPriority,
+:global(:root[data-theme='dark']) .important {
+  background: #192b40;
+  color: #c7d8ed;
+}
+:global(:root[data-theme='dark']) .examStatus[data-status='included'] { background: #17382f; color: #a0e3c7; }
+:global(:root[data-theme='dark']) .examStatus[data-status='reduced'] { background: #3a3425; color: #e9d09a; }
+:global(:root[data-theme='dark']) .examStatus[data-status='excluded'] { background: #3b2a26; color: #ffc2a9; }
+:global(:root[data-theme='dark']) .examStatus[data-status='optional'],
+:global(:root[data-theme='dark']) .examStatus[data-status='prerequisite'] { background: #17283d; color: #b8cde3; }
+:global(:root[data-theme='dark']) .chapterNotice,
+:global(:root[data-theme='dark']) .pairingNote,
+:global(:root[data-theme='dark']) .importanceNote { border-color: var(--color-border); background: #17283d; color: #b8cde3; }
 
 /* Subject-specific Nerdlyy SVG marks and a single purpose-built empty-search asset. */
 .heroArtIcon {
@@ -380,6 +430,9 @@
   font-size: var(--text-xs);
   line-height: 1.6;
 }
+.examSources { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.55rem; }
+.examSources a { color: var(--color-blue); font-size: var(--text-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+.examSources a:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; border-radius: 2px; }
 .topicBadges { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.3rem; }
 .examIncluded, .examExcluded {
   display: inline-flex;
@@ -398,6 +451,7 @@
   background: #17283d;
   color: #bccce0;
 }
+:global(:root[data-theme='dark']) .examSources a { color: #b8d4fb; }
 :global(:root[data-theme='dark']) .examIncluded { background: #173c34; color: #a0e3c7; }
 :global(:root[data-theme='dark']) .examExcluded { background: #4a3029; color: #ffc2a9; }
 

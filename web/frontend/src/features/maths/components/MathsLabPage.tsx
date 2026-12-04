@@ -13,6 +13,7 @@ import {
   type MathsLab,
   type MathsModelFunction,
 } from '../mathsData';
+import { FocusQuickAdd } from '../../focus/FocusQuickAdd';
 import styles from './MathsLabPage.module.css';
 
 type ModelFunction = (...args: unknown[]) => unknown;
@@ -510,6 +511,7 @@ export function MathsLabPage({ labId }: { labId: string }) {
           </div>
           <ButtonLink to="/maths/curriculum" variant="secondary" icon={<BookOpen size={16} />}>Back to syllabus</ButtonLink>
         </header>
+        <FocusQuickAdd title={lab.name} subject='mathematics' resourceType='lab' resourceId={labId} resourceUrl={'/maths/labs/' + labId} />
 
         <div className={styles.labGrid}>
           <section className={styles.main}>

@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "canonical_blend": "/home/kali/Nerdlyy/assets/3d/room/room.blend",
+  "bytes": 42406499,
+  "room_meshes": 63,
+  "teacher_meshes_excluded_from_glb": 74,
+  "baked_materials": 42,
+  "images": 147,
+  "packed_images": 145,
+  "unpacked_file_images": [],
+  "web_spotlights": [
+    "LIGHT_TABLE_DOWN",
+    "WEB_BOARD_WASH",
+    "WEB_CEILING_KEY",
+    "WEB_LEFT_WALL_FILL",
+    "WEB_TEACHER_FILL"
+  ],
+  "color_management_look": "AgX - Medium Low Contrast",
+  "texture_images_all_packed": true,
+  "sha256": "bf590d2c7f78d11751c0e0534213bf940676eb1b8a12cf4d8bc8ebe4e9061da0",
+  "root_blend_file_count": 1,
+  "canonical_filename": "room.blend"
+}

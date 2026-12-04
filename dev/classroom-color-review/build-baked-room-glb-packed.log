@@ -1,0 +1,411 @@
+00:00.528  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+[NERDLLY_GLB_BAKE] SCENE_LOOK AgX - Medium Low Contrast look_adjusted True
+[NERDLLY_GLB_BAKE] UV_UNWRAPPED ROOM_CORNER_PLANT_LEFT_FOLIAGE loops 1224
+[NERDLLY_GLB_BAKE] UV_UNWRAPPED ROOM_CORNER_PLANT_LEFT_ORANGE_COLLAR loops 128
+[NERDLLY_GLB_BAKE] UV_UNWRAPPED ROOM_CORNER_PLANT_LEFT_POT loops 48
+[NERDLLY_GLB_BAKE] UV_UNWRAPPED ROOM_CORNER_PLANT_RIGHT_FOLIAGE loops 1224
+[NERDLLY_GLB_BAKE] UV_UNWRAPPED ROOM_CORNER_PLANT_RIGHT_ORANGE_COLLAR loops 128
+[NERDLLY_GLB_BAKE] UV_UNWRAPPED ROOM_CORNER_PLANT_RIGHT_POT loops 48
+[NERDLLY_GLB_BAKE] BAKE_PLAN procedural_materials 13 objects 35 material_slots 42 uv_missing_before 6
+[NERDLLY_GLB_BAKE] BAKE_UV BOARD_BEZEL source_uv UVMap bake_loops 864 bounds (0.00569, 0.90399, 0.00569, 0.99431)
+[NERDLLY_GLB_BAKE] BAKE_UV BOARD_INNER_RECESS source_uv UVMap bake_loops 24 bounds (0.00284, 0.99725, 0.00335, 0.95703)
+[NERDLLY_GLB_BAKE] BAKE_UV BOARD_SCREEN_SURFACE source_uv UVMap bake_loops 4 bounds (0.00179, 0.99821, 0.00179, 0.99821)
+[NERDLLY_GLB_BAKE] BAKE_UV CEILING_COFFER_RIBS source_uv UVMap bake_loops 648 bounds (0.00509, 0.75654, 0.00509, 0.99491)
+[NERDLLY_GLB_BAKE] BAKE_UV CEILING_PERIMETER_TRIM source_uv UVMap bake_loops 72 bounds (0.00472, 0.72287, 0.00472, 0.99528)
+[NERDLLY_GLB_BAKE] BAKE_UV CEILING_SLAB source_uv UVMap bake_loops 24 bounds (0.00246, 0.99763, 0.00246, 0.64962)
+[NERDLLY_GLB_BAKE] BAKE_UV DECOR_TOTEM source_uv UVMap bake_loops 2040 bounds (0.007, 0.993, 0.007, 0.9514)
+[NERDLLY_GLB_BAKE] BAKE_UV FLOOR_PERIMETER_TRIM source_uv UVMap bake_loops 96 bounds (0.00432, 0.62909, 0.00432, 0.99568)
+[NERDLLY_GLB_BAKE] BAKE_UV FLOOR_SLAB source_uv UVMap bake_loops 24 bounds (0.00246, 0.99763, 0.00246, 0.64962)
+[NERDLLY_GLB_BAKE] BAKE_UV HOLO_TABLE_BASE source_uv UVMap bake_loops 20296 bounds (0.00785, 0.98419, 0.00764, 0.99244)
+[NERDLLY_GLB_BAKE] BAKE_UV HOLO_TABLE_BEZEL source_uv UVMap bake_loops 2048 bounds (0.00315, 0.9969, 0.00412, 0.93189)
+[NERDLLY_GLB_BAKE] BAKE_UV LEFT_WALL_ACCENT_CHANNEL source_uv UVMap bake_loops 24 bounds (0.00319, 0.80339, 0.00319, 0.99681)
+[NERDLLY_GLB_BAKE] BAKE_UV LEFT_WALL_JAMB source_uv UVMap bake_loops 24 bounds (0.00309, 0.73372, 0.00309, 0.99691)
+[NERDLLY_GLB_BAKE] BAKE_UV LEFT_WALL_PANEL_BANK_LOWER source_uv UVMap bake_loops 1080 bounds (0.00632, 0.99368, 0.00632, 0.99315)
+[NERDLLY_GLB_BAKE] BAKE_UV LEFT_WALL_REVEAL source_uv UVMap bake_loops 24 bounds (0.00293, 0.66892, 0.00293, 0.99707)
+[NERDLLY_GLB_BAKE] BAKE_UV LEFT_WALL_SHELL source_uv UVMap bake_loops 24 bounds (0.00326, 0.99674, 0.00326, 0.99628)
+[NERDLLY_GLB_BAKE] BAKE_UV LEFT_WALL_TOP_TRIM source_uv UVMap bake_loops 24 bounds (0.00302, 0.69902, 0.00302, 0.99698)
+[NERDLLY_GLB_BAKE] BAKE_UV NERDLLY_LOGO_MOUNT_BAR source_uv UVMap bake_loops 24 bounds (0.0032, 0.75532, 0.0032, 0.9968)
+[NERDLLY_GLB_BAKE] BAKE_UV NOVA_STAGE_RING_NAVY source_uv UVMap bake_loops 2048 bounds (0.00315, 0.99713, 0.00377, 0.95343)
+[NERDLLY_GLB_BAKE] BAKE_UV NOVA_STAGE_SURFACE source_uv UVMap bake_loops 384 bounds (0.00179, 0.99821, 0.00179, 0.99821)
+[NERDLLY_GLB_BAKE] BAKE_UV REAR_WALL_BAY_TRIM source_uv UVMap bake_loops 96 bounds (0.00474, 0.7066, 0.00474, 0.99526)
+[NERDLLY_GLB_BAKE] BAKE_UV REAR_WALL_SHELL source_uv UVMap bake_loops 120 bounds (0.00711, 0.99408, 0.00711, 0.99064)
+[NERDLLY_GLB_BAKE] BAKE_UV REAR_WALL_TOP_ACCENT source_uv UVMap bake_loops 24 bounds (0.00289, 0.65039, 0.00289, 0.99711)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_DIVIDER source_uv UVMap bake_loops 24 bounds (0.00328, 0.78425, 0.00328, 0.99672)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_FLUTE_BANK source_uv UVMap bake_loops 6048 bounds (0.0089, 0.97839, 0.0089, 0.9911)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_JAMB source_uv UVMap bake_loops 24 bounds (0.00309, 0.73372, 0.00309, 0.99691)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_PANEL_BANK_LOWER source_uv UVMap bake_loops 648 bounds (0.00509, 0.9954, 0.00509, 0.81089)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_PANEL_BANK_UPPER source_uv UVMap bake_loops 648 bounds (0.00475, 0.99525, 0.00475, 0.99179)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_RECESS_BACK source_uv UVMap bake_loops 24 bounds (0.00225, 0.99776, 0.00295, 0.62118)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_SHELL source_uv UVMap bake_loops 24 bounds (0.00326, 0.99674, 0.00326, 0.99628)
+[NERDLLY_GLB_BAKE] BAKE_UV RIGHT_WALL_TOP_TRIM source_uv UVMap bake_loops 24 bounds (0.00302, 0.69902, 0.00302, 0.99698)
+[NERDLLY_GLB_BAKE] BAKE_UV ROOM_CORNER_PLANT_LEFT_FOLIAGE source_uv UVMap bake_loops 1224 bounds (0.00567, 0.99433, 0.00567, 0.98886)
+[NERDLLY_GLB_BAKE] BAKE_UV ROOM_CORNER_PLANT_LEFT_POT source_uv UVMap bake_loops 48 bounds (0.00432, 0.99633, 0.00444, 0.89376)
+[NERDLLY_GLB_BAKE] BAKE_UV ROOM_CORNER_PLANT_RIGHT_FOLIAGE source_uv UVMap bake_loops 1224 bounds (0.00567, 0.99433, 0.00567, 0.98886)
+[NERDLLY_GLB_BAKE] BAKE_UV ROOM_CORNER_PLANT_RIGHT_POT source_uv UVMap bake_loops 48 bounds (0.00448, 0.99627, 0.00451, 0.91352)
+/home/kali/Nerdlyy/dev/classroom-color-review/build_baked_room_glb.py:335: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  baked_material.use_nodes = True
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 1/35 BOARD_BEZEL slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 2/35 BOARD_INNER_RECESS slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 3/35 BOARD_SCREEN_SURFACE slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 4/35 CEILING_COFFER_RIBS slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 5/35 CEILING_PERIMETER_TRIM slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 6/35 CEILING_SLAB slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 7/35 DECOR_TOTEM slots 4 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 8/35 FLOOR_PERIMETER_TRIM slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 9/35 FLOOR_SLAB slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 10/35 HOLO_TABLE_BASE slots 4 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 11/35 HOLO_TABLE_BEZEL slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 12/35 LEFT_WALL_ACCENT_CHANNEL slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 13/35 LEFT_WALL_JAMB slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 14/35 LEFT_WALL_PANEL_BANK_LOWER slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 15/35 LEFT_WALL_REVEAL slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 16/35 LEFT_WALL_SHELL slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 17/35 LEFT_WALL_TOP_TRIM slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 18/35 NERDLLY_LOGO_MOUNT_BAR slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 19/35 NOVA_STAGE_RING_NAVY slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 20/35 NOVA_STAGE_SURFACE slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 21/35 REAR_WALL_BAY_TRIM slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 22/35 REAR_WALL_SHELL slots 2 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 23/35 REAR_WALL_TOP_ACCENT slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 24/35 RIGHT_WALL_DIVIDER slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 25/35 RIGHT_WALL_FLUTE_BANK slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 26/35 RIGHT_WALL_JAMB slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 27/35 RIGHT_WALL_PANEL_BANK_LOWER slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 28/35 RIGHT_WALL_PANEL_BANK_UPPER slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 29/35 RIGHT_WALL_RECESS_BACK slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 30/35 RIGHT_WALL_SHELL slots 1 resolution 1024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 31/35 RIGHT_WALL_TOP_TRIM slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 32/35 ROOM_CORNER_PLANT_LEFT_FOLIAGE slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 33/35 ROOM_CORNER_PLANT_LEFT_POT slots 1 resolution 256
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 34/35 ROOM_CORNER_PLANT_RIGHT_FOLIAGE slots 1 resolution 512
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[NERDLLY_GLB_BAKE] BAKED_OBJECT 35/35 ROOM_CORNER_PLANT_RIGHT_POT slots 1 resolution 256
+Info: Saved as "room_working_2026-12-04_gltf-baked.blend"
+[NERDLLY_GLB_BAKE] WORKING_BLEND_SAVED /home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_gltf-baked.blend 42921590
+INFO Draco is available, use library at /home/kali/apps/blender-5.2.3-linux-x64/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /home/kali/apps/blender-5.2.3-linux-x64/lib/libbf_intern_meshopt_bridge.so
+19:07:49 | INFO: Starting glTF 2.0 export
+19:07:49 | INFO: Extracting primitive: BOARD_ACCENT_ORANGE
+19:07:49 | INFO: Primitives created: 1
+19:07:49 | INFO: Extracting primitive: BOARD_BEZEL
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: BOARD_INNER_RECESS
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: BOARD_SCREEN_SURFACE
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: BOARD_STATUS_LED
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_COFFER_RIBS
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_ENTRY_FASCIA
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_LIGHT_HOUSING
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_LIGHT_STRIPS
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_PERIMETER_COVE
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_PERIMETER_TRIM
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_SLAB
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: CEILING_VENT_GRILLE
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: DECOR_TOTEM
+19:07:50 | INFO: Primitives created: 4
+19:07:50 | INFO: Extracting primitive: FLOOR_ENTRY_NOSING
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: FLOOR_PANEL_SEAMS
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: FLOOR_PERIMETER_TRIM
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: FLOOR_SERVICE_CHANNEL
+19:07:50 | INFO: Primitives created: 1
+19:07:50 | INFO: Extracting primitive: FLOOR_SLAB
+19:07:50 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: HOLO_TABLE_BASE
+19:07:51 | INFO: Primitives created: 4
+19:07:51 | INFO: Extracting primitive: HOLO_TABLE_BEZEL
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: HOLO_TABLE_EMISSION
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: HOLO_TABLE_INNER_RING
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: HOLO_TABLE_OUTER_RING
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: HOLO_TABLE_SCREEN
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: LEFT_WALL_ACCENT_CHANNEL
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: LEFT_WALL_BASEBOARD
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: LEFT_WALL_JAMB
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: LEFT_WALL_LED_STRIP
+19:07:51 | INFO: Primitives created: 1
+19:07:51 | INFO: Extracting primitive: LEFT_WALL_PANEL_BANK_LOWER
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: LEFT_WALL_PANEL_BANK_UPPER
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: LEFT_WALL_REVEAL
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: LEFT_WALL_SHELL
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: LEFT_WALL_TOP_TRIM
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: NERDLLY_LOGO_MOUNT_BAR
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: NERDLLY_WALL_LOGO
+19:07:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: NOVA_STAGE_RING_NAVY
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: NOVA_STAGE_RING_ORANGE
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: NOVA_STAGE_SURFACE
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: REAR_WALL_ACCENT_ORANGE
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: REAR_WALL_BASEBOARD
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: REAR_WALL_BAY_TRIM
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: REAR_WALL_GROOVE_BANK
+19:07:52 | INFO: Primitives created: 1
+19:07:52 | INFO: Extracting primitive: REAR_WALL_SHELL
+19:07:53 | INFO: Primitives created: 2
+19:07:53 | INFO: Extracting primitive: REAR_WALL_TOP_ACCENT
+19:07:53 | INFO: Primitives created: 1
+19:07:53 | INFO: Extracting primitive: RIGHT_WALL_BASEBOARD
+19:07:53 | INFO: Primitives created: 1
+19:07:53 | INFO: Extracting primitive: RIGHT_WALL_DIVIDER
+19:07:53 | INFO: Primitives created: 1
+19:07:53 | INFO: Extracting primitive: RIGHT_WALL_FLUTE_BANK
+19:07:53 | INFO: Primitives created: 1
+19:07:53 | INFO: Extracting primitive: RIGHT_WALL_JAMB
+19:07:53 | INFO: Primitives created: 1
+19:07:53 | INFO: Extracting primitive: RIGHT_WALL_LED_STRIP
+19:07:53 | INFO: Primitives created: 1
+19:07:53 | INFO: Extracting primitive: RIGHT_WALL_ORANGE_LINE
+19:07:53 | INFO: Primitives created: 1
+19:07:53 | INFO: Extracting primitive: RIGHT_WALL_PANEL_BANK_LOWER
+19:07:54 | INFO: Primitives created: 1
+19:07:54 | INFO: Extracting primitive: RIGHT_WALL_PANEL_BANK_UPPER
+19:07:54 | INFO: Primitives created: 1
+19:07:54 | INFO: Extracting primitive: RIGHT_WALL_RECESS_BACK
+19:07:54 | INFO: Primitives created: 1
+19:07:54 | INFO: Extracting primitive: RIGHT_WALL_SHELL
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: RIGHT_WALL_TOP_TRIM
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: ROOM_CORNER_PLANT_LEFT_FOLIAGE_MESH.001
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: ROOM_CORNER_PLANT_LEFT_ORANGE_COLLAR_MESH.001
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: ROOM_CORNER_PLANT_LEFT_POT_MESH.001
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: ROOM_CORNER_PLANT_RIGHT_FOLIAGE_MESH.001
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: ROOM_CORNER_PLANT_RIGHT_ORANGE_COLLAR_MESH.001
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: ROOM_CORNER_PLANT_RIGHT_POT_MESH.001
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Extracting primitive: ROOM_WAVE_LED_CURVE_DATA
+19:07:55 | INFO: Primitives created: 1
+19:07:55 | INFO: Finished glTF 2.0 export in 5.713584899902344 s
+
+[NERDLLY_GLB_BAKE] GLB_VALIDATED {
+  "test_glb_bytes": 42122668,
+  "room_meshes": 63,
+  "objects_baked": 35,
+  "material_slots_baked": 42,
+  "baked_materials_in_glb": 42,
+  "base_color_textures": 42,
+  "roughness_metallic_textures": 42,
+  "tangent_normal_textures": 42,
+  "embedded_images": 128,
+  "embedded_textures": 128,
+  "gltf_lights": [
+    {
+      "name": "LIGHT_TABLE_DOWN",
+      "type": "spot",
+      "intensity": 298.9327718623524,
+      "color": [
+        1,
+        0.9300000071525574,
+        0.8299999833106995
+      ]
+    },
+    {
+      "name": "WEB_BOARD_WASH",
+      "type": "spot",
+      "intensity": 108.70282613176452,
+      "color": [
+        0.8399999737739563,
+        0.9200000166893005,
+        1
+      ]
+    },
+    {
+      "name": "WEB_CEILING_KEY",
+      "type": "spot",
+      "intensity": 271.7570653294113,
+      "color": [
+        1,
+        0.9300000071525574,
+        0.8399999737739563
+      ]
+    },
+    {
+      "name": "WEB_LEFT_WALL_FILL",
+      "type": "spot",
+      "intensity": 67.93926633235283,
+      "color": [
+        0.75,
+        0.8600000143051147,
+        1
+      ]
+    },
+    {
+      "name": "WEB_TEACHER_FILL",
+      "type": "spot",
+      "intensity": 108.70282613176452,
+      "color": [
+        1,
+        0.8799999952316284,
+        0.7799999713897705
+      ]
+    }
+  ],
+  "color_management_look": "AgX - Medium Low Contrast",
+  "elapsed_seconds": 494.45
+}
+[NERDLLY_GLB_BAKE] REPORT /home/kali/Nerdlyy/dev/classroom-color-review/baked-room-glb-build.json
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

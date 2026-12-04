@@ -1,0 +1,168 @@
+{
+  "results": [
+    {
+      "name": "palette-before-current",
+      "settings": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "tier": "balanced",
+        "theme": "light",
+        "shade": true,
+        "glow": false,
+        "clipCount": 197
+      },
+      "info": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "clipCount": 197
+      }
+    },
+    {
+      "name": "palette-after-brand",
+      "settings": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "tier": "balanced",
+        "theme": "light",
+        "shade": false,
+        "glow": false,
+        "clipCount": 197
+      },
+      "info": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "clipCount": 197
+      }
+    },
+    {
+      "name": "palette-after-subtle-shade",
+      "settings": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "tier": "balanced",
+        "theme": "light",
+        "shade": true,
+        "glow": false,
+        "clipCount": 197
+      },
+      "info": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "clipCount": 197
+      }
+    },
+    {
+      "name": "palette-after-full-original-lighting",
+      "settings": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "tier": "balanced",
+        "theme": "light",
+        "shade": true,
+        "glow": true,
+        "clipCount": 197
+      },
+      "info": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "clipCount": 197
+      }
+    },
+    {
+      "name": "palette-dark-theme",
+      "settings": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "tier": "balanced",
+        "theme": "dark",
+        "shade": false,
+        "glow": false,
+        "clipCount": 197
+      },
+      "info": {
+        "exposure": 1,
+        "toneMapping": "aces",
+        "clipCount": 197
+      }
+    }
+  ],
+  "browserErrors": [
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association",
+    "CONSOLE Mesh is missing primitive index association"
+  ]
+}

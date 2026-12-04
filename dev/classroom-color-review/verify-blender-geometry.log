@@ -1,0 +1,91 @@
+00:00.646  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room.blend"
+00:01.543  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+{
+  "result": "PASS",
+  "source_mesh_object_count": 137,
+  "working_mesh_object_count": 137,
+  "missing_mesh_objects": [],
+  "added_mesh_objects": [],
+  "mesh_objects_with_geometry_or_transform_changes": [],
+  "procedural_texture_material_count": 13,
+  "procedural_texture_nodes_by_material": {
+    "MAT_ALU_BRUSHED": 7,
+    "MAT_BOARD_SCREEN": 6,
+    "MAT_CEILING": 6,
+    "MAT_FLOOR_PORCELAIN": 6,
+    "MAT_FLOOR_STAGE": 6,
+    "MAT_NAVY": 6,
+    "MAT_PEARL": 6,
+    "MAT_ROOM_PLANT_AQUA": 8,
+    "MAT_ROOM_PLANT_ICE": 8,
+    "MAT_ROOM_PLANT_POT": 6,
+    "MAT_WALL_SOFTGREY": 6,
+    "MAT_WALL_WARM": 6,
+    "MAT_WALL_WHITE": 6
+  },
+  "environment_images": [
+    {
+      "name": "nerdlyy-neutral-studio-1k.hdr",
+      "packed": true,
+      "path": "/home/kali/Nerdlyy/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr"
+    }
+  ],
+  "light_count": 10,
+  "lights": [
+    {
+      "name": "LIGHT_BOARD_WASH",
+      "type": "AREA",
+      "energy": 142.0
+    },
+    {
+      "name": "LIGHT_CEILING_BOUNCE",
+      "type": "AREA",
+      "energy": 185.0
+    },
+    {
+      "name": "LIGHT_ENTRY_FILL",
+      "type": "AREA",
+      "energy": 112.0
+    },
+    {
+      "name": "LIGHT_NOVA_FILL",
+      "type": "AREA",
+      "energy": 112.0
+    },
+    {
+      "name": "LIGHT_NOVA_KEY",
+      "type": "AREA",
+      "energy": 330.0
+    },
+    {
+      "name": "LIGHT_NOVA_RIM",
+      "type": "AREA",
+      "energy": 178.0
+    },
+    {
+      "name": "LIGHT_ROOM_CEILING_A",
+      "type": "AREA",
+      "energy": 500.0
+    },
+    {
+      "name": "LIGHT_ROOM_CEILING_B",
+      "type": "AREA",
+      "energy": 310.0
+    },
+    {
+      "name": "LIGHT_TABLE_DOWN",
+      "type": "SPOT",
+      "energy": 112.0
+    },
+    {
+      "name": "LIGHT_WAVE_WALL_WASH",
+      "type": "AREA",
+      "energy": 58.0
+    }
+  ],
+  "scene_property_geometry_changed": false,
+  "scene_property_glb_exported": false
+}
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

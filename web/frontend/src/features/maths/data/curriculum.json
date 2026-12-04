@@ -4,113 +4,364 @@
       "id": "number-systems",
       "code": "1",
       "num": 1,
-      "name": "Number Systems",
-      "blurb": "Real and complex numbers, the Argand diagram, polar form and De Moivre's theorem.",
-      "icon": "unit-01"
+      "name": "Complex Numbers",
+      "blurb": "Complex-number representation, operations, conjugates, modulus, argument and roots. Real-number review is retained as prerequisite learning.",
+      "icon": "unit-01",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 1 — Complex Numbers",
+      "examNote": "Section 1.4.1 and specified polar-form examples/exercise questions are removed; section 1.5 is excluded."
     },
     {
       "id": "sets-functions-groups",
       "code": "2",
       "num": 2,
-      "name": "Sets, Functions and Groups",
-      "blurb": "Set algebra, Venn counting, relations, functions and the group axioms.",
-      "icon": "unit-02"
-    },
-    {
-      "id": "matrices-determinants",
-      "code": "3",
-      "num": 3,
-      "name": "Matrices and Determinants",
-      "blurb": "Matrix algebra, determinants, inverses and solving linear systems.",
-      "icon": "unit-03"
+      "name": "Functions and Graphs",
+      "blurb": "Sets, relations and functions as foundations for domains, ranges, composition and inverse functions. Group theory is kept as optional enrichment.",
+      "icon": "unit-02",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 2 — Functions and Graphs",
+      "examNote": "Section 2.5 Real-Life Applications of Functions and specified examples are removed."
     },
     {
       "id": "quadratic-equations",
+      "code": "3",
+      "num": 3,
+      "name": "Theory of Quadratic Functions",
+      "blurb": "Quadratic equations, discriminants, roots and quadratic-form transformations.",
+      "icon": "unit-04",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 3 — Theory of Quadratic Functions",
+      "examNote": "Section 3.5 Real-Life Problems and specified Exercise 3.2 questions are removed."
+    },
+    {
+      "id": "matrices-determinants",
       "code": "4",
       "num": 4,
-      "name": "Quadratic Equations",
-      "blurb": "Roots, the discriminant, root-coefficient relations and reducible equations.",
-      "icon": "unit-04"
+      "name": "Matrices and Determinants",
+      "blurb": "Matrix notation, operations, determinants, inverses and linear systems.",
+      "icon": "unit-03",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 4 — Matrices and Determinants",
+      "examNote": "Sections 4.6–4.10 and specified Exercise 4.3 questions are removed; core matrix and determinant work remains."
     },
     {
       "id": "partial-fractions",
       "code": "5",
       "num": 5,
       "name": "Partial Fractions",
-      "blurb": "Decomposing rational expressions with linear, repeated and quadratic factors.",
-      "icon": "unit-05"
+      "blurb": "Proper and improper rational fractions and decomposition by factor type.",
+      "icon": "unit-05",
+      "category": "official",
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 1,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 5 — Partial Fractions",
+      "examNote": "No complete topic section of Unit 5 is listed as deleted in the PECTAA Grade 11 ALP."
     },
     {
       "id": "sequences-series",
       "code": "6",
       "num": 6,
       "name": "Sequences and Series",
-      "blurb": "Arithmetic, geometric and harmonic progressions, means and infinite series.",
-      "icon": "unit-06"
+      "blurb": "Arithmetic, geometric and related sequences and series.",
+      "icon": "unit-06",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 6 — Sequences and Series",
+      "examNote": "Sections 6.8 and 6.11, selected examples and specified exercise questions are deleted."
     },
     {
       "id": "permutation-combination-probability",
       "code": "7",
       "num": 7,
-      "name": "Permutation, Combination and Probability",
-      "blurb": "Counting principles, nPr, nCr, sample spaces and probability laws.",
-      "icon": "unit-07"
+      "name": "Permutations and Combinations",
+      "blurb": "Counting principles, permutations and combinations. Probability lessons remain additional until separately verified against the Grade 11 textbook.",
+      "icon": "unit-07",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 7 — Permutations and Combinations",
+      "examNote": "Specified exercise questions are removed; the core counting, permutation and combination topics remain."
     },
     {
       "id": "induction-binomial",
       "code": "8",
       "num": 8,
       "name": "Mathematical Induction and Binomial Theorem",
-      "blurb": "Induction proofs, Pascal's triangle, binomial expansions and coefficient problems.",
-      "icon": "unit-08"
+      "blurb": "Preserved in Nerdlyy for conceptual learning; the complete unit is excluded from the 2027 examination.",
+      "icon": "unit-08",
+      "category": "official",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 0,
+        "shortAnswerQuestions": 0,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 8 — Mathematical Induction and Binomial Theorem",
+      "examNote": "The complete Unit 8 Mathematical Induction and Binomial Theorem is excluded from the 2027 examination; Nerdlyy retains it for optional learning."
     },
     {
-      "id": "trigonometry-fundamentals",
-      "code": "9",
+      "id": "division-polynomials",
+      "icon": "formula",
       "num": 9,
-      "name": "Fundamentals of Trigonometry",
-      "blurb": "Radian measure, arcs and sectors, trigonometric ratios, quadrants and exact values.",
-      "icon": "unit-09"
+      "code": "9",
+      "name": "Division of Polynomials",
+      "blurb": "Polynomial division, synthetic division and the remainder/factor theorems.",
+      "category": "official",
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 0,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 9 — Division of Polynomials",
+      "examNote": "Unit 9 Division of Polynomials is retained in the PECTAA Grade 11 scope."
     },
     {
       "id": "trigonometric-identities",
       "code": "10",
       "num": 10,
       "name": "Trigonometric Identities",
-      "blurb": "Fundamental identities, compound angles, double and half angles, and product-sum forms.",
-      "icon": "unit-10"
+      "blurb": "Fundamental, compound-angle, double-angle and product/sum identities. Triple-angle identities are kept separately as excluded enrichment.",
+      "icon": "unit-10",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 10 — Trigonometric Identities",
+      "examNote": "Section 10.6 Triple Angle Identities and specified exercise questions are removed."
     },
     {
       "id": "trigonometric-graphs",
       "code": "11",
       "num": 11,
       "name": "Trigonometric Functions and their Graphs",
-      "blurb": "Domains, ranges, periods, graphs, transformations and reciprocal functions.",
-      "icon": "unit-11"
+      "blurb": "Domains, ranges, periods and graph behaviour of trigonometric functions. The graph-section content is excluded under the 2027 ALP.",
+      "icon": "unit-11",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 11 — Trigonometric Functions and their Graphs",
+      "examNote": "Sections 11.4.1–11.4.4 on trigonometric graphs and Exercise 11.2 are removed."
+    },
+    {
+      "id": "limit-continuity",
+      "icon": "formula",
+      "num": 12,
+      "code": "12",
+      "name": "Limit and Continuity",
+      "blurb": "Limits, one-sided limits and continuity of functions. Selected applications and exercise 12.3 are reduced.",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 12 — Limit and Continuity",
+      "examNote": "Section 12.4 specified real-world applications and the complete Exercise 12.3 are removed."
+    },
+    {
+      "id": "differentiations",
+      "icon": "formula",
+      "num": 13,
+      "code": "13",
+      "name": "Differentiations",
+      "blurb": "The derivative and core differentiation rules. Section 13.7 applications and Exercise 13.3 are excluded.",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 13 — Differentiations",
+      "examNote": "Section 13.7 Applications of Differentiation and the complete Exercise 13.3 are removed."
+    },
+    {
+      "id": "vectors-in-space",
+      "icon": "formula",
+      "num": 14,
+      "code": "14",
+      "name": "Vectors in Space",
+      "blurb": "Three-dimensional vectors, operations and products. The scalar triple product is separately classified as excluded.",
+      "category": "official",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Mathematics Grade 11 pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from the published chapter-wise MCQ and short-answer allocations; this is a study-priority indicator, not a guaranteed marks share.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 14 — Vectors in Space",
+      "examNote": "Selected questions in Exercises 14.1 and 14.2 and section 14.4 Scalar Triple Product with Exercise 14.4 are removed."
+    },
+    {
+      "id": "trigonometry-fundamentals",
+      "code": "A1",
+      "num": 15,
+      "name": "Additional Learning · Trigonometry Foundations",
+      "blurb": "Radian measure, basic ratios, arc length and reference angles. Retained as useful prerequisite learning outside the numbered 2026–27 Grade 11 unit sequence.",
+      "icon": "unit-09",
+      "category": "additional",
+      "examStatus": "optional",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": null,
+      "examNote": "Additional learning retained by Nerdlyy, separate from the numbered PECTAA Grade 11 examination units.",
+      "sourceSection": "Nerdlyy additional learning"
     },
     {
       "id": "application-trigonometry",
-      "code": "12",
-      "num": 12,
-      "name": "Application of Trigonometry",
-      "blurb": "Sine and cosine rules, solving triangles, area, bearings, heights and distances.",
-      "icon": "unit-12"
+      "code": "A2",
+      "num": 16,
+      "name": "Additional Learning · Trigonometry Applications",
+      "blurb": "Triangle solving, bearings, heights and distances. Retained as additional learning; not claimed as a numbered unit in the official Grade 11 sequence.",
+      "icon": "unit-12",
+      "category": "additional",
+      "examStatus": "optional",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": null,
+      "examNote": "Additional learning retained by Nerdlyy, separate from the numbered PECTAA Grade 11 examination units.",
+      "sourceSection": "Nerdlyy additional learning"
     },
     {
       "id": "inverse-trigonometry",
-      "code": "13",
-      "num": 13,
-      "name": "Inverse Trigonometric Functions",
-      "blurb": "Restricted domains, principal values, composite expressions and inverse identities.",
-      "icon": "unit-13"
+      "code": "A3",
+      "num": 17,
+      "name": "Additional Learning · Inverse Trigonometry",
+      "blurb": "Inverse trigonometric functions and principal values. Retained as additional learning, not a numbered unit in the official Grade 11 sequence.",
+      "icon": "unit-13",
+      "category": "additional",
+      "examStatus": "optional",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": null,
+      "examNote": "Additional learning retained by Nerdlyy, separate from the numbered PECTAA Grade 11 examination units.",
+      "sourceSection": "Nerdlyy additional learning"
     },
     {
       "id": "trigonometric-equations",
-      "code": "14",
-      "num": 14,
-      "name": "Solutions of Trigonometric Equations",
-      "blurb": "Principal and general solutions, tangent equations, quadratic and multiple-angle equations.",
-      "icon": "unit-14"
+      "code": "A4",
+      "num": 18,
+      "name": "Additional Learning · Trigonometric Equations",
+      "blurb": "Trigonometric equations and their general solutions. Retained as additional learning, not a numbered unit in the official Grade 11 sequence.",
+      "icon": "unit-14",
+      "category": "additional",
+      "examStatus": "optional",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": null,
+      "examNote": "Additional learning retained by Nerdlyy, separate from the numbered PECTAA Grade 11 examination units.",
+      "sourceSection": "Nerdlyy additional learning"
+    },
+    {
+      "id": "additional-foundations-probability",
+      "num": 19,
+      "code": "A5",
+      "name": "Additional Learning · Sets, Groups and Probability",
+      "blurb": "Foundational and enrichment topics retained from the previous Maths course map. These are not presented as numbered PECTAA Grade 11 examination units.",
+      "category": "additional",
+      "examStatus": "optional",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Retained for conceptual learning and prerequisite support; not asserted as a compulsory numbered Grade 11 examination unit.",
+      "importance": null,
+      "importanceNote": null,
+      "sourceSection": "Nerdlyy additional learning; outside the 14 official PECTAA Grade 11 units."
     }
   ],
   "topics": {
@@ -152,7 +403,13 @@
         "irrational",
         "real line",
         "interval"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 1",
+      "examStatus": "prerequisite",
+      "examNote": "Foundational real-number review needed to work confidently with complex numbers; it is retained as a prerequisite, not a separate numbered PECTAA unit.",
+      "prerequisite": true
     },
     "complex-numbers": {
       "id": "complex-numbers",
@@ -195,7 +452,12 @@
         "imaginary part",
         "conjugate",
         "division"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 1",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "complex-conjugate-modulus": {
       "id": "complex-conjugate-modulus",
@@ -238,7 +500,12 @@
         "argument",
         "Argand diagram",
         "quadrant"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 1",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "polar-demoivre": {
       "id": "polar-demoivre",
@@ -281,7 +548,12 @@
         "argument",
         "De Moivre",
         "powers"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 1",
+      "examStatus": "reduced",
+      "examNote": "PECTAA removes section 1.4.1 (polar form and operations), specified examples 12–16 and questions from Exercise 1.5; the rest of Complex Numbers remains."
     },
     "complex-roots": {
       "id": "complex-roots",
@@ -324,12 +596,17 @@
         "omega",
         "polynomial",
         "Argand diagram"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 1",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "sets-operations": {
       "id": "sets-operations",
-      "module": "sets-functions-groups",
-      "num": "2.1",
+      "module": "additional-foundations-probability",
+      "num": "A5.1",
       "core": true,
       "status": "complete",
       "name": "Sets & Set Operations",
@@ -370,12 +647,18 @@
         "intersection",
         "complement",
         "De Morgan"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning; outside the 14 official PECTAA Grade 11 units.",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units.",
+      "supplemental": true
     },
     "venn-counting": {
       "id": "venn-counting",
-      "module": "sets-functions-groups",
-      "num": "2.2",
+      "module": "additional-foundations-probability",
+      "num": "A5.2",
       "core": true,
       "status": "complete",
       "name": "Venn Diagrams & Counting",
@@ -413,7 +696,13 @@
         "survey",
         "inclusion-exclusion",
         "region"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning; outside the 14 official PECTAA Grade 11 units.",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units.",
+      "supplemental": true
     },
     "relations-functions": {
       "id": "relations-functions",
@@ -456,7 +745,12 @@
         "domain",
         "range",
         "function"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 2",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "function-types-composition": {
       "id": "function-types-composition",
@@ -499,12 +793,17 @@
         "bijective",
         "composition",
         "inverse"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 2",
+      "examStatus": "included",
+      "examNote": "Unit 2 remains in scope; PECTAA removes section 2.5 real-life applications and two specified Exercise 2.2 questions."
     },
     "groups-structures": {
       "id": "groups-structures",
-      "module": "sets-functions-groups",
-      "num": "2.5",
+      "module": "additional-foundations-probability",
+      "num": "A5.3",
       "core": true,
       "status": "complete",
       "name": "Groups & Algebraic Structures",
@@ -543,12 +842,18 @@
         "inverse",
         "group",
         "abelian"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning; outside the 14 official PECTAA Grade 11 units.",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units.",
+      "supplemental": true
     },
     "matrix-types": {
       "id": "matrix-types",
       "module": "matrices-determinants",
-      "num": "3.1",
+      "num": "4.1",
       "core": true,
       "status": "complete",
       "name": "Matrix Types & Notation",
@@ -584,12 +889,17 @@
         "square matrix",
         "identity",
         "equality"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 4",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "matrix-operations": {
       "id": "matrix-operations",
       "module": "matrices-determinants",
-      "num": "3.2",
+      "num": "4.2",
       "core": true,
       "status": "complete",
       "name": "Matrix Multiplication & Transpose",
@@ -631,12 +941,17 @@
         "transpose",
         "symmetric",
         "skew-symmetric"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 4",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "determinants": {
       "id": "determinants",
       "module": "matrices-determinants",
-      "num": "3.3",
+      "num": "4.3",
       "core": true,
       "status": "complete",
       "name": "Determinants",
@@ -674,12 +989,17 @@
         "cofactor",
         "expansion",
         "singular"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 4",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "matrix-inverse": {
       "id": "matrix-inverse",
       "module": "matrices-determinants",
-      "num": "3.4",
+      "num": "4.4",
       "core": true,
       "status": "complete",
       "name": "Inverse of a Matrix",
@@ -717,12 +1037,17 @@
         "inverse",
         "invertible",
         "identity"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 4",
+      "examStatus": "included",
+      "examNote": "Unit 4 remains in scope; PECTAA removes specified row-reduction/echelon/system/application material and Exercise 4.3 questions."
     },
     "cramers-rule": {
       "id": "cramers-rule",
       "module": "matrices-determinants",
-      "num": "3.5",
+      "num": "4.5",
       "core": true,
       "status": "complete",
       "name": "Cramer's Rule & Linear Systems",
@@ -760,12 +1085,17 @@
         "determinant",
         "inverse",
         "unique solution"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 4",
+      "examStatus": "included",
+      "examNote": "Unit 4 remains in scope; PECTAA removes specified row-reduction/echelon/system/application material and Exercise 4.3 questions."
     },
     "quadratic-solutions": {
       "id": "quadratic-solutions",
       "module": "quadratic-equations",
-      "num": "4.1",
+      "num": "3.1",
       "core": true,
       "status": "complete",
       "name": "Solving Quadratic Equations",
@@ -801,12 +1131,17 @@
         "completing the square",
         "formula",
         "root"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 3",
+      "examStatus": "included",
+      "examNote": "Unit 3 remains in scope; PECTAA removes section 3.5 real-world problems and specified Exercise 3.2 questions. This topic is retained as a wider unit lesson."
     },
     "discriminant-roots": {
       "id": "discriminant-roots",
       "module": "quadratic-equations",
-      "num": "4.2",
+      "num": "3.2",
       "core": true,
       "status": "complete",
       "name": "Discriminant & Nature of Roots",
@@ -844,12 +1179,17 @@
         "repeated roots",
         "complex roots",
         "vertex"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 3",
+      "examStatus": "reduced",
+      "examNote": "The core discriminant theory is included; specified Exercise 3.2 questions are deleted under the ALP."
     },
     "roots-relations": {
       "id": "roots-relations",
       "module": "quadratic-equations",
-      "num": "4.3",
+      "num": "3.3",
       "core": true,
       "status": "complete",
       "name": "Sum & Product of Roots",
@@ -886,16 +1226,21 @@
         "product of roots",
         "symmetric functions",
         "coefficients"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 3",
+      "examStatus": "included",
+      "examNote": "Unit 3 remains in scope; PECTAA removes section 3.5 real-world problems and specified Exercise 3.2 questions. This topic is retained as a wider unit lesson."
     },
     "synthetic-division": {
       "id": "synthetic-division",
-      "module": "quadratic-equations",
-      "num": "4.4",
+      "module": "division-polynomials",
+      "num": "9.2",
       "core": true,
       "status": "complete",
-      "name": "Synthetic Division & Remainder Theorem",
-      "short": "The remainder theorem, factor theorem and synthetic division.",
+      "name": "Synthetic Division and the Remainder Theorem",
+      "short": "Use synthetic division as an efficient special case of polynomial division and apply the remainder and factor theorems.",
       "url": "topics/synthetic-division.html",
       "prerequisites": [
         "quadratic-solutions"
@@ -929,12 +1274,17 @@
         "synthetic division",
         "cubic",
         "factor"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 9 — Division of Polynomials",
+      "examStatus": "included",
+      "examNote": "Unit 9, Division of Polynomials, is explicitly retained in full by PECTAA."
     },
     "reducible-equations": {
       "id": "reducible-equations",
       "module": "quadratic-equations",
-      "num": "4.5",
+      "num": "3.4",
       "core": true,
       "status": "complete",
       "name": "Equations Reducible to Quadratic Form",
@@ -972,7 +1322,12 @@
         "substitution",
         "extraneous root",
         "reciprocal"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 3",
+      "examStatus": "included",
+      "examNote": "Unit 3 remains in scope; PECTAA removes section 3.5 real-world problems and specified Exercise 3.2 questions. This topic is retained as a wider unit lesson."
     },
     "partial-fractions-intro": {
       "id": "partial-fractions-intro",
@@ -1015,7 +1370,12 @@
         "improper",
         "decomposition",
         "identity"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 5",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "distinct-linear-factors": {
       "id": "distinct-linear-factors",
@@ -1058,7 +1418,12 @@
         "constant",
         "substitution",
         "coefficients"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 5",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "repeated-linear-factors": {
       "id": "repeated-linear-factors",
@@ -1100,7 +1465,12 @@
         "multiplicity",
         "constants",
         "identity"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 5",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "irreducible-quadratic-factors": {
       "id": "irreducible-quadratic-factors",
@@ -1142,7 +1512,12 @@
         "linear numerator",
         "coefficients",
         "discriminant"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 5",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "improper-fractions": {
       "id": "improper-fractions",
@@ -1185,7 +1560,12 @@
         "quotient",
         "remainder",
         "degree"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 5",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "sequences-series": {
       "id": "sequences-series",
@@ -1226,7 +1606,12 @@
         "term",
         "sigma notation",
         "sum"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 6",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "arithmetic-progression": {
       "id": "arithmetic-progression",
@@ -1269,7 +1654,12 @@
         "nth term",
         "sum",
         "AP"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 6",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "geometric-progression": {
       "id": "geometric-progression",
@@ -1312,7 +1702,12 @@
         "nth term",
         "finite sum",
         "GP"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 6",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "means-infinite-series": {
       "id": "means-infinite-series",
@@ -1356,7 +1751,12 @@
         "infinite series",
         "convergence",
         "recurring decimal"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 6",
+      "examStatus": "included",
+      "examNote": "Unit 6 remains in scope; selected exercises, the Arithmetico-Geometric Progression section and named real-life examples are removed by the ALP."
     },
     "harmonic-progression": {
       "id": "harmonic-progression",
@@ -1399,7 +1799,12 @@
         "reciprocal",
         "AP",
         "combined"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 6",
+      "examStatus": "included",
+      "examNote": "Unit 6 remains in scope; selected exercises, the Arithmetico-Geometric Progression section and named real-life examples are removed by the ALP."
     },
     "counting-principle": {
       "id": "counting-principle",
@@ -1440,7 +1845,12 @@
         "tree diagram",
         "repetition",
         "arrangement"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 7",
+      "examStatus": "included",
+      "examNote": "Unit 7 remains in scope; PECTAA removes selected exercise questions, not the entire Permutations and Combinations unit."
     },
     "permutations": {
       "id": "permutations",
@@ -1483,7 +1893,12 @@
         "nPr",
         "circular arrangement",
         "restriction"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 7",
+      "examStatus": "included",
+      "examNote": "Unit 7 remains in scope; PECTAA removes selected exercise questions, not the entire Permutations and Combinations unit."
     },
     "combinations": {
       "id": "combinations",
@@ -1526,12 +1941,17 @@
         "selection",
         "committee",
         "Pascal identity"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 7",
+      "examStatus": "included",
+      "examNote": "Unit 7 remains in scope; PECTAA removes selected exercise questions, not the entire Permutations and Combinations unit."
     },
     "probability-basics": {
       "id": "probability-basics",
-      "module": "permutation-combination-probability",
-      "num": "7.4",
+      "module": "additional-foundations-probability",
+      "num": "A5.4",
       "core": true,
       "status": "complete",
       "name": "Probability Basics",
@@ -1569,12 +1989,18 @@
         "probability",
         "complement",
         "equally likely"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning; outside the 14 official PECTAA Grade 11 units.",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units.",
+      "supplemental": true
     },
     "probability-laws": {
       "id": "probability-laws",
-      "module": "permutation-combination-probability",
-      "num": "7.5",
+      "module": "additional-foundations-probability",
+      "num": "A5.5",
       "core": true,
       "status": "complete",
       "name": "Probability Laws & Applications",
@@ -1612,7 +2038,13 @@
         "mutually exclusive",
         "independent",
         "tree diagram"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning; outside the 14 official PECTAA Grade 11 units.",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units.",
+      "supplemental": true
     },
     "mathematical-induction": {
       "id": "mathematical-induction",
@@ -1653,7 +2085,13 @@
         "induction hypothesis",
         "induction step",
         "natural numbers"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 8",
+      "examStatus": "excluded",
+      "examNote": "The complete PECTAA Unit 8 is excluded from the 2027 annual examination. This lesson remains available for optional conceptual learning.",
+      "supplemental": true
     },
     "induction-sums": {
       "id": "induction-sums",
@@ -1696,7 +2134,13 @@
         "cubes",
         "divisibility",
         "induction proof"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 8",
+      "examStatus": "excluded",
+      "examNote": "The complete PECTAA Unit 8 is excluded from the 2027 annual examination. This lesson remains available for optional conceptual learning.",
+      "supplemental": true
     },
     "binomial-theorem": {
       "id": "binomial-theorem",
@@ -1739,7 +2183,13 @@
         "Pascal triangle",
         "coefficient",
         "theorem"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 8",
+      "examStatus": "excluded",
+      "examNote": "The complete PECTAA Unit 8 is excluded from the 2027 annual examination. This lesson remains available for optional conceptual learning.",
+      "supplemental": true
     },
     "general-middle-term": {
       "id": "general-middle-term",
@@ -1782,7 +2232,13 @@
         "independent term",
         "coefficient",
         "power"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 8",
+      "examStatus": "excluded",
+      "examNote": "The complete PECTAA Unit 8 is excluded from the 2027 annual examination. This lesson remains available for optional conceptual learning.",
+      "supplemental": true
     },
     "binomial-applications": {
       "id": "binomial-applications",
@@ -1824,7 +2280,13 @@
         "coefficient sum",
         "approximation",
         "application"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 8",
+      "examStatus": "excluded",
+      "examNote": "The complete PECTAA Unit 8 is excluded from the 2027 annual examination. This lesson remains available for optional conceptual learning.",
+      "supplemental": true
     },
     "angles-radians": {
       "id": "angles-radians",
@@ -1865,7 +2327,13 @@
         "coterminal",
         "standard position",
         "rotation"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "arc-sector": {
       "id": "arc-sector",
@@ -1908,7 +2376,13 @@
         "radian",
         "angular speed",
         "area"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "trig-ratios": {
       "id": "trig-ratios",
@@ -1952,7 +2426,13 @@
         "hypotenuse",
         "reciprocal",
         "right triangle"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "quadrants-signs": {
       "id": "quadrants-signs",
@@ -1995,7 +2475,13 @@
         "reference angle",
         "sign",
         "terminal side"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "exact-values": {
       "id": "exact-values",
@@ -2038,7 +2524,13 @@
         "30-60-90",
         "45-45-90",
         "reference angle"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "fundamental-identities": {
       "id": "fundamental-identities",
@@ -2081,7 +2573,12 @@
         "quotient",
         "Pythagorean",
         "simplify"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 10",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "proving-identities": {
       "id": "proving-identities",
@@ -2124,7 +2621,12 @@
         "factor",
         "conjugate",
         "common denominator"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 10",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "sum-difference": {
       "id": "sum-difference",
@@ -2168,7 +2670,12 @@
         "sine",
         "cosine",
         "tangent"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 10",
+      "examStatus": "included",
+      "examNote": "Unit 10 remains in scope; PECTAA removes triple-angle identities and selected exercises associated with sections 10.3 and 10.4."
     },
     "double-half-angle": {
       "id": "double-half-angle",
@@ -2211,7 +2718,12 @@
         "sin 2A",
         "cos 2A",
         "tan 2A"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 10",
+      "examStatus": "included",
+      "examNote": "Unit 10 remains in scope; PECTAA removes triple-angle identities and selected exercises associated with sections 10.3 and 10.4."
     },
     "product-sum": {
       "id": "product-sum",
@@ -2254,7 +2766,12 @@
         "sine",
         "cosine",
         "factor formula"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 10",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "domain-range-period": {
       "id": "domain-range-period",
@@ -2298,7 +2815,12 @@
         "even",
         "odd",
         "asymptote"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 11",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "sine-cosine-graphs": {
       "id": "sine-cosine-graphs",
@@ -2341,7 +2863,12 @@
         "amplitude",
         "period",
         "key points"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 11",
+      "examStatus": "excluded",
+      "examNote": "The relevant graph sections 11.4.1–11.4.4 and Exercise 11.2 are deleted for the 2027 examination; retained for additional learning."
     },
     "tangent-graph": {
       "id": "tangent-graph",
@@ -2384,7 +2911,12 @@
         "period",
         "range",
         "branch"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 11",
+      "examStatus": "excluded",
+      "examNote": "The relevant graph sections 11.4.1–11.4.4 and Exercise 11.2 are deleted for the 2027 examination; retained for additional learning."
     },
     "graph-transformations": {
       "id": "graph-transformations",
@@ -2431,7 +2963,12 @@
         "phase shift",
         "vertical shift",
         "transformation"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 11",
+      "examStatus": "excluded",
+      "examNote": "The relevant graph sections 11.4.1–11.4.4 and Exercise 11.2 are deleted for the 2027 examination; retained for additional learning."
     },
     "reciprocal-graphs": {
       "id": "reciprocal-graphs",
@@ -2474,7 +3011,12 @@
         "cotangent",
         "reciprocal graph",
         "asymptote"
-      ]
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 11",
+      "examStatus": "included",
+      "examNote": "Included in the PECTAA Grade 11 Mathematics textbook scope unless a narrower ALP exclusion is stated."
     },
     "law-of-sines": {
       "id": "law-of-sines",
@@ -2517,7 +3059,13 @@
         "ambiguous case",
         "circumradius",
         "angle"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "law-of-cosines": {
       "id": "law-of-cosines",
@@ -2560,7 +3108,13 @@
         "SSS",
         "SAS",
         "cosine rule"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "solving-triangles": {
       "id": "solving-triangles",
@@ -2604,7 +3158,13 @@
         "oblique triangle",
         "sine rule",
         "cosine rule"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "triangle-area": {
       "id": "triangle-area",
@@ -2647,7 +3207,13 @@
         "Heron",
         "semiperimeter",
         "triangle"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "bearings-heights": {
       "id": "bearings-heights",
@@ -2691,7 +3257,13 @@
         "height",
         "distance",
         "navigation"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "inverse-functions": {
       "id": "inverse-functions",
@@ -2734,7 +3306,13 @@
         "one-to-one",
         "arcsin",
         "principal value"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "inverse-sine-cosine": {
       "id": "inverse-sine-cosine",
@@ -2777,7 +3355,13 @@
         "domain",
         "range",
         "negative input"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "inverse-tangent": {
       "id": "inverse-tangent",
@@ -2821,7 +3405,13 @@
         "arccsc",
         "range",
         "quadrant"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "principal-values": {
       "id": "principal-values",
@@ -2865,7 +3455,13 @@
         "right triangle",
         "restricted range",
         "evaluate"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "inverse-identities": {
       "id": "inverse-identities",
@@ -2908,7 +3504,13 @@
         "tangent sum",
         "equation",
         "domain"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "trig-equations": {
       "id": "trig-equations",
@@ -2951,7 +3553,13 @@
         "interval",
         "unit circle",
         "solution set"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "general-solutions": {
       "id": "general-solutions",
@@ -2994,7 +3602,13 @@
         "cosine",
         "period",
         "integer n"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "tangent-equations": {
       "id": "tangent-equations",
@@ -3037,7 +3651,13 @@
         "reference angle",
         "cotangent",
         "period"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "quadratic-trig-equations": {
       "id": "quadratic-trig-equations",
@@ -3080,7 +3700,13 @@
         "substitution",
         "range",
         "reject"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
     },
     "multiple-angle-equations": {
       "id": "multiple-angle-equations",
@@ -3123,7 +3749,627 @@
         "interval",
         "general solution",
         "application"
-      ]
+      ],
+      "supplemental": true,
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "Nerdlyy additional learning",
+      "examStatus": "optional",
+      "examNote": "Retained as additional learning, separate from the numbered PECTAA Grade 11 examination units."
+    },
+    "complex-real-world": {
+      "id": "complex-real-world",
+      "module": "number-systems",
+      "num": "1.6",
+      "core": false,
+      "supplemental": true,
+      "name": "Complex Numbers in the Real World",
+      "short": "A retained enrichment lesson on where complex numbers appear in engineering and applied mathematics.",
+      "prerequisites": [
+        "complex-numbers"
+      ],
+      "objectives": [
+        "Recognise complex-number use in alternating-current analysis and signal descriptions.",
+        "Distinguish an application example from a compulsory examination section."
+      ],
+      "equations": [
+        {
+          "what": "Rectangular form",
+          "eq": "z = a + bi"
+        },
+        {
+          "what": "Modulus",
+          "eq": "|z| = √(a² + b²)"
+        }
+      ],
+      "keywords": [
+        "complex numbers",
+        "applications",
+        "engineering",
+        "AC circuits"
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 1",
+      "examStatus": "excluded",
+      "examNote": "Section 1.5 Complex Numbers in the Real World and specified Exercise 1.5 questions are deleted for the 2027 examination; retained for additional learning."
+    },
+    "triple-angle-identities": {
+      "id": "triple-angle-identities",
+      "module": "trigonometric-identities",
+      "num": "10.6",
+      "core": false,
+      "name": "Triple-Angle Identities",
+      "short": "Triple-angle formulae retained for conceptual completeness, clearly separated from the excluded 2027 examination section.",
+      "objectives": [
+        "Recognise the triple-angle identities for sine and cosine.",
+        "Use an identity only when the expression and domain make the transformation valid."
+      ],
+      "equations": [
+        {
+          "what": "Triple-angle sine",
+          "eq": "sin(3θ) = 3 sin θ − 4 sin³ θ"
+        },
+        {
+          "what": "Triple-angle cosine",
+          "eq": "cos(3θ) = 4 cos³ θ − 3 cos θ"
+        }
+      ],
+      "keywords": [
+        "triple angle",
+        "trigonometric identities",
+        "sine triple angle",
+        "cosine triple angle"
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 10",
+      "examStatus": "excluded",
+      "examNote": "PECTAA explicitly excludes section 10.6 Triple Angle Identities and selected questions from Exercises 10.3 and 10.4.",
+      "supplemental": true
+    },
+    "limits-continuity": {
+      "id": "limits-continuity",
+      "module": "limit-continuity",
+      "num": "12.1",
+      "core": true,
+      "name": "Limits and Limit Laws",
+      "short": "Understand one-sided and two-sided limits and apply limit laws to evaluate function behaviour near a point.",
+      "prerequisites": [
+        "function-types-composition"
+      ],
+      "objectives": [
+        "Evaluate limits by direct substitution when the function is continuous at the point.",
+        "Use factorisation and conjugates to resolve common indeterminate forms.",
+        "Compare left-hand and right-hand limits.",
+        "Apply the three conditions for continuity at a point."
+      ],
+      "equations": [
+        {
+          "what": "Two-sided limit",
+          "eq": "limₓ→ₐ f(x) = L when the left- and right-hand limits both equal L."
+        },
+        {
+          "what": "Continuity at a",
+          "eq": "f(a) is defined; limₓ→ₐ f(x) exists; and limₓ→ₐ f(x) = f(a)."
+        }
+      ],
+      "keywords": [
+        "limits",
+        "continuity",
+        "one-sided limit",
+        "indeterminate form",
+        "limit laws"
+      ],
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 12 — Limit and Continuity",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examStatus": "included",
+      "examNote": "Unit 12 remains in scope; PECTAA removes section 12.4 specified real-world examples and the complete Exercise 12.3."
+    },
+    "derivative-rules": {
+      "id": "derivative-rules",
+      "module": "differentiations",
+      "num": "13.2",
+      "core": true,
+      "name": "Differentiation Rules",
+      "short": "Differentiate algebraic functions with the constant, power, sum, product, quotient and chain rules, observing their domains.",
+      "prerequisites": [
+        "quadratic-solutions",
+        "function-types-composition"
+      ],
+      "objectives": [
+        "Explain the derivative as the limit of an average rate of change.",
+        "Differentiate powers and constant multiples.",
+        "Apply sum, product, quotient and chain rules where defined.",
+        "Interpret the sign and units of a derivative in context."
+      ],
+      "equations": [
+        {
+          "what": "Derivative definition",
+          "eq": "f′(x) = limₕ→₀ [f(x+h) − f(x)] / h"
+        },
+        {
+          "what": "Power rule",
+          "eq": "d(xⁿ)/dx = n xⁿ⁻¹"
+        },
+        {
+          "what": "Product rule",
+          "eq": "(uv)′ = u′v + uv′"
+        },
+        {
+          "what": "Chain rule",
+          "eq": "d[f(g(x))]/dx = f′(g(x))g′(x)"
+        }
+      ],
+      "keywords": [
+        "derivative",
+        "differentiation",
+        "power rule",
+        "product rule",
+        "quotient rule",
+        "chain rule"
+      ],
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 13 — Differentiations",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examStatus": "reduced",
+      "examNote": "The core differentiation rules remain; PECTAA removes section 13.7 applications and the complete Exercise 13.3."
+    },
+    "applications-differentiation": {
+      "id": "applications-differentiation",
+      "module": "differentiations",
+      "num": "13.7",
+      "core": false,
+      "name": "Applications of Differentiation",
+      "short": "An additional lesson on rates of change and stationary points, retained for learning but excluded as Unit 13.7 in the 2027 ALP.",
+      "objectives": [
+        "Interpret a derivative as a rate of change.",
+        "Identify stationary points by solving f′(x)=0.",
+        "Distinguish local maxima, minima and stationary points of inflection at an introductory level."
+      ],
+      "equations": [
+        {
+          "what": "Stationary point condition",
+          "eq": "f′(x) = 0"
+        }
+      ],
+      "keywords": [
+        "applications of differentiation",
+        "stationary points",
+        "maxima",
+        "minima",
+        "rates of change"
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 13",
+      "examStatus": "excluded",
+      "examNote": "Section 13.7 Applications of Differentiation and its specified examples are excluded by the 2027 ALP; retained as optional learning.",
+      "supplemental": true
+    },
+    "vectors-in-space": {
+      "id": "vectors-in-space",
+      "module": "vectors-in-space",
+      "num": "14.1",
+      "core": true,
+      "name": "Vectors in Three-Dimensional Space",
+      "short": "Represent vectors in three Cartesian dimensions using components, magnitudes and unit vectors.",
+      "objectives": [
+        "Write a vector using its i, j and k components.",
+        "Calculate a vector’s magnitude and a unit vector.",
+        "Add and subtract vectors component-wise.",
+        "Use dot and cross products to describe angles and perpendicularity."
+      ],
+      "equations": [
+        {
+          "what": "Magnitude",
+          "eq": "|a| = √(aₓ² + aᵧ² + a_z²)"
+        },
+        {
+          "what": "Dot product",
+          "eq": "a · b = aₓbₓ + aᵧbᵧ + a_zb_z = |a||b|cos θ"
+        },
+        {
+          "what": "Unit vector",
+          "eq": "â = a / |a|, for a ≠ 0"
+        }
+      ],
+      "keywords": [
+        "vectors in space",
+        "three dimensional vectors",
+        "3D vector",
+        "unit vector",
+        "dot product",
+        "cross product"
+      ],
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 14 — Vectors in Space",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examStatus": "included",
+      "examNote": "Unit 14 remains in scope; PECTAA excludes selected questions from Exercises 14.1 and 14.2."
+    },
+    "scalar-triple-product": {
+      "id": "scalar-triple-product",
+      "module": "vectors-in-space",
+      "num": "14.4",
+      "core": false,
+      "name": "Scalar Triple Product",
+      "short": "A retained reference lesson for the scalar triple product; PECTAA explicitly excludes section 14.4 and Exercise 14.4 for the 2027 examination.",
+      "objectives": [
+        "Calculate the scalar triple product a · (b × c).",
+        "Interpret its absolute value as the volume of the parallelepiped formed by three vectors.",
+        "Recognise that a zero scalar triple product indicates coplanarity."
+      ],
+      "equations": [
+        {
+          "what": "Scalar triple product",
+          "eq": "[a,b,c] = a · (b × c)"
+        },
+        {
+          "what": "Parallelepiped volume",
+          "eq": "V = |a · (b × c)|"
+        }
+      ],
+      "keywords": [
+        "scalar triple product",
+        "parallelepiped volume",
+        "coplanar vectors"
+      ],
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 14",
+      "examStatus": "excluded",
+      "examNote": "Section 14.4 Scalar Triple Product and complete Exercise 14.4 are excluded by the 2027 ALP; retained as optional learning.",
+      "supplemental": true
+    },
+    "polynomial-division": {
+      "id": "polynomial-division",
+      "module": "division-polynomials",
+      "num": "9.1",
+      "core": true,
+      "name": "Polynomial Long Division",
+      "short": "Divide polynomials by arranging descending powers, dividing leading terms, and checking the quotient and remainder identity.",
+      "prerequisites": [
+        "quadratic-solutions"
+      ],
+      "objectives": [
+        "Arrange polynomials in descending powers, inserting zero coefficients for missing powers.",
+        "Carry out long division of one polynomial by another non-zero polynomial.",
+        "Express the result as dividend = divisor × quotient + remainder.",
+        "Check that the remainder has lower degree than the divisor."
+      ],
+      "equations": [
+        {
+          "what": "Division identity",
+          "eq": "P(x) = D(x)Q(x) + R(x), with deg R < deg D"
+        }
+      ],
+      "keywords": [
+        "polynomial division",
+        "long division",
+        "quotient",
+        "remainder",
+        "division algorithm"
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Unit 9 Division of Polynomials is retained in the PECTAA Grade 11 syllabus.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 9 — Division of Polynomials"
+    },
+    "continuity-functions": {
+      "id": "continuity-functions",
+      "module": "limit-continuity",
+      "num": "12.2",
+      "core": true,
+      "name": "Continuity of Functions",
+      "short": "Check continuity using the function value, the existence of a two-sided limit, and equality between the two.",
+      "prerequisites": [
+        "limits-continuity"
+      ],
+      "objectives": [
+        "State the three conditions for continuity at a point.",
+        "Compare left-hand and right-hand limits at a boundary.",
+        "Identify removable, jump and infinite discontinuities from a graph or formula.",
+        "Determine a parameter that makes a piecewise function continuous."
+      ],
+      "equations": [
+        {
+          "what": "Continuity at x = a",
+          "eq": "f(a) is defined; lim(x→a) f(x) exists; lim(x→a) f(x) = f(a)"
+        }
+      ],
+      "keywords": [
+        "continuity",
+        "piecewise functions",
+        "removable discontinuity",
+        "jump discontinuity",
+        "left-hand limit",
+        "right-hand limit"
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Unit 12 remains in scope. PECTAA removes specified real-world application examples and the complete Exercise 12.3; this topic covers the core continuity concept.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 12 — Limit and Continuity"
+    },
+    "derivative-definition": {
+      "id": "derivative-definition",
+      "module": "differentiations",
+      "num": "13.1",
+      "core": true,
+      "name": "Derivative from First Principles",
+      "short": "Build the derivative from the limit of average rates of change and interpret it as a tangent gradient or instantaneous rate.",
+      "prerequisites": [
+        "limits-continuity"
+      ],
+      "objectives": [
+        "Calculate an average rate of change over an interval.",
+        "Use the limit definition of a derivative when the limit exists.",
+        "Interpret f′(a) as the gradient of the tangent at x=a.",
+        "Recognise that continuity does not always imply differentiability."
+      ],
+      "equations": [
+        {
+          "what": "Derivative definition",
+          "eq": "f′(x) = lim(h→0) [f(x+h) − f(x)] / h"
+        }
+      ],
+      "keywords": [
+        "first principles",
+        "derivative definition",
+        "instantaneous rate",
+        "tangent gradient",
+        "difference quotient"
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Core differentiation concepts in Unit 13. The 2027 ALP removes section 13.7 applications and Exercise 13.3, not the derivative definition.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 13 — Differentiations"
+    },
+    "derivatives-trigonometric-functions": {
+      "id": "derivatives-trigonometric-functions",
+      "module": "differentiations",
+      "num": "13.6",
+      "core": true,
+      "name": "Derivatives of Trigonometric Functions",
+      "short": "Apply the standard derivatives of sine, cosine and tangent, including the chain rule for composite arguments.",
+      "prerequisites": [
+        "derivative-rules",
+        "trig-ratios"
+      ],
+      "objectives": [
+        "Differentiate sin x and cos x with respect to x in radians.",
+        "Differentiate tan x where cos x is non-zero.",
+        "Apply the chain rule to sin(g(x)) and cos(g(x)).",
+        "State the domain restrictions for trigonometric derivatives."
+      ],
+      "equations": [
+        {
+          "what": "Sine derivative",
+          "eq": "d(sin x)/dx = cos x"
+        },
+        {
+          "what": "Cosine derivative",
+          "eq": "d(cos x)/dx = −sin x"
+        },
+        {
+          "what": "Tangent derivative",
+          "eq": "d(tan x)/dx = sec² x, where cos x ≠ 0"
+        }
+      ],
+      "keywords": [
+        "trigonometric derivatives",
+        "derivative of sine",
+        "derivative of cosine",
+        "derivative of tangent",
+        "chain rule"
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Core differentiation topic; PECTAA specifies section 13.7 applications as excluded.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 13 — Differentiations"
+    },
+    "dot-product-vectors": {
+      "id": "dot-product-vectors",
+      "module": "vectors-in-space",
+      "num": "14.2",
+      "core": true,
+      "name": "Scalar Product and Angles Between Vectors",
+      "short": "Calculate the dot product in components and use it to find angles and test perpendicularity.",
+      "prerequisites": [
+        "vectors-in-space"
+      ],
+      "objectives": [
+        "Calculate the scalar product from Cartesian components.",
+        "Use a·b=|a||b|cosθ to find an angle between non-zero vectors.",
+        "Test whether vectors are perpendicular using a·b=0.",
+        "Interpret a dot product in geometric or physical contexts."
+      ],
+      "equations": [
+        {
+          "what": "Scalar product",
+          "eq": "a · b = aₓbₓ + aᵧbᵧ + a_zb_z = |a||b|cos θ"
+        }
+      ],
+      "keywords": [
+        "dot product",
+        "scalar product",
+        "angle between vectors",
+        "perpendicular vectors"
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Unit 14 is retained with selected questions removed from Exercise 14.1 and 14.2. The scalar triple product in section 14.4 is excluded separately.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 14 — Vectors in Space"
+    },
+    "cross-product-vectors": {
+      "id": "cross-product-vectors",
+      "module": "vectors-in-space",
+      "num": "14.3",
+      "core": true,
+      "name": "Vector Product and Geometric Applications",
+      "short": "Calculate a cross product, interpret its direction and use its magnitude for areas formed by two vectors.",
+      "prerequisites": [
+        "vectors-in-space",
+        "dot-product-vectors"
+      ],
+      "objectives": [
+        "Calculate a×b from three-dimensional components.",
+        "Use the right-hand rule to determine the direction of a cross product.",
+        "Use |a×b|=|a||b|sinθ to calculate a parallelogram area.",
+        "Recognise that reversing the order reverses the vector direction."
+      ],
+      "equations": [
+        {
+          "what": "Vector product magnitude",
+          "eq": "|a × b| = |a||b|sin θ"
+        },
+        {
+          "what": "Parallelogram area",
+          "eq": "A = |a × b|"
+        }
+      ],
+      "keywords": [
+        "cross product",
+        "vector product",
+        "area of parallelogram",
+        "right hand rule"
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Unit 14 remains in scope; selected questions from exercises 14.1 and 14.2 are removed. Section 14.4 is excluded separately.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 14 — Vectors in Space"
+    },
+    "function-real-world-applications": {
+      "id": "function-real-world-applications",
+      "module": "sets-functions-groups",
+      "num": "2.5",
+      "core": false,
+      "supplemental": true,
+      "name": "Real-Life Applications of Functions",
+      "short": "Additional examples connecting function models to real-life situations; the PECTAA ALP deletes the specified section and examples for the 2027 examination.",
+      "prerequisites": [
+        "relations-functions",
+        "function-types-composition"
+      ],
+      "objectives": [
+        "Translate a simple real-world relationship into function notation.",
+        "Identify the domain and range of a contextual model.",
+        "Explain why this section remains optional for the 2027 examination."
+      ],
+      "equations": [],
+      "keywords": [
+        "real-life functions",
+        "function modelling",
+        "domain and range"
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Section 2.5 Real-Life Applications of Functions and specified examples are deleted from the 2027 examination; retained as additional learning.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 2, section 2.5"
+    },
+    "quadratic-real-world-applications": {
+      "id": "quadratic-real-world-applications",
+      "module": "quadratic-equations",
+      "num": "3.5",
+      "core": false,
+      "supplemental": true,
+      "name": "Real-Life Problems Involving Quadratic Functions",
+      "short": "Applications of quadratic models retained as optional learning; the PECTAA ALP deletes section 3.5 and specified Exercise 3.2 questions.",
+      "prerequisites": [
+        "quadratic-solutions",
+        "discriminant-roots"
+      ],
+      "objectives": [
+        "Form a quadratic model from a simple contextual problem.",
+        "Interpret roots in the context and check whether they are physically meaningful.",
+        "Explain that the section is retained for learning, not compulsory examination preparation."
+      ],
+      "equations": [
+        {
+          "what": "Quadratic form",
+          "eq": "f(x)=ax²+bx+c, a≠0"
+        }
+      ],
+      "keywords": [
+        "quadratic applications",
+        "quadratic modelling",
+        "real-world quadratic problems"
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Section 3.5 Real Life Problems and specified Exercise 3.2 questions are deleted from the 2027 examination; retained as additional learning.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 3, section 3.5"
+    },
+    "advanced-matrix-systems": {
+      "id": "advanced-matrix-systems",
+      "module": "matrices-determinants",
+      "num": "4.6–4.10",
+      "core": false,
+      "supplemental": true,
+      "name": "Row Reduction and Advanced Linear Systems",
+      "short": "Additional study of row operations, echelon forms and advanced systems of linear equations, which are listed in the PECTAA ALP as deleted sections.",
+      "prerequisites": [
+        "matrix-operations",
+        "determinants",
+        "matrix-inverse"
+      ],
+      "objectives": [
+        "Recognise elementary row operations.",
+        "Identify an echelon form of a matrix.",
+        "Understand how row operations support solving linear systems.",
+        "Distinguish enrichment content from the included core matrix and determinant lessons."
+      ],
+      "equations": [],
+      "keywords": [
+        "row reduction",
+        "echelon form",
+        "homogeneous system",
+        "non-homogeneous system",
+        "linear systems"
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Sections 4.6–4.10 (row operations, echelon forms, selected systems and real-life applications) and specified Exercise 4.3 questions are deleted; retained as additional learning.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 4, sections 4.6–4.10"
+    },
+    "sequences-geometric-applications": {
+      "id": "sequences-geometric-applications",
+      "module": "sequences-series",
+      "num": "6.8 / 6.11",
+      "core": false,
+      "supplemental": true,
+      "name": "Arithmetico-Geometric Progressions and Real-Life Applications",
+      "short": "Optional extensions on arithmetico-geometric progressions and contextual applications, explicitly deleted from the 2027 examination.",
+      "prerequisites": [
+        "arithmetic-progression",
+        "geometric-progression"
+      ],
+      "objectives": [
+        "Recognise an arithmetico-geometric sequence.",
+        "Identify a contextual sequence or series model.",
+        "Keep these deleted extensions separate from included AP and GP methods."
+      ],
+      "equations": [],
+      "keywords": [
+        "arithmetico-geometric progression",
+        "real-life sequences",
+        "series applications"
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Section 6.8 Arithmetico-Geometric Progression and section 6.11 Real Life Problems, including specified examples and exercises, are deleted; retained as additional learning.",
+      "sourceSection": "PECTAA Grade 11 Mathematics, Unit 6, sections 6.8 and 6.11"
     }
   },
   "labs": {
@@ -3434,5 +4680,34 @@
       "summary": "Substitution, range checks and multiple-angle solution intervals.",
       "sims": "Advanced equation workbench"
     }
+  },
+  "syllabus": {
+    "authority": "Punjab Education, Curriculum, Training and Assessment Authority (PECTAA)",
+    "jurisdiction": "Punjab, Pakistan",
+    "board": "BISE Punjab boards",
+    "grade": 11,
+    "academicSession": "2026-27",
+    "examination": "BISE Annual Examination 2027",
+    "textbookSession": "2025-26",
+    "verifiedDate": "2026-12-04",
+    "notificationNumber": "PECTAA/C&C Unit/2026/1239",
+    "notificationDate": "2026-11-06",
+    "officialSource": {
+      "title": "PECTAA Smart Syllabus / ALP, Pairing Schemes and Model Papers for Grade 11",
+      "url": "https://pectaa.edu.pk/wp-content/uploads/2026/11/ALP-Notification-Grade-11.pdf",
+      "published": "2026-11-06"
+    },
+    "statusDefinitions": {
+      "included": "Listed for the current examination syllabus; no topic-level deletion is recorded here.",
+      "reduced": "The topic remains part of the course, but the official ALP removes specified sub-sections, examples or exercise questions.",
+      "excluded": "The referenced topic or unit is explicitly excluded from the 2027 annual examination.",
+      "optional": "Retained by Nerdlyy as additional learning; not claimed as compulsory 2027 examination content.",
+      "prerequisite": "Foundational knowledge used to support an included topic; not presented as a separate assessed unit unless the official source says so."
+    },
+    "subject": "Mathematics",
+    "sourceDetail": "PECTAA Grade 11 Mathematics ALP and paper instructions, 06.11.2026; the official unit titles and deleted portions are used for the 2027 examination classification.",
+    "additionalContentNote": "Four pre-existing trigonometry modules, probability extensions, prerequisite material and Unit 8 were preserved rather than deleted. They are displayed separately or with their official excluded/optional status. Existing topic IDs remain unchanged so historical progress references remain valid. Sets, Venn-diagram counting, group theory and probability topics are grouped separately as optional additional learning because they are not separate numbered units in the current PECTAA Grade 11 unit sequence. The official polynomial division, limits/continuity, differentiation and three-dimensional vector units are now broken into smaller lessons; prior topic identifiers are preserved.",
+    "examProfileSource": "PECTAA Mathematics Grade 11 pairing scheme: 20 MCQs; chapter-specific short-question distributions. See official notification.",
+    "classificationNote": "Topic-level Excluded identifies an entire topic/section removed from the paper; Reduced identifies explicitly shortened material or deleted section within a chapter. Chapter-level Reduced also covers removed examples/questions without incorrectly labelling every surviving topic as deleted. All removed learning material is preserved as additional study."
   }
 }

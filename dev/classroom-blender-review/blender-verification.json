@@ -1,0 +1,76 @@
+{
+  "result": "PASS",
+  "original_sha256": "785d0680485ad24bc8b5afce789e78c96abf09dce4411a082100a6fd33484310",
+  "working_sha256": "9e835096a7d3d60742f8fe421e9a5c08ab5b03f3e5b71b2ae721b1e134480195",
+  "objects_missing_from_copy": [],
+  "objects_added_in_copy": [],
+  "objects_with_transform_or_mesh_changes": [],
+  "object_count_original": 158,
+  "object_count_copy": 158,
+  "mesh_polygon_count_original": 48607,
+  "mesh_polygon_count_copy": 48607,
+  "camera_count_copy": 9,
+  "light_count_copy": 10,
+  "render_engine_copy": "BLENDER_EEVEE",
+  "raytracing_copy": true,
+  "render_samples_copy": 64,
+  "saved_camera_copy": "CAM_HERO",
+  "normal_maps_preserved": {
+    "MAT_FLOOR_PORCELAIN": true,
+    "MAT_WALL_WHITE": true,
+    "MAT_WALL_SOFTGREY": true,
+    "MAT_WALL_WARM": true
+  },
+  "world_strength_copy": [
+    0.11999999731779099
+  ],
+  "environment_copy": [
+    {
+      "node": "NERDLLY_Approved_Classroom_HDR",
+      "image": "spruit-sunrise-1k.hdr",
+      "packed": true
+    }
+  ],
+  "materials_copy": {
+    "MAT_BOARD_SCREEN": {
+      "roughness": 0.3400000035762787,
+      "metallic": 0.02500000037252903,
+      "coat": 0.10000000149011612
+    },
+    "MAT_FLOOR_PORCELAIN": {
+      "roughness": 0.36000001430511475,
+      "metallic": 0.0,
+      "coat": 0.10000000149011612
+    },
+    "MAT_FLOOR_STAGE": {
+      "roughness": 0.4000000059604645,
+      "metallic": 0.07999999821186066,
+      "coat": 0.05999999865889549
+    },
+    "MAT_ALU_BRUSHED": {
+      "roughness": 0.3700000047683716,
+      "metallic": 0.5199999809265137,
+      "coat": 0.0
+    },
+    "MAT_ROOM_PANEL_BLUE": {
+      "roughness": 0.5400000214576721,
+      "metallic": 0.07999999821186066,
+      "coat": 0.0
+    },
+    "MAT_WALL_WHITE": {
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0,
+      "coat": 0.0
+    },
+    "MAT_WALL_SOFTGREY": {
+      "roughness": 0.5699999928474426,
+      "metallic": 0.03999999910593033,
+      "coat": 0.0
+    },
+    "MAT_WALL_WARM": {
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0,
+      "coat": 0.0
+    }
+  }
+}

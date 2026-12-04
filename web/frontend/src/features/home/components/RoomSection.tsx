@@ -42,7 +42,7 @@ export function RoomSection() {
             className={styles.roomViewer}
             src={studioAssets.roomModel}
             poster={studioAssets.roomPoster}
-            alt="Interactive 3D view of the nerdlyy.tech teaching room, including its digital board, hologram table, and Teacher stage."
+            alt="Interactive 3D view of Nerdlyy's teaching room, including its digital board, hologram table, and Teacher stage."
             cameraOrbit="15deg 72deg auto"
             extraModel={{
               src: studioAssets.teacherModel,

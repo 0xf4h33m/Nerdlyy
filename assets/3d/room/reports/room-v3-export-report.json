@@ -1,0 +1,77 @@
+{
+  "source_blend": "/home/kali/Nerdlyy/assets/3d/room/room.blend",
+  "destination": "/home/kali/Nerdlyy/web/frontend/public/generated/room-v3.glb",
+  "bytes": 9844388,
+  "sha256": "9c28c375d4bbff8af4728e290aa0d3ad7fd5b032a47138db56a02b5782ebf203",
+  "nodes": 68,
+  "meshes": 63,
+  "materials": 56,
+  "baked_materials": 42,
+  "base_color_textures": 42,
+  "roughness_textures": 42,
+  "normal_textures": 42,
+  "images": 128,
+  "image_mime_types": [
+    "image/jpeg",
+    "image/png"
+  ],
+  "baked_pbr_map_mime_types": [
+    "image/jpeg"
+  ],
+  "textures": 128,
+  "animations": 0,
+  "room_meshes": 63,
+  "teacher_meshes_excluded": 74,
+  "teacher_kept_separate": true,
+  "gltf_lights": [
+    {
+      "name": "LIGHT_TABLE_DOWN",
+      "type": "spot",
+      "intensity": 298.9327718623524
+    },
+    {
+      "name": "WEB_BOARD_WASH",
+      "type": "spot",
+      "intensity": 108.70282613176452
+    },
+    {
+      "name": "WEB_CEILING_KEY",
+      "type": "spot",
+      "intensity": 271.7570653294113
+    },
+    {
+      "name": "WEB_LEFT_WALL_FILL",
+      "type": "spot",
+      "intensity": 67.93926633235283
+    },
+    {
+      "name": "WEB_TEACHER_FILL",
+      "type": "spot",
+      "intensity": 108.70282613176452
+    }
+  ],
+  "color_management_look": "AgX - Medium Low Contrast",
+  "logo_transform": {
+    "location": [
+      0.027262385934591293,
+      -2.7154383659362793,
+      1.2044878005981445
+    ],
+    "rotation": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "scale": [
+      0.9666666984558105,
+      1.3664000034332275,
+      0.769838273525238
+    ]
+  },
+  "validation": "passed",
+  "file_size_reduction_vs_png_export_percent": 76.63,
+  "rollback_backup": "backups/room/pre-bake-2026-12-04/room-v3-before-bake.glb",
+  "rollback_sha256": "0a02ca8e4941b33b0ed9a6b37907c87d5fcaaca4e6b478bb1c1ab7908eabfa9d",
+  "rollback_bytes": 3124800,
+  "file_size_reduction_vs_png_bake_percent": 76.62
+}

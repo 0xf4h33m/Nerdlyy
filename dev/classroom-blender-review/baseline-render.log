@@ -1,0 +1,8 @@
+00:00.562  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room.blend"
+MATCHED_BASELINE_RENDER 1280 720 100 64
+00:40.749  render           | Saved: '/home/kali/Nerdlyy/dev/classroom-blender-review/before-room-wide.png'
+BASELINE_SAVED /home/kali/Nerdlyy/dev/classroom-blender-review/before-room-wide.png 1051559
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit
+BASELINE_RENDER_EXIT_CODE=0

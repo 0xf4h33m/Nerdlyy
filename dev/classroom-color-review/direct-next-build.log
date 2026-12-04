@@ -1,0 +1,6 @@
+▲ Next.js 16.4.6 (webpack)
+- Environments: .env.local
+✓ Running next.config.ts took 146ms
+
+  Creating an optimized production build ...
+DIRECT_NEXT_BUILD_EXIT=143

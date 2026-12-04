@@ -3,9 +3,11 @@ import { Value } from 'typebox/value';
 import { asBrainError, TeachingTurnRequestSchema } from '@nerdlyy/brain';
 import { createSupabaseServerClient } from '../../../src/lib/supabase/server';
 import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../src/server/brain';
+import { createPathsAdminClient } from '../../../src/server/paths-admin';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
 import { PUBLIC_LESSON_RETRY_MESSAGE, reportServerError } from '../../../src/server/error-reporting';
 import { readBoundedJson } from '../../../src/server/request-body';
+import { getClassroomSyllabusSystemPrompt } from '../../../src/server/classroom-syllabus-context';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -119,10 +121,26 @@ export async function POST(request: NextRequest) {
         void (async () => {
           try {
             const trustedLessonPayload = { ...lessonPayload } as Record<string, unknown>;
-            // Scope is host-owned; never accept project/product memory routing from a lesson request body.
+            // Scope, curriculum guidance and product routing are host-owned; never accept
+            // project/product memory routing or system instructions from a lesson body.
             delete trustedLessonPayload.memoryScope;
             delete trustedLessonPayload.productContext;
+            delete trustedLessonPayload.systemPrompt;
+            trustedLessonPayload.systemPrompt = getClassroomSyllabusSystemPrompt(String(trustedLessonPayload.message ?? ''));
             const response = await brain.processTurn({ ...trustedLessonPayload, principal, signal: request.signal, productContext: 'teaching' } as unknown as Parameters<typeof brain.processTurn>[0]);
+            try {
+              const admin = createPathsAdminClient();
+              const activity = await admin.rpc('record_nerdlyy_learning_event', {
+                p_user_id: user.id, p_event_type: 'classroom_study', p_subject_slug: null,
+                p_chapter_id: null, p_topic_id: null, p_source_feature: 'classroom',
+                p_idempotency_key: 'classroom-study:' + requestId,
+                p_metadata: { source: 'teacher-turn', mode: 'study-interaction' },
+              });
+              if (activity.error) throw activity.error;
+            } catch (activityError) {
+              // Teaching must remain available if the optional activity ledger is not migrated yet.
+              console.warn('learning.classroom_activity_not_recorded', activityError instanceof Error ? activityError.message : 'unknown');
+            }
             try { controller.enqueue(sse('lesson.completed', response)); } catch { /* client disconnected */ }
           } catch (error) {
             if (!request.signal.aborted) {

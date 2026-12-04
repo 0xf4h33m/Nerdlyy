@@ -70,7 +70,9 @@ export function PhysicsLabsCatalog() {
               <span className={threeD ? styles.threeDTag : styles.experimentTag}>{threeD ? '3D laboratory' : lab.flagship ? 'Advanced simulation' : 'Interactive experiment'}</span>
               <small className={completed ? styles.completedStatus : styles.pendingStatus}>{completed ? 'Completed' : 'Not completed'}</small>
             </div>
-            <h2>{lab.name}</h2><p>{lab.short}</p><div className={styles.cardFoot}><span>{lab.sims}</span><ArrowRight size={16}/></div>
+            <h2>{lab.name}</h2>
+            {lab.examStatus === 'excluded' ? <span className={styles.examExcluded} title={lab.examNote}>Not in 2027 practical exam</span> : null}
+            <p>{lab.short}</p><div className={styles.cardFoot}><span>{lab.sims}</span><ArrowRight size={16}/></div>
           </Link>;
         })}
       </div>

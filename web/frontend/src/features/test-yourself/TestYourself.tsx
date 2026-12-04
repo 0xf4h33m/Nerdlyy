@@ -43,6 +43,7 @@ export function TestYourself() {
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [config, setConfig] = useState<Config>(initialConfig);
+  const [challengeId, setChallengeId] = useState('');
   const [activeModule, setActiveModule] = useState('ai');
   const [session, setSession] = useState<Session | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -71,6 +72,33 @@ export function TestYourself() {
   const autoSubmitLastAttemptAt = useRef(0);
   const current = questions[index];
   const usesCatalogOnly = activeModule === 'verified' || activeModule === 'quick';
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('challenge');
+    if (!id) return;
+    setChallengeId(id);
+    setActiveModule('verified');
+    setNotice('Friend challenge mode is active. Select the invited subject and complete a verified test to submit your result.');
+  }, []);
+
+  useEffect(() => {
+    if (!challengeId || !subjects.length) return;
+    let cancelled = false;
+    void fetch('/api/learning/social', { cache: 'no-store' }).then(async (response) => {
+      if (!response.ok) throw new Error('The challenge could not be loaded.');
+      const body = await response.json() as { challenges?: Array<{ id: string; status: string; subject_slug: string; topic_id: string | null }> };
+      const challenge = body.challenges?.find((item) => item.id === challengeId && item.status === 'accepted');
+      if (!challenge) throw new Error('This challenge is not awaiting your verified test.');
+      const subject = subjects.find((item) => item.slug === challenge.subject_slug);
+      if (!subject) throw new Error('The challenge subject is not currently available in Test Yourself.');
+      if (!cancelled) {
+        setConfig((currentConfig) => ({ ...currentConfig, subjectId: subject.id, subjectName: subject.name,
+          chapterId: '', chapterName: '', topicId: challenge.topic_id ?? '', topicName: '', mixedTopics: !challenge.topic_id }));
+        setNotice('Challenge ready: ' + subject.name + '. Finish a verified assessment before the deadline.');
+      }
+    }).catch((error) => { if (!cancelled) setNotice(error instanceof Error ? error.message : 'The challenge could not be loaded.'); });
+    return () => { cancelled = true; };
+  }, [challengeId, subjects]);
   const hasCustomCatalogFields = Boolean(customSubject.trim() || customChapter.trim() || customTopic.trim() || customSubtopic.trim());
   const startHint = needsSignIn ? 'Sign in before starting a test.' : loading ? '' : activeModule === 'ai'
     ? !config.subjectId && !customSubject.trim()
@@ -88,10 +116,7 @@ export function TestYourself() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [catalogResponse, resultResponse] = await Promise.all([
-        fetch('/api/test-yourself', { cache: 'no-store' }),
-        fetch('/api/test-yourself/results', { cache: 'no-store' }),
-      ]);
+      const catalogResponse = await fetch('/api/test-yourself', { cache: 'no-store' });
       if (catalogResponse.status === 401) {
         setNeedsSignIn(true);
         setSubjects([]); setChapters([]); setTopics([]); setAnalytics(null); setRecent([]);
@@ -104,6 +129,13 @@ export function TestYourself() {
       setSubjects(catalog.subjects ?? []);
       setChapters(catalog.chapters ?? []);
       setTopics(catalog.topics ?? []);
+      const resultResponse = await fetch('/api/test-yourself/results', { cache: 'no-store' });
+      if (resultResponse.status === 401) {
+        setNeedsSignIn(true);
+        setSubjects([]); setChapters([]); setTopics([]); setAnalytics(null); setRecent([]);
+        setNotice('Your session expired. Sign in again to access your results.');
+        return;
+      }
       const analyticsBody = await resultResponse.json();
       if (resultResponse.ok) { setAnalytics(analyticsBody.analytics); setRecent(analyticsBody.sessions ?? catalog.recent ?? []); }
       else setRecent(catalog.recent ?? []);
@@ -134,7 +166,7 @@ export function TestYourself() {
       const response = await fetch('/api/test-yourself', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode, subjectId: customSubject.trim() ? null : config.subjectId, subjectName,
+          mode, challengeId: challengeId || null, subjectId: customSubject.trim() ? null : config.subjectId, subjectName,
           chapterId: customSubject.trim() || customChapter.trim() ? null : config.chapterId, chapterName,
           topicId: config.mixedTopics || customSubject.trim() || customChapter.trim() || customTopic.trim() || customSubtopic.trim() ? null : subtopicId || config.topicId, topicName, mixedTopics: config.mixedTopics,
           difficulty: config.difficulty, count, durationMinutes: config.durationMinutes,

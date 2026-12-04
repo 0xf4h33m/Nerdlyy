@@ -170,6 +170,9 @@
 .examNotice p { margin-top: 0.25rem; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.55; }
 .examNotice small { display: block; margin-top: 0.35rem; color: var(--color-text-muted); font-size: 0.68rem; line-height: 1.45; }
 :global(:root[data-theme='dark']) .examNotice { border-color: rgba(120, 217, 173, 0.25); background: #17382f; color: #a0e3c7; }
+:global(:root[data-theme='dark']) .examNotice[data-status='reduced'] { border-color: rgba(232, 203, 133, 0.25); background: #3a3425; color: #e9d09a; }
+:global(:root[data-theme='dark']) .examNotice[data-status='optional'],
+:global(:root[data-theme='dark']) .examNotice[data-status='prerequisite'] { border-color: #344a63; background: #17283d; color: #b8cde3; }
 :global(:root[data-theme='dark']) .examNotice[data-status='excluded'] { border-color: rgba(255, 170, 164, 0.25); background: #3b2a26; color: #ffc2a9; }
 
 .examNotice[data-status='supplemental'] {

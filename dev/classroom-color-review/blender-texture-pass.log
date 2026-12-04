@@ -1,0 +1,12 @@
+00:04.155  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04.blend"
+/home/kali/Nerdlyy/dev/classroom-color-review/build_blender_texture_pass.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat or not mat.use_nodes or not mat.node_tree: return False
+/home/kali/Nerdlyy/dev/classroom-color-review/build_blender_texture_pass.py:170: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if metal and metal.use_nodes:
+/home/kali/Nerdlyy/dev/classroom-color-review/build_blender_texture_pass.py:200: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world=world; world.use_nodes=True
+Info: Saved as "room_working_2026-12-04_texture-pass.blend"
+WORKING_BLEND_SAVED /home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend 3767600
+MATERIAL_TEXTURE_LAYERS ['MAT_WALL_WHITE', 'MAT_WALL_WARM', 'MAT_WALL_SOFTGREY', 'MAT_CEILING', 'MAT_FLOOR_PORCELAIN', 'MAT_FLOOR_STAGE', 'MAT_ALU_BRUSHED', 'MAT_NAVY', 'MAT_ROOM_PLANT_ICE', 'MAT_ROOM_PLANT_AQUA', 'MAT_ROOM_PLANT_POT', 'MAT_BOARD_SCREEN', 'MAT_PEARL']
+NEW_AREA_LIGHTS ['LIGHT_STUDIO_KEY', 'LIGHT_STUDIO_FILL', 'LIGHT_STUDIO_TOP', 'LIGHT_STUDIO_RIM']
+WORLD_HDR_PACKED nerdlyy-neutral-studio-1k.hdr True

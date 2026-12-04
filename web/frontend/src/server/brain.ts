@@ -115,9 +115,26 @@ export function createNerdlyyBrain(
       latency: 0.97,
       costEfficiency: 0.95,
     });
+    if (options.preferGeminiForResponses) {
+      routes.push({
+        provider: groqAnalysis,
+        tasks: ['response'],
+        priority: 20,
+        quality: 0.88,
+        latency: 0.90,
+        costEfficiency: 0.92,
+      });
+    }
   }
   if (groq) {
-    routes.push({ provider: groq, priority: 20, quality: 0.90, latency: 0.95, costEfficiency: 0.88 });
+    // The classroom's GPT-OSS route has been observed returning invalid ModelAnswer JSON.
+    // Keep it available for intent analysis, but use schema-reliable Qwen as the
+    // classroom response fallback after Gemini. Other Brain workflows retain GPT-OSS.
+    routes.push({
+      provider: groq,
+      ...(options.preferGeminiForResponses ? { tasks: ['analysis'] as const } : {}),
+      priority: 20, quality: 0.90, latency: 0.95, costEfficiency: 0.88,
+    });
   }
   if (gemini) {
     if (options.preferGeminiForResponses) {

@@ -1,0 +1,9 @@
+00:00.516  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+00:13.526  render           | Saved: '/home/kali/Nerdlyy/dev/classroom-color-review/blender-after-texture-hero-preview.png'
+PREVIEW_RENDERED blender-after-texture-hero-preview.png 648201 seconds 12.9 samples 24 size 960 540
+00:18.753  render           | Saved: '/home/kali/Nerdlyy/dev/classroom-color-review/blender-after-texture-plant-detail-preview.png'
+PREVIEW_RENDERED blender-after-texture-plant-detail-preview.png 331845 seconds 5.2 samples 16 size 640 360
+PREVIEW_FINISHED
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

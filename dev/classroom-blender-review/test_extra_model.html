@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Nerdlyy model-viewer animation verification</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#eef1f5;font:14px sans-serif}model-viewer{width:100%;height:100%;--poster-color:#eef1f5}</style>
+</head>
+<body>
+<model-viewer id="room" environment-image="neutral" exposure="1" shadow-intensity="0" camera-controls>
+  <extra-model id="teacher" offset="4.75 0 -4.25" scale="1.45 1.45 1.45"></extra-model>
+</model-viewer>
+<script type="module">
+import { ModelViewerElement } from '/web/frontend/node_modules/@google/model-viewer/dist/model-viewer.min.js';
+// Match the production ModelViewer.tsx sequence: register Meshopt before either GLB is assigned.
+ModelViewerElement.meshoptDecoderLocation='/web/frontend/public/generated/meshopt-decoder.js';
+const viewer=document.getElementById('room');
+const teacher=document.getElementById('teacher');
+window.__nerdlyyAnimationCheck={done:false,events:0,errors:[]};
+viewer.addEventListener('error',(event)=>{window.__nerdlyyAnimationCheck.errors.push(String(event.detail?.type??'load-error'));});
+viewer.addEventListener('load',()=>{
+  const names=viewer.availableAnimations;
+  const idle='NOVA_Human_Idle_Breathing_Sway_Loop';
+  const idleFace='NOVA_Human_Idle_Breathing_Sway_Loop_Face';
+  const greeting='NOVA_Teacher_Human_Warm_Greeting_Wave';
+  const greetingFace='NOVA_Teacher_Human_Warm_Greeting_Wave_Face';
+  const required=[idle,idleFace,greeting,greetingFace];
+  const missing=required.filter((name)=>!names.includes(name));
+  if(missing.length){window.__nerdlyyAnimationCheck={...window.__nerdlyyAnimationCheck,done:true,clipCount:names.length,missing};return;}
+  const finish=()=>{
+    window.__nerdlyyAnimationCheck.events++;
+    if(window.__nerdlyyAnimationCheck.events!==2)return;
+    viewer.appendAnimation(idle,{modelIndex:1,repetitions:null,fade:0.28,weight:1});
+    viewer.appendAnimation(idleFace,{modelIndex:1,repetitions:null,fade:0.28,weight:1});
+    setTimeout(()=>{
+      window.__nerdlyyAnimationCheck={
+        ...window.__nerdlyyAnimationCheck,
+        done:true,
+        clipCount:names.length,
+        requiredClipsPresent:true,
+        teacherExtraModelClipsPresent:true,
+        greetingFinishEvents:2,
+        mixerIndex:1,
+        idleBodyActive:viewer.appendedAnimations.includes(idle),
+        idleFaceActive:viewer.appendedAnimations.includes(idleFace),
+        appendedAnimations:[...viewer.appendedAnimations],
+      };
+    },1200);
+  };
+  viewer.addEventListener('finished',finish);
+  viewer.appendAnimation(greeting,{modelIndex:1,repetitions:1,fade:0.28,weight:1});
+  viewer.appendAnimation(greetingFace,{modelIndex:1,repetitions:1,fade:0.28,weight:1});
+},{once:true});
+setTimeout(()=>{
+  if(!window.__nerdlyyAnimationCheck.done){window.__nerdlyyAnimationCheck={...window.__nerdlyyAnimationCheck,done:true,timeout:true};}
+},60000);
+// Both sources are assigned in one synchronous turn, exactly as the app does.
+viewer.src='/web/frontend/public/generated/room-v3.glb';
+teacher.src='/web/frontend/public/generated/teacher-room-v2.glb';
+</script>
+</body></html>

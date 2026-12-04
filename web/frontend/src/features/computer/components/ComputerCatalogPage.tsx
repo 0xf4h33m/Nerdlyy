@@ -7,7 +7,8 @@ export function ComputerCatalogPage() {
       subject="Computer Science and Entrepreneurship"
       title="The complete PECTAA Class XI curriculum — beyond Python."
       description="Explore all nine official PECTAA units through 72 structured lessons: software development, Python, algorithms, computational structures, data analytics, emerging technologies, law and ethics, digital research, and entrepreneurship. Existing Python examples and the 219 coding challenges remain integrated."
-      examSummary="PECTAA Smart Syllabus 2026–27 · Board examination 2027. Topic badges identify the sections excluded from this year's exam; separately deleted textbook exercise questions are also governed by the official notification."
+      examSummary="Punjab PECTAA · Grade 11 · Academic Session 2026–27 · BISE Annual Examination 2027. Deleted topic sections are marked separately from optional enrichment; deleted textbook exercise questions are governed by the official notification and are not all represented as whole-topic exclusions."
+      examSourceHref="https://pectaa.edu.pk/wp-content/uploads/2026/11/ALP-Notification-Grade-11.pdf"
       modules={COMPUTER_MODULES}
       topics={COMPUTER_TOPIC_LIST}
       topicBaseHref="/computer/lesson"

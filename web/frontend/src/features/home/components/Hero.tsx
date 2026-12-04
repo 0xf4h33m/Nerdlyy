@@ -39,7 +39,7 @@ export function Hero() {
           <img
             className={styles.teacher}
             src={brandAssets.teacherCutout.src}
-            alt="Teacher, the nerdlyy.tech classroom tutor"
+            alt="Teacher, Nerdlyy's AI classroom tutor"
             width={brandAssets.teacherCutout.width}
             height={brandAssets.teacherCutout.height}
             fetchPriority="high"

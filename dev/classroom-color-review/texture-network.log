@@ -1,0 +1,58 @@
+00:01.075  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+
+MAT MAT_WALL_WHITE base-linked True normal-linked True rough-linked True
+NODE Texture Coordinate TEX_COORD NERDLLY • stable object texture coordinates scale  bump []
+NODE Noise Texture TEX_NOISE NERDLLY • fine mineral plaster noise scale 62.0 bump []
+NODE Bump BUMP NERDLLY • fine mineral plaster micro relief scale  bump [('Strength', 0.15000000596046448), ('Distance', 0.02199999988079071)]
+NODE Color Ramp VALTORGB NERDLLY • subtle pigment variation scale  bump []
+NODE Mix (Legacy) MIX_RGB NERDLLY • pigment variation × base color scale  bump []
+NODE Map Range MAP_RANGE NERDLLY • roughness microvariation scale  bump [('To Min', 0.5600000023841858), ('To Max', 0.699999988079071), ('To Min', bpy.data.materials['MAT_WALL_WHITE'].node_tree.nodes["Map Range"].inputs[9].default_value), ('To Max', bpy.data.materials['MAT_WALL_WHITE'].node_tree.nodes["Map Range"].inputs[10].default_value)]
+LINK TEX_COORD Generated -> TEX_NOISE Vector
+LINK BUMP Normal -> BSDF_PRINCIPLED Normal
+LINK MIX_RGB Color -> BSDF_PRINCIPLED Base Color
+LINK MAP_RANGE Result -> BSDF_PRINCIPLED Roughness
+
+MAT MAT_FLOOR_PORCELAIN base-linked True normal-linked True rough-linked True
+NODE Texture Coordinate TEX_COORD NERDLLY • stable object texture coordinates scale  bump []
+NODE Noise Texture TEX_NOISE NERDLLY • porcelain micrograin noise scale 34.0 bump []
+NODE Bump BUMP NERDLLY • porcelain micrograin micro relief scale  bump [('Strength', 0.18000000715255737), ('Distance', 0.02199999988079071)]
+NODE Color Ramp VALTORGB NERDLLY • subtle pigment variation scale  bump []
+NODE Mix (Legacy) MIX_RGB NERDLLY • pigment variation × base color scale  bump []
+NODE Map Range MAP_RANGE NERDLLY • roughness microvariation scale  bump [('To Min', 0.36000001430511475), ('To Max', 0.5400000214576721), ('To Min', bpy.data.materials['MAT_FLOOR_PORCELAIN'].node_tree.nodes["Map Range"].inputs[9].default_value), ('To Max', bpy.data.materials['MAT_FLOOR_PORCELAIN'].node_tree.nodes["Map Range"].inputs[10].default_value)]
+LINK TEX_COORD Generated -> TEX_NOISE Vector
+LINK BUMP Normal -> BSDF_PRINCIPLED Normal
+LINK MIX_RGB Color -> BSDF_PRINCIPLED Base Color
+LINK MAP_RANGE Result -> BSDF_PRINCIPLED Roughness
+
+MAT MAT_ROOM_PLANT_ICE base-linked True normal-linked True rough-linked True
+NODE Texture Coordinate TEX_COORD NERDLLY • stable object texture coordinates scale  bump []
+NODE Noise Texture TEX_NOISE NERDLLY • leaf cuticle and veins noise scale 36.0 bump []
+NODE Bump BUMP NERDLLY • leaf cuticle and veins micro relief scale  bump [('Strength', 0.17000000178813934), ('Distance', 0.012000000104308128)]
+NODE Wave Texture TEX_WAVE NERDLLY • subtle leaf grain scale  bump []
+NODE Mix (Legacy) MIX_RGB NERDLLY • leaf vein blend scale  bump []
+NODE Color Ramp VALTORGB NERDLLY • subtle pigment variation scale  bump []
+NODE Mix (Legacy).001 MIX_RGB NERDLLY • pigment variation × base color scale  bump []
+NODE Map Range MAP_RANGE NERDLLY • roughness microvariation scale  bump [('To Min', 0.6200000047683716), ('To Max', 0.800000011920929), ('To Min', bpy.data.materials['MAT_ROOM_PLANT_ICE'].node_tree.nodes["Map Range"].inputs[9].default_value), ('To Max', bpy.data.materials['MAT_ROOM_PLANT_ICE'].node_tree.nodes["Map Range"].inputs[10].default_value)]
+LINK TEX_COORD Generated -> TEX_NOISE Vector
+LINK TEX_COORD Generated -> TEX_WAVE Vector
+LINK BUMP Normal -> BSDF_PRINCIPLED Normal
+LINK MIX_RGB Color -> BSDF_PRINCIPLED Base Color
+LINK MAP_RANGE Result -> BSDF_PRINCIPLED Roughness
+
+MAT MAT_ROOM_PLANT_POT base-linked True normal-linked True rough-linked True
+NODE Texture Coordinate TEX_COORD NERDLLY • stable object texture coordinates scale  bump []
+NODE Noise Texture TEX_NOISE NERDLLY • matte terracotta clay noise scale 27.0 bump []
+NODE Bump BUMP NERDLLY • matte terracotta clay micro relief scale  bump [('Strength', 0.20999999344348907), ('Distance', 0.023000000044703484)]
+NODE Color Ramp VALTORGB NERDLLY • subtle pigment variation scale  bump []
+NODE Mix (Legacy) MIX_RGB NERDLLY • pigment variation × base color scale  bump []
+NODE Map Range MAP_RANGE NERDLLY • roughness microvariation scale  bump [('To Min', 0.75), ('To Max', 0.9100000262260437), ('To Min', bpy.data.materials['MAT_ROOM_PLANT_POT'].node_tree.nodes["Map Range"].inputs[9].default_value), ('To Max', bpy.data.materials['MAT_ROOM_PLANT_POT'].node_tree.nodes["Map Range"].inputs[10].default_value)]
+LINK TEX_COORD Generated -> TEX_NOISE Vector
+LINK BUMP Normal -> BSDF_PRINCIPLED Normal
+LINK MIX_RGB Color -> BSDF_PRINCIPLED Base Color
+LINK MAP_RANGE Result -> BSDF_PRINCIPLED Roughness
+
+FLOOR OBJECTS
+FLOOR_SLAB dims (14.0, 12.0, 0.15) uvs 1 mat_slots ['MAT_FLOOR_PORCELAIN']
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

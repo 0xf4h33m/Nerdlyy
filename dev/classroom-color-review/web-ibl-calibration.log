@@ -1,0 +1,10 @@
+INITIAL {"status":200,"clips":197,"materials":21,"failed":[]}
+CAPTURED {"name":"full-brightness-custom-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-18-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-18.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-22-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-22.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-26-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-26.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-30-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-30.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-34-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-34.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-40-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-40.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"built-in-neutral-080","environment":"neutral","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+DONE 8 browser errors 77

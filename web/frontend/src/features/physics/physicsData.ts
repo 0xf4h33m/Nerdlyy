@@ -10,6 +10,13 @@ export interface PhysicsModule {
   name: string;
   blurb: string;
   icon?: string;
+  examStatus?: 'included' | 'reduced' | 'excluded' | 'optional' | 'prerequisite';
+  examYear?: number;
+  examSession?: string;
+  examNote?: string;
+  importance?: 'important' | 'high-priority' | null;
+  importanceNote?: string;
+  examProfile?: { mcqs: number; shortAnswerQuestions: number; source?: string };
 }
 
 export interface PhysicsEquation {
@@ -24,6 +31,13 @@ export interface PhysicsTopic {
   core?: boolean;
   status?: string;
   supplemental?: boolean;
+  examStatus?: 'included' | 'reduced' | 'excluded' | 'optional' | 'prerequisite';
+  examNote?: string;
+  examYear?: number;
+  examSession?: string;
+  sourceSection?: string;
+  importance?: 'important' | 'high-priority';
+  prerequisite?: boolean;
   name: string;
   short: string;
   url?: string;
@@ -47,6 +61,11 @@ export interface PhysicsLab {
   supplemental?: boolean;
   modelFile?: string | null;
   modelKey?: string | null;
+  examStatus?: 'included' | 'reduced' | 'excluded' | 'optional' | 'prerequisite';
+  examNote?: string;
+  examYear?: number;
+  examSession?: string;
+  sourceSection?: string;
 }
 
 export interface PhysicsLessonSection {

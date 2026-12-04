@@ -5,7 +5,11 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowUp,
+  ArrowUpRight,
   AudioLines,
+  BookOpen,
+  FlaskConical,
+  Sparkles,
   ChevronLeft,
   ChevronRight,
   Focus,
@@ -42,12 +46,14 @@ import {
   type ClassroomPerformanceProfile,
 } from './classroomPerformance';
 import { recordStudyEvent } from '../progress/studyProgress';
+import { getPresentationFallbackForFailure } from './presentation-fallback';
 import styles from './ImmersiveRoom.module.css';
 
 type Session = { sessionId: string };
 type RoomEvent = { event: string; data: unknown };
 type RoomMode = 'text' | 'voice' | 'text-to-voice';
 type PovId = 'front' | 'close' | 'wide' | 'left' | 'right' | 'cinematic' | 'teacher';
+type LearningRecommendation = { id: string; kind: 'lab' | 'topic'; label: string; title: string; description: string; href: string };
 
 type ModeOption = {
   id: RoomMode;
@@ -114,6 +120,8 @@ export function ImmersiveRoom() {
   const [answer, setAnswer] = useState('');
   const [streamText, setStreamText] = useState('');
   const [visuals, setVisuals] = useState<LessonVisual[]>([]);
+  const [recommendations, setRecommendations] = useState<LearningRecommendation[]>([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [mode, setMode] = useState<RoomMode>('text');
@@ -603,6 +611,8 @@ export function ImmersiveRoom() {
     setAnswer('');
     setStreamText('');
     setVisuals([]);
+    setRecommendations([]);
+    setRecommendationsLoading(false);
     setBoardPage(0);
     setBoardPageCount(1);
     if (!liveTurn) stopSpeaking();
@@ -612,6 +622,7 @@ export function ImmersiveRoom() {
     }
 
     const isCurrent = () => lessonTokenRef.current === token && !abort.signal.aborted;
+    let boardWritingStarted = false;
     const queueStreamDelta = (delta: string) => {
       pendingStreamTextRef.current += delta;
       if (streamFlushTimerRef.current !== null) return;
@@ -632,6 +643,8 @@ export function ImmersiveRoom() {
       if (queued && isCurrent()) setStreamText((current) => current + queued);
     };
 
+    let lessonRequestStarted = false;
+
     try {
       let activeSession = sessionIdRef.current;
       if (!activeSession) {
@@ -649,6 +662,7 @@ export function ImmersiveRoom() {
         sessionIdRef.current = activeSession;
       }
 
+      lessonRequestStarted = true;
       const response = await fetch('/api/lesson', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
@@ -663,8 +677,11 @@ export function ImmersiveRoom() {
         signal: abort.signal,
       });
       if (!response.ok || !response.body) {
-        const body = await response.json().catch(() => ({})) as { error?: string };
-        throw new Error(body.error || 'Teacher could not answer right now.');
+        const body = await response.json().catch(() => ({})) as { error?: string; code?: string };
+        const requestError = new Error(body.error || 'Teacher could not answer right now.') as Error & { code?: string; status?: number };
+        requestError.code = typeof body.code === 'string' ? body.code : undefined;
+        requestError.status = response.status;
+        throw requestError;
       }
 
       const reader = response.body.getReader();
@@ -672,13 +689,20 @@ export function ImmersiveRoom() {
       let buffer = '';
       let completed: BrainResponse | null = null;
       let streamError: string | null = null;
+      let streamErrorCode: string | undefined;
 
       const handleFrame = (frame: string) => {
         const parsed = parseEvent(frame);
         if (!parsed || typeof parsed.data !== 'object' || parsed.data === null) return;
         if (parsed.event === 'content.text.delta') {
           const delta = (parsed.data as { data?: { text?: string } }).data?.text;
-          if (delta && isCurrent()) queueStreamDelta(delta);
+          if (delta && isCurrent()) {
+            if (!boardWritingStarted) {
+              boardWritingStarted = true;
+              teacherAnimationControllerRef.current?.playWriteBoard();
+            }
+            queueStreamDelta(delta);
+          }
         } else if (parsed.event === 'content.text.reset') {
           if (isCurrent()) {
             clearQueuedStreamText();
@@ -687,8 +711,16 @@ export function ImmersiveRoom() {
         } else if (parsed.event === 'lesson.completed') {
           completed = parsed.data as BrainResponse;
         } else if (parsed.event === 'lesson.error') {
-          streamError = (parsed.data as { message?: string }).message || 'Teacher could not finish the lesson.';
+          const failure = parsed.data as { message?: string; code?: string };
+          streamError = failure.message || 'Teacher could not finish the lesson.';
+          streamErrorCode = typeof failure.code === 'string' ? failure.code : undefined;
         }
+      };
+      const throwStreamError = () => {
+        if (!streamError) return;
+        const streamFailure = new Error(streamError) as Error & { code?: string };
+        streamFailure.code = streamErrorCode;
+        throw streamFailure;
       };
 
       while (true) {
@@ -697,11 +729,11 @@ export function ImmersiveRoom() {
         const frames = buffer.split(/\r?\n\r?\n/u);
         buffer = frames.pop() ?? '';
         for (const frame of frames) handleFrame(frame);
-        if (streamError) throw new Error(streamError);
+        throwStreamError();
         if (done) break;
       }
       if (buffer.trim()) handleFrame(buffer);
-      if (streamError) throw new Error(streamError);
+      throwStreamError();
       if (!isCurrent()) return;
       flushQueuedStreamDelta();
       // The stream callback assigns this value asynchronously; the cast preserves
@@ -709,16 +741,48 @@ export function ImmersiveRoom() {
       const completedResponse = completed as BrainResponse | null;
       if (!completedResponse) throw new Error('The lesson ended before Teacher completed the explanation.');
 
+      const responseText: unknown = completedResponse.response?.text;
+      const finalText = typeof responseText === 'string' ? responseText : '';
+      if (!finalText.trim()) {
+        const invalidAnswer = new Error('Teacher returned an empty or invalid explanation.') as Error & { code?: string };
+        invalidAnswer.code = 'INVALID_MODEL_OUTPUT';
+        throw invalidAnswer;
+      }
+      // Count only complete, validated live AI answers. Prepared fallback lessons
+      // are not recorded as successful AI asks.
       recordStudyEvent('ai-ask');
-      const finalText = completedResponse.response?.text ?? '';
       const finalVisuals = completedResponse.response?.presentation?.visuals ?? [];
       setAnswer(finalText);
       setVisuals(Array.isArray(finalVisuals) ? finalVisuals : []);
+      setRecommendationsLoading(true);
+      void fetch('/api/learning/recommendations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: prompt, explanation: finalText.slice(0, 7000) }),
+        signal: abort.signal,
+      })
+        .then(async (recommendationResponse) => {
+          if (!recommendationResponse.ok) return null;
+          return await recommendationResponse.json() as { recommendations?: LearningRecommendation[] };
+        })
+        .then((body) => {
+          if (!isCurrent() || !body) return;
+          const items = Array.isArray(body.recommendations) ? body.recommendations : [];
+          setRecommendations(items.slice(0, 2));
+        })
+        .catch(() => {
+          // Recommendations are optional; a failed lookup never interrupts the lesson.
+        })
+        .finally(() => {
+          if (isCurrent()) setRecommendationsLoading(false);
+        });
       // Keep the streamed text as the board's source after completion. If the
       // authoritative response contains a suffix omitted by the stream, append it
       // without replacing the already-revealed prefix and restarting the animation.
       setStreamText((current) => current + (finalText.startsWith(current) ? finalText.slice(current.length) : finalText));
-      if (finalText && modeRef.current === 'text-to-voice') {
+      if (Array.isArray(finalVisuals) && finalVisuals.length > 0 && modeRef.current === 'text') {
+        teacherAnimationControllerRef.current?.playPointing();
+      } else if (finalText && modeRef.current === 'text-to-voice') {
         speak(finalText);
       } else if (finalText && modeRef.current === 'voice' && !liveVoiceRef.current) {
         // Graceful browser-TTS fallback when a learner types in Voice mode without
@@ -734,12 +798,51 @@ export function ImmersiveRoom() {
     } catch (reason) {
       if (abort.signal.aborted || !isCurrent()) return;
       clearQueuedStreamText();
-      const internalMessage = reason instanceof Error ? reason.message : '';
+
+      const failure = reason instanceof Error
+        ? reason as Error & { code?: string; status?: number }
+        : null;
+      const internalMessage = failure?.message ?? '';
       if (internalMessage.toLowerCase().includes('abort')) return;
-      const requiresSignIn = internalMessage.toLowerCase().includes('sign in');
+
+      const fallback = getPresentationFallbackForFailure(
+        prompt,
+        lessonRequestStarted ? 'live-failure' : 'preflight-failure',
+        {
+          code: failure?.code,
+          status: failure?.status,
+          message: internalMessage,
+        },
+      );
+
+      if (fallback) {
+        setError('');
+        setStreamText('');
+        setAnswer(fallback.answer);
+        setVisuals([]);
+        setRecommendations([]);
+        setRecommendationsLoading(false);
+
+        if (modeRef.current === 'text-to-voice' || (modeRef.current === 'voice' && !liveVoiceRef.current)) {
+          speak(fallback.answer);
+        } else if (liveVoiceRef.current) {
+          teacherAnimationControllerRef.current?.playListening();
+        } else {
+          teacherAnimationControllerRef.current?.playWriteBoard();
+        }
+        return;
+      }
+
+      const failureCode = failure?.code;
+      const requiresSignIn = failure?.status === 401
+        || failureCode === 'AUTHENTICATION_REQUIRED'
+        || internalMessage.toLowerCase().includes('sign in');
+      const requiresAuthorization = failure?.status === 403 || failureCode === 'FORBIDDEN';
       setError(requiresSignIn
         ? 'Please sign in to continue your lesson.'
-        : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
+        : requiresAuthorization
+          ? 'This lesson request could not be authorized. Refresh the page and try again.'
+          : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
       setStreamText('');
       teacherAnimationControllerRef.current?.playIdle();
     } finally {
@@ -905,12 +1008,13 @@ export function ImmersiveRoom() {
         cameraOrbit={cameraOrbit}
         fieldOfView={pov.fov}
         cameraControls={false}
-        environmentImage="/nerdlyy/studio/spruit-sunrise-1k.hdr"
-        exposure={1.3}
+        environmentImage="/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
+        exposure={0.8}
         toneMapping="aces"
         shadowIntensity={0}
         shadowSoftness={1}
         performanceProfile={performanceProfile}
+        classroomColorCorrection
         staticLighting
         minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
         maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}
@@ -961,8 +1065,6 @@ export function ImmersiveRoom() {
           />
         )}
       />
-      <div className={styles.lightingShade} data-lighting="static" aria-hidden="true" />
-      <div className={styles.lightingGlow} aria-hidden="true" />
       <div className={styles.identity}>
         <Link href="/" className={styles.backButton}>
           <ArrowLeft size={14} aria-hidden="true" />
@@ -1131,6 +1233,29 @@ export function ImmersiveRoom() {
             />
           </div>
         </form>
+        {(recommendationsLoading || recommendations.length > 0) && (
+          <div className={styles.resourceRecommendations} aria-label="Related learning recommendations">
+            <div className={styles.resourceRecommendationHeading}><Sparkles size={12} aria-hidden="true" /> Explore this concept next</div>
+            {recommendationsLoading && recommendations.length === 0 ? (
+              <span className={styles.resourceRecommendationLoading}>Finding a related lesson or experiment…</span>
+            ) : (
+              <div className={styles.resourceRecommendationList}>
+                {recommendations.map((resource) => (
+                  <Link className={styles.resourceRecommendationLink} href={resource.href} key={resource.id}>
+                    <span className={styles.resourceRecommendationIcon}>
+                      {resource.kind === 'lab' ? <FlaskConical size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
+                    </span>
+                    <span className={styles.resourceRecommendationCopy}>
+                      <small>{resource.label}</small>
+                      <strong>{resource.title}</strong>
+                    </span>
+                    <ArrowUpRight className={styles.resourceRecommendationArrow} size={14} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         {voiceNotice && <p className={styles.voiceNotice} role="status">{voiceNotice}</p>}
         {teacherTranscript && liveVoiceState !== 'idle' && <p className={styles.voiceTranscript} aria-live="polite">Teacher: {teacherTranscript}</p>}
         <span className={styles.srOnly} role="status" aria-live="polite">{busy ? 'Teacher is preparing the board' : streamText || answer ? 'Teacher has updated the classroom board' : ''}</span>

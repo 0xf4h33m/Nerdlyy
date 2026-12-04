@@ -42,7 +42,7 @@ const experiences = [
   { href: '/labs', label: 'Interactive labs', detail: 'Change the variables and watch the model respond.', icon: FlaskConical },
   { href: '/ide', label: 'Python IDE', detail: 'Write and run Python in the browser, with checked exercises.', icon: Code2 },
   { href: '/arena', label: 'Arena', detail: 'Solve timed challenges against other learners.', icon: Medal },
-  { href: '/connect', label: 'nerdlyy.tech Connect', detail: 'Compare answers and share what worked.', icon: UsersRound },
+  { href: '/connect', label: 'Nerdlyy Connect', detail: 'Compare answers and share what worked.', icon: UsersRound },
 ];
 
 export function Explore() {
@@ -99,7 +99,7 @@ export function Explore() {
           <p className={styles.communityNote}>
             <MessageCircle aria-hidden="true" />
             <span>Discuss a solution with other learners.</span>
-            <Link href="/connect">Visit nerdlyy.tech Connect</Link>
+            <Link href="/connect">Visit Nerdlyy Connect</Link>
           </p>
         </div>
       </section>

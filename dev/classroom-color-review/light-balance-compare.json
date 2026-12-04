@@ -1,0 +1,26 @@
+[
+  {
+    "name": "light-25",
+    "src": "/dev/classroom-color-review/room-v3-baked-light-25.glb",
+    "status": 200,
+    "clips": 197,
+    "loaded": true,
+    "baked": 42,
+    "env": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+    "exposure": 0.8,
+    "theme": "light",
+    "errors": []
+  },
+  {
+    "name": "light-35",
+    "src": "/dev/classroom-color-review/room-v3-baked-light-35.glb",
+    "status": 200,
+    "clips": 197,
+    "loaded": true,
+    "baked": 42,
+    "env": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+    "exposure": 0.8,
+    "theme": "light",
+    "errors": []
+  }
+]

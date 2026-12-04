@@ -1,0 +1,1939 @@
+{
+  "result": "PASS",
+  "source_blend": "/home/kali/Nerdlyy/backups/room/pre-bake-2026-12-04/source-scenes/room_working_2026-12-04_texture-pass.blend",
+  "source_blend_sha256": "3d78dedcc367c9935178d4f600aecbee43b191a27f312a129c9d83926aa620eb",
+  "working_blend": "/home/kali/Nerdlyy/assets/3d/room/room.blend",
+  "working_blend_bytes": 42406499,
+  "test_glb": "/home/kali/Nerdlyy/web/frontend/public/generated/room-v3.glb",
+  "test_glb_bytes": 9844388,
+  "test_glb_sha256": "9c28c375d4bbff8af4728e290aa0d3ad7fd5b032a47138db56a02b5782ebf203",
+  "room_meshes": 63,
+  "room_vertices": 15953,
+  "room_faces": 15319,
+  "teacher_meshes_excluded": true,
+  "required_nodes_present": [
+    "BOARD_BEZEL",
+    "BOARD_SCREEN_SURFACE",
+    "FLOOR_SLAB",
+    "HOLO_TABLE_BASE",
+    "NERDLLY_WALL_LOGO",
+    "REAR_WALL_SHELL"
+  ],
+  "procedural_source_materials": [
+    "MAT_ALU_BRUSHED",
+    "MAT_BOARD_SCREEN",
+    "MAT_CEILING",
+    "MAT_FLOOR_PORCELAIN",
+    "MAT_FLOOR_STAGE",
+    "MAT_NAVY",
+    "MAT_PEARL",
+    "MAT_ROOM_PLANT_AQUA",
+    "MAT_ROOM_PLANT_ICE",
+    "MAT_ROOM_PLANT_POT",
+    "MAT_WALL_SOFTGREY",
+    "MAT_WALL_WARM",
+    "MAT_WALL_WHITE"
+  ],
+  "objects_baked": 35,
+  "material_slots_baked": 42,
+  "baked_materials_in_glb": 42,
+  "base_color_textures": 42,
+  "roughness_metallic_textures": 42,
+  "tangent_normal_textures": 42,
+  "embedded_images": 128,
+  "embedded_textures": 128,
+  "gltf_lights": [
+    {
+      "name": "LIGHT_TABLE_DOWN",
+      "type": "spot",
+      "intensity": 298.9327718623524,
+      "color": [
+        1,
+        0.9300000071525574,
+        0.8299999833106995
+      ]
+    },
+    {
+      "name": "WEB_BOARD_WASH",
+      "type": "spot",
+      "intensity": 108.70282613176452,
+      "color": [
+        0.8399999737739563,
+        0.9200000166893005,
+        1
+      ]
+    },
+    {
+      "name": "WEB_CEILING_KEY",
+      "type": "spot",
+      "intensity": 271.7570653294113,
+      "color": [
+        1,
+        0.9300000071525574,
+        0.8399999737739563
+      ]
+    },
+    {
+      "name": "WEB_LEFT_WALL_FILL",
+      "type": "spot",
+      "intensity": 67.93926633235283,
+      "color": [
+        0.75,
+        0.8600000143051147,
+        1
+      ]
+    },
+    {
+      "name": "WEB_TEACHER_FILL",
+      "type": "spot",
+      "intensity": 108.70282613176452,
+      "color": [
+        1,
+        0.8799999952316284,
+        0.7799999713897705
+      ]
+    }
+  ],
+  "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_specular",
+    "KHR_materials_ior",
+    "KHR_lights_punctual",
+    "KHR_materials_sheen"
+  ],
+  "color_management_look": "AgX - Medium Low Contrast",
+  "dedicated_bake_uv_set": "NERDLLY_BAKE_UV",
+  "neutral_color_scale": {
+    "MAT_WALL_WHITE": [
+      0.955,
+      0.965,
+      0.979
+    ],
+    "MAT_WALL_WARM": [
+      0.966,
+      0.954,
+      0.956
+    ],
+    "MAT_WALL_SOFTGREY": [
+      0.968,
+      0.98,
+      0.99
+    ],
+    "MAT_CEILING": [
+      0.954,
+      0.96,
+      0.97
+    ],
+    "MAT_FLOOR_PORCELAIN": [
+      0.964,
+      0.976,
+      0.991
+    ],
+    "MAT_FLOOR_STAGE": [
+      0.93,
+      0.963,
+      0.995
+    ],
+    "MAT_PEARL": [
+      0.956,
+      0.97,
+      0.979
+    ],
+    "MAT_BOARD_SCREEN": [
+      0.97,
+      0.975,
+      0.98
+    ]
+  },
+  "bake_records": [
+    {
+      "object": "BOARD_BEZEL",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_BOARD_BEZEL",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "BOARD_BEZEL_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_BEZEL_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "BOARD_BEZEL_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_BEZEL_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "BOARD_BEZEL_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_BEZEL_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "BOARD_INNER_RECESS",
+      "source_material": "MAT_PEARL",
+      "export_material": "MAT_PEARL__BAKED_BOARD_INNER_RECESS",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.07999999821186066,
+      "images": {
+        "base": {
+          "name": "BOARD_INNER_RECESS_0_MAT_PEARL_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_INNER_RECESS_0_MAT_PEARL_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "BOARD_INNER_RECESS_0_MAT_PEARL_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_INNER_RECESS_0_MAT_PEARL_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "BOARD_INNER_RECESS_0_MAT_PEARL_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_INNER_RECESS_0_MAT_PEARL_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "BOARD_SCREEN_SURFACE",
+      "source_material": "MAT_BOARD_SCREEN",
+      "export_material": "MAT_BOARD_SCREEN__BAKED_BOARD_SCREEN_SURFACE",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.02500000037252903,
+      "images": {
+        "base": {
+          "name": "BOARD_SCREEN_SURFACE_0_MAT_BOARD_SCREEN_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_SCREEN_SURFACE_0_MAT_BOARD_SCREEN_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "BOARD_SCREEN_SURFACE_0_MAT_BOARD_SCREEN_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_SCREEN_SURFACE_0_MAT_BOARD_SCREEN_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "BOARD_SCREEN_SURFACE_0_MAT_BOARD_SCREEN_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/BOARD_SCREEN_SURFACE_0_MAT_BOARD_SCREEN_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "CEILING_COFFER_RIBS",
+      "source_material": "MAT_WALL_WARM",
+      "export_material": "MAT_WALL_WARM__BAKED_CEILING_COFFER_RIBS",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "CEILING_COFFER_RIBS_0_MAT_WALL_WARM_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_COFFER_RIBS_0_MAT_WALL_WARM_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "CEILING_COFFER_RIBS_0_MAT_WALL_WARM_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_COFFER_RIBS_0_MAT_WALL_WARM_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "CEILING_COFFER_RIBS_0_MAT_WALL_WARM_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_COFFER_RIBS_0_MAT_WALL_WARM_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "CEILING_PERIMETER_TRIM",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_CEILING_PERIMETER_TRIM",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "CEILING_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "CEILING_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "CEILING_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "CEILING_SLAB",
+      "source_material": "MAT_CEILING",
+      "export_material": "MAT_CEILING__BAKED_CEILING_SLAB",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "CEILING_SLAB_0_MAT_CEILING_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_SLAB_0_MAT_CEILING_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "CEILING_SLAB_0_MAT_CEILING_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_SLAB_0_MAT_CEILING_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "CEILING_SLAB_0_MAT_CEILING_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/CEILING_SLAB_0_MAT_CEILING_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "DECOR_TOTEM",
+      "source_material": "MAT_ALU_DARK",
+      "export_material": "MAT_ALU_DARK__BAKED_DECOR_TOTEM",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.5,
+      "images": {
+        "base": {
+          "name": "DECOR_TOTEM_0_MAT_ALU_DARK_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_0_MAT_ALU_DARK_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "DECOR_TOTEM_0_MAT_ALU_DARK_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_0_MAT_ALU_DARK_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "DECOR_TOTEM_0_MAT_ALU_DARK_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_0_MAT_ALU_DARK_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "DECOR_TOTEM",
+      "source_material": "MAT_PEARL",
+      "export_material": "MAT_PEARL__BAKED_DECOR_TOTEM",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.07999999821186066,
+      "images": {
+        "base": {
+          "name": "DECOR_TOTEM_1_MAT_PEARL_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_1_MAT_PEARL_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "DECOR_TOTEM_1_MAT_PEARL_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_1_MAT_PEARL_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "DECOR_TOTEM_1_MAT_PEARL_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_1_MAT_PEARL_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "DECOR_TOTEM",
+      "source_material": "MAT_ORANGE",
+      "export_material": "MAT_ORANGE__BAKED_DECOR_TOTEM",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.11999999731779099,
+      "images": {
+        "base": {
+          "name": "DECOR_TOTEM_2_MAT_ORANGE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_2_MAT_ORANGE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "DECOR_TOTEM_2_MAT_ORANGE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_2_MAT_ORANGE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "DECOR_TOTEM_2_MAT_ORANGE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_2_MAT_ORANGE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "DECOR_TOTEM",
+      "source_material": "MAT_TEAL_LED",
+      "export_material": "MAT_TEAL_LED__BAKED_DECOR_TOTEM",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "DECOR_TOTEM_3_MAT_TEAL_LED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_3_MAT_TEAL_LED_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "DECOR_TOTEM_3_MAT_TEAL_LED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_3_MAT_TEAL_LED_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "DECOR_TOTEM_3_MAT_TEAL_LED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/DECOR_TOTEM_3_MAT_TEAL_LED_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "FLOOR_PERIMETER_TRIM",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_FLOOR_PERIMETER_TRIM",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "FLOOR_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/FLOOR_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "FLOOR_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/FLOOR_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "FLOOR_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/FLOOR_PERIMETER_TRIM_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "FLOOR_SLAB",
+      "source_material": "MAT_FLOOR_PORCELAIN",
+      "export_material": "MAT_FLOOR_PORCELAIN__BAKED_FLOOR_SLAB",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "FLOOR_SLAB_0_MAT_FLOOR_PORCELAIN_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/FLOOR_SLAB_0_MAT_FLOOR_PORCELAIN_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "FLOOR_SLAB_0_MAT_FLOOR_PORCELAIN_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/FLOOR_SLAB_0_MAT_FLOOR_PORCELAIN_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "FLOOR_SLAB_0_MAT_FLOOR_PORCELAIN_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/FLOOR_SLAB_0_MAT_FLOOR_PORCELAIN_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "HOLO_TABLE_BASE",
+      "source_material": "MAT_GRAPHITE",
+      "export_material": "MAT_GRAPHITE__BAKED_HOLO_TABLE_BASE",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.18000000715255737,
+      "images": {
+        "base": {
+          "name": "HOLO_TABLE_BASE_0_MAT_GRAPHITE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_0_MAT_GRAPHITE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "HOLO_TABLE_BASE_0_MAT_GRAPHITE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_0_MAT_GRAPHITE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "HOLO_TABLE_BASE_0_MAT_GRAPHITE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_0_MAT_GRAPHITE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "HOLO_TABLE_BASE",
+      "source_material": "MAT_ALU_DARK",
+      "export_material": "MAT_ALU_DARK__BAKED_HOLO_TABLE_BASE",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.5,
+      "images": {
+        "base": {
+          "name": "HOLO_TABLE_BASE_1_MAT_ALU_DARK_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_1_MAT_ALU_DARK_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "HOLO_TABLE_BASE_1_MAT_ALU_DARK_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_1_MAT_ALU_DARK_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "HOLO_TABLE_BASE_1_MAT_ALU_DARK_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_1_MAT_ALU_DARK_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "HOLO_TABLE_BASE",
+      "source_material": "MAT_WALL_WHITE",
+      "export_material": "MAT_WALL_WHITE__BAKED_HOLO_TABLE_BASE",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "HOLO_TABLE_BASE_2_MAT_WALL_WHITE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_2_MAT_WALL_WHITE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "HOLO_TABLE_BASE_2_MAT_WALL_WHITE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_2_MAT_WALL_WHITE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "HOLO_TABLE_BASE_2_MAT_WALL_WHITE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_2_MAT_WALL_WHITE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "HOLO_TABLE_BASE",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_HOLO_TABLE_BASE",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "HOLO_TABLE_BASE_3_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_3_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "HOLO_TABLE_BASE_3_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_3_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "HOLO_TABLE_BASE_3_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BASE_3_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "HOLO_TABLE_BEZEL",
+      "source_material": "MAT_NAVY",
+      "export_material": "MAT_NAVY__BAKED_HOLO_TABLE_BEZEL",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.2199999988079071,
+      "images": {
+        "base": {
+          "name": "HOLO_TABLE_BEZEL_0_MAT_NAVY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BEZEL_0_MAT_NAVY_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "HOLO_TABLE_BEZEL_0_MAT_NAVY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BEZEL_0_MAT_NAVY_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "HOLO_TABLE_BEZEL_0_MAT_NAVY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/HOLO_TABLE_BEZEL_0_MAT_NAVY_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "LEFT_WALL_ACCENT_CHANNEL",
+      "source_material": "MAT_NAVY",
+      "export_material": "MAT_NAVY__BAKED_LEFT_WALL_ACCENT_CHANNEL",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.2199999988079071,
+      "images": {
+        "base": {
+          "name": "LEFT_WALL_ACCENT_CHANNEL_0_MAT_NAVY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_ACCENT_CHANNEL_0_MAT_NAVY_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "LEFT_WALL_ACCENT_CHANNEL_0_MAT_NAVY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_ACCENT_CHANNEL_0_MAT_NAVY_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "LEFT_WALL_ACCENT_CHANNEL_0_MAT_NAVY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_ACCENT_CHANNEL_0_MAT_NAVY_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "LEFT_WALL_JAMB",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_LEFT_WALL_JAMB",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "LEFT_WALL_JAMB_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_JAMB_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "LEFT_WALL_JAMB_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_JAMB_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "LEFT_WALL_JAMB_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_JAMB_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "LEFT_WALL_PANEL_BANK_LOWER",
+      "source_material": "MAT_WALL_SOFTGREY",
+      "export_material": "MAT_WALL_SOFTGREY__BAKED_LEFT_WALL_PANEL_BANK_LOWER",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.03999999910593033,
+      "images": {
+        "base": {
+          "name": "LEFT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_SOFTGREY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_SOFTGREY_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "LEFT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_SOFTGREY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_SOFTGREY_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "LEFT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_SOFTGREY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_SOFTGREY_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "LEFT_WALL_REVEAL",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_LEFT_WALL_REVEAL",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "LEFT_WALL_REVEAL_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_REVEAL_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "LEFT_WALL_REVEAL_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_REVEAL_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "LEFT_WALL_REVEAL_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_REVEAL_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "LEFT_WALL_SHELL",
+      "source_material": "MAT_WALL_WHITE",
+      "export_material": "MAT_WALL_WHITE__BAKED_LEFT_WALL_SHELL",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "LEFT_WALL_SHELL_0_MAT_WALL_WHITE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_SHELL_0_MAT_WALL_WHITE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "LEFT_WALL_SHELL_0_MAT_WALL_WHITE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_SHELL_0_MAT_WALL_WHITE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "LEFT_WALL_SHELL_0_MAT_WALL_WHITE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_SHELL_0_MAT_WALL_WHITE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "LEFT_WALL_TOP_TRIM",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_LEFT_WALL_TOP_TRIM",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "LEFT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "LEFT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "LEFT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/LEFT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "NERDLLY_LOGO_MOUNT_BAR",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_NERDLLY_LOGO_MOUNT_BAR",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "NERDLLY_LOGO_MOUNT_BAR_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NERDLLY_LOGO_MOUNT_BAR_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "NERDLLY_LOGO_MOUNT_BAR_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NERDLLY_LOGO_MOUNT_BAR_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "NERDLLY_LOGO_MOUNT_BAR_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NERDLLY_LOGO_MOUNT_BAR_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "NOVA_STAGE_RING_NAVY",
+      "source_material": "MAT_NAVY",
+      "export_material": "MAT_NAVY__BAKED_NOVA_STAGE_RING_NAVY",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.2199999988079071,
+      "images": {
+        "base": {
+          "name": "NOVA_STAGE_RING_NAVY_0_MAT_NAVY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NOVA_STAGE_RING_NAVY_0_MAT_NAVY_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "NOVA_STAGE_RING_NAVY_0_MAT_NAVY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NOVA_STAGE_RING_NAVY_0_MAT_NAVY_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "NOVA_STAGE_RING_NAVY_0_MAT_NAVY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NOVA_STAGE_RING_NAVY_0_MAT_NAVY_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "NOVA_STAGE_SURFACE",
+      "source_material": "MAT_FLOOR_STAGE",
+      "export_material": "MAT_FLOOR_STAGE__BAKED_NOVA_STAGE_SURFACE",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.03999999910593033,
+      "images": {
+        "base": {
+          "name": "NOVA_STAGE_SURFACE_0_MAT_FLOOR_STAGE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NOVA_STAGE_SURFACE_0_MAT_FLOOR_STAGE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "NOVA_STAGE_SURFACE_0_MAT_FLOOR_STAGE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NOVA_STAGE_SURFACE_0_MAT_FLOOR_STAGE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "NOVA_STAGE_SURFACE_0_MAT_FLOOR_STAGE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/NOVA_STAGE_SURFACE_0_MAT_FLOOR_STAGE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "REAR_WALL_BAY_TRIM",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_REAR_WALL_BAY_TRIM",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "REAR_WALL_BAY_TRIM_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_BAY_TRIM_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "REAR_WALL_BAY_TRIM_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_BAY_TRIM_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "REAR_WALL_BAY_TRIM_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_BAY_TRIM_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "REAR_WALL_SHELL",
+      "source_material": "MAT_WALL_WHITE",
+      "export_material": "MAT_WALL_WHITE__BAKED_REAR_WALL_SHELL",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "REAR_WALL_SHELL_0_MAT_WALL_WHITE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_SHELL_0_MAT_WALL_WHITE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "REAR_WALL_SHELL_0_MAT_WALL_WHITE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_SHELL_0_MAT_WALL_WHITE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "REAR_WALL_SHELL_0_MAT_WALL_WHITE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_SHELL_0_MAT_WALL_WHITE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "REAR_WALL_SHELL",
+      "source_material": "MAT_WALL_WARM",
+      "export_material": "MAT_WALL_WARM__BAKED_REAR_WALL_SHELL",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "REAR_WALL_SHELL_1_MAT_WALL_WARM_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_SHELL_1_MAT_WALL_WARM_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "REAR_WALL_SHELL_1_MAT_WALL_WARM_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_SHELL_1_MAT_WALL_WARM_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "REAR_WALL_SHELL_1_MAT_WALL_WARM_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_SHELL_1_MAT_WALL_WARM_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "REAR_WALL_TOP_ACCENT",
+      "source_material": "MAT_NAVY",
+      "export_material": "MAT_NAVY__BAKED_REAR_WALL_TOP_ACCENT",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.2199999988079071,
+      "images": {
+        "base": {
+          "name": "REAR_WALL_TOP_ACCENT_0_MAT_NAVY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_TOP_ACCENT_0_MAT_NAVY_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "REAR_WALL_TOP_ACCENT_0_MAT_NAVY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_TOP_ACCENT_0_MAT_NAVY_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "REAR_WALL_TOP_ACCENT_0_MAT_NAVY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/REAR_WALL_TOP_ACCENT_0_MAT_NAVY_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_DIVIDER",
+      "source_material": "MAT_NAVY",
+      "export_material": "MAT_NAVY__BAKED_RIGHT_WALL_DIVIDER",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.2199999988079071,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_DIVIDER_0_MAT_NAVY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_DIVIDER_0_MAT_NAVY_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_DIVIDER_0_MAT_NAVY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_DIVIDER_0_MAT_NAVY_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_DIVIDER_0_MAT_NAVY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_DIVIDER_0_MAT_NAVY_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_FLUTE_BANK",
+      "source_material": "MAT_NAVY",
+      "export_material": "MAT_NAVY__BAKED_RIGHT_WALL_FLUTE_BANK",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.2199999988079071,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_FLUTE_BANK_0_MAT_NAVY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_FLUTE_BANK_0_MAT_NAVY_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_FLUTE_BANK_0_MAT_NAVY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_FLUTE_BANK_0_MAT_NAVY_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_FLUTE_BANK_0_MAT_NAVY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_FLUTE_BANK_0_MAT_NAVY_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_JAMB",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_RIGHT_WALL_JAMB",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_JAMB_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_JAMB_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_JAMB_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_JAMB_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_JAMB_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_JAMB_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_PANEL_BANK_LOWER",
+      "source_material": "MAT_WALL_WHITE",
+      "export_material": "MAT_WALL_WHITE__BAKED_RIGHT_WALL_PANEL_BANK_LOWER",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_WHITE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_WHITE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_WHITE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_WHITE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_WHITE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_PANEL_BANK_LOWER_0_MAT_WALL_WHITE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_PANEL_BANK_UPPER",
+      "source_material": "MAT_WALL_WARM",
+      "export_material": "MAT_WALL_WARM__BAKED_RIGHT_WALL_PANEL_BANK_UPPER",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_PANEL_BANK_UPPER_0_MAT_WALL_WARM_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_PANEL_BANK_UPPER_0_MAT_WALL_WARM_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_PANEL_BANK_UPPER_0_MAT_WALL_WARM_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_PANEL_BANK_UPPER_0_MAT_WALL_WARM_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_PANEL_BANK_UPPER_0_MAT_WALL_WARM_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_PANEL_BANK_UPPER_0_MAT_WALL_WARM_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_RECESS_BACK",
+      "source_material": "MAT_WALL_SOFTGREY",
+      "export_material": "MAT_WALL_SOFTGREY__BAKED_RIGHT_WALL_RECESS_BACK",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.03999999910593033,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_RECESS_BACK_0_MAT_WALL_SOFTGREY_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_RECESS_BACK_0_MAT_WALL_SOFTGREY_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_RECESS_BACK_0_MAT_WALL_SOFTGREY_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_RECESS_BACK_0_MAT_WALL_SOFTGREY_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_RECESS_BACK_0_MAT_WALL_SOFTGREY_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_RECESS_BACK_0_MAT_WALL_SOFTGREY_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_SHELL",
+      "source_material": "MAT_WALL_WHITE",
+      "export_material": "MAT_WALL_WHITE__BAKED_RIGHT_WALL_SHELL",
+      "resolution": 1024,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_SHELL_0_MAT_WALL_WHITE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_SHELL_0_MAT_WALL_WHITE_BaseColor.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_SHELL_0_MAT_WALL_WHITE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_SHELL_0_MAT_WALL_WHITE_Roughness.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_SHELL_0_MAT_WALL_WHITE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_SHELL_0_MAT_WALL_WHITE_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      }
+    },
+    {
+      "object": "RIGHT_WALL_TOP_TRIM",
+      "source_material": "MAT_ALU_BRUSHED",
+      "export_material": "MAT_ALU_BRUSHED__BAKED_RIGHT_WALL_TOP_TRIM",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.3199999928474426,
+      "images": {
+        "base": {
+          "name": "RIGHT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "RIGHT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "RIGHT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/RIGHT_WALL_TOP_TRIM_0_MAT_ALU_BRUSHED_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "ROOM_CORNER_PLANT_LEFT_FOLIAGE",
+      "source_material": "MAT_ROOM_PLANT_ICE",
+      "export_material": "MAT_ROOM_PLANT_ICE__BAKED_ROOM_CORNER_PLANT_LEFT_FOLIAGE",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "ROOM_CORNER_PLANT_LEFT_FOLIAGE_0_MAT_ROOM_PLANT_ICE_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_LEFT_FOLIAGE_0_MAT_ROOM_PLANT_ICE_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "ROOM_CORNER_PLANT_LEFT_FOLIAGE_0_MAT_ROOM_PLANT_ICE_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_LEFT_FOLIAGE_0_MAT_ROOM_PLANT_ICE_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "ROOM_CORNER_PLANT_LEFT_FOLIAGE_0_MAT_ROOM_PLANT_ICE_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_LEFT_FOLIAGE_0_MAT_ROOM_PLANT_ICE_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "ROOM_CORNER_PLANT_LEFT_POT",
+      "source_material": "MAT_ROOM_PLANT_POT",
+      "export_material": "MAT_ROOM_PLANT_POT__BAKED_ROOM_CORNER_PLANT_LEFT_POT",
+      "resolution": 256,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.014999999664723873,
+      "images": {
+        "base": {
+          "name": "ROOM_CORNER_PLANT_LEFT_POT_0_MAT_ROOM_PLANT_POT_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_LEFT_POT_0_MAT_ROOM_PLANT_POT_BaseColor.png",
+          "size": [
+            256,
+            256
+          ]
+        },
+        "roughness": {
+          "name": "ROOM_CORNER_PLANT_LEFT_POT_0_MAT_ROOM_PLANT_POT_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_LEFT_POT_0_MAT_ROOM_PLANT_POT_Roughness.png",
+          "size": [
+            256,
+            256
+          ]
+        },
+        "normal": {
+          "name": "ROOM_CORNER_PLANT_LEFT_POT_0_MAT_ROOM_PLANT_POT_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_LEFT_POT_0_MAT_ROOM_PLANT_POT_Normal.png",
+          "size": [
+            256,
+            256
+          ]
+        }
+      }
+    },
+    {
+      "object": "ROOM_CORNER_PLANT_RIGHT_FOLIAGE",
+      "source_material": "MAT_ROOM_PLANT_AQUA",
+      "export_material": "MAT_ROOM_PLANT_AQUA__BAKED_ROOM_CORNER_PLANT_RIGHT_FOLIAGE",
+      "resolution": 512,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.0,
+      "images": {
+        "base": {
+          "name": "ROOM_CORNER_PLANT_RIGHT_FOLIAGE_0_MAT_ROOM_PLANT_AQUA_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_RIGHT_FOLIAGE_0_MAT_ROOM_PLANT_AQUA_BaseColor.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "name": "ROOM_CORNER_PLANT_RIGHT_FOLIAGE_0_MAT_ROOM_PLANT_AQUA_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_RIGHT_FOLIAGE_0_MAT_ROOM_PLANT_AQUA_Roughness.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        "normal": {
+          "name": "ROOM_CORNER_PLANT_RIGHT_FOLIAGE_0_MAT_ROOM_PLANT_AQUA_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_RIGHT_FOLIAGE_0_MAT_ROOM_PLANT_AQUA_Normal.png",
+          "size": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    {
+      "object": "ROOM_CORNER_PLANT_RIGHT_POT",
+      "source_material": "MAT_ROOM_PLANT_POT",
+      "export_material": "MAT_ROOM_PLANT_POT__BAKED_ROOM_CORNER_PLANT_RIGHT_POT",
+      "resolution": 256,
+      "channels": [
+        "base",
+        "roughness",
+        "normal"
+      ],
+      "uv_set": "NERDLLY_BAKE_UV",
+      "metallic_factor": 0.014999999664723873,
+      "images": {
+        "base": {
+          "name": "ROOM_CORNER_PLANT_RIGHT_POT_0_MAT_ROOM_PLANT_POT_BaseColor",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_RIGHT_POT_0_MAT_ROOM_PLANT_POT_BaseColor.png",
+          "size": [
+            256,
+            256
+          ]
+        },
+        "roughness": {
+          "name": "ROOM_CORNER_PLANT_RIGHT_POT_0_MAT_ROOM_PLANT_POT_Roughness",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_RIGHT_POT_0_MAT_ROOM_PLANT_POT_Roughness.png",
+          "size": [
+            256,
+            256
+          ]
+        },
+        "normal": {
+          "name": "ROOM_CORNER_PLANT_RIGHT_POT_0_MAT_ROOM_PLANT_POT_Normal",
+          "packed": true,
+          "path": "/home/kali/Nerdlyy/assets/3d/room/baked/room-v3-2026-12-04/ROOM_CORNER_PLANT_RIGHT_POT_0_MAT_ROOM_PLANT_POT_Normal.png",
+          "size": [
+            256,
+            256
+          ]
+        }
+      }
+    }
+  ],
+  "logo_transform": {
+    "location": [
+      0.027262385934591293,
+      -2.7154383659362793,
+      1.2044878005981445
+    ],
+    "rotation": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "scale": [
+      0.9666666984558105,
+      1.3664000034332275,
+      0.769838273525238
+    ]
+  },
+  "validation": "passed",
+  "elapsed_seconds": 494.45,
+  "final_export_image_mime_types": [
+    "image/jpeg",
+    "image/png"
+  ],
+  "production_export_validation": "passed"
+}

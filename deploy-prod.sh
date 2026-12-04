@@ -17,7 +17,22 @@ fail() {
 }
 
 log() {
-  printf '\n[deploy] %s\n' "$*"
+  printf '\n[deploy] [%s] %s\n' "$(date '+%H:%M:%S')" "$*"
+}
+
+# Keep the log useful for performance debugging without hiding the command's
+# normal output. Bash's SECONDS counter avoids an extra external timer process.
+timed() {
+  local description="$1"
+  shift
+  local started_at=$SECONDS
+  if "$@"; then
+    log "$description completed in $((SECONDS - started_at))s."
+  else
+    local status=$?
+    log "$description failed after $((SECONDS - started_at))s (exit $status)."
+    return "$status"
+  fi
 }
 
 cd "$project_root"
@@ -108,7 +123,7 @@ fi
 # project uses prebuilt deployments intentionally because build-time assets
 # and workspace packages live outside the web/frontend root directory.
 log "Refreshing production Vercel settings and environment variables."
-"${vercel_cli[@]}" pull --yes --environment=production
+timed "Vercel production settings refresh" "${vercel_cli[@]}" pull --yes --environment=production
 
 # Pull may refresh local project settings, so verify the monorepo target again.
 refreshed_project_settings="$(node - "$vercel_dir/project.json" <<'NODE'
@@ -133,6 +148,8 @@ fi
 # build, so rebuild them explicitly from their lockfiles before installing the
 # frontend. Keep this list aligned with @nerdlyy/* dependencies in its package.json.
 local_packages=(board brain renderer)
+log "Synchronizing shared AI contracts before checking local build caches."
+node "$project_root/ai-system/shared/scripts/sync-contracts.mjs"
 for package in "${local_packages[@]}"; do
   package_dir="$project_root/ai-system/$package"
   [[ -s "$package_dir/package.json" ]] || fail "Missing package manifest: $package_dir/package.json"
@@ -144,28 +161,95 @@ if (typeof pkg.scripts?.build !== 'string' || !pkg.name?.startsWith('@nerdlyy/')
   throw new Error(`Expected a buildable @nerdlyy package: ${process.argv[2]}`);
 }
 NODE
-  log "Clean-installing @nerdlyy/$package dependencies from package-lock.json."
-  npm ci --prefix "$package_dir" --include=dev --prefer-online --no-audit --no-fund
-  log "Rebuilding @nerdlyy/$package from source."
-  npm run --prefix "$package_dir" build
+
+  # Reuse this package's node_modules only while its manifest, lockfile and
+  # runtime/toolchain fingerprint remain identical. npm ci still runs whenever
+  # any of those inputs change or the compiler installation is incomplete.
+  install_fingerprint="$(node - "$package_dir" <<'NODE'
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+const root = process.argv[2];
+const hash = createHash('sha256');
+for (const name of ['package.json', 'package-lock.json', '.npmrc']) {
+  const file = path.join(root, name);
+  if (fs.existsSync(file)) hash.update(name).update('\0').update(fs.readFileSync(file)).update('\0');
+}
+hash.update(process.version).update('\0').update(process.platform).update('\0').update(process.arch);
+hash.update(execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim());
+process.stdout.write(hash.digest('hex'));
+NODE
+)"
+  install_marker="$package_dir/node_modules/.nerdlyy-deploy-install-fingerprint"
+  if [[ ! -x "$package_dir/node_modules/.bin/tsc" || "$(cat "$install_marker" 2>/dev/null || true)" != "$install_fingerprint" ]]; then
+    log "Installing @nerdlyy/$package dependencies from its lockfile (cache-aware)."
+    timed "@nerdlyy/$package dependency installation" npm ci --prefix "$package_dir" --include=dev --prefer-offline --no-audit --no-fund
+    mkdir -p "$package_dir/node_modules"
+    printf '%s\n' "$install_fingerprint" > "$install_marker"
+  else
+    log "Reusing @nerdlyy/$package dependencies; manifest, lockfile and toolchain are unchanged."
+  fi
+
+  build_fingerprint="$(node - "$package_dir" "$project_root/ai-system/shared" "$install_fingerprint" <<'NODE'
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const [root, shared, installFingerprint] = process.argv.slice(2);
+const hash = createHash('sha256');
+function addFile(file, label) {
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return;
+  hash.update(label).update('\0').update(fs.readFileSync(file)).update('\0');
+}
+function walk(directory, label) {
+  if (!fs.existsSync(directory)) return;
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const file = path.join(directory, entry.name);
+    const relative = path.relative(root, file);
+    if (entry.isDirectory()) walk(file, relative);
+    else if (entry.isFile()) addFile(file, relative);
+  }
+}
+for (const name of ['package.json', 'package-lock.json', 'tsconfig.json']) addFile(path.join(root, name), name);
+walk(path.join(root, 'src'), 'src');
+walk(path.join(root, 'scripts'), 'scripts');
+addFile(path.join(shared, 'scripts/sync-contracts.mjs'), 'shared/scripts/sync-contracts.mjs');
+addFile(path.join(shared, 'contracts/visual-contract.ts'), 'shared/contracts/visual-contract.ts');
+hash.update(process.version).update('\0').update(installFingerprint);
+process.stdout.write(hash.digest('hex'));
+NODE
+)"
+  build_marker="$package_dir/node_modules/.nerdlyy-deploy-build-fingerprint"
+  if [[ -s "$package_dir/dist/index.js" && -s "$package_dir/dist/index.d.ts" && "$(cat "$build_marker" 2>/dev/null || true)" == "$build_fingerprint" ]]; then
+    log "Skipping @nerdlyy/$package compilation; all source and shared contract inputs are unchanged."
+  else
+    log "Rebuilding @nerdlyy/$package from source."
+    timed "@nerdlyy/$package source build" npm run --prefix "$package_dir" build
+    mkdir -p "$package_dir/dist"
+    printf '%s\n' "$build_fingerprint" > "$build_marker"
+  fi
   [[ -s "$package_dir/dist/index.js" ]] || fail "@nerdlyy/$package did not produce dist/index.js."
   [[ -s "$package_dir/dist/index.d.ts" ]] || fail "@nerdlyy/$package did not produce dist/index.d.ts."
 done
 
-# Force Vercel's configured `npm ci` install step to run from a completely
-# empty frontend node_modules directory during `vercel build`.
-log "Removing the previous frontend dependency installation so Vercel must run npm ci."
-rm -rf -- "$frontend_root/node_modules"
+# Vercel's configured installCommand is `npm ci`, which performs its own
+# node_modules cleanup. Do not pre-delete the same large directory here.
 
-# Do not let an old Build Output API directory or Next incremental output be
-# uploaded as if it were the latest source. The build command's prebuild hook
-# regenerates Teacher/room assets and feature-asset bundles before Next builds.
-log "Removing previous production build artifacts."
-rm -rf -- "$output_dir" "$vercel_dir/cache" "$next_build_dir"
+# The Build Output API directory must always be fresh, but Next.js' cache is
+# reusable between releases. Keeping .next/cache avoids another cold build of
+# unchanged routes, traces and webpack/Turbopack inputs.
+log "Removing previous Vercel output while preserving reusable build caches."
+rm -rf -- "$output_dir"
+if [[ -d "$next_build_dir/cache" ]]; then
+  find "$next_build_dir" -mindepth 1 -maxdepth 1 ! -name cache -exec rm -rf -- {} +
+else
+  rm -rf -- "$next_build_dir"
+fi
 
 build_started_at="$(date +%s)"
 log "Building a fresh production artifact from the current source tree."
-"${vercel_cli[@]}" build --prod --yes --cwd "$project_root"
+npm_config_prefer_offline=true npm_config_audit=false npm_config_fund=false \
+  timed "Vercel production build" "${vercel_cli[@]}" build --prod --yes --cwd "$project_root"
 
 # SEO release gate: inspect the exact generated artifacts before they can be
 # uploaded. This catches a stale www canonical, old-host sitemap, or robots
@@ -293,7 +377,7 @@ else
 fi
 
 log "Pushing $branch to GitHub (origin)."
-git -C "$project_root" push -u origin "$branch" || fail "GitHub push failed. Production deployment cancelled; resolve Git authentication or branch conflicts and retry."
+timed "GitHub source push" git -C "$project_root" push -u origin "$branch" || fail "GitHub push failed. Production deployment cancelled; resolve Git authentication or branch conflicts and retry."
 
 pushed_sha="$(git -C "$project_root" rev-parse --short HEAD)"
 log "GitHub push verified locally at $pushed_sha."
@@ -301,6 +385,6 @@ log "GitHub push verified locally at $pushed_sha."
 # --force guarantees a new deployment is created from this just-built output,
 # even if Vercel considers its content identical to a previous deployment.
 log "Uploading this fresh build to Production."
-"${vercel_cli[@]}" deploy --prebuilt --prod --yes --force --archive=tgz
+timed "Vercel production upload" "${vercel_cli[@]}" deploy --prebuilt --prod --yes --force --archive=tgz
 
 log "Production deploy command completed. Confirm the deployment URL printed above."

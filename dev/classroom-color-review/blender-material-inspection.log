@@ -1,0 +1,129 @@
+00:00.950  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04.blend"
+/home/kali/Nerdlyy/dev/classroom-color-review/inspect_blend_materials.py:20: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  print('\nMATERIAL',name,'USE_NODES',m.use_nodes)
+SCENE Scene ENGINE BLENDER_EEVEE RES 1280 720 PERCENT 100 SAMPLES 64 CAM CAM_HERO
+WORLD WORLD_STUDIO_AMBIENT
+BACKGROUND_STRENGTH 0.11999999731779099
+ENV NERDLLY_Approved_Classroom_HDR /home/kali/Nerdlyy/web/frontend/public/nerdlyy/studio/spruit-sunrise-1k.hdr True
+CAMERAS
+CAM_BOARD loc (0.0, -1.2, 2.9) rot (1.58, -0.0, 0.0) lens 26.0
+CAM_CEILING loc (0.0, -3.2, 1.45) rot (2.39, -0.0, 0.0) lens 24.0
+CAM_HERO loc (0.3, -5.7, 2.0) rot (1.59, -0.0, 0.04) lens 24.0
+CAM_LOGO loc (0.0, 3.0, 5.27) rot (1.57, -0.0, 0.0) lens 75.0
+CAM_NOVA loc (2.2, 0.8, 1.5) rot (1.44, 0.0, -0.64) lens 40.0
+CAM_SIDEWALL loc (-2.2, -3.4, 1.9) rot (1.66, 0.0, 0.75) lens 35.0
+CAM_TABLE loc (0.35, -2.95, 1.55) rot (1.22, 0.0, 0.1) lens 42.0
+CAM_WIDE loc (-4.6, -5.45, 2.35) rot (1.56, 0.0, -0.62) lens 21.0
+VERIF2 loc (0.3, -5.7, 2.0) rot (1.59, -0.0, 0.04) lens 24.0
+LIGHTS
+LIGHT_BOARD_WASH AREA energy 168.0 color (0.88, 0.93, 1.0) size 4.1 loc (0.0, 4.25, 5.3) rot (0.65, -0.0, 0.0)
+LIGHT_CEILING_BOUNCE AREA energy 215.0 color (1.0, 0.94, 0.84) size 6.0 loc (0.0, 0.5, 4.3) rot (0.0, 3.14, -0.0)
+LIGHT_ENTRY_FILL AREA energy 145.0 color (1.0, 0.96, 0.9) size 5.2 loc (0.0, -5.2, 3.4) rot (1.44, -0.0, 0.0)
+LIGHT_NOVA_FILL AREA energy 145.0 color (0.72, 0.84, 1.0) size 4.4 loc (6.45, 0.6, 2.3) rot (1.28, -0.0, 0.44)
+LIGHT_NOVA_KEY AREA energy 350.0 color (1.0, 0.91, 0.8) size 3.7 loc (3.1, 1.45, 3.75) rot (0.91, -0.0, -0.53)
+LIGHT_NOVA_RIM AREA energy 160.0 color (0.7, 0.82, 1.0) size 3.2 loc (4.55, 5.72, 3.5) rot (0.6, 0.0, -3.01)
+LIGHT_ROOM_CEILING_A AREA energy 640.0 color (1.0, 0.95, 0.87) size 6.8 loc (0.0, 0.8, 5.48) rot (0.0, -0.0, 0.0)
+LIGHT_ROOM_CEILING_B AREA energy 385.0 color (1.0, 0.96, 0.91) size 6.2 loc (0.0, -3.6, 5.48) rot (0.0, -0.0, 0.0)
+LIGHT_TABLE_DOWN SPOT energy 132.0 color (1.0, 0.93, 0.83) size 0 loc (0.0, 1.1, 5.4) rot (0.0, -0.0, 0.0)
+LIGHT_WAVE_WALL_WASH AREA energy 50.0 color (0.58, 0.72, 1.0) size 4.1 loc (-6.15, -2.7, 2.8) rot (0.0, 1.57, 0.0)
+
+MATERIAL MAT_WALL_WHITE USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.9100000262260437, 0.8849999904632568, 0.8299999833106995, 1.0] ROUGH 0.6200000047683716 METAL 0.0
+ NODE Material Output OUTPUT_MATERIAL
+ NODE Image Texture TEX_IMAGE
+ NODE Normal Map NORMAL_MAP
+ LINK Principled BSDF BSDF -> Material Output Surface
+ LINK Image Texture Color -> Normal Map Color
+ LINK Normal Map Normal -> Principled BSDF Normal
+
+MATERIAL MAT_WALL_WARM USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.8199999928474426, 0.7799999713897705, 0.699999988079071, 1.0] ROUGH 0.6200000047683716 METAL 0.0
+ NODE Material Output OUTPUT_MATERIAL
+ NODE Image Texture TEX_IMAGE
+ NODE Normal Map NORMAL_MAP
+ LINK Principled BSDF BSDF -> Material Output Surface
+ LINK Image Texture Color -> Normal Map Color
+ LINK Normal Map Normal -> Principled BSDF Normal
+
+MATERIAL MAT_WALL_SOFTGREY USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.699999988079071, 0.7400000095367432, 0.7799999713897705, 1.0] ROUGH 0.5699999928474426 METAL 0.03999999910593033
+ NODE Material Output OUTPUT_MATERIAL
+ NODE Image Texture TEX_IMAGE
+ NODE Normal Map NORMAL_MAP
+ LINK Principled BSDF BSDF -> Material Output Surface
+ LINK Image Texture Color -> Normal Map Color
+ LINK Normal Map Normal -> Principled BSDF Normal
+
+MATERIAL MAT_CEILING USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.9100000262260437, 0.8849999904632568, 0.8299999833106995, 1.0] ROUGH 0.6399999856948853 METAL 0.0
+ NODE Material Output OUTPUT_MATERIAL
+ NODE Image Texture TEX_IMAGE
+ NODE Normal Map NORMAL_MAP
+ LINK Principled BSDF BSDF -> Material Output Surface
+ LINK Image Texture Color -> Normal Map Color
+ LINK Normal Map Normal -> Principled BSDF Normal
+
+MATERIAL MAT_FLOOR_PORCELAIN USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.7799999713897705, 0.75, 0.6800000071525574, 1.0] ROUGH 0.36000001430511475 METAL 0.0
+ NODE Material Output OUTPUT_MATERIAL
+ NODE Normal Map NORMAL_MAP
+ LINK Principled BSDF BSDF -> Material Output Surface
+ LINK Normal Map Normal -> Principled BSDF Normal
+
+MATERIAL MAT_FLOOR_STAGE USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.6600000262260437, 0.6800000071525574, 0.6800000071525574, 1.0] ROUGH 0.4000000059604645 METAL 0.07999999821186066
+ NODE Material Output OUTPUT_MATERIAL
+ NODE Image Texture TEX_IMAGE
+ NODE Normal Map NORMAL_MAP
+ LINK Principled BSDF BSDF -> Material Output Surface
+ LINK Image Texture Color -> Normal Map Color
+ LINK Normal Map Normal -> Principled BSDF Normal
+
+MATERIAL MAT_ALU_BRUSHED USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.699999988079071, 0.699999988079071, 0.6600000262260437, 1.0] ROUGH 0.3700000047683716 METAL 0.5199999809265137
+ NODE Material Output OUTPUT_MATERIAL
+ NODE Image Texture TEX_IMAGE
+ NODE Normal Map NORMAL_MAP
+ LINK Principled BSDF BSDF -> Material Output Surface
+ LINK Image Texture Color -> Normal Map Color
+ LINK Normal Map Normal -> Principled BSDF Normal
+
+MATERIAL MAT_ROOM_PLANT_ICE USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.27000001072883606, 0.4000000059604645, 0.27000001072883606, 1.0] ROUGH 0.5799999833106995 METAL 0.0
+ NODE Material Output OUTPUT_MATERIAL
+ LINK Principled BSDF BSDF -> Material Output Surface
+
+MATERIAL MAT_ROOM_PLANT_AQUA USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.18000000715255737, 0.3100000023841858, 0.20000000298023224, 1.0] ROUGH 0.6000000238418579 METAL 0.0
+ NODE Material Output OUTPUT_MATERIAL
+ LINK Principled BSDF BSDF -> Material Output Surface
+
+MATERIAL MAT_ROOM_PLANT_POT USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.7799999713897705, 0.7400000095367432, 0.6600000262260437, 1.0] ROUGH 0.4000000059604645 METAL 0.03999999910593033
+ NODE Material Output OUTPUT_MATERIAL
+ LINK Principled BSDF BSDF -> Material Output Surface
+
+MATERIAL MAT_BOARD_SCREEN USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.9599999785423279, 0.9449999928474426, 0.8999999761581421, 1.0] ROUGH 0.3400000035762787 METAL 0.02500000037252903
+ NODE Material Output OUTPUT_MATERIAL
+ LINK Principled BSDF BSDF -> Material Output Surface
+
+MATERIAL MAT_NAVY USE_NODES True
+ NODE Principled BSDF BSDF_PRINCIPLED
+  BASE [0.012000000104308128, 0.02800000086426735, 0.05999999865889549, 1.0] ROUGH 0.3799999952316284 METAL 0.36000001430511475
+ NODE Material Output OUTPUT_MATERIAL
+ LINK Principled BSDF BSDF -> Material Output Surface
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

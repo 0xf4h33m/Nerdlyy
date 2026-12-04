@@ -5476,5 +5476,755 @@
         "a": "Yes. Keep degrees throughout and divide the degree solutions by the multiplier."
       }
     ]
+  },
+  "complex-real-world": {
+    "intro": [
+      "Complex numbers are used whenever a mathematical model needs both magnitude and phase, or when real-number equations do not have enough solutions. They are useful in electrical engineering, control systems and signal analysis."
+    ],
+    "sections": [
+      {
+        "heading": "Alternating-current representation",
+        "body": [
+          "A sinusoidal voltage can be represented with a complex phasor. The real and imaginary parts encode the in-phase and quadrature components; the complex number is a compact calculation tool, not a claim that voltage itself is physically imaginary."
+        ]
+      },
+      {
+        "heading": "Roots and rotations",
+        "body": [
+          "Multiplication by a complex number can scale and rotate a point in the complex plane. This makes complex numbers useful for describing oscillations, rotating vectors and polynomial roots."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Write the complex number z = 3 + 4i in modulus–argument form.",
+      "solution": [
+        "The modulus is |z| = √(3² + 4²) = 5.",
+        "The argument is θ = tan⁻¹(4/3), in the first quadrant.",
+        "Therefore z = 5(cos θ + i sin θ), where θ ≈ 53.13°."
+      ]
+    },
+    "keyPoints": [
+      "The real and imaginary components are coordinates in the complex plane.",
+      "The modulus is a non-negative magnitude; the argument gives direction.",
+      "Complex phasors simplify sinusoidal calculations."
+    ],
+    "misconceptions": [
+      {
+        "wrong": "An imaginary component means the number has no mathematical or engineering use.",
+        "right": "Complex values are a precise mathematical representation used in many real-valued physical models."
+      }
+    ],
+    "checks": [
+      {
+        "q": "What does the modulus of a complex number represent?",
+        "options": [
+          "Its direction only",
+          "Its distance from the origin in the complex plane",
+          "Its imaginary part only",
+          "Its conjugate"
+        ],
+        "answer": 1,
+        "why": "The modulus is √(a²+b²), the distance from the origin."
+      }
+    ]
+  },
+  "triple-angle-identities": {
+    "intro": [
+      "Triple-angle identities express trigonometric functions of 3θ using powers of sine or cosine of θ. Nerdlyy retains this lesson for mathematical completeness; PECTAA lists section 10.6 as excluded from the 2027 examination."
+    ],
+    "sections": [
+      {
+        "heading": "Sine triple angle",
+        "body": [
+          "Using sin(2θ+θ) = sin 2θ cos θ + cos 2θ sin θ, then substituting sin 2θ = 2 sin θ cos θ and cos 2θ = cos²θ − sin²θ gives sin 3θ = 3 sin θ − 4 sin³θ."
+        ]
+      },
+      {
+        "heading": "Cosine triple angle",
+        "body": [
+          "Using cos(2θ+θ) = cos 2θ cos θ − sin 2θ sin θ gives cos 3θ = 4 cos³θ − 3 cos θ. These identities hold for all real θ."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Evaluate sin(3θ) when sin θ = 1/2 and θ = 30°.",
+      "solution": [
+        "3θ = 90°, so sin(3θ) = 1.",
+        "The identity gives 3(1/2) − 4(1/2)³ = 3/2 − 1/2 = 1.",
+        "Both methods agree."
+      ]
+    },
+    "keyPoints": [
+      "sin 3θ = 3 sin θ − 4 sin³θ.",
+      "cos 3θ = 4 cos³θ − 3 cos θ.",
+      "The unit is marked excluded for examination, but remains available as optional study content."
+    ],
+    "checks": [
+      {
+        "q": "Which is the correct identity for cos(3θ)?",
+        "options": [
+          "3cos θ − 4cos³ θ",
+          "4cos³ θ − 3cos θ",
+          "3sin θ − 4sin³ θ",
+          "cos³ θ − sin³ θ"
+        ],
+        "answer": 1,
+        "why": "The triple-angle cosine identity is cos(3θ)=4cos³θ−3cosθ."
+      }
+    ]
+  },
+  "limits-continuity": {
+    "intro": [
+      "A limit describes the value a function approaches as its input approaches a chosen number. The function does not have to take that value at the point. Continuity asks whether the function’s actual value agrees with the limiting value."
+    ],
+    "sections": [
+      {
+        "heading": "Two-sided and one-sided limits",
+        "body": [
+          "The limit lim(x→a) f(x) exists when the left-hand limit and right-hand limit both exist and are equal. If they differ, the two-sided limit does not exist. A function may still be defined at x=a even when its limit does not exist.",
+          "For a polynomial, direct substitution gives the limit. For a rational expression, first check that the denominator is non-zero at the point; otherwise factorise or use another valid method before evaluating."
+        ]
+      },
+      {
+        "heading": "Limit laws",
+        "body": [
+          "When the relevant limits exist, the limit of a sum is the sum of the limits, the limit of a product is the product of the limits, and the limit of a quotient is the quotient of the limits when the denominator limit is non-zero. These rules should not be used to divide by zero."
+        ]
+      },
+      {
+        "heading": "Continuity at a point",
+        "body": [
+          "A function is continuous at x=a when (1) f(a) is defined, (2) lim(x→a) f(x) exists, and (3) the limit equals f(a). A hole, jump or vertical asymptote breaks at least one of these conditions."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Let f(x)=(x²−1)/(x−1) for x≠1. Find lim(x→1) f(x), and decide whether defining f(1)=2 makes the function continuous at 1.",
+      "solution": [
+        "Factorise x²−1=(x−1)(x+1). For x≠1, f(x)=x+1.",
+        "Therefore lim(x→1)f(x)=2.",
+        "With f(1)=2, the function is defined at 1 and its value equals the limit, so it is continuous there."
+      ]
+    },
+    "keyPoints": [
+      "A two-sided limit exists only when the one-sided limits agree.",
+      "Algebraic cancellation is valid only on the punctured neighbourhood where the cancelled factor is non-zero.",
+      "Continuity requires a defined value equal to the limit.",
+      "PECTAA removes the specified Unit 12.4 examples and Exercise 12.3, not the entire unit."
+    ],
+    "misconceptions": [
+      {
+        "wrong": "The limit must equal f(a) even if f(a) is undefined.",
+        "right": "A limit can exist at a hole. Continuity additionally requires the function to be defined there and equal to the limit."
+      }
+    ],
+    "checks": [
+      {
+        "q": "Which condition is required for continuity at x=a?",
+        "options": [
+          "Only f(a) is defined",
+          "Only the left-hand limit exists",
+          "The limit exists and equals f(a), with f(a) defined",
+          "The function must be differentiable"
+        ],
+        "answer": 2,
+        "why": "Continuity requires a defined value, an existing two-sided limit, and equality between them."
+      }
+    ]
+  },
+  "derivative-rules": {
+    "intro": [
+      "Differentiation measures instantaneous change. Geometrically, f′(a) is the gradient of the tangent to the graph at x=a; in an applied model it is the instantaneous rate of change of the dependent variable with respect to the independent variable."
+    ],
+    "sections": [
+      {
+        "heading": "Derivative from first principles",
+        "body": [
+          "The derivative is defined by f′(x)=lim(h→0)[f(x+h)−f(x)]/h when this limit exists. It is the limit of average rates of change over smaller intervals. A function can be continuous but not differentiable at a sharp corner or a vertical tangent."
+        ]
+      },
+      {
+        "heading": "Core differentiation rules",
+        "body": [
+          "The derivative of a constant is zero. The power rule gives d(xⁿ)/dx = n xⁿ⁻¹ for differentiable powers in their domain. Linearity allows constants to be taken outside and sums to be differentiated term by term.",
+          "For differentiable functions u and v, the product rule is (uv)′=u′v+uv′ and the quotient rule is (u/v)′=(u′v−uv′)/v² when v≠0. The chain rule handles a composite function: d[f(g(x))]/dx=f′(g(x))g′(x)."
+        ]
+      },
+      {
+        "heading": "Units and interpretation",
+        "body": [
+          "If s(t) is position in metres and t is time in seconds, ds/dt has units m/s and represents velocity. The derivative of velocity has units m/s² and represents acceleration. Units help check whether a derivative has been interpreted correctly."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Differentiate f(x)=3x⁴−5x²+7.",
+      "solution": [
+        "Apply the power rule to each term: d(3x⁴)/dx=12x³.",
+        "d(−5x²)/dx=−10x and d(7)/dx=0.",
+        "Therefore f′(x)=12x³−10x."
+      ]
+    },
+    "keyPoints": [
+      "Use the limit definition to understand what a derivative means.",
+      "The power, sum, product, quotient and chain rules have different conditions.",
+      "Differentiability implies continuity at the point, but continuity does not always imply differentiability.",
+      "PECTAA excludes Unit 13.7 applications and Exercise 13.3; this lesson focuses on core derivative concepts and rules."
+    ],
+    "misconceptions": [
+      {
+        "wrong": "The derivative of a product is the product of the derivatives.",
+        "right": "Use (uv)′=u′v+uv′; the derivative of a product is not generally u′v′."
+      }
+    ],
+    "checks": [
+      {
+        "q": "What is the derivative of 5x³?",
+        "options": [
+          "5x²",
+          "15x²",
+          "15x³",
+          "3x²"
+        ],
+        "answer": 1,
+        "why": "By the power rule, d(5x³)/dx=5·3x²=15x²."
+      }
+    ]
+  },
+  "applications-differentiation": {
+    "intro": [
+      "This lesson is retained for further learning. PECTAA lists Unit 13.7 Applications of Differentiation and the specified examples as excluded for the 2027 annual examination."
+    ],
+    "sections": [
+      {
+        "heading": "Rates of change",
+        "body": [
+          "A derivative can describe a changing quantity. If a model gives distance s(t), then s′(t) is velocity; if a model gives a population P(t), then P′(t) is its instantaneous rate of change."
+        ]
+      },
+      {
+        "heading": "Stationary points",
+        "body": [
+          "A stationary point occurs where f′(x)=0. It may be a local maximum, a local minimum or a stationary point of inflection. The derivative equation locates candidates; the sign of f′ or the second derivative can help classify them."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Find the stationary point of f(x)=x²−6x+5.",
+      "solution": [
+        "Differentiate: f′(x)=2x−6.",
+        "Set f′(x)=0: 2x−6=0, so x=3.",
+        "f(3)=9−18+5=−4. Since f″(x)=2>0, the point (3,−4) is a local minimum."
+      ]
+    },
+    "keyPoints": [
+      "A derivative is an instantaneous rate of change.",
+      "Stationary points satisfy f′(x)=0.",
+      "The topic remains in Nerdlyy but is not compulsory 2027 examination content under the ALP."
+    ]
+  },
+  "vectors-in-space": {
+    "intro": [
+      "A vector in three-dimensional space has three components, commonly written along mutually perpendicular x, y and z axes. Vectors describe quantities with both magnitude and direction and are useful for positions, displacements and forces."
+    ],
+    "sections": [
+      {
+        "heading": "Components and magnitude",
+        "body": [
+          "Write a vector as a=aₓi+aᵧj+a_zk or as the ordered triple (aₓ,aᵧ,a_z). Its magnitude is |a|=√(aₓ²+aᵧ²+a_z²). The unit vector in its direction is a/|a| when a is non-zero."
+        ]
+      },
+      {
+        "heading": "Dot and cross products",
+        "body": [
+          "The dot product is a·b=aₓbₓ+aᵧbᵧ+a_zb_z. It is a scalar and also equals |a||b|cosθ, so it can be used to find the angle between non-zero vectors.",
+          "The cross product a×b is perpendicular to both a and b. Its magnitude is |a×b|=|a||b|sinθ. The order matters: b×a=−(a×b)."
+        ]
+      },
+      {
+        "heading": "Coordinate geometry checks",
+        "body": [
+          "Two non-zero vectors are perpendicular when their dot product is zero. Parallel vectors are scalar multiples of one another. Component-wise calculations provide a reliable way to check vector identities."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "For a=(1,2,2) and b=(2,0,1), calculate |a| and a·b.",
+      "solution": [
+        "|a|=√(1²+2²+2²)=√9=3.",
+        "a·b=1·2+2·0+2·1=4."
+      ]
+    },
+    "keyPoints": [
+      "A three-dimensional vector has three components.",
+      "The dot product is a scalar; the cross product is a vector.",
+      "Check the order of a cross product because it is anti-commutative.",
+      "PECTAA removes selected questions in Exercises 14.1 and 14.2, so the unit is labelled reduced rather than excluded."
+    ],
+    "checks": [
+      {
+        "q": "When are two non-zero vectors perpendicular?",
+        "options": [
+          "When their magnitudes are equal",
+          "When their dot product is zero",
+          "When their cross product is zero",
+          "When their components are all positive"
+        ],
+        "answer": 1,
+        "why": "a·b=|a||b|cosθ; for perpendicular vectors θ=90° and cosθ=0."
+      }
+    ]
+  },
+  "scalar-triple-product": {
+    "intro": [
+      "The scalar triple product of three vectors is a scalar that measures the signed volume of the parallelepiped they span. Nerdlyy retains this advanced lesson, but PECTAA explicitly excludes section 14.4 and Exercise 14.4 from the 2027 examination."
+    ],
+    "sections": [
+      {
+        "heading": "Definition",
+        "body": [
+          "For vectors a, b and c, the scalar triple product is a·(b×c). It can be evaluated as the determinant of the matrix whose rows (or columns, consistently) are the vector components."
+        ]
+      },
+      {
+        "heading": "Geometric meaning",
+        "body": [
+          "The absolute value |a·(b×c)| is the volume of the parallelepiped. If the scalar triple product is zero, the vectors are coplanar (or one is the zero vector), so the volume is zero."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Let a=(1,0,0), b=(0,2,0), c=(0,0,3). Find the parallelepiped volume.",
+      "solution": [
+        "b×c=(6,0,0).",
+        "a·(b×c)=6.",
+        "The volume is the absolute value, V=6 cubic units."
+      ]
+    },
+    "keyPoints": [
+      "The scalar triple product is a scalar.",
+      "Its absolute value is a volume.",
+      "A zero value indicates coplanarity.",
+      "This section is excluded from the 2027 examination but is kept as optional learning."
+    ],
+    "checks": [
+      {
+        "q": "What does |a·(b×c)| represent geometrically?",
+        "options": [
+          "Area of a triangle",
+          "Volume of a parallelepiped",
+          "Length of vector a",
+          "Angle between a and b"
+        ],
+        "answer": 1,
+        "why": "The magnitude of the scalar triple product is the parallelepiped volume."
+      }
+    ]
+  },
+  "polynomial-division": {
+    "intro": [
+      "Polynomial long division extends ordinary integer division to polynomials. It is used to express a polynomial as divisor × quotient plus a remainder of lower degree."
+    ],
+    "sections": [
+      {
+        "heading": "The long-division process",
+        "body": [
+          "Arrange both polynomials in descending powers and insert zero coefficients for any missing powers. Divide the leading term of the current dividend by the leading term of the divisor. Multiply the whole divisor by that term, subtract, and bring down the next term. Repeat until the remainder has a lower degree than the divisor.",
+          "The division algorithm states P(x)=D(x)Q(x)+R(x), where D(x) is non-zero and either R(x)=0 or degree R is less than degree D. This identity is a reliable check on the result."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Divide x³−2x²+4x−5 by x−2.",
+      "solution": [
+        "Divide x³ by x to get x²; multiply and subtract to obtain −2x²+4x.",
+        "Divide −2x² by x to get −2x; multiply and subtract to obtain 0x+0.",
+        "Divide 0x by x to get 0; the remaining constant is −5.",
+        "The quotient is x²−2x and the remainder is −5, so P(x)=(x−2)(x²−2x)−5."
+      ]
+    },
+    "keyPoints": [
+      "Write missing powers with zero coefficients.",
+      "Subtract each divisor multiple carefully, including signs.",
+      "Check P=DQ+R and degree R < degree D."
+    ],
+    "misconceptions": [
+      {
+        "wrong": "The remainder may have the same degree as the divisor.",
+        "right": "A valid polynomial-division remainder is zero or has degree strictly less than the divisor."
+      }
+    ],
+    "checks": [
+      {
+        "q": "When is polynomial long division complete?",
+        "options": [
+          "When the quotient has no constant term",
+          "When the remainder has degree lower than the divisor",
+          "When the dividend becomes zero in every case",
+          "After one subtraction"
+        ],
+        "answer": 1,
+        "why": "The remainder must be zero or have degree below that of the divisor."
+      }
+    ]
+  },
+  "continuity-functions": {
+    "intro": [
+      "Continuity describes whether a function has a break at a point. A graph is continuous at x=a when the function value exists, the two-sided limit exists and both values agree."
+    ],
+    "sections": [
+      {
+        "heading": "The three conditions",
+        "body": [
+          "First, f(a) must be defined. Second, the left-hand and right-hand limits must exist and agree, so the two-sided limit exists. Third, that common limit must equal f(a). All three conditions are required.",
+          "A removable discontinuity is a hole that can often be fixed by redefining one point. A jump discontinuity occurs when the one-sided limits differ. An infinite discontinuity occurs when values grow without bound near the point."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "For f(x)=kx+1 when x<2 and f(x)=x²−1 when x≥2, find k so that f is continuous at x=2.",
+      "solution": [
+        "The right-hand value is f(2)=2²−1=3.",
+        "The left-hand limit is 2k+1.",
+        "Continuity requires 2k+1=3, so k=1."
+      ]
+    },
+    "keyPoints": [
+      "A function can have a limit at a point even if it is not defined there.",
+      "For continuity, both one-sided limits must agree with the function value.",
+      "Use matching one-sided expressions to determine unknown constants in piecewise functions."
+    ],
+    "checks": [
+      {
+        "q": "Which situation is a removable discontinuity?",
+        "options": [
+          "The left and right limits differ",
+          "The function approaches infinity",
+          "The limit exists but the function value is missing or different",
+          "The function is defined and equals its limit"
+        ],
+        "answer": 2,
+        "why": "A removable discontinuity can be fixed by defining or redefining the function value at that point."
+      }
+    ]
+  },
+  "derivative-definition": {
+    "intro": [
+      "The derivative is the limit of average rates of change as the interval shrinks to zero. It gives the gradient of the tangent to a curve and the instantaneous rate of change of a quantity."
+    ],
+    "sections": [
+      {
+        "heading": "From average to instantaneous rate",
+        "body": [
+          "The average rate of change between x and x+h is [f(x+h)−f(x)]/h. Letting h approach zero gives the derivative when the limit exists. The quotient before taking the limit is called a difference quotient.",
+          "A derivative can fail to exist at a sharp corner, cusp or vertical tangent. Differentiability at a point implies continuity there, but continuity alone does not guarantee differentiability."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Use first principles to differentiate f(x)=x².",
+      "solution": [
+        "f′(x)=lim(h→0)[(x+h)²−x²]/h.",
+        "Expand: [(x²+2xh+h²)−x²]/h=(2xh+h²)/h.",
+        "For h≠0 this is 2x+h. Taking h→0 gives f′(x)=2x."
+      ]
+    },
+    "keyPoints": [
+      "The difference quotient is an average rate of change.",
+      "The derivative is its limit as the interval approaches zero.",
+      "Differentiability implies continuity at that point."
+    ],
+    "checks": [
+      {
+        "q": "What does f′(a) represent geometrically?",
+        "options": [
+          "Area under the curve",
+          "Gradient of the tangent at x=a",
+          "The y-intercept",
+          "The average value over the whole domain"
+        ],
+        "answer": 1,
+        "why": "The derivative at a is the limiting gradient of secant lines, giving the tangent gradient."
+      }
+    ]
+  },
+  "derivatives-trigonometric-functions": {
+    "intro": [
+      "Trigonometric derivative rules assume angles are measured in radians. These rules combine with the chain rule when the angle is itself a function of x."
+    ],
+    "sections": [
+      {
+        "heading": "Standard derivatives",
+        "body": [
+          "The basic derivatives are d(sin x)/dx=cos x, d(cos x)/dx=−sin x and d(tan x)/dx=sec²x where cos x is non-zero.",
+          "For a composite angle u(x), apply the chain rule: d(sin u)/dx=cos(u)u′ and d(cos u)/dx=−sin(u)u′."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Differentiate y=sin(3x)+cos(x²).",
+      "solution": [
+        "Differentiate sin(3x): cos(3x)·3=3cos(3x).",
+        "Differentiate cos(x²): −sin(x²)·2x=−2xsin(x²).",
+        "Therefore dy/dx=3cos(3x)−2xsin(x²)."
+      ]
+    },
+    "keyPoints": [
+      "Angles must be measured in radians for these derivative identities.",
+      "Apply the chain rule to composite angles.",
+      "The derivative of cosine carries a negative sign."
+    ],
+    "checks": [
+      {
+        "q": "What is d[cos(5x)]/dx?",
+        "options": [
+          "sin(5x)",
+          "−5sin(5x)",
+          "5cos(5x)",
+          "−cos(5x)"
+        ],
+        "answer": 1,
+        "why": "Differentiate the outer cosine and multiply by the inner derivative 5."
+      }
+    ]
+  },
+  "dot-product-vectors": {
+    "intro": [
+      "The scalar product, or dot product, combines two vectors to produce a scalar. It measures how much one vector acts in the direction of the other and can be used to determine angles and perpendicularity."
+    ],
+    "sections": [
+      {
+        "heading": "Component form",
+        "body": [
+          "For a=(a₁,a₂,a₃) and b=(b₁,b₂,b₃), a·b=a₁b₁+a₂b₂+a₃b₃. The geometric form is a·b=|a||b|cosθ, where θ is the angle between non-zero vectors.",
+          "If a·b=0 for two non-zero vectors, cosθ=0 and the vectors are perpendicular. The dot product is commutative: a·b=b·a."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Find the angle between a=(1,2,2) and b=(2,0,1).",
+      "solution": [
+        "a·b=1·2+2·0+2·1=4.",
+        "|a|=3 and |b|=√5.",
+        "cosθ=4/(3√5), so θ=cos⁻¹(4/(3√5))≈53.4°."
+      ]
+    },
+    "keyPoints": [
+      "The dot product is a scalar.",
+      "Use a·b=|a||b|cosθ to find angles.",
+      "Zero dot product means perpendicular vectors, provided both vectors are non-zero."
+    ],
+    "checks": [
+      {
+        "q": "If a and b are non-zero and a·b=0, what is their angle?",
+        "options": [
+          "0°",
+          "45°",
+          "90°",
+          "180°"
+        ],
+        "answer": 2,
+        "why": "The dot product is |a||b|cosθ; zero means cosθ=0, so θ=90°."
+      }
+    ]
+  },
+  "cross-product-vectors": {
+    "intro": [
+      "The vector product, or cross product, produces a vector perpendicular to the plane containing the two input vectors. Its magnitude measures the area spanned by the vectors."
+    ],
+    "sections": [
+      {
+        "heading": "Direction and magnitude",
+        "body": [
+          "For vectors a and b, |a×b|=|a||b|sinθ. The direction is found using the right-hand rule. Swapping the order reverses the result: b×a=−(a×b).",
+          "The area of a parallelogram with adjacent sides a and b is |a×b|. The area of the triangle formed by the same two vectors is half of that magnitude."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Find the magnitude of a×b for |a|=4, |b|=3 and θ=30°.",
+      "solution": [
+        "|a×b|=|a||b|sinθ.",
+        "Substitute: 4×3×sin30°=12×0.5=6.",
+        "The parallelogram area is 6 square units; the corresponding triangle area is 3 square units."
+      ]
+    },
+    "keyPoints": [
+      "The cross product is a vector.",
+      "Its direction follows the right-hand rule.",
+      "Its magnitude is the parallelogram area.",
+      "The cross product changes sign when the order is reversed."
+    ],
+    "checks": [
+      {
+        "q": "What is b×a in terms of a×b?",
+        "options": [
+          "a×b",
+          "−(a×b)",
+          "a·b",
+          "|a×b|"
+        ],
+        "answer": 1,
+        "why": "The vector product is anti-commutative: reversing the order reverses its direction."
+      }
+    ]
+  },
+  "function-real-world-applications": {
+    "intro": [
+      "This section gives examples of modelling real situations with functions. PECTAA lists section 2.5 and specified examples as deleted from the 2027 exam, so Nerdlyy retains it as optional study."
+    ],
+    "sections": [
+      {
+        "heading": "Build a simple model",
+        "body": [
+          "Identify the input variable, output quantity and the conditions in which the model is valid. Express the relationship as y=f(x), then state the meaningful domain and corresponding range.",
+          "A function model is useful only within its assumptions. For example, a linear cost model may assume a constant charge per item and omit discounts or fixed fees."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "A taxi fare is modelled by C(d)=150+40d, where d is distance in kilometres. Find C(5) and describe the domain.",
+      "solution": [
+        "C(5)=150+40(5)=350.",
+        "The practical domain is d≥0, with any real-world maximum distance set by the service.",
+        "The value is a model result; it should not be extrapolated beyond its stated conditions."
+      ]
+    },
+    "keyPoints": [
+      "Define input and output variables before writing a function.",
+      "Check that the domain makes sense in context.",
+      "This section remains additional learning, not compulsory 2027 exam content."
+    ],
+    "checks": [
+      {
+        "q": "Why should a model have a stated domain?",
+        "options": [
+          "To make every function one-to-one",
+          "To identify input values for which the model is meaningful",
+          "To remove the output variable",
+          "To guarantee a linear graph"
+        ],
+        "answer": 1,
+        "why": "A contextual model is only meaningful for inputs where its assumptions apply."
+      }
+    ]
+  },
+  "quadratic-real-world-applications": {
+    "intro": [
+      "Quadratic models appear when a quantity depends on the square of a variable, such as ideal projectile height or area constraints. PECTAA lists this applications section as deleted for the 2027 examination; it remains available for enrichment."
+    ],
+    "sections": [
+      {
+        "heading": "Interpret roots and vertices",
+        "body": [
+          "A quadratic model f(x)=ax²+bx+c may have two, one or no real roots. In a context, roots represent input values for which the model output is zero; some roots may be outside the meaningful domain.",
+          "The vertex gives a maximum when a<0 and a minimum when a>0. Its x-coordinate is −b/(2a), and its y-coordinate is the value of the function there."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "A rectangular garden has width x metres and length (10−x) metres. Write its area as a quadratic and find its maximum.",
+      "solution": [
+        "A(x)=x(10−x)=−x²+10x.",
+        "The vertex occurs at x=−10/(2·−1)=5.",
+        "A(5)=25 m², the maximum area, with both dimensions 5 m."
+      ]
+    },
+    "keyPoints": [
+      "Check the domain in a contextual quadratic model.",
+      "The sign of a determines whether the vertex is a maximum or minimum.",
+      "The applications section is excluded from the 2027 exam but retained here."
+    ],
+    "checks": [
+      {
+        "q": "For a quadratic f(x)=ax²+bx+c with a<0, what does its vertex represent?",
+        "options": [
+          "A minimum",
+          "A maximum",
+          "The y-intercept only",
+          "A non-real root"
+        ],
+        "answer": 1,
+        "why": "A negative leading coefficient gives a downward-opening parabola."
+      }
+    ]
+  },
+  "advanced-matrix-systems": {
+    "intro": [
+      "This additional lesson preserves the topics in sections 4.6–4.10 for conceptual learning. PECTAA lists these sections and specified Exercise 4.3 questions as deleted from the 2027 examination."
+    ],
+    "sections": [
+      {
+        "heading": "Elementary row operations",
+        "body": [
+          "The three elementary row operations are swapping two rows, multiplying a row by a non-zero scalar, and adding a multiple of one row to another. They create an equivalent system with the same solution set.",
+          "Echelon forms place leading entries in a staircase pattern, making back-substitution possible. These are useful techniques, but the named sections are not compulsory 2027 examination content."
+        ]
+      }
+    ],
+    "workedExample": {
+      "problem": "Apply one row operation to the augmented matrix [[1,2|5],[2,1|4]] to eliminate the first entry in row 2.",
+      "solution": [
+        "Replace R₂ with R₂−2R₁.",
+        "The new second row is [0,−3|−6].",
+        "The equivalent system is x+2y=5 and −3y=−6."
+      ]
+    },
+    "keyPoints": [
+      "Elementary row operations preserve the solution set.",
+      "A non-zero scalar may multiply an entire row.",
+      "This chapter extension is retained as optional learning."
+    ],
+    "checks": [
+      {
+        "q": "Which row operation is always reversible?",
+        "options": [
+          "Multiply a row by zero",
+          "Swap two rows",
+          "Delete a row",
+          "Change one entry only"
+        ],
+        "answer": 1,
+        "why": "Swapping two rows is reversible by swapping them back."
+      }
+    ]
+  },
+  "sequences-geometric-applications": {
+    "intro": [
+      "These are enrichment topics retained from the previous curriculum data. The PECTAA ALP lists section 6.8 Arithmetico-Geometric Progression and section 6.11 Real Life Problems, with specified examples and exercises, as deleted for the 2027 exam."
+    ],
+    "sections": [
+      {
+        "heading": "Arithmetico-geometric sequences",
+        "body": [
+          "An arithmetico-geometric sequence has terms whose general form combines an arithmetic factor and a geometric factor, for example aₙ=(a+(n−1)d)rⁿ⁻¹. It is distinct from a pure arithmetic or geometric progression.",
+          "When summing such a sequence, write the sum and multiply it by the common ratio so that subtraction simplifies the expression. The approach depends on the exact indexing and convergence or finite-sum conditions."
+        ]
+      },
+      {
+        "heading": "Real-life sequence models",
+        "body": [
+          "Sequences can describe repeated deposits, depreciation, growth or staged payments. State the initial value, common difference or ratio, and number of terms before choosing a formula. The model assumptions determine whether the sequence is suitable."
+        ]
+      }
+    ],
+    "keyPoints": [
+      "Do not confuse a pure geometric progression with an arithmetico-geometric sequence.",
+      "State whether the series is finite or infinite before using a sum formula.",
+      "The listed sections are optional for the 2027 exam."
+    ],
+    "checks": [
+      {
+        "q": "Which form suggests an arithmetico-geometric sequence?",
+        "options": [
+          "a+(n−1)d only",
+          "arⁿ⁻¹ only",
+          "(a+(n−1)d)rⁿ⁻¹",
+          "n²+n"
+        ],
+        "answer": 2,
+        "why": "The term contains both an arithmetic factor and a geometric factor."
+      }
+    ]
   }
 }

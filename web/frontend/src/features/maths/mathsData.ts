@@ -10,6 +10,15 @@ export interface MathsModule {
   name: string;
   blurb: string;
   icon?: string;
+  category?: 'official' | 'additional';
+  examStatus?: 'included' | 'reduced' | 'excluded' | 'optional' | 'prerequisite';
+  examYear?: number;
+  examSession?: string;
+  examNote?: string;
+  sourceSection?: string;
+  importance?: 'important' | 'high-priority' | null;
+  importanceNote?: string;
+  examProfile?: { mcqs: number; shortAnswerQuestions: number; source?: string };
 }
 
 export interface MathsFormula {
@@ -24,6 +33,13 @@ export interface MathsTopic {
   core?: boolean;
   status?: string;
   supplemental?: boolean;
+  examStatus?: 'included' | 'reduced' | 'excluded' | 'optional' | 'prerequisite';
+  examNote?: string;
+  examYear?: number;
+  examSession?: string;
+  sourceSection?: string;
+  importance?: 'important' | 'high-priority';
+  prerequisite?: boolean;
   name: string;
   short: string;
   url?: string;

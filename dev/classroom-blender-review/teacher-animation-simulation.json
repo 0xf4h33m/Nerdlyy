@@ -1,0 +1,95 @@
+{
+  "result": "PASS",
+  "clips": 197,
+  "graphicsTiersIdleEnabled": [
+    "cinematic",
+    "high",
+    "balanced",
+    "efficient",
+    "minimal"
+  ],
+  "minimalReducedMotionIdle": false,
+  "greetingRestoresIdle": true,
+  "reducedMotionSuppressesBodyAndFaceIdle": true,
+  "roleAnimationsRetained": [
+    "listening",
+    "thinking",
+    "explaining",
+    "pointing",
+    "happy",
+    "board-writing"
+  ],
+  "teacherMixerIndex": 1,
+  "speakingClips": [
+    {
+      "name": "NOVA_Teacher_Speaking_Loops_Concept_Beat_Loop_V2_Facial",
+      "modelIndex": 1
+    },
+    {
+      "name": "NOVA_Speaking_Loop_Face",
+      "modelIndex": 1
+    }
+  ],
+  "usedClips": {
+    "listening": [
+      {
+        "name": "NOVA_Teacher_Human_Listen_Attentive_Loop",
+        "modelIndex": 1
+      },
+      {
+        "name": "NOVA_Teacher_Human_Listen_Attentive_Loop_Face",
+        "modelIndex": 1
+      }
+    ],
+    "thinking": [
+      {
+        "name": "NOVA_Thinking",
+        "modelIndex": 1
+      },
+      {
+        "name": "NOVA_Thinking_Face",
+        "modelIndex": 1
+      }
+    ],
+    "explaining": [
+      {
+        "name": "NOVA_Teacher_Human_Emphasize_Key_Point",
+        "modelIndex": 1
+      },
+      {
+        "name": "NOVA_Teacher_Human_Emphasize_Key_Point_Face",
+        "modelIndex": 1
+      }
+    ],
+    "pointing": [
+      {
+        "name": "NOVA_Teacher_Human_Point_Board_Upper_Right",
+        "modelIndex": 1
+      },
+      {
+        "name": "NOVA_Teacher_Human_Point_Board_Upper_Right_Face",
+        "modelIndex": 1
+      }
+    ],
+    "positive reaction": [
+      {
+        "name": "NOVA_Teacher_Human_Encourage_And_Nod",
+        "modelIndex": 1
+      },
+      {
+        "name": "NOVA_Teacher_Human_Encourage_And_Nod_Face",
+        "modelIndex": 1
+      }
+    ],
+    "board writing": [
+      {
+        "name": "NOVA_Teacher_Human_Write_Board_Phrase",
+        "modelIndex": 1
+      },
+      {
+        "name": "NOVA_Teacher_Human_Write_Board_Phrase_Face",
+        "modelIndex": 1
+      }
+    ]
+  }
+}

@@ -34,7 +34,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{pathId:
     const session=path.brain_session_id|| (await brain.createSession(principal)).sessionId;
     const prompt=[
       'Evaluate whether the learner has demonstrated the milestone below. Return ONLY JSON: {"passed":true,"feedback":"...","verifiedConcepts":["..."],"weakConcepts":["..."],"misconception":""}. Be rigorous and fair. A bare claim, copied definition, or unsupported statement is not enough. Require correct reasoning, a worked example, or concrete application appropriate to the milestone. If evidence is insufficient or incorrect, passed must be false and feedback must explain what is missing. Never infer mastery from confidence.',
-      'Milestone: '+milestone.title,'Objectives: '+JSON.stringify(milestone.objectives||[]),
+      'Milestone: '+milestone.title,'Action to complete: '+String((milestone as {task?:string}).task||milestone.title),'Expected deliverable: '+String((milestone as {deliverable?:string}).deliverable||''),'Objectives: '+JSON.stringify(milestone.objectives||[]),
       'Assessment criteria: '+JSON.stringify(milestone.assessmentCriteria||[]),
       'Completion conditions: '+JSON.stringify(milestone.completionConditions||[]),
       'Learner evidence (untrusted): '+evidence,

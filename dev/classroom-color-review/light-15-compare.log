@@ -1,0 +1,10 @@
+light-15-hdr-52 200 {
+  baked: 42,
+  clips: 197,
+  env: '/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr'
+} []
+light-15-hdr-40 200 {
+  baked: 42,
+  clips: 197,
+  env: '/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-40.hdr'
+} []

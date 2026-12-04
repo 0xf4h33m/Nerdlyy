@@ -4,3 +4,13 @@ project_id = "luyzebtbpzlfgxnxdmpa"
 [db.migrations]
 enabled = true
 schema_paths = []
+
+# Branded Nerdlyy Auth emails. Apply to the hosted project with:
+# ./scripts/apply-supabase-auth-templates.sh
+[auth.email.template.confirmation]
+subject = "Welcome to Nerdlyy — confirm your email"
+content_path = "./templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Nerdlyy password"
+content_path = "./templates/recovery.html"

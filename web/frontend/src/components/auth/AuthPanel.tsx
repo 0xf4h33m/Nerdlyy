@@ -5,7 +5,7 @@ import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { Card } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { getSupabasePublicEnv } from '../../lib/supabase/env';
@@ -40,7 +40,7 @@ function friendlyAuthError(error: unknown): string {
   const text = `${code ?? ''} ${message ?? ''}`.toLowerCase();
 
   if (text.includes('invalid login credentials') || code === 'invalid_credentials') {
-    return 'We could not sign you in with those details. Check your password, reset it, or create an account if you are new to nerdlyy.tech.';
+    return 'Account not found, or the password is incorrect. Check your email and password, or create an account.';
   }
   if (text.includes('email not confirmed') || code === 'email_not_confirmed') {
     return 'This account still needs email confirmation. Check your inbox and spam folder; if no message arrived, request a new confirmation email below.';
@@ -300,7 +300,9 @@ export function AuthPanel({
         } else {
           // Supabase deliberately returns an obfuscated success for some existing
           // addresses. Never claim that an email was sent or an account was created.
-          setCustomMessage('If this address can be used for a new account, confirmation instructions will arrive by email. Already have an account? Sign in instead.');
+          setCustomMessage(data.user?.identities?.length === 0
+            ? 'An account with this email already exists. Sign in instead.'
+            : 'Your account was created. Confirm your email before signing in.');
         }
       } else if (mode === 'forgot') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -710,28 +712,6 @@ export function AuthPanel({
                 );
               })}
               </div>
-              {mode === 'signin' || mode === 'signup' ? (
-                <aside className={styles.googlePrivacy} aria-labelledby="google-privacy-title">
-                  <ShieldCheck aria-hidden="true" className={styles.googlePrivacyIcon} />
-                  <h2 className={styles.googlePrivacyTitle} id="google-privacy-title">
-                    Social sign-in privacy
-                  </h2>
-                  <p className={styles.googlePrivacyCopy}>
-                    Your chosen provider shares the basic account information it authorizes, such as
-                    your name and email address, to create or access your nerdlyy.tech account. nerdlyy.tech
-                    only requests the permissions needed for sign-in.
-                  </p>
-                  <Link
-                    href="/privacy"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.googlePrivacyLink}
-                  >
-                    Read the Privacy Policy
-                    <ArrowRight aria-hidden="true" className={styles.googlePrivacyArrow} />
-                  </Link>
-                </aside>
-              ) : null}
             </>
           )}
 

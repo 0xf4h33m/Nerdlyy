@@ -17,7 +17,8 @@ type PathItem = {
   total_study_seconds: number; last_active_at?: string | null; created_at: string;
 };
 type AssessmentQuestion = { id: string; prompt: string; type: 'choice' | 'short'; options: string[] };
-type Milestone = { id: string; title: string; objectives: string[]; prerequisites: string[]; chapters?: { id:string; title:string; topics:string[] }[]; topics: string[]; exercises: string[]; assessmentCriteria: string[]; estimatedMinutes: number; completionConditions: string[] };
+type PathResource = { kind: 'lesson' | 'lab' | 'practice' | 'track'; label: string; title: string; href: string };
+type Milestone = { id: string; title: string; task?: string; deliverable?: string; objectives: string[]; prerequisites: string[]; chapters?: { id:string; title:string; topics:string[] }[]; topics: string[]; exercises: string[]; assessmentCriteria: string[]; estimatedMinutes: number; completionConditions: string[]; resources?: PathResource[] };
 type Phase = { id: string; title: string; description: string; milestones: Milestone[] };
 type Roadmap = { title: string; summary: string; estimatedWeeks: number; phases: Phase[] };
 type FullPath = PathItem & {
@@ -37,6 +38,32 @@ const requestJson = async (url: string, init?: RequestInit) => {
 const minutes = (seconds: number) => Math.floor(Math.max(0, seconds) / 60);
 const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'No target date';
 
+function mergePathSnapshot(current: FullPath | null, incoming: FullPath): FullPath {
+  if (!current?.roadmap?.phases || !incoming?.roadmap?.phases) return incoming;
+  const existingResources = new Map<string, PathResource[]>();
+  for (const phase of current.roadmap.phases) {
+    for (const milestone of phase.milestones || []) {
+      if (Array.isArray(milestone.resources)) existingResources.set(milestone.id, milestone.resources);
+    }
+  }
+  return {
+    ...current,
+    ...incoming,
+    roadmap: {
+      ...incoming.roadmap,
+      phases: incoming.roadmap.phases.map((phase) => ({
+        ...phase,
+        milestones: (phase.milestones || []).map((milestone) => ({
+          ...milestone,
+          resources: Array.isArray(milestone.resources)
+            ? milestone.resources
+            : existingResources.get(milestone.id) || [],
+        })),
+      })),
+    },
+  };
+}
+
 export function PathsPage() {
   const params = useParams<{ pathId?: string }>();
   const pathId = typeof params?.pathId === 'string' ? params.pathId : '';
@@ -51,7 +78,7 @@ export function PathsPage() {
   const [goal, setGoal] = useState('');
   const [category, setCategory] = useState('custom');
   const [level, setLevel] = useState('unknown');
-  const [targetLevel, setTargetLevel] = useState('proficient');
+  const [targetLevel, setTargetLevel] = useState('Achieve the stated outcome');
   const [weeklyMinutes, setWeeklyMinutes] = useState(300);
   const [targetDate, setTargetDate] = useState('');
   const [pace, setPace] = useState('steady');
@@ -205,7 +232,7 @@ export function PathsPage() {
     setChat((current) => [...current, { role: 'user', content: text }]);
     try {
       const data = await requestJson('/api/paths/' + path.id + '/tutor', { method: 'POST', body: JSON.stringify({ message: text, requestId: crypto.randomUUID() }) });
-      if (data.path) setPath((current) => current ? { ...current, ...(data.path as FullPath) } : current);
+      if (data.path) setPath((current) => mergePathSnapshot(current, data.path as FullPath));
       if (typeof data.reply === 'string' && data.reply.trim()) {
         setChat((current) => [...current, { role: 'assistant', content: data.reply as string }]);
       }
@@ -224,7 +251,7 @@ export function PathsPage() {
     setSubmitting(true); setError('');
     try {
       const data = await requestJson('/api/paths/' + path.id, { method: 'PATCH', body: JSON.stringify({ status: path.status === 'paused' ? 'active' : 'paused', stateVersion: path.state_version }) });
-      setPath(data.path as FullPath);
+      setPath((current) => mergePathSnapshot(current, data.path as FullPath));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update this path.'); await loadPath(); }
     finally { setSubmitting(false); }
   };
@@ -235,7 +262,7 @@ export function PathsPage() {
     setSubmitting(true); setError('');
     try {
       const data = await requestJson('/api/paths/' + path.id, { method: 'PATCH', body: JSON.stringify({ goal: goalDraft, targetLevel: targetDraft, weeklyMinutes: weeklyDraft, pace: paceDraft, stateVersion: path.state_version }) });
-      setPath(data.path as FullPath); setEditingGoal(false);
+      setPath((current) => mergePathSnapshot(current, data.path as FullPath)); setEditingGoal(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update your goal.'); await loadPath(); }
     finally { setSubmitting(false); }
   };
@@ -256,7 +283,7 @@ export function PathsPage() {
     try {
       const data = await requestJson('/api/paths/' + path.id + '/complete', { method: 'POST', body: JSON.stringify({ evidence: goalEvidence }) });
       if (data.passed === true && data.path) {
-        setPath(data.path as FullPath);
+        setPath((current) => mergePathSnapshot(current, data.path as FullPath));
         setGoalCompletionOpen(false);
         setGoalEvidence('');
       } else {
@@ -272,7 +299,7 @@ export function PathsPage() {
     try {
       const data = await requestJson('/api/paths/' + path.id + '/mastery', { method: 'POST', body: JSON.stringify({ milestoneId: activeMilestone.id, evidence }) });
       setChat((current) => [...current, { role: 'assistant', content: String(data.feedback || 'Your evidence has been reviewed.') }]);
-      if (data.path) setPath(data.path as FullPath);
+      if (data.path) setPath((current) => mergePathSnapshot(current, data.path as FullPath));
       if (data.passed === true) {
         setEvidence('');
         setActiveMilestone(null);
@@ -285,7 +312,7 @@ export function PathsPage() {
 
   if (pathId && (!path || path.id !== pathId)) {
     return <section className={styles.page}>
-      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY.TECH PATHS</span></div>
+      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY PATHS</span></div>
       <div className={styles.error} role="alert">{error || 'This learning path is unavailable.'}</div>
       <button className={styles.primaryButton} type="button" onClick={() => { setLoading(true); setError(''); void loadPath().catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not reload this learning path.')).finally(() => setLoading(false)); }}>Try again</button>
     </section>;
@@ -294,18 +321,18 @@ export function PathsPage() {
   if (pathId && path) {
     const questions = path.assessment?.questions || [];
     return <section className={styles.page}>
-      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY.TECH PATHS</span></div>
+      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY PATHS</span></div>
       <header className={styles.pathHero}>
-        <div><span className={styles.eyebrow}><Route size={14} /> LEARNING PATH</span><h1>{path.title}</h1><p>{path.goal}</p></div>
+        <div><span className={styles.eyebrow}><Route size={14} /> YOUR OUTCOME PLAN</span><h1>{path.title}</h1><p>{path.goal}</p></div>
         {path.status === 'completed' && <span className={styles.completedBadge}><Trophy size={15} /> Goal verified</span>}
-        {path.status !== 'assessment' && path.status !== 'completed' && <div className={styles.pathActions}><button className={styles.secondaryButton} onClick={() => { setGoalDraft(path.goal); setTargetDraft(path.target_level); setWeeklyDraft(path.weekly_minutes); setPaceDraft(path.pace); setEditingGoal(true); }}>Edit goal</button><button className={styles.secondaryButton} onClick={reviseRoadmap} disabled={revising}>{revising ? <LoaderCircle className={styles.spin} /> : <Sparkles size={15} />} Revise roadmap</button><button className={styles.secondaryButton} onClick={changeStatus} disabled={submitting}>{path.status === 'paused' ? <Play size={15} /> : <Pause size={15} />}{path.status === 'paused' ? 'Resume path' : 'Pause path'}</button></div>}
+        {path.status !== 'assessment' && path.status !== 'completed' && <div className={styles.pathActions}><button className={styles.secondaryButton} onClick={() => { setGoalDraft(path.goal); setTargetDraft(path.target_level); setWeeklyDraft(path.weekly_minutes); setPaceDraft(path.pace); setEditingGoal(true); }}>Edit goal</button><button className={styles.secondaryButton} onClick={reviseRoadmap} disabled={revising || path.status === 'paused'} title={path.status === 'paused' ? 'Resume this path before revising its roadmap' : undefined}>{revising ? <LoaderCircle className={styles.spin} /> : <Sparkles size={15} />} Revise roadmap</button><button className={styles.secondaryButton} onClick={changeStatus} disabled={submitting}>{path.status === 'paused' ? <Play size={15} /> : <Pause size={15} />}{path.status === 'paused' ? 'Resume path' : 'Pause path'}</button></div>}
       </header>
       {error && <div className={styles.error}>{error}</div>}
-      {editingGoal && <form className={styles.editGoal} onSubmit={saveGoal}><div className={styles.sectionHeader}><strong>Update your learning goal</strong><button type="button" className={styles.closeButton} onClick={() => setEditingGoal(false)}>×</button></div><label className={styles.field}>Goal<textarea rows={3} value={goalDraft} onChange={(e) => setGoalDraft(e.target.value)} minLength={10} maxLength={2000} /></label><div className={styles.formGrid}><label className={styles.field}>Target proficiency<input value={targetDraft} onChange={(e) => setTargetDraft(e.target.value)} maxLength={80} /></label><label className={styles.field}>Weekly minutes<input type="number" min={30} max={3000} value={weeklyDraft} onChange={(e) => setWeeklyDraft(Number(e.target.value))} /></label><label className={styles.field}>Pace<select value={paceDraft} onChange={(e) => setPaceDraft(e.target.value)}><option value="relaxed">Relaxed</option><option value="steady">Steady</option><option value="intensive">Intensive</option></select></label></div><button className={styles.primaryButton} disabled={submitting}>Save goal changes</button></form>}
+      {editingGoal && <form className={styles.editGoal} onSubmit={saveGoal}><div className={styles.sectionHeader}><strong>Update your learning goal</strong><button type="button" className={styles.closeButton} onClick={() => setEditingGoal(false)}>×</button></div><label className={styles.field}>Goal<textarea rows={3} value={goalDraft} onChange={(e) => setGoalDraft(e.target.value)} minLength={10} maxLength={2000} /></label><div className={styles.formGrid}><label className={styles.field}>Success criteria<input value={targetDraft} onChange={(e) => setTargetDraft(e.target.value)} maxLength={80} /></label><label className={styles.field}>Weekly minutes<input type="number" min={30} max={3000} value={weeklyDraft} onChange={(e) => setWeeklyDraft(Number(e.target.value))} /></label><label className={styles.field}>Pace<select value={paceDraft} onChange={(e) => setPaceDraft(e.target.value)}><option value="relaxed">Relaxed</option><option value="steady">Steady</option><option value="intensive">Intensive</option></select></label></div><button className={styles.primaryButton} disabled={submitting}>Save goal changes</button></form>}
       {path.status === 'assessment' ? <section className={styles.assessmentCard}>
-        <div className={styles.sectionIcon}><Target /></div><span className={styles.eyebrow}>STARTING POINT CHECK</span><h2>Let's find your current level</h2><p>Teacher prepared these questions around your goal. Answer honestly; this is diagnostic, not a graded exam.</p>
+        <div className={styles.sectionIcon}><Target /></div><span className={styles.eyebrow}>QUICK SKILLS CHECK</span><h2>Find the right starting point</h2><p>Answer these short, goal-specific questions. Teacher uses your demonstrated gaps—not just your self-rating—to choose what you should work on first.</p>
         <div className={styles.questionList}>{questions.map((question, index) => <div className={styles.question} key={question.id}><strong>{index + 1}. {question.prompt}</strong>{question.type === 'choice' ? <div className={styles.options}>{question.options.map((option) => <label key={option}><input type="radio" name={question.id} checked={answers[question.id] === option} onChange={() => setAnswers((current) => ({ ...current, [question.id]: option }))} /><span>{option}</span></label>)}</div> : <textarea value={answers[question.id] || ''} onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))} placeholder="Explain what you know…" rows={3} />}</div>)}</div>
-        <button className={styles.primaryButton} onClick={submitAssessment} disabled={submitting || questions.length === 0 || questions.some((q) => !(answers[q.id] || '').trim())}>{submitting ? <LoaderCircle className={styles.spin} /> : <Sparkles size={16} />} Build my learning path</button>
+        <button className={styles.primaryButton} onClick={submitAssessment} disabled={submitting || questions.length === 0 || questions.some((q) => !(answers[q.id] || '').trim())}>{submitting ? <LoaderCircle className={styles.spin} /> : <Sparkles size={16} />} Build my action plan</button>
       </section> : <>
         <section className={styles.progressCard}>
           <div><span className={styles.eyebrow}>YOUR PROGRESS</span><strong>{path.progress_percent}%</strong><small>{mastered.length} of {allMilestones.length} milestones verified</small></div>
@@ -314,24 +341,35 @@ export function PathsPage() {
           {path.status === 'active' && allMilestones.length > 0 && mastered.length >= allMilestones.length && <button className={styles.verifyGoalButton} onClick={() => setGoalCompletionOpen(true)}><Trophy size={15} /> Verify that I achieved my goal</button>}
         </section>
         <div className={styles.pathGrid}>
-          <section className={styles.roadmapCard}><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>YOUR ROADMAP</span><h2>{path.roadmap?.title || 'Learning roadmap'}</h2></div><span className={styles.version}>v{path.roadmap_version}</span></div><p className={styles.roadmapSummary}>{path.roadmap?.summary}</p>
+          <section className={styles.roadmapCard}><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>THE WORK PLAN</span><h2>{path.roadmap?.title || 'Learning roadmap'}</h2></div><span className={styles.version}>v{path.roadmap_version}</span></div><p className={styles.roadmapSummary}>{path.roadmap?.summary}</p>
             {(path.roadmap?.phases || []).map((phase, phaseIndex) => <div className={styles.phase} key={phase.id}><div className={styles.phaseTitle}><span>{String(phaseIndex + 1).padStart(2, '0')}</span><div><strong>{phase.title}</strong><small>{phase.description}</small></div></div>
-              {(phase.milestones || []).map((milestone, index) => { const done = mastered.includes(milestone.id); return <article className={styles.milestone} key={milestone.id}><span className={done ? styles.doneDot : styles.todoDot}>{done ? <CheckCircle2 size={15} /> : <span>{index + 1}</span>}</span><div><strong>{milestone.title}</strong><small>{milestone.estimatedMinutes} min · {(milestone.chapters || []).map((chapter) => chapter.title).slice(0, 3).join(' · ') || (milestone.topics || []).slice(0, 3).join(' · ')}</small><p>{(milestone.objectives || []).slice(0, 2).join(' ')}</p></div>{!done && <button onClick={() => setActiveMilestone(milestone)}>Prove mastery</button>}</article>; })}
+              {(phase.milestones || []).map((milestone, index) => { const done = mastered.includes(milestone.id); return <article className={styles.milestone} key={milestone.id}>
+                <span className={done ? styles.doneDot : styles.todoDot}>{done ? <CheckCircle2 size={15} /> : <span>{index + 1}</span>}</span>
+                <div className={styles.milestoneContent}>
+                  <div className={styles.milestoneTitleRow}><strong>{milestone.title}</strong><span>{milestone.estimatedMinutes} min</span></div>
+                  <p className={styles.milestoneTask}>{milestone.task || milestone.exercises?.[0] || milestone.objectives?.[0] || 'Work through this focused learning step.'}</p>
+                  {milestone.deliverable && <p className={styles.milestoneDeliverable}><strong>Make:</strong> {milestone.deliverable}</p>}
+                  {(milestone.exercises || []).filter((exercise) => exercise !== milestone.task).slice(0, 3).length > 0 && <ul className={styles.milestoneExercises}>{(milestone.exercises || []).filter((exercise) => exercise !== milestone.task).slice(0, 3).map((exercise, exerciseIndex) => <li key={exerciseIndex}>{exercise}</li>)}</ul>}
+                  {milestone.completionConditions?.length > 0 && <p className={styles.milestoneProof}><strong>Done when:</strong> {milestone.completionConditions.slice(0, 2).join(' ')}</p>}
+                  {(milestone.resources || []).length > 0 && <div className={styles.milestoneResources}>{milestone.resources?.map((resource) => <Link href={resource.href} key={resource.kind + resource.href}>{resource.label} <ArrowRight size={12} /></Link>)}</div>}
+                </div>
+                {!done && <button onClick={() => setActiveMilestone(milestone)}>Prove mastery</button>}
+              </article>; })}
             </div>)}
           </section>
-          <aside className={styles.tutorCard}><div className={styles.tutorHead}><div className={styles.teacherIcon}><Image src={brandAssets.teacherCutout.src} width={brandAssets.teacherCutout.width} height={brandAssets.teacherCutout.height} alt="Teacher" className={styles.teacherPortrait} /></div><div><strong>Path tutor</strong><small>Help with this learning path</small></div><span className={path.status === 'active' ? styles.online : styles.offline} aria-label={path.status === 'active' ? 'Path active' : 'Path paused'} /></div><p className={styles.restoreNote}>Progress is saved to your account and available when you sign in on another device.</p>
-            <div className={styles.chatLog} ref={tutorLogRef} onScroll={(event) => { const log = event.currentTarget; tutorNearBottom.current = log.scrollHeight - log.scrollTop - log.clientHeight < 96; }}>{chat.length ? chat.map((item, i) => <div className={item.role === 'user' ? styles.userBubble : styles.teacherBubble} key={i}><small>{item.role === 'user' ? 'You' : 'Teacher'}</small><p>{item.content}</p></div>) : <div className={styles.chatWelcome}><Sparkles size={20} /><strong>Ask about this path</strong><p>Get help with a milestone, request an explanation, or practice a related problem.</p></div>}{submitting && <div className={styles.thinking}><MotionAsset src={motionFeatureAssets.routeLoadingRing} width={22} height={22} /> Preparing a reply…</div>}</div>
+          <aside className={styles.tutorCard}><div className={styles.tutorHead}><div className={styles.teacherIcon}><Image src={brandAssets.teacherCutout.src} width={brandAssets.teacherCutout.width} height={brandAssets.teacherCutout.height} alt="Teacher" className={styles.teacherPortrait} /></div><div><strong>Teacher · Path coach</strong><small>Work through the next step</small></div><span className={path.status === 'active' ? styles.online : styles.offline} aria-label={path.status === 'active' ? 'Path active' : 'Path paused'} /></div><p className={styles.restoreNote}>Progress is saved to your account and available when you sign in on another device.</p>
+            <div className={styles.chatLog} ref={tutorLogRef} onScroll={(event) => { const log = event.currentTarget; tutorNearBottom.current = log.scrollHeight - log.scrollTop - log.clientHeight < 96; }}>{chat.length ? chat.map((item, i) => <div className={item.role === 'user' ? styles.userBubble : styles.teacherBubble} key={i}><small>{item.role === 'user' ? 'You' : 'Teacher'}</small><p>{item.content}</p></div>) : <div className={styles.chatWelcome}><Sparkles size={20} /><strong>Make progress on a real task</strong><p>Ask Teacher to explain a blocker, walk through an exercise, review your approach, or help you improve the deliverable.</p></div>}{submitting && <div className={styles.thinking}><MotionAsset src={motionFeatureAssets.routeLoadingRing} width={22} height={22} /> Preparing a reply…</div>}</div>
             <form className={styles.chatComposer} onSubmit={sendMessage}><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask about a milestone or topic…" rows={2} disabled={submitting || path.status !== 'active'} aria-label="Message the path tutor" /><button type="submit" disabled={submitting || !message.trim() || path.status !== 'active'} aria-label="Send message" title="Send message"><Send size={17} /></button></form>{path.status !== 'active' && <small className={styles.composerHint}>{path.status === 'paused' ? 'Resume this path to message the tutor.' : 'This learning path is complete.'}</small>}
           </aside>
         </div>
         {goalCompletionOpen && <div className={styles.modalBackdrop}><section className={styles.masteryModal} role="dialog" aria-modal="true" aria-labelledby="goal-review-title"><button type="button" className={styles.modalClose} onClick={() => setGoalCompletionOpen(false)} aria-label="Close goal review">×</button><span className={styles.eyebrow}>FINAL GOAL REVIEW</span><h2 id="goal-review-title">Show how you meet this goal</h2><p>Summarize what you learned, solve a representative problem, or describe a project that demonstrates the goal you set.</p><label className={styles.field}>Your evidence<textarea rows={7} value={goalEvidence} onChange={(event) => setGoalEvidence(event.target.value)} placeholder="Describe your explanation, solution, or project…" aria-describedby="goal-evidence-hint" autoFocus /></label><small id="goal-evidence-hint" className={styles.fieldHint}>Enter at least 20 characters to submit for review.</small><button className={styles.primaryButton} onClick={verifyGoalCompletion} disabled={goalCompletionBusy || goalEvidence.trim().length < 20}>{goalCompletionBusy ? <LoaderCircle className={styles.spin} /> : <Trophy size={16} />} Submit for review</button></section></div>}
-        {activeMilestone && <div className={styles.modalBackdrop}><section className={styles.masteryModal} role="dialog" aria-modal="true" aria-labelledby="milestone-review-title"><button type="button" className={styles.modalClose} onClick={() => setActiveMilestone(null)} aria-label="Close mastery check">×</button><span className={styles.eyebrow}>MASTERY CHECK</span><h2 id="milestone-review-title">{activeMilestone.title}</h2><p>Explain the concept in your own words and show how you would solve or apply it. Your answer will be reviewed before this milestone is marked complete.</p><label className={styles.field}>Your explanation<textarea rows={7} value={evidence} onChange={(event) => setEvidence(event.target.value)} placeholder="Write your explanation, solution steps, or practical result…" aria-describedby="mastery-evidence-hint" autoFocus /></label><small id="mastery-evidence-hint" className={styles.fieldHint}>Enter at least 20 characters to submit for review.</small><button className={styles.primaryButton} onClick={verifyMastery} disabled={masteryBusy || evidence.trim().length < 20}>{masteryBusy ? <LoaderCircle className={styles.spin} /> : <CheckCircle2 size={16} />} Submit for review</button></section></div>}
+        {activeMilestone && <div className={styles.modalBackdrop}><section className={styles.masteryModal} role="dialog" aria-modal="true" aria-labelledby="milestone-review-title"><button type="button" className={styles.modalClose} onClick={() => setActiveMilestone(null)} aria-label="Close mastery check">×</button><span className={styles.eyebrow}>MASTERY CHECK</span><h2 id="milestone-review-title">{activeMilestone.title}</h2><p>{activeMilestone.task || 'Complete this step and show your work.'} {activeMilestone.deliverable ? 'Your deliverable: ' + activeMilestone.deliverable : ''} Teacher will check your evidence against the step objectives and success criteria.</p><label className={styles.field}>Your work / evidence<textarea rows={7} value={evidence} onChange={(event) => setEvidence(event.target.value)} placeholder="Show your reasoning, solution, code excerpt, test result, or project work…" aria-describedby="mastery-evidence-hint" autoFocus /></label><small id="mastery-evidence-hint" className={styles.fieldHint}>Include enough detail for Teacher to verify the result, not just say that it is done.</small><button className={styles.primaryButton} onClick={verifyMastery} disabled={masteryBusy || evidence.trim().length < 20}>{masteryBusy ? <LoaderCircle className={styles.spin} /> : <CheckCircle2 size={16} />} Submit for review</button></section></div>}
       </>}
     </section>;
   }
 
   return <section className={styles.page}>
-    <header className={styles.dashboardHero}><div><span className={styles.eyebrow}><Route size={14} /> LEARNING PLANS</span><h1>Build a path to your goal.</h1><p>Set a topic, exam, or project as your goal. Choose your current level and weekly study time to create a step-by-step plan.</p></div><button className={styles.primaryButton} onClick={() => setCreating((value) => !value)}><Plus size={17} /> Create a learning path</button></header>
+    <header className={styles.dashboardHero}><div><span className={styles.eyebrow}><Route size={14} /> OUTCOME-DRIVEN LEARNING</span><h1>Turn a goal into work you can finish.</h1><p>Get a quick skills check, a focused sequence of study and build tasks, links to relevant Nerdlyy lessons and practice, and evidence-based feedback from Teacher.</p></div><button className={styles.primaryButton} onClick={() => setCreating((value) => !value)}><Plus size={17} /> Plan an outcome</button></header>
     {error && !creating && <div className={styles.error} role="alert">{error}</div>}
     {paths.length > 0 && <div className={styles.summaryGrid}>
       <article className={styles.summaryCard}><span>Active paths</span><strong>{activePathCount}</strong><small>Currently in progress</small></article>
@@ -339,15 +377,15 @@ export function PathsPage() {
       <article className={styles.summaryCard}><span>Learning time</span><strong>{totalLearningMinutes} min</strong><small>Time spent studying</small></article>
       <article className={styles.summaryCard}><span>Goals verified</span><strong>{completedPathCount}</strong><small>Completed learning paths</small></article>
     </div>}
-    {creating && <div className={styles.createBackdrop} onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setCreating(false); }}><form className={styles.createCard} onSubmit={createPath} role="dialog" aria-modal="true" aria-labelledby="create-path-title"><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>NEW LEARNING GOAL</span><h2 id="create-path-title">What do you want to achieve?</h2></div><button type="button" className={styles.closeButton} onClick={() => setCreating(false)} aria-label="Close create learning path">×</button></div>
-      <label className={styles.field}>Your goal <span className={styles.requiredMark}>(required)</span><textarea value={goal} onChange={(e) => setGoal(e.target.value)} minLength={10} maxLength={2000} rows={3} aria-describedby="path-goal-hint" placeholder="Example: Prepare for my physics exam or build a small web app" required autoFocus /></label><small id="path-goal-hint" className={styles.fieldHint}>Describe a topic, exam, or project in at least 10 characters.</small>
-      <div className={styles.formGrid}><label className={styles.field}>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="custom">Custom goal</option><option value="programming">Programming</option><option value="computer-science">Computer Science</option><option value="physics">Physics</option><option value="mathematics">Mathematics</option><option value="exam-preparation">Exam preparation</option><option value="project">Project skills</option></select></label><label className={styles.field}>Current knowledge<select value={level} onChange={(e) => setLevel(e.target.value)}><option value="unknown">Not sure — assess me</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label><label className={styles.field}>Target proficiency<input value={targetLevel} onChange={(e) => setTargetLevel(e.target.value)} maxLength={80} /></label><label className={styles.field}>Weekly study time<select value={weeklyMinutes} onChange={(e) => setWeeklyMinutes(Number(e.target.value))}><option value={120}>2 hours</option><option value={300}>5 hours</option><option value={600}>10 hours</option><option value={900}>15 hours</option><option value={1500}>25 hours</option></select></label><label className={styles.field}>Target date (optional)<input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} min={new Date().toISOString().slice(0,10)} /></label><label className={styles.field}>Learning pace<select value={pace} onChange={(e) => setPace(e.target.value)}><option value="relaxed">Relaxed</option><option value="steady">Steady</option><option value="intensive">Intensive</option></select></label></div>
-      <label className={styles.field}>Additional requirements (optional)<textarea value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={2000} rows={2} placeholder="Preferred tools, syllabus, project constraints, exam board…" /></label>
+    {creating && <div className={styles.createBackdrop} onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setCreating(false); }}><form className={styles.createCard} onSubmit={createPath} role="dialog" aria-modal="true" aria-labelledby="create-path-title"><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>PLAN A CONCRETE OUTCOME</span><h2 id="create-path-title">What outcome are you working toward?</h2></div><button type="button" className={styles.closeButton} onClick={() => setCreating(false)} aria-label="Close create learning path">×</button></div>
+      <label className={styles.field}>Your goal <span className={styles.requiredMark}>(required)</span><textarea value={goal} onChange={(e) => setGoal(e.target.value)} minLength={10} maxLength={2000} rows={3} aria-describedby="path-goal-hint" placeholder="Example: Prepare for my Grade 11 CS exam and score 85%+, or build a Python tool that exports a clean URL report." required autoFocus /></label><small id="path-goal-hint" className={styles.fieldHint}>State the result you want, not just the subject. Include an exam/board, project output, or skill you want to demonstrate.</small>
+      <div className={styles.formGrid}><label className={styles.field}>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="exam-preparation">Prepare for an exam</option><option value="project">Build a project</option><option value="programming">Learn a programming skill</option><option value="computer-science">Computer Science</option><option value="physics">Physics</option><option value="mathematics">Mathematics</option><option value="custom">Other outcome</option></select></label><label className={styles.field}>Current knowledge<select value={level} onChange={(e) => setLevel(e.target.value)}><option value="unknown">Not sure — assess me</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label><label className={styles.field}>What does success look like?<input value={targetLevel} onChange={(e) => setTargetLevel(e.target.value)} maxLength={80} placeholder="e.g. Score 85%+ or ship a tested working project" /></label><label className={styles.field}>Weekly study time<select value={weeklyMinutes} onChange={(e) => setWeeklyMinutes(Number(e.target.value))}><option value={120}>2 hours</option><option value={300}>5 hours</option><option value={600}>10 hours</option><option value={900}>15 hours</option><option value={1500}>25 hours</option></select></label><label className={styles.field}>Target date (optional)<input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} min={new Date().toISOString().slice(0,10)} /></label><label className={styles.field}>Learning pace<select value={pace} onChange={(e) => setPace(e.target.value)}><option value="relaxed">Relaxed</option><option value="steady">Steady</option><option value="intensive">Intensive</option></select></label></div>
+      <label className={styles.field}>Constraints or context (optional)<textarea value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={2000} rows={2} placeholder="Exam board and syllabus, tools/frameworks, project requirements, weak areas, or deadline details…" /></label>
       {error && <div className={styles.error} role="alert">{error}</div>}
-      <button className={styles.primaryButton} type="submit" disabled={submitting || goal.trim().length < 10}>{submitting ? <LoaderCircle className={styles.spin} /> : <Sparkles size={16} />} Create learning path</button>
+      <button className={styles.primaryButton} type="submit" disabled={submitting || goal.trim().length < 10}>{submitting ? <LoaderCircle className={styles.spin} /> : <Sparkles size={16} />} Build my plan</button>
     </form></div>}
     <section className={styles.dashboardSection}><div className={styles.sectionHeader}><div><span className={styles.eyebrow}>YOUR LEARNING SPACE</span><h2>Your learning paths</h2></div><span className={styles.count}>{paths.length} paths</span></div>
-      {paths.length ? <div className={styles.pathCards}>{paths.map((item) => <Link className={styles.pathCard} data-motion="surface lift" href={'/paths/' + item.id} key={item.id}><div className={styles.pathCardIcon}><BookOpen size={19} /></div><div className={styles.pathCardContent}><div className={styles.pathCardMeta}><span>{item.category.replaceAll('-', ' ')}</span><span className={item.status === 'paused' ? styles.paused : item.status === 'assessment' ? styles.assessing : styles.active}>{item.status}</span></div><h3>{item.title}</h3><p>{item.goal}</p><div className={styles.pathCardProgress}><span><i style={{ width: item.progress_percent + '%' }} /></span><small>{item.progress_percent}% complete</small></div><small className={styles.lastActive}>Updated {dateLabel(item.last_active_at || item.created_at)}</small></div><ArrowRight className={styles.cardArrow} size={18} /></Link>)}</div> : <div className={styles.emptyState}><div className={styles.emptyIcon}><MotionAsset src={motionFeatureAssets.pathEmptyBreathing} width={76} height={76} /></div><h2>No learning paths yet.</h2><p>Set a goal such as a subject, exam, or project. Add how much time you can study each week to create your first plan.</p><button className={styles.primaryButton} onClick={() => setCreating(true)}><Plus size={16} /> Create a learning path</button></div>}
+      {paths.length ? <div className={styles.pathCards}>{paths.map((item) => <Link className={styles.pathCard} data-motion="surface lift" href={'/paths/' + item.id} key={item.id}><div className={styles.pathCardIcon}><BookOpen size={19} /></div><div className={styles.pathCardContent}><div className={styles.pathCardMeta}><span>{item.category.replaceAll('-', ' ')}</span><span className={item.status === 'paused' ? styles.paused : item.status === 'assessment' ? styles.assessing : styles.active}>{item.status}</span></div><h3>{item.title}</h3><p>{item.goal}</p><div className={styles.pathCardProgress}><span><i style={{ width: item.progress_percent + '%' }} /></span><small>{item.progress_percent}% complete</small></div><small className={styles.lastActive}>Updated {dateLabel(item.last_active_at || item.created_at)}</small></div><ArrowRight className={styles.cardArrow} size={18} /></Link>)}</div> : <div className={styles.emptyState}><div className={styles.emptyIcon}><MotionAsset src={motionFeatureAssets.pathEmptyBreathing} width={76} height={76} /></div><h2>Start with one outcome.</h2><p>Use Paths for a concrete outcome: prepare for an exam, close a skill gap, or build something. You get focused tasks, relevant lessons, practice links, and checks that test what you can actually do.</p><button className={styles.primaryButton} onClick={() => setCreating(true)}><Plus size={16} /> Create a learning path</button></div>}
     </section>
     <footer className={styles.footerNote}><Link href="/achievements"><Trophy size={13} /> View achievements</Link></footer>
   </section>;

@@ -1,7 +1,7 @@
 import type { MouseEventHandler } from 'react';
 import Link from 'next/link';
-import brandMark from '../../assets/repo-assets/branding/nerdlyy/logos/primary/nerdlyy-mark-primary.png';
-import brandMarkDark from '../../assets/repo-assets/branding/nerdlyy/logos/dark-mode/nerdlyy-mark-dark.png';
+import brandLogo from '../../assets/repo-assets/branding/nerdlyy/logos/primary/nerdlyy-logo-primary.png';
+import brandLogoDark from '../../assets/repo-assets/branding/nerdlyy/logos/dark-mode/nerdlyy-logo-dark.png';
 import { cx } from '../../lib/cx';
 import styles from './Logo.module.css';
 
@@ -15,26 +15,25 @@ export function Logo({ className, onClick }: LogoProps) {
     <Link
       href="/"
       className={cx(styles.logo, className)}
-      aria-label="nerdlyy.tech home"
+      aria-label="Nerdlyy home"
       onClick={onClick}
     >
       <img
         className={styles.logoLight}
-        src={brandMark.src}
+        src={brandLogo.src}
         alt=""
-        width={brandMark.width}
-        height={brandMark.height}
+        width={brandLogo.width}
+        height={brandLogo.height}
         decoding="async"
       />
       <img
         className={styles.logoDark}
-        src={brandMarkDark.src}
+        src={brandLogoDark.src}
         alt=""
-        width={brandMarkDark.width}
-        height={brandMarkDark.height}
+        width={brandLogoDark.width}
+        height={brandLogoDark.height}
         decoding="async"
       />
-      <span className={styles.wordmark}>nerdlyy.tech</span>
     </Link>
   );
 }

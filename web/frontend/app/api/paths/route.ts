@@ -34,7 +34,7 @@ export async function GET() {
   try {
     const db = await createSupabaseServerClient();
     const { data: { user }, error: authError } = await db.auth.getUser();
-    if (authError || !user) return json({ error: 'Sign in to access nerdlyy.tech Paths.' }, 401);
+    if (authError || !user) return json({ error: 'Sign in to access Nerdlyy Paths.' }, 401);
     const { data, error } = await db.from('nerdlyy_learning_paths').select('id,title,goal,category,status,progress_percent,roadmap_version,state_version,checkpoint,total_study_seconds,last_active_at,created_at,updated_at').eq('user_id', user.id).neq('status', 'archived').order('updated_at', { ascending: false }).limit(50);
     if (error) throw error;
     return json({ paths: data ?? [] });
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     const principal = nerdlyyPrincipal(user.id);
     const session = await brain.createSession(principal);
     const requestText = [
-      'Create a short diagnostic assessment for the learning goal below. Return ONLY valid JSON with this schema: {"questions":[{"prompt":"...","options":["..."]}],"prerequisites":["..."],"estimatedWeeks":8}. Use 4 to 6 questions. Questions must diagnose prerequisites and distinguish the learner level; do not include answers or score keys. Use options for conceptual questions when useful; otherwise leave options empty. Avoid assuming beginner knowledge.',
+      'Create a short, high-signal diagnostic for the learner outcome below. Return ONLY valid JSON with this schema: {"questions":[{"prompt":"...","options":["..."]}],"prerequisites":["..."],"estimatedWeeks":4}. Ask 4 to 6 questions that test prerequisite knowledge and real application, not just confidence or definitions. For exam preparation, test the named syllabus and exam-style reasoning; for a project, test the practical skills needed to build the stated deliverable; for a skill or subject goal, expose the most important gaps. Include at least one applied problem. Use multiple-choice options when they genuinely diagnose understanding; otherwise use a short-answer question. Do not include answers or score keys, do not assume beginner knowledge, and do not ask generic questions unrelated to the stated outcome.',
       'Goal: ' + goal, 'Category: ' + category, 'Self-reported starting level: ' + currentLevel,
       'Desired proficiency: ' + targetLevel, 'Weekly study time (minutes): ' + weeklyMinutes,
       'Pace: ' + pace, 'Target date: ' + (targetDate || 'not specified'), 'Additional requirements: ' + requirements,

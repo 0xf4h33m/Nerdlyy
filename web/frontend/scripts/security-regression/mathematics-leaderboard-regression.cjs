@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../../..');
-const sql = fs.readFileSync(path.join(root, 'web/supabase/migrations/20261130132000_add_mathematics_leaderboard.sql'), 'utf8');
+const sql = fs.readFileSync(path.join(root, 'web/supabase/migrations/20261130131856_add_mathematics_leaderboard.sql'), 'utf8');
 const ui = fs.readFileSync(path.join(root, 'web/frontend/app/leaderboard/LeaderboardPage.tsx'), 'utf8');
 const checks = [
   ['Mathematics assessment sessions included', /subjects\.slug = 'mathematics'/.test(sql)],

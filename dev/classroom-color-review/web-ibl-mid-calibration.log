@@ -1,0 +1,7 @@
+INITIAL {"status":200,"clips":197,"materials":21,"failed":[]}
+CAPTURED {"name":"web-ibl-40-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-48-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-48.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-52-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-56-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-56.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+CAPTURED {"name":"web-ibl-60-080","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-60.hdr","exposure":0.8,"toneMapping":"aces","environmentReady":true,"clips":197,"materialCount":21,"failed":[]}
+DONE 5 browser errors 77

@@ -1,0 +1,34 @@
+PALETTE_TEST {
+  "http": 200,
+  "before": {
+    "baked": 42,
+    "clips": 197
+  },
+  "applied": {
+    "MAT_PEARL": 2,
+    "MAT_BOARD_SCREEN": 1,
+    "MAT_WALL_WARM": 3,
+    "MAT_CEILING": 1,
+    "MAT_FLOOR_PORCELAIN": 1,
+    "MAT_WALL_WHITE": 5,
+    "MAT_WALL_SOFTGREY": 2,
+    "MAT_FLOOR_STAGE": 1,
+    "MAT_ROOM_PLANT_ICE": 1,
+    "MAT_ROOM_PLANT_POT": 2,
+    "MAT_ROOM_PLANT_AQUA": 1
+  },
+  "after": {
+    "clips": 197,
+    "baked": 42,
+    "wallFactor": [
+      0.8093147640470479,
+      0.8582140698636715,
+      0.8980381908156221,
+      1
+    ],
+    "wallRoughness": 1,
+    "wallRoughnessMap": true,
+    "wallNormalMap": true
+  },
+  "errors": []
+}

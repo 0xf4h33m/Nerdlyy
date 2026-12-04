@@ -6,6 +6,15 @@ export interface ComputerModule {
   name: string;
   blurb: string;
   icon?: string;
+  category?: 'official' | 'additional';
+  examStatus?: 'included' | 'reduced' | 'excluded' | 'optional' | 'prerequisite';
+  examYear?: number;
+  examSession?: string;
+  examNote?: string;
+  sourceSection?: string;
+  importance?: 'important' | 'high-priority' | null;
+  importanceNote?: string;
+  examProfile?: { mcqs: number; shortAnswerQuestions: number; source?: string };
 }
 
 export interface ComputerCodeExample {
@@ -37,10 +46,13 @@ export interface ComputerTopic {
   misconceptions?: Array<{ wrong: string; right: string }>;
   check?: ComputerCheck[];
   supplemental?: boolean;
-  examStatus?: 'included' | 'excluded';
+  examStatus?: 'included' | 'reduced' | 'excluded' | 'optional' | 'prerequisite';
   examNote?: string;
   examYear?: number;
+  examSession?: string;
   sourceSection?: string;
+  importance?: 'important' | 'high-priority';
+  prerequisite?: boolean;
 }
 
 const raw = curriculum as unknown as {

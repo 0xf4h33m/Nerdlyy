@@ -6,27 +6,16 @@
   min-height: 2.125rem;
   border-radius: var(--radius-xs);
   isolation: isolate;
-  gap: .38rem;
-  color: var(--text-primary, #17213a);
   text-decoration: none;
 }
 
 .logo img {
   display: block;
-  width: 1.9rem;
+  width: auto;
   height: 2.125rem;
+  max-width: 10rem;
   object-fit: contain;
   transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.wordmark {
-  display: inline-block;
-  color: inherit;
-  font-size: 1.16rem;
-  font-weight: 750;
-  letter-spacing: -.055em;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .logoLight {
@@ -38,22 +27,15 @@
 .logoDark {
   position: absolute;
   inset: 0 auto auto 0;
+  width: auto;
+  height: 2.125rem;
+  max-width: 10rem;
   opacity: 0;
   transform: translateY(.08rem) scale(.985);
   pointer-events: none;
 }
 
-:global(:root[data-theme='dark']) .wordmark {
-  display: inline-block;
-  color: inherit;
-  font-size: 1.16rem;
-  font-weight: 750;
-  letter-spacing: -.055em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.logoLight {
+:global(:root[data-theme='dark']) .logoLight {
   opacity: 0;
   transform: translateY(-.08rem) scale(.985);
   pointer-events: none;
@@ -66,8 +48,7 @@
 
 @media (--bp-mobile-nav) {
   .logo { min-height: 1.875rem; }
-  .logo img { width: 1.68rem; height: 1.875rem; }
-  .wordmark { font-size: 1.04rem; }
+  .logo img { height: 1.75rem; max-width: 8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

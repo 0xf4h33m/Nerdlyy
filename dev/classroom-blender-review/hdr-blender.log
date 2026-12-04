@@ -1,0 +1,6 @@
+00:00.698  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04.blend"
+/home/kali/Nerdlyy/dev/classroom-blender-review/add_existing_hdr_environment.py:8: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if not world or not world.use_nodes: raise RuntimeError('World shader is missing')
+HDR_INFO spruit-sunrise-1k.hdr (1024, 512) True WORLD_STRENGTH 0.11999999731779099
+RENDER_START /home/kali/Nerdlyy/dev/classroom-blender-review/after-room-wide.png
+BLENDER_EXIT_CODE=143

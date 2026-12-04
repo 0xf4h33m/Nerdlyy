@@ -6,7 +6,9 @@ export function MathsCatalogPage() {
     <CurriculumExplorer
       subject="Maths"
       title="Build the language of patterns."
-      description="The complete 14-chapter Intermediate Maths syllabus for Class 11: 70 lessons covering number systems, matrices, sequences, trigonometry and inverse trigonometry, with clear objectives, worked examples and links to the laboratory work for each topic."
+      description="The 14 official PECTAA Grade 11 Mathematics units for the 2026–27 session, with legacy prerequisite and enrichment material kept in clearly separated additional-learning groups. Existing lesson IDs and study records are preserved."
+      examSummary="Punjab PECTAA · Grade 11 · Academic Session 2026–27 · BISE Annual Examination 2027. Reduced topics remain in the syllabus with specified sections/exercises removed; deleted content is retained for optional learning, not shown as compulsory exam preparation."
+      examSourceHref="https://pectaa.edu.pk/wp-content/uploads/2026/11/ALP-Notification-Grade-11.pdf"
       modules={MATHS_MODULES}
       topics={MATHS_TOPIC_LIST}
       topicBaseHref="/maths/lessons"

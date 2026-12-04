@@ -1,0 +1,8 @@
+00:00.475  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+Info: Baking map saved to internal image, save it externally or pack it
+BAKE_RESULT {'FINISHED'} time 2.71 image_size <bpy_int[2], Image.size> pixel_minmax 0.847058892250061 1.0 active_obj LEFT_WALL_SHELL material MAT_WALL_WHITE
+PLANT_UV_OK ROOM_CORNER_PLANT_LEFT_FOLIAGE 1 1224
+PLANT_UV_OK ROOM_CORNER_PLANT_LEFT_POT 1 48
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

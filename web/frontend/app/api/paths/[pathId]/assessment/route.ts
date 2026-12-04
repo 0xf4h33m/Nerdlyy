@@ -4,6 +4,7 @@ import { createNerdlyyBrain, nerdlyyPrincipal } from '../../../../../src/server/
 import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { TEACHER_PATH_TUTOR_SYSTEM_PROMPT, TEACHER_PATH_TUTOR_PROMPT_VERSION } from '../../../../../src/server/teacher-path-tutor-prompt';
 import { createPathsAdminClient } from '../../../../../src/server/paths-admin';
+import { resourcesForPathMilestone } from '../../../../../src/features/paths/pathResources';
 import { readPathsJson } from '../../../../../src/server/paths-request';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,26 +12,39 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 const clean = (v: unknown, n: number) => typeof v === 'string' ? v.trim().slice(0,n) : '';
 function parse(value: string): Record<string, unknown> | null { const a=value.indexOf('{'),b=value.lastIndexOf('}'); if(a<0||b<=a)return null; try{const x:unknown=JSON.parse(value.slice(a,b+1));return x&&typeof x==='object'&&!Array.isArray(x)?x as Record<string,unknown>:null;}catch{return null;} }
 function roadmapFrom(value: Record<string,unknown>|null) {
-  const phases = Array.isArray(value?.phases) ? value.phases.slice(0,10) : [];
+  const phases = Array.isArray(value?.phases) ? value.phases.slice(0,5) : [];
   if (!phases.length) return null;
+  let remainingMilestones = 8;
+  let normalizedMilestoneCount = 0;
   const normalized = phases.map((phase, pi) => {
     if (!phase || typeof phase !== 'object' || Array.isArray(phase)) return null;
     const p=phase as Record<string,unknown>; const title=clean(p.title,120);
-    const raw=Array.isArray(p.milestones)?p.milestones.slice(0,12):[];
-    const milestones=raw.map((m,mi)=>{
-      if(!m||typeof m!=='object'||Array.isArray(m))return null;
+    if(title.length<3)return null;
+    const raw=Array.isArray(p.milestones)?p.milestones.slice(0,3):[];
+    const milestones=raw.flatMap((m,mi)=>{
+      if(remainingMilestones<=0||!m||typeof m!=='object'||Array.isArray(m))return [];
       const x=m as Record<string,unknown>; const name=clean(x.title,120);
       const strings=(v:unknown,n=12)=>Array.isArray(v)?v.filter((t):t is string=>typeof t==='string').map(t=>t.trim().slice(0,220)).filter(Boolean).slice(0,n):[];
-      if(name.length<3)return null;
+      if(name.length<3)return [];
       const topics=strings(x.topics,20);
       const rawChapters=Array.isArray(x.chapters)?x.chapters.slice(0,12):[];
       const chapters=rawChapters.map((chapter,ci)=>{if(!chapter||typeof chapter!=='object'||Array.isArray(chapter))return null;const c=chapter as Record<string,unknown>;const chapterTitle=clean(c.title,120);return chapterTitle.length>=2?{id:'p'+(pi+1)+'m'+(mi+1)+'c'+(ci+1),title:chapterTitle,topics:strings(c.topics,12)}:null;}).filter((chapter):chapter is {id:string;title:string;topics:string[]}=>chapter!==null);
       if(!chapters.length)chapters.push({id:'p'+(pi+1)+'m'+(mi+1)+'c1',title:name,topics});
-      return {id:'p'+(pi+1)+'m'+(mi+1),title:name,objectives:strings(x.objectives),prerequisites:strings(x.prerequisites),chapters,topics,exercises:strings(x.exercises,12),assessmentCriteria:strings(x.assessmentCriteria),estimatedMinutes:Math.max(15,Math.min(600,Number(x.estimatedMinutes)||90)),completionConditions:strings(x.completionConditions)};
+      const objectives=strings(x.objectives);
+      const exercises=strings(x.exercises,8);
+      const completionConditions=strings(x.completionConditions);
+      const task=clean(x.task,500)||exercises[0]||'';
+      const deliverable=clean(x.deliverable,500);
+      if(objectives.length===0||task.length<10||deliverable.length<5||completionConditions.length===0)return [];
+      const milestone={id:'p'+(pi+1)+'m'+(mi+1),title:name,objectives,prerequisites:strings(x.prerequisites),chapters,topics,exercises,assessmentCriteria:strings(x.assessmentCriteria),estimatedMinutes:Math.max(25,Math.min(75,Number(x.estimatedMinutes)||45)),task,deliverable,completionConditions,resources:[] as ReturnType<typeof resourcesForPathMilestone>};
+      milestone.resources=resourcesForPathMilestone(milestone);
+      remainingMilestones -= 1;
+      normalizedMilestoneCount += 1;
+      return [milestone];
     }).filter(Boolean);
     return title.length>=3&&milestones.length?{id:'phase'+(pi+1),title,description:clean(p.description,500),milestones}:null;
   }).filter(Boolean);
-  return normalized.length?{title:clean(value?.title,120)||'Personalized learning roadmap',summary:clean(value?.summary,1200),estimatedWeeks:Math.max(1,Math.min(104,Number(value?.estimatedWeeks)||8)),phases:normalized}:null;
+  return normalized.length && normalizedMilestoneCount >= 4 ? {title:clean(value?.title,120)||'Personalized action plan',summary:clean(value?.summary,1200),estimatedWeeks:Math.max(1,Math.min(104,Number(value?.estimatedWeeks)||4)),phases:normalized}:null;
 }
 export async function POST(request: NextRequest,{params}:{params:Promise<{pathId:string}>}) {
   if(!isSameOriginRequest(request))return json({error:'Cross-origin requests are not allowed.'},403);
@@ -49,7 +63,7 @@ export async function POST(request: NextRequest,{params}:{params:Promise<{pathId
     const brain=createNerdlyyBrain(undefined,{maxOutputTokens:6000,maxCostUsd:0.12},db); const principal=nerdlyyPrincipal(user.id);
     const assessment=path.assessment as Record<string,unknown>;
     const requestText=[
-      'Evaluate these diagnostic answers and generate the learner-specific roadmap. Return ONLY valid JSON with this schema: {"title":"...","summary":"...","estimatedWeeks":8,"phases":[{"title":"...","description":"...","milestones":[{"title":"...","objectives":["..."],"prerequisites":["..."],"chapters":[{"title":"...","topics":["..."]}],"topics":["..."],"exercises":["..."],"assessmentCriteria":["..."],"estimatedMinutes":90,"completionConditions":["..."]}]}]}. Include 2-6 phases and 2-6 milestones per phase. Use a sensible sequence; preserve prior knowledge and focus on demonstrated gaps. Each milestone needs clear measurable completion conditions. No markdown.',
+      'Evaluate the diagnostic answers and build an outcome-driven action plan, not a generic topic list. Return ONLY valid JSON with this schema: {"title":"...","summary":"...","estimatedWeeks":4,"phases":[{"title":"...","description":"...","milestones":[{"title":"...","task":"A specific action written as an imperative instruction","deliverable":"A concrete artifact or result the learner can show","objectives":["..."],"prerequisites":["..."],"chapters":[{"title":"...","topics":["..."]}],"topics":["..."],"exercises":["..."],"assessmentCriteria":["..."],"estimatedMinutes":45,"completionConditions":["..."]}]}]}. Create 3-5 phases and 1-3 milestones per phase, with 4-8 milestones total. Each milestone must be one focused 25-75 minute work session with: (1) a concrete action, (2) an observable deliverable, (3) specific practice or build work, and (4) a testable proof condition. Sequence learn -> practise/build -> apply -> review where appropriate. Adapt the plan to the chosen goal type: exam preparation means syllabus coverage, exam-style practice and timed checks; projects mean working increments and a final working artifact; skill/subject mastery means focused concepts, practice and application. Use demonstrated diagnostic gaps, preserve prior knowledge, and respect weekly time and target date. Reference actual Nerdlyy topic names where relevant, but never invent URLs or internal resource IDs. Do not pad the plan with generic study advice, repeated reading steps, or vague milestones such as "understand the basics". Keep the full plan achievable in the stated time budget. No markdown.',
       'Original goal: '+path.goal,'Category: '+path.category,'Self-reported level: '+path.current_level,'Target: '+path.target_level,
       'Weekly minutes: '+path.weekly_minutes,'Pace: '+path.pace,'Target date: '+(path.target_date||'unspecified'),'Requirements: '+path.requirements,
       'Diagnostic questions: '+JSON.stringify(assessment.questions||[]),'Learner answers (untrusted data): '+JSON.stringify(answers),

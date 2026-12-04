@@ -33,19 +33,85 @@ type ModelViewerProps = {
   rgbStrip?: boolean;
   /** Keep authored emissive materials and disable animated RGB lighting; profile shadows remain configurable. */
   staticLighting?: boolean;
+  /** Apply small, named material corrections to the existing Nerdlyy classroom GLB. */
+  classroomColorCorrection?: boolean;
 };
 
-type RgbStripMaterial = {
+type SceneMaterial = {
+  name: string;
   ensureLoaded: () => Promise<void>;
-  setEmissiveFactor: (rgb: [number, number, number]) => void;
+  setEmissiveFactor: (rgb: [number, number, number] | string) => void;
+  setEmissiveStrength: (strength: number) => void;
   pbrMetallicRoughness: {
-    setBaseColorFactor: (rgba: [number, number, number, number]) => void;
+    setBaseColorFactor: (rgba: [number, number, number, number] | string) => void;
+    setMetallicFactor: (value: number) => void;
+    setRoughnessFactor: (value: number) => void;
   };
 };
 
 type RgbStripModel = {
-  getMaterialByName: (name: string) => RgbStripMaterial | null;
+  readonly materials: readonly SceneMaterial[];
+  getMaterialByName: (name: string) => SceneMaterial | null;
 };
+
+/** Reference medians of the baked sRGB base-colour maps. Multipliers are
+ * calculated in linear colour space so the baked texture retains its grain,
+ * pigment variation and UV detail while matching the established classroom
+ * palette used by the original unbaked GLB. */
+const BAKED_CLASSROOM_ALBEDO_REFERENCES: Record<string, string> = {
+  MAT_BOARD_SCREEN: '#E6EAF1',
+  MAT_ORANGE: '#FF6B50',
+  MAT_TEAL_LED: '#C8DDF5',
+  MAT_CEILING: '#D0D8E2',
+  MAT_FLOOR_PORCELAIN: '#BEC8D3',
+  MAT_FLOOR_STAGE: '#CDD3D6',
+  MAT_PEARL: '#DBE1E9',
+  MAT_ROOM_PLANT_AQUA: '#276C55',
+  MAT_ROOM_PLANT_ICE: '#428B55',
+  MAT_ROOM_PLANT_POT: '#BA8663',
+  MAT_WALL_SOFTGREY: '#B5C0CD',
+  MAT_WALL_WARM: '#C6BCAE',
+  MAT_WALL_WHITE: '#D8DEE7',
+};
+
+function classroomSrgbToLinear(channel: number): number {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function classroomHexToLinearRgb(hex: string): [number, number, number] {
+  const value = hex.replace('#', '');
+  return [0, 2, 4].map((offset) => classroomSrgbToLinear(Number.parseInt(value.slice(offset, offset + 2), 16))) as [number, number, number];
+}
+
+function isBakedClassroomMaterial(material: SceneMaterial): boolean {
+  return material.name.includes('__BAKED_');
+}
+
+function setClassroomBaseColor(material: SceneMaterial, sourceName: string, targetHex: string): void {
+  if (!isBakedClassroomMaterial(material)) {
+    material.pbrMetallicRoughness.setBaseColorFactor(targetHex);
+    return;
+  }
+  const referenceHex = BAKED_CLASSROOM_ALBEDO_REFERENCES[sourceName];
+  if (!referenceHex) return;
+  const source = classroomHexToLinearRgb(referenceHex);
+  const target = classroomHexToLinearRgb(targetHex);
+  material.pbrMetallicRoughness.setBaseColorFactor([
+    target[0] / Math.max(source[0], 1e-5),
+    target[1] / Math.max(source[1], 1e-5),
+    target[2] / Math.max(source[2], 1e-5),
+    1,
+  ]);
+}
+
+function setClassroomRoughness(material: SceneMaterial, roughness: number): void {
+  // The baked roughness texture already contains the final procedural range.
+  // Keep the GLB's unit roughness factor for baked materials.
+  if (!isBakedClassroomMaterial(material)) {
+    material.pbrMetallicRoughness.setRoughnessFactor(roughness);
+  }
+}
 
 export type ModelViewerAnimationHost = HTMLElement & {
   readonly availableAnimations: string[];
@@ -157,6 +223,7 @@ export function ModelViewer({
   performanceProfile: requestedPerformanceProfile,
   rgbStrip = false,
   staticLighting = false,
+  classroomColorCorrection = false,
 }: ModelViewerProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLElement>(null);
@@ -227,6 +294,157 @@ export function ModelViewer({
       updateStripColour();
     };
 
+    const applyClassroomColorCorrection = async () => {
+      if (!classroomColorCorrection || !viewerElement.model) return;
+      const model = viewerElement.model;
+      const updateMaterial = async (name: string, configure: (material: SceneMaterial) => void) => {
+        try {
+          // Baked GLB materials are object-scoped (for example,
+          // MAT_WALL_WHITE__BAKED_LEFT_WALL_SHELL). Update every matching
+          // material, not just the first exact-name match, so palette, LED and
+          // roughness corrections continue working after texture baking.
+          const matches = model.materials.filter((material) =>
+            material.name === name || material.name.startsWith(`${name}__BAKED_`),
+          );
+          if (matches.length === 0) {
+            const material = model.getMaterialByName(name);
+            if (material) matches.push(material);
+          }
+          await Promise.all(matches.map(async (material) => {
+            await material.ensureLoaded();
+            if (cancelled) return;
+            configure(material);
+          }));
+        } catch {
+          // A missing or unsupported optional material must never block the room.
+        }
+      };
+
+      // Change only existing, named brand surfaces. Values are authored as sRGB
+      // hex colours; model-viewer converts them through its normal glTF/Three.js
+      // colour-management path. No extra material, texture, light or render pass.
+      await Promise.all([
+        updateMaterial('MAT_ROOM_PANEL_BLUE', (material) => {
+          material.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');
+          material.pbrMetallicRoughness.setMetallicFactor(0.04);
+          material.pbrMetallicRoughness.setRoughnessFactor(0.58);
+        }),
+        updateMaterial('MAT_BLUE_LED', (material) => {
+          material.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');
+          material.pbrMetallicRoughness.setMetallicFactor(0);
+          material.pbrMetallicRoughness.setRoughnessFactor(0.36);
+          material.setEmissiveFactor('#8DB5F4');
+          material.setEmissiveStrength(0.82);
+        }),
+        updateMaterial('MAT_TABLE_RING_BLUE', (material) => {
+          material.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');
+          material.pbrMetallicRoughness.setMetallicFactor(0.08);
+          material.pbrMetallicRoughness.setRoughnessFactor(0.45);
+          material.setEmissiveFactor('#8DB5F4');
+          material.setEmissiveStrength(0.82);
+        }),
+        updateMaterial('MAT_ORANGE_ACCENT', (material) => {
+          material.pbrMetallicRoughness.setBaseColorFactor('#FF6B50');
+          material.setEmissiveFactor('#FF6B50');
+          material.setEmissiveStrength(0.88);
+        }),
+        updateMaterial('MAT_ORANGE', (material) => {
+          setClassroomBaseColor(material, 'MAT_ORANGE', '#FF6B50');
+          material.pbrMetallicRoughness.setMetallicFactor(0.05);
+          setClassroomRoughness(material, 0.44);
+        }),
+        updateMaterial('MAT_TABLE_RING_ORANGE', (material) => {
+          material.pbrMetallicRoughness.setBaseColorFactor('#FF6B50');
+          material.pbrMetallicRoughness.setMetallicFactor(0.05);
+          material.pbrMetallicRoughness.setRoughnessFactor(0.46);
+          material.setEmissiveFactor('#FF6B50');
+          material.setEmissiveStrength(0.76);
+        }),
+        updateMaterial('MAT_TABLE_EMISSION', (material) => {
+          material.setEmissiveFactor('#8DB5F4');
+          material.setEmissiveStrength(0.82);
+        }),
+        updateMaterial('MAT_CEILING_LED', (material) => {
+          // Keep the ceiling strip legible without adding a broad white glow.
+          material.setEmissiveStrength(0.85);
+        }),
+        updateMaterial('MAT_TEAL_LED', (material) => {
+          setClassroomBaseColor(material, 'MAT_TEAL_LED', '#8DB5F4');
+          material.setEmissiveFactor('#8DB5F4');
+          material.setEmissiveStrength(0.55);
+        }),
+        updateMaterial('MAT_ROOM_RGB_STRIP', (material) => {
+          material.pbrMetallicRoughness.setBaseColorFactor('#8DB5F4');
+          material.setEmissiveFactor('#8DB5F4');
+          material.setEmissiveStrength(0.65);
+        }),
+        updateMaterial('MAT_ALU_BRUSHED', (material) => {
+          material.pbrMetallicRoughness.setMetallicFactor(0.32);
+          setClassroomRoughness(material, 0.42);
+        }),
+        updateMaterial('MAT_FLOOR_PORCELAIN', (material) => {
+          setClassroomBaseColor(material, 'MAT_FLOOR_PORCELAIN', '#B7C3D0');
+          material.pbrMetallicRoughness.setMetallicFactor(0);
+          setClassroomRoughness(material, 0.48);
+        }),
+        updateMaterial('MAT_FLOOR_STAGE', (material) => {
+          setClassroomBaseColor(material, 'MAT_FLOOR_STAGE', '#ADB9C7');
+          material.pbrMetallicRoughness.setMetallicFactor(0.04);
+          setClassroomRoughness(material, 0.54);
+        }),
+        // Existing foliage meshes were authored with pale, grey-green albedos.
+        // Keep their geometry and separate the two plants with natural greens.
+        updateMaterial('MAT_ROOM_PLANT_ICE', (material) => {
+          setClassroomBaseColor(material, 'MAT_ROOM_PLANT_ICE', '#438D56');
+          material.pbrMetallicRoughness.setMetallicFactor(0);
+          setClassroomRoughness(material, 0.72);
+        }),
+        updateMaterial('MAT_ROOM_PLANT_AQUA', (material) => {
+          setClassroomBaseColor(material, 'MAT_ROOM_PLANT_AQUA', '#286D56');
+          material.pbrMetallicRoughness.setMetallicFactor(0);
+          setClassroomRoughness(material, 0.70);
+        }),
+        updateMaterial('MAT_ROOM_PLANT_POT', (material) => {
+          setClassroomBaseColor(material, 'MAT_ROOM_PLANT_POT', '#BD8865');
+          material.pbrMetallicRoughness.setMetallicFactor(0.015);
+          setClassroomRoughness(material, 0.82);
+        }),
+        // Slightly deepen architectural neutrals so walls, ceiling and floor
+        // separate without making the bright classroom or board look dark.
+        updateMaterial('MAT_WALL_WHITE', (material) => {
+          setClassroomBaseColor(material, 'MAT_WALL_WHITE', '#CBD6E2');
+          setClassroomRoughness(material, 0.64);
+        }),
+        updateMaterial('MAT_WALL_WARM', (material) => {
+          setClassroomBaseColor(material, 'MAT_WALL_WARM', '#BDAF9E');
+          setClassroomRoughness(material, 0.68);
+        }),
+        updateMaterial('MAT_WALL_SOFTGREY', (material) => {
+          setClassroomBaseColor(material, 'MAT_WALL_SOFTGREY', '#A5B3C2');
+          setClassroomRoughness(material, 0.60);
+        }),
+        updateMaterial('MAT_PEARL', (material) => {
+          setClassroomBaseColor(material, 'MAT_PEARL', '#CFD9E4');
+          material.pbrMetallicRoughness.setMetallicFactor(0.045);
+          setClassroomRoughness(material, 0.52);
+        }),
+        updateMaterial('MAT_CEILING', (material) => {
+          setClassroomBaseColor(material, 'MAT_CEILING', '#C8D2DE');
+          setClassroomRoughness(material, 0.72);
+          // The exported GLB has a broad emissive ceiling factor. Reduce it so
+          // ceiling albedo and IBL do not add another full-room white fill.
+          material.setEmissiveFactor('#151B22');
+        }),
+        updateMaterial('MAT_BOARD_SCREEN', (material) => {
+          setClassroomBaseColor(material, 'MAT_BOARD_SCREEN', '#E3EAF2');
+          setClassroomRoughness(material, 0.55);
+          // Keep a restrained display glow: the board stays bright but does not
+          // wash the surrounding wall or the camera exposure.
+          material.setEmissiveFactor('#323A45');
+        }),
+      ]);
+    };
+
     const revealWhenReady = (viewerElement: ViewerElement) => {
       if (cancelled || readyNotified || !modelReady || !environmentReady) return;
       readyNotified = true;
@@ -277,11 +495,18 @@ export function ModelViewer({
         handleLoad = () => {
           if (cancelled) return;
           if (!staticLighting) void startRgbStripCycle();
-          // Lighting is authored in the GLBs and a fixed environment map. The
-          // selected profile controls only model-viewer's optional ground shadow;
-          // no extra point/directional lights or animated emissive cycle is added.
-          modelReady = true;
-          revealWhenReady(viewerElement);
+          // Finish named classroom material adjustments before fading the 3D
+          // scene in; the same existing room/Teacher models remain in use.
+          const finishLoad = () => {
+            if (cancelled) return;
+            modelReady = true;
+            revealWhenReady(viewerElement);
+          };
+          if (classroomColorCorrection) {
+            void applyClassroomColorCorrection().finally(finishLoad);
+          } else {
+            finishLoad();
+          }
         };
         handleEnvironmentChange = () => {
           environmentReady = true;
@@ -396,6 +621,7 @@ export function ModelViewer({
     shadowIntensity,
     shadowSoftness,
     staticLighting,
+    classroomColorCorrection,
     loading,
     onViewerReady,
     poster,

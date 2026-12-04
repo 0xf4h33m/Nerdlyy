@@ -7,6 +7,7 @@ import { profileAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
 import { LearnerAvatar } from '../../../components/ui/LearnerAvatar';
 import { SignOutButton } from '../../dashboard/components/SignOutButton';
+import { AuthoritativeLearningOverview } from './AuthoritativeLearningOverview';
 import { ProfileForm, type LearnerProfile } from './ProfileForm';
 import styles from './ProfileView.module.css';
 
@@ -85,6 +86,8 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
                 <strong>{stats.lastLesson || 'No lessons yet'}</strong>
               </div>
             </section>
+
+            <AuthoritativeLearningOverview />
 
             <section className={styles.sideCard} aria-labelledby="learning-style-title">
               <div className={styles.sideHeading}>

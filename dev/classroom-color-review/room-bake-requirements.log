@@ -1,0 +1,66 @@
+00:00.479  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+ROOM_MESH_OBJECTS 63 ROOM_VERTS 15953 ROOM_FACES 15319
+MISSING_UV ['ROOM_CORNER_PLANT_LEFT_FOLIAGE', 'ROOM_CORNER_PLANT_LEFT_ORANGE_COLLAR', 'ROOM_CORNER_PLANT_LEFT_POT', 'ROOM_CORNER_PLANT_RIGHT_FOLIAGE', 'ROOM_CORNER_PLANT_RIGHT_ORANGE_COLLAR', 'ROOM_CORNER_PLANT_RIGHT_POT']
+ROOM_MATERIAL_COUNT 28
+ROOM_MAT MAT_ALU_BRUSHED objects 11 faces 830 texture_nodes 7 images [('room_metal_normal_1k.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/room_metal_normal_1k.png', (1024, 1024))] links 12
+ROOM_MAT MAT_ALU_DARK objects 6 faces 3232 texture_nodes 0 images [('room_metal_normal_1k.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/room_metal_normal_1k.png', (1024, 1024))] links 3
+ROOM_MAT MAT_BLACK_TRIM objects 1 faces 6 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_BLUE_LED objects 2 faces 12 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_BOARD_SCREEN objects 1 faces 1 texture_nodes 6 images [] links 9
+ROOM_MAT MAT_CEILING objects 1 faces 6 texture_nodes 6 images [('room_wall_normal_1k.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/room_wall_normal_1k.png', (1024, 1024))] links 11
+ROOM_MAT MAT_CEILING_LED objects 2 faces 7 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_FLOOR_PORCELAIN objects 1 faces 6 texture_nodes 6 images [] links 10
+ROOM_MAT MAT_FLOOR_STAGE objects 1 faces 128 texture_nodes 6 images [('room_floor_normal_1k.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/room_floor_normal_1k.png', (1024, 1024))] links 11
+ROOM_MAT MAT_GRAPHITE objects 6 faces 908 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_NAVY objects 6 faces 2554 texture_nodes 6 images [] links 9
+ROOM_MAT MAT_NERDLLY_LOGO objects 1 faces 1 texture_nodes 0 images [('nerdlyy-logo-monochrome-ink.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/nerdlyy-logo-monochrome-ink.png', (2172, 724))] links 3
+ROOM_MAT MAT_ORANGE objects 2 faces 908 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_ORANGE_ACCENT objects 6 faces 94 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_PEARL objects 2 faces 60 texture_nodes 6 images [] links 9
+ROOM_MAT MAT_ROOM_PANEL_BLUE objects 1 faces 270 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_ROOM_PLANT_AQUA objects 1 faces 300 texture_nodes 8 images [] links 12
+ROOM_MAT MAT_ROOM_PLANT_ICE objects 1 faces 300 texture_nodes 8 images [] links 12
+ROOM_MAT MAT_ROOM_PLANT_POT objects 2 faces 20 texture_nodes 6 images [] links 9
+ROOM_MAT MAT_ROOM_RGB_STRIP objects 1 faces 1920 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_TABLE_EMISSION objects 1 faces 128 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_TABLE_RING_BLUE objects 1 faces 512 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_TABLE_RING_ORANGE objects 1 faces 512 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_TABLE_SCREEN objects 1 faces 128 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_TEAL_LED objects 1 faces 6 texture_nodes 0 images [] links 1
+ROOM_MAT MAT_WALL_SOFTGREY objects 2 faces 276 texture_nodes 6 images [('room_wall_normal_1k.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/room_wall_normal_1k.png', (1024, 1024))] links 11
+ROOM_MAT MAT_WALL_WARM objects 3 faces 330 texture_nodes 6 images [('room_wall_normal_1k.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/room_wall_normal_1k.png', (1024, 1024))] links 11
+ROOM_MAT MAT_WALL_WHITE objects 5 faces 1864 texture_nodes 6 images [('room_wall_normal_1k.png', True, '/home/kali/Nerdlyy/assets/3d/room/textures/room_wall_normal_1k.png', (1024, 1024))] links 11
+ORPHAN_TEX_IMAGES
+IMAGE nerdlyy-logo-monochrome-ink.png packed True exists True path /home/kali/Nerdlyy/assets/3d/room/textures/nerdlyy-logo-monochrome-ink.png size (2172, 724) users 1
+IMAGE nerdlyy-neutral-studio-1k.hdr packed True exists True path /home/kali/Nerdlyy/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr size (1024, 512) users 1
+IMAGE nova_armour_basecolor_slight_dark.png packed True exists False path /home/kali/Nerdlyy/assets/3d/characters/nova/all/textures/nova_armour_basecolor_slight_dark.png size (256, 256) users 1
+IMAGE nova_armour_roughness.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_armour_roughness.png size (256, 256) users 1
+IMAGE nova_blue_basecolor.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_blue_basecolor.png size (256, 256) users 1
+IMAGE nova_blue_roughness.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_blue_roughness.png size (256, 256) users 1
+IMAGE nova_charcoal_basecolor.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_charcoal_basecolor.png size (256, 256) users 1
+IMAGE nova_charcoal_roughness.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_charcoal_roughness.png size (256, 256) users 1
+IMAGE nova_detail_normal.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_detail_normal.png size (1024, 1024) users 6
+IMAGE nova_navy_basecolor.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_navy_basecolor.png size (256, 256) users 1
+IMAGE nova_navy_roughness.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_navy_roughness.png size (256, 256) users 1
+IMAGE nova_orange_basecolor.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_orange_basecolor.png size (256, 256) users 1
+IMAGE nova_orange_roughness.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_orange_roughness.png size (256, 256) users 1
+IMAGE nova_screen_basecolor.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_screen_basecolor.png size (256, 256) users 1
+IMAGE nova_screen_roughness.png packed True exists False path /home/kali/Nerdlyy/assets/3d/room/../../../../Documents/Codex/2026-11-22/bro-first-check-you-have-access-2/work/textures/nova_screen_roughness.png size (256, 256) users 1
+IMAGE REF_NERDLLY_SYMBOL_img packed True exists True path /home/kali/Nerdlyy/assets/3d/room/../../branding/nerdlyy/logos/symbol/nerdlyy-symbol.png size (1254, 1254) users 1
+IMAGE room_floor_normal_1k.png packed True exists True path /home/kali/Nerdlyy/assets/3d/room/textures/room_floor_normal_1k.png size (1024, 1024) users 1
+IMAGE room_metal_normal_1k.png packed True exists True path /home/kali/Nerdlyy/assets/3d/room/textures/room_metal_normal_1k.png size (1024, 1024) users 2
+IMAGE room_wall_normal_1k.png packed True exists True path /home/kali/Nerdlyy/assets/3d/room/textures/room_wall_normal_1k.png size (1024, 1024) users 4
+LIGHT LIGHT_BOARD_WASH AREA 142.0 False 40.0
+LIGHT LIGHT_CEILING_BOUNCE AREA 185.0 False 40.0
+LIGHT LIGHT_ENTRY_FILL AREA 112.0 False 40.0
+LIGHT LIGHT_NOVA_FILL AREA 112.0 False 40.0
+LIGHT LIGHT_NOVA_KEY AREA 330.0 False 40.0
+LIGHT LIGHT_NOVA_RIM AREA 178.0 False 40.0
+LIGHT LIGHT_ROOM_CEILING_A AREA 500.0 False 40.0
+LIGHT LIGHT_ROOM_CEILING_B AREA 310.0 False 40.0
+LIGHT LIGHT_TABLE_DOWN SPOT 112.0 False 40.0
+LIGHT LIGHT_WAVE_WALL_WASH AREA 58.0 False 40.0
+COLOR_LOOK_CURRENT AgX - Medium High Contrast
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

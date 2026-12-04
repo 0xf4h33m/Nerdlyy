@@ -1,0 +1,443 @@
+{
+  "httpStatus": 200,
+  "before": {
+    "clips": 197,
+    "baked": 42,
+    "bakedMaterials": [
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_BOARD_BEZEL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_PEARL__BAKED_BOARD_INNER_RECESS",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_BOARD_SCREEN__BAKED_BOARD_SCREEN_SURFACE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WARM__BAKED_CEILING_COFFER_RIBS",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_CEILING_PERIMETER_TRIM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_CEILING__BAKED_CEILING_SLAB",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_DARK__BAKED_DECOR_TOTEM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_PEARL__BAKED_DECOR_TOTEM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ORANGE__BAKED_DECOR_TOTEM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_TEAL_LED__BAKED_DECOR_TOTEM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_FLOOR_PERIMETER_TRIM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_FLOOR_PORCELAIN__BAKED_FLOOR_SLAB",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_GRAPHITE__BAKED_HOLO_TABLE_BASE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_DARK__BAKED_HOLO_TABLE_BASE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WHITE__BAKED_HOLO_TABLE_BASE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_HOLO_TABLE_BASE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_NAVY__BAKED_HOLO_TABLE_BEZEL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_NAVY__BAKED_LEFT_WALL_ACCENT_CHANNEL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_LEFT_WALL_JAMB",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_SOFTGREY__BAKED_LEFT_WALL_PANEL_BANK_LOWER",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_LEFT_WALL_REVEAL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WHITE__BAKED_LEFT_WALL_SHELL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_LEFT_WALL_TOP_TRIM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_NERDLLY_LOGO_MOUNT_BAR",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_NAVY__BAKED_NOVA_STAGE_RING_NAVY",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_FLOOR_STAGE__BAKED_NOVA_STAGE_SURFACE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_REAR_WALL_BAY_TRIM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WHITE__BAKED_REAR_WALL_SHELL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WARM__BAKED_REAR_WALL_SHELL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_NAVY__BAKED_REAR_WALL_TOP_ACCENT",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_NAVY__BAKED_RIGHT_WALL_DIVIDER",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_NAVY__BAKED_RIGHT_WALL_FLUTE_BANK",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_RIGHT_WALL_JAMB",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WHITE__BAKED_RIGHT_WALL_PANEL_BANK_LOWER",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WARM__BAKED_RIGHT_WALL_PANEL_BANK_UPPER",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_SOFTGREY__BAKED_RIGHT_WALL_RECESS_BACK",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_WALL_WHITE__BAKED_RIGHT_WALL_SHELL",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ALU_BRUSHED__BAKED_RIGHT_WALL_TOP_TRIM",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ROOM_PLANT_ICE__BAKED_ROOM_CORNER_PLANT_LEFT_FOLIAGE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ROOM_PLANT_POT__BAKED_ROOM_CORNER_PLANT_LEFT_POT",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ROOM_PLANT_AQUA__BAKED_ROOM_CORNER_PLANT_RIGHT_FOLIAGE",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      },
+      {
+        "name": "MAT_ROOM_PLANT_POT__BAKED_ROOM_CORNER_PLANT_RIGHT_POT",
+        "base": true,
+        "roughness": true,
+        "normal": true
+      }
+    ],
+    "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+    "exposure": 0.8,
+    "tone": "aces"
+  },
+  "applied": {
+    "MAT_PEARL": 2,
+    "MAT_BOARD_SCREEN": 1,
+    "MAT_WALL_WARM": 3,
+    "MAT_CEILING": 1,
+    "MAT_FLOOR_PORCELAIN": 1,
+    "MAT_WALL_WHITE": 5,
+    "MAT_WALL_SOFTGREY": 2,
+    "MAT_FLOOR_STAGE": 1,
+    "MAT_ROOM_PLANT_ICE": 1,
+    "MAT_ROOM_PLANT_POT": 2,
+    "MAT_ROOM_PLANT_AQUA": 1
+  },
+  "results": [
+    {
+      "tier": "cinematic",
+      "state": {
+        "tier": "cinematic",
+        "minimumRenderScale": 1,
+        "shadowIntensity": 0.36,
+        "exposure": 0.8,
+        "toneMapping": "aces",
+        "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
+      },
+      "clips": 197,
+      "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "exposure": 0.8,
+      "toneMapping": "aces",
+      "shadowIntensity": 0.36,
+      "wallFactor": [
+        0.8093147640470479,
+        0.8582140698636715,
+        0.8980381908156221,
+        1
+      ],
+      "wallRoughnessFactor": 1,
+      "wallMaps": {
+        "base": true,
+        "roughness": true,
+        "normal": true
+      }
+    },
+    {
+      "tier": "high",
+      "state": {
+        "tier": "high",
+        "minimumRenderScale": 0.79,
+        "shadowIntensity": 0.29,
+        "exposure": 0.8,
+        "toneMapping": "aces",
+        "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
+      },
+      "clips": 197,
+      "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "exposure": 0.8,
+      "toneMapping": "aces",
+      "shadowIntensity": 0.29,
+      "wallFactor": [
+        0.8093147640470479,
+        0.8582140698636715,
+        0.8980381908156221,
+        1
+      ],
+      "wallRoughnessFactor": 1,
+      "wallMaps": {
+        "base": true,
+        "roughness": true,
+        "normal": true
+      }
+    },
+    {
+      "tier": "balanced",
+      "state": {
+        "tier": "balanced",
+        "minimumRenderScale": 0.62,
+        "shadowIntensity": 0.21,
+        "exposure": 0.8,
+        "toneMapping": "aces",
+        "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
+      },
+      "clips": 197,
+      "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "exposure": 0.8,
+      "toneMapping": "aces",
+      "shadowIntensity": 0.21,
+      "wallFactor": [
+        0.8093147640470479,
+        0.8582140698636715,
+        0.8980381908156221,
+        1
+      ],
+      "wallRoughnessFactor": 1,
+      "wallMaps": {
+        "base": true,
+        "roughness": true,
+        "normal": true
+      }
+    },
+    {
+      "tier": "efficient",
+      "state": {
+        "tier": "efficient",
+        "minimumRenderScale": 0.5,
+        "shadowIntensity": 0.07,
+        "exposure": 0.8,
+        "toneMapping": "aces",
+        "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
+      },
+      "clips": 197,
+      "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "exposure": 0.8,
+      "toneMapping": "aces",
+      "shadowIntensity": 0.07,
+      "wallFactor": [
+        0.8093147640470479,
+        0.8582140698636715,
+        0.8980381908156221,
+        1
+      ],
+      "wallRoughnessFactor": 1,
+      "wallMaps": {
+        "base": true,
+        "roughness": true,
+        "normal": true
+      }
+    },
+    {
+      "tier": "minimal",
+      "state": {
+        "tier": "minimal",
+        "minimumRenderScale": 0.31,
+        "shadowIntensity": 0,
+        "exposure": 0.8,
+        "toneMapping": "aces",
+        "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
+      },
+      "clips": 197,
+      "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "exposure": 0.8,
+      "toneMapping": "aces",
+      "shadowIntensity": 0,
+      "wallFactor": [
+        0.8093147640470479,
+        0.8582140698636715,
+        0.8980381908156221,
+        1
+      ],
+      "wallRoughnessFactor": 1,
+      "wallMaps": {
+        "base": true,
+        "roughness": true,
+        "normal": true
+      }
+    }
+  ],
+  "samePalette": true,
+  "light": "light",
+  "dark": "dark",
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8139/dev/classroom-color-review/room-render-test-baked.html?tier=balanced&exposure=0.8&env=/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr&src=/web/frontend/public/generated/room-v3.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/generated/room-v3.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/generated/teacher-room-v2.glb",
+      "status": 200
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failed": []
+}

@@ -1,0 +1,8 @@
+CAPTURED final-cinematic-light {"status":200,"clips":197,"exposure":0.95,"toneMapping":"aces","environment":"neutral","shadow":0.28,"materialFailures":[],"browserErrors":78}
+CAPTURED final-high-light {"status":200,"clips":197,"exposure":0.95,"toneMapping":"aces","environment":"neutral","shadow":0.22,"materialFailures":[],"browserErrors":78}
+CAPTURED final-balanced-light {"status":200,"clips":197,"exposure":0.95,"toneMapping":"aces","environment":"neutral","shadow":0.12,"materialFailures":[],"browserErrors":77}
+CAPTURED final-efficient-light {"status":200,"clips":197,"exposure":0.95,"toneMapping":"aces","environment":"neutral","shadow":0,"materialFailures":[],"browserErrors":77}
+CAPTURED final-minimal-light {"status":200,"clips":197,"exposure":0.95,"toneMapping":"aces","environment":"neutral","shadow":0,"materialFailures":[],"browserErrors":76}
+CAPTURED final-balanced-dark {"status":200,"clips":197,"exposure":0.95,"toneMapping":"aces","environment":"neutral","shadow":0.12,"materialFailures":[],"browserErrors":77}
+CAPTURED final-minimal-dark {"status":200,"clips":197,"exposure":0.95,"toneMapping":"aces","environment":"neutral","shadow":0,"materialFailures":[],"browserErrors":78}
+MATRIX_DONE 7 tier/theme cases; 1 wide camera render

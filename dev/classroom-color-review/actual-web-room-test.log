@@ -1,0 +1,108 @@
+PAGE_RESPONSE 200
+ACTUAL_ROOM_RESULT {
+  "info": {
+    "url": "http://127.0.0.1:3002/room",
+    "title": "The teaching room | Nerdlyy",
+    "roomLoaded": true,
+    "src": "/generated/room-v3.glb",
+    "environmentImage": "/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+    "exposure": 0.8,
+    "toneMapping": "aces",
+    "shadowIntensity": 0.07,
+    "shadowSoftness": 0.72,
+    "visible": false,
+    "performanceTier": "efficient",
+    "animationCount": 197,
+    "materials": [
+      {
+        "name": "MAT_WALL_WHITE",
+        "base": "0.5972017883558645,0.6724431569510133,0.76052450467022,1",
+        "metallic": 0,
+        "roughness": 0.64
+      },
+      {
+        "name": "MAT_WALL_WARM",
+        "base": "0.508881320845802,0.4286904966038916,0.34191442489801843,1",
+        "metallic": 0,
+        "roughness": 0.68
+      },
+      {
+        "name": "MAT_WALL_SOFTGREY",
+        "base": "0.37626212298046485,0.450785782828426,0.5394794890033748,1",
+        "metallic": 0.03999999910593033,
+        "roughness": 0.6
+      },
+      {
+        "name": "MAT_CEILING",
+        "base": "0.5775804404214573,0.6444796819634361,0.7304607400847158,1",
+        "metallic": 0,
+        "roughness": 0.72
+      },
+      {
+        "name": "MAT_BOARD_SCREEN",
+        "base": "0.7681511472425809,0.8227857543924378,0.8879231178794776,1",
+        "metallic": 0,
+        "roughness": 0.55
+      },
+      {
+        "name": "MAT_ROOM_PLANT_ICE",
+        "base": "0.05612849004241121,0.2663556047920505,0.09305896283800832,1",
+        "metallic": 0,
+        "roughness": 0.72
+      },
+      {
+        "name": "MAT_ROOM_PLANT_AQUA",
+        "base": "0.02121901037134225,0.15292615198613213,0.09305896283800832,1",
+        "metallic": 0,
+        "roughness": 0.7
+      },
+      {
+        "name": "MAT_ROOM_PLANT_POT",
+        "base": "0.508881320845802,0.24620132669705552,0.13013647668074665,1",
+        "metallic": 0.015,
+        "roughness": 0.82
+      },
+      {
+        "name": "MAT_FLOOR_PORCELAIN",
+        "base": "0.4735314961384573,0.5457244613615395,0.6307571363387763,1",
+        "metallic": 0,
+        "roughness": 0.48
+      },
+      {
+        "name": "MAT_TEAL_LED",
+        "base": "0.2663556047920505,0.46207699964472876,0.9046611743890203,1",
+        "metallic": 0,
+        "roughness": 0.2800000011920929
+      },
+      {
+        "name": "MAT_CEILING_LED",
+        "base": "0.8799999952316284,0.9300000071525574,1,1",
+        "metallic": 0,
+        "roughness": 0.3499999940395355
+      }
+    ],
+    "sceneBackground": "rgba(0, 0, 0, 0)",
+    "sceneFilters": "none",
+    "sceneOpacity": "1"
+  },
+  "responses": [
+    {
+      "url": "http://127.0.0.1:3002/generated/room-v3.glb",
+      "status": 200,
+      "type": "model/gltf-binary"
+    },
+    {
+      "url": "http://127.0.0.1:3002/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "status": 200,
+      "type": "application/octet-stream"
+    },
+    {
+      "url": "http://127.0.0.1:3002/generated/teacher-room-v2.glb",
+      "status": 200,
+      "type": "model/gltf-binary"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failed": []
+}

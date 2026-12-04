@@ -8,6 +8,9 @@ import { ArrowRight, CalendarDays, ChevronRight } from 'lucide-react';
 import { getSupabasePublicEnv } from '../../src/lib/supabase/env';
 import { createSupabaseServerClient } from '../../src/lib/supabase/server';
 import { SignOutButton } from '../../src/features/dashboard/components/SignOutButton';
+import { LearningHomePulse } from '../../src/features/dashboard/components/LearningHomePulse';
+import { AuthoritativeLearningOverview } from '../../src/features/profile/components/AuthoritativeLearningOverview';
+import { FocusDashboardCard } from '../../src/features/focus/FocusDashboardCard';
 import { ThemeToggle } from '../../src/components/layout/ThemeToggle';
 import styles from './dashboard.module.css';
 
@@ -106,7 +109,7 @@ export default async function Page() {
     db.rpc('is_nerdlyy_admin'),
     db.from('nerdlyy_learning_progress').select('feature,item_id,status,best_score,updated_at').eq('user_id', user.id).order('updated_at', { ascending: false }).limit(200),
     db.from('nerdlyy_learning_paths').select('id,title,goal,category,status,progress_percent,total_study_seconds,last_active_at,updated_at').eq('user_id', user.id).neq('status', 'archived').order('updated_at', { ascending: false }).limit(4),
-    db.from('nerdlyy_test_sessions').select('id,mode,status,score,max_score,correct_count,total_count,created_at,submitted_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(5),
+    db.from('nerdlyy_test_sessions').select('id,mode,status,score,max_score,correct_count,total_count,created_at,submitted_at', { count: 'exact' }).eq('user_id', user.id).order('created_at', { ascending: false }).limit(5),
   ]);
 
   // The optional learning modules may not exist until their migrations are applied.
@@ -164,9 +167,14 @@ export default async function Page() {
         <section className={styles.stats} aria-label="Your learning at a glance">
           <div className={styles.stat}><span>Teacher lesson turns</span><strong>{turnsQuery.count ?? 0}</strong></div>
           <div className={styles.stat}><span>Classroom sessions</span><strong>{sessions.length}</strong>{activeSessions > 0 && <span className={styles.activeSessions} aria-label={`${activeSessions} active classroom sessions`}><span aria-hidden="true" />{activeSessions} active</span>}</div>
-          <div className={styles.stat}><span>Python lessons completed</span><strong>{progressQuery.error ? '—' : completedPython}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
-          <div className={styles.stat}><span>Practice labs completed</span><strong>{progressQuery.error ? '—' : completedLabs}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
+          <div className={styles.stat}><span>Synced Python progress</span><strong>{progressQuery.error ? '—' : completedPython}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
+          <div className={styles.stat}><span>Synced lab claims</span><strong>{progressQuery.error ? '—' : completedLabs}</strong>{progressQuery.error && <small>Progress unavailable</small>}</div>
         </section>
+        <p className={styles.empty}>Synced Python and lab figures are learner-reported progress. Verified rewards, mastery and rankings use the account-backed records below.</p>
+
+        <LearningHomePulse testAttempts={testsQuery.error ? null : testsQuery.count ?? tests.length} />
+        <AuthoritativeLearningOverview />
+        <FocusDashboardCard />
 
         <div className={styles.contentGrid}>
           <div className={styles.primaryColumn}>
@@ -249,6 +257,7 @@ export default async function Page() {
 
             <nav className={styles.footerLinks} aria-label="More">
               <Link href="/achievements">Achievements</Link>
+              <Link href="/friends">Friends &amp; Challenges</Link>
               <Link href="/profile">Profile</Link>
               {admin && <Link href="/admin">Admin</Link>}
             </nav>

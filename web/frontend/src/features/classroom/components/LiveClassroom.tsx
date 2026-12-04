@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUp, AudioLines, BookOpen, LoaderCircle, LogOut, Mic, MicOff, Plus, Square } from 'lucide-react';
+import { ArrowUp, AudioLines, BookOpen, LoaderCircle, LogOut, Mic, MicOff, Plus, Square, Target } from 'lucide-react';
 import { ClassroomLiveVoice, type LiveVoiceState } from '../voice/ClassroomLiveVoice';
 import type { BrainResponse } from '@nerdlyy/brain';
 import { createSupabaseBrowserClient } from '../../../lib/supabase/browser';
@@ -444,6 +444,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
                   : <button type="button" className={`${styles.toolButton} ${styles.listening}`} onClick={stopLiveVoice} aria-label="End live voice conversation"><MicOff size={17} />End voice</button>}
                 {voiceState !== 'idle' && voiceState !== 'failed' && voiceState !== 'closed' && <span className={styles.voiceToggle}><AudioLines size={14} />{voiceState === 'connecting' ? 'Connecting…' : voiceState === 'thinking' ? 'Teacher is thinking · you can interrupt' : voiceState === 'speaking' ? 'Teacher speaking · you can interrupt' : voiceState === 'interrupted' ? 'Interrupted · listening' : 'Listening continuously'}</span>}
                 {(voiceState === 'thinking' || voiceState === 'speaking') && <button type="button" className={styles.toolButton} onClick={interruptTeacher} aria-label="Interrupt Teacher"><Square size={14} />Interrupt</button>}
+                {draft.trim().length >= 8 && <Link href={'/focus?goal=' + encodeURIComponent(draft.trim().slice(0, 240)) + '&source=teacher'} className={styles.toolButton}><Target size={14} />Plan in Focus</Link>}
               </div><button type="submit" className={styles.sendButton} disabled={busy || !draft.trim() || !sessionId} aria-label="Send message"><ArrowUp size={19} /></button></div>
               {teacherTranscript && voiceState !== 'idle' && <p className={styles.voiceTranscript} aria-live="polite">Teacher: {teacherTranscript}</p>}
             </form>

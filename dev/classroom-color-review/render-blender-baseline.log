@@ -1,0 +1,8 @@
+00:00.603  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04.blend"
+00:45.320  render           | Saved: '/home/kali/Nerdlyy/dev/classroom-color-review/blender-before-texture-hero.png'
+BASELINE_RENDER /home/kali/Nerdlyy/dev/classroom-color-review/blender-before-texture-hero.png 1055286 SECONDS 44.7
+WORLD_STRENGTH [0.11999999731779099]
+LIGHT_OBJECTS ['LIGHT_BOARD_WASH', 'LIGHT_CEILING_BOUNCE', 'LIGHT_ENTRY_FILL', 'LIGHT_NOVA_FILL', 'LIGHT_NOVA_KEY', 'LIGHT_NOVA_RIM', 'LIGHT_ROOM_CEILING_A', 'LIGHT_ROOM_CEILING_B', 'LIGHT_TABLE_DOWN', 'LIGHT_WAVE_WALL_WASH']
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

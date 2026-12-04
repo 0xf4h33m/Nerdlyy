@@ -1,0 +1,8 @@
+00:03.037  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room.blend"
+ROOM_CORNER_PLANT_LEFT_FOLIAGE vertices 324 polygons 300 dimensions (0.486, 0.444, 1.401) materials ['MAT_ROOM_PLANT_ICE']
+ROOM_CORNER_PLANT_RIGHT_FOLIAGE vertices 324 polygons 300 dimensions (0.486, 0.444, 1.401) materials ['MAT_ROOM_PLANT_AQUA']
+ROOM_CORNER_PLANT_LEFT_POT vertices 16 polygons 10 dimensions (0.57, 0.57, 0.464) materials ['MAT_ROOM_PLANT_POT']
+ROOM_CORNER_PLANT_RIGHT_POT vertices 16 polygons 10 dimensions (0.57, 0.57, 0.464) materials ['MAT_ROOM_PLANT_POT']
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

@@ -1,0 +1,41 @@
+INITIAL {"http":200,"clips":197,"bakedCount":42,"missingMaps":[],"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"tone":"aces"}
+TIER {"tier":"cinematic","state":{"tier":"cinematic","minimumRenderScale":1,"shadowIntensity":0.36,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"tone":"aces","shadowIntensity":0.36,"renderScale":null,"sampleBakedMaterial":"MAT_WALL_WHITE__BAKED_HOLO_TABLE_BASE","sampleBaseFactor":[1,1,1,1],"sampleHasMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"high","state":{"tier":"high","minimumRenderScale":0.79,"shadowIntensity":0.29,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"tone":"aces","shadowIntensity":0.29,"renderScale":null,"sampleBakedMaterial":"MAT_WALL_WHITE__BAKED_HOLO_TABLE_BASE","sampleBaseFactor":[1,1,1,1],"sampleHasMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"balanced","state":{"tier":"balanced","minimumRenderScale":0.62,"shadowIntensity":0.21,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"tone":"aces","shadowIntensity":0.21,"renderScale":null,"sampleBakedMaterial":"MAT_WALL_WHITE__BAKED_HOLO_TABLE_BASE","sampleBaseFactor":[1,1,1,1],"sampleHasMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"efficient","state":{"tier":"efficient","minimumRenderScale":0.5,"shadowIntensity":0.07,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"tone":"aces","shadowIntensity":0.07,"renderScale":null,"sampleBakedMaterial":"MAT_WALL_WHITE__BAKED_HOLO_TABLE_BASE","sampleBaseFactor":[1,1,1,1],"sampleHasMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"minimal","state":{"tier":"minimal","minimumRenderScale":0.31,"shadowIntensity":0,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"tone":"aces","shadowIntensity":0,"renderScale":null,"sampleBakedMaterial":"MAT_WALL_WHITE__BAKED_HOLO_TABLE_BASE","sampleBaseFactor":[1,1,1,1],"sampleHasMaps":{"base":true,"roughness":true,"normal":true}}
+FINAL {
+  "http": 200,
+  "bakedMaterials": 42,
+  "missingMaps": 0,
+  "clips": 197,
+  "tiers": [
+    "cinematic",
+    "high",
+    "balanced",
+    "efficient",
+    "minimal"
+  ],
+  "tierColorEqual": true,
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8139/dev/classroom-color-review/room-render-test-baked.html?tier=balanced&exposure=0.8&env=/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/dev/classroom-color-review/room-v3-baked-test.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/generated/teacher-room-v2.glb",
+      "status": 200
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failed": []
+}

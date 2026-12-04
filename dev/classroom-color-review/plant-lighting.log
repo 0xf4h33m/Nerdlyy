@@ -1,0 +1,6 @@
+CAPTURED plants-studio-075 {"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr","exposure":0.75,"toneMapping":"aces"}
+CAPTURED plants-studio-080 {"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr","exposure":0.8,"toneMapping":"aces"}
+CAPTURED plants-studio-085 {"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr","exposure":0.85,"toneMapping":"aces"}
+CAPTURED plants-studio-090 {"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr","exposure":0.9,"toneMapping":"aces"}
+CAPTURED plants-neutral-085 {"environment":"neutral","exposure":0.85,"toneMapping":"aces"}
+DONE 5 cases clips 197 materialSuccess 19 browserErrors 77

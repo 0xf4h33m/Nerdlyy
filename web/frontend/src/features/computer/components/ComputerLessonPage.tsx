@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { isTopicStudied, readStudyProgress, recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
+import { recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
+import { completeVerifiedLesson, loadVerifiedLearningSummary } from '../../progress/verifiedLearning';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Play, Terminal } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
@@ -10,6 +11,7 @@ import { COMPUTER_MODULES, COMPUTER_TOPIC_LIST, COMPUTER_TOPICS } from '../compu
 import type { ComputerTopic } from '../computerData';
 import { computerLessonVisuals } from '../../lessonVisualAssets';
 import { playSfx } from '../../../lib/audio/sfx';
+import { FocusQuickAdd } from '../../focus/FocusQuickAdd';
 import styles from './ComputerLessonPage.module.css';
 
 function RichText({ value }: { value: string }) {
@@ -27,21 +29,17 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
   const [running, setRunning] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
-  const [completed, setCompleted] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return window.localStorage.getItem('nerdlyy-computer-topic-' + topicId) === '1'
-        || isTopicStudied(readStudyProgress(), 'computer', topicId);
-    } catch { return false; }
-  });
+  const [completed, setCompleted] = useState(false);
+  const [completionBusy, setCompletionBusy] = useState(false);
+  const [completionMessage, setCompletionMessage] = useState('');
+  const allChecksCorrect = checkQuestions.length > 0 && checkQuestions.every((question, index) => answers[index] === question.answer);
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem('nerdlyy-computer-topic-' + topicId) === '1'
-        && !isTopicStudied(readStudyProgress(), 'computer', topicId)) {
-        setTopicStudied('computer', topicId, true);
-      }
-    } catch { /* Existing per-topic progress can be unavailable in private browsing. */ }
+    let active = true;
+    void loadVerifiedLearningSummary().then((summary) => {
+      if (active) setCompleted(Boolean(summary?.completedLessons?.some((item) => item.subject === 'computer-science' && item.topicId === topicId)));
+    });
+    return () => { active = false; };
   }, [topicId]);
 
   const examples = useMemo(() => topic?.codeExamples ?? [], [topic]);
@@ -62,11 +60,19 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
     }
   };
 
-  const toggleComplete = () => {
-    const value = !completed;
-    setCompleted(value);
-    setTopicStudied('computer', topicId, value);
-    try { window.localStorage.setItem('nerdlyy-computer-topic-' + topicId, value ? '1' : '0'); } catch { /* optional local progress */ }
+  const toggleComplete = async () => {
+    if (completed || completionBusy || !quizSubmitted || !allChecksCorrect) return;
+    setCompletionBusy(true);
+    setCompletionMessage('Verifying your knowledge check…');
+    const result = await completeVerifiedLesson('computer-science', topicId, answers);
+    if (result.ok) {
+      setCompleted(true);
+      setTopicStudied('computer', topicId, true);
+      setCompletionMessage('Lesson completion verified and saved to your account.');
+    } else {
+      setCompletionMessage(result.error || 'Lesson completion could not be verified.');
+    }
+    setCompletionBusy(false);
   };
 
   return (
@@ -79,22 +85,22 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
             <h1>{topic.name}</h1>
             <p>{topic.short}</p>
           </div>
-          <Button variant={completed ? 'secondary' : 'primary'} onClick={toggleComplete} icon={<CheckCircle2 size={16} />}>{completed ? 'Studied' : 'Mark as studied'}</Button>
+          <FocusQuickAdd title={topic.name} subject='computer_science' resourceType='lesson' resourceId={topicId} resourceUrl={'/computer/lesson/' + topicId} />
+          <Button variant={completed ? 'secondary' : 'primary'} onClick={() => void toggleComplete()} disabled={completed || completionBusy || !quizSubmitted || !allChecksCorrect} icon={<CheckCircle2 size={16} />}>{completed ? 'Lesson completed' : completionBusy ? 'Verifying…' : checkQuestions.length ? 'Complete lesson' : 'Use Test Yourself'}</Button>
         </header>
-        {topic.supplemental ? (
-          <aside className={styles.examNotice} data-status="supplemental" aria-label="Supplemental learning content">
+        {completionMessage ? <p role="status">{completionMessage}</p> : null}
+        {topic.examStatus ? (
+          <aside className={styles.examNotice} data-status={topic.examStatus} aria-label="PECTAA 2027 examination syllabus status">
             <div>
-              <strong>Supplemental enrichment</strong>
-              <p>This lesson extends the core PECTAA textbook topics with additional practice. It is labelled separately so it is not confused with a numbered textbook section or a 2027 exam exclusion.</p>
-              {topic.sourceSection ? <small>{topic.sourceSection}</small> : null}
-            </div>
-          </aside>
-        ) : topic.examStatus ? (
-          <aside className={styles.examNotice} data-status={topic.examStatus} aria-label="2027 board examination syllabus status">
-            <div>
-              <strong>{topic.examStatus === 'excluded' ? 'For learning · not included in the 2027 board exam' : 'Included in the 2027 board exam syllabus'}</strong>
+              <strong>
+                {topic.examStatus === 'included' ? 'Included in the 2027 examination syllabus' : null}
+                {topic.examStatus === 'reduced' ? 'Reduced · selected sections or exercises are removed' : null}
+                {topic.examStatus === 'excluded' ? 'Additional learning · excluded from the 2027 examination' : null}
+                {topic.examStatus === 'optional' ? 'Optional additional learning' : null}
+                {topic.examStatus === 'prerequisite' ? 'Prerequisite knowledge' : null}
+              </strong>
               <p>{topic.examNote}</p>
-              {topic.sourceSection ? <small>{topic.sourceSection} · PECTAA Smart Syllabus 2026–27</small> : null}
+              {topic.sourceSection ? <small>{topic.sourceSection} · PECTAA Grade 11, 2026–27</small> : null}
             </div>
           </aside>
         ) : null}

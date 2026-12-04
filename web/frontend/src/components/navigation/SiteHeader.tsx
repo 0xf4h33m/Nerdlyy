@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Route, ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Trophy, UsersRound, X } from 'lucide-react';
+import { Route, ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Target, Trophy, UsersRound, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -287,12 +287,13 @@ export function SiteHeader() {
 
   // Profile actions live in the top-right account control, not in the sidebar list.
   const navigation = primaryNavigation;
-  const navigationIcons = [House, BookOpen, Code2, Swords, Route, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
+  const navigationIcons = [House, BookOpen, Code2, Swords, Route, Target, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
   const navigationGroups = [
-    { label: 'LEARN', indexes: [0, 1, 2, 4, 9] },
-    { label: 'PRACTICE', indexes: [3, 5] },
-    { label: 'COMMUNITY', indexes: [6, 7] },
-    { label: 'MORE', indexes: [8, 10] },
+    { label: 'LEARN', indexes: [0, 1, 2] },
+    { label: 'NERDLYY SPECIALS', indexes: [4, 5] },
+    { label: 'PRACTICE', indexes: [3, 6] },
+    { label: 'COMMUNITY', indexes: [7, 8] },
+    { label: 'MORE', indexes: [9, 10, 11] },
   ];
 
   const switchSubject = (target: SubjectId) => {
@@ -337,7 +338,7 @@ export function SiteHeader() {
     <header className={cx(styles.header, scrolled && styles.scrolled)}>
       <aside
         className={styles.sidebar}
-        aria-label="nerdlyy.tech navigation"
+        aria-label="Nerdlyy navigation"
         aria-hidden={sidebarHidden}
         inert={sidebarHidden}
       >

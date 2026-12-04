@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { isTopicStudied, readStudyProgress, recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
+import { recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
+import { completeVerifiedLesson, loadVerifiedLearningSummary } from '../../progress/verifiedLearning';
 import Link from 'next/link';
 import { ArrowRight, BookmarkCheck, CheckCircle2, FlaskConical } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
@@ -11,6 +12,7 @@ import {
   PHYSICS_LESSONS, PHYSICS_TOPIC_LIST, PHYSICS_TOPICS,
   physicsLabsForTopic, type PhysicsTopic,
 } from '../physicsData';
+import { FocusQuickAdd } from '../../focus/FocusQuickAdd';
 import styles from './PhysicsLessonPage.module.css';
 
 function RichText({ value }: { value: string }) {
@@ -26,23 +28,19 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
   const index = PHYSICS_TOPIC_LIST.findIndex((item) => item.id === topicId);
   const previous = index > 0 ? PHYSICS_TOPIC_LIST[index - 1] : null;
   const next = index >= 0 ? PHYSICS_TOPIC_LIST[index + 1] ?? null : null;
-  const [completed, setCompleted] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return window.localStorage.getItem('nerdlyy-physics-topic-' + topicId) === '1'
-        || isTopicStudied(readStudyProgress(), 'physics', topicId);
-    } catch { return false; }
-  });
+  const [completed, setCompleted] = useState(false);
+  const [completionBusy, setCompletionBusy] = useState(false);
+  const [completionMessage, setCompletionMessage] = useState('');
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const allChecksCorrect = checks.length > 0 && checks.every((check, index) => answers[index] === check.answer);
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem('nerdlyy-physics-topic-' + topicId) === '1'
-        && !isTopicStudied(readStudyProgress(), 'physics', topicId)) {
-        setTopicStudied('physics', topicId, true);
-      }
-    } catch { /* Existing per-topic progress can be unavailable in private browsing. */ }
+    let active = true;
+    void loadVerifiedLearningSummary().then((summary) => {
+      if (active) setCompleted(Boolean(summary?.completedLessons?.some((item) => item.subject === 'physics' && item.topicId === topicId)));
+    });
+    return () => { active = false; };
   }, [topicId]);
 
 
@@ -57,15 +55,19 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
     );
   }
 
-  const toggleCompleted = () => {
-    const value = !completed;
-    setCompleted(value);
-    setTopicStudied('physics', topicId, value);
-    try {
-      window.localStorage.setItem('nerdlyy-physics-topic-' + topicId, value ? '1' : '0');
-    } catch {
-      // Local lesson tracking remains optional without browser storage.
+  const toggleCompleted = async () => {
+    if (completed || completionBusy || !quizSubmitted || !allChecksCorrect) return;
+    setCompletionBusy(true);
+    setCompletionMessage('Verifying your knowledge check…');
+    const result = await completeVerifiedLesson('physics', topicId, answers);
+    if (result.ok) {
+      setCompleted(true);
+      setTopicStudied('physics', topicId, true);
+      setCompletionMessage('Lesson completion verified and saved to your account.');
+    } else {
+      setCompletionMessage(result.error || 'Lesson completion could not be verified.');
     }
+    setCompletionBusy(false);
   };
 
   return (
@@ -82,14 +84,29 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
             <h1>{topic.name}</h1>
             <p>{topic.short}</p>
             <div className={styles.badges}>
-              <span>{topic.core ? 'Core syllabus' : 'Supplemental topic'}</span>
+              <span>{topic.examStatus === 'excluded' ? 'Excluded · retained for learning' : topic.examStatus === 'reduced' ? 'Reduced examination content' : topic.examStatus === 'optional' ? 'Optional learning' : topic.examStatus === 'prerequisite' ? 'Prerequisite' : 'Included in syllabus'}</span>
               <span>{labs.length} linked experiment{labs.length === 1 ? '' : 's'}</span>
             </div>
           </div>
-          <Button variant={completed ? 'secondary' : 'primary'} onClick={toggleCompleted} icon={completed ? <BookmarkCheck size={16} /> : <CheckCircle2 size={16} />}>
-            {completed ? 'Marked as studied' : 'Mark as studied'}
+          <FocusQuickAdd title={topic.name} subject='physics' resourceType='lesson' resourceId={topicId} resourceUrl={'/physics/lessons/' + topicId} />
+          <Button variant={completed ? 'secondary' : 'primary'} onClick={() => void toggleCompleted()} disabled={completed || completionBusy || !quizSubmitted || !allChecksCorrect} icon={completed ? <BookmarkCheck size={16} /> : <CheckCircle2 size={16} />}>
+            {completed ? 'Lesson completed' : completionBusy ? 'Verifying…' : checks.length ? 'Complete lesson' : 'Use Test Yourself'}
           </Button>
         </header>
+        {completionMessage ? <p role="status">{completionMessage}</p> : null}
+        {topic.examStatus ? (
+          <aside className={styles.examNotice} data-status={topic.examStatus} aria-label="PECTAA 2027 examination syllabus status">
+            <strong>
+              {topic.examStatus === 'included' ? 'Included in the 2027 examination syllabus' : null}
+              {topic.examStatus === 'reduced' ? 'Reduced · selected sections or exercises are removed' : null}
+              {topic.examStatus === 'excluded' ? 'Additional learning · excluded from the 2027 examination' : null}
+              {topic.examStatus === 'optional' ? 'Optional additional learning' : null}
+              {topic.examStatus === 'prerequisite' ? 'Prerequisite knowledge' : null}
+            </strong>
+            <p>{topic.examNote}</p>
+            {topic.sourceSection ? <small>{topic.sourceSection} · PECTAA Grade 11, 2026–27</small> : null}
+          </aside>
+        ) : null}
 
         <div className={styles.layout}>
           <section className={styles.lesson}>

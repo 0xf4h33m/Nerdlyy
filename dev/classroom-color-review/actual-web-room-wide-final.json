@@ -1,0 +1,42 @@
+{
+  "httpStatus": 200,
+  "info": {
+    "title": "The teaching room | Nerdlyy",
+    "src": "/generated/room-v3.glb",
+    "environmentImage": "/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+    "exposure": 0.8,
+    "toneMapping": "aces",
+    "performanceTier": "efficient",
+    "loaded": true,
+    "visible": "1",
+    "clips": 197,
+    "shadowIntensity": 0.07,
+    "buttons": [
+      "Front",
+      "Close",
+      "Wide",
+      "Left",
+      "Right",
+      "Cinema",
+      "Teacher",
+      "TextType & read",
+      "Live voiceTalk naturally",
+      "Text to voiceType & listen"
+    ]
+  },
+  "responses": [
+    {
+      "url": "http://127.0.0.1:3002/generated/room-v3.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3002/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3002/generated/teacher-room-v2.glb",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

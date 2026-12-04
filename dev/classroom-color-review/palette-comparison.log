@@ -1,0 +1,11 @@
+PAGE 200
+CAPTURED palette-before-current {"exposure":1,"toneMapping":"aces","tier":"balanced","theme":"light","shade":true,"glow":false,"clipCount":197}
+PALETTE {"panel":true,"blueLed":true,"orangeAccent":true,"orange":true,"ceiling":true}
+CAPTURED palette-after-brand {"exposure":1,"toneMapping":"aces","tier":"balanced","theme":"light","shade":false,"glow":false,"clipCount":197}
+PALETTE {"panel":true,"blueLed":true,"orangeAccent":true,"orange":true,"ceiling":true}
+CAPTURED palette-after-subtle-shade {"exposure":1,"toneMapping":"aces","tier":"balanced","theme":"light","shade":true,"glow":false,"clipCount":197}
+PALETTE {"panel":true,"blueLed":true,"orangeAccent":true,"orange":true,"ceiling":true}
+CAPTURED palette-after-full-original-lighting {"exposure":1,"toneMapping":"aces","tier":"balanced","theme":"light","shade":true,"glow":true,"clipCount":197}
+PALETTE {"panel":true,"blueLed":true,"orangeAccent":true,"orange":true,"ceiling":true}
+CAPTURED palette-dark-theme {"exposure":1,"toneMapping":"aces","tier":"balanced","theme":"dark","shade":false,"glow":false,"clipCount":197}
+DONE 5 browser errors 77 unique ["CONSOLE Mesh is missing primitive index association"]

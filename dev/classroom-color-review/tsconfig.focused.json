@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "types": ["node", "react", "react-dom"],
+    "typeRoots": ["../../web/frontend/node_modules/@types"]
+  },
+  "files": [
+    "../../web/frontend/node_modules/next/types/global.d.ts",
+    "../../web/frontend/src/components/3d/ModelViewer.tsx",
+    "../../web/frontend/src/features/room/classroomPerformance.ts",
+    "ModelViewerColorContractCheck.tsx",
+    "color-check-ambient.d.ts"
+  ]
+}

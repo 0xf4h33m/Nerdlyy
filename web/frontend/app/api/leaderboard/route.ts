@@ -31,11 +31,20 @@ export async function GET(request: NextRequest) {
     });
     const user = auth?.user ?? null;
     signedIn = Boolean(user);
-    const { data, error } = await supabase.rpc('list_nerdlyy_subject_leaderboard');
+    const [{ data, error }, xpResult] = await Promise.all([
+      supabase.rpc('list_nerdlyy_subject_leaderboard'),
+      supabase.rpc('list_nerdlyy_learning_xp_leaderboard'),
+    ]);
     if (error) throw error;
+    const xpData = !xpResult.error && xpResult.data && typeof xpResult.data === 'object'
+      ? xpResult.data as Record<string, unknown> : null;
 
     return json({
       ...(data && typeof data === 'object' ? data : {}),
+      xpActive: Boolean(xpData?.ok),
+      xpLeaders: Array.isArray(xpData?.leaders) ? xpData.leaders : [],
+      xpMe: xpData?.me ?? null,
+      xpTotalActive: Number(xpData?.totalActive) || 0,
       signedIn: Boolean(user),
       ok: true,
     });

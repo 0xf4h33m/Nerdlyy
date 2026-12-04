@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import Link from 'next/link';
 import { PHYSICS_LABS } from '../physicsData';
+import { FocusQuickAdd } from '../../focus/FocusQuickAdd';
 import styles from './PhysicsLabPage.module.css';
 
 const LEGACY_ROOT = '/physics-legacy';
@@ -154,6 +155,14 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
             <span>Runs locally in your browser</span>
           </div>
         </header>
+        {lab.examStatus === 'excluded' ? (
+          <aside className={styles.examNotice} data-status="excluded" aria-label="2027 practical examination status">
+            <strong>Practical assessment · excluded from the 2027 examination</strong>
+            <p>{lab.examNote}</p>
+            {lab.sourceSection ? <small>{lab.sourceSection}</small> : null}
+          </aside>
+        ) : null}
+        <FocusQuickAdd title={lab.name} subject='physics' resourceType='lab' resourceId={labId} resourceUrl={'/physics/labs/' + labId} />
 
         <section className={styles.legacyStage} aria-label={lab.name + ' experiment'}>
           {!frameLoaded ? <div className={styles.frameLoading}>Loading the interactive experiment…</div> : null}

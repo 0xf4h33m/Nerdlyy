@@ -1,0 +1,14 @@
+PAGE 200
+SCENE_LOADED {"clipCount":197,"errors":[],"exposure":1.3,"toneMapping":"aces"}
+CAPTURED current-overlays {"exposure":1.3,"toneMapping":"aces","tier":"balanced","theme":"light","overlays":true,"clipCount":197}
+CAPTURED current-no-overlays {"exposure":1.3,"toneMapping":"aces","tier":"balanced","theme":"light","overlays":false,"clipCount":197}
+CAPTURED exposure-1-0-aces {"exposure":1,"toneMapping":"aces","tier":"balanced","theme":"light","overlays":false,"clipCount":197}
+CAPTURED exposure-0-95-aces {"exposure":0.95,"toneMapping":"aces","tier":"balanced","theme":"light","overlays":false,"clipCount":197}
+CAPTURED exposure-1-0-neutral {"exposure":1,"toneMapping":"neutral","tier":"balanced","theme":"light","overlays":false,"clipCount":197}
+CAPTURED exposure-1-0-agx {"exposure":1,"toneMapping":"agx","tier":"balanced","theme":"light","overlays":false,"clipCount":197}
+CAPTURED base-cinematic {"exposure":1,"toneMapping":"aces","tier":"cinematic","theme":"light","overlays":false,"clipCount":197}
+CAPTURED base-high {"exposure":1,"toneMapping":"aces","tier":"high","theme":"light","overlays":false,"clipCount":197}
+CAPTURED base-balanced {"exposure":1,"toneMapping":"aces","tier":"balanced","theme":"light","overlays":false,"clipCount":197}
+CAPTURED base-efficient {"exposure":1,"toneMapping":"aces","tier":"efficient","theme":"light","overlays":false,"clipCount":197}
+CAPTURED base-minimal {"exposure":1,"toneMapping":"aces","tier":"minimal","theme":"light","overlays":false,"clipCount":197}
+DONE 11 cases errors 78

@@ -331,7 +331,12 @@ export function createTeacherAnimationController(
     if (lane === 'body' && performanceProfile?.ambientIdleAnimation === false) return;
     if (lane === 'face') {
       activeFaceRole = null;
-      if (!performanceProfile?.faceAnimationRoles.includes('idle')) return;
+      // Reduced motion suppresses the ambient facial idle as well as body sway,
+      // while role-specific teaching expressions remain available.
+      if (
+        performanceProfile?.ambientIdleAnimation === false
+        || !performanceProfile?.faceAnimationRoles.includes('idle')
+      ) return;
     }
     if (idle && !disposed) {
       playClip(idle, lane, true);
@@ -450,7 +455,18 @@ export function createTeacherAnimationController(
     setPerformanceProfile: (profile) => {
       const wasAmbientIdleEnabled = performanceProfile?.ambientIdleAnimation ?? true;
       performanceProfile = profile;
-      if (!profile.ambientIdleAnimation) clearAmbientPresenceTimer();
+      if (!profile.ambientIdleAnimation) {
+        clearAmbientPresenceTimer();
+        if (active.body && TEACHER_ROLE_CANDIDATES.idle.body.includes(active.body.name)) {
+          viewer.detachAnimation(active.body.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
+          active.body = null;
+        }
+        if (active.face && activeFaceRole === 'idle') {
+          viewer.detachAnimation(active.face.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
+          active.face = null;
+          activeFaceRole = null;
+        }
+      }
       if (!wasAmbientIdleEnabled && profile.ambientIdleAnimation && !active.body) {
         playRole('idle', true);
       } else if (
@@ -459,10 +475,6 @@ export function createTeacherAnimationController(
         && TEACHER_ROLE_CANDIDATES.idle.body.includes(active.body.name)
       ) {
         scheduleAmbientPresence();
-      }
-      if (active.body && !profile.ambientIdleAnimation && TEACHER_ROLE_CANDIDATES.idle.body.includes(active.body.name)) {
-        viewer.detachAnimation(active.body.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
-        active.body = null;
       }
       if (active.face && activeFaceRole && !profile.faceAnimationRoles.includes(activeFaceRole)) {
         viewer.detachAnimation(active.face.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });

@@ -1,0 +1,90 @@
+{
+  "production_glb": "/home/kali/Nerdlyy/web/frontend/public/generated/room-v3.glb",
+  "production_glb_bytes": 9844388,
+  "production_glb_sha256": "9c28c375d4bbff8af4728e290aa0d3ad7fd5b032a47138db56a02b5782ebf203",
+  "canonical_blend": "/home/kali/Nerdlyy/assets/3d/room/room.blend",
+  "canonical_blend_bytes": 42406499,
+  "canonical_blend_sha256": "bf590d2c7f78d11751c0e0534213bf940676eb1b8a12cf4d8bc8ebe4e9061da0",
+  "blend_files_at_room_root": [
+    "room.blend"
+  ],
+  "rollback_glb": "/home/kali/Nerdlyy/backups/room/pre-bake-2026-12-04/room-v3-before-bake.glb",
+  "rollback_glb_sha256": "0a02ca8e4941b33b0ed9a6b37907c87d5fcaaca4e6b478bb1c1ab7908eabfa9d",
+  "production_glb_http_statuses": [
+    {
+      "url": "http://127.0.0.1:8139/dev/classroom-color-review/room-render-test-baked.html?tier=balanced&exposure=0.8&env=/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr&src=/web/frontend/public/generated/room-v3.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/generated/teacher-room-v2.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/generated/room-v3.glb",
+      "status": 200
+    }
+  ],
+  "browser_errors": {
+    "console": [],
+    "page": [],
+    "failed_requests": []
+  },
+  "five_tiers": [
+    {
+      "tier": "cinematic",
+      "render_scale": 1,
+      "shadow": 0.36
+    },
+    {
+      "tier": "high",
+      "render_scale": 0.79,
+      "shadow": 0.29
+    },
+    {
+      "tier": "balanced",
+      "render_scale": 0.62,
+      "shadow": 0.21
+    },
+    {
+      "tier": "efficient",
+      "render_scale": 0.5,
+      "shadow": 0.07
+    },
+    {
+      "tier": "minimal",
+      "render_scale": 0.31,
+      "shadow": 0
+    }
+  ],
+  "five_tier_palette_consistent": true,
+  "teacher_clips": 197,
+  "baked_materials": 42,
+  "all_pbr_maps_present": true,
+  "typecheck_exit": 0,
+  "eslint_exit": 0,
+  "accent_and_roughness_runtime_checks": {
+    "orange_baked_factor": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "teal_baked_factor": [
+      0.4611575914944866,
+      0.6390619209676798,
+      0.9907595117069797,
+      1
+    ],
+    "teal_texture_present": true,
+    "orange_texture_present": true,
+    "aluminium_baked_roughness_factor": 1,
+    "aluminium_roughness_map_present": true
+  },
+  "browser_validated_against": "web/frontend/public/generated/room-v3.glb",
+  "modelviewer_typescript_exit": 0,
+  "modelviewer_eslint_exit": 0
+}

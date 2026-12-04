@@ -1,0 +1,1265 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  ArrowUp,
+  ArrowUpRight,
+  AudioLines,
+  BookOpen,
+  FlaskConical,
+  Sparkles,
+  ChevronLeft,
+  ChevronRight,
+  Focus,
+  GripHorizontal,
+  LoaderCircle,
+  Maximize2,
+  Mic,
+  MicOff,
+  Monitor,
+  Type,
+  User,
+  ZoomIn,
+  ZoomOut,
+  Square,
+  Settings2,
+  type LucideIcon,
+} from 'lucide-react';
+import type { BrainResponse, LessonVisual } from '@nerdlyy/brain';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { studioAssets, uiAssets } from '../../assets/assetRegistry';
+import { playSfx } from '../../lib/audio/sfx';
+import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
+import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
+import { TeachingBoardCanvas } from './TeachingBoardCanvas';
+import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
+import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
+import { clearClassroomActiveQualityTier, getClassroomBoardRevealPreference, getClassroomQualityPreference, getClassroomReducedMotionPreference, setClassroomActiveQualityTier } from './classroomPreferences';
+import {
+  createClassroomPerformanceProfile,
+  detectClassroomHardware,
+  tierAt,
+  tierIndex,
+  type ClassroomPerformanceProfile,
+} from './classroomPerformance';
+import { recordStudyEvent } from '../progress/studyProgress';
+import { getPresentationFallbackForFailure } from './presentation-fallback';
+import styles from './ImmersiveRoom.module.css';
+
+type Session = { sessionId: string };
+type RoomEvent = { event: string; data: unknown };
+type RoomMode = 'text' | 'voice' | 'text-to-voice';
+type PovId = 'front' | 'close' | 'wide' | 'left' | 'right' | 'cinematic' | 'teacher';
+type LearningRecommendation = { id: string; kind: 'lab' | 'topic'; label: string; title: string; description: string; href: string };
+
+type ModeOption = {
+  id: RoomMode;
+  label: string;
+  hint: string;
+  io: string;
+  icon: LucideIcon;
+};
+
+type PovPreset = {
+  id: PovId;
+  label: string;
+  hint: string;
+  theta: number;
+  phi: number;
+  zoom: number;
+  fov: string;
+  icon: LucideIcon;
+};
+
+const MODES: ModeOption[] = [
+  { id: 'text', label: 'Text', hint: 'Type & read', io: 'Text in · Text out', icon: Type },
+  { id: 'voice', label: 'Live voice', hint: 'Talk naturally', io: 'Live audio · Interrupt anytime', icon: Mic },
+  { id: 'text-to-voice', label: 'Text to voice', hint: 'Type & listen', io: 'Text in · Text + voice out', icon: AudioLines },
+];
+
+const ROOM_TARGET = '1.45m 2.55m -5m';
+const ROOM_CAMERA_TARGET = { x: 1.45, y: 2.55, z: -5 };
+const BOARD_CENTER = { x: 0, y: 2.595, z: -6.01 };
+const BOARD_WIDTH_METERS = 8.208;
+
+const ZOOM_MIN_RADIUS = 5.2;
+const ZOOM_MAX_RADIUS = 12.2;
+const ZOOM_SLIDER_MAX = 150;
+
+function zoomToRadius(zoom: number) {
+  const normalizedZoom = Math.min(ZOOM_SLIDER_MAX, Math.max(0, zoom)) / ZOOM_SLIDER_MAX;
+  return ZOOM_MAX_RADIUS - normalizedZoom * (ZOOM_MAX_RADIUS - ZOOM_MIN_RADIUS);
+}
+
+const POV_PRESETS: PovPreset[] = [
+  { id: 'front', label: 'Front', hint: 'Teacher and the board', theta: 0, phi: 84, zoom: 75, fov: '55deg', icon: User },
+  { id: 'close', label: 'Close', hint: 'Closer to Teacher', theta: 0, phi: 83, zoom: 125, fov: '52deg', icon: Focus },
+  { id: 'wide', label: 'Wide', hint: 'The whole studio', theta: 0, phi: 86, zoom: 25, fov: '58deg', icon: Maximize2 },
+  { id: 'left', label: 'Left', hint: 'From the left side', theta: -7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronLeft },
+  { id: 'right', label: 'Right', hint: 'From the right side', theta: 7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronRight },
+  { id: 'cinematic', label: 'Cinema', hint: 'Compressed cinematic framing', theta: -5, phi: 79, zoom: 100, fov: '42deg', icon: Focus },
+  { id: 'teacher', label: 'Teacher', hint: 'Portrait framing of Teacher', theta: 4, phi: 82, zoom: 125, fov: '38deg', icon: User },
+];
+
+function parseEvent(frame: string): RoomEvent | null {
+  let event = 'message';
+  const data: string[] = [];
+  for (const line of frame.split(/\r?\n/u)) {
+    if (line.startsWith('event:')) event = line.slice(6).trim();
+    else if (line.startsWith('data:')) data.push(line.slice(5).trim());
+  }
+  if (!data.length) return null;
+  try { return { event, data: JSON.parse(data.join('\n')) as unknown }; } catch { return null; }
+}
+
+export function ImmersiveRoom() {
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState('');
+  const [streamText, setStreamText] = useState('');
+  const [visuals, setVisuals] = useState<LessonVisual[]>([]);
+  const [recommendations, setRecommendations] = useState<LearningRecommendation[]>([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [mode, setMode] = useState<RoomMode>('text');
+  const defaultPovId = useSyncExternalStore(subscribeUserPreferences, getRoomDefaultPovPreference, () => 'front');
+  const [povOverride, setPovOverride] = useState<PovId | null>(null);
+  const [zoomOverride, setZoomOverride] = useState<number | null>(null);
+  const povId = povOverride ?? defaultPovId;
+  const zoom = zoomOverride ?? POV_PRESETS.find((preset) => preset.id === povId)?.zoom ?? POV_PRESETS[0].zoom;
+  const setPovId = (value: PovId) => setPovOverride(value);
+  const setZoom = (value: number) => setZoomOverride(value);
+  const [speaking, setSpeaking] = useState(false);
+  const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('Teacher is loading');
+  const [voiceNotice, setVoiceNotice] = useState('');
+  const [liveVoiceState, setLiveVoiceState] = useState<LiveVoiceState | 'idle'>('idle');
+  const [teacherTranscript, setTeacherTranscript] = useState('');
+  const [roomSize, setRoomSize] = useState({ width: 0, height: 0 });
+  const [boardPage, setBoardPage] = useState(0);
+  const [boardPageCount, setBoardPageCount] = useState(1);
+  const [hardwareAssessment] = useState(() => detectClassroomHardware());
+  const qualityPreference = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
+  const classroomReducedMotion = useSyncExternalStore(subscribeUserPreferences, getClassroomReducedMotionPreference, () => false);
+  const classroomBoardReveal = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardRevealPreference, () => true);
+  const selectedQuality = qualityPreference === 'auto' ? hardwareAssessment.tier : qualityPreference;
+  const profileKey = [selectedQuality, classroomReducedMotion, classroomBoardReveal].join('|');
+  const basePerformanceProfile = useMemo(() => {
+    const profile = createClassroomPerformanceProfile(selectedQuality, hardwareAssessment);
+    return classroomReducedMotion
+      ? { ...profile, prefersReducedMotion: true, ambientIdleAnimation: false, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY }
+      : !classroomBoardReveal
+        ? { ...profile, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY }
+        : profile;
+  }, [selectedQuality, hardwareAssessment, classroomReducedMotion, classroomBoardReveal]);
+  const [adaptiveProfileState, setAdaptiveProfileState] = useState<{
+    key: string;
+    profile: ClassroomPerformanceProfile;
+  } | null>(null);
+  const performanceProfile = adaptiveProfileState?.key === profileKey
+    ? adaptiveProfileState.profile
+    : basePerformanceProfile;
+  const setPerformanceProfile = useCallback((profile: ClassroomPerformanceProfile) => {
+    setAdaptiveProfileState({ key: profileKey, profile });
+  }, [profileKey]);
+  const [classroomReady, setClassroomReady] = useState(false);
+  const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
+
+  const roomElement = useRef<HTMLDivElement>(null);
+  const lessonElement = useRef<HTMLElement>(null);
+  const lessonDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
+  const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
+  const pendingStreamTextRef = useRef('');
+  const streamFlushTimerRef = useRef<number | null>(null);
+  const performanceProfileRef = useRef(performanceProfile);
+  const sessionIdRef = useRef('');
+  const questionRef = useRef('');
+  const busyRef = useRef(false);
+  const modeRef = useRef<RoomMode>('text');
+  const liveVoiceRef = useRef<ClassroomLiveVoice | null>(null);
+  const speechTokenRef = useRef(0);
+  const lessonAbortRef = useRef<AbortController | null>(null);
+  const lessonTokenRef = useRef(0);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('nerdlyy-classroom-lesson-position');
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as { x?: unknown; y?: unknown };
+      if (typeof parsed.x === 'number' && Number.isFinite(parsed.x) && typeof parsed.y === 'number' && Number.isFinite(parsed.y)) {
+        const panel = lessonElement.current;
+        const width = panel?.offsetWidth ?? 420;
+        const height = panel?.offsetHeight ?? 220;
+        setLessonPosition({
+          x: Math.max(8, Math.min(parsed.x, window.innerWidth - width - 8)),
+          y: Math.max(8, Math.min(parsed.y, window.innerHeight - height - 8)),
+        });
+      }
+    } catch {
+      // Ignore unavailable storage or an invalid saved position.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!lessonPosition) return;
+    try {
+      window.localStorage.setItem('nerdlyy-classroom-lesson-position', JSON.stringify(lessonPosition));
+    } catch {
+      // Position remains movable for this session when storage is unavailable.
+    }
+  }, [lessonPosition]);
+
+  useEffect(() => {
+    const clampPosition = () => {
+      setLessonPosition((current) => {
+        if (!current) return current;
+        const panel = lessonElement.current;
+        const width = panel?.offsetWidth ?? 420;
+        const height = panel?.offsetHeight ?? 220;
+        return {
+          x: Math.max(8, Math.min(current.x, window.innerWidth - width - 8)),
+          y: Math.max(8, Math.min(current.y, window.innerHeight - height - 8)),
+        };
+      });
+    };
+    window.addEventListener('resize', clampPosition);
+    return () => window.removeEventListener('resize', clampPosition);
+  }, []);
+
+  const handleLessonDragStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const panel = lessonElement.current;
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    lessonDragRef.current = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setLessonPosition({ x: rect.left, y: rect.top });
+    event.preventDefault();
+  };
+
+  const handleLessonDragMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = lessonDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const panel = lessonElement.current;
+    const width = panel?.offsetWidth ?? 420;
+    const height = panel?.offsetHeight ?? 220;
+    setLessonPosition({
+      x: Math.max(8, Math.min(event.clientX - drag.offsetX, window.innerWidth - width - 8)),
+      y: Math.max(8, Math.min(event.clientY - drag.offsetY, window.innerHeight - height - 8)),
+    });
+  };
+
+  const handleLessonDragEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (lessonDragRef.current?.pointerId !== event.pointerId) return;
+    lessonDragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+
+  useEffect(() => {
+    const element = roomElement.current;
+    if (!element) return;
+
+    const measure = () => setRoomSize({
+      width: element.clientWidth,
+      height: element.clientHeight,
+    });
+    measure();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
+    teacherAnimationControllerRef.current?.dispose();
+    const controller = createTeacherAnimationController(
+      viewer,
+      setTeacherAnimationStatus,
+      performanceProfileRef.current,
+    );
+    teacherAnimationControllerRef.current = controller;
+    setClassroomReady(true);
+    // Greet the learner once, then the one-shot finished event returns the body to
+    // its idle loop while the independent face idle loop continues.
+    controller.playGreeting();
+  }, []);
+
+  useEffect(() => () => {
+    teacherAnimationControllerRef.current?.dispose();
+    teacherAnimationControllerRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    performanceProfileRef.current = performanceProfile;
+    teacherAnimationControllerRef.current?.setPerformanceProfile(performanceProfile);
+    roomElement.current?.setAttribute('data-performance-tier', performanceProfile.tier);
+    setClassroomActiveQualityTier(performanceProfile.tier);
+  }, [performanceProfile]);
+
+  useEffect(() => () => {
+    clearClassroomActiveQualityTier();
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'development') return;
+    console.info('[nerdlyy.tech Classroom] Device capability assessment', {
+      tier: performanceProfile.tier,
+      score: performanceProfile.score,
+      logicalCores: hardwareAssessment.signals.logicalCores,
+      deviceMemoryGb: hardwareAssessment.signals.deviceMemoryGb,
+      renderer: hardwareAssessment.signals.renderer,
+      webgl2: hardwareAssessment.signals.webgl2,
+      acceleratedWebgl: hardwareAssessment.signals.acceleratedWebgl,
+      devicePixelRatio: hardwareAssessment.signals.devicePixelRatio,
+      viewportMegapixels: Number((hardwareAssessment.signals.viewportPixels / 1_000_000).toFixed(2)),
+      maxTextureSize: hardwareAssessment.signals.maxTextureSize,
+      networkConstrained: performanceProfile.networkConstrained,
+      minimumRenderScale: performanceProfile.minimumRenderScale,
+    });
+  }, [hardwareAssessment, performanceProfile, performanceProfile.tier]);
+
+  // Hardware hints choose the starting quality. Runtime adaptation waits for
+  // cold-start work to finish, distinguishes main-thread long tasks from likely
+  // GPU pressure, and uses hysteresis in both directions.
+  useEffect(() => {
+    if (!classroomReady) return;
+
+    let animationFrame = 0;
+    let lastFrameAt = 0;
+    let windowStartedAt = 0;
+    let frameDurations: number[] = [];
+    let longTaskMilliseconds = 0;
+    let boardWorkMilliseconds = 0;
+    let lastBoardFrameAt = 0;
+    let slowGpuWindows = 0;
+    let slowCpuWindows = 0;
+    let healthyCpuWindows = 0;
+    let cpuBudgetLevel = 0;
+    const monitorStartedAt = performance.now();
+    const warmupDurationMs = 7_000;
+    let activeTierIndex = tierIndex(selectedQuality);
+
+    let longTaskObserver: PerformanceObserver | null = null;
+    if (typeof PerformanceObserver !== 'undefined') {
+      try {
+        const supported = PerformanceObserver.supportedEntryTypes;
+        if (supported.includes('longtask')) {
+          longTaskObserver = new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              if (entry.startTime >= windowStartedAt) longTaskMilliseconds += entry.duration;
+            }
+          });
+          longTaskObserver.observe({ type: 'longtask', buffered: false });
+        }
+      } catch {
+        longTaskObserver = null;
+      }
+    }
+
+    const applyProfile = (tierIndexValue: number, budgetLevel: number) => {
+      const tier = tierAt(tierIndexValue);
+      const detectedProfile = createClassroomPerformanceProfile(tier, hardwareAssessment);
+      const baseProfile = classroomReducedMotion
+        ? { ...detectedProfile, prefersReducedMotion: true, ambientIdleAnimation: false, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY }
+        : !classroomBoardReveal ? { ...detectedProfile, boardRevealGraphemesPerSecond: Number.POSITIVE_INFINITY } : detectedProfile;
+      const nextProfile = budgetLevel > 0
+        ? {
+            ...baseProfile,
+            boardPublishIntervalMs: Math.min(100, baseProfile.boardPublishIntervalMs + budgetLevel * 16),
+            boardLayoutIntervalMs: Math.min(900, baseProfile.boardLayoutIntervalMs + budgetLevel * 120),
+          }
+        : baseProfile;
+      setPerformanceProfile(nextProfile);
+      return nextProfile;
+    };
+
+    const sample = (now: number) => {
+      if (document.visibilityState !== 'visible') {
+        lastFrameAt = 0;
+        windowStartedAt = now;
+        frameDurations = [];
+        longTaskMilliseconds = 0;
+        boardWorkMilliseconds = 0;
+        lastBoardFrameAt = 0;
+        animationFrame = requestAnimationFrame(sample);
+        return;
+      }
+
+      // GLB upload, HDR conversion and initial shader compilation are not steady-state performance.
+      if (now - monitorStartedAt < warmupDurationMs) {
+        lastFrameAt = now;
+        windowStartedAt = now;
+        frameDurations = [];
+        longTaskMilliseconds = 0;
+        boardWorkMilliseconds = 0;
+        lastBoardFrameAt = 0;
+        animationFrame = requestAnimationFrame(sample);
+        return;
+      }
+
+      if (lastFrameAt > 0) frameDurations.push(now - lastFrameAt);
+      lastFrameAt = now;
+      if (!windowStartedAt || windowStartedAt < monitorStartedAt + warmupDurationMs) {
+        windowStartedAt = now;
+      }
+
+      const room = roomElement.current;
+      const boardFrameAt = Number(room?.dataset.boardFrameAt ?? 0);
+      if (boardFrameAt > lastBoardFrameAt && boardFrameAt >= windowStartedAt) {
+        boardWorkMilliseconds += Number(room?.dataset.boardFrameMs ?? 0);
+        lastBoardFrameAt = boardFrameAt;
+      }
+
+      const sampleWindowMs = now - windowStartedAt;
+      if (sampleWindowMs >= 3_000 && frameDurations.length >= 30) {
+        const sorted = [...frameDurations].sort((a, b) => a - b);
+        const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? 0;
+        const slowFrameRatio = frameDurations.filter((duration) => duration > 38).length / frameDurations.length;
+        const longTaskRatio = Math.min(1, longTaskMilliseconds / sampleWindowMs);
+        const boardWorkRatio = Math.min(1, boardWorkMilliseconds / sampleWindowMs);
+        const cpuBound = longTaskRatio >= 0.12 || boardWorkRatio >= 0.12;
+        const gpuBound = room?.querySelector('model-viewer')?.getAttribute('data-gpu-pressure') === 'true';
+        const healthyFrames = p95 < 24 && slowFrameRatio < 0.08;
+
+        if (cpuBound) {
+          slowCpuWindows += 1;
+          healthyCpuWindows = 0;
+          // Main-thread long tasks indicate CPU contention. Lower the board's
+          // repagination and texture-upload cadence first; don't blur the 3D scene
+          // to compensate for a JavaScript/Canvas bottleneck.
+          if (slowCpuWindows >= 2 && cpuBudgetLevel < 3) {
+            cpuBudgetLevel += 1;
+            slowCpuWindows = 0;
+            const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
+            if (process.env.NODE_ENV === 'development') {
+              console.info('[nerdlyy.tech Classroom] Reduced board workload for main-thread contention', {
+                tier: nextProfile.tier,
+                longTaskRatio: Number(longTaskRatio.toFixed(2)),
+                boardWorkRatio: Number(boardWorkRatio.toFixed(2)),
+                boardPublishIntervalMs: nextProfile.boardPublishIntervalMs,
+                boardLayoutIntervalMs: nextProfile.boardLayoutIntervalMs,
+              });
+            }
+          }
+        } else {
+          slowCpuWindows = 0;
+          if (healthyFrames) healthyCpuWindows += 1;
+          else healthyCpuWindows = 0;
+
+          if (healthyCpuWindows >= 3 && cpuBudgetLevel > 0) {
+            cpuBudgetLevel -= 1;
+            healthyCpuWindows = 0;
+            const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
+            if (process.env.NODE_ENV === 'development') {
+              console.info('[nerdlyy.tech Classroom] Restored board update cadence', {
+                boardPublishIntervalMs: nextProfile.boardPublishIntervalMs,
+                boardLayoutIntervalMs: nextProfile.boardLayoutIntervalMs,
+              });
+            }
+          }
+        }
+
+        // Only model-viewer's own GPU-throttling event can lower 3D quality.
+        // Page rAF gaps alone are not sufficient evidence: they can be caused by JavaScript or canvas work.
+        if (!cpuBound && gpuBound) {
+          slowGpuWindows += 1;
+        } else {
+          slowGpuWindows = Math.max(0, slowGpuWindows - 1);
+        }
+
+        // Runtime quality only moves downward during a session. Automatic
+        // upshifts used to oscillate the renderer under marginal GPU load,
+        // causing repeated shader/texture work and visible instability.
+        if (qualityPreference === 'auto' && slowGpuWindows >= 3 && activeTierIndex < 4) {
+          activeTierIndex += 1;
+          slowGpuWindows = 0;
+          const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
+          if (process.env.NODE_ENV === 'development') {
+            console.info('[nerdlyy.tech Classroom] Reduced 3D workload after sustained render pressure', {
+              tier: nextProfile.tier,
+              p95FrameMs: Number(p95.toFixed(1)),
+              slowFrameRatio: Number(slowFrameRatio.toFixed(2)),
+              longTaskRatio: Number(longTaskRatio.toFixed(2)),
+              boardWorkRatio: Number(boardWorkRatio.toFixed(2)),
+            });
+          }
+        }
+
+        frameDurations = [];
+        longTaskMilliseconds = 0;
+        boardWorkMilliseconds = 0;
+        windowStartedAt = now;
+      }
+
+      animationFrame = requestAnimationFrame(sample);
+    };
+
+    animationFrame = requestAnimationFrame(sample);
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      longTaskObserver?.disconnect();
+    };
+  }, [classroomReady, hardwareAssessment, selectedQuality, qualityPreference, classroomReducedMotion, classroomBoardReveal, setPerformanceProfile]);
+
+  const stopSpeaking = () => {
+    speechTokenRef.current += 1;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+    if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
+  };
+
+  const speak = (text: string) => {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      // Keep Teacher animated even where browser speech synthesis is unavailable.
+      teacherAnimationControllerRef.current?.playExplaining();
+      return;
+    }
+    const token = speechTokenRef.current + 1;
+    speechTokenRef.current = token;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = navigator.language || 'en-US';
+    utterance.rate = 0.98;
+    utterance.onstart = () => {
+      if (speechTokenRef.current !== token) return;
+      // Start the body/face speaking lanes on the browser's actual audio start,
+      // rather than when the utterance is merely queued.
+      teacherAnimationControllerRef.current?.playSpeaking();
+      setSpeaking(true);
+    };
+    utterance.onend = () => {
+      if (speechTokenRef.current !== token) return;
+      setSpeaking(false);
+      teacherAnimationControllerRef.current?.playIdle();
+    };
+    utterance.onerror = () => {
+      if (speechTokenRef.current !== token) return;
+      setSpeaking(false);
+      teacherAnimationControllerRef.current?.playIdle();
+    };
+    setSpeaking(false);
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setSpeaking(false);
+      teacherAnimationControllerRef.current?.playIdle();
+    }
+  };
+
+  const updateQuestion = (value: string) => {
+    questionRef.current = value;
+    setQuestion(value);
+  };
+
+  const clearQueuedStreamText = () => {
+    if (streamFlushTimerRef.current !== null) {
+      window.clearTimeout(streamFlushTimerRef.current);
+      streamFlushTimerRef.current = null;
+    }
+    pendingStreamTextRef.current = '';
+  };
+
+  const handleBoardPageCountChange = useCallback((pageCount: number) => {
+    const safeCount = Math.max(1, pageCount);
+    setBoardPageCount(safeCount);
+    // Keep the learner on the page they are reading. New pages are available
+    // through the explicit Next control; streaming must never steal the page.
+    setBoardPage((current) => Math.min(current, safeCount - 1));
+  }, []);
+
+  const changeBoardPage = (nextPage: number) => {
+    setBoardPage(Math.min(Math.max(0, nextPage), boardPageCount - 1));
+  };
+
+  const resizeComposer = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  };
+
+  const askTeacher = async (message: string, options: { liveVoice?: boolean } = {}) => {
+    const prompt = message.trim();
+    const liveTurn = options.liveVoice === true;
+    if (!prompt) return;
+
+    // Cancel any in-flight lesson so rapid submits cannot interleave state.
+    lessonAbortRef.current?.abort();
+    clearQueuedStreamText();
+    const abort = new AbortController();
+    lessonAbortRef.current = abort;
+    const token = lessonTokenRef.current + 1;
+    lessonTokenRef.current = token;
+
+    busyRef.current = true;
+    setBusy(true);
+    updateQuestion('');
+    setError('');
+    setVoiceNotice('');
+    setAnswer('');
+    setStreamText('');
+    setVisuals([]);
+    setRecommendations([]);
+    setRecommendationsLoading(false);
+    setBoardPage(0);
+    setBoardPageCount(1);
+    if (!liveTurn) stopSpeaking();
+    teacherAnimationControllerRef.current?.playThinking();
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
+
+    const isCurrent = () => lessonTokenRef.current === token && !abort.signal.aborted;
+    let boardWritingStarted = false;
+    const queueStreamDelta = (delta: string) => {
+      pendingStreamTextRef.current += delta;
+      if (streamFlushTimerRef.current !== null) return;
+      streamFlushTimerRef.current = window.setTimeout(() => {
+        streamFlushTimerRef.current = null;
+        const queued = pendingStreamTextRef.current;
+        pendingStreamTextRef.current = '';
+        if (queued && isCurrent()) setStreamText((current) => current + queued);
+      }, 32);
+    };
+    const flushQueuedStreamDelta = () => {
+      if (streamFlushTimerRef.current !== null) {
+        window.clearTimeout(streamFlushTimerRef.current);
+        streamFlushTimerRef.current = null;
+      }
+      const queued = pendingStreamTextRef.current;
+      pendingStreamTextRef.current = '';
+      if (queued && isCurrent()) setStreamText((current) => current + queued);
+    };
+
+    let lessonRequestStarted = false;
+
+    try {
+      let activeSession = sessionIdRef.current;
+      if (!activeSession) {
+        const sessionsResponse = await fetch('/api/sessions', { cache: 'no-store', signal: abort.signal });
+        const sessionsBody = await sessionsResponse.json() as { sessions?: Array<{ session_id: string; status: string }>; error?: string };
+        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson.');
+        activeSession = sessionsBody.sessions?.find((item) => item.status === 'active')?.session_id ?? '';
+        if (!activeSession) {
+          const created = await fetch('/api/sessions', { method: 'POST', signal: abort.signal });
+          const createdBody = await created.json() as { session?: Session; error?: string };
+          if (!created.ok || !createdBody.session) throw new Error(createdBody.error || 'A lesson could not be started.');
+          activeSession = createdBody.session.sessionId;
+        }
+        if (!isCurrent()) return;
+        sessionIdRef.current = activeSession;
+      }
+
+      lessonRequestStarted = true;
+      const response = await fetch('/api/lesson', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        body: JSON.stringify({
+          version: '1',
+          requestId: `req_${crypto.randomUUID()}`,
+          turnId: `turn_${crypto.randomUUID()}`,
+          sessionId: activeSession,
+          message: prompt,
+          locale: navigator.language,
+        }),
+        signal: abort.signal,
+      });
+      if (!response.ok || !response.body) {
+        const body = await response.json().catch(() => ({})) as { error?: string; code?: string };
+        const requestError = new Error(body.error || 'Teacher could not answer right now.') as Error & { code?: string; status?: number };
+        requestError.code = typeof body.code === 'string' ? body.code : undefined;
+        requestError.status = response.status;
+        throw requestError;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let completed: BrainResponse | null = null;
+      let streamError: string | null = null;
+      let streamErrorCode: string | undefined;
+
+      const handleFrame = (frame: string) => {
+        const parsed = parseEvent(frame);
+        if (!parsed || typeof parsed.data !== 'object' || parsed.data === null) return;
+        if (parsed.event === 'content.text.delta') {
+          const delta = (parsed.data as { data?: { text?: string } }).data?.text;
+          if (delta && isCurrent()) {
+            if (!boardWritingStarted) {
+              boardWritingStarted = true;
+              teacherAnimationControllerRef.current?.playWriteBoard();
+            }
+            queueStreamDelta(delta);
+          }
+        } else if (parsed.event === 'content.text.reset') {
+          if (isCurrent()) {
+            clearQueuedStreamText();
+            setStreamText('');
+          }
+        } else if (parsed.event === 'lesson.completed') {
+          completed = parsed.data as BrainResponse;
+        } else if (parsed.event === 'lesson.error') {
+          const failure = parsed.data as { message?: string; code?: string };
+          streamError = failure.message || 'Teacher could not finish the lesson.';
+          streamErrorCode = typeof failure.code === 'string' ? failure.code : undefined;
+        }
+      };
+      const throwStreamError = () => {
+        if (!streamError) return;
+        const streamFailure = new Error(streamError) as Error & { code?: string };
+        streamFailure.code = streamErrorCode;
+        throw streamFailure;
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const frames = buffer.split(/\r?\n\r?\n/u);
+        buffer = frames.pop() ?? '';
+        for (const frame of frames) handleFrame(frame);
+        throwStreamError();
+        if (done) break;
+      }
+      if (buffer.trim()) handleFrame(buffer);
+      throwStreamError();
+      if (!isCurrent()) return;
+      flushQueuedStreamDelta();
+      // The stream callback assigns this value asynchronously; the cast preserves
+      // the runtime guard while avoiding TypeScript's closure-mutation false negative.
+      const completedResponse = completed as BrainResponse | null;
+      if (!completedResponse) throw new Error('The lesson ended before Teacher completed the explanation.');
+
+      const responseText: unknown = completedResponse.response?.text;
+      const finalText = typeof responseText === 'string' ? responseText : '';
+      if (!finalText.trim()) {
+        const invalidAnswer = new Error('Teacher returned an empty or invalid explanation.') as Error & { code?: string };
+        invalidAnswer.code = 'INVALID_MODEL_OUTPUT';
+        throw invalidAnswer;
+      }
+      // Count only complete, validated live AI answers. Prepared fallback lessons
+      // are not recorded as successful AI asks.
+      recordStudyEvent('ai-ask');
+      const finalVisuals = completedResponse.response?.presentation?.visuals ?? [];
+      setAnswer(finalText);
+      setVisuals(Array.isArray(finalVisuals) ? finalVisuals : []);
+      setRecommendationsLoading(true);
+      void fetch('/api/learning/recommendations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: prompt, explanation: finalText.slice(0, 7000) }),
+        signal: abort.signal,
+      })
+        .then(async (recommendationResponse) => {
+          if (!recommendationResponse.ok) return null;
+          return await recommendationResponse.json() as { recommendations?: LearningRecommendation[] };
+        })
+        .then((body) => {
+          if (!isCurrent() || !body) return;
+          const items = Array.isArray(body.recommendations) ? body.recommendations : [];
+          setRecommendations(items.slice(0, 2));
+        })
+        .catch(() => {
+          // Recommendations are optional; a failed lookup never interrupts the lesson.
+        })
+        .finally(() => {
+          if (isCurrent()) setRecommendationsLoading(false);
+        });
+      // Keep the streamed text as the board's source after completion. If the
+      // authoritative response contains a suffix omitted by the stream, append it
+      // without replacing the already-revealed prefix and restarting the animation.
+      setStreamText((current) => current + (finalText.startsWith(current) ? finalText.slice(current.length) : finalText));
+      if (Array.isArray(finalVisuals) && finalVisuals.length > 0 && modeRef.current === 'text') {
+        teacherAnimationControllerRef.current?.playPointing();
+      } else if (finalText && modeRef.current === 'text-to-voice') {
+        speak(finalText);
+      } else if (finalText && modeRef.current === 'voice' && !liveVoiceRef.current) {
+        // Graceful browser-TTS fallback when a learner types in Voice mode without
+        // starting the live microphone session.
+        speak(finalText);
+      } else if (finalText && modeRef.current === 'text') {
+        teacherAnimationControllerRef.current?.playExplaining();
+      } else if (liveVoiceRef.current) {
+        teacherAnimationControllerRef.current?.playListening();
+      } else {
+        teacherAnimationControllerRef.current?.playIdle();
+      }
+    } catch (reason) {
+      if (abort.signal.aborted || !isCurrent()) return;
+      clearQueuedStreamText();
+
+      const failure = reason instanceof Error
+        ? reason as Error & { code?: string; status?: number }
+        : null;
+      const internalMessage = failure?.message ?? '';
+      if (internalMessage.toLowerCase().includes('abort')) return;
+
+      const fallback = getPresentationFallbackForFailure(
+        prompt,
+        lessonRequestStarted ? 'live-failure' : 'preflight-failure',
+        {
+          code: failure?.code,
+          status: failure?.status,
+          message: internalMessage,
+        },
+      );
+
+      if (fallback) {
+        setError('');
+        setStreamText('');
+        setAnswer(fallback.answer);
+        setVisuals([]);
+        setRecommendations([]);
+        setRecommendationsLoading(false);
+
+        if (modeRef.current === 'text-to-voice' || (modeRef.current === 'voice' && !liveVoiceRef.current)) {
+          speak(fallback.answer);
+        } else if (liveVoiceRef.current) {
+          teacherAnimationControllerRef.current?.playListening();
+        } else {
+          teacherAnimationControllerRef.current?.playWriteBoard();
+        }
+        return;
+      }
+
+      const failureCode = failure?.code;
+      const requiresSignIn = failure?.status === 401
+        || failureCode === 'AUTHENTICATION_REQUIRED'
+        || internalMessage.toLowerCase().includes('sign in');
+      const requiresAuthorization = failure?.status === 403 || failureCode === 'FORBIDDEN';
+      setError(requiresSignIn
+        ? 'Please sign in to continue your lesson.'
+        : requiresAuthorization
+          ? 'This lesson request could not be authorized. Refresh the page and try again.'
+          : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
+      setStreamText('');
+      teacherAnimationControllerRef.current?.playIdle();
+    } finally {
+      if (lessonTokenRef.current === token) {
+        busyRef.current = false;
+        setBusy(false);
+        if (lessonAbortRef.current === abort) lessonAbortRef.current = null;
+      }
+    }
+  };
+
+  const startLiveVoice = async () => {
+    if (liveVoiceRef.current || busyRef.current) return;
+    setVoiceNotice('');
+    setTeacherTranscript('');
+    stopSpeaking();
+    const instance = new ClassroomLiveVoice({
+      onState: (state) => {
+        setLiveVoiceState(state);
+        if (state === 'failed' || state === 'closed') liveVoiceRef.current = null;
+        setSpeaking(state === 'thinking' || state === 'speaking');
+        if (state === 'connecting' || state === 'thinking') teacherAnimationControllerRef.current?.playThinking();
+        else if (state === 'speaking') teacherAnimationControllerRef.current?.playSpeaking();
+        else if (state === 'listening' || state === 'interrupted') teacherAnimationControllerRef.current?.playListening();
+        else if (state === 'closed' || state === 'failed') teacherAnimationControllerRef.current?.playIdle();
+      },
+      onUserTurn: (text) => { void askTeacher(text, { liveVoice: true }); },
+      onTeacherTranscript: setTeacherTranscript,
+      onError: setVoiceNotice,
+    }, answer ? `Previous lesson explanation: ${answer.slice(-4000)}` : 'No lesson has been started yet.');
+    liveVoiceRef.current = instance;
+    try {
+      await instance.start();
+    } catch (reason) {
+      instance.close();
+      if (liveVoiceRef.current === instance) liveVoiceRef.current = null;
+      setLiveVoiceState('failed');
+      setSpeaking(false);
+      setVoiceNotice(reason instanceof Error ? reason.message : 'Live voice could not start. Check microphone permission and try again.');
+      teacherAnimationControllerRef.current?.playIdle();
+    }
+  };
+
+  const stopLiveVoice = () => {
+    liveVoiceRef.current?.close();
+    liveVoiceRef.current = null;
+    setLiveVoiceState('idle');
+    setSpeaking(false);
+    setTeacherTranscript('');
+    setVoiceNotice('');
+    teacherAnimationControllerRef.current?.playIdle();
+  };
+
+  const interruptTeacher = () => {
+    if (liveVoiceRef.current) liveVoiceRef.current.interrupt();
+    else stopSpeaking();
+  };
+
+  const selectMode = (nextMode: RoomMode) => {
+    modeRef.current = nextMode;
+    setMode(nextMode);
+    setVoiceNotice('');
+    if (nextMode !== 'voice') stopLiveVoice();
+    if (nextMode === 'text') stopSpeaking();
+  };
+
+  const handleQuestionChange = (value: string) => {
+    updateQuestion(value);
+    // Defer resize so the controlled value is painted first.
+    requestAnimationFrame(resizeComposer);
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const message = question.trim();
+    if (!message) return;
+    if (modeRef.current === 'voice' && liveVoiceRef.current) {
+      liveVoiceRef.current.sendText(message);
+      void askTeacher(message, { liveVoice: true });
+      return;
+    }
+    void askTeacher(message);
+  };
+
+  const handleComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  };
+
+  useEffect(() => () => {
+    lessonAbortRef.current?.abort();
+    if (streamFlushTimerRef.current !== null) window.clearTimeout(streamFlushTimerRef.current);
+    streamFlushTimerRef.current = null;
+    pendingStreamTextRef.current = '';
+    lessonTokenRef.current += 1;
+    liveVoiceRef.current?.close();
+    liveVoiceRef.current = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }, []);
+
+  const modeOption = MODES.find((item) => item.id === mode) ?? MODES[0];
+  const pov = POV_PRESETS.find((item) => item.id === povId) ?? POV_PRESETS[0];
+  const compactViewport = roomSize.width > 0 && roomSize.width < 720;
+  const roomCameraTarget = compactViewport
+    ? { x: 0.3, y: ROOM_CAMERA_TARGET.y, z: ROOM_CAMERA_TARGET.z }
+    : ROOM_CAMERA_TARGET;
+  const cameraTarget = compactViewport
+    ? `${roomCameraTarget.x}m ${roomCameraTarget.y}m ${roomCameraTarget.z}m`
+    : ROOM_TARGET;
+  const thetaRadians = (pov.theta * Math.PI) / 180;
+  const phiRadians = (pov.phi * Math.PI) / 180;
+  const cameraDirection = {
+    x: Math.sin(phiRadians) * Math.sin(thetaRadians),
+    y: Math.cos(phiRadians),
+    z: Math.sin(phiRadians) * Math.cos(thetaRadians),
+  };
+  const targetToBoardDot =
+    (BOARD_CENTER.x - roomCameraTarget.x) * cameraDirection.x +
+    (BOARD_CENTER.y - roomCameraTarget.y) * cameraDirection.y +
+    (BOARD_CENTER.z - roomCameraTarget.z) * cameraDirection.z;
+  const verticalFovRadians = (Number.parseFloat(pov.fov) * Math.PI) / 180;
+  const boardHorizontalFactor = Math.sqrt(1 - cameraDirection.x ** 2);
+  const targetBoardWidth = Math.max(1, roomSize.width * 0.88);
+  const requiredBoardDepth = roomSize.height > 0
+    ? (roomSize.height * BOARD_WIDTH_METERS * boardHorizontalFactor) /
+      (2 * targetBoardWidth * Math.tan(verticalFovRadians / 2))
+    : 0;
+  const mobileFitRadius = Math.max(
+    ZOOM_MAX_RADIUS,
+    requiredBoardDepth + targetToBoardDot,
+  );
+  const cameraRadius = compactViewport
+    ? mobileFitRadius - (Math.min(ZOOM_SLIDER_MAX, zoom) / ZOOM_SLIDER_MAX) *
+      (mobileFitRadius - ZOOM_MIN_RADIUS)
+    : zoomToRadius(zoom);
+  const cameraOrbit = `${pov.theta}deg ${pov.phi}deg ${cameraRadius.toFixed(2)}m`;
+  const maxCameraRadius = Math.max(ZOOM_MAX_RADIUS, cameraRadius + 0.5);
+  // Keep the model LOD stable for the lifetime of this room session. A runtime
+  // profile downgrade changes renderer budgets immediately; the remembered LOD
+  // is selected on the next visit rather than reloading the entire live classroom.
+  const roomModelSource = studioAssets.roomModel;
+  // Keep the full V2 animation library available on every device tier.
+  // Renderer budgets (DPR/HDR/shadows) adapt independently; the teacher source
+  // does not silently fall back to the older 143-clip character on low settings.
+  const teacherModelSource = studioAssets.teacherRoomModel;
+  const teacherExtraModel = useMemo(() => ({
+    src: teacherModelSource,
+    offset: '4.75 0 -4.25',
+    scale: '1.45 1.45 1.45',
+  }), [teacherModelSource]);
+
+  return (
+    <div ref={roomElement} className={styles.room} data-nerdlyy-room>
+      <ModelViewer
+        className={styles.scene}
+        loading="eager"
+        src={roomModelSource}
+        poster={studioAssets.roomPoster}
+        alt="Teacher, the robot teacher, stands in the nerdlyy.tech teaching studio facing the learner, with the digital board behind the robot."
+        cameraTarget={cameraTarget}
+        cameraOrbit={cameraOrbit}
+        fieldOfView={pov.fov}
+        cameraControls={false}
+        environmentImage="/nerdlyy/studio/nerdlyy-neutral-studio-1k.hdr"
+        exposure={0.8}
+        toneMapping="aces"
+        shadowIntensity={0}
+        shadowSoftness={1}
+        performanceProfile={performanceProfile}
+        classroomColorCorrection
+        staticLighting
+        minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
+        maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}
+        maxFieldOfView="62deg"
+        extraModel={teacherExtraModel}
+        onViewerReady={handleTeacherViewerReady}
+        loadingOverlay={(
+          <div
+            className={styles.studioLoader}
+            role="status"
+            aria-live="polite"
+            aria-label="Loading the nerdlyy.tech classroom"
+          >
+            <img
+              className={styles.loaderLogo}
+              src="/nerdlyy/branding/nerdlyy-logo-monochrome.png"
+              alt="nerdlyy.tech"
+              width={2172}
+              height={724}
+              decoding="async"
+            />
+            <img
+              className={styles.loaderWave}
+              src={uiAssets.animations.pulseBarsWave}
+              alt=""
+              width={76}
+              height={76}
+              decoding="async"
+            />
+            <span className={styles.loaderStatic} aria-hidden="true">
+              <LoaderCircle size={42} />
+            </span>
+            <div className={styles.loaderCopy}>
+              <strong>Preparing your classroom</strong>
+              <span>Loading Teacher and the teaching studio…</span>
+            </div>
+          </div>
+        )}
+        // Not an overlay: this renders the lesson onto the room model's board mesh (see TeachingBoardCanvas).
+        hotspot={(
+          <TeachingBoardCanvas
+            text={streamText || answer}
+            busy={busy}
+            visuals={visuals}
+            performanceProfile={performanceProfile}
+            pageIndex={boardPage}
+            onPageCountChange={handleBoardPageCountChange}
+          />
+        )}
+      />
+      <div className={styles.identity}>
+        <Link href="/" className={styles.backButton}>
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Go back</span>
+        </Link>
+        <Link href="/classroom/settings" target="_blank" rel="noopener noreferrer" className={`${styles.backButton} ${styles.classroomSettingsButton}`} aria-label="Classroom settings (opens in a new tab)" title="Classroom settings · opens in a new tab so your lesson stays active">
+          <Settings2 size={14} aria-hidden="true" />
+          <span>Settings</span>
+        </Link>
+        <span className={styles.srOnly} role="status" aria-live="polite">{teacherAnimationStatus}</span>
+        {busy ? <span className={styles.srOnly} role="status">Teacher is preparing a lesson</span> : null}
+      </div>
+
+      {boardPageCount > 1 ? (
+        <div className={styles.boardPager} role="group" aria-label="Classroom board pages">
+          <IconButton label="Previous board page" tooltip="Previous page" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
+          <span className={styles.boardPageLabel} aria-live="polite">
+            Board <strong>{boardPage + 1}</strong> / {boardPageCount}
+            {busy ? <small>Writing</small> : null}
+          </span>
+          <IconButton label="Next board page" tooltip="Next page" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
+        </div>
+      ) : null}
+
+      <div className={styles.povStack}>
+        <div className={styles.povBar} role="group" aria-label="Camera angle">
+          {POV_PRESETS.map((preset) => {
+            const Icon = preset.icon;
+            const active = preset.id === povId;
+            return (
+              <AstryxButton
+                key={preset.id}
+                label={`${preset.label} view — ${preset.hint}`}
+                variant={active ? 'primary' : 'ghost'}
+                size="sm"
+                className={`${styles.povButton} ${active ? styles.povActive : ''}`}
+                aria-pressed={active}
+                tooltip={`${preset.label} — ${preset.hint}`}
+                onClick={() => {
+                  playSfx('buttonPress', 0.16);
+                  setPovId(preset.id);
+                  setZoom(preset.zoom);
+                }}
+                icon={<Icon size={15} aria-hidden="true" />}
+              >
+                <span>{preset.label}</span>
+              </AstryxButton>
+            );
+          })}
+        </div>
+
+        <div className={styles.zoomBar}>
+          <span className={styles.zoomLabel} aria-hidden="true">Zoom</span>
+          <ZoomOut className={styles.zoomIcon} size={14} aria-hidden="true" />
+          <input
+            className={styles.zoomSlider}
+            type="range"
+            min={0}
+            max={ZOOM_SLIDER_MAX}
+            step={1}
+            value={zoom}
+            aria-label="Camera zoom"
+            aria-valuetext={`${zoom} of ${ZOOM_SLIDER_MAX} zoom level`}
+            style={{ '--zoom-fill': `${(zoom / ZOOM_SLIDER_MAX) * 100}%` } as CSSProperties}
+            onChange={(event) => setZoom(Number(event.target.value))}
+          />
+          <ZoomIn className={styles.zoomIcon} size={14} aria-hidden="true" />
+          <span className={styles.zoomValue} aria-hidden="true">{Math.round((zoom / ZOOM_SLIDER_MAX) * 100)}%</span>
+        </div>
+
+      </div>
+
+      <section
+        ref={lessonElement}
+        className={styles.lesson}
+        aria-label="Ask Teacher"
+        style={lessonPosition ? { left: lessonPosition.x, top: lessonPosition.y, right: 'auto', bottom: 'auto' } : undefined}
+      >
+        <div
+          className={styles.lessonHeader}
+          onPointerDown={handleLessonDragStart}
+          onPointerMove={handleLessonDragMove}
+          onPointerUp={handleLessonDragEnd}
+          onPointerCancel={handleLessonDragEnd}
+          title="Drag to move lesson controls"
+        >
+          <span><GripHorizontal size={13} aria-hidden="true" /> ASK TEACHER</span>
+          <span>
+            {speaking ? (
+              <AstryxButton label="Interrupt Teacher" variant="secondary" size="sm" className={styles.headerVoiceControl} onPointerDown={(event) => event.stopPropagation()} onClick={interruptTeacher} icon={<Square size={12} aria-hidden="true" />}>Interrupt</AstryxButton>
+            ) : liveVoiceState === 'listening' || liveVoiceState === 'interrupted' ? 'Listening' : busy ? 'Preparing' : 'Move'}
+          </span>
+        </div>
+
+        <aside className={styles.mobileNotice} role="note" aria-label="Desktop experience recommended">
+          <Monitor className={styles.mobileNoticeIcon} size={17} aria-hidden="true" />
+          <div>
+            <strong>Desktop recommended</strong>
+            <p>Please use a desktop for the best experience. This classroom is designed for desktop screens, so some visuals or controls may appear misaligned on phones.</p>
+          </div>
+        </aside>
+
+        <div className={styles.modeBar} role="group" aria-label="Classroom mode">
+          {MODES.map((item) => {
+            const Icon = item.icon;
+            const active = item.id === mode;
+            return (
+              <AstryxButton
+                key={item.id}
+                label={item.label}
+                variant={active ? 'primary' : 'ghost'}
+                size="sm"
+                className={`${styles.modeButton} ${active ? styles.modeActive : ''}`}
+                aria-pressed={active}
+                tooltip={`${item.label} — ${item.io}`}
+                onClick={() => selectMode(item.id)}
+                icon={<span className={styles.modeIcon}><Icon size={15} aria-hidden="true" /></span>}
+              >
+                <span className={styles.modeCopy}><strong>{item.label}</strong><small>{item.hint}</small></span>
+              </AstryxButton>
+            );
+          })}
+        </div>
+
+        {error && <div className={styles.error} role="alert">{error}{error.toLowerCase().includes('sign in') && <a href="/signin?next=%2Froom">Sign in</a>}</div>}
+
+        <form className={styles.composer} onSubmit={handleSubmit}>
+          <textarea
+            ref={textareaRef}
+            value={question}
+            onChange={(event) => handleQuestionChange(event.target.value)}
+            onKeyDown={handleComposerKeyDown}
+            placeholder={mode === 'voice' ? 'Speak your question…' : 'Ask Teacher anything…'}
+            maxLength={12000}
+            rows={1}
+            disabled={busy}
+            aria-label="Your question for Teacher"
+            autoComplete="off"
+            spellCheck
+          />
+          <div className={styles.composerActions}>
+            <div className={styles.composerTools}>
+              {mode === 'voice' && (
+                <>
+                  {liveVoiceState === 'idle' || liveVoiceState === 'failed' || liveVoiceState === 'closed' ? (
+                    <AstryxButton label="Start live voice" variant="secondary" size="sm" className={styles.micButton} onClick={() => void startLiveVoice()} isDisabled={busy} icon={<Mic size={15} aria-hidden="true" />}>Start live voice</AstryxButton>
+                  ) : liveVoiceState === 'connecting' ? (
+                    <AstryxButton label="Cancel live voice connection" variant="secondary" size="sm" className={styles.micButton} onClick={stopLiveVoice} icon={<MicOff size={15} aria-hidden="true" />}>Cancel</AstryxButton>
+                  ) : (
+                    <AstryxButton label="End live voice" variant="destructive" size="sm" className={styles.micButton} onClick={stopLiveVoice} icon={<MicOff size={15} aria-hidden="true" />}>End voice</AstryxButton>
+                  )}
+                  {(liveVoiceState === 'thinking' || liveVoiceState === 'speaking') && <AstryxButton label="Interrupt Teacher" variant="secondary" size="sm" className={styles.micButton} onClick={interruptTeacher} icon={<Square size={14} aria-hidden="true" />}>Interrupt</AstryxButton>}
+                  <span className={styles.modeHint} aria-live="polite">{liveVoiceState === 'connecting' ? 'Connecting…' : liveVoiceState === 'thinking' ? 'Teacher is thinking · tap to interrupt' : liveVoiceState === 'speaking' ? 'Teacher is speaking · talk to interrupt' : liveVoiceState === 'listening' || liveVoiceState === 'interrupted' ? 'Listening continuously' : modeOption.io}</span>
+                </>
+              )}
+              {mode !== 'voice' && <span className={styles.modeHint}>{modeOption.io}</span>}
+            </div>
+            <IconButton
+              label="Ask Teacher"
+              icon={busy ? <LoaderCircle size={18} className={styles.spinner} aria-hidden="true" /> : <ArrowUp size={18} aria-hidden="true" />}
+              variant="primary"
+              size="md"
+              type="submit"
+              className={styles.sendButton}
+              isDisabled={busy || !question.trim()}
+            />
+          </div>
+        </form>
+        {(recommendationsLoading || recommendations.length > 0) && (
+          <div className={styles.resourceRecommendations} aria-label="Related learning recommendations">
+            <div className={styles.resourceRecommendationHeading}><Sparkles size={12} aria-hidden="true" /> Explore this concept next</div>
+            {recommendationsLoading && recommendations.length === 0 ? (
+              <span className={styles.resourceRecommendationLoading}>Finding a related lesson or experiment…</span>
+            ) : (
+              <div className={styles.resourceRecommendationList}>
+                {recommendations.map((resource) => (
+                  <Link className={styles.resourceRecommendationLink} href={resource.href} key={resource.id}>
+                    <span className={styles.resourceRecommendationIcon}>
+                      {resource.kind === 'lab' ? <FlaskConical size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
+                    </span>
+                    <span className={styles.resourceRecommendationCopy}>
+                      <small>{resource.label}</small>
+                      <strong>{resource.title}</strong>
+                    </span>
+                    <ArrowUpRight className={styles.resourceRecommendationArrow} size={14} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {voiceNotice && <p className={styles.voiceNotice} role="status">{voiceNotice}</p>}
+        {teacherTranscript && liveVoiceState !== 'idle' && <p className={styles.voiceTranscript} aria-live="polite">Teacher: {teacherTranscript}</p>}
+        <span className={styles.srOnly} role="status" aria-live="polite">{busy ? 'Teacher is preparing the board' : streamText || answer ? 'Teacher has updated the classroom board' : ''}</span>
+      </section>
+    </div>
+  );
+}

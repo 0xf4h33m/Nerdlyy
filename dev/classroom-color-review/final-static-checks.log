@@ -1,0 +1,52 @@
+app/api/paths/[pathId]/assessment/route.ts(60,1230): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1232): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1245): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1256): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1271): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1277): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1292): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1300): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1307): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1312): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1316): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1323): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1339): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1346): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1354): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1360): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1366): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1372): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1386): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1392): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1399): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1404): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1407): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1416): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1425): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1433): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1437): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1441): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1445): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1450): error TS1005: ',' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1455): error TS1005: '(' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1463): error TS1005: ')' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1486): error TS1005: ';' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1504): error TS1005: ';' expected.
+app/api/paths/[pathId]/assessment/route.ts(60,1510): error TS1434: Unexpected keyword or identifier.
+app/api/paths/[pathId]/assessment/route.ts(60,1529): error TS1127: Invalid character.
+app/api/paths/[pathId]/assessment/route.ts(60,1530): error TS1127: Invalid character.
+app/api/paths/[pathId]/assessment/route.ts(60,1531): error TS1127: Invalid character.
+app/api/paths/[pathId]/assessment/route.ts(60,1631): error TS1002: Unterminated string literal.
+app/api/paths/[pathId]/assessment/route.ts(65,5): error TS1109: Expression expected.
+app/api/paths/[pathId]/assessment/route.ts(65,6): error TS1128: Declaration or statement expected.
+
+/home/kali/Nerdlyy/web/frontend/src/components/3d/ModelViewer.tsx
+  51:6  error  'RgbStripMaterial' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/kali/Nerdlyy/web/frontend/src/features/room/ImmersiveRoom.module.css
+  0:0  warning  File ignored because no matching configuration was supplied
+
+✖ 2 problems (1 error, 1 warning)
+
+TSC_EXIT=2
+ESLINT_EXIT=1

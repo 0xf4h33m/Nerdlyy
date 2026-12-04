@@ -1,0 +1,75 @@
+TIER {"tier":"cinematic","state":{"tier":"cinematic","minimumRenderScale":1,"shadowIntensity":0.36,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"toneMapping":"aces","shadowIntensity":0.36,"wallFactor":[0.8696877267489544,0.9205739885137568,0.9517230619995436,1],"wallRoughnessFactor":1,"wallMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"high","state":{"tier":"high","minimumRenderScale":0.79,"shadowIntensity":0.29,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"toneMapping":"aces","shadowIntensity":0.29,"wallFactor":[0.8696877267489544,0.9205739885137568,0.9517230619995436,1],"wallRoughnessFactor":1,"wallMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"balanced","state":{"tier":"balanced","minimumRenderScale":0.62,"shadowIntensity":0.21,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"toneMapping":"aces","shadowIntensity":0.21,"wallFactor":[0.8696877267489544,0.9205739885137568,0.9517230619995436,1],"wallRoughnessFactor":1,"wallMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"efficient","state":{"tier":"efficient","minimumRenderScale":0.5,"shadowIntensity":0.07,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"toneMapping":"aces","shadowIntensity":0.07,"wallFactor":[0.8696877267489544,0.9205739885137568,0.9517230619995436,1],"wallRoughnessFactor":1,"wallMaps":{"base":true,"roughness":true,"normal":true}}
+TIER {"tier":"minimal","state":{"tier":"minimal","minimumRenderScale":0.31,"shadowIntensity":0,"exposure":0.8,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"},"clips":197,"environment":"/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr","exposure":0.8,"toneMapping":"aces","shadowIntensity":0,"wallFactor":[0.8696877267489544,0.9205739885137568,0.9517230619995436,1],"wallRoughnessFactor":1,"wallMaps":{"base":true,"roughness":true,"normal":true}}
+FINAL_VALIDATION {
+  "http": 200,
+  "clips": 197,
+  "bakedMaterials": 42,
+  "missingBakedMaps": [],
+  "paletteApplications": {
+    "MAT_PEARL": 2,
+    "MAT_BOARD_SCREEN": 1,
+    "MAT_WALL_WARM": 3,
+    "MAT_CEILING": 1,
+    "MAT_FLOOR_PORCELAIN": 1,
+    "MAT_WALL_WHITE": 5,
+    "MAT_WALL_SOFTGREY": 2,
+    "MAT_FLOOR_STAGE": 1,
+    "MAT_ROOM_PLANT_ICE": 1,
+    "MAT_ROOM_PLANT_POT": 2,
+    "MAT_ROOM_PLANT_AQUA": 1
+  },
+  "tiers": [
+    {
+      "tier": "cinematic",
+      "minimumRenderScale": 1,
+      "shadow": 0.36
+    },
+    {
+      "tier": "high",
+      "minimumRenderScale": 0.79,
+      "shadow": 0.29
+    },
+    {
+      "tier": "balanced",
+      "minimumRenderScale": 0.62,
+      "shadow": 0.21
+    },
+    {
+      "tier": "efficient",
+      "minimumRenderScale": 0.5,
+      "shadow": 0.07
+    },
+    {
+      "tier": "minimal",
+      "minimumRenderScale": 0.31,
+      "shadow": 0
+    }
+  ],
+  "samePalette": true,
+  "environment": "/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+  "exposure": 0.8,
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8139/dev/classroom-color-review/room-render-test-baked.html?tier=balanced&exposure=0.8&env=/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr&src=/web/frontend/public/generated/room-v3.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/nerdlyy/studio/nerdlyy-web-ibl-52.hdr",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/generated/teacher-room-v2.glb",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8139/web/frontend/public/generated/room-v3.glb",
+      "status": 200
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failed": []
+}

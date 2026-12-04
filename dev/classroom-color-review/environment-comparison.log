@@ -1,0 +1,6 @@
+CAPTURED env-sunrise-1-0 {"exposure":1,"toneMapping":"aces","environment":"/web/frontend/public/nerdlyy/studio/spruit-sunrise-1k.hdr","tier":"balanced","theme":"light","shade":false,"glow":false,"clipCount":197}
+CAPTURED env-neutral-1-0 {"exposure":1,"toneMapping":"aces","environment":"neutral","tier":"balanced","theme":"light","shade":false,"glow":false,"clipCount":197}
+CAPTURED env-neutral-0-95 {"exposure":0.95,"toneMapping":"aces","environment":"neutral","tier":"balanced","theme":"light","shade":false,"glow":false,"clipCount":197}
+CAPTURED env-neutral-1-05 {"exposure":1.05,"toneMapping":"aces","environment":"neutral","tier":"balanced","theme":"light","shade":false,"glow":false,"clipCount":197}
+CAPTURED env-neutral-1-0-agx {"exposure":1,"toneMapping":"agx","environment":"neutral","tier":"balanced","theme":"light","shade":false,"glow":false,"clipCount":197}
+DONE 5 console errors 77 unique ["Mesh is missing primitive index association"]

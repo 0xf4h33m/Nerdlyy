@@ -6,7 +6,16 @@
       "num": 1,
       "name": "Measurements",
       "blurb": "SI units, instruments, uncertainty and the maths of measurement.",
-      "icon": "unit-01"
+      "icon": "unit-01",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "force-motion",
@@ -14,7 +23,16 @@
       "num": 2,
       "name": "Force and Motion",
       "blurb": "Motion, force and momentum — Newton’s laws applied to real situations.",
-      "icon": "unit-02"
+      "icon": "unit-02",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "circular-rotational",
@@ -22,7 +40,18 @@
       "num": 3,
       "name": "Circular and Rotational Motion",
       "blurb": "Circular motion and rotation, from spinning tops to satellites.",
-      "icon": "unit-03"
+      "icon": "unit-03",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "work-energy-power",
@@ -30,7 +59,18 @@
       "num": 4,
       "name": "Work, Energy and Power",
       "blurb": "Work, energy and power — how energy transforms and is conserved.",
-      "icon": "unit-04"
+      "icon": "unit-04",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "solids-fluids",
@@ -38,7 +78,18 @@
       "num": 5,
       "name": "Solids and Fluid Dynamics",
       "blurb": "Elastic solids and flowing fluids: stress, pressure, buoyancy, Bernoulli.",
-      "icon": "unit-05"
+      "icon": "unit-05",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "heat-thermodynamics",
@@ -46,7 +97,16 @@
       "num": 6,
       "name": "Heat and Thermodynamics",
       "blurb": "Temperature, heat, gas laws and the limits of engine efficiency.",
-      "icon": "unit-06"
+      "icon": "unit-06",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "waves-vibrations",
@@ -54,7 +114,18 @@
       "num": 7,
       "name": "Waves and Vibrations",
       "blurb": "Oscillations and waves: superposition, resonance, sound, Doppler.",
-      "icon": "unit-07"
+      "icon": "unit-07",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 4,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "physical-optics-gw",
@@ -62,7 +133,16 @@
       "num": 8,
       "name": "Physical Optics and Gravitational Waves",
       "blurb": "Interference, diffraction and polarization of light — and gravitational waves.",
-      "icon": "unit-08"
+      "icon": "unit-08",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "electrostatics-current",
@@ -70,7 +150,18 @@
       "num": 9,
       "name": "Electrostatics and Current Electricity",
       "blurb": "Charges, fields, potential and the flow of current in circuits.",
-      "icon": "unit-09"
+      "icon": "unit-09",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "electromagnetism",
@@ -78,7 +169,18 @@
       "num": 10,
       "name": "Electromagnetism",
       "blurb": "Magnetic fields and induction — where electricity and magnetism unite.",
-      "icon": "unit-10"
+      "icon": "unit-10",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 3,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "high-priority",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "special-relativity",
@@ -86,7 +188,16 @@
       "num": 11,
       "name": "Special Theory of Relativity",
       "blurb": "Time dilation, length contraction and E = mc² at high speeds.",
-      "icon": "unit-11"
+      "icon": "unit-11",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 1,
+        "shortAnswerQuestions": 1,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "examNote": "The PECTAA ALP lists selected deleted topic sections, examples and/or exercise questions in this chapter. Use the topic-level labels for complete exclusions; a chapter-level Reduced label does not mean the whole chapter is deleted."
     },
     {
       "id": "nuclear-particle",
@@ -94,7 +205,18 @@
       "num": 12,
       "name": "Nuclear and Particle Physics",
       "blurb": "The nucleus: radioactivity, reactions, quarks and the Standard Model.",
-      "icon": "unit-12"
+      "icon": "unit-12",
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examProfile": {
+        "mcqs": 2,
+        "shortAnswerQuestions": 2,
+        "source": "PECTAA Grade 11 Physics pairing scheme, 2026-27 / Annual Examination 2027."
+      },
+      "importance": "important",
+      "importanceNote": "Derived from PECTAA’s published chapter-wise MCQ and short-question allocation; it is not a prediction or guaranteed marks share.",
+      "examNote": "The PECTAA ALP lists selected deletions in Nuclear and Particle Physics, including the plasma section, force theories and the Standard Model. Other chapter topics remain."
     }
   ],
   "topics": {
@@ -139,7 +261,12 @@
         "unit analysis",
         "scalar",
         "vector"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1",
+      "examNote": "The ALP removes the section on physical quantities and their units. The topic is retained in Nerdlyy as additional learning."
     },
     "si-units-prefixes": {
       "id": "si-units-prefixes",
@@ -182,7 +309,12 @@
         "nano",
         "conversion factor",
         "dimensionally safe conversion"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1",
+      "examNote": "The ALP removes the section on SI units. The topic is retained in Nerdlyy as additional learning."
     },
     "scientific-notation": {
       "id": "scientific-notation",
@@ -222,7 +354,11 @@
         "exponent",
         "order of magnitude",
         "calculator entry"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1"
     },
     "estimation-orders": {
       "id": "estimation-orders",
@@ -257,7 +393,11 @@
         "order of magnitude",
         "reasonableness check",
         "sanity check"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1"
     },
     "measurement-instruments": {
       "id": "measurement-instruments",
@@ -299,7 +439,11 @@
         "parallax",
         "measuring cylinder",
         "stopwatch"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1"
     },
     "accuracy-precision-errors": {
       "id": "accuracy-precision-errors",
@@ -340,7 +484,11 @@
         "zero error",
         "repeatability",
         "mean reading"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1"
     },
     "uncertainty": {
       "id": "uncertainty",
@@ -388,7 +536,11 @@
         "percentage uncertainty",
         "propagation",
         "error bars"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1"
     },
     "significant-figures": {
       "id": "significant-figures",
@@ -427,7 +579,11 @@
         "guard digits",
         "precision of result",
         "trailing zeros"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1"
     },
     "dimensional-analysis": {
       "id": "dimensional-analysis",
@@ -467,7 +623,11 @@
         "M L T",
         "deriving formulas",
         "limitations"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 1"
     },
     "scalars-vectors": {
       "id": "scalars-vectors",
@@ -507,7 +667,12 @@
         "head to tail",
         "magnitude",
         "direction"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2",
+      "examNote": "The ALP removes the Scalars section in Chapter 2. The topic is retained in Nerdlyy as additional learning."
     },
     "vector-components": {
       "id": "vector-components",
@@ -546,7 +711,12 @@
         "perpendicular axes",
         "component addition",
         "inclined plane"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2",
+      "examNote": "The ALP removes the Vectors section in Chapter 2. The topic is retained in Nerdlyy as additional learning."
     },
     "vector-products": {
       "id": "vector-products",
@@ -590,7 +760,11 @@
         "vector product",
         "right-hand rule",
         "work from dot product"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "kinematics-quantities": {
       "id": "kinematics-quantities",
@@ -635,7 +809,11 @@
         "acceleration",
         "average",
         "instantaneous"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "equations-of-motion": {
       "id": "equations-of-motion",
@@ -678,7 +856,12 @@
         "suvat",
         "deceleration",
         "derivation from graphs"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2",
+      "examNote": "Only the graphical derivation of the equations of motion is listed for deletion; the equations themselves remain."
     },
     "motion-graphs": {
       "id": "motion-graphs",
@@ -713,7 +896,11 @@
         "slope",
         "area under graph",
         "acceleration time graph"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "free-fall": {
       "id": "free-fall",
@@ -753,7 +940,11 @@
         "vertical motion",
         "terminal velocity",
         "air resistance"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "projectile-motion": {
       "id": "projectile-motion",
@@ -798,7 +989,11 @@
         "time of flight",
         "45 degrees",
         "parabola"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "newtons-laws": {
       "id": "newtons-laws",
@@ -844,7 +1039,11 @@
         "free body diagram",
         "normal force",
         "apparent weight"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "friction": {
       "id": "friction",
@@ -884,7 +1083,11 @@
         "coefficient",
         "normal reaction",
         "angle of repose"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "momentum-impulse": {
       "id": "momentum-impulse",
@@ -923,7 +1126,11 @@
         "force time graph",
         "impulse momentum theorem",
         "airbag"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2"
     },
     "collisions": {
       "id": "collisions",
@@ -967,7 +1174,12 @@
         "explosion",
         "recoil",
         "kinetic energy check"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2",
+      "examNote": "The two-dimensional elastic and inelastic collision portions are listed for deletion; conservation of momentum remains a theory topic."
     },
     "rocket-propulsion": {
       "id": "rocket-propulsion",
@@ -1007,7 +1219,12 @@
         "exhaust velocity",
         "Tsiolkovsky",
         "mass ratio"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 2",
+      "examNote": "Rocket propulsion is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "angular-quantities": {
       "id": "angular-quantities",
@@ -1051,7 +1268,12 @@
         "period",
         "frequency",
         "v equals omega r"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "angular-kinematics": {
       "id": "angular-kinematics",
@@ -1090,7 +1312,12 @@
         "angular equations of motion",
         "spin up",
         "tangential acceleration"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "centripetal-acceleration": {
       "id": "centripetal-acceleration",
@@ -1125,7 +1352,12 @@
         "uniform circular motion",
         "v squared over r",
         "centrifugal misconception"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "centripetal-force": {
       "id": "centripetal-force",
@@ -1170,7 +1402,13 @@
         "conical pendulum",
         "vertical circle",
         "banked curve"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3",
+      "examNote": "Applications of centripetal force are listed for deletion; the core force relationship remains."
     },
     "gravitation": {
       "id": "gravitation",
@@ -1210,7 +1448,12 @@
         "gravitational field",
         "weight variation",
         "altitude"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "satellite-motion": {
       "id": "satellite-motion",
@@ -1256,7 +1499,12 @@
         "geostationary",
         "Kepler",
         "weightlessness"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "weightlessness": {
       "id": "weightlessness",
@@ -1295,7 +1543,12 @@
         "free fall frame",
         "artificial gravity",
         "rotating station"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "moment-of-inertia": {
       "id": "moment-of-inertia",
@@ -1339,7 +1592,12 @@
         "rolling race",
         "mass distribution",
         "parallel axis idea"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "torque": {
       "id": "torque",
@@ -1384,7 +1642,12 @@
         "equilibrium",
         "beam balance",
         "rotational dynamics"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "angular-momentum": {
       "id": "angular-momentum",
@@ -1430,7 +1693,12 @@
         "skater",
         "neutron star",
         "external torque"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3"
     },
     "rotational-applications": {
       "id": "rotational-applications",
@@ -1472,7 +1740,13 @@
         "precession",
         "reaction wheel",
         "stability"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 3",
+      "examNote": "The Flywheel and Gyroscope sections are explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "work-constant-force": {
       "id": "work-constant-force",
@@ -1516,7 +1790,13 @@
         "angle between force and displacement",
         "negative work",
         "zero work"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4",
+      "examNote": "Work done by a constant force is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "work-variable-force": {
       "id": "work-variable-force",
@@ -1555,7 +1835,12 @@
         "Hooke law",
         "spring constant",
         "force displacement graph"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "kinetic-energy": {
       "id": "kinetic-energy",
@@ -1594,7 +1879,13 @@
         "half m v squared",
         "derivation",
         "speed squared dependence"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4",
+      "examNote": "Kinetic energy is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "work-energy-theorem": {
       "id": "work-energy-theorem",
@@ -1632,7 +1923,12 @@
         "net work",
         "stopping distance",
         "energy audit"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "conservative-forces": {
       "id": "conservative-forces",
@@ -1671,7 +1967,12 @@
         "path independence",
         "potential energy definition",
         "friction loss"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "gravitational-pe": {
       "id": "gravitational-pe",
@@ -1715,7 +2016,12 @@
         "absolute potential energy",
         "zero at infinity",
         "minus sign"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "escape-velocity": {
       "id": "escape-velocity",
@@ -1758,7 +2064,12 @@
         "11.2 km/s",
         "energy conservation",
         "binding energy"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "energy-conservation": {
       "id": "energy-conservation",
@@ -1798,7 +2109,12 @@
         "energy transformation",
         "pendulum energy",
         "roller coaster"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "energy-dissipation": {
       "id": "energy-dissipation",
@@ -1838,7 +2154,12 @@
         "drag",
         "terminal velocity",
         "energy audit"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "power": {
       "id": "power",
@@ -1882,7 +2203,12 @@
         "horsepower",
         "efficiency",
         "kilowatt hour"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 4"
     },
     "elastic-deformation": {
       "id": "elastic-deformation",
@@ -1922,7 +2248,13 @@
         "ductile",
         "brittle",
         "permanent set"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5",
+      "examNote": "The classification of solids section is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "stress-strain": {
       "id": "stress-strain",
@@ -1963,7 +2295,12 @@
         "ultimate strength",
         "fracture",
         "pascal"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5"
     },
     "youngs-modulus": {
       "id": "youngs-modulus",
@@ -2002,7 +2339,13 @@
         "Searle apparatus",
         "wire experiment",
         "gradient"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5",
+      "examNote": "The listed Young’s-modulus determination content is reduced; the practical exclusion is recorded separately on the lab."
     },
     "elastic-energy": {
       "id": "elastic-energy",
@@ -2041,7 +2384,12 @@
         "area under curve",
         "stored energy",
         "resilience"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5"
     },
     "archimedes-buoyancy": {
       "id": "archimedes-buoyancy",
@@ -2080,7 +2428,12 @@
         "upthrust",
         "displaced fluid",
         "density determination"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5"
     },
     "floating-bodies": {
       "id": "floating-bodies",
@@ -2119,7 +2472,12 @@
         "iceberg",
         "stability",
         "metacentre"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5"
     },
     "fluid-pressure": {
       "id": "fluid-pressure",
@@ -2164,7 +2522,12 @@
         "hydraulic press",
         "manometer",
         "barometer"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5"
     },
     "flow-types": {
       "id": "flow-types",
@@ -2200,7 +2563,12 @@
         "turbulent",
         "Reynolds number",
         "ideal fluid"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5"
     },
     "continuity": {
       "id": "continuity",
@@ -2239,7 +2607,13 @@
         "mass conservation",
         "pipe narrowing",
         "nozzle"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5",
+      "examNote": "The specified increase-in-flow-velocity material is deleted; the continuity equation remains."
     },
     "bernoulli": {
       "id": "bernoulli",
@@ -2281,7 +2655,12 @@
         "Torricelli",
         "spinning ball",
         "atomizer"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5"
     },
     "viscosity-stokes": {
       "id": "viscosity-stokes",
@@ -2322,7 +2701,13 @@
         "falling sphere",
         "drag",
         "Poiseuille mention"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 5",
+      "examNote": "Specified real-fluid/viscous-fluid and superfluid content is deleted; the wider topic remains."
     },
     "kinetic-theory": {
       "id": "kinetic-theory",
@@ -2366,7 +2751,12 @@
         "molecular collisions",
         "rms speed",
         "Boltzmann constant"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6",
+      "examNote": "Selected assumptions in kinetic theory are listed for deletion; the whole theory is not deleted."
     },
     "temperature-equilibrium": {
       "id": "temperature-equilibrium",
@@ -2406,7 +2796,11 @@
         "specific heat",
         "mixing",
         "calorimetry"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "internal-energy": {
       "id": "internal-energy",
@@ -2441,7 +2835,11 @@
         "state function",
         "heat versus work",
         "molecular kinetic energy"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "ideal-gas-laws": {
       "id": "ideal-gas-laws",
@@ -2490,7 +2888,11 @@
         "ideal gas equation",
         "absolute zero",
         "kelvin"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "work-volume-change": {
       "id": "work-volume-change",
@@ -2530,7 +2932,11 @@
         "piston",
         "area under curve",
         "quasi static"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "first-law": {
       "id": "first-law",
@@ -2570,7 +2976,11 @@
         "Q minus W",
         "sign convention",
         "cyclic process"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "thermodynamic-processes": {
       "id": "thermodynamic-processes",
@@ -2614,7 +3024,11 @@
         "isochoric",
         "gamma",
         "PV diagram paths"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "heat-engines": {
       "id": "heat-engines",
@@ -2650,7 +3064,12 @@
         "cold reservoir",
         "waste heat",
         "second law"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6",
+      "examNote": "The Heat Engine section is listed for deletion."
     },
     "carnot": {
       "id": "carnot",
@@ -2690,7 +3109,11 @@
         "maximum efficiency",
         "reversible engine",
         "reservoir temperatures"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "refrigerator": {
       "id": "refrigerator",
@@ -2729,7 +3152,11 @@
         "coefficient of performance",
         "COP",
         "running cost"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "entropy-second-law": {
       "id": "entropy-second-law",
@@ -2774,7 +3201,11 @@
         "disorder",
         "time arrow",
         "Q over T"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 6"
     },
     "oscillatory-motion": {
       "id": "oscillatory-motion",
@@ -2819,7 +3250,12 @@
         "amplitude",
         "mass spring",
         "omega squared x"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "shm-parameters": {
       "id": "shm-parameters",
@@ -2859,7 +3295,12 @@
         "antiphase",
         "frequency",
         "displacement time graph"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "shm-energy": {
       "id": "shm-energy",
@@ -2898,7 +3339,12 @@
         "kinetic potential exchange",
         "half k A squared",
         "damping losses"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "simple-pendulum": {
       "id": "simple-pendulum",
@@ -2938,7 +3384,12 @@
         "small angle approximation",
         "measuring g",
         "length dependence"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "wave-propagation": {
       "id": "wave-propagation",
@@ -2979,7 +3430,13 @@
         "wave speed",
         "frequency times wavelength",
         "tension"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7",
+      "examNote": "The Waves section is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "longitudinal-waves": {
       "id": "longitudinal-waves",
@@ -3015,7 +3472,12 @@
         "rarefaction",
         "pressure graph",
         "speed of sound"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "wave-parameters": {
       "id": "wave-parameters",
@@ -3051,7 +3513,12 @@
         "period",
         "wave number",
         "snapshot versus history"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "superposition": {
       "id": "superposition",
@@ -3095,7 +3562,12 @@
         "destructive",
         "phase difference",
         "resultant wave"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "interference": {
       "id": "interference",
@@ -3134,7 +3606,12 @@
         "coherence",
         "constructive condition",
         "destructive condition"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "stationary-waves": {
       "id": "stationary-waves",
@@ -3176,7 +3653,13 @@
         "antinode",
         "harmonics",
         "string fixed ends"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7",
+      "examNote": "Stationary waves and their formation are explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "organ-pipes": {
       "id": "organ-pipes",
@@ -3217,7 +3700,13 @@
         "open pipe",
         "closed pipe",
         "odd harmonics"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7",
+      "examNote": "Tuning musical instruments is listed for deletion; air-column standing-wave theory remains."
     },
     "resonance": {
       "id": "resonance",
@@ -3253,7 +3742,12 @@
         "damping",
         "forced oscillation",
         "amplitude curve"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "ripple-tank": {
       "id": "ripple-tank",
@@ -3294,7 +3788,12 @@
         "water waves",
         "wavefronts",
         "two source interference"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "beats": {
       "id": "beats",
@@ -3334,7 +3833,12 @@
         "tuning",
         "loudness variation",
         "superposition of close frequencies"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "doppler": {
       "id": "doppler",
@@ -3375,7 +3879,12 @@
         "siren",
         "redshift",
         "radar speed trap"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 7"
     },
     "wave-nature-light": {
       "id": "wave-nature-light",
@@ -3415,7 +3924,11 @@
         "wave nature of light",
         "fringe spacing",
         "coherent sources"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8"
     },
     "interference-fringes": {
       "id": "interference-fringes",
@@ -3454,7 +3967,11 @@
         "dark fringe",
         "angular position",
         "wavelength measurement"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8"
     },
     "diffraction": {
       "id": "diffraction",
@@ -3494,7 +4011,11 @@
         "central maximum",
         "diffraction grating",
         "spectrometer"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8"
     },
     "polarization": {
       "id": "polarization",
@@ -3532,7 +4053,12 @@
         "analyzer",
         "crossed polarizers",
         "sunglasses"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8",
+      "examNote": "Types of polarization and optical-activity content are reduced; the wider topic remains."
     },
     "malus-law": {
       "id": "malus-law",
@@ -3571,7 +4097,11 @@
         "analyzer angle",
         "transmitted intensity",
         "polarizer experiment"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8"
     },
     "brewster-law": {
       "id": "brewster-law",
@@ -3610,7 +4140,11 @@
         "reflection polarization",
         "glare",
         "refracted ray perpendicular"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8"
     },
     "gravitational-waves": {
       "id": "gravitational-waves",
@@ -3651,7 +4185,12 @@
         "chirp",
         "black hole merger",
         "model not detector"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8",
+      "examNote": "Specified space-time-distortion and tidal-force material is removed; wider contextual study remains."
     },
     "gw-detection": {
       "id": "gw-detection",
@@ -3693,7 +4232,11 @@
         "sensitivity",
         "noise",
         "model limitation"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 8"
     },
     "electric-charge": {
       "id": "electric-charge",
@@ -3734,7 +4277,12 @@
         "induction",
         "electroscope",
         "friction charging"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "coulombs-law": {
       "id": "coulombs-law",
@@ -3774,7 +4322,12 @@
         "electrostatic force",
         "superposition",
         "permittivity"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "electric-field": {
       "id": "electric-field",
@@ -3818,7 +4371,13 @@
         "test charge",
         "newton per coulomb",
         "superposition of fields"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9",
+      "examNote": "Electric-field lines are listed for deletion; the electric-field concept remains."
     },
     "field-superposition": {
       "id": "field-superposition",
@@ -3857,7 +4416,13 @@
         "dipole",
         "field map",
         "vector addition of fields"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9",
+      "examNote": "Some electric-field-line mapping content is removed; field superposition itself remains."
     },
     "electric-potential": {
       "id": "electric-potential",
@@ -3902,7 +4467,12 @@
         "equipotential",
         "electron volt",
         "scalar sum"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "potential-gradient": {
       "id": "potential-gradient",
@@ -3936,7 +4506,12 @@
         "equipotential spacing",
         "E equals V over d",
         "field from potential"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "gauss-law": {
       "id": "gauss-law",
@@ -3977,7 +4552,13 @@
         "enclosed charge",
         "symmetry",
         "permittivity of free space"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9",
+      "examNote": "Applications of Gauss’s law are listed for deletion; the law itself remains."
     },
     "electric-current": {
       "id": "electric-current",
@@ -4018,7 +4599,13 @@
         "charge flow",
         "conventional current",
         "electron flow"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9",
+      "examNote": "The listed galvanometer use and shielding content is reduced; current theory remains."
     },
     "ohms-law": {
       "id": "ohms-law",
@@ -4059,7 +4646,12 @@
         "V I graph",
         "filament lamp",
         "diode"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "resistivity": {
       "id": "resistivity",
@@ -4098,7 +4690,12 @@
         "wire gauge",
         "temperature coefficient",
         "conductor ranking"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "series-parallel": {
       "id": "series-parallel",
@@ -4138,7 +4735,12 @@
         "current divider",
         "voltage divider",
         "network reduction"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "kirchhoff": {
       "id": "kirchhoff",
@@ -4177,7 +4779,12 @@
         "loop rule",
         "two loop circuit",
         "simultaneous equations"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "wheatstone": {
       "id": "wheatstone",
@@ -4217,7 +4824,12 @@
         "balance condition",
         "unknown resistance",
         "meter bridge"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "potentiometer": {
       "id": "potentiometer",
@@ -4257,7 +4869,12 @@
         "null method",
         "potential gradient",
         "internal resistance"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "thermistor-ldr": {
       "id": "thermistor-ldr",
@@ -4294,7 +4911,12 @@
         "sensor",
         "potential divider",
         "diode characteristic"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 9"
     },
     "magnetic-fields": {
       "id": "magnetic-fields",
@@ -4335,7 +4957,12 @@
         "solenoid",
         "iron filings",
         "compass"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10"
     },
     "force-on-charge": {
       "id": "force-on-charge",
@@ -4376,7 +5003,12 @@
         "right hand palm rule",
         "no work by magnetic force",
         "deflection"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10"
     },
     "particle-motion": {
       "id": "particle-motion",
@@ -4417,7 +5049,13 @@
         "cyclotron",
         "mass spectrometer",
         "helical motion"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10",
+      "examNote": "The specified uniform-electric-field charged-particle path content is deleted."
     },
     "force-on-conductor": {
       "id": "force-on-conductor",
@@ -4458,7 +5096,12 @@
         "BIL",
         "current loop",
         "DC motor principle"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10"
     },
     "magnetic-flux": {
       "id": "magnetic-flux",
@@ -4499,7 +5142,13 @@
         "flux linkage",
         "angle dependence",
         "field through loop"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10",
+      "examNote": "Magnetic flux linkage is explicitly listed for deletion; magnetic flux remains."
     },
     "velocity-selector": {
       "id": "velocity-selector",
@@ -4535,7 +5184,13 @@
         "E over B",
         "mass spectrometer gate",
         "undeflected speed"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10",
+      "examNote": "Velocity selector is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "electromagnetic-induction": {
       "id": "electromagnetic-induction",
@@ -4575,7 +5230,12 @@
         "generator",
         "motional EMF",
         "coil and magnet"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10"
     },
     "lenzs-law": {
       "id": "lenzs-law",
@@ -4615,7 +5275,13 @@
         "magnetic braking",
         "energy conservation",
         "polarity"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10",
+      "examNote": "Lenz’s law is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "magnetic-materials": {
       "id": "magnetic-materials",
@@ -4651,7 +5317,12 @@
         "diamagnetic",
         "paramagnetic",
         "ferrofluid"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10"
     },
     "seismometer": {
       "id": "seismometer",
@@ -4688,7 +5359,12 @@
         "relative motion",
         "earthquake detection",
         "damping"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "high-priority",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 10"
     },
     "frames-postulates": {
       "id": "frames-postulates",
@@ -4728,7 +5404,11 @@
         "Galilean relativity",
         "light speed invariance",
         "Michelson Morley"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 11"
     },
     "simultaneity": {
       "id": "simultaneity",
@@ -4763,7 +5443,11 @@
         "train",
         "lightning strikes",
         "frame dependence"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 11"
     },
     "time-dilation": {
       "id": "time-dilation",
@@ -4807,7 +5491,11 @@
         "proper time",
         "muon",
         "twin paradox mention"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 11"
     },
     "length-contraction": {
       "id": "length-contraction",
@@ -4846,7 +5534,11 @@
         "direction of motion",
         "gamma factor",
         "visual appearance caveat"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 11"
     },
     "spacetime-diagrams": {
       "id": "spacetime-diagrams",
@@ -4887,7 +5579,12 @@
         "Lorentz boost",
         "tilted axes",
         "causality"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 11",
+      "examNote": "Space-time in relativity is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
     },
     "relativistic-energy": {
       "id": "relativistic-energy",
@@ -4932,7 +5629,11 @@
         "relativistic momentum",
         "GPS",
         "accelerators"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 11"
     },
     "nuclear-structure": {
       "id": "nuclear-structure",
@@ -4974,7 +5675,12 @@
         "stability band",
         "nuclear notation",
         "nuclear radius"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12"
     },
     "binding-energy": {
       "id": "binding-energy",
@@ -5016,7 +5722,12 @@
         "fusion",
         "fission",
         "iron peak"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12"
     },
     "radioactive-decay": {
       "id": "radioactive-decay",
@@ -5062,7 +5773,12 @@
         "decay law",
         "activity",
         "penetration"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12"
     },
     "half-life": {
       "id": "half-life",
@@ -5101,7 +5817,12 @@
         "carbon dating",
         "isotope choice",
         "5730 years"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12"
     },
     "nuclear-reactions": {
       "id": "nuclear-reactions",
@@ -5142,12 +5863,18 @@
         "Q value",
         "conservation of nucleon number",
         "bombardment"
-      ]
+      ],
+      "examStatus": "reduced",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12",
+      "examNote": "The listed nuclear conservation-law content is reduced; nuclear reaction principles remain."
     },
     "fundamental-interactions": {
       "id": "fundamental-interactions",
       "module": "nuclear-particle",
-      "num": "12.6",
+      "num": "12.11",
       "core": true,
       "status": "complete",
       "name": "Fundamental Interactions & Forces",
@@ -5183,7 +5910,13 @@
         "gravity",
         "mediator",
         "range"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12",
+      "examNote": "The listed section on theories about forces between particle masses is removed. The topic is retained in Nerdlyy as additional learning."
     },
     "matter-antimatter": {
       "id": "matter-antimatter",
@@ -5224,7 +5957,12 @@
         "positron",
         "PET scan",
         "511 keV"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12"
     },
     "particle-classification": {
       "id": "particle-classification",
@@ -5261,7 +5999,12 @@
         "generation",
         "particle zoo",
         "conservation check"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12"
     },
     "quarks": {
       "id": "quarks",
@@ -5302,12 +6045,17 @@
         "confinement",
         "baryon",
         "meson assembly"
-      ]
+      ],
+      "examStatus": "included",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12"
     },
     "standard-model": {
       "id": "standard-model",
       "module": "nuclear-particle",
-      "num": "12.10",
+      "num": "12.12",
       "core": true,
       "status": "complete",
       "name": "The Standard Model, the Higgs Boson & Beyond",
@@ -5344,7 +6092,43 @@
         "string theory as speculative",
         "dark matter",
         "beyond the model"
-      ]
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "importance": "important",
+      "sourceSection": "PECTAA Physics-11 ALP (06.11.2026), Chapter 12",
+      "examNote": "The Standard Model section is explicitly listed as deleted content. The topic is retained in Nerdlyy as additional learning."
+    },
+    "plasma-state": {
+      "id": "plasma-state",
+      "module": "nuclear-particle",
+      "num": "12.10",
+      "core": false,
+      "supplemental": true,
+      "name": "Plasma in the Observable Universe",
+      "short": "An additional-learning overview of plasma as an ionised gas and its role in stars and interstellar environments.",
+      "prerequisites": [
+        "nuclear-structure"
+      ],
+      "objectives": [
+        "Define plasma as an ionised state containing free charged particles.",
+        "Describe why plasma responds collectively to electric and magnetic fields.",
+        "Recognise examples such as stellar interiors and the solar wind."
+      ],
+      "equations": [],
+      "experiments": [],
+      "keywords": [
+        "plasma",
+        "ionised gas",
+        "stellar plasma",
+        "solar wind"
+      ],
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Plasma in the observable universe is explicitly listed as deleted content for the 2027 examination. It is retained here for additional learning.",
+      "sourceSection": "PECTAA Physics-11 ALP, notification dated 06.11.2026"
     }
   },
   "labs": {
@@ -5580,7 +6364,12 @@
       "url": "labs/collisions.html",
       "short": "Set masses and approach speeds for elastic, inelastic and stick-together collisions — with a KE audit.",
       "summary": "Air-track collision simulator with momentum and energy bookkeeping for all collision types and quiz.",
-      "sims": "2D simulation"
+      "sims": "2D simulation",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Excluded practical: conservation of momentum using colliding trolleys / ticker timer, including elastic and inelastic cases. This classification applies to the practical assessment; the related theory topic has a separate syllabus status.",
+      "sourceSection": "PECTAA excluded Physics-11 practicals list, notification dated 14.11.2026"
     },
     "rocket": {
       "id": "rocket",
@@ -5680,7 +6469,12 @@
       "url": "labs/flywheel.html",
       "short": "Store energy in a spinning wheel (½Iω²), release it to a load, and nudge a spinning gyro to feel stability.",
       "summary": "Flywheel charge/discharge with energy bar and power curve, plus a gyroscopic-stability toy with precession control and quiz.",
-      "sims": "2D simulation"
+      "sims": "2D simulation",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examNote": "Excluded practical: moment of inertia of a flywheel. This classification applies to the practical assessment; the related theory topic has a separate syllabus status.",
+      "sourceSection": "PECTAA excluded Physics-11 practicals list, notification dated 14.11.2026",
+      "examSession": "2026-27"
     },
     "work-lab": {
       "id": "work-lab",
@@ -5800,7 +6594,12 @@
       "url": "labs/youngs-modulus.html",
       "short": "The full Searle-style experiment: micrometer the wire, hang the loads, plot the gradient, extract Y.",
       "summary": "Wire experiment with masses, vernier extension readings, F/A versus ΔL/L graph and computed Y with uncertainty.",
-      "sims": "Virtual instrument experiment"
+      "sims": "Virtual instrument experiment",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examNote": "Excluded practical: Young’s modulus determination using Searle’s apparatus. This classification applies to the practical assessment; the related theory topic has a separate syllabus status.",
+      "sourceSection": "PECTAA excluded Physics-11 practicals list, notification dated 14.11.2026",
+      "examSession": "2026-27"
     },
     "elastic-energy": {
       "id": "elastic-energy",
@@ -5880,7 +6679,12 @@
       "url": "labs/viscosity.html",
       "short": "Drop steel spheres into oils of different thickness and time the terminal speed to extract η.",
       "summary": "Falling-sphere simulation with Stokes drag, v–t graph showing terminal velocity, η-determination challenge and quiz.",
-      "sims": "2D simulation + graphs"
+      "sims": "2D simulation + graphs",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Excluded practical: determining viscosity by terminal velocity of falling spheres. This classification applies to the practical assessment; the related theory topic has a separate syllabus status.",
+      "sourceSection": "PECTAA excluded Physics-11 practicals list, notification dated 14.11.2026"
     },
     "kinetic-gas": {
       "id": "kinetic-gas",
@@ -6080,7 +6884,12 @@
       "url": "labs/standing-waves.html",
       "short": "Vibrate a string at each harmonic: count nodes, measure λₙ = 2L/n and check fₙ = nv/2L.",
       "summary": "Harmonic stepper with node/antinode markers, wavelength ruler, frequency ladder and quiz.",
-      "sims": "2D simulation"
+      "sims": "2D simulation",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Excluded practical: laws of vibration of stretched strings using a sonometer / electromagnetic method. This classification applies to the practical assessment; the related theory topic has a separate syllabus status.",
+      "sourceSection": "PECTAA excluded Physics-11 practicals list, notification dated 14.11.2026"
     },
     "organ-pipe": {
       "id": "organ-pipe",
@@ -6300,7 +7109,12 @@
       "url": "labs/ohms-law.html",
       "short": "Vary the voltage across ohmic and non-ohmic components and plot the V–I curves yourself.",
       "summary": "Voltage sweep with ammeter/voltmeter readouts, component selector (resistor, lamp, diode) and quiz.",
-      "sims": "Virtual instrument experiment"
+      "sims": "Virtual instrument experiment",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examSession": "2026-27",
+      "examNote": "Excluded practical: current–voltage characteristics of a tungsten-filament lamp. This classification applies to the practical assessment; the related theory topic has a separate syllabus status.",
+      "sourceSection": "PECTAA excluded Physics-11 practicals list, notification dated 14.11.2026"
     },
     "resistivity": {
       "id": "resistivity",
@@ -6340,7 +7154,12 @@
       "url": "labs/potentiometer.html",
       "short": "Slide the contact along the driver wire to find the null point and compare two EMFs by length ratio.",
       "summary": "Potentiometer model with driver wire, null-point search, EMF comparison mode and quiz.",
-      "sims": "Circuit simulation"
+      "sims": "Circuit simulation",
+      "examStatus": "excluded",
+      "examYear": 2027,
+      "examNote": "Excluded practical: comparing the EMF of cells using a potentiometer. This classification applies to the practical assessment; the related theory topic has a separate syllabus status.",
+      "sourceSection": "PECTAA excluded Physics-11 practicals list, notification dated 14.11.2026",
+      "examSession": "2026-27"
     },
     "components": {
       "id": "components",
@@ -6748,6 +7567,48 @@
       "short": "Supplemental bridge lab: drag object position and focal length to build ray diagrams for converging and diverging lenses.",
       "summary": "Live ray diagram (three principal rays), image characterization and quiz. Marked supplemental: geometric-optics groundwork beyond the prescribed chapter list.",
       "sims": "Ray diagram"
+    }
+  },
+  "syllabus": {
+    "authority": "Punjab Education, Curriculum, Training and Assessment Authority (PECTAA)",
+    "jurisdiction": "Punjab, Pakistan",
+    "board": "BISE Punjab boards",
+    "grade": 11,
+    "academicSession": "2026-27",
+    "examination": "BISE Annual Examination 2027",
+    "textbookSession": "2025-26",
+    "verifiedDate": "2026-12-04",
+    "notificationNumber": "PECTAA/C&C Unit/2026/1239",
+    "notificationDate": "2026-11-06",
+    "officialSource": {
+      "title": "PECTAA Smart Syllabus / ALP, Pairing Schemes and Model Papers for Grade 11",
+      "url": "https://pectaa.edu.pk/wp-content/uploads/2026/11/ALP-Notification-Grade-11.pdf",
+      "published": "2026-11-06"
+    },
+    "statusDefinitions": {
+      "included": "Listed for the current examination syllabus; no topic-level deletion is recorded here.",
+      "reduced": "The topic remains part of the course, but the official ALP removes specified sub-sections, examples or exercise questions.",
+      "excluded": "The referenced topic or unit is explicitly excluded from the 2027 annual examination.",
+      "optional": "Retained by Nerdlyy as additional learning; not claimed as compulsory 2027 examination content.",
+      "prerequisite": "Foundational knowledge used to support an included topic; not presented as a separate assessed unit unless the official source says so."
+    },
+    "subject": "Physics",
+    "sourceDetail": "PECTAA Grade 11 Physics ALP and pairing scheme, pp. 33–36 of the published notification.",
+    "practicalSource": {
+      "title": "PECTAA Grade 11 and Grade 12 excluded practicals list",
+      "url": "https://pectaa.edu.pk/wp-content/uploads/2026/11/ALPs-Notification-14.11.2026-1258-2.pdf",
+      "published": "2026-11-14",
+      "note": "The document includes a separate list explicitly headed “Excluded Physics-11 Practicals”; the list is used only for practical-exam status."
+    },
+    "practicalMappingNote": "Seven PECTAA Physics-11 practical exclusions are mapped to the corresponding existing lab records. Only the practical badge changes; theory lessons and identifiers are retained.",
+    "matchedExcludedPracticals": {
+      "collisions": "Excluded practical: conservation of momentum using colliding trolleys / ticker timer, including elastic and inelastic cases.",
+      "viscosity": "Excluded practical: determining viscosity by terminal velocity of falling spheres.",
+      "standing-waves": "Excluded practical: laws of vibration of stretched strings using a sonometer / electromagnetic method.",
+      "ohms-law": "Excluded practical: current–voltage characteristics of a tungsten-filament lamp.",
+      "flywheel": "Excluded practical: moment of inertia of a flywheel.",
+      "youngs-modulus": "Excluded practical: Young’s modulus determination using Searle’s apparatus.",
+      "potentiometer": "Excluded practical: comparing the EMF of cells using a potentiometer."
     }
   }
 }

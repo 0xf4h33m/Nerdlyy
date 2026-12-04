@@ -1,0 +1,8 @@
+00:00.551  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend"
+Info: Saved as "room_working_2026-12-04_texture-pass.blend"
+LIGHT_BALANCE_SAVED /home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04_texture-pass.blend 3765469
+REMAINING_LIGHTS [('LIGHT_BOARD_WASH', 142.0), ('LIGHT_CEILING_BOUNCE', 185.0), ('LIGHT_ENTRY_FILL', 112.0), ('LIGHT_NOVA_FILL', 112.0), ('LIGHT_NOVA_KEY', 330.0), ('LIGHT_NOVA_RIM', 178.0), ('LIGHT_ROOM_CEILING_A', 500.0), ('LIGHT_ROOM_CEILING_B', 310.0), ('LIGHT_TABLE_DOWN', 112.0), ('LIGHT_WAVE_WALL_WASH', 58.0)]
+WORLD_STRENGTH [0.17000000178813934]
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit

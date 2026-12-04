@@ -1,0 +1,13 @@
+00:00.587  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room.blend"
+/home/kali/Nerdlyy/dev/classroom-blender-review/verify_blender_copy.py:42: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  p=next((n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None) if m.use_nodes and m.node_tree else None
+00:01.860  blend            | Read blend: "/home/kali/Nerdlyy/assets/3d/room/room_working_2026-12-04.blend"
+Traceback (most recent call last):
+  File "/home/kali/Nerdlyy/dev/classroom-blender-review/verify_blender_copy.py", line 81, in <module>
+    diffs=[k for k in keys if source['objects'][name][k]!=working['objects'][name][k]]
+                              ~~~~~~~~~~~~~~~~~~~~~~~^^^
+KeyError: 'mesh_geometry_sha256'
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:35:05)
+
+Blender quit
+BLENDER_VERIFY_EXIT=0
