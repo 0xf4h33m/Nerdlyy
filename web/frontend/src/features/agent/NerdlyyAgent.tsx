@@ -249,14 +249,18 @@ export function NerdlyyAgent() {
 
 
   useEffect(() => {
-    if (disabledReason) return;
+    // Do not make private AI API requests while the site is merely rendering.
+    // Googlebot and other crawlers should be able to render public pages without
+    // triggering a robots-blocked, authenticated/limited Agent status request.
+    // Check availability only after a visitor explicitly opens the Agent.
+    if (!isOpen || disabledReason) return;
     let active = true;
     void fetch('/api/ai-teacher', { cache: 'no-store' })
       .then((response) => response.json() as Promise<{ ok?: boolean }>)
       .then((body) => { if (active) setReady(body.ok === true); })
       .catch(() => { if (active) setReady(false); });
     return () => { active = false; };
-  }, [disabledReason]);
+  }, [isOpen, disabledReason]);
 
   useEffect(() => {
     if (!isOpen || disabledReason) return;
@@ -277,7 +281,7 @@ export function NerdlyyAgent() {
   async function send(event?: FormEvent<HTMLFormElement>, suggested?: string, historyOverride?: Message[]) {
     event?.preventDefault();
     const content = (suggested ?? draft).trim();
-    if (!content || busy || !storageReady || !activeConversationId) return;
+    if (!content || busy || ready !== true || !storageReady || !activeConversationId) return;
     setDraft('');
     setNotice('');
     setBusy(true);
@@ -504,7 +508,7 @@ export function NerdlyyAgent() {
                 <p className={styles.eyebrow}>YOUR ADAPTIVE LEARNING COMPANION</p>
                 <h2>What should I help you do?</h2>
                 <p>Ask questions, understand difficult topics step by step, and find the right tools across nerdlyy.tech.</p>
-                <div className={styles.suggestions}>{suggestions.map((item) => <button key={item} type="button" onClick={() => void send(undefined, item)} disabled={busy || !storageReady}>{item}<ChevronRight size={15} /></button>)}</div>
+                <div className={styles.suggestions}>{suggestions.map((item) => <button key={item} type="button" onClick={() => void send(undefined, item)} disabled={busy || ready !== true || !storageReady}>{item}<ChevronRight size={15} /></button>)}</div>
               </div>
             )}
             {messages.map((message, messageIndex) => (
@@ -549,8 +553,8 @@ export function NerdlyyAgent() {
 
           {notice && <p className={styles.notice} role="alert">{notice}</p>}
           <form className={styles.composer} onSubmit={(event) => void send(event)}>
-            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask nerdlyy.tech anything…" aria-label="Message nerdlyy.tech Agent" disabled={busy || ready === false || !storageReady} />
-            <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || !draft.trim() || ready === false)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
+            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask nerdlyy.tech anything…" aria-label="Message nerdlyy.tech Agent" disabled={busy || ready !== true || !storageReady} />
+            <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || !draft.trim() || ready !== true)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
           </form>
           <footer className={styles.footer}>Chats save on this device · nerdlyy.tech Agent can make mistakes. Review proposed actions before confirming.</footer>
         </Card>
