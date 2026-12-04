@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { HOME_DESCRIPTION } from '../src/lib/seo';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Nerdlyy — Interactive Learning',
+    name: 'Nerdlyy',
     short_name: 'Nerdlyy',
-    description:
-      'Experience a new way to learn with AI-powered teaching, interactive Physics and Mathematics experiments, Computer Science lessons, and Python coding practice.',
+    description: HOME_DESCRIPTION,
     start_url: '/',
     scope: '/',
     display: 'standalone',

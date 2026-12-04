@@ -56,8 +56,12 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.webmanifest',
   icons: {
-    // Keep one high-resolution, square, crawlable brand favicon for Google Search.
-    icon: { url: '/nerdlyy/branding/nerdlyy-favicon.png', type: 'image/png', sizes: '512x512' },
+    // Serve the same official mark through the conventional root favicon URLs.
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48 64x64' },
+      { url: '/favicon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico',
     apple: '/nerdlyy/branding/nerdlyy-app-icon-512.png',
   },
 };

@@ -177,7 +177,8 @@ type RenderScaleDetails = {
 
 type ModelViewerModule = typeof import('@google/model-viewer');
 
-const MODEL_VIEWER_LOAD_TIMEOUT_MS = 18_000;
+const MODEL_VIEWER_LOAD_TIMEOUT_MS = 60_000;
+const TEACHER_MODEL_LOAD_TIMEOUT_MS = 180_000;
 
 const RGB_STRIP_STOPS: [number, number, number][] = [
   [0.48, 0.68, 1.0], // nerdlyy.tech blue
@@ -252,17 +253,23 @@ export function ModelViewer({
 
     let cancelled = false;
     let handleLoad: (() => void) | undefined;
-    let handleError: (() => void) | undefined;
+    let handleError: ((event: Event) => void) | undefined;
     let handleCameraChange: (() => void) | undefined;
     let handleEnvironmentChange: (() => void) | undefined;
     let handleRenderScale: ((event: Event) => void) | undefined;
     let environmentFallbackTimer: number | undefined;
     let modelLoadFallbackTimer: number | undefined;
+    let modelLoadRetryTimer: number | undefined;
+    let modelLoadRetryCount = 0;
+    let teacherLoadRetryCount = 0;
     let rgbStripTimer: number | undefined;
     let rgbStripStarted = false;
-    let modelReady = false;
+    let roomModelReady = false;
+    let teacherModelReady = !extraSrc;
+    let extraModelLoadStarted = false;
     let environmentReady = true;
     let readyNotified = false;
+    let unavailableNotified = false;
 
     const startRgbStripCycle = async () => {
       if (staticLighting || !rgbStrip || rgbStripStarted || cancelled) return;
@@ -443,10 +450,10 @@ export function ModelViewer({
         }),
         updateMaterial('MAT_BOARD_SCREEN', (material) => {
           setClassroomBaseColor(material, 'MAT_BOARD_SCREEN', '#E3EAF2');
-          setClassroomRoughness(material, 0.55);
-          // Keep a restrained display glow: the board stays bright but does not
-          // wash the surrounding wall or the camera exposure.
-          material.setEmissiveFactor('#323A45');
+          // Treat the teaching board as a matte display surface. Its visibility
+          // comes from the studio HDR and room ambience, never a fake emissive wash.
+          material.pbrMetallicRoughness.setRoughnessFactor(0.88);
+          material.setEmissiveFactor([0, 0, 0]);
         }),
       ]);
     };
@@ -457,18 +464,40 @@ export function ModelViewer({
         window.clearTimeout(modelLoadFallbackTimer);
         modelLoadFallbackTimer = undefined;
       }
+      if (modelLoadRetryTimer !== undefined) {
+        window.clearTimeout(modelLoadRetryTimer);
+        modelLoadRetryTimer = undefined;
+      }
+
+      // Once the room is visible, a slow or failed Teacher download must never
+      // put the student back behind the full-screen classroom loader.
+      if (roomModelReady) {
+        if (!unavailableNotified) {
+          unavailableNotified = true;
+          onViewerUnavailable?.();
+        }
+        return;
+      }
+
       setLoaderFailed(true);
-      onViewerUnavailable?.();
+      if (!unavailableNotified) {
+        unavailableNotified = true;
+        onViewerUnavailable?.();
+      }
     };
 
     const revealWhenReady = (viewerElement: ViewerElement) => {
-      // The HDR environment and named material corrections are optional polish.
-      // A loaded room must become visible without waiting for either operation.
-      if (cancelled || readyNotified || !modelReady) return;
+      // Room and Teacher are loaded in two stages. Reveal the room immediately;
+      // initialize animation controls only after the full Teacher GLB is ready.
+      if (cancelled || readyNotified || !roomModelReady || !teacherModelReady) return;
       readyNotified = true;
       if (modelLoadFallbackTimer !== undefined) {
         window.clearTimeout(modelLoadFallbackTimer);
         modelLoadFallbackTimer = undefined;
+      }
+      if (modelLoadRetryTimer !== undefined) {
+        window.clearTimeout(modelLoadRetryTimer);
+        modelLoadRetryTimer = undefined;
       }
       setLoaderFailed(false);
       setModelLoaded(true);
@@ -518,11 +547,34 @@ export function ModelViewer({
           if (cancelled) return;
           if (!staticLighting) void startRgbStripCycle();
 
-          // Reveal the room as soon as its GLB is ready. HDR conversion and
-          // named material corrections are enhancements, not startup blockers.
-          modelReady = true;
-          revealWhenReady(viewerElement);
+          if (!roomModelReady) {
+            // Stage one: reveal the room and teaching board as soon as the small
+            // room GLB is ready. Do not make the entire classroom wait for the
+            // much larger animated Teacher asset.
+            roomModelReady = true;
+            setLoaderFailed(false);
+            setModelLoaded(true);
+            if (modelLoadFallbackTimer !== undefined) {
+              window.clearTimeout(modelLoadFallbackTimer);
+              modelLoadFallbackTimer = undefined;
+            }
+
+            if (extraSrc) {
+              extraModelLoadStarted = true;
+              modelLoadFallbackTimer = window.setTimeout(markUnavailable, TEACHER_MODEL_LOAD_TIMEOUT_MS);
+              if (classroomColorCorrection) void applyClassroomColorCorrection();
+              prepareExtraModel();
+              return;
+            }
+            teacherModelReady = true;
+          } else if (extraModelLoadStarted) {
+            // Stage two: model-viewer emits another load event when the deferred
+            // extra-model is attached and the Teacher GLB is ready.
+            teacherModelReady = true;
+          }
+
           if (classroomColorCorrection) void applyClassroomColorCorrection();
+          revealWhenReady(viewerElement);
         };
         handleEnvironmentChange = () => {
           environmentReady = true;
@@ -548,10 +600,49 @@ export function ModelViewer({
             });
           }
         };
-        handleError = () => {
-          // model-viewer can also emit an error for an optional environment or
-          // secondary asset. Preserve a successfully loaded room and fall back
-          // to its built-in environment before declaring the 3D scene unavailable.
+        handleError = (event: Event) => {
+          const errorType = (event as CustomEvent<{ type?: string }>).detail?.type;
+
+          // A failed deferred Teacher request must not hide an already-rendered
+          // room. Retry only that extra-model URL once, then leave the teaching
+          // board and classroom controls usable while reporting Teacher status.
+          if (roomModelReady && extraModelLoadStarted && !teacherModelReady && extraSrc) {
+            const retrySource = extraSrc;
+            if (teacherLoadRetryCount < 1 && extraRef.current) {
+              teacherLoadRetryCount += 1;
+              modelLoadRetryTimer = window.setTimeout(() => {
+                modelLoadRetryTimer = undefined;
+                if (cancelled || teacherModelReady) return;
+                const extraElement = extraRef.current as ExtraModelElement;
+                const retryUrl = `${retrySource}${retrySource.includes('?') ? '&' : '?'}nerdlyy-teacher-retry=${teacherLoadRetryCount}`;
+                extraElement.src = retryUrl;
+              }, 900);
+              return;
+            }
+            markUnavailable();
+            return;
+          }
+
+          // A WebGL context loss can happen after both models loaded, so it must
+          // still reveal the lightweight poster fallback even after readyNotified.
+          if (errorType === 'webglcontextlost') {
+            if (modelLoadFallbackTimer !== undefined) {
+              window.clearTimeout(modelLoadFallbackTimer);
+              modelLoadFallbackTimer = undefined;
+            }
+            if (modelLoadRetryTimer !== undefined) {
+              window.clearTimeout(modelLoadRetryTimer);
+              modelLoadRetryTimer = undefined;
+            }
+            setModelLoaded(false);
+            setLoaderFailed(true);
+            if (!unavailableNotified) {
+              unavailableNotified = true;
+              onViewerUnavailable?.();
+            }
+            return;
+          }
+
           if (viewerElement.loaded) {
             if (environmentFallbackTimer !== undefined) {
               window.clearTimeout(environmentFallbackTimer);
@@ -559,14 +650,32 @@ export function ModelViewer({
             }
             viewerElement.environmentImage = 'neutral';
             environmentReady = true;
-            modelReady = true;
-            revealWhenReady(viewerElement);
             return;
           }
+
+          // Before the room is ready, model-viewer may fail because of the HDR
+          // environment or the room stream. Retry the room once without HDR.
+          if (!roomModelReady && modelLoadRetryCount < 1) {
+            modelLoadRetryCount += 1;
+            if (environmentFallbackTimer !== undefined) {
+              window.clearTimeout(environmentFallbackTimer);
+              environmentFallbackTimer = undefined;
+            }
+            viewerElement.environmentImage = 'neutral';
+            environmentReady = true;
+            modelLoadRetryTimer = window.setTimeout(() => {
+              modelLoadRetryTimer = undefined;
+              if (cancelled || roomModelReady) return;
+              const retryUrl = `${src}${src.includes('?') ? '&' : '?'}nerdlyy-room-retry=${modelLoadRetryCount}`;
+              viewerElement.src = retryUrl;
+            }, 700);
+            return;
+          }
+
           markUnavailable();
         };
 
-        viewerElement.addEventListener('load', handleLoad, { once: true });
+        viewerElement.addEventListener('load', handleLoad);
         viewerElement.addEventListener('error', handleError);
         viewerElement.addEventListener('camera-change', handleCameraChange);
         viewerElement.addEventListener('render-scale', handleRenderScale);
@@ -598,11 +707,10 @@ export function ModelViewer({
         }
         viewerElement.autoRotate = autoRotate;
         if (autoRotate) viewerElement.rotationPerSecond = '8deg';
-        // Set both sources in the same update turn. The room is set first so the
-        // parent update sees the extra-model child already configured; model-viewer
-        // then fetches the room and Teacher GLBs together as one multi-model scene.
+        // Load the small room first. The first load event reveals its board and
+        // classroom immediately; only then is the larger animated Teacher GLB
+        // attached as an extra model and downloaded in the background.
         viewerElement.src = src;
-        prepareExtraModel();
       } catch {
         markUnavailable();
       }
@@ -623,6 +731,7 @@ export function ModelViewer({
         if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
         if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
         if (modelLoadFallbackTimer !== undefined) window.clearTimeout(modelLoadFallbackTimer);
+        if (modelLoadRetryTimer !== undefined) window.clearTimeout(modelLoadRetryTimer);
         if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
       };
     }
@@ -645,6 +754,7 @@ export function ModelViewer({
       if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
       if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
       if (modelLoadFallbackTimer !== undefined) window.clearTimeout(modelLoadFallbackTimer);
+      if (modelLoadRetryTimer !== undefined) window.clearTimeout(modelLoadRetryTimer);
       if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
     };
   }, [

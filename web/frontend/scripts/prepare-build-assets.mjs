@@ -89,3 +89,10 @@ if (!useCheckedInAssets) {
   }
   console.log('[BUILD_ASSETS] Using checked-in feature bundles and Teacher V2 runtime assets; repository-root source assets are not part of the Vercel root directory.');
 }
+
+// Apply the same deterministic runtime optimization to local and Vercel builds.
+// This is idempotent: already-optimized GLBs are validated and left untouched.
+execFileSync(process.execPath, ['scripts/prepare-classroom-runtime-assets.mjs'], {
+  cwd: frontendRoot,
+  stdio: 'inherit',
+});

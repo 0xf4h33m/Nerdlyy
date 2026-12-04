@@ -18,19 +18,74 @@ const {
 const roomSource = readFileSync(new URL('../src/features/room/ImmersiveRoom.tsx', import.meta.url), 'utf8');
 const modelViewerSource = readFileSync(new URL('../src/components/3d/ModelViewer.tsx', import.meta.url), 'utf8');
 assert.ok(modelViewerSource.includes('MODEL_VIEWER_LOAD_TIMEOUT_MS'), '3D startup has a finite loading watchdog');
+assert.ok(modelViewerSource.includes('60_000'), 'The room model has a bounded startup watchdog');
+assert.ok(modelViewerSource.includes('180_000'), 'Teacher downloads have a separate bounded background watchdog');
+assert.ok(modelViewerSource.includes('webglcontextlost'), 'WebGL context loss is classified separately from asset load failures');
+assert.ok(modelViewerSource.includes('nerdlyy-room-retry='), 'A failed room load retries once without the HDR environment');
+assert.ok(modelViewerSource.includes('nerdlyy-teacher-retry='), 'A failed Teacher load retries only the Teacher asset');
+assert.ok(modelViewerSource.includes('roomModelReady') && modelViewerSource.includes('teacherModelReady'), 'Room and Teacher readiness are tracked independently');
+assert.ok(!modelViewerSource.includes("addEventListener('load', handleLoad, { once: true })"), 'The viewer listens for the deferred Teacher load event');
 assert.ok(
-  modelViewerSource.indexOf('modelReady = true;') >= 0
-    && modelViewerSource.indexOf('void applyClassroomColorCorrection();') > modelViewerSource.indexOf('modelReady = true;'),
-  'Optional material corrections must not block revealing the loaded classroom',
+  modelViewerSource.indexOf('setModelLoaded(true);') >= 0
+    && modelViewerSource.indexOf('prepareExtraModel();') < modelViewerSource.indexOf('viewerElement.src = src;'),
+  'The room is revealed before the deferred Teacher source is assigned',
+);
+assert.ok(
+  modelViewerSource.includes('if (roomModelReady) {')
+    && modelViewerSource.includes('onViewerUnavailable?.();'),
+  'A failed or slow Teacher download does not hide the already-rendered room',
+);
+assert.ok(
+  modelViewerSource.includes('material.pbrMetallicRoughness.setRoughnessFactor(0.88)')
+    && modelViewerSource.includes('material.setEmissiveFactor([0, 0, 0])'),
+  'The teaching board uses matte, non-emissive material settings',
 );
 assert.ok(!modelViewerSource.includes('rel="preload" as="fetch"'), 'Do not add an unused duplicate preload for the large room model');
-assert.ok(roomSource.includes('data-scene-fallback'), 'Classroom must show its text-board fallback when 3D fails');
+assert.ok(!roomSource.includes('data-scene-fallback'), 'A failed 3D scene must not cover or replace the original teaching board with a floating fallback card');
 assert.match(roomSource, /const roomModelSource = studioAssets\.roomModel;/);
 assert.match(roomSource, /const teacherModelSource = studioAssets\.teacherRoomModel;/);
 assert.match(roomSource, /src=\{roomModelSource\}/);
 assert.match(roomSource, /extraModel=\{teacherExtraModel\}/);
 assert.doesNotMatch(roomSource, /performanceProfile\.(?:tier|minimumRenderScale)[\s\S]{0,100}(?:roomModelSource|teacherModelSource)/,
   'Graphics profiles must not select alternate GLB sources');
+
+function readGlbJson(path) {
+  const binary = readFileSync(new URL(path, import.meta.url));
+  assert.equal(binary.toString('ascii', 0, 4), 'glTF', path + ' must be a GLB');
+  assert.equal(binary.readUInt32LE(4), 2, path + ' must use glTF 2.0');
+  const jsonLength = binary.readUInt32LE(12);
+  return { binary, gltf: JSON.parse(binary.toString('utf8', 20, 20 + jsonLength).trim()) };
+}
+
+const roomAsset = readGlbJson('../public/generated/room-v3.glb');
+assert.ok(roomAsset.binary.length < 2.5 * 1024 * 1024, 'The room GLB stays below 2.5 MB after runtime optimization');
+assert.ok(roomAsset.gltf.images.length >= 100 && roomAsset.gltf.images.every((image) => image.mimeType === 'image/webp'),
+  'Room texture maps are shipped as WebP');
+assert.ok(roomAsset.gltf.extensionsRequired.includes('EXT_texture_webp')
+  && roomAsset.gltf.extensionsRequired.includes('EXT_meshopt_compression'),
+  'Room textures and geometry use supported runtime compression');
+const roomLights = new Map(roomAsset.gltf.extensions.KHR_lights_punctual.lights.map((light) => [light.name, light]));
+assert.equal(roomLights.get('WEB_BOARD_WASH')?.intensity, 0, 'The dedicated board-wash spotlight is disabled');
+assert.equal(roomLights.get('WEB_CEILING_KEY')?.intensity, 0, 'The board-facing ceiling key is disabled');
+const boardMaterials = roomAsset.gltf.materials.filter((material) =>
+  material.name === 'MAT_BOARD_SCREEN' || material.name?.startsWith('MAT_BOARD_SCREEN__BAKED_'));
+assert.ok(boardMaterials.length > 0 && boardMaterials.every((material) =>
+  !(material.emissiveFactor ?? [0, 0, 0]).some((channel) => channel !== 0)),
+  'The board screen has no exported emissive glow');
+assert.ok(roomAsset.gltf.nodes.some((node) => node.name === 'NERDLLY_WALL_LOGO'),
+  'The optimized room preserves the Nerdlyy wall logo');
+
+const teacherAsset = readGlbJson('../public/generated/teacher-room-v2.glb');
+assert.ok(teacherAsset.binary.length < 8 * 1024 * 1024, 'The full Teacher GLB stays below 8 MB');
+assert.equal(teacherAsset.gltf.animations.length, 197, 'The full Teacher animation library remains intact');
+assert.equal(teacherAsset.gltf.meshes.length, 71, 'Teacher mesh structure is unchanged');
+assert.equal(teacherAsset.gltf.nodes.filter((node) => Number.isInteger(node.skin)).length, 70,
+  'Teacher skin bindings are unchanged');
+assert.ok(teacherAsset.gltf.images.every((image) => image.mimeType === 'image/webp'),
+  'Teacher texture maps are shipped as WebP');
+assert.ok(teacherAsset.gltf.extensionsRequired.includes('EXT_texture_webp')
+  && teacherAsset.gltf.extensionsRequired.includes('EXT_meshopt_compression'),
+  'Teacher texture and geometry compression remains enabled');
 
 const signals = {
   logicalCores: 4,
@@ -86,7 +141,7 @@ assert.equal(constrainedNetwork.networkConstrained, true);
 assert.equal(constrainedNetwork.useHdrEnvironment, true, 'Network hint must not silently downgrade GPU graphics');
 
 console.log(JSON.stringify({
-  tests: 25,
+  tests: 38,
   passed: true,
   sameRoomPolicy: 'no GLB/geometry source selection exists in profile table',
   profiles: profiles.map((p) => ({

@@ -4,9 +4,9 @@ import type { Metadata } from 'next';
 // preview aliases and previously-used www / Vercel hostnames.
 export const SITE_URL = 'https://nerdlyy.tech';
 export const BRAND_NAME = 'Nerdlyy';
-export const HOME_TITLE = 'Nerdlyy | Interactive Learning Platform';
+export const HOME_TITLE = 'Nerdlyy';
 export const HOME_DESCRIPTION =
-  'Experience a new way to learn with Nerdlyy. Explore AI-powered teaching, immersive classrooms, interactive experiments, coding and Python tools, collaborative challenges, competitive learning, and a connected student community.';
+  'Nerdlyy is an interactive learning platform for Physics, Mathematics, and Computer Science. Learn with AI-powered teaching, immersive classrooms, hands-on experiments, coding tools, and collaborative challenges.';
 
 type SeoPageOptions = {
   title: string;
@@ -75,6 +75,7 @@ export const siteStructuredData = {
       '@id': websiteId,
       name: BRAND_NAME,
       url: SITE_URL + '/',
+      description: HOME_DESCRIPTION,
       inLanguage: 'en-PK',
       publisher: { '@id': organizationId },
     },

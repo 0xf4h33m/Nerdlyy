@@ -165,7 +165,6 @@ export function ImmersiveRoom() {
     setAdaptiveProfileState({ key: profileKey, profile });
   }, [profileKey]);
   const [classroomReady, setClassroomReady] = useState(false);
-  const [sceneUnavailable, setSceneUnavailable] = useState(false);
   const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
 
   const roomElement = useRef<HTMLDivElement>(null);
@@ -284,7 +283,6 @@ export function ImmersiveRoom() {
   }, []);
 
   const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
-    setSceneUnavailable(false);
     teacherAnimationControllerRef.current?.dispose();
     const controller = createTeacherAnimationController(
       viewer,
@@ -299,7 +297,6 @@ export function ImmersiveRoom() {
   }, []);
 
   const handleViewerUnavailable = useCallback(() => {
-    setSceneUnavailable(true);
     setTeacherAnimationStatus('3D preview unavailable — classroom lesson tools remain active.');
   }, []);
 
@@ -1073,17 +1070,6 @@ export function ImmersiveRoom() {
           />
         )}
       />
-      {sceneUnavailable ? (
-        <section className={styles.fallbackBoard} aria-label="Classroom lesson board" data-scene-fallback>
-          <div className={styles.fallbackBoardHeader}>
-            <span>NERDLYY · TEACHING BOARD</span>
-            <span>Lightweight mode</span>
-          </div>
-          <div className={styles.fallbackBoardText} aria-live="polite">
-            {streamText || answer || 'The 3D studio is taking too long to initialize. You can still ask Teacher questions; lesson text will appear here.'}
-          </div>
-        </section>
-      ) : null}
       <div className={styles.identity}>
         <Link href="/" className={styles.backButton}>
           <ArrowLeft size={14} aria-hidden="true" />
