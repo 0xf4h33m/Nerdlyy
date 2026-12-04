@@ -60,7 +60,7 @@ export function FeedbackInbox() {
 
   return (
     <section className={styles.section} id="student-feedback">
-      <header className={styles.header}><div><span>STUDENT VOICE</span><h2>Ideas, bugs & messages</h2><p>Reports submitted through the Feedback button across Nerdlyy.</p></div><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} /> Refresh</button></header>
+      <header className={styles.header}><div><span>STUDENT VOICE</span><h2>Ideas, bugs & messages</h2><p>Reports submitted through the Feedback button across nerdlyy.tech.</p></div><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} /> Refresh</button></header>
       <div className={styles.stats}><div><strong>{reports.length}</strong><span>Latest reports</span></div><div><strong>{openCount}</strong><span>Open</span></div><div><strong>{reports.filter((r) => r.kind === 'bug').length}</strong><span>Bugs</span></div><div><strong>{reports.filter((r) => r.kind === 'idea').length}</strong><span>Ideas</span></div></div>
       <div className={styles.tools}><label><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search messages, contact or page" /></label><select value={filter} onChange={(event) => setFilter(event.target.value as 'all' | 'open' | 'closed')} aria-label="Filter message status"><option value="all">All messages</option><option value="open">Open</option><option value="closed">Resolved</option></select></div>
       {error && <p className={styles.error} role="alert">{error}</p>}

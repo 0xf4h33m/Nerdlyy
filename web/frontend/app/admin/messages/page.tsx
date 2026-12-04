@@ -4,7 +4,7 @@ import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
 import { FeedbackInbox } from '../FeedbackInbox';
 import { AdminMessageCenter } from '../AdminMessageCenter';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Messages & Notifications · Nerdlyy Admin' };
+export const metadata = { title: 'Messages & Notifications · nerdlyy.tech Admin' };
 export default async function AdminMessagesPage() {
   if (!getSupabasePublicEnv()) notFound();
   const supabase = await createSupabaseServerClient();

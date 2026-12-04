@@ -87,7 +87,7 @@ export default async function Page() {
         <div className={styles.setupCard}>
           <h1>Dashboard unavailable</h1>
           <p>Accounts are not configured on this deployment, so saved lessons and progress cannot be loaded.</p>
-          <Link href="/">Back to Nerdlyy <ArrowRight size={16} /></Link>
+          <Link href="/">Back to nerdlyy.tech <ArrowRight size={16} /></Link>
         </div>
       </section>
     );

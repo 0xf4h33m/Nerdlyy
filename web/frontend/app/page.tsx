@@ -1,6 +1,29 @@
-import { createSeoMetadata, HOME_DESCRIPTION, HOME_TITLE } from '../src/lib/seo';
+import type { Metadata } from 'next';
 import HomePage from '../src/features/home/pages/HomePage';
-export const metadata = createSeoMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: '/' });
+import { createSeoMetadata, HOME_DESCRIPTION, HOME_TITLE, siteStructuredData } from '../src/lib/seo';
 
+const homeMetadata = createSeoMetadata({
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  path: '/',
+});
 
-export default function Page() { return <HomePage />; }
+export const metadata: Metadata = {
+  ...homeMetadata,
+  // Do not let the shared page-title template duplicate the brand on the homepage.
+  title: { absolute: HOME_TITLE },
+};
+
+export default function Page() {
+  const jsonLd = JSON.stringify(siteStructuredData).replace(/</g, '\\u003c');
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
+      />
+      <HomePage />
+    </>
+  );
+}

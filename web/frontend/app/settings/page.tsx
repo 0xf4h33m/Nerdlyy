@@ -13,7 +13,7 @@ export default async function Page() {
       <section style={{ minHeight: '60vh', display: 'grid', placeItems: 'center', padding: '2rem' }}>
         <div style={{ maxWidth: '32rem', textAlign: 'center' }}>
           <h1>Settings are unavailable</h1>
-          <p style={{ marginTop: '.75rem' }}>Account settings need Nerdlyy account services to be configured.</p>
+          <p style={{ marginTop: '.75rem' }}>Account settings need nerdlyy.tech account services to be configured.</p>
         </div>
       </section>
     );

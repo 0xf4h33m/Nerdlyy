@@ -179,7 +179,7 @@ export function ProfileForm({ initialProfile, onProfileChange }: { initialProfil
       if (!response.ok || !body.avatarUrl) throw new Error(body.error || 'The profile picture could not be uploaded.');
       setProfile((current) => ({ ...current, avatarUrl: body.avatarUrl }));
       announceProfileUpdate(profile.displayName, body.avatarUrl);
-      setAvatarMessage('Profile picture updated across Nerdlyy.');
+      setAvatarMessage('Profile picture updated across nerdlyy.tech.');
     } catch (error) {
       setAvatarMessage(error instanceof Error ? error.message : 'The profile picture could not be uploaded.');
     } finally {
@@ -221,7 +221,7 @@ export function ProfileForm({ initialProfile, onProfileChange }: { initialProfil
           {profile.avatarUrl ? <img src={profile.avatarUrl} alt="Your current profile picture" /> : <img src={profileAssets.avatarPlaceholder.src} alt="" aria-hidden="true" />}
         </span>
         <div className={styles.avatarControls}>
-          <div className={styles.photoTitleRow}><strong id="photo-title">Profile photo</strong><span>Shown across Nerdlyy</span></div>
+          <div className={styles.photoTitleRow}><strong id="photo-title">Profile photo</strong><span>Shown across nerdlyy.tech</span></div>
           <p>Use a clear photo so classmates can recognize you in shared spaces.</p>
           <div className={styles.avatarActions}>
             <input ref={fileInput} className={styles.fileInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={avatarBusy} aria-label="Choose profile picture" />

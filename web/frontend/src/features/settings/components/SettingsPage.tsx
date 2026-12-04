@@ -110,7 +110,7 @@ const DEFAULT_PREFERENCES: Preferences = {
 };
 
 const IDE_THEMES: { value: IdeTheme; label: string }[] = [
-  { value: 'nerdlyy', label: 'Nerdlyy Dark' },
+  { value: 'nerdlyy', label: 'nerdlyy.tech Dark' },
   { value: 'catppuccin', label: 'Catppuccin Mocha' },
   { value: 'gruvbox', label: 'Gruvbox Dark' },
   { value: 'rose-pine', label: 'Rosé Pine' },
@@ -250,7 +250,7 @@ export function SettingsPage({
       const data = await response.json() as { error?: string; preferences?: Record<string, unknown> };
       if (!response.ok) throw new Error(data.error || 'Could not save preferences.');
       setAiMemoryPreferences({ memoryEnabled: true, inferredMemoryEnabled: true, ...(data.preferences ?? {}) });
-      setAiMemoryMessage('AI preferences saved to your Nerdlyy account.');
+      setAiMemoryMessage('AI preferences saved to your nerdlyy.tech account.');
     } catch (error) {
       setAiMemoryMessage(error instanceof Error ? error.message : 'Could not save preferences.');
     } finally { setAiMemoryBusy(false); }
@@ -351,11 +351,11 @@ export function SettingsPage({
             <section id="appearance" className={styles.section}>
               <div className={styles.sectionHeading}>
                 <span className={styles.sectionIcon}><Monitor size={18} /></span>
-                <div><h2>Appearance</h2><p>Make Nerdlyy comfortable to use throughout the day.</p></div>
+                <div><h2>Appearance</h2><p>Make nerdlyy.tech comfortable to use throughout the day.</p></div>
               </div>
               <div className={styles.rows}>
                 <div className={styles.settingRow}>
-                  <div className={styles.settingCopy}><strong>Site theme</strong><span>Choose a light or dark interface. This applies across Nerdlyy.</span></div>
+                  <div className={styles.settingCopy}><strong>Site theme</strong><span>Choose a light or dark interface. This applies across nerdlyy.tech.</span></div>
                   <ThemeToggle />
                 </div>
                 <div className={styles.settingRow}>
@@ -379,7 +379,7 @@ export function SettingsPage({
               </div>
               <div className={styles.rows}>
                 <div className={styles.settingRow}>
-                  <div className={styles.settingCopy}><strong>Sound effects</strong><span>Button clicks, confirmations, and other Nerdlyy interface sounds.</span></div>
+                  <div className={styles.settingCopy}><strong>Sound effects</strong><span>Button clicks, confirmations, and other nerdlyy.tech interface sounds.</span></div>
                   <SoundToggle />
                 </div>
                 <div className={styles.settingRow}>
@@ -405,7 +405,7 @@ export function SettingsPage({
             <section id="ai-memory" className={styles.section}>
               <div className={styles.sectionHeading}>
                 <span className={styles.sectionIcon}><Brain size={18} /></span>
-                <div><h2>My AI Memory</h2><p>Control what Teacher and Nerdlyy Brain remember between conversations.</p></div>
+                <div><h2>My AI Memory</h2><p>Control what Teacher and nerdlyy.tech Brain remember between conversations.</p></div>
               </div>
               <div className={styles.rows}>
                 <div className={styles.settingRow}>
@@ -444,7 +444,7 @@ export function SettingsPage({
                 </div>
               </div>
               <div className={styles.memoryListHeading}><strong>Saved memories</strong><span>{aiMemoryLoading ? 'Loading…' : `${aiMemories.length} items`}</span></div>
-              {aiMemoryLoading ? <p className={styles.note}>Loading your private AI memory…</p> : aiMemories.length === 0 ? <p className={styles.note}>No saved conversation or project memories yet. As you use Nerdlyy, useful summaries may appear here when inferred memory is enabled.</p> : (
+              {aiMemoryLoading ? <p className={styles.note}>Loading your private AI memory…</p> : aiMemories.length === 0 ? <p className={styles.note}>No saved conversation or project memories yet. As you use nerdlyy.tech, useful summaries may appear here when inferred memory is enabled.</p> : (
                 <div className={styles.memoryList}>
                   {aiMemories.map((item) => (
                     <article className={styles.memoryItem} key={item.observation_id}>
@@ -538,8 +538,8 @@ export function SettingsPage({
               </div>
               <Card className={styles.accountCard} variant="transparent" padding={0} role="group" aria-label="Account details">
                 <div className={styles.accountIdentity}>
-                  <LearnerAvatar className={styles.accountAvatar} name={email || 'Nerdlyy learner'} src={avatarUrl} size={40} shape="rounded" />
-                  <div><strong>{email}</strong><span>Signed in to Nerdlyy{memberSince ? ' · Member since ' + memberSince : ''}</span></div>
+                  <LearnerAvatar className={styles.accountAvatar} name={email || 'nerdlyy.tech learner'} src={avatarUrl} size={40} shape="rounded" />
+                  <div><strong>{email}</strong><span>Signed in to nerdlyy.tech{memberSince ? ' · Member since ' + memberSince : ''}</span></div>
                 </div>
                 <div className={styles.accountActions}>
                   <Link href="/profile" className={styles.secondaryAction}>Manage profile <ArrowUpRight size={15} /></Link>
@@ -548,7 +548,7 @@ export function SettingsPage({
               </Card>
               <div className={styles.privacyNote}>
                 <ShieldCheck size={17} aria-hidden="true" />
-                <p><strong>About local preferences</strong><span>Appearance, sound, editor defaults, and classroom view preferences are saved in this browser on this device. They are not synced to another device. Your learning profile is saved to your Nerdlyy account.</span></p>
+                <p><strong>About local preferences</strong><span>Appearance, sound, editor defaults, and classroom view preferences are saved in this browser on this device. They are not synced to another device. Your learning profile is saved to your nerdlyy.tech account.</span></p>
               </div>
             </section>
 
@@ -562,7 +562,7 @@ export function SettingsPage({
               <span>•</span>
               <Link href="/profile">Profile</Link>
               <span>•</span>
-              <span>Nerdlyy Settings</span>
+              <span>nerdlyy.tech Settings</span>
             </footer>
           </div>
         </div>

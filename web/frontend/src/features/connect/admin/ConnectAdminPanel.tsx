@@ -63,7 +63,7 @@ export function ConnectAdminPanel() {
     <section className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headingIcon}><ShieldCheck size={22} /></div>
-        <div><span className={styles.eyebrow}>NERDLYY · ADMIN · CONNECT</span><h1>Community safety console</h1><p>Review reports, inspect moderation decisions and manage channel access.</p></div>
+        <div><span className={styles.eyebrow}>NERDLYY.TECH · ADMIN · CONNECT</span><h1>Community safety console</h1><p>Review reports, inspect moderation decisions and manage channel access.</p></div>
         <button className={styles.refresh} onClick={() => void refresh()} disabled={loading}><LoaderCircle size={15} className={loading ? styles.spin : ''} /> Refresh</button>
       </header>
 
@@ -111,7 +111,7 @@ export function ConnectAdminPanel() {
             <label>Channel name<input value={name} onChange={(event) => { setName(event.target.value); if (!slug || slug === name.toLowerCase().replace(/[^a-z0-9]+/g,'-')) setSlug(event.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')); }} required maxLength={60} /></label>
             <label>Channel slug<input value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase())} pattern="[a-z0-9-]{2,60}" required maxLength={60} /></label>
             <label>Description<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={300} rows={3} /></label>
-            <p className={styles.helper}>New channels are added to the shared Nerdlyy community. No sample groups or demo spaces are created.</p>
+            <p className={styles.helper}>New channels are added to the shared nerdlyy.tech community. No sample groups or demo spaces are created.</p>
             <label className={styles.check}><input type="checkbox" checked={announcement} onChange={(event) => setAnnouncement(event.target.checked)} /> Official announcement channel (read-only for members)</label>
             <button className={styles.primary} type="submit" disabled={Boolean(busy) || !name.trim() || !slug.trim()}>Create channel</button>
           </form>

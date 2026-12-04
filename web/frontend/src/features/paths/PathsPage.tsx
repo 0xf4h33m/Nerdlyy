@@ -285,7 +285,7 @@ export function PathsPage() {
 
   if (pathId && (!path || path.id !== pathId)) {
     return <section className={styles.page}>
-      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY PATHS</span></div>
+      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY.TECH PATHS</span></div>
       <div className={styles.error} role="alert">{error || 'This learning path is unavailable.'}</div>
       <button className={styles.primaryButton} type="button" onClick={() => { setLoading(true); setError(''); void loadPath().catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not reload this learning path.')).finally(() => setLoading(false)); }}>Try again</button>
     </section>;
@@ -294,7 +294,7 @@ export function PathsPage() {
   if (pathId && path) {
     const questions = path.assessment?.questions || [];
     return <section className={styles.page}>
-      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY PATHS</span></div>
+      <div className={styles.topline}><Link href="/paths"><ArrowLeft size={16} /> All paths</Link><span>NERDLYY.TECH PATHS</span></div>
       <header className={styles.pathHero}>
         <div><span className={styles.eyebrow}><Route size={14} /> LEARNING PATH</span><h1>{path.title}</h1><p>{path.goal}</p></div>
         {path.status === 'completed' && <span className={styles.completedBadge}><Trophy size={15} /> Goal verified</span>}

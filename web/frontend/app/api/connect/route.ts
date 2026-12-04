@@ -24,7 +24,7 @@ async function authenticated() {
 export async function GET(request: NextRequest) {
   try {
     const { supabase, user } = await authenticated();
-    if (!user) return reply({ error: 'Sign in to use Nerdlyy Connect.' }, 401);
+    if (!user) return reply({ error: 'Sign in to use nerdlyy.tech Connect.' }, 401);
     const resource = request.nextUrl.searchParams.get('resource') ?? 'channels';
 
     if (resource === 'channels') {
@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
       if (!targetMembership || !account.user) return reply({ error: 'This learner is not a member of the selected channel.' }, 404);
 
       return reply({
-        profile: profile ?? { display_name: 'Nerdlyy learner', avatar_url: null, community_username: null, community_bio: '', community_interests: [] },
+        profile: profile ?? { display_name: 'nerdlyy.tech learner', avatar_url: null, community_username: null, community_bio: '', community_interests: [] },
         memberSince: account.user.created_at ?? null,
       });
     }
@@ -215,7 +215,7 @@ export async function GET(request: NextRequest) {
     return reply({ error: 'Unknown Connect resource.' }, 400);
   } catch (error) {
     console.error('connect.read_failed', error);
-    return reply({ error: 'Nerdlyy Connect could not load this information.' }, 503);
+    return reply({ error: 'nerdlyy.tech Connect could not load this information.' }, 503);
   }
 }
 
@@ -228,7 +228,7 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'Invalid request.' }, 400);
 
     const { supabase, user } = await authenticated();
-    if (!user) return reply({ error: 'Sign in to use Nerdlyy Connect.' }, 401);
+    if (!user) return reply({ error: 'Sign in to use nerdlyy.tech Connect.' }, 401);
 
     // Presence identity comes from the verified session, never from a client payload.
     if ((body as { action?: unknown }).action === 'presence-heartbeat') {
@@ -269,6 +269,6 @@ export async function POST(request: NextRequest) {
     return reply(result, upstream.status);
   } catch (error) {
     console.error('connect.action_proxy_failed', error);
-    return reply({ error: 'Nerdlyy Connect could not complete that action. Please try again.' }, 503);
+    return reply({ error: 'nerdlyy.tech Connect could not complete that action. Please try again.' }, 503);
   }
 }

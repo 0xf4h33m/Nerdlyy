@@ -306,7 +306,7 @@ export function ImmersiveRoom() {
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development') return;
-    console.info('[Nerdlyy Classroom] Device capability assessment', {
+    console.info('[nerdlyy.tech Classroom] Device capability assessment', {
       tier: performanceProfile.tier,
       score: performanceProfile.score,
       logicalCores: hardwareAssessment.signals.logicalCores,
@@ -436,7 +436,7 @@ export function ImmersiveRoom() {
             slowCpuWindows = 0;
             const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
             if (process.env.NODE_ENV === 'development') {
-              console.info('[Nerdlyy Classroom] Reduced board workload for main-thread contention', {
+              console.info('[nerdlyy.tech Classroom] Reduced board workload for main-thread contention', {
                 tier: nextProfile.tier,
                 longTaskRatio: Number(longTaskRatio.toFixed(2)),
                 boardWorkRatio: Number(boardWorkRatio.toFixed(2)),
@@ -455,7 +455,7 @@ export function ImmersiveRoom() {
             healthyCpuWindows = 0;
             const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
             if (process.env.NODE_ENV === 'development') {
-              console.info('[Nerdlyy Classroom] Restored board update cadence', {
+              console.info('[nerdlyy.tech Classroom] Restored board update cadence', {
                 boardPublishIntervalMs: nextProfile.boardPublishIntervalMs,
                 boardLayoutIntervalMs: nextProfile.boardLayoutIntervalMs,
               });
@@ -479,7 +479,7 @@ export function ImmersiveRoom() {
           slowGpuWindows = 0;
           const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
           if (process.env.NODE_ENV === 'development') {
-            console.info('[Nerdlyy Classroom] Reduced 3D workload after sustained render pressure', {
+            console.info('[nerdlyy.tech Classroom] Reduced 3D workload after sustained render pressure', {
               tier: nextProfile.tier,
               p95FrameMs: Number(p95.toFixed(1)),
               slowFrameRatio: Number(slowFrameRatio.toFixed(2)),
@@ -900,7 +900,7 @@ export function ImmersiveRoom() {
         loading="eager"
         src={roomModelSource}
         poster={studioAssets.roomPoster}
-        alt="Teacher, the robot teacher, stands in the Nerdlyy teaching studio facing the learner, with the digital board behind the robot."
+        alt="Teacher, the robot teacher, stands in the nerdlyy.tech teaching studio facing the learner, with the digital board behind the robot."
         cameraTarget={cameraTarget}
         cameraOrbit={cameraOrbit}
         fieldOfView={pov.fov}
@@ -922,12 +922,12 @@ export function ImmersiveRoom() {
             className={styles.studioLoader}
             role="status"
             aria-live="polite"
-            aria-label="Loading the Nerdlyy classroom"
+            aria-label="Loading the nerdlyy.tech classroom"
           >
             <img
               className={styles.loaderLogo}
               src="/nerdlyy/branding/nerdlyy-logo-monochrome.png"
-              alt="Nerdlyy"
+              alt="nerdlyy.tech"
               width={2172}
               height={724}
               decoding="async"

@@ -125,7 +125,7 @@ export default async function AdminPage() {
         <header className={styles.header}>
           <div className={styles.headingIcon}><ShieldCheck size={21} aria-hidden="true" /></div>
           <div className={styles.headerCopy}>
-            <span className={styles.eyebrow}>NERDLYY · ADMIN</span>
+            <span className={styles.eyebrow}>NERDLYY.TECH · ADMIN</span>
             <h1>Admin overview</h1>
             <p>Accounts, learner profiles, AI usage and recent registrations.</p>
           </div>

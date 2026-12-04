@@ -108,7 +108,7 @@ export default function SubjectsPage() {
         <section className={styles.shared}>
           <div className={styles.sharedCopy}>
             <span className={styles.eyebrow}>Learn together</span>
-            <h2>All three subjects connect to the same Nerdlyy ecosystem.</h2>
+            <h2>All three subjects connect to the same nerdlyy.tech ecosystem.</h2>
             <p>Use Teacher, keep your learning streak, and compete with other learners.</p>
           </div>
           <div className={styles.sharedLinks}>

@@ -5,7 +5,7 @@ import '@nerdlyy/board/styles.css';
 import '../src/styles/globals.css';
 import { SiteLayout } from '../src/components/layout/SiteLayout';
 import { welcomeStorageKey } from '../src/lib/welcome';
-import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL, siteStructuredData } from '../src/lib/seo';
+import { BRAND_NAME, HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from '../src/lib/seo';
 
 const astryxFigtree = localFont({
   src: [
@@ -26,21 +26,11 @@ export const metadata: Metadata = {
     template: '%s | Nerdlyy',
   },
   description: HOME_DESCRIPTION,
-  applicationName: 'Nerdlyy',
+  applicationName: BRAND_NAME,
   verification: { google: 'T_Vd_WgNvWLv-MZGKfHiBa8Pjcg3VBZYA0eXex5OHJY' },
   category: 'education',
-  creator: 'Nerdlyy',
-  publisher: 'Nerdlyy',
-  keywords: [
-    'Nerdlyy',
-    'interactive learning platform',
-    'Class 11 Physics Pakistan',
-    'Class 11 Mathematics',
-    'PECTAA Grade 11 Computer Science',
-    'Python programming practice',
-    'interactive physics simulations',
-    'maths formula guides',
-  ],
+  creator: BRAND_NAME,
+  publisher: BRAND_NAME,
   robots: {
     index: true,
     follow: true,
@@ -54,7 +44,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'Nerdlyy',
+    siteName: BRAND_NAME,
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     locale: 'en_PK',
@@ -96,12 +86,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Script id="sidebar-bootstrap" strategy="beforeInteractive">
           {sidebarBootstrap}
         </Script>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(siteStructuredData).replace(/</g, '\\u003c'),
-          }}
-        />
         <SiteLayout>{children}</SiteLayout>
       </body>
     </html>

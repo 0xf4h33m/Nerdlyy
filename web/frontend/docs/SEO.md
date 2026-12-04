@@ -1,43 +1,38 @@
 # Nerdlyy SEO
 
-Nerdlyy uses the Next.js App Router metadata conventions so crawler-facing files are generated from the application at build time.
-
-## Search engine endpoints
-
-- /robots.txt — crawl policy and sitemap location.
-- /sitemap.xml — public routes, plus lesson, laboratory, and coding-challenge URLs derived from the curriculum data.
-- /manifest.webmanifest — install metadata and app icons.
-- /opengraph-image and /twitter-image — generated social preview image.
+Nerdlyy uses the Next.js App Router metadata conventions. Search-facing metadata, canonical links, crawler files, and homepage JSON-LD are generated from the application source.
 
 ## Canonical production origin
 
-The canonical origin is https://nerdlyy.tech. The www hostname and nerdlyy.vercel.app must permanently redirect to the matching path on the apex domain.
+The sole canonical origin is https://nerdlyy.tech (apex, HTTPS). The www hostname and nerdlyy.vercel.app hostname must redirect permanently to the matching path on the apex domain.
 
-Keep NEXT_PUBLIC_SITE_URL set to https://nerdlyy.tech in Vercel Production, Preview, and Development. Redeploy after changing it. Do not include a path after the hostname.
+Keep NEXT_PUBLIC_SITE_URL=https://nerdlyy.tech in the Vercel Production, Preview, and Development environments. The SEO helper intentionally pins canonical metadata to the production apex so a stale or preview environment value cannot make www or a Vercel hostname canonical.
+
+## Search engine endpoints
+
+- /robots.txt — crawl policy and canonical sitemap location. Do not add a Host directive.
+- /sitemap.xml — canonical public routes and curriculum lesson/lab/challenge URLs.
+- /manifest.webmanifest — install metadata and Nerdlyy app icons.
+- /opengraph-image and /twitter-image — generated social preview image.
+
+## Brand identity
+
+Use Nerdlyy as the visible brand name in page titles, Open Graph metadata, the PWA manifest, and structured data. Use nerdlyy.tech as the canonical hostname and as the fallback WebSite.alternateName.
+
+The homepage is the only page that emits the WebSite site-name JSON-LD. It includes a single Organization, WebSite, and homepage WebPage graph. Do not add a second conflicting WebSite node or a generic search action.
 
 ## Indexing policy
 
-Public subject catalogs, lessons, labs, and challenge pages are eligible for indexing. Authenticated spaces, admin pages, sign-in flows, and interactive workbenches receive X-Robots-Tag: noindex, nofollow. API and OAuth callback endpoints are disallowed in robots.txt.
+Public subject catalogs, lessons, laboratories, coding challenges, the about page, and community guidelines are eligible for indexing. Authenticated spaces, admin pages, account flows, personal dashboards, live rooms, and interactive workbenches receive X-Robots-Tag: noindex, nofollow.
 
-Do not add authenticated or session-specific URLs to the sitemap.
+Do not add authenticated, session-specific, or noindex URLs to the sitemap. Keep public routes crawlable so search engines can read their canonical and indexing directives. API endpoints and OAuth callback paths are disallowed in robots.txt.
 
 ## After deployment
 
-1. Open /robots.txt and /sitemap.xml on the production domain and verify they return 200.
-2. Add the production domain to Google Search Console and Bing Webmaster Tools.
-3. Submit the sitemap URL in both webmaster consoles.
-4. Monitor indexing and crawl errors. Metadata and structured data improve discoverability signals; they do not guarantee rankings or rich results.
+1. Verify https://nerdlyy.tech/robots.txt and /sitemap.xml return HTTP 200 and reference only https://nerdlyy.tech.
+2. Verify the homepage has a self-referential canonical, title Nerdlyy | Interactive Learning Platform, the approved description, and one consistent WebSite JSON-LD node.
+3. Confirm www.nerdlyy.tech returns a permanent 301/308 to the same path on nerdlyy.tech; confirm nerdlyy.vercel.app permanently redirects to the apex.
+4. Submit https://nerdlyy.tech/sitemap.xml in Google Search Console and Bing Webmaster Tools.
+5. Inspect the homepage and important subject/lesson URLs in Search Console, then request recrawling after the deployment.
 
-## Brand search and IndexNow
-
-The homepage title is “Nerdlyy | Interactive Learning Platform”; the homepage description explains Physics, Mathematics, and Computer Science learning. The Open Graph site name and Organization/WebSite structured data explicitly identify Nerdlyy as the site brand. The WebSite node uses nerdlyy.tech as the canonical site hostname. Keep this exact spelling consistent across the page title, logo alt/accessibility labels, organization schema, and official profiles.
-
-For participating search engines, submit the production sitemap URLs through IndexNow after deployment:
-
-    npm run seo:indexnow
-
-The public IndexNow verification key is hosted at the root of the site. IndexNow is a discovery notification protocol for participating engines; it does not submit URLs to Google.
-
-## Google Search Console ownership
-
-A person with control of the site must add the URL-prefix property https://nerdlyy.tech/ in Google Search Console and complete one of Google's offered ownership-verification methods. Once verified, submit sitemap.xml and inspect the homepage URL. The HTML-tag verification method can be implemented by adding Google's provided verification token to the root metadata; never invent a token.
+SEO metadata and structured data help search engines understand the site; they do not guarantee rankings or force Google to display a particular title or snippet. Google may rewrite title links and snippets based on page content and search context.

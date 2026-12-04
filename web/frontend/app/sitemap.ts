@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const publicPages = [
     page('/', 1, 'weekly'),
     page('/about', 0.55, 'yearly'),
+    page('/connect/guidelines', 0.4, 'yearly'),
     page('/privacy', 0.35, 'yearly'),
     page('/terms', 0.35, 'yearly'),
     page('/cookies', 0.35, 'yearly'),
@@ -57,7 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/computer/labs/' + encodeURIComponent(id), 0.65),
   );
 
-  return [
+  const entries = [
     ...publicPages,
     ...physicsLessons,
     ...physicsLabs,
@@ -66,4 +67,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...computerLessons,
     ...pythonChallenges,
   ];
+
+  // Keep sitemap output deterministic and avoid duplicate canonical URLs.
+  const seen = new Set<string>();
+  return entries.filter((entry) => {
+    const canonicalUrl = new URL(entry.url).toString();
+    if (seen.has(canonicalUrl)) return false;
+    seen.add(canonicalUrl);
+    return true;
+  });
 }

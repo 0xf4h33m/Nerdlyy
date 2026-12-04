@@ -28,7 +28,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
   const handleProfileChange = useCallback((nextProfile: LearnerProfile) => setCurrentProfile(nextProfile), []);
   const displayName = currentProfile.displayName.trim();
   const firstName = displayName.split(/\s+/)[0] || 'learner';
-  const address = email || 'Nerdlyy learner';
+  const address = email || 'nerdlyy.tech learner';
   const interests = currentProfile.interests.filter(Boolean).slice(0, 8);
 
   return (
@@ -48,7 +48,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
           <div className={styles.heroIdentity}>
             <LearnerAvatar
               className={styles.avatar}
-              name={displayName || 'Nerdlyy learner'}
+              name={displayName || 'nerdlyy.tech learner'}
               src={currentProfile.avatarUrl}
               size={64}
               shape={currentProfile.avatarShape}
@@ -57,7 +57,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
               <span className={styles.heroLabel}><img src={profileAssets.icons.sparkles} alt="" aria-hidden="true" /> LEARNER PROFILE</span>
               <h2 id="profile-name" className={styles.heroName}>{displayName || 'Make this space yours'}</h2>
               <p className={styles.heroEmail}>{address}</p>
-              {memberSince ? <p className={styles.memberSince}><img src={profileAssets.icons.calendar} alt="" aria-hidden="true" /> Learning with Nerdlyy since {memberSince}</p> : null}
+              {memberSince ? <p className={styles.memberSince}><img src={profileAssets.icons.calendar} alt="" aria-hidden="true" /> Learning with nerdlyy.tech since {memberSince}</p> : null}
             </div>
           </div>
           <div className={styles.heroActions}>
@@ -101,7 +101,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
 
             <section className={styles.accountCard} aria-label="Account actions">
               <div><span className={styles.accountDot} /><strong>Account active</strong></div>
-              <p>Your profile details are saved to your Nerdlyy account.</p>
+              <p>Your profile details are saved to your nerdlyy.tech account.</p>
               <SignOutButton />
             </section>
           </aside>

@@ -22,7 +22,7 @@ export function ClosingCta() {
               Open the classroom
             </ButtonLink>
             <ButtonLink to="/about" variant="secondary" size="lg">
-              About Nerdlyy
+              About nerdlyy.tech
             </ButtonLink>
             <p className={styles.note}>Sign in to ask questions and save your lessons.</p>
           </div>

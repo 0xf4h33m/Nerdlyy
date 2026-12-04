@@ -63,9 +63,9 @@ export function AdminWorkspace({ children, email }: { children: React.ReactNode;
         topNav={
           <TopNav
             heading={
-              <Link href="/admin" className={styles.topBrand} aria-label="Nerdlyy admin home">
+              <Link href="/admin" className={styles.topBrand} aria-label="nerdlyy.tech admin home">
                 <span className={styles.brandMark}><Shield size={17} aria-hidden="true" /></span>
-                <span><strong>NERDLYY</strong><small>ADMIN CONSOLE</small></span>
+                <span><strong>NERDLYY.TECH</strong><small>ADMIN CONSOLE</small></span>
               </Link>
             }
             endContent={
@@ -82,7 +82,7 @@ export function AdminWorkspace({ children, email }: { children: React.ReactNode;
             header={
               <SideNavHeading
                 heading="Control center"
-                superheading="NERDLYY"
+                superheading="NERDLYY.TECH"
                 subheading="Platform administration"
                 icon={<ShieldCheck size={19} />}
                 headingHref="/admin"
@@ -115,7 +115,7 @@ export function AdminWorkspace({ children, email }: { children: React.ReactNode;
       >
         <div className={styles.pageFrame}>
           <div className={styles.pageContext}>
-            <div><span>NERDLYY / ADMIN</span><strong>{currentPage}</strong></div>
+            <div><span>NERDLYY.TECH / ADMIN</span><strong>{currentPage}</strong></div>
             <Badge label="Secure workspace" variant="success" icon={<ShieldCheck size={12} />} />
           </div>
           {children}

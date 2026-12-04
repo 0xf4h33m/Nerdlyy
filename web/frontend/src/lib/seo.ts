@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-export const SITE_URL = (configuredSiteUrl || 'https://nerdlyy.tech').replace(/\/+$/, '');
+// Nerdlyy has one permanent public origin. Keep canonical URLs independent of
+// preview aliases and previously-used www / Vercel hostnames.
+export const SITE_URL = 'https://nerdlyy.tech';
+export const BRAND_NAME = 'Nerdlyy';
 export const HOME_TITLE = 'Nerdlyy | Interactive Learning Platform';
-export const HOME_DESCRIPTION = 'Learn Physics, Mathematics, and Computer Science through visual lessons, interactive laboratories, and browser-based coding practice.';
+export const HOME_DESCRIPTION =
+  'Experience a new way to learn with Nerdlyy. Explore AI-powered teaching, immersive classrooms, interactive experiments, coding and Python tools, collaborative challenges, competitive learning, and a connected student community.';
 
 type SeoPageOptions = {
   title: string;
@@ -12,27 +15,26 @@ type SeoPageOptions = {
   keywords?: string[];
 };
 
-export function createSeoMetadata({
-  title,
-  description,
-  path,
-  keywords,
-}: SeoPageOptions): Metadata {
+export function createSeoMetadata({ title, description, path, keywords }: SeoPageOptions): Metadata {
+  const canonicalUrl = new URL(path, SITE_URL).toString();
+  const socialTitle = title === HOME_TITLE ? HOME_TITLE : title + ' | ' + BRAND_NAME;
+  const socialImage = new URL('/opengraph-image', SITE_URL).toString();
+
   return {
     title,
     description,
     ...(keywords?.length ? { keywords } : {}),
-    alternates: { canonical: new URL(path, SITE_URL).toString() },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       type: 'website',
-      siteName: 'Nerdlyy',
-      title,
+      siteName: BRAND_NAME,
+      title: socialTitle,
       description,
-      url: new URL(path, SITE_URL).toString(),
+      url: canonicalUrl,
       locale: 'en_PK',
       images: [
         {
-          url: '/opengraph-image',
+          url: socialImage,
           width: 1200,
           height: 630,
           alt: 'Nerdlyy — interactive learning for Physics, Mathematics, and Computer Science',
@@ -41,47 +43,57 @@ export function createSeoMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: socialTitle,
       description,
-      images: ['/twitter-image'],
+      images: [socialImage],
     },
   };
 }
+
+const organizationId = SITE_URL + '/#organization';
+const websiteId = SITE_URL + '/#website';
 
 export const siteStructuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'Organization',
-      '@id': `${SITE_URL}/#organization`,
-      name: 'Nerdlyy',
+      '@id': organizationId,
+      name: BRAND_NAME,
+      alternateName: 'nerdlyy.tech',
       url: SITE_URL,
-      description: 'A classroom for ideas that deserve a better explanation.',
+      description:
+        'Nerdlyy is an interactive learning platform for Physics, Mathematics, and Computer Science, with AI-powered teaching, virtual classrooms, experiments, coding tools, and collaborative learning.',
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_URL}/nerdlyy/branding/nerdlyy-app-icon-512.png`,
+        url: SITE_URL + '/nerdlyy/branding/nerdlyy-app-icon-512.png',
+        width: 512,
+        height: 512,
       },
     },
     {
       '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
-      name: 'Nerdlyy',
-      alternateName: 'Nerdlyy',
+      '@id': websiteId,
+      name: BRAND_NAME,
+      alternateName: 'nerdlyy.tech',
       url: SITE_URL + '/',
       inLanguage: 'en-PK',
-      publisher: { '@id': `${SITE_URL}/#organization` },
+      publisher: { '@id': organizationId },
     },
     {
-      '@type': 'SoftwareApplication',
-      '@id': `${SITE_URL}/#application`,
-      name: 'Nerdlyy',
-      url: SITE_URL,
-      applicationCategory: 'EducationalApplication',
-      brand: { '@type': 'Brand', name: 'Nerdlyy' },
-      slogan: 'A classroom for ideas that deserve a better explanation.',
-      operatingSystem: 'Web',
+      '@type': 'WebPage',
+      '@id': SITE_URL + '/#webpage',
+      url: SITE_URL + '/',
+      name: HOME_TITLE,
       description: HOME_DESCRIPTION,
-      publisher: { '@id': `${SITE_URL}/#organization` },
+      isPartOf: { '@id': websiteId },
+      about: { '@id': organizationId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: SITE_URL + '/opengraph-image',
+        width: 1200,
+        height: 630,
+      },
     },
   ],
 };

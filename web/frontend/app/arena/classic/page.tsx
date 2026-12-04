@@ -3,7 +3,7 @@ import { LiveArena } from '../../../src/features/arena/components/LiveArena';
 
 export const metadata: Metadata = {
   title: 'Classic Arena',
-  description: 'The classic Nerdlyy Python Arena modes in the current Nerdlyy interface.',
+  description: 'The classic nerdlyy.tech Python Arena modes in the current nerdlyy.tech interface.',
 };
 
 export default function ClassicArenaRoute() {

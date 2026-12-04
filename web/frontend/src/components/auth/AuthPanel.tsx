@@ -40,7 +40,7 @@ function friendlyAuthError(error: unknown): string {
   const text = `${code ?? ''} ${message ?? ''}`.toLowerCase();
 
   if (text.includes('invalid login credentials') || code === 'invalid_credentials') {
-    return 'We could not sign you in with those details. Check your password, reset it, or create an account if you are new to Nerdlyy.';
+    return 'We could not sign you in with those details. Check your password, reset it, or create an account if you are new to nerdlyy.tech.';
   }
   if (text.includes('email not confirmed') || code === 'email_not_confirmed') {
     return 'This account still needs email confirmation. Check your inbox and spam folder; if no message arrived, request a new confirmation email below.';
@@ -51,7 +51,7 @@ function friendlyAuthError(error: unknown): string {
     text.includes('domain is not verified') ||
     text.includes('email address not authorized')
   ) {
-    return 'Nerdlyy could not deliver the confirmation email because the email sender is not ready. Please try again later.';
+    return 'nerdlyy.tech could not deliver the confirmation email because the email sender is not ready. Please try again later.';
   }
   if (text.includes('captcha') || text.includes('turnstile')) {
     return 'The security check expired or could not be verified. Please try again.';
@@ -313,14 +313,25 @@ export function AuthPanel({
         const { error: authError } = await supabase.auth.updateUser({ password });
         if (authError) throw authError;
         playSfx('successPing');
-        setCustomMessage('Password updated. Returning to Nerdlyy…');
+        setCustomMessage('Password updated. Returning to nerdlyy.tech…');
         transitioning = true;
         showTransition('/');
       }
     } catch (caught) {
       forgetAuthNext();
       const authFailure = caught as AuthErrorLike;
-      setCanResendConfirmation(authFailure?.code === 'email_not_confirmed' || String(authFailure?.message ?? '').toLowerCase().includes('email not confirmed'));
+      const failureText = `${authFailure?.code ?? ''} ${authFailure?.message ?? ''}`.toLowerCase();
+      const confirmationNotSent = [
+        'could not send email',
+        'error sending confirmation email',
+        'domain is not verified',
+        'email address not authorized',
+      ].some((part) => failureText.includes(part));
+      setCanResendConfirmation(
+        authFailure?.code === 'email_not_confirmed'
+        || failureText.includes('email not confirmed')
+        || (mode === 'signup' && confirmationNotSent),
+      );
       setError(friendlyAuthError(caught));
     } finally {
       if (captchaEnabled) {
@@ -422,7 +433,7 @@ export function AuthPanel({
     signin: '',
     signup: 'Create a learner account to save lessons and build your progress over time.',
     forgot: 'We’ll send a secure reset link if an account matches your email.',
-    'set-password': 'Choose a new password for your Nerdlyy account.',
+    'set-password': 'Choose a new password for your nerdlyy.tech account.',
   };
   const buttonText: Record<AuthMode, string> = {
     signin: 'Sign in',
@@ -564,7 +575,7 @@ export function AuthPanel({
                     aria-invalid={termsInvalid || undefined}
                     aria-describedby={termsInvalid ? 'auth-error' : undefined}
                   />
-                  <span>I have read and agree to Nerdlyy&apos;s <Link href="/terms" target="_blank" rel="noreferrer">Terms of Service</Link>.</span>
+                  <span>I have read and agree to nerdlyy.tech&apos;s <Link href="/terms" target="_blank" rel="noreferrer">Terms of Service</Link>.</span>
                 </label>
               )}
 
@@ -707,7 +718,7 @@ export function AuthPanel({
                   </h2>
                   <p className={styles.googlePrivacyCopy}>
                     Your chosen provider shares the basic account information it authorizes, such as
-                    your name and email address, to create or access your Nerdlyy account. Nerdlyy
+                    your name and email address, to create or access your nerdlyy.tech account. nerdlyy.tech
                     only requests the permissions needed for sign-in.
                   </p>
                   <Link
@@ -728,17 +739,19 @@ export function AuthPanel({
           {error && (
             <div className={styles.errorBox} role="alert">
               <p id="auth-error">{error}</p>
-              {mode === 'signin' && canResendConfirmation && (
+              {(mode === 'signin' || mode === 'signup') && canResendConfirmation && (
                 <button
                   type="button"
                   className={styles.captchaRetry}
                   onClick={() => void resendConfirmation()}
                   disabled={resendingConfirmation || (captchaEnabled && !captchaToken)}
                 >
-                  {resendingConfirmation ? 'Requesting email…' : 'Resend confirmation email'}
+                  {resendingConfirmation
+                    ? 'Requesting email…'
+                    : mode === 'signup' ? 'Retry confirmation email' : 'Resend confirmation email'}
                 </button>
               )}
-              {mode === 'signin' && canResendConfirmation && captchaEnabled && !captchaToken && (
+              {(mode === 'signin' || mode === 'signup') && canResendConfirmation && captchaEnabled && !captchaToken && (
                 <span>Complete the security check again to request another email.</span>
               )}
             </div>
@@ -756,7 +769,7 @@ export function AuthPanel({
           )}
           {mode === 'signin' && (
             <p className={styles.authLink}>
-              New to Nerdlyy? <Link href={`/signup${nextQuery}`}>Create an account</Link>
+              New to nerdlyy.tech? <Link href={`/signup${nextQuery}`}>Create an account</Link>
             </p>
           )}
           {mode === 'signup' && (

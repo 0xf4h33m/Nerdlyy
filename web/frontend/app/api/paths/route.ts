@@ -34,7 +34,7 @@ export async function GET() {
   try {
     const db = await createSupabaseServerClient();
     const { data: { user }, error: authError } = await db.auth.getUser();
-    if (authError || !user) return json({ error: 'Sign in to access Nerdlyy Paths.' }, 401);
+    if (authError || !user) return json({ error: 'Sign in to access nerdlyy.tech Paths.' }, 401);
     const { data, error } = await db.from('nerdlyy_learning_paths').select('id,title,goal,category,status,progress_percent,roadmap_version,state_version,checkpoint,total_study_seconds,last_active_at,created_at,updated_at').eq('user_id', user.id).neq('status', 'archived').order('updated_at', { ascending: false }).limit(50);
     if (error) throw error;
     return json({ paths: data ?? [] });

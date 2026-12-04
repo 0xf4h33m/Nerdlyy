@@ -38,7 +38,7 @@ export default function OpenGraphImage() {
           >
             N
           </div>
-          <div style={{ fontSize: 36, fontWeight: 800, letterSpacing: '-1.5px' }}>NERDLYY</div>
+          <div style={{ fontSize: 36, fontWeight: 800, letterSpacing: '-1.5px' }}>Nerdlyy</div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 930 }}>

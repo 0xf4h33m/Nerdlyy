@@ -122,7 +122,7 @@ export default function LeaderboardPage() {
       <div className={styles.container}>
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>Nerdlyy community</p>
+            <p className={styles.eyebrow}>nerdlyy.tech community</p>
             <h1>Leaderboard</h1>
             <p>Rankings include students who opt in and are based on submitted, server-graded assessments. Browser progress and unjudged Arena submissions are excluded.</p>
             <div className={styles.metrics}>

@@ -46,7 +46,7 @@ export function FeedbackWidget() {
       });
       const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || 'Could not send your report.');
-      setNotice({ ok: true, text: 'Thanks — your report is now in the Nerdlyy team inbox.' });
+      setNotice({ ok: true, text: 'Thanks — your report is now in the nerdlyy.tech team inbox.' });
       setMessage(''); setContactMethod(''); setContactValue('');
     } catch (error) {
       setNotice({ ok: false, text: error instanceof Error ? error.message : 'Could not send your report.' });
@@ -71,8 +71,8 @@ export function FeedbackWidget() {
             <header className={styles.header}>
               <span className={styles.icon}><Lightbulb size={19} aria-hidden="true" /></span>
               <div className={styles.headerCopy}>
-                <p className={styles.eyebrow}>NERDLYY · FEEDBACK</p>
-                <h2 id="feedback-title">Help shape Nerdlyy</h2>
+                <p className={styles.eyebrow}>NERDLYY.TECH · FEEDBACK</p>
+                <h2 id="feedback-title">Help shape nerdlyy.tech</h2>
                 <p>Your feedback goes directly to the team. We read every submission.</p>
               </div>
               <AstryxButton className={styles.close} type="button" variant="ghost" size="sm" label="Close feedback" isIconOnly icon={<X size={18} />} onClick={() => setOpen(false)} />

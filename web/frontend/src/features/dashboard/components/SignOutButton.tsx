@@ -28,7 +28,7 @@ export function SignOutButton() {
       type="button"
       onClick={signOut}
       disabled={signingOut}
-      aria-label={signingOut ? 'Signing out' : 'Sign out of Nerdlyy'}
+      aria-label={signingOut ? 'Signing out' : 'Sign out of nerdlyy.tech'}
     >
       {signingOut
         ? <LoaderCircle aria-hidden="true" className="profileSignOutIcon profileSignOutSpinner" />

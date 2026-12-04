@@ -10,7 +10,7 @@ export function RoomPlan() {
       fill="none"
     >
       <title id="room-plan-title">
-        Front elevation of the Nerdlyy teaching room: a large board, a hologram table, and Teacher on
+        Front elevation of the nerdlyy.tech teaching room: a large board, a hologram table, and Teacher on
         stage
       </title>
 

@@ -60,7 +60,7 @@ export function ClassroomSettingsPage() {
         <header className={styles.header}>
           <span className={styles.kicker}><MonitorCog size={15} /> CLASSROOM CONFIGURATION</span>
           <h1>Make the room yours.</h1>
-          <p>Configure the rendering of your existing Nerdlyy teaching studio. Changes save to this device and apply live to any open classroom tab. Open this page beside your lesson to keep the current room running while you change profiles.</p>
+          <p>Configure the rendering of your existing nerdlyy.tech teaching studio. Changes save to this device and apply live to any open classroom tab. Open this page beside your lesson to keep the current room running while you change profiles.</p>
         </header>
 
         <section className={styles.section} aria-labelledby="graphics-title">

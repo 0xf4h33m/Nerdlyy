@@ -22,7 +22,7 @@ export function SiteFooter() {
       </div>
 
       <div className={styles.bottom}>
-        <p>© {new Date().getFullYear()} Nerdlyy</p>
+        <p>© {new Date().getFullYear()} nerdlyy.tech</p>
         <p>Lessons · labs · practice</p>
       </div>
       <nav className={styles.legalNav} aria-label="Legal">

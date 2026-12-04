@@ -144,7 +144,7 @@ export function WelcomeScreen() {
       tabIndex={-1}
     >
       <header className={styles.topbar}>
-        <div className={styles.logo} aria-label="Nerdlyy">
+        <div className={styles.logo} aria-label="nerdlyy.tech">
           <img
             className={styles.logoLight}
             src={brandAssets.logo.src}
@@ -185,7 +185,7 @@ export function WelcomeScreen() {
               onClick={dismiss}
               className={styles.enter}
             >
-              Enter Nerdlyy
+              Enter nerdlyy.tech
             </Button>
           </div>
         </div>

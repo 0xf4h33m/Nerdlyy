@@ -337,7 +337,7 @@ export function SiteHeader() {
     <header className={cx(styles.header, scrolled && styles.scrolled)}>
       <aside
         className={styles.sidebar}
-        aria-label="Nerdlyy navigation"
+        aria-label="nerdlyy.tech navigation"
         aria-hidden={sidebarHidden}
         inert={sidebarHidden}
       >

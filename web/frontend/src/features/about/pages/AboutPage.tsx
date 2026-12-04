@@ -20,9 +20,9 @@ export default function AboutPage() {
       <div className={styles.introWrap}>
         <div className={styles.container}>
           <PageHeader
-            kicker="About Nerdlyy"
+            kicker="About nerdlyy.tech"
             title="Meet Teacher, your AI Teacher."
-            intro="Nerdlyy is an interactive learning studio built around Teacher, its custom robotic AI Teacher. Its classroom connects a server-side teaching Brain, Supabase accounts and saved sessions, a structured digital board, and a safe browser renderer."
+            intro="nerdlyy.tech is an interactive learning studio built around Teacher, its custom robotic AI Teacher. Its classroom connects a server-side teaching Brain, Supabase accounts and saved sessions, a structured digital board, and a safe browser renderer."
             className={styles.aboutPageHeader}
           />
         </div>
@@ -39,7 +39,7 @@ export default function AboutPage() {
               something better: the chance to say “not yet” and have the explanation change.
             </p>
             <p>
-              Nerdlyy is built around that exchange. Teacher speaks, listens, and uses the board to make
+              nerdlyy.tech is built around that exchange. Teacher speaks, listens, and uses the board to make
               an idea visible. The interface stays out of the way so the explanation can take the
               time it needs.
             </p>
@@ -66,7 +66,7 @@ export default function AboutPage() {
               Teacher
             </h2>
             <p className={styles.teacherBody}>
-              Teacher is Nerdlyy’s custom robotic AI Teacher. The existing character art gives the classroom its
+              Teacher is nerdlyy.tech’s custom robotic AI Teacher. The existing character art gives the classroom its
               teacher; the web experience uses the approved Teacher portrait while interactive animation
               integration continues.
             </p>
@@ -122,7 +122,7 @@ export default function AboutPage() {
               Follow the work.
             </h2>
             <p>
-              Nerdlyy is built and maintained by Faheem. Follow along or explore the code and other projects.
+              nerdlyy.tech is built and maintained by Faheem. Follow along or explore the code and other projects.
             </p>
           </div>
           <div className={styles.socialLinks}>

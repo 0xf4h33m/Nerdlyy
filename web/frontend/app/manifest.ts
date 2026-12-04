@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Nerdlyy — Interactive Learning',
     short_name: 'Nerdlyy',
     description:
-      'Learn Physics, Mathematics, and Computer Science through visual lessons, interactive labs, and coding practice.',
+      'Experience a new way to learn with AI-powered teaching, interactive Physics and Mathematics experiments, Computer Science lessons, and Python coding practice.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

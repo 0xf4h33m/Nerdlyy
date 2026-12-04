@@ -110,10 +110,10 @@ type RenderScaleDetails = {
 type ModelViewerModule = typeof import('@google/model-viewer');
 
 const RGB_STRIP_STOPS: [number, number, number][] = [
-  [0.48, 0.68, 1.0], // Nerdlyy blue
+  [0.48, 0.68, 1.0], // nerdlyy.tech blue
   [0.12, 0.78, 0.92], // cool cyan
   [0.52, 0.34, 0.94], // restrained violet
-  [1.0, 0.30, 0.17], // Nerdlyy coral
+  [1.0, 0.30, 0.17], // nerdlyy.tech coral
 ];
 
 function sampleRgbStripColour(progress: number): [number, number, number] {
@@ -204,7 +204,7 @@ export function ModelViewer({
       }
       if (cancelled) return;
 
-      // Reduced-motion users keep the Nerdlyy blue strip. Other users get a
+      // Reduced-motion users keep the nerdlyy.tech blue strip. Other users get a
       // slow four-colour cycle. A timeout updates one emissive material only;
       // it does not run a requestAnimationFrame loop or create point lights.
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -295,7 +295,7 @@ export function ModelViewer({
           viewerElement.dataset.gpuPressure = detail.reason === 'GPU throttling' ? 'true' : 'false';
           if (performanceProfileRef.current) viewerElement.dataset.performanceTier = performanceProfileRef.current.tier;
           if (process.env.NODE_ENV === 'development' && detail.reason === 'GPU throttling') {
-            console.debug('[Nerdlyy 3D] GPU adaptive render scale', {
+            console.debug('[nerdlyy.tech 3D] GPU adaptive render scale', {
               scale: Number(scale.toFixed(2)),
               pixelWidth: detail.pixelWidth,
               pixelHeight: detail.pixelHeight,

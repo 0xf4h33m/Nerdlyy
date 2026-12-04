@@ -69,7 +69,7 @@ export function AdminHealth() {
       </div>
 
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
-      {loading && checks.length === 0 ? <p className={styles.empty}>Checking Nerdlyy services…</p> : null}
+      {loading && checks.length === 0 ? <p className={styles.empty}>Checking nerdlyy.tech services…</p> : null}
       <div className={styles.grid}>
         {checks.map((check) => (
           <article className={styles.card} key={check.key}>

@@ -133,7 +133,7 @@ export function AuthComplete({ nextPath, mode }: { nextPath: string; mode?: stri
   return (
     <div className={styles.page} role="status" aria-live="polite" aria-busy="true">
       <div className={styles.stage}>
-        <div className={styles.logo} aria-label="Nerdlyy">
+        <div className={styles.logo} aria-label="nerdlyy.tech">
           <img
             className={styles.logoLight}
             src={brandAssets.logo.src}
