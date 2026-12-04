@@ -84,9 +84,10 @@ export type ClassroomGraphicsPreset = {
 
 /**
  * Single source of truth for all five visual/performance profiles.
- * Every tier uses the same approved room and Teacher GLBs and the same neutral
- * studio environment. These values change render scale, optional ground shadow,
- * and nonessential animation/board scheduling, never the base colour pipeline.
+ * Every tier uses the same approved room and Teacher GLBs. Higher tiers use
+ * the authored HDR studio environment; Efficient and Minimal use the built-in
+ * neutral environment. These values tune render scale, optional shadows, and
+ * nonessential animation/board scheduling without changing the colour pipeline.
  */
 export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomGraphicsPreset> = {
   cinematic: {
@@ -94,7 +95,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     summary: 'Maximum visual fidelity',
     detail: 'Native-resolution rendering, the custom neutral softbox studio environment and the strongest soft contact shadow. Automatic downscaling is disabled.',
     minimumRenderScale: 1,
-    shadowIntensity: 0.36,
+    shadowIntensity: 0.28,
     shadowSoftness: 0.72,
     useHdrEnvironment: true,
     faceAnimationRoles: ALL_FACE_ROLES,
@@ -108,7 +109,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     summary: 'High-quality visuals',
     detail: 'Uses the same neutral softbox studio lighting and a clear contact shadow; allows one adaptive resolution step under sustained GPU pressure.',
     minimumRenderScale: 0.79,
-    shadowIntensity: 0.29,
+    shadowIntensity: 0.22,
     shadowSoftness: 0.72,
     useHdrEnvironment: true,
     faceAnimationRoles: ALL_FACE_ROLES,
@@ -122,7 +123,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     summary: 'Recommended balance',
     detail: 'Uses the same neutral softbox studio lighting and a balanced contact shadow while allowing adaptive rendering down to 62%.',
     minimumRenderScale: 0.62,
-    shadowIntensity: 0.21,
+    shadowIntensity: 0.12,
     shadowSoftness: 0.72,
     useHdrEnvironment: true,
     faceAnimationRoles: ALL_FACE_ROLES,
@@ -134,11 +135,11 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
   efficient: {
     name: 'Efficient',
     summary: 'Lightweight for integrated graphics',
-    detail: 'Uses the shared neutral softbox studio environment, a very light contact shadow and a 50% adaptive render floor. All Teacher expressions remain available.',
+    detail: 'Uses the neutral studio environment, disables the optional model shadow and allows a 50% adaptive render floor. All Teacher expressions remain available.',
     minimumRenderScale: 0.5,
-    shadowIntensity: 0.07,
+    shadowIntensity: 0,
     shadowSoftness: 0.72,
-    useHdrEnvironment: true,
+    useHdrEnvironment: false,
     faceAnimationRoles: ALL_FACE_ROLES,
     ambientIdleAnimation: true,
     boardRevealGraphemesPerSecond: 170,
@@ -148,11 +149,11 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
   minimal: {
     name: 'Minimal',
     summary: 'Lowest rendering workload',
-    detail: 'Uses the shared neutral softbox studio environment with no model shadow and a 31% adaptive render floor. Teacher keeps a low-frequency breathing idle; explicit reduced-motion preferences can disable ambient movement.',
+    detail: 'Uses the neutral studio environment with no model shadow and a 31% adaptive render floor. Teacher keeps a low-frequency breathing idle; explicit reduced-motion preferences can disable ambient movement.',
     minimumRenderScale: 0.31,
     shadowIntensity: 0,
     shadowSoftness: 0.72,
-    useHdrEnvironment: true,
+    useHdrEnvironment: false,
     faceAnimationRoles: ALL_FACE_ROLES,
     ambientIdleAnimation: true,
     boardRevealGraphemesPerSecond: 145,
@@ -217,23 +218,18 @@ function inspectWebGl(): Pick<
       vertexUniformVectors = finiteOrNull(gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) as number);
       fragmentUniformVectors = finiteOrNull(gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) as number);
 
-      const debugInfo = gl.getExtension('WEBGL_debug_renderer_info') as
-        (WebGLDebugRendererInfoLike | null);
-      if (debugInfo) {
-        renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? '');
-        if (!renderer.trim()) renderer = null;
-      }
+      // Use the standard WebGL RENDERER enum. The unmasked debug extension
+      // is deprecated in Firefox and is not required for a safe quality estimate.
+      renderer = String(gl.getParameter(gl.RENDERER) ?? '');
+      if (!renderer.trim()) renderer = null;
     }
   } catch {
     // WebGL probing is best-effort. The classroom can still fall back to safe defaults.
-  } finally {
-    try {
-      const loseContext = gl?.getExtension('WEBGL_lose_context') as { loseContext?: () => void } | null;
-      loseContext?.loseContext?.();
-    } catch {
-      // The temporary capability-probe context is allowed to be reclaimed by the browser.
-    }
   }
+
+  // The canvas and context are local to this one-time probe. Let the browser
+  // reclaim them naturally instead of explicitly losing a context (which emits
+  // a misleading WebGL context-lost warning during normal classroom startup).
 
   return {
     webgl2,
@@ -245,10 +241,6 @@ function inspectWebGl(): Pick<
     fragmentUniformVectors,
   };
 }
-
-type WebGLDebugRendererInfoLike = {
-  UNMASKED_RENDERER_WEBGL: number;
-};
 
 export function detectClassroomHardware(): ClassroomHardwareAssessment {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {

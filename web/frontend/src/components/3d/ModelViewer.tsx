@@ -21,6 +21,8 @@ type ModelViewerProps = {
   extraModel?: { src: string; offset: string; scale: string; orientation?: string };
   hotspot?: ReactNode;
   onViewerReady?: (viewer: ModelViewerAnimationHost) => void;
+  /** Called when the 3D view errors or exceeds its startup budget. */
+  onViewerUnavailable?: () => void;
   loadingOverlay?: ReactNode;
   posterFit?: 'contain' | 'cover';
   environmentImage?: string;
@@ -175,6 +177,8 @@ type RenderScaleDetails = {
 
 type ModelViewerModule = typeof import('@google/model-viewer');
 
+const MODEL_VIEWER_LOAD_TIMEOUT_MS = 18_000;
+
 const RGB_STRIP_STOPS: [number, number, number][] = [
   [0.48, 0.68, 1.0], // nerdlyy.tech blue
   [0.12, 0.78, 0.92], // cool cyan
@@ -213,6 +217,7 @@ export function ModelViewer({
   extraModel,
   hotspot,
   onViewerReady,
+  onViewerUnavailable,
   loadingOverlay,
   posterFit = 'cover',
   environmentImage = 'neutral',
@@ -252,6 +257,7 @@ export function ModelViewer({
     let handleEnvironmentChange: (() => void) | undefined;
     let handleRenderScale: ((event: Event) => void) | undefined;
     let environmentFallbackTimer: number | undefined;
+    let modelLoadFallbackTimer: number | undefined;
     let rgbStripTimer: number | undefined;
     let rgbStripStarted = false;
     let modelReady = false;
@@ -445,18 +451,34 @@ export function ModelViewer({
       ]);
     };
 
-    const revealWhenReady = (viewerElement: ViewerElement) => {
-      if (cancelled || readyNotified || !modelReady || !environmentReady) return;
-      readyNotified = true;
-      if (environmentFallbackTimer !== undefined) {
-        window.clearTimeout(environmentFallbackTimer);
-        environmentFallbackTimer = undefined;
+    const markUnavailable = () => {
+      if (cancelled || readyNotified) return;
+      if (modelLoadFallbackTimer !== undefined) {
+        window.clearTimeout(modelLoadFallbackTimer);
+        modelLoadFallbackTimer = undefined;
       }
+      setLoaderFailed(true);
+      onViewerUnavailable?.();
+    };
+
+    const revealWhenReady = (viewerElement: ViewerElement) => {
+      // The HDR environment and named material corrections are optional polish.
+      // A loaded room must become visible without waiting for either operation.
+      if (cancelled || readyNotified || !modelReady) return;
+      readyNotified = true;
+      if (modelLoadFallbackTimer !== undefined) {
+        window.clearTimeout(modelLoadFallbackTimer);
+        modelLoadFallbackTimer = undefined;
+      }
+      setLoaderFailed(false);
       setModelLoaded(true);
       onViewerReady?.(viewerElement);
     };
 
     const loadViewer = async () => {
+      if (modelLoadFallbackTimer === undefined) {
+        modelLoadFallbackTimer = window.setTimeout(markUnavailable, MODEL_VIEWER_LOAD_TIMEOUT_MS);
+      }
       try {
         const modelViewerModule = await import('@google/model-viewer');
         if (cancelled) return;
@@ -495,21 +517,19 @@ export function ModelViewer({
         handleLoad = () => {
           if (cancelled) return;
           if (!staticLighting) void startRgbStripCycle();
-          // Finish named classroom material adjustments before fading the 3D
-          // scene in; the same existing room/Teacher models remain in use.
-          const finishLoad = () => {
-            if (cancelled) return;
-            modelReady = true;
-            revealWhenReady(viewerElement);
-          };
-          if (classroomColorCorrection) {
-            void applyClassroomColorCorrection().finally(finishLoad);
-          } else {
-            finishLoad();
-          }
+
+          // Reveal the room as soon as its GLB is ready. HDR conversion and
+          // named material corrections are enhancements, not startup blockers.
+          modelReady = true;
+          revealWhenReady(viewerElement);
+          if (classroomColorCorrection) void applyClassroomColorCorrection();
         };
         handleEnvironmentChange = () => {
           environmentReady = true;
+          if (environmentFallbackTimer !== undefined) {
+            window.clearTimeout(environmentFallbackTimer);
+            environmentFallbackTimer = undefined;
+          }
           revealWhenReady(viewerElement);
         };
         handleRenderScale = (event: Event) => {
@@ -529,7 +549,21 @@ export function ModelViewer({
           }
         };
         handleError = () => {
-          if (!cancelled) setLoaderFailed(true);
+          // model-viewer can also emit an error for an optional environment or
+          // secondary asset. Preserve a successfully loaded room and fall back
+          // to its built-in environment before declaring the 3D scene unavailable.
+          if (viewerElement.loaded) {
+            if (environmentFallbackTimer !== undefined) {
+              window.clearTimeout(environmentFallbackTimer);
+              environmentFallbackTimer = undefined;
+            }
+            viewerElement.environmentImage = 'neutral';
+            environmentReady = true;
+            modelReady = true;
+            revealWhenReady(viewerElement);
+            return;
+          }
+          markUnavailable();
         };
 
         viewerElement.addEventListener('load', handleLoad, { once: true });
@@ -570,9 +604,13 @@ export function ModelViewer({
         viewerElement.src = src;
         prepareExtraModel();
       } catch {
-        if (!cancelled) setLoaderFailed(true);
+        markUnavailable();
       }
     };
+
+    // A fetch/stream that never emits model-viewer's load or error event must
+    // not leave the student behind an endless loading screen. The watchdog is
+    // started only after this viewer enters the viewport (including eager loads).
 
     if (!('IntersectionObserver' in window)) {
       void loadViewer();
@@ -584,6 +622,7 @@ export function ModelViewer({
         if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
         if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
         if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
+        if (modelLoadFallbackTimer !== undefined) window.clearTimeout(modelLoadFallbackTimer);
         if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
       };
     }
@@ -605,6 +644,7 @@ export function ModelViewer({
       if (handleEnvironmentChange) viewerElement.removeEventListener('environment-change', handleEnvironmentChange);
       if (handleRenderScale) viewerElement.removeEventListener('render-scale', handleRenderScale);
       if (environmentFallbackTimer !== undefined) window.clearTimeout(environmentFallbackTimer);
+      if (modelLoadFallbackTimer !== undefined) window.clearTimeout(modelLoadFallbackTimer);
       if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
     };
   }, [
@@ -624,6 +664,7 @@ export function ModelViewer({
     classroomColorCorrection,
     loading,
     onViewerReady,
+    onViewerUnavailable,
     poster,
     rgbStrip,
     src,
@@ -699,11 +740,6 @@ export function ModelViewer({
 
   return (
     <>
-      {loading === 'eager' ? (
-        <>
-          <link rel="preload" as="fetch" href={src} crossOrigin="anonymous" />
-        </>
-      ) : null}
       <div
         ref={host}
         className={`${styles.container} ${modelLoaded ? styles.loaded : ''} ${className ?? ''}`}

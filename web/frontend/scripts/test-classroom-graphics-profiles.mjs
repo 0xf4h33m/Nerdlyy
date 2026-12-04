@@ -16,6 +16,15 @@ const {
 } = profileModule;
 
 const roomSource = readFileSync(new URL('../src/features/room/ImmersiveRoom.tsx', import.meta.url), 'utf8');
+const modelViewerSource = readFileSync(new URL('../src/components/3d/ModelViewer.tsx', import.meta.url), 'utf8');
+assert.ok(modelViewerSource.includes('MODEL_VIEWER_LOAD_TIMEOUT_MS'), '3D startup has a finite loading watchdog');
+assert.ok(
+  modelViewerSource.indexOf('modelReady = true;') >= 0
+    && modelViewerSource.indexOf('void applyClassroomColorCorrection();') > modelViewerSource.indexOf('modelReady = true;'),
+  'Optional material corrections must not block revealing the loaded classroom',
+);
+assert.ok(!modelViewerSource.includes('rel="preload" as="fetch"'), 'Do not add an unused duplicate preload for the large room model');
+assert.ok(roomSource.includes('data-scene-fallback'), 'Classroom must show its text-board fallback when 3D fails');
 assert.match(roomSource, /const roomModelSource = studioAssets\.roomModel;/);
 assert.match(roomSource, /const teacherModelSource = studioAssets\.teacherRoomModel;/);
 assert.match(roomSource, /src=\{roomModelSource\}/);
@@ -51,8 +60,11 @@ assert.deepEqual(profiles.map((p) => p.minimumRenderScale), expectedScales);
 assert.deepEqual(profiles.map((p) => p.useHdrEnvironment), [true, true, true, false, false]);
 assert.deepEqual(profiles.map((p) => p.shadowIntensity), [0.28, 0.22, 0.12, 0, 0]);
 assert.ok(profiles.every((p) => p.faceAnimationRoles.length === 8), 'Teacher face and teaching expressions stay available');
-assert.equal(profiles[4].ambientIdleAnimation, false);
-assert.ok(profiles.slice(0, 4).every((p) => p.ambientIdleAnimation));
+assert.ok(profiles.every((p) => p.ambientIdleAnimation), 'Minimal quality keeps the low-frequency Teacher idle animation');
+assert.doesNotMatch(source, /WEBGL_debug_renderer_info|WEBGL_lose_context/,
+  'Hardware probing must not use the deprecated debug extension or deliberately destroy a WebGL context');
+assert.ok(source.includes('gl.getParameter(gl.RENDERER)'),
+  'Hardware probing must use the standard RENDERER enum');
 assert.deepEqual(profiles.map((p) => p.boardPublishIntervalMs), [32, 32, 40, 50, 66]);
 assert.deepEqual(profiles.map((p) => p.boardLayoutIntervalMs), [180, 210, 250, 320, 420]);
 assert.equal(CLASSROOM_GRAPHICS_PRESETS.balanced.name, 'Balanced');
@@ -62,6 +74,7 @@ const reduced = createClassroomPerformanceProfile('minimal', {
   signals: { ...signals, prefersReducedMotion: true },
 });
 assert.equal(reduced.prefersReducedMotion, true);
+assert.equal(reduced.ambientIdleAnimation, false);
 assert.equal(reduced.boardRevealGraphemesPerSecond, Number.POSITIVE_INFINITY);
 assert.equal(reduced.useHdrEnvironment, false);
 
@@ -73,7 +86,7 @@ assert.equal(constrainedNetwork.networkConstrained, true);
 assert.equal(constrainedNetwork.useHdrEnvironment, true, 'Network hint must not silently downgrade GPU graphics');
 
 console.log(JSON.stringify({
-  tests: 18,
+  tests: 25,
   passed: true,
   sameRoomPolicy: 'no GLB/geometry source selection exists in profile table',
   profiles: profiles.map((p) => ({

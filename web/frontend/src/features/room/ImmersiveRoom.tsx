@@ -165,6 +165,7 @@ export function ImmersiveRoom() {
     setAdaptiveProfileState({ key: profileKey, profile });
   }, [profileKey]);
   const [classroomReady, setClassroomReady] = useState(false);
+  const [sceneUnavailable, setSceneUnavailable] = useState(false);
   const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
 
   const roomElement = useRef<HTMLDivElement>(null);
@@ -283,6 +284,7 @@ export function ImmersiveRoom() {
   }, []);
 
   const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
+    setSceneUnavailable(false);
     teacherAnimationControllerRef.current?.dispose();
     const controller = createTeacherAnimationController(
       viewer,
@@ -294,6 +296,11 @@ export function ImmersiveRoom() {
     // Greet the learner once, then the one-shot finished event returns the body to
     // its idle loop while the independent face idle loop continues.
     controller.playGreeting();
+  }, []);
+
+  const handleViewerUnavailable = useCallback(() => {
+    setSceneUnavailable(true);
+    setTeacherAnimationStatus('3D preview unavailable — classroom lesson tools remain active.');
   }, []);
 
   useEffect(() => () => {
@@ -1014,6 +1021,7 @@ export function ImmersiveRoom() {
         shadowIntensity={0}
         shadowSoftness={1}
         performanceProfile={performanceProfile}
+        onViewerUnavailable={handleViewerUnavailable}
         classroomColorCorrection
         staticLighting
         minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
@@ -1065,6 +1073,17 @@ export function ImmersiveRoom() {
           />
         )}
       />
+      {sceneUnavailable ? (
+        <section className={styles.fallbackBoard} aria-label="Classroom lesson board" data-scene-fallback>
+          <div className={styles.fallbackBoardHeader}>
+            <span>NERDLYY · TEACHING BOARD</span>
+            <span>Lightweight mode</span>
+          </div>
+          <div className={styles.fallbackBoardText} aria-live="polite">
+            {streamText || answer || 'The 3D studio is taking too long to initialize. You can still ask Teacher questions; lesson text will appear here.'}
+          </div>
+        </section>
+      ) : null}
       <div className={styles.identity}>
         <Link href="/" className={styles.backButton}>
           <ArrowLeft size={14} aria-hidden="true" />

@@ -148,7 +148,7 @@ fi
 # build, so rebuild them explicitly from their lockfiles before installing the
 # frontend. Keep this list aligned with @nerdlyy/* dependencies in its package.json.
 local_packages=(board brain renderer)
-log "Synchronizing shared AI contracts before checking local build caches."
+log "Synchronizing shared AI contracts before rebuilding local packages."
 node "$project_root/ai-system/shared/scripts/sync-contracts.mjs"
 for package in "${local_packages[@]}"; do
   package_dir="$project_root/ai-system/$package"
@@ -163,8 +163,8 @@ if (typeof pkg.scripts?.build !== 'string' || !pkg.name?.startsWith('@nerdlyy/')
 NODE
 
   # Reuse this package's node_modules only while its manifest, lockfile and
-  # runtime/toolchain fingerprint remain identical. npm ci still runs whenever
-  # any of those inputs change or the compiler installation is incomplete.
+  # runtime/toolchain fingerprint remain identical. npm ci runs only when
+  # those dependency inputs change or the compiler installation is incomplete.
   install_fingerprint="$(node - "$package_dir" <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
@@ -191,60 +191,23 @@ NODE
     log "Reusing @nerdlyy/$package dependencies; manifest, lockfile and toolchain are unchanged."
   fi
 
-  build_fingerprint="$(node - "$package_dir" "$project_root/ai-system/shared" "$install_fingerprint" <<'NODE'
-const fs = require('node:fs');
-const path = require('node:path');
-const { createHash } = require('node:crypto');
-const [root, shared, installFingerprint] = process.argv.slice(2);
-const hash = createHash('sha256');
-function addFile(file, label) {
-  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return;
-  hash.update(label).update('\0').update(fs.readFileSync(file)).update('\0');
-}
-function walk(directory, label) {
-  if (!fs.existsSync(directory)) return;
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    const file = path.join(directory, entry.name);
-    const relative = path.relative(root, file);
-    if (entry.isDirectory()) walk(file, relative);
-    else if (entry.isFile()) addFile(file, relative);
-  }
-}
-for (const name of ['package.json', 'package-lock.json', 'tsconfig.json']) addFile(path.join(root, name), name);
-walk(path.join(root, 'src'), 'src');
-walk(path.join(root, 'scripts'), 'scripts');
-addFile(path.join(shared, 'scripts/sync-contracts.mjs'), 'shared/scripts/sync-contracts.mjs');
-addFile(path.join(shared, 'contracts/visual-contract.ts'), 'shared/contracts/visual-contract.ts');
-hash.update(process.version).update('\0').update(installFingerprint);
-process.stdout.write(hash.digest('hex'));
-NODE
-)"
-  build_marker="$package_dir/node_modules/.nerdlyy-deploy-build-fingerprint"
-  if [[ -s "$package_dir/dist/index.js" && -s "$package_dir/dist/index.d.ts" && "$(cat "$build_marker" 2>/dev/null || true)" == "$build_fingerprint" ]]; then
-    log "Skipping @nerdlyy/$package compilation; all source and shared contract inputs are unchanged."
-  else
-    log "Rebuilding @nerdlyy/$package from source."
-    timed "@nerdlyy/$package source build" npm run --prefix "$package_dir" build
-    mkdir -p "$package_dir/dist"
-    printf '%s\n' "$build_fingerprint" > "$build_marker"
-  fi
-  [[ -s "$package_dir/dist/index.js" ]] || fail "@nerdlyy/$package did not produce dist/index.js."
-  [[ -s "$package_dir/dist/index.d.ts" ]] || fail "@nerdlyy/$package did not produce dist/index.d.ts."
+  # Deliberately do not consult the previous build fingerprint or dist files.
+  # The package build runs on every production deployment, even if its source
+  # hash matches the previous release. The package build script cleans dist first.
+  log "Rebuilding @nerdlyy/$package from current source (no compiled-artifact reuse)."
+  timed "@nerdlyy/$package fresh source build" npm run --prefix "$package_dir" build
+  [[ -s "$package_dir/dist/index.js" ]] || fail "@nerdlyy/$package fresh build did not produce dist/index.js."
+  [[ -s "$package_dir/dist/index.d.ts" ]] || fail "@nerdlyy/$package fresh build did not produce dist/index.d.ts."
 done
 
 # Vercel's configured installCommand is `npm ci`, which performs its own
 # node_modules cleanup. Do not pre-delete the same large directory here.
 
-# The Build Output API directory must always be fresh, but Next.js' cache is
-# reusable between releases. Keeping .next/cache avoids another cold build of
-# unchanged routes, traces and webpack/Turbopack inputs.
-log "Removing previous Vercel output while preserving reusable build caches."
-rm -rf -- "$output_dir"
-if [[ -d "$next_build_dir/cache" ]]; then
-  find "$next_build_dir" -mindepth 1 -maxdepth 1 ! -name cache -exec rm -rf -- {} +
-else
-  rm -rf -- "$next_build_dir"
-fi
+# Discard every prior build artifact and compiler cache. Dependencies may be
+# reused, but neither Next.js output nor its incremental cache can contribute
+# stale route chunks, Brain bundles, traces or Build Output API files.
+log "Removing all previous Vercel and Next.js build artifacts (including .next/cache)."
+rm -rf -- "$output_dir" "$next_build_dir"
 
 build_started_at="$(date +%s)"
 log "Building a fresh production artifact from the current source tree."

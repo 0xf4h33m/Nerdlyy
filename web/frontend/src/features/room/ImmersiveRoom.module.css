@@ -2911,3 +2911,72 @@
     transition: none;
   }
 }
+
+
+/* Readable lesson-board fallback when the optional WebGL scene cannot start. */
+.fallbackBoard {
+  position: absolute;
+  top: 50%;
+  right: clamp(1rem, 3vw, 3rem);
+  z-index: 4;
+  display: flex;
+  width: min(48vw, 54rem);
+  max-height: min(48vh, 30rem);
+  min-height: 12rem;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(-50%);
+  border: 1px solid rgba(141, 181, 244, 0.34);
+  border-radius: 1rem;
+  background: linear-gradient(155deg, rgba(18, 37, 60, 0.97), rgba(8, 20, 36, 0.98));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.42);
+  color: #e7eef8;
+}
+.fallbackBoardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #9fb8d5;
+  font-size: 0.58rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+.fallbackBoardHeader span:last-child {
+  color: #8db5f4;
+  font-size: 0.55rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.fallbackBoardText {
+  overflow: auto;
+  padding: 1.2rem 1.35rem 1.45rem;
+  color: #edf3fb;
+  font-size: clamp(0.82rem, 1.05vw, 1rem);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(141, 181, 244, 0.5) transparent;
+}
+@media (max-width: 700px) {
+  .fallbackBoard {
+    top: 7.1rem;
+    right: 0.65rem;
+    left: 0.65rem;
+    width: auto;
+    max-height: min(17rem, calc(100svh - 29rem));
+    min-height: 8rem;
+    transform: none;
+  }
+  .fallbackBoardHeader {
+    padding: 0.65rem 0.8rem;
+    font-size: 0.52rem;
+  }
+  .fallbackBoardText {
+    padding: 0.85rem;
+    font-size: 0.78rem;
+  }
+}
