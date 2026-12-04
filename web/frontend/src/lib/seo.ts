@@ -60,7 +60,6 @@ export const siteStructuredData = {
       '@type': 'Organization',
       '@id': organizationId,
       name: BRAND_NAME,
-      alternateName: 'nerdlyy.tech',
       url: SITE_URL,
       description:
         'Nerdlyy is an interactive learning platform for Physics, Mathematics, and Computer Science, with AI-powered teaching, virtual classrooms, experiments, coding tools, and collaborative learning.',
@@ -75,7 +74,6 @@ export const siteStructuredData = {
       '@type': 'WebSite',
       '@id': websiteId,
       name: BRAND_NAME,
-      alternateName: 'nerdlyy.tech',
       url: SITE_URL + '/',
       inLanguage: 'en-PK',
       publisher: { '@id': organizationId },
