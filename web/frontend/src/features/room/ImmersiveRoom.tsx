@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type FormEvent, type KeyboardEvent, type PointerEvent, type WheelEvent, type CSSProperties } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -30,14 +30,26 @@ import {
 import type { BrainResponse, LessonVisual } from '@nerdlyy/brain';
 import { Button as AstryxButton } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
-import { studioAssets, uiAssets } from '../../assets/assetRegistry';
-import { playSfx } from '../../lib/audio/sfx';
+import { studioAssets } from '../../assets/assetRegistry';
 import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
 import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
 import { TeachingBoardCanvas } from './TeachingBoardCanvas';
 import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
-import { clearClassroomActiveQualityTier, getClassroomBoardRevealPreference, getClassroomQualityPreference, getClassroomReducedMotionPreference, setClassroomActiveQualityTier } from './classroomPreferences';
+import {
+  clearClassroomActiveQualityTier,
+  getClassroomBoardRevealPreference,
+  getClassroomRoomPreference,
+  type ClassroomRoomPreference,
+  getClassroomQualityPreference,
+  getClassroomReducedMotionPreference,
+  getClassroomBoardThemePreference,
+  getClassroomSharpCameraPreference,
+  getClassroomCameraSmoothnessPreference,
+  getClassroomCameraSensitivityPreference,
+  setClassroomActiveQualityTier,
+  type ClassroomBoardTheme,
+} from './classroomPreferences';
 import {
   createClassroomPerformanceProfile,
   detectClassroomHardware,
@@ -52,7 +64,17 @@ import styles from './ImmersiveRoom.module.css';
 type Session = { sessionId: string };
 type RoomEvent = { event: string; data: unknown };
 type RoomMode = 'text' | 'voice' | 'text-to-voice';
-type PovId = 'front' | 'close' | 'wide' | 'left' | 'right' | 'cinematic' | 'teacher';
+type PovId = 'front' | 'wide' | 'close' | 'left' | 'right';
+type PovSelection = PovId | 'custom';
+type FutureRoomPreset = { theta: number; phi: number; radius: number; target: { x: number; y: number; z: number }; fov: number };
+type FutureRoomBridge = {
+  setCameraState: (position: number[], target: number[], fieldOfView: number) => boolean;
+  setLiveBoardText: (value: string) => void;
+  appendLiveBoardText: (chunk: string) => void;
+  clearLiveBoardText: () => void;
+};
+type FutureRoomFrameWindow = Window & { __NERDLLY_ROOM_TEST__?: FutureRoomBridge };
+type FutureRoomCameraState = { position: number[]; target: number[]; fieldOfView: number };
 type LearningRecommendation = { id: string; kind: 'lab' | 'topic'; label: string; title: string; description: string; href: string };
 
 type ModeOption = {
@@ -95,14 +117,41 @@ function zoomToRadius(zoom: number) {
 }
 
 const POV_PRESETS: PovPreset[] = [
-  { id: 'front', label: 'Front', hint: 'Teacher and the board', theta: 0, phi: 84, zoom: 75, fov: '55deg', icon: User },
-  { id: 'close', label: 'Close', hint: 'Closer to Teacher', theta: 0, phi: 83, zoom: 125, fov: '52deg', icon: Focus },
+  { id: 'front', label: 'Front', hint: 'Teacher and the board', theta: 0, phi: 85, zoom: 60, fov: '55deg', icon: User },
   { id: 'wide', label: 'Wide', hint: 'The whole studio', theta: 0, phi: 86, zoom: 25, fov: '58deg', icon: Maximize2 },
-  { id: 'left', label: 'Left', hint: 'From the left side', theta: -7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronLeft },
-  { id: 'right', label: 'Right', hint: 'From the right side', theta: 7, phi: 84, zoom: 75, fov: '55deg', icon: ChevronRight },
-  { id: 'cinematic', label: 'Cinema', hint: 'Compressed cinematic framing', theta: -5, phi: 79, zoom: 100, fov: '42deg', icon: Focus },
-  { id: 'teacher', label: 'Teacher', hint: 'Portrait framing of Teacher', theta: 4, phi: 82, zoom: 125, fov: '38deg', icon: User },
+  { id: 'close', label: 'Close', hint: 'Closer to Teacher', theta: 0, phi: 83, zoom: 125, fov: '50deg', icon: Focus },
+  { id: 'left', label: 'Left', hint: 'View from the left', theta: -14, phi: 84, zoom: 60, fov: '55deg', icon: ChevronLeft },
+  { id: 'right', label: 'Right', hint: 'View from the right', theta: 14, phi: 84, zoom: 60, fov: '55deg', icon: ChevronRight },
 ];
+
+const FUTURE_ROOM_PRESETS: Record<PovId, FutureRoomPreset> = {
+  front: { theta: 0, phi: 84, radius: 9.2, target: { x: 0, y: 2.75, z: -5 }, fov: 55 },
+  wide: { theta: 0, phi: 82, radius: 17.4, target: { x: 0, y: 3, z: -0.25 }, fov: 55 },
+  close: { theta: 0, phi: 90, radius: 5.6, target: { x: 0, y: 2.595, z: -5.8 }, fov: 55 },
+  left: { theta: -18, phi: 84, radius: 10.5, target: { x: 1.45, y: 2.55, z: -5 }, fov: 55 },
+  right: { theta: 18, phi: 84, radius: 10.5, target: { x: 1.45, y: 2.55, z: -5 }, fov: 55 },
+};
+const FUTURE_ROOM_MIN_RADIUS = 5.2;
+const FUTURE_ROOM_MAX_RADIUS = 23;
+
+function radiusToZoom(radius: number, minRadius: number, maxRadius: number) {
+  return Math.round(((maxRadius - radius) / (maxRadius - minRadius)) * ZOOM_SLIDER_MAX);
+}
+
+function futureRoomZoomForPreset(id: PovId) {
+  return radiusToZoom(FUTURE_ROOM_PRESETS[id].radius, FUTURE_ROOM_MIN_RADIUS, FUTURE_ROOM_MAX_RADIUS);
+}
+
+function futureRoomRadiusFromZoom(zoom: number) {
+  const normalized = Math.min(ZOOM_SLIDER_MAX, Math.max(0, zoom)) / ZOOM_SLIDER_MAX;
+  return FUTURE_ROOM_MAX_RADIUS - normalized * (FUTURE_ROOM_MAX_RADIUS - FUTURE_ROOM_MIN_RADIUS);
+}
+
+function getRoomPresetZoom(room: ClassroomRoomPreference, id: PovId) {
+  return room === 'future-learning-studio'
+    ? futureRoomZoomForPreset(id)
+    : POV_PRESETS.find((item) => item.id === id)?.zoom ?? 60;
+}
 
 function parseEvent(frame: string): RoomEvent | null {
   let event = 'message';
@@ -125,13 +174,9 @@ export function ImmersiveRoom() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [mode, setMode] = useState<RoomMode>('text');
-  const defaultPovId = useSyncExternalStore(subscribeUserPreferences, getRoomDefaultPovPreference, () => 'front');
-  const [povOverride, setPovOverride] = useState<PovId | null>(null);
-  const [zoomOverride, setZoomOverride] = useState<number | null>(null);
-  const povId = povOverride ?? defaultPovId;
-  const zoom = zoomOverride ?? POV_PRESETS.find((preset) => preset.id === povId)?.zoom ?? POV_PRESETS[0].zoom;
-  const setPovId = (value: PovId) => setPovOverride(value);
-  const setZoom = (value: number) => setZoomOverride(value);
+  const defaultPovId = useSyncExternalStore(subscribeUserPreferences, getRoomDefaultPovPreference, () => 'front' as PovId);
+  const classroomRoom = useSyncExternalStore(subscribeUserPreferences, getClassroomRoomPreference, () => 'classic' as ClassroomRoomPreference);
+  const isFutureLearningStudio = classroomRoom === 'future-learning-studio';
   const [speaking, setSpeaking] = useState(false);
   const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('Teacher is loading');
   const [voiceNotice, setVoiceNotice] = useState('');
@@ -144,6 +189,10 @@ export function ImmersiveRoom() {
   const qualityPreference = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
   const classroomReducedMotion = useSyncExternalStore(subscribeUserPreferences, getClassroomReducedMotionPreference, () => false);
   const classroomBoardReveal = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardRevealPreference, () => true);
+  const classroomBoardTheme = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardThemePreference, () => 'midnight' as ClassroomBoardTheme);
+  const keepCameraSharp = useSyncExternalStore(subscribeUserPreferences, getClassroomSharpCameraPreference, () => true);
+  const cameraSmoothness = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSmoothnessPreference, () => 150);
+  const cameraSensitivity = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSensitivityPreference, () => 0.82);
   const selectedQuality = qualityPreference === 'auto' ? hardwareAssessment.tier : qualityPreference;
   const profileKey = [selectedQuality, classroomReducedMotion, classroomBoardReveal].join('|');
   const basePerformanceProfile = useMemo(() => {
@@ -165,9 +214,26 @@ export function ImmersiveRoom() {
     setAdaptiveProfileState({ key: profileKey, profile });
   }, [profileKey]);
   const [classroomReady, setClassroomReady] = useState(false);
+  const [cameraHintVisible, setCameraHintVisible] = useState(false);
+  const [povOverride, setPovOverride] = useState<{ defaultId: PovId; selection: PovSelection } | null>(null);
+  const activePov: PovSelection = povOverride?.defaultId === defaultPovId
+    ? povOverride.selection
+    : defaultPovId as PovId;
+  const [lastPresetOverride, setLastPresetOverride] = useState<{ defaultId: PovId; selection: PovId } | null>(null);
+  const lastPreset = lastPresetOverride?.defaultId === defaultPovId ? lastPresetOverride.selection : defaultPovId as PovId;
+  const [zoomOverride, setZoomOverride] = useState<{ room: ClassroomRoomPreference; defaultId: PovId; value: number } | null>(null);
+  const cameraZoom = zoomOverride?.room === classroomRoom && zoomOverride.defaultId === defaultPovId
+    ? zoomOverride.value
+    : getRoomPresetZoom(classroomRoom, defaultPovId as PovId);
+  const [sharedCameraState, setSharedCameraState] = useState<FutureRoomCameraState | null>(null);
+  const [futureRoomReady, setFutureRoomReady] = useState(false);
   const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
 
   const roomElement = useRef<HTMLDivElement>(null);
+  const futureRoomFrameRef = useRef<HTMLIFrameElement | null>(null);
+  const teacherViewerRef = useRef<ModelViewerAnimationHost | null>(null);
+  const futureRoomCameraRef = useRef<FutureRoomCameraState | null>(null);
+  const futureBoardTextRef = useRef('');
   const lessonElement = useRef<HTMLElement>(null);
   const lessonDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
   const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
@@ -282,7 +348,39 @@ export function ImmersiveRoom() {
     return () => observer.disconnect();
   }, []);
 
+  const syncFutureRoomCamera = useCallback((camera: { orbit: { theta: number; phi: number; radius: number }; target: { x: number; y: number; z: number }; fieldOfView: number }) => {
+    const { theta, phi, radius } = camera.orbit;
+    const position = [
+      camera.target.x + radius * Math.sin(phi) * Math.sin(theta),
+      camera.target.y + radius * Math.cos(phi),
+      camera.target.z + radius * Math.sin(phi) * Math.cos(theta),
+    ];
+    const state = { position, target: [camera.target.x, camera.target.y, camera.target.z], fieldOfView: camera.fieldOfView };
+    futureRoomCameraRef.current = state;
+    if (!isFutureLearningStudio) return;
+    const frameWindow = futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null | undefined;
+    frameWindow?.__NERDLLY_ROOM_TEST__?.setCameraState(position, state.target, state.fieldOfView);
+  }, [isFutureLearningStudio]);
+
+  const syncFutureRoomCameraFromViewer = useCallback(() => {
+    const viewer = teacherViewerRef.current as (ModelViewerAnimationHost & {
+      getCameraOrbit?: () => { theta: number; phi: number; radius: number };
+      getCameraTarget?: () => { x: number; y: number; z: number };
+      getFieldOfView?: () => number;
+    }) | null;
+    if (!viewer?.getCameraOrbit || !viewer.getCameraTarget || !viewer.getFieldOfView) return;
+    syncFutureRoomCamera({ orbit: viewer.getCameraOrbit(), target: viewer.getCameraTarget(), fieldOfView: viewer.getFieldOfView() });
+  }, [syncFutureRoomCamera]);
+
+  const handleFutureRoomFrameLoad = useCallback(() => {
+    futureBoardTextRef.current = '';
+    setFutureRoomReady(true);
+    window.requestAnimationFrame(syncFutureRoomCameraFromViewer);
+  }, [syncFutureRoomCameraFromViewer]);
+
   const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
+    teacherViewerRef.current = viewer;
+    syncFutureRoomCameraFromViewer();
     teacherAnimationControllerRef.current?.dispose();
     const controller = createTeacherAnimationController(
       viewer,
@@ -294,11 +392,59 @@ export function ImmersiveRoom() {
     // Greet the learner once, then the one-shot finished event returns the body to
     // its idle loop while the independent face idle loop continues.
     controller.playGreeting();
-  }, []);
+  }, [syncFutureRoomCameraFromViewer]);
 
   const handleViewerUnavailable = useCallback(() => {
     setTeacherAnimationStatus('3D preview unavailable — classroom lesson tools remain active.');
   }, []);
+
+  const handleRoomModelReady = useCallback(() => {
+    setCameraHintVisible(true);
+  }, []);
+
+  const commitCameraSnapshot = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      const camera = futureRoomCameraRef.current;
+      if (!camera) return;
+      setSharedCameraState({ ...camera, position: [...camera.position], target: [...camera.target] });
+      const distance = Math.hypot(
+        camera.position[0] - camera.target[0],
+        camera.position[1] - camera.target[1],
+        camera.position[2] - camera.target[2],
+      );
+      const maxRadius = classroomRoom === 'future-learning-studio' ? FUTURE_ROOM_MAX_RADIUS : ZOOM_MAX_RADIUS;
+      setZoomOverride({ room: classroomRoom, defaultId: defaultPovId as PovId, value: radiusToZoom(distance, ZOOM_MIN_RADIUS, maxRadius) });
+    });
+  }, [classroomRoom, defaultPovId]);
+
+  const handleCameraInteraction = useCallback((event: PointerEvent<HTMLDivElement> | WheelEvent<HTMLDivElement>) => {
+    setCameraHintVisible(false);
+    const target = event.target;
+    if (target instanceof Element && target.closest('model-viewer')) {
+      // A direct orbit becomes a custom view, but keeps the same safe camera
+      // limits as the five presets. No separate unrestricted POV mode is exposed.
+      setPovOverride({ defaultId: defaultPovId as PovId, selection: 'custom' });
+      if (event.type === 'wheel') commitCameraSnapshot();
+    }
+  }, [commitCameraSnapshot, defaultPovId]);
+
+  const chooseCameraPreset = useCallback((id: PovId) => {
+    setLastPresetOverride({ defaultId: defaultPovId as PovId, selection: id });
+    setZoomOverride({ room: classroomRoom, defaultId: defaultPovId as PovId, value: getRoomPresetZoom(classroomRoom, id) });
+    setPovOverride({ defaultId: defaultPovId as PovId, selection: id });
+  }, [classroomRoom, defaultPovId]);
+
+  const handleZoomChange = useCallback((value: number) => {
+    setZoomOverride({ room: classroomRoom, defaultId: defaultPovId as PovId, value: Math.max(0, Math.min(ZOOM_SLIDER_MAX, Math.round(value))) });
+    const selection = activePov === 'custom' ? 'custom' : activePov;
+    setPovOverride({ defaultId: defaultPovId as PovId, selection });
+  }, [activePov, classroomRoom, defaultPovId]);
+
+  useEffect(() => {
+    if (!cameraHintVisible) return;
+    const timeout = window.setTimeout(() => setCameraHintVisible(false), 2_800);
+    return () => window.clearTimeout(timeout);
+  }, [cameraHintVisible]);
 
   useEffect(() => () => {
     teacherAnimationControllerRef.current?.dispose();
@@ -318,7 +464,7 @@ export function ImmersiveRoom() {
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development') return;
-    console.info('[nerdlyy.tech Classroom] Device capability assessment', {
+    console.info('[Nerdlyy Classroom] Device capability assessment', {
       tier: performanceProfile.tier,
       score: performanceProfile.score,
       logicalCores: hardwareAssessment.signals.logicalCores,
@@ -448,7 +594,7 @@ export function ImmersiveRoom() {
             slowCpuWindows = 0;
             const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
             if (process.env.NODE_ENV === 'development') {
-              console.info('[nerdlyy.tech Classroom] Reduced board workload for main-thread contention', {
+              console.info('[Nerdlyy Classroom] Reduced board workload for main-thread contention', {
                 tier: nextProfile.tier,
                 longTaskRatio: Number(longTaskRatio.toFixed(2)),
                 boardWorkRatio: Number(boardWorkRatio.toFixed(2)),
@@ -467,7 +613,7 @@ export function ImmersiveRoom() {
             healthyCpuWindows = 0;
             const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
             if (process.env.NODE_ENV === 'development') {
-              console.info('[nerdlyy.tech Classroom] Restored board update cadence', {
+              console.info('[Nerdlyy Classroom] Restored board update cadence', {
                 boardPublishIntervalMs: nextProfile.boardPublishIntervalMs,
                 boardLayoutIntervalMs: nextProfile.boardLayoutIntervalMs,
               });
@@ -491,7 +637,7 @@ export function ImmersiveRoom() {
           slowGpuWindows = 0;
           const nextProfile = applyProfile(activeTierIndex, cpuBudgetLevel);
           if (process.env.NODE_ENV === 'development') {
-            console.info('[nerdlyy.tech Classroom] Reduced 3D workload after sustained render pressure', {
+            console.info('[Nerdlyy Classroom] Reduced 3D workload after sustained render pressure', {
               tier: nextProfile.tier,
               p95FrameMs: Number(p95.toFixed(1)),
               slowFrameRatio: Number(slowFrameRatio.toFixed(2)),
@@ -938,6 +1084,23 @@ export function ImmersiveRoom() {
     }
   };
 
+  useEffect(() => {
+    if (!isFutureLearningStudio || !futureRoomReady) return;
+    const api = (futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null)?.__NERDLLY_ROOM_TEST__;
+    if (!api) return;
+    const nextText = streamText || answer || '';
+    const previousText = futureBoardTextRef.current;
+    if (nextText === previousText) return;
+    if (!nextText) {
+      api.clearLiveBoardText();
+    } else if (nextText.startsWith(previousText)) {
+      api.appendLiveBoardText(nextText.slice(previousText.length));
+    } else {
+      api.setLiveBoardText(nextText);
+    }
+    futureBoardTextRef.current = nextText;
+  }, [isFutureLearningStudio, futureRoomReady, streamText, answer]);
+
   useEffect(() => () => {
     lessonAbortRef.current?.abort();
     if (streamFlushTimerRef.current !== null) window.clearTimeout(streamFlushTimerRef.current);
@@ -950,16 +1113,26 @@ export function ImmersiveRoom() {
   }, []);
 
   const modeOption = MODES.find((item) => item.id === mode) ?? MODES[0];
-  const pov = POV_PRESETS.find((item) => item.id === povId) ?? POV_PRESETS[0];
+  const presetId = activePov === 'custom' ? lastPreset : activePov;
+  const pov = POV_PRESETS.find((item) => item.id === presetId) ?? POV_PRESETS[0];
+  const customPov = activePov === 'custom';
+  const futurePreset = isFutureLearningStudio ? FUTURE_ROOM_PRESETS[presetId] : null;
+  const cameraTheta = futurePreset?.theta ?? pov.theta;
+  const cameraPhi = futurePreset?.phi ?? pov.phi;
+  const cameraFov = futurePreset ? `${futurePreset.fov}deg` : pov.fov;
   const compactViewport = roomSize.width > 0 && roomSize.width < 720;
-  const roomCameraTarget = compactViewport
+  const roomCameraTarget = futurePreset?.target ?? (compactViewport
     ? { x: 0.3, y: ROOM_CAMERA_TARGET.y, z: ROOM_CAMERA_TARGET.z }
-    : ROOM_CAMERA_TARGET;
-  const cameraTarget = compactViewport
-    ? `${roomCameraTarget.x}m ${roomCameraTarget.y}m ${roomCameraTarget.z}m`
+    : ROOM_CAMERA_TARGET);
+  const customTarget = customPov && sharedCameraState
+    ? { x: sharedCameraState.target[0], y: sharedCameraState.target[1], z: sharedCameraState.target[2] }
+    : null;
+  const effectiveCameraTarget = customTarget ?? roomCameraTarget;
+  const cameraTarget = isFutureLearningStudio || compactViewport || customPov
+    ? `${effectiveCameraTarget.x}m ${effectiveCameraTarget.y}m ${effectiveCameraTarget.z}m`
     : ROOM_TARGET;
-  const thetaRadians = (pov.theta * Math.PI) / 180;
-  const phiRadians = (pov.phi * Math.PI) / 180;
+  const thetaRadians = (cameraTheta * Math.PI) / 180;
+  const phiRadians = (cameraPhi * Math.PI) / 180;
   const cameraDirection = {
     x: Math.sin(phiRadians) * Math.sin(thetaRadians),
     y: Math.cos(phiRadians),
@@ -969,7 +1142,7 @@ export function ImmersiveRoom() {
     (BOARD_CENTER.x - roomCameraTarget.x) * cameraDirection.x +
     (BOARD_CENTER.y - roomCameraTarget.y) * cameraDirection.y +
     (BOARD_CENTER.z - roomCameraTarget.z) * cameraDirection.z;
-  const verticalFovRadians = (Number.parseFloat(pov.fov) * Math.PI) / 180;
+  const verticalFovRadians = (Number.parseFloat(cameraFov) * Math.PI) / 180;
   const boardHorizontalFactor = Math.sqrt(1 - cameraDirection.x ** 2);
   const targetBoardWidth = Math.max(1, roomSize.width * 0.88);
   const requiredBoardDepth = roomSize.height > 0
@@ -977,15 +1150,34 @@ export function ImmersiveRoom() {
       (2 * targetBoardWidth * Math.tan(verticalFovRadians / 2))
     : 0;
   const mobileFitRadius = Math.max(
-    ZOOM_MAX_RADIUS,
+    isFutureLearningStudio ? FUTURE_ROOM_MAX_RADIUS : ZOOM_MAX_RADIUS,
     requiredBoardDepth + targetToBoardDot,
   );
-  const cameraRadius = compactViewport
-    ? mobileFitRadius - (Math.min(ZOOM_SLIDER_MAX, zoom) / ZOOM_SLIDER_MAX) *
-      (mobileFitRadius - ZOOM_MIN_RADIUS)
-    : zoomToRadius(zoom);
-  const cameraOrbit = `${pov.theta}deg ${pov.phi}deg ${cameraRadius.toFixed(2)}m`;
-  const maxCameraRadius = Math.max(ZOOM_MAX_RADIUS, cameraRadius + 0.5);
+  const cameraRadius = isFutureLearningStudio
+    ? compactViewport
+      ? mobileFitRadius - (cameraZoom / ZOOM_SLIDER_MAX) * (mobileFitRadius - FUTURE_ROOM_MIN_RADIUS)
+      : futureRoomRadiusFromZoom(cameraZoom)
+    : compactViewport
+      ? mobileFitRadius - (cameraZoom / ZOOM_SLIDER_MAX) * (mobileFitRadius - ZOOM_MIN_RADIUS)
+      : zoomToRadius(cameraZoom);
+  const customDirection = customPov && sharedCameraState
+    ? (() => {
+        const [px, py, pz] = sharedCameraState.position;
+        const dx = px - effectiveCameraTarget.x;
+        const dy = py - effectiveCameraTarget.y;
+        const dz = pz - effectiveCameraTarget.z;
+        const currentRadius = Math.max(0.001, Math.hypot(dx, dy, dz));
+        return {
+          theta: Math.atan2(dx, dz) * 180 / Math.PI,
+          phi: Math.acos(Math.max(-1, Math.min(1, dy / currentRadius))) * 180 / Math.PI,
+          fov: sharedCameraState.fieldOfView,
+        };
+      })()
+    : null;
+  const cameraOrbit = customDirection
+    ? `${customDirection.theta}deg ${customDirection.phi}deg ${cameraRadius.toFixed(2)}m`
+    : `${cameraTheta}deg ${cameraPhi}deg ${cameraRadius.toFixed(2)}m`;
+  const effectiveFieldOfView = customDirection ? `${customDirection.fov}deg` : cameraFov;
   // Keep the model LOD stable for the lifetime of this room session. A runtime
   // profile downgrade changes renderer budgets immediately; the remembered LOD
   // is selected on the next visit rather than reloading the entire live classroom.
@@ -1001,17 +1193,49 @@ export function ImmersiveRoom() {
   }), [teacherModelSource]);
 
   return (
-    <div ref={roomElement} className={styles.room} data-nerdlyy-room>
+    <div
+      ref={roomElement}
+      className={styles.room}
+      data-nerdlyy-room
+      onPointerDown={handleCameraInteraction}
+      onPointerUp={commitCameraSnapshot}
+      onWheel={handleCameraInteraction}
+    >
+      {isFutureLearningStudio ? (
+        <iframe
+          ref={futureRoomFrameRef}
+          className={styles.alternateRoomFrame}
+          src="/rooms/future-learning-studio/index.html?embed=1"
+          title="Nerdlyy Future Learning Studio"
+          aria-hidden="true"
+          tabIndex={-1}
+          onLoad={handleFutureRoomFrameLoad}
+        />
+      ) : null}
       <ModelViewer
         className={styles.scene}
         loading="eager"
         src={roomModelSource}
         poster={studioAssets.roomPoster}
-        alt="Teacher, the robot teacher, stands in the nerdlyy.tech teaching studio facing the learner, with the digital board behind the robot."
+        alt="Teacher, the robot teacher, stands in the Nerdlyy teaching studio facing the learner, with the digital board behind the robot."
         cameraTarget={cameraTarget}
         cameraOrbit={cameraOrbit}
-        fieldOfView={pov.fov}
-        cameraControls={false}
+        fieldOfView={effectiveFieldOfView}
+        cameraControls
+        touchAction="none"
+        // Invisible POV assistance: keep the room framed while native dampers
+        // soften pointer/touch input and prevent abrupt orbit/zoom changes.
+        interpolationDecay={cameraSmoothness}
+        keepCameraSharp={keepCameraSharp}
+        hidePrimaryModel={isFutureLearningStudio}
+        onCameraChange={syncFutureRoomCamera}
+        orbitSensitivity={cameraSensitivity}
+        zoomSensitivity={cameraSensitivity * 0.93}
+        panSensitivity={cameraSensitivity}
+        minCameraOrbit="-18deg 70deg 5.2m"
+        maxCameraOrbit={isFutureLearningStudio ? '18deg 96deg 23m' : '18deg 96deg 15.5m'}
+        maxFieldOfView="62deg"
+        onRoomReady={handleRoomModelReady}
         environmentImage="/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
         exposure={0.8}
         toneMapping="aces"
@@ -1021,9 +1245,6 @@ export function ImmersiveRoom() {
         onViewerUnavailable={handleViewerUnavailable}
         classroomColorCorrection
         staticLighting
-        minCameraOrbit={`-9deg 80deg ${ZOOM_MIN_RADIUS.toFixed(1)}m`}
-        maxCameraOrbit={`9deg 90deg ${maxCameraRadius.toFixed(2)}m`}
-        maxFieldOfView="62deg"
         extraModel={teacherExtraModel}
         onViewerReady={handleTeacherViewerReady}
         loadingOverlay={(
@@ -1031,45 +1252,88 @@ export function ImmersiveRoom() {
             className={styles.studioLoader}
             role="status"
             aria-live="polite"
-            aria-label="Loading the nerdlyy.tech classroom"
+            aria-label="Loading the Nerdlyy classroom"
           >
             <img
               className={styles.loaderLogo}
               src="/nerdlyy/branding/nerdlyy-logo-monochrome.png"
-              alt="nerdlyy.tech"
+              alt="Nerdlyy"
               width={2172}
               height={724}
               decoding="async"
             />
-            <img
-              className={styles.loaderWave}
-              src={uiAssets.animations.pulseBarsWave}
-              alt=""
-              width={76}
-              height={76}
-              decoding="async"
-            />
-            <span className={styles.loaderStatic} aria-hidden="true">
-              <LoaderCircle size={42} />
-            </span>
+            <span className={styles.loaderMark} aria-hidden="true" />
             <div className={styles.loaderCopy}>
-              <strong>Preparing your classroom</strong>
-              <span>Loading Teacher and the teaching studio…</span>
+              <strong>Opening your classroom</strong>
+              <span>Preparing the teaching studio and Teacher</span>
             </div>
           </div>
         )}
         // Not an overlay: this renders the lesson onto the room model's board mesh (see TeachingBoardCanvas).
-        hotspot={(
+        hotspot={isFutureLearningStudio ? null : (
           <TeachingBoardCanvas
             text={streamText || answer}
             busy={busy}
             visuals={visuals}
             performanceProfile={performanceProfile}
+            boardTheme={classroomBoardTheme}
             pageIndex={boardPage}
             onPageCountChange={handleBoardPageCountChange}
           />
         )}
       />
+      <div className={styles.povStack}>
+        <div className={styles.povBar} role="group" aria-label="Classroom camera angles">
+          <span className={styles.povLabel}>VIEW</span>
+          {POV_PRESETS.map((preset) => {
+            const Icon = preset.icon;
+            const active = activePov === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                className={`${styles.povButton} ${active ? styles.povActive : ''}`}
+                aria-label={`${preset.label} view`}
+                aria-pressed={active}
+                title={`${preset.label} — ${preset.hint}`}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => chooseCameraPreset(preset.id)}
+              >
+                <Icon size={14} aria-hidden="true" />
+                <span>{preset.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className={styles.zoomBar} role="group" aria-label="Classroom zoom control">
+          <ZoomOut className={styles.zoomIcon} size={13} aria-hidden="true" />
+          <input
+            className={styles.zoomSlider}
+            type="range"
+            min={0}
+            max={ZOOM_SLIDER_MAX}
+            step={1}
+            value={cameraZoom}
+            aria-label="Classroom zoom"
+            style={{ '--zoom-fill': `${(cameraZoom / ZOOM_SLIDER_MAX) * 100}%` } as CSSProperties}
+            onPointerDown={(event) => event.stopPropagation()}
+            onChange={(event) => handleZoomChange(Number(event.target.value))}
+          />
+          <span className={styles.zoomValue}>{Math.round((cameraZoom / ZOOM_SLIDER_MAX) * 100)}%</span>
+          <ZoomIn className={styles.zoomIcon} size={13} aria-hidden="true" />
+        </div>
+      </div>
+
+      <div
+        className={`${styles.cameraHint} ${cameraHintVisible ? styles.cameraHintVisible : ''}`}
+        aria-hidden={!cameraHintVisible}
+      >
+        <kbd>DRAG</kbd>
+        <span>Look around</span>
+        <i aria-hidden="true" />
+        <kbd>SCROLL</kbd>
+        <span>Zoom</span>
+      </div>
       <div className={styles.identity}>
         <Link href="/" className={styles.backButton}>
           <ArrowLeft size={14} aria-hidden="true" />
@@ -1093,54 +1357,6 @@ export function ImmersiveRoom() {
           <IconButton label="Next board page" tooltip="Next page" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
         </div>
       ) : null}
-
-      <div className={styles.povStack}>
-        <div className={styles.povBar} role="group" aria-label="Camera angle">
-          {POV_PRESETS.map((preset) => {
-            const Icon = preset.icon;
-            const active = preset.id === povId;
-            return (
-              <AstryxButton
-                key={preset.id}
-                label={`${preset.label} view — ${preset.hint}`}
-                variant={active ? 'primary' : 'ghost'}
-                size="sm"
-                className={`${styles.povButton} ${active ? styles.povActive : ''}`}
-                aria-pressed={active}
-                tooltip={`${preset.label} — ${preset.hint}`}
-                onClick={() => {
-                  playSfx('buttonPress', 0.16);
-                  setPovId(preset.id);
-                  setZoom(preset.zoom);
-                }}
-                icon={<Icon size={15} aria-hidden="true" />}
-              >
-                <span>{preset.label}</span>
-              </AstryxButton>
-            );
-          })}
-        </div>
-
-        <div className={styles.zoomBar}>
-          <span className={styles.zoomLabel} aria-hidden="true">Zoom</span>
-          <ZoomOut className={styles.zoomIcon} size={14} aria-hidden="true" />
-          <input
-            className={styles.zoomSlider}
-            type="range"
-            min={0}
-            max={ZOOM_SLIDER_MAX}
-            step={1}
-            value={zoom}
-            aria-label="Camera zoom"
-            aria-valuetext={`${zoom} of ${ZOOM_SLIDER_MAX} zoom level`}
-            style={{ '--zoom-fill': `${(zoom / ZOOM_SLIDER_MAX) * 100}%` } as CSSProperties}
-            onChange={(event) => setZoom(Number(event.target.value))}
-          />
-          <ZoomIn className={styles.zoomIcon} size={14} aria-hidden="true" />
-          <span className={styles.zoomValue} aria-hidden="true">{Math.round((zoom / ZOOM_SLIDER_MAX) * 100)}%</span>
-        </div>
-
-      </div>
 
       <section
         ref={lessonElement}

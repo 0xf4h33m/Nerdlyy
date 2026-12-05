@@ -3,6 +3,18 @@ import { removeUserPreferences, saveUserPreference } from '../../lib/userPrefere
 
 export type ClassroomQualityPreference = 'auto' | ClassroomQualityTier;
 
+export type ClassroomRoomPreference = 'classic' | 'future-learning-studio';
+
+export function getClassroomRoomPreference(): ClassroomRoomPreference {
+  return read('nerdlyy-classroom-room') === 'future-learning-studio'
+    ? 'future-learning-studio'
+    : 'classic';
+}
+
+export function setClassroomRoomPreference(value: ClassroomRoomPreference): boolean {
+  return saveUserPreference('nerdlyy-classroom-room', value);
+}
+
 const QUALITY_OPTIONS: readonly ClassroomQualityPreference[] = [
   'auto', 'cinematic', 'high', 'balanced', 'efficient', 'minimal',
 ];
@@ -52,4 +64,52 @@ export function setClassroomActiveQualityTier(value: ClassroomQualityTier): bool
 
 export function clearClassroomActiveQualityTier(): boolean {
   return removeUserPreferences(['nerdlyy-classroom-active-quality']);
+}
+
+
+export type ClassroomBoardTheme = 'midnight' | 'black' | 'slate';
+
+const BOARD_THEMES: readonly ClassroomBoardTheme[] = ['midnight', 'black', 'slate'];
+
+export function getClassroomBoardThemePreference(): ClassroomBoardTheme {
+  const value = read('nerdlyy-classroom-board-theme');
+  return BOARD_THEMES.find((theme) => theme === value) ?? 'midnight';
+}
+
+export function setClassroomBoardThemePreference(value: ClassroomBoardTheme): boolean {
+  return saveUserPreference('nerdlyy-classroom-board-theme', value);
+}
+
+export function getClassroomSharpCameraPreference(): boolean {
+  // Crisp camera motion is the default; users on slower GPUs can opt back into
+  // adaptive downscaling while rotating to trade clarity for frame rate.
+  return read('nerdlyy-classroom-sharp-camera') !== 'false';
+}
+
+export function setClassroomSharpCameraPreference(value: boolean): boolean {
+  return saveUserPreference('nerdlyy-classroom-sharp-camera', value);
+}
+
+export type ClassroomCameraSmoothness = number;
+
+export function getClassroomCameraSmoothnessPreference(): ClassroomCameraSmoothness {
+  const value = Number(read('nerdlyy-classroom-camera-smoothness'));
+  return Number.isFinite(value) ? Math.max(80, Math.min(230, Math.round(value / 10) * 10)) : 150;
+}
+
+export function setClassroomCameraSmoothnessPreference(value: ClassroomCameraSmoothness): boolean {
+  const safeValue = Math.max(80, Math.min(230, Math.round(value / 10) * 10));
+  return saveUserPreference('nerdlyy-classroom-camera-smoothness', safeValue);
+}
+
+export function getClassroomCameraSensitivityPreference(): number {
+  const value = Number(read('nerdlyy-classroom-camera-sensitivity'));
+  return Number.isFinite(value) && value >= 0.5 && value <= 1.25
+    ? Math.round(value * 100) / 100
+    : 0.82;
+}
+
+export function setClassroomCameraSensitivityPreference(value: number): boolean {
+  const safeValue = Math.max(0.5, Math.min(1.25, Math.round(value * 100) / 100));
+  return saveUserPreference('nerdlyy-classroom-camera-sensitivity', safeValue);
 }

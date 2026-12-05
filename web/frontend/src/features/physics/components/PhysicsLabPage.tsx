@@ -28,7 +28,7 @@ export function PhysicsLabPage({ labId }: { labId: string }) {
       document.querySelector('#site-footer')?.setAttribute('hidden', '');
 
       // The legacy experiment engines remain intact, but their standalone
-      // presentation is bridged to nerdlyy.tech's current design system.
+      // presentation is bridged to Nerdlyy's current design system.
       const themeStylesheet = '/physics-legacy/css/nerdlyy-theme.css';
       if (!document.querySelector('link[data-nerdlyy-theme]')) {
         const themeLink = document.createElement('link');

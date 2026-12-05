@@ -378,7 +378,7 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
   return (
     <div className={styles.page}>
       <aside className={styles.sidebar}>
-        <Link className={styles.brand} href="/">nerdlyy.tech <span>LEARNING STUDIO</span></Link>
+        <Link className={styles.brand} href="/">Nerdlyy <span>LEARNING STUDIO</span></Link>
         <div className={styles.teacherCard}>
           <div className={styles.portrait}><img src={brandAssets.teacher.src} alt={brandAssets.teacher.alt} /></div>
           <div className={styles.teacherInfo}><span className={`${styles.onlineDot} ${!lessonReady ? styles.offlineDot : ''}`} /> <span>{lessonReady ? 'Teacher is ready' : 'Classroom setup needed'}</span></div>
@@ -411,12 +411,12 @@ export function LiveClassroom({ initialNotice = '', requestedSessionId = '' }: {
       </aside>
       <section className={styles.workroom}>
         <header className={styles.topbar}><div><span className={styles.eyebrow}>Teacher · PERSONAL CLASSROOM</span><h1>Let’s learn something.</h1></div><Link href="/dashboard" className={styles.progressLink}>Learning progress <ArrowUp size={14} /></Link></header>
-        <section className={studioStyles.stage} aria-label="nerdlyy.tech 3D teaching room">
+        <section className={studioStyles.stage} aria-label="Nerdlyy 3D teaching room">
           <ModelViewer
             className={studioStyles.room}
             src={studioAssets.roomModel}
             poster={studioAssets.roomPoster}
-            alt="nerdlyy.tech's 3D teaching room with the digital board, hologram table, and Teacher stage. Drag to explore."
+            alt="Nerdlyy's 3D teaching room with the digital board, hologram table, and Teacher stage. Drag to explore."
             cameraOrbit="15deg 72deg auto"
             extraModel={classroomTeacherModel}
           />

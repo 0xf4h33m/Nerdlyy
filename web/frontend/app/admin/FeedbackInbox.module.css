@@ -26,3 +26,69 @@
 :global(:root[data-theme='dark']) .header h2,:global(:root[data-theme='dark']) .stats strong,:global(:root[data-theme='dark']) .report p{color:#e4edf8}
 :global(:root[data-theme='dark']) .stats div,:global(:root[data-theme='dark']) .tools label,:global(:root[data-theme='dark']) .tools select,:global(:root[data-theme='dark']) .actions button{border-color:#2b4059;background:#17283d;color:#d1dfed}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Moderation actions: stable report rhythm and accessible controls. */
+.section {
+  min-width: 0;
+  border-radius: .9rem;
+  box-shadow: 0 2px 12px rgba(25, 52, 82, .035);
+}
+
+.header > div {
+  min-width: 0;
+}
+
+.header button,
+.actions button {
+  min-height: 2.4rem;
+  border-radius: .65rem;
+  font-weight: 680;
+}
+
+.tools label,
+.tools select {
+  min-height: 2.6rem;
+}
+
+.report {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reportTop {
+  row-gap: .45rem;
+}
+
+.reportTop time {
+  font-variant-numeric: tabular-nums;
+}
+
+.header button:focus-visible,
+.actions button:focus-visible,
+.tools select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-blue) 58%, transparent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    align-items: flex-start;
+  }
+
+  .reportTop time {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report,
+  .header button,
+  .actions button {
+    transition: none;
+  }
+}

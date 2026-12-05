@@ -27,6 +27,14 @@ describe('SiteHeader', () => {
     expect(mobileNav).toBeInTheDocument();
     expect(within(mobileNav).getByRole('link', { name: 'Home' })).toHaveFocus();
 
+    const connectLink = within(mobileNav).getByRole('link', { name: 'Nerdlyy Connect' });
+    const specialsGroup = within(mobileNav).getByText('NERDLYY SPECIALS').parentElement;
+    const communityGroup = within(mobileNav).getByText('COMMUNITY').parentElement;
+    expect(specialsGroup).not.toBeNull();
+    expect(communityGroup).not.toBeNull();
+    expect(within(specialsGroup!).getByRole('link', { name: 'Nerdlyy Connect' })).toBe(connectLink);
+    expect(within(communityGroup!).queryByRole('link', { name: 'Nerdlyy Connect' })).not.toBeInTheDocument();
+
     await user.keyboard('{Escape}');
 
     expect(screen.queryByRole('navigation', { name: 'Mobile' })).not.toBeInTheDocument();

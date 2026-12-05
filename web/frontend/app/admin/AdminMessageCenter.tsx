@@ -51,7 +51,7 @@ export function AdminMessageCenter() {
     finally { setBusy(false); }
   }
   return <section className={styles.section}>
-    <header className={styles.header}><div><span>ADMIN BROADCASTS</span><h2>Send a nerdlyy.tech notification</h2><p>Messages appear in the recipient’s Connect notification panel.</p></div><Bell size={20}/></header>
+    <header className={styles.header}><div><span>ADMIN BROADCASTS</span><h2>Send a Nerdlyy notification</h2><p>Messages appear in the recipient’s Connect notification panel.</p></div><Bell size={20}/></header>
     <form className={styles.form} onSubmit={(event) => void send(event)}>
       <label>Title<input value={title} onChange={(event) => setTitle(event.target.value)} minLength={3} maxLength={120} required placeholder="Platform update" /></label>
       <label>Message<textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={240} required rows={3} placeholder="Write a short notification…" /></label>

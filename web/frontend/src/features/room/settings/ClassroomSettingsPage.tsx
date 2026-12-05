@@ -7,10 +7,22 @@ import { CLASSROOM_GRAPHICS_PRESETS, type ClassroomQualityTier } from '../classr
 import { getRoomDefaultPovPreference, saveUserPreference, subscribeUserPreferences } from '../../../lib/userPreferences';
 import {
   getClassroomActiveQualityTier,
+  getClassroomRoomPreference,
+  setClassroomRoomPreference,
   getClassroomQualityPreference,
   getClassroomReducedMotionPreference,
   getClassroomBoardRevealPreference,
   setClassroomBoardRevealPreference,
+  getClassroomBoardThemePreference,
+  setClassroomBoardThemePreference,
+  getClassroomSharpCameraPreference,
+  setClassroomSharpCameraPreference,
+  getClassroomCameraSmoothnessPreference,
+  setClassroomCameraSmoothnessPreference,
+  getClassroomCameraSensitivityPreference,
+  setClassroomCameraSensitivityPreference,
+  type ClassroomBoardTheme,
+  type ClassroomCameraSmoothness,
   setClassroomQualityPreference,
   setClassroomReducedMotionPreference,
   type ClassroomQualityPreference,
@@ -22,10 +34,15 @@ const QUALITY = TIER_ORDER.map((id) => ({ id, ...CLASSROOM_GRAPHICS_PRESETS[id] 
 
 export function ClassroomSettingsPage() {
   const quality = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
+  const room = useSyncExternalStore(subscribeUserPreferences, getClassroomRoomPreference, () => 'classic' as const);
   const activeSessionQuality = useSyncExternalStore(subscribeUserPreferences, getClassroomActiveQualityTier, () => null);
   const reducedMotion = useSyncExternalStore(subscribeUserPreferences, getClassroomReducedMotionPreference, () => false);
   const boardReveal = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardRevealPreference, () => true);
   const camera = useSyncExternalStore(subscribeUserPreferences, getRoomDefaultPovPreference, () => 'front' as const);
+  const boardTheme = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardThemePreference, () => 'midnight' as ClassroomBoardTheme);
+  const sharpCamera = useSyncExternalStore(subscribeUserPreferences, getClassroomSharpCameraPreference, () => true);
+  const cameraSmoothness = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSmoothnessPreference, () => 150);
+  const cameraSensitivity = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSensitivityPreference, () => 0.82);
   const [saved, setSaved] = useState('');
   const selectedManualQuality: ClassroomQualityTier | null = quality === 'auto' ? null : quality;
   const activeQuality: ClassroomQualityTier | null = activeSessionQuality ?? selectedManualQuality;
@@ -46,9 +63,14 @@ export function ClassroomSettingsPage() {
   };
 
   const reset = () => {
+    setClassroomRoomPreference('classic');
     setClassroomQualityPreference('auto');
     setClassroomReducedMotionPreference(false);
     setClassroomBoardRevealPreference(true);
+    setClassroomBoardThemePreference('midnight');
+    setClassroomSharpCameraPreference(true);
+    setClassroomCameraSmoothnessPreference(150);
+    setClassroomCameraSensitivityPreference(0.82);
     saveUserPreference('nerdlyy-room-default-pov', 'front');
     setSaved('Classroom preferences restored to defaults.');
   };
@@ -60,8 +82,27 @@ export function ClassroomSettingsPage() {
         <header className={styles.header}>
           <span className={styles.kicker}><MonitorCog size={15} /> CLASSROOM CONFIGURATION</span>
           <h1>Make the room yours.</h1>
-          <p>Configure the rendering of your existing nerdlyy.tech teaching studio. Changes save to this device and apply live to any open classroom tab. Open this page beside your lesson to keep the current room running while you change profiles.</p>
+          <p>Choose either Nerdlyy classroom environment and tune its rendering and camera. Changes save to this device and apply live to any open classroom tab. Open this page beside your lesson to keep the current room running while you change profiles.</p>
         </header>
+
+        <section className={styles.section} aria-labelledby="room-title">
+          <div className={styles.sectionHeading}>
+            <span className={styles.sectionIcon}><MonitorCog size={18} /></span>
+            <div><h2 id="room-title">Classroom environment</h2><p>Switch the 3D room without changing Teacher, your lesson, chat modes or classroom controls.</p></div>
+          </div>
+          <label className={styles.selectRow}>
+            <span><strong>Active room</strong><small>Both environments share the same Teacher model, chat panel, voice modes, camera presets and zoom control.</small></span>
+            <select value={room} onChange={(event) => {
+              const value = event.target.value as 'classic' | 'future-learning-studio';
+              setSaved(setClassroomRoomPreference(value)
+                ? (value === 'classic' ? 'Original Nerdlyy classroom selected.' : 'Future Learning Studio selected.')
+                : 'Browser storage is unavailable; this choice may not persist.');
+            }}>
+              <option value="classic">Original Nerdlyy classroom</option>
+              <option value="future-learning-studio">Future Learning Studio</option>
+            </select>
+          </label>
+        </section>
 
         <section className={styles.section} aria-labelledby="graphics-title">
           <div className={styles.sectionHeading}>
@@ -96,20 +137,55 @@ export function ClassroomSettingsPage() {
         <section className={styles.section} aria-labelledby="camera-title">
           <div className={styles.sectionHeading}>
             <span className={styles.sectionIcon}><MonitorCog size={18} /></span>
-            <div><h2 id="camera-title">Classroom view</h2><p>Choose the camera framing used when the teaching studio opens.</p></div>
+            <div><h2 id="camera-title">Camera & POV</h2><p>Set your starting view and tune how the room responds to mouse, touch and trackpad movement.</p></div>
           </div>
           <label className={styles.selectRow}>
-            <span><strong>Default camera angle</strong><small>You can still change the view at any time inside the classroom.</small></span>
+            <span><strong>Default camera angle</strong><small>Five quick views are available in the live classroom. Manual rotation stays within safe classroom limits.</small></span>
             <select value={camera} onChange={(event) => { const value = event.target.value as typeof camera; setSaved(saveUserPreference('nerdlyy-room-default-pov', value) ? 'Default camera angle saved.' : 'Browser storage is unavailable; this choice may not persist.'); }}>
               <option value="front">Front — Teacher and board</option>
               <option value="wide">Wide — Full studio</option>
               <option value="close">Close — Teacher focus</option>
-              <option value="cinematic">Cinema — Cinematic framing</option>
-              <option value="teacher">Teacher — Portrait framing</option>
-              <option value="left">Left angle</option>
-              <option value="right">Right angle</option>
+              <option value="left">Left — Left-side view</option>
+              <option value="right">Right — Right-side view</option>
             </select>
           </label>
+          <label className={styles.rangeRow}>
+            <span><strong>Camera smoothness</strong><small>Lower is snappier; higher gives a softer, more cinematic settle.</small></span>
+            <span className={styles.rangeControl}>
+              <input type="range" min={80} max={230} step={10} value={cameraSmoothness} aria-label="Camera smoothness" onChange={(event) => { const value = Number(event.target.value) as ClassroomCameraSmoothness; setSaved(setClassroomCameraSmoothnessPreference(value) ? `Camera smoothness set to ${value} ms.` : 'Browser storage is unavailable; this choice may not persist.'); }} />
+              <output>{cameraSmoothness} ms</output>
+            </span>
+          </label>
+          <label className={styles.rangeRow}>
+            <span><strong>Camera sensitivity</strong><small>Adjust how quickly orbit, zoom and pan respond to your input.</small></span>
+            <span className={styles.rangeControl}>
+              <input type="range" min={0.5} max={1.25} step={0.05} value={cameraSensitivity} aria-label="Camera sensitivity" onChange={(event) => { const value = Number(event.target.value); setSaved(setClassroomCameraSensitivityPreference(value) ? `Camera sensitivity set to ${value.toFixed(2)}.` : 'Browser storage is unavailable; this choice may not persist.'); }} />
+              <output>{Math.round(cameraSensitivity * 100)}%</output>
+            </span>
+          </label>
+          <button type="button" role="switch" aria-checked={sharpCamera} className={styles.switchRow} onClick={() => { const next = !sharpCamera; setSaved(setClassroomSharpCameraPreference(next) ? (next ? 'Full-resolution classroom enabled.' : 'Adaptive classroom resolution enabled.') : 'Browser storage is unavailable; this choice may not persist.'); }}>
+            <span><strong>Keep the classroom sharp</strong><small>Hold full resolution for the entire classroom session so the room stays crisp after rotation. Disable on slower GPUs to allow adaptive resolution.</small></span>
+            <span className={`${styles.switch} ${sharpCamera ? styles.switchOn : ''}`}><i /></span>
+          </button>
+        </section>
+
+        <section className={styles.section} aria-labelledby="board-title">
+          <div className={styles.sectionHeading}>
+            <span className={styles.sectionIcon}><MonitorCog size={18} /></span>
+            <div><h2 id="board-title">Digital board</h2><p>Choose a darker board surface for lessons, diagrams and written explanations.</p></div>
+          </div>
+          <label className={styles.selectRow}>
+            <span><strong>Board surface</strong><small>Changes the live board background without changing the 3D room.</small></span>
+            <select value={boardTheme} onChange={(event) => { const value = event.target.value as ClassroomBoardTheme; setSaved(setClassroomBoardThemePreference(value) ? 'Board appearance saved and applied live.' : 'Browser storage is unavailable; this choice may not persist.'); }}>
+              <option value="midnight">Midnight navy</option>
+              <option value="black">Pure black</option>
+              <option value="slate">Deep slate</option>
+            </select>
+          </label>
+          <button type="button" role="switch" aria-checked={boardReveal} className={styles.switchRow} onClick={toggleBoardReveal}>
+            <span><strong>Animated board writing</strong><small>Reveal lesson text progressively on the digital board.</small></span>
+            <span className={`${styles.switch} ${boardReveal ? styles.switchOn : ''}`}><i /></span>
+          </button>
         </section>
 
         <section className={styles.section} aria-labelledby="motion-title">

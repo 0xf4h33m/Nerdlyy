@@ -316,7 +316,7 @@ export function NerdlyyAgent() {
         partialReply = partial;
         if (activeConversationIdRef.current === activeConversationId) setMessages([...baseMessages, userMessage, { id: streamedMessageId, role: 'assistant', content: partial }]);
       });
-      if (body.ok !== true) throw new Error(body.error || 'nerdlyy.tech Agent could not complete that request.');
+      if (body.ok !== true) throw new Error(body.error || 'Nerdlyy Agent could not complete that request.');
       if (body.sessionId) commitSessionId(body.sessionId);
       const reply = body.reply?.trim() || 'I have a plan ready for you.';
       const actions = Array.isArray(body.actions) ? body.actions : [];
@@ -331,7 +331,7 @@ export function NerdlyyAgent() {
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         if (partialReply) commitMessages([...baseMessages, userMessage, { id: crypto.randomUUID(), role: 'assistant', content: partialReply }]);
-      } else setNotice(error instanceof Error ? error.message : 'nerdlyy.tech Agent could not connect. Please try again.');
+      } else setNotice(error instanceof Error ? error.message : 'Nerdlyy Agent could not connect. Please try again.');
     } finally { abortControllerRef.current = null; setBusy(false); }
   }
 
@@ -342,7 +342,7 @@ export function NerdlyyAgent() {
 
   function applyTheme(theme: 'dark' | 'light') {
     applyNerdlyyTheme(theme);
-    commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: `Switched nerdlyy.tech to ${theme} mode.` }]);
+    commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: `Switched Nerdlyy to ${theme} mode.` }]);
   }
 
   async function confirmSignOut() {
@@ -352,12 +352,12 @@ export function NerdlyyAgent() {
     try {
       const { error } = await createSupabaseBrowserClient().auth.signOut();
       if (error) throw error;
-      commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: 'You have been signed out of nerdlyy.tech.' }]);
+      commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: 'You have been signed out of Nerdlyy.' }]);
       setOpen(false);
       router.replace('/');
       router.refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'nerdlyy.tech Agent could not sign you out. Please use the account menu.');
+      setNotice(error instanceof Error ? error.message : 'Nerdlyy Agent could not sign you out. Please use the account menu.');
     } finally { setSigningOut(false); }
   }
 
@@ -461,26 +461,26 @@ export function NerdlyyAgent() {
 
   if (disabledReason) {
     return (
-      <div className={styles.disabledLauncher} role="status" aria-label={`nerdlyy.tech Agent disabled: ${disabledReason}`} title={disabledReason}>
+      <div className={styles.disabledLauncher} role="status" aria-label={`Nerdlyy Agent disabled: ${disabledReason}`} title={disabledReason}>
         <span className={styles.disabledIcon}><AgentMark size={25} /></span>
-        <span className={styles.disabledCopy}><strong>nerdlyy.tech Agent · Disabled</strong><small>{disabledReason}</small></span>
+        <span className={styles.disabledCopy}><strong>Nerdlyy Agent · Disabled</strong><small>{disabledReason}</small></span>
       </div>
     );
   }
 
   return (
     <>
-      <button className={styles.launcher} type="button" onClick={() => { if (isOpen) setOpen(false); else { setOpenPath(pathname); setOpen(true); } }} aria-label={isOpen ? 'Close nerdlyy.tech Agent' : 'Open nerdlyy.tech Agent'} title={isOpen ? 'Close chat' : 'Ask nerdlyy.tech'} aria-expanded={isOpen} aria-controls="nerdlyy-agent-panel">
+      <button className={styles.launcher} type="button" onClick={() => { if (isOpen) setOpen(false); else { setOpenPath(pathname); setOpen(true); } }} aria-label={isOpen ? 'Close Nerdlyy Agent' : 'Open Nerdlyy Agent'} title={isOpen ? 'Close chat' : 'Ask Nerdlyy'} aria-expanded={isOpen} aria-controls="nerdlyy-agent-panel">
         {isOpen ? <X size={19} /> : <span className={styles.launcherIcon}><AgentMark size={30} /></span>}
-        {!isOpen && <span className={styles.launcherCopy}><strong>Ask nerdlyy.tech</strong><small>Your learning companion</small></span>}
+        {!isOpen && <span className={styles.launcherCopy}><strong>Ask Nerdlyy</strong><small>Your learning companion</small></span>}
         {!isOpen && <span className={styles.launcherStatus} aria-hidden="true" />}
       </button>
 
       {isOpen && (
-        <Card className={styles.panel} variant="transparent" padding={0} id="nerdlyy-agent-panel" role="dialog" aria-modal="false" aria-label="nerdlyy.tech Agent">
+        <Card className={styles.panel} variant="transparent" padding={0} id="nerdlyy-agent-panel" role="dialog" aria-modal="false" aria-label="Nerdlyy Agent">
           <header className={styles.header}>
             <span className={styles.avatar}><AgentMark size={34} /></span>
-            <div className={styles.headerCopy}><strong>nerdlyy.tech Agent</strong><span>Your learning companion</span></div>
+            <div className={styles.headerCopy}><strong>Nerdlyy Agent</strong><span>Your learning companion</span></div>
             <div className={styles.headerStatus}>
               <Badge label={ready ? 'Ready' : ready === false ? 'Unavailable' : 'Connecting'} variant={ready ? 'success' : ready === false ? 'error' : 'neutral'} />
             </div>
@@ -507,7 +507,7 @@ export function NerdlyyAgent() {
                 <span className={styles.welcomeIcon}><AgentMark size={48} /></span>
                 <p className={styles.eyebrow}>YOUR ADAPTIVE LEARNING COMPANION</p>
                 <h2>What should I help you do?</h2>
-                <p>Ask questions, understand difficult topics step by step, and find the right tools across nerdlyy.tech.</p>
+                <p>Ask questions, understand difficult topics step by step, and find the right tools across Nerdlyy.</p>
                 <div className={styles.suggestions}>{suggestions.map((item) => <button key={item} type="button" onClick={() => void send(undefined, item)} disabled={busy || ready !== true || !storageReady}>{item}<ChevronRight size={15} /></button>)}</div>
               </div>
             )}
@@ -532,12 +532,12 @@ export function NerdlyyAgent() {
                   </button>
                 ) : action.type === 'sign_out' ? (
                   <div className={styles.actionCard} key={message.id + '-' + index}>
-                    <span className={styles.actionIcon}><LogOut size={17} /></span><span><strong>Sign out of nerdlyy.tech?</strong><small>{action.reason || 'This will end your current account session on this device.'}</small></span>
+                    <span className={styles.actionIcon}><LogOut size={17} /></span><span><strong>Sign out of Nerdlyy?</strong><small>{action.reason || 'This will end your current account session on this device.'}</small></span>
                     <button className={styles.confirmButton} type="button" disabled={signingOut} onClick={() => void confirmSignOut()}>{signingOut ? <LoaderCircle size={15} className={styles.spin} /> : 'Sign out'}</button>
                   </div>
                 ) : action.type === 'toggle_theme' ? (
                   <button className={styles.actionCard} type="button" key={message.id + '-' + index} onClick={() => applyTheme(action.theme)}>
-                    <span className={styles.actionIcon}>{action.theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}</span><span><strong>Switch to {action.theme} mode</strong><small>{action.reason || 'Apply your preferred nerdlyy.tech appearance'}</small></span><ChevronRight size={17} />
+                    <span className={styles.actionIcon}>{action.theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}</span><span><strong>Switch to {action.theme} mode</strong><small>{action.reason || 'Apply your preferred Nerdlyy appearance'}</small></span><ChevronRight size={17} />
                   </button>
                 ) : (
                   <div className={styles.actionCard} key={message.id + '-' + index}>
@@ -547,16 +547,16 @@ export function NerdlyyAgent() {
                 ))}
               </article>
             ))}
-            {busy && <div className={styles.thinking}><span /><span /><span /> nerdlyy.tech Agent is thinking…</div>}
+            {busy && <div className={styles.thinking}><span /><span /><span /> Nerdlyy Agent is thinking…</div>}
             <div />
           </div>
 
           {notice && <p className={styles.notice} role="alert">{notice}</p>}
           <form className={styles.composer} onSubmit={(event) => void send(event)}>
-            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask nerdlyy.tech anything…" aria-label="Message nerdlyy.tech Agent" disabled={busy || ready !== true || !storageReady} />
+            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy anything…" aria-label="Message Nerdlyy Agent" disabled={busy || ready !== true || !storageReady} />
             <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || !draft.trim() || ready !== true)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
           </form>
-          <footer className={styles.footer}>Chats save on this device · nerdlyy.tech Agent can make mistakes. Review proposed actions before confirming.</footer>
+          <footer className={styles.footer}>Chats save on this device · Nerdlyy Agent can make mistakes. Review proposed actions before confirming.</footer>
         </Card>
       )}
     </>

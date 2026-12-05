@@ -137,7 +137,7 @@ export function ConnectPage() {
           api<{ notifications: NotificationItem[] }>('GET', 'resource=notifications').catch(() => ({ notifications: [] })),
         ]);
         if (!alive) return;
-        if (!user) { setError('Sign in to join the nerdlyy.tech community.'); setLoading(false); return; }
+        if (!user) { setError('Sign in to join the Nerdlyy community.'); setLoading(false); return; }
         let connectDirectory = directory;
         const globalChannel = directory.channels.find((item) => item.slug === 'global-chat');
         if (globalChannel && !directory.memberships.some((item) => item.channel_id === globalChannel.id)) {
@@ -349,7 +349,7 @@ export function ConnectPage() {
       await runAction({ action: 'join', channelId: channel.id });
       await loadDirectory();
       selectChannel(channel.id); setShowDiscover(false); setMobileChannels(false);
-      setNotice(channel.slug === 'global-chat' ? 'You are in Global Chat. Everyone on nerdlyy.tech can join the conversation.' : 'Joined #' + channel.slug + '.');
+      setNotice(channel.slug === 'global-chat' ? 'You are in Global Chat. Everyone on Nerdlyy can join the conversation.' : 'Joined #' + channel.slug + '.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not join channel.'); }
     finally { setBusyChannel(''); }
   };
@@ -441,7 +441,7 @@ export function ConnectPage() {
   const reportMessage = async (message: Message) => {
     try {
       await runAction({ action: 'report', messageId: message.id, reason: 'abuse' });
-      setNotice('Report submitted to the nerdlyy.tech moderation team.');
+      setNotice('Report submitted to the Nerdlyy moderation team.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not submit report.'); }
   };
 
@@ -514,9 +514,9 @@ export function ConnectPage() {
     <section className={styles.page}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}><span className={styles.liveDot} /> NERDLYY.TECH GLOBAL CHAT</span>
+          <span className={styles.eyebrow}><span className={styles.liveDot} /> Nerdlyy GLOBAL CHAT</span>
           <h1>One room. <span>Every perspective.</span></h1>
-          <p>A shared conversation for the whole nerdlyy.tech community. Ask questions, exchange ideas and learn from people around the world.</p>
+          <p>A shared conversation for the whole Nerdlyy community. Ask questions, exchange ideas and learn from people around the world.</p>
         </div>
         <div className={styles.heroStats}>
           <div><strong>{channels.find((item) => item.slug === 'global-chat')?.member_count ?? 0}</strong><span>Learners here</span></div>
@@ -527,7 +527,7 @@ export function ConnectPage() {
       {error && <div className={styles.alert} role="alert"><ShieldAlert size={17} /> <span>{error}</span><button onClick={() => setError('')} aria-label="Dismiss"><X size={15} /></button></div>}
       {notice && <div className={styles.notice} role="status"><Check size={16} /> <span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15} /></button></div>}
 
-      <section className={styles.workspace} aria-label="nerdlyy.tech Connect">
+      <section className={styles.workspace} aria-label="Nerdlyy Connect">
         <aside className={styles.sidebar + (mobileChannels ? ' ' + styles.sidebarMobileOpen : '')}>
           <div className={styles.sidebarTop}>
             <div><span className={styles.sideEyebrow}>YOUR SPACE</span><h2>Channels</h2></div>
@@ -599,7 +599,7 @@ export function ConnectPage() {
             ) : messagesLoading ? (
               <div className={styles.loadingCenter}><LoaderCircle className={styles.spin} /> Loading conversation…</div>
             ) : grouped.length === 0 ? (
-              <div className={styles.emptyConversation}><div className={styles.emptyOrb}><MessageCircle size={28} /></div><h3>Start the conversation</h3><p>{activeChannel.slug === 'global-chat' ? 'This is the shared nerdlyy.tech conversation. Say hello, ask a question or share something you have learned.' : 'This is the beginning of #' + activeChannel.slug + '. Share a question, an idea or something you have learned.'}</p></div>
+              <div className={styles.emptyConversation}><div className={styles.emptyOrb}><MessageCircle size={28} /></div><h3>Start the conversation</h3><p>{activeChannel.slug === 'global-chat' ? 'This is the shared Nerdlyy conversation. Say hello, ask a question or share something you have learned.' : 'This is the beginning of #' + activeChannel.slug + '. Share a question, an idea or something you have learned.'}</p></div>
             ) : (
               <>
               {hasMoreMessages && <button className={styles.loadOlder} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? 'Loading older messages…' : 'Load older messages'}</button>}
@@ -633,7 +633,7 @@ export function ConnectPage() {
                 <button className={styles.composerTool} title="Attachments are held until scanning is configured" aria-label="Attachments unavailable" disabled><Plus size={19} /></button>
                 <textarea value={draft} onChange={(event) => { setDraft(event.target.value); setTypingState(); }}
                   onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage(); } }}
-                  placeholder={activeChannel.is_read_only ? 'Only moderators can post in this channel.' : activeChannel.slug === 'global-chat' ? 'Message everyone on nerdlyy.tech…' : 'Share an idea or ask a question…'}
+                  placeholder={activeChannel.is_read_only ? 'Only moderators can post in this channel.' : activeChannel.slug === 'global-chat' ? 'Message everyone on Nerdlyy…' : 'Share an idea or ask a question…'}
                   aria-label="Write a community message" maxLength={4000} rows={1}
                   disabled={activeChannel.is_read_only && !isAdmin && !memberships.find((item) => item.channel_id === activeId && item.role === 'moderator')} />
                 <span className={styles.charCount}>{draft.length}/4000</span>
@@ -653,7 +653,7 @@ export function ConnectPage() {
           <div className={styles.pulseCard}><div className={styles.pulseIcon}><Users size={18} /></div><strong>{onlineCount}</strong><span>learners online here</span><button className={styles.profileEdit} onClick={() => setShowProfile(true)}>Edit community profile</button></div>
           <div className={styles.rightSection}><h3>Popular channels</h3>{channels.slice(0, 5).map((channel) => <button key={channel.id} className={styles.popularChannel} onClick={() => joinedIds.has(channel.id) ? selectChannel(channel.id) : void joinChannel(channel)}><Hash size={14} /><span>{channel.name}</span><small>{channel.member_count}</small></button>)}</div>
           <div className={styles.guidelines}><ShieldAlert size={17} /><strong>Community guidelines</strong><p>Keep discussions respectful, constructive and focused on learning. Every message is checked before publication.</p><a href="/connect/guidelines">Read guidelines</a></div>
-          <div className={styles.rightFooter}>nerdlyy.tech Connect · Learn together</div>
+          <div className={styles.rightFooter}>Nerdlyy Connect · Learn together</div>
         </aside>
       </section>
 
@@ -686,9 +686,9 @@ function MessageRow({
   const groups = EMOJIS.map((emoji) => ({ emoji, count: reactions.filter((item) => item.emoji === emoji).length, mine: reactions.some((item) => item.emoji === emoji && item.user_id === currentUserId) })).filter((item) => item.count > 0);
   return (
     <div className={styles.messageRow}>
-      <button className={styles.profileTrigger} onClick={onOpenProfile} aria-label={'View ' + (profile?.display_name || 'learner') + ' profile'} title="View learner profile"><LearnerAvatar className={styles.messageAvatar} name={profile?.display_name || 'nerdlyy.tech learner'} src={profile?.avatar_url} size={36} /></button>
+      <button className={styles.profileTrigger} onClick={onOpenProfile} aria-label={'View ' + (profile?.display_name || 'learner') + ' profile'} title="View learner profile"><LearnerAvatar className={styles.messageAvatar} name={profile?.display_name || 'Nerdlyy learner'} src={profile?.avatar_url} size={36} /></button>
       <div className={styles.messageBody}>
-        <div className={styles.messageMeta}><button className={styles.profileNameButton} onClick={onOpenProfile}>{profile?.display_name || 'nerdlyy.tech learner'}</button>{profile?.community_username && <span className={styles.username}>@{profile.community_username}</span>}<time dateTime={message.created_at}>{formatTime(message.created_at)}</time>{message.edited_at && <small>edited</small>}{pinned && <Pin size={12} />}</div>
+        <div className={styles.messageMeta}><button className={styles.profileNameButton} onClick={onOpenProfile}>{profile?.display_name || 'Nerdlyy learner'}</button>{profile?.community_username && <span className={styles.username}>@{profile.community_username}</span>}<time dateTime={message.created_at}>{formatTime(message.created_at)}</time>{message.edited_at && <small>edited</small>}{pinned && <Pin size={12} />}</div>
         <p className={deleted ? styles.deletedMessage : styles.messageText}>{message.content}</p>
         {!deleted && <div className={styles.messageActions}>
           <button onClick={onReply} title="Reply"><MessageCircle size={13} /> Reply</button>
@@ -739,11 +739,11 @@ function LearnerProfilePopup({ userId, channelId, onClose }: { userId: string; c
 
   return <div className={styles.profilePopupBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className={styles.learnerProfilePopup} role="dialog" aria-modal="true" aria-label="Learner profile">
-      <div className={styles.profilePopupTopline}><span>NERDLYY.TECH COMMUNITY</span><button className={styles.profilePopupClose} onClick={onClose} aria-label="Close profile"><X size={16} /></button></div>
+      <div className={styles.profilePopupTopline}><span>Nerdlyy COMMUNITY</span><button className={styles.profilePopupClose} onClick={onClose} aria-label="Close profile"><X size={16} /></button></div>
       {loading ? <div className={styles.profilePopupLoading}><LoaderCircle className={styles.spin} size={18} /> Loading profile…</div> : error ? <p className={styles.profilePopupError}>{error}</p> : profile ? <div className={styles.profilePopupContent}>
         <div className={styles.profilePopupIdentity}>
-          <div className={styles.profilePopupAvatarRing}><LearnerAvatar className={styles.profilePopupAvatar} name={profile.display_name || 'nerdlyy.tech learner'} src={profile.avatar_url} size={64} /></div>
-          <div className={styles.profilePopupName}><h3>{profile.display_name || 'nerdlyy.tech learner'}</h3>{profile.community_username && <span>@{profile.community_username}</span>}</div>
+          <div className={styles.profilePopupAvatarRing}><LearnerAvatar className={styles.profilePopupAvatar} name={profile.display_name || 'Nerdlyy learner'} src={profile.avatar_url} size={64} /></div>
+          <div className={styles.profilePopupName}><h3>{profile.display_name || 'Nerdlyy learner'}</h3>{profile.community_username && <span>@{profile.community_username}</span>}</div>
         </div>
         {joinedLabel && <div className={styles.profilePopupMeta}><span className={styles.profilePopupMetaIcon}><CalendarDays size={15} /></span><span className={styles.profilePopupMetaText}>Member since<strong>{joinedLabel}</strong></span></div>}
         {profile.community_bio?.trim() && <div className={styles.profilePopupSection}><span className={styles.profilePopupSectionLabel}>ABOUT</span><p>{profile.community_bio.trim()}</p></div>}
@@ -815,7 +815,7 @@ function MembersPanel({ channelId, onlineCount, onClose, onOpenProfile }: { chan
   }, [channelId]);
   return <div className={styles.membersPanel}><header><strong>Channel members</strong><button onClick={onClose} aria-label="Close members"><X size={16} /></button></header>
     <div className={styles.membersOnline}><span className={styles.onlineDot} /> {onlineCount} online</div>
-    {members.map((member) => <button className={styles.memberProfileButton} key={member.user_id} onClick={() => onOpenProfile(member.user_id)}><LearnerAvatar className={styles.memberAvatar} name={member.display_name || 'nerdlyy.tech learner'} src={member.avatar_url} size={24} /><span>{member.display_name || 'nerdlyy.tech learner'}</span></button>)}
+    {members.map((member) => <button className={styles.memberProfileButton} key={member.user_id} onClick={() => onOpenProfile(member.user_id)}><LearnerAvatar className={styles.memberAvatar} name={member.display_name || 'Nerdlyy learner'} src={member.avatar_url} size={24} /><span>{member.display_name || 'Nerdlyy learner'}</span></button>)}
     {members.length === 0 && <p className={styles.emptySide}>No member list available yet.</p>}
   </div>;
 }

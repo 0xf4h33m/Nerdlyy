@@ -290,9 +290,9 @@ export function SiteHeader() {
   const navigationIcons = [House, BookOpen, Code2, Swords, Route, Target, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
   const navigationGroups = [
     { label: 'LEARN', indexes: [0, 1, 2] },
-    { label: 'NERDLYY SPECIALS', indexes: [4, 5] },
+    { label: 'NERDLYY SPECIALS', indexes: [4, 5, 7] },
     { label: 'PRACTICE', indexes: [3, 6] },
-    { label: 'COMMUNITY', indexes: [7, 8] },
+    { label: 'COMMUNITY', indexes: [8] },
     { label: 'MORE', indexes: [9, 10, 11] },
   ];
 
@@ -539,22 +539,30 @@ export function SiteHeader() {
           ) : null}
 
           <nav className={styles.mobileNav} aria-label="Mobile">
-            {navigation.map((item, index) => {
-              const Icon = navigationIcons[index] ?? BookOpen;
-              return (
-                <Link
-                  key={item.to}
-                  href={item.to}
-                  ref={index === 0 ? firstLinkRef : undefined}
-                  className={cx(styles.mobileLink, isActive(item.to) && styles.mobileLinkActive)}
-                  aria-current={isActive(item.to) ? 'page' : undefined}
-                  onClick={() => setOpen(false)}
-                >
-                  <Icon aria-hidden="true" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+            {navigationGroups.map((group) => (
+              <div className={styles.navGroup} key={group.label}>
+                <span className={styles.navGroupLabel}>{group.label}</span>
+                {group.indexes.map((index) => {
+                  const item = navigation[index];
+                  if (!item) return null;
+                  const Icon = navigationIcons[index] ?? BookOpen;
+                  const active = isActive(item.to);
+                  return (
+                    <Link
+                      key={item.to}
+                      href={item.to}
+                      ref={index === 0 ? firstLinkRef : undefined}
+                      className={cx(styles.mobileLink, active && styles.mobileLinkActive)}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setOpen(false)}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
           <div className={styles.mobileActions}>

@@ -12,6 +12,16 @@ type ModelViewerProps = {
   cameraOrbit?: string;
   cameraTarget?: string;
   cameraControls?: boolean;
+  touchAction?: 'pan-y' | 'none';
+  /** Native camera damping; larger values make orbit/zoom settle more gently. */
+  interpolationDecay?: number;
+  /** Keep full render resolution for the complete viewer session. */
+  keepCameraSharp?: boolean;
+  orbitSensitivity?: number;
+  zoomSensitivity?: number;
+  panSensitivity?: number;
+  /** Render only the extra model while an alternate room is used as the background. */
+  hidePrimaryModel?: boolean;
   fieldOfView?: string;
   minCameraOrbit?: string;
   maxCameraOrbit?: string;
@@ -21,6 +31,9 @@ type ModelViewerProps = {
   extraModel?: { src: string; offset: string; scale: string; orientation?: string };
   hotspot?: ReactNode;
   onViewerReady?: (viewer: ModelViewerAnimationHost) => void;
+  onCameraChange?: (camera: { orbit: { theta: number; phi: number; radius: number }; target: { x: number; y: number; z: number }; fieldOfView: number }) => void;
+  /** Called as soon as the room GLB is visible, before the deferred Teacher model finishes. */
+  onRoomReady?: () => void;
   /** Called when the 3D view errors or exceeds its startup budget. */
   onViewerUnavailable?: () => void;
   loadingOverlay?: ReactNode;
@@ -139,6 +152,10 @@ type ViewerElement = ModelViewerAnimationHost & {
   reveal: 'auto' | 'manual';
   cameraControls: boolean;
   touchAction: string;
+  interpolationDecay: number;
+  orbitSensitivity: number;
+  zoomSensitivity: number;
+  panSensitivity: number;
   interactionPrompt: string;
   shadowIntensity: number;
   environmentImage: string;
@@ -156,6 +173,8 @@ type ViewerElement = ModelViewerAnimationHost & {
   readonly model?: RgbStripModel;
   readonly loaded: boolean;
   getCameraOrbit: () => { theta: number; phi: number; radius: number };
+  getCameraTarget: () => { x: number; y: number; z: number };
+  getFieldOfView: () => number;
   jumpCameraToGoal: () => void;
 };
 
@@ -384,6 +403,13 @@ export function ModelViewer({
   cameraOrbit,
   cameraTarget,
   cameraControls = true,
+  touchAction = 'pan-y',
+  interpolationDecay = 50,
+  keepCameraSharp = false,
+  orbitSensitivity = 1,
+  zoomSensitivity = 1,
+  panSensitivity = 1,
+  hidePrimaryModel = false,
   fieldOfView,
   minCameraOrbit,
   maxCameraOrbit,
@@ -393,6 +419,8 @@ export function ModelViewer({
   extraModel,
   hotspot,
   onViewerReady,
+  onCameraChange,
+  onRoomReady,
   onViewerUnavailable,
   loadingOverlay,
   posterFit = 'cover',
@@ -413,6 +441,11 @@ export function ModelViewer({
   const performanceProfile = requestedPerformanceProfile;
   const performanceProfileRef = useRef(performanceProfile);
   const extraRef = useRef<HTMLElement>(null);
+  const cameraSettingsRef = useRef({ cameraControls, touchAction, interpolationDecay, keepCameraSharp, orbitSensitivity, zoomSensitivity, panSensitivity });
+  const onCameraChangeRef = useRef(onCameraChange);
+  useEffect(() => { onCameraChangeRef.current = onCameraChange; }, [onCameraChange]);
+  const hidePrimaryModelRef = useRef(hidePrimaryModel);
+  useEffect(() => { hidePrimaryModelRef.current = hidePrimaryModel; }, [hidePrimaryModel]);
   const [loaderFailed, setLoaderFailed] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<ClassroomDownloadProgress | null>(null);
@@ -421,6 +454,28 @@ export function ModelViewer({
   const extraOffset = extraModel?.offset;
   const extraScale = extraModel?.scale;
   const extraOrientation = extraModel?.orientation;
+
+  useEffect(() => {
+    const settings = { cameraControls, touchAction, interpolationDecay, keepCameraSharp, orbitSensitivity, zoomSensitivity, panSensitivity };
+    cameraSettingsRef.current = settings;
+    const viewerElement = viewerRef.current as ViewerElement | null;
+    if (!viewerElement || !modelViewerModuleRef.current) return;
+    viewerElement.cameraControls = settings.cameraControls;
+    viewerElement.touchAction = settings.touchAction;
+    viewerElement.interpolationDecay = settings.interpolationDecay;
+    viewerElement.orbitSensitivity = settings.orbitSensitivity;
+    viewerElement.zoomSensitivity = settings.zoomSensitivity;
+    viewerElement.panSensitivity = settings.panSensitivity;
+  }, [cameraControls, touchAction, interpolationDecay, keepCameraSharp, orbitSensitivity, zoomSensitivity, panSensitivity]);
+
+  useEffect(() => {
+    const viewerElement = viewerRef.current as ViewerElement | null;
+    if (!viewerElement || !viewerElement.loaded) return;
+    if (setPrimaryModelVisible(viewerElement, !hidePrimaryModel)) return;
+    const apply = () => setPrimaryModelVisible(viewerElement, !hidePrimaryModel);
+    viewerElement.addEventListener('load', apply);
+    return () => viewerElement.removeEventListener('load', apply);
+  }, [hidePrimaryModel, modelLoaded]);
 
   useEffect(() => {
     const element = host.current;
@@ -438,7 +493,7 @@ export function ModelViewer({
 
     let handleLoad: (() => void) | undefined;
     let handleError: ((event: Event) => void) | undefined;
-    let handleCameraChange: (() => void) | undefined;
+    let handleCameraChange: ((event: Event) => void) | undefined;
     let handleEnvironmentChange: (() => void) | undefined;
     let handleRenderScale: ((event: Event) => void) | undefined;
     let environmentFallbackTimer: number | undefined;
@@ -706,7 +761,12 @@ export function ModelViewer({
           if (originalMinimumRenderScaleRef.current === null) {
             originalMinimumRenderScaleRef.current = modelViewerModule.ModelViewerElement.minimumRenderScale;
           }
-          modelViewerModule.ModelViewerElement.minimumRenderScale = activeProfile.minimumRenderScale;
+          const minimumRenderScale = cameraSettingsRef.current.keepCameraSharp
+            ? 1
+            : activeProfile.minimumRenderScale;
+          modelViewerModule.ModelViewerElement.minimumRenderScale = minimumRenderScale;
+          viewerElement.dataset.cameraResolution = cameraSettingsRef.current.keepCameraSharp ? 'full' : 'adaptive';
+          viewerElement.dataset.cameraMinimumScale = String(minimumRenderScale);
         }
         const activeEnvironmentImage = activeProfile && !activeProfile.useHdrEnvironment
           ? 'neutral'
@@ -723,14 +783,19 @@ export function ModelViewer({
         };
 
         handleCameraChange = () => {
+          const orbit = viewerElement.getCameraOrbit();
+          onCameraChangeRef.current?.({ orbit, target: viewerElement.getCameraTarget(), fieldOfView: viewerElement.getFieldOfView() });
           if (!extraRef.current) return;
           const extraElement = extraRef.current as ExtraModelElement;
-          const theta = viewerElement.getCameraOrbit().theta * 180 / Math.PI;
+          const theta = orbit.theta * 180 / Math.PI;
           extraElement.orientation = getFacingOrientation(theta, extraOrientation);
         };
 
         handleLoad = () => {
           if (cancelled) return;
+          setPrimaryModelVisible(viewerElement, !hidePrimaryModelRef.current);
+          const initialOrbit = viewerElement.getCameraOrbit();
+          onCameraChangeRef.current?.({ orbit: initialOrbit, target: viewerElement.getCameraTarget(), fieldOfView: viewerElement.getFieldOfView() });
           if (!staticLighting) void startRgbStripCycle();
 
           if (!roomModelReady) {
@@ -740,6 +805,7 @@ export function ModelViewer({
             roomModelReady = true;
             setLoaderFailed(false);
             setModelLoaded(true);
+            onRoomReady?.();
             if (modelLoadFallbackTimer !== undefined) {
               window.clearTimeout(modelLoadFallbackTimer);
               modelLoadFallbackTimer = undefined;
@@ -874,8 +940,13 @@ export function ModelViewer({
         viewerElement.poster = poster;
         viewerElement.loading = loading;
         viewerElement.reveal = 'auto';
-        viewerElement.cameraControls = cameraControls;
-        viewerElement.touchAction = 'pan-y';
+        const cameraSettings = cameraSettingsRef.current;
+        viewerElement.cameraControls = cameraSettings.cameraControls;
+        viewerElement.touchAction = cameraSettings.touchAction;
+        viewerElement.interpolationDecay = cameraSettings.interpolationDecay;
+        viewerElement.orbitSensitivity = cameraSettings.orbitSensitivity;
+        viewerElement.zoomSensitivity = cameraSettings.zoomSensitivity;
+        viewerElement.panSensitivity = cameraSettings.panSensitivity;
         viewerElement.interactionPrompt = 'none';
         viewerElement.shadowIntensity = activeProfile?.shadowIntensity ?? (staticLighting ? 0 : shadowIntensity);
         viewerElement.shadowSoftness = activeProfile?.shadowSoftness ?? shadowSoftness;
@@ -944,12 +1015,13 @@ export function ModelViewer({
       if (modelLoadFallbackTimer !== undefined) window.clearTimeout(modelLoadFallbackTimer);
       if (modelLoadRetryTimer !== undefined) window.clearTimeout(modelLoadRetryTimer);
       if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
+      delete viewerElement.dataset.cameraResolution;
+      delete viewerElement.dataset.cameraMinimumScale;
       stopTrackingDownloads();
     };
   }, [
     alt,
     autoRotate,
-    cameraControls,
     extraOffset,
     extraOrientation,
     extraScale,
@@ -963,6 +1035,7 @@ export function ModelViewer({
     classroomColorCorrection,
     loading,
     onViewerReady,
+    onRoomReady,
     onViewerUnavailable,
     poster,
     rgbStrip,
@@ -988,7 +1061,14 @@ export function ModelViewer({
     if (!viewerElement || !modelViewerModule) return;
 
     if (!performanceProfile) return;
-    modelViewerModule.ModelViewerElement.minimumRenderScale = performanceProfile.minimumRenderScale;
+    // Keep the renderer at full pixel density for the entire classroom session.
+    // model-viewer otherwise steps down to 79%, 62%, etc. under GPU pressure,
+    // which makes the room look blurred after the learner rotates the camera.
+    // The opt-out keeps adaptive scaling available for slower devices.
+    const minimumRenderScale = keepCameraSharp ? 1 : performanceProfile.minimumRenderScale;
+    modelViewerModule.ModelViewerElement.minimumRenderScale = minimumRenderScale;
+    viewerElement.dataset.cameraResolution = keepCameraSharp ? 'full' : 'adaptive';
+    viewerElement.dataset.cameraMinimumScale = String(minimumRenderScale);
     viewerElement.shadowIntensity = performanceProfile.shadowIntensity;
     if (viewerElement.shadowSoftness !== performanceProfile.shadowSoftness) {
       viewerElement.shadowSoftness = performanceProfile.shadowSoftness;
@@ -998,16 +1078,16 @@ export function ModelViewer({
       viewerElement.environmentImage = nextEnvironment;
     }
     viewerElement.dataset.performanceTier = performanceProfile.tier;
-  }, [environmentImage, performanceProfile, staticLighting]);
+  }, [environmentImage, performanceProfile, staticLighting, keepCameraSharp]);
 
   useEffect(() => {
     const viewerElement = viewerRef.current as ViewerElement | null;
     if (!viewerElement) return;
 
     const applyCamera = (instant: boolean) => {
-      if (minCameraOrbit) viewerElement.minCameraOrbit = minCameraOrbit;
-      if (maxCameraOrbit) viewerElement.maxCameraOrbit = maxCameraOrbit;
-      if (maxFieldOfView) viewerElement.maxFieldOfView = maxFieldOfView;
+      viewerElement.minCameraOrbit = minCameraOrbit ?? 'auto';
+      viewerElement.maxCameraOrbit = maxCameraOrbit ?? 'auto';
+      viewerElement.maxFieldOfView = maxFieldOfView ?? 'auto';
       if (cameraOrbit) viewerElement.cameraOrbit = cameraOrbit;
       if (cameraTarget) viewerElement.cameraTarget = cameraTarget;
       if (fieldOfView) viewerElement.fieldOfView = fieldOfView;
@@ -1101,6 +1181,20 @@ export function ModelViewer({
 function getOrbitThetaDegrees(cameraOrbit?: string): number {
   const theta = Number.parseFloat(cameraOrbit?.trim().split(' ')[0] ?? '0');
   return Number.isFinite(theta) ? theta : 0;
+}
+
+function setPrimaryModelVisible(viewer: ViewerElement | null, visible: boolean): boolean {
+  if (!viewer) return false;
+  // model-viewer does not expose per-model visibility on its public facade. The
+  // scene symbol owns the primary room at models[0] and extra Teacher at models[1].
+  const sceneSymbol = Object.getOwnPropertySymbols(viewer).find((symbol) => String(symbol) === 'Symbol(scene)');
+  if (!sceneSymbol) return false;
+  const scene = (viewer as unknown as Record<symbol, { models?: Array<{ visible: boolean }>; queueRender?: () => void }>)[sceneSymbol];
+  const primaryModel = scene?.models?.[0];
+  if (!primaryModel) return false;
+  primaryModel.visible = visible;
+  scene.queueRender?.();
+  return true;
 }
 
 function getFacingOrientation(cameraThetaDegrees: number, baseOrientation?: string): string {

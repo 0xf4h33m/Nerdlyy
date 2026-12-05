@@ -63,16 +63,16 @@ export function AdminWorkspace({ children, email }: { children: React.ReactNode;
         topNav={
           <TopNav
             heading={
-              <Link href="/admin" className={styles.topBrand} aria-label="nerdlyy.tech admin home">
+              <Link href="/admin" className={styles.topBrand} aria-label="Nerdlyy admin home">
                 <span className={styles.brandMark}><Shield size={17} aria-hidden="true" /></span>
-                <span><strong>NERDLYY.TECH</strong><small>ADMIN CONSOLE</small></span>
+                <span><strong>Nerdlyy</strong><small>ADMIN CONSOLE</small></span>
               </Link>
             }
             endContent={
               <div className={styles.topActions}>
-                <Badge label="Administrator" variant="info" />
+                <span className={styles.adminBadge}><Badge label="Administrator" variant="info" /></span>
                 <span className={styles.topEmail} title={email}>{email}</span>
-                <Link href="/" className={styles.siteLink}>View site <ArrowUpRight size={14} /></Link>
+                <Link href="/" className={styles.siteLink}><span className={styles.siteLinkLabel}>View site</span><ArrowUpRight size={14} /></Link>
               </div>
             }
           />
@@ -82,7 +82,7 @@ export function AdminWorkspace({ children, email }: { children: React.ReactNode;
             header={
               <SideNavHeading
                 heading="Control center"
-                superheading="NERDLYY.TECH"
+                superheading="Nerdlyy"
                 subheading="Platform administration"
                 icon={<ShieldCheck size={19} />}
                 headingHref="/admin"
@@ -115,7 +115,7 @@ export function AdminWorkspace({ children, email }: { children: React.ReactNode;
       >
         <div className={styles.pageFrame}>
           <div className={styles.pageContext}>
-            <div><span>NERDLYY.TECH / ADMIN</span><strong>{currentPage}</strong></div>
+            <div><span>Nerdlyy / ADMIN</span><strong>{currentPage}</strong></div>
             <Badge label="Secure workspace" variant="success" icon={<ShieldCheck size={12} />} />
           </div>
           {children}

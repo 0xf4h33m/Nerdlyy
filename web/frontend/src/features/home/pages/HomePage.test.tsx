@@ -16,7 +16,7 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByAltText(/Teacher, the nerdlyy.tech robotic teacher, standing with arms open/i),
+      screen.getByAltText(/Teacher, the Nerdlyy robotic teacher, standing with arms open/i),
     ).toBeInTheDocument();
 
     const startLinks = screen.getAllByRole('link', { name: /start learning/i });

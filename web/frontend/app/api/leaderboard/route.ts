@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
       leaders: [],
       me: null,
       totalActive: 0,
-      error: 'The current nerdlyy.tech leaderboard migration has not been applied yet.',
+      error: 'The current Nerdlyy leaderboard migration has not been applied yet.',
     }, 503);
   }
 }

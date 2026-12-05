@@ -1426,3 +1426,376 @@
   .card, .quickActions a { transition: none; }
   .card:hover, .quickActions a:hover { transform: none; }
 }
+
+/* Consistent command-centre treatment across overview and administration tools. */
+.page {
+  background: transparent;
+  color: var(--color-text, #29445f);
+}
+
+.content {
+  width: min(100%, 88rem);
+}
+
+.header {
+  align-items: center;
+  gap: .9rem;
+}
+
+.headerCopy {
+  min-width: 0;
+}
+
+.header h1 {
+  text-wrap: balance;
+}
+
+.header p {
+  max-width: 46rem;
+}
+
+.stats,
+.dashboardGrid {
+  min-width: 0;
+}
+
+.card,
+.dashboardPanel,
+.quickActions,
+.consoleSection {
+  border-color: var(--color-border, #e1e8f0);
+  background: var(--color-background-surface, #fff);
+  box-shadow: 0 2px 12px rgba(25, 52, 82, .035);
+}
+
+.card {
+  border-radius: .9rem;
+  transition: transform 160ms var(--ease-apple), border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--color-blue) 42%, var(--color-border));
+  box-shadow: 0 9px 24px rgba(25, 52, 82, .065);
+}
+
+.dashboardPanel,
+.quickActions,
+.consoleSection {
+  border-radius: .9rem;
+}
+
+.management {
+  gap: 1rem;
+}
+
+.managementHeader {
+  align-items: center;
+}
+
+.managementHeaderActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+
+.consoleSection {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.4rem);
+}
+
+.consoleSectionHeader {
+  flex-wrap: wrap;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--color-border, #e4ebf2);
+}
+
+.consoleSectionHeader > div {
+  min-width: 0;
+}
+
+.totalPill {
+  max-width: 100%;
+  border-radius: 999px;
+  line-height: 1.35;
+}
+
+.refreshButton,
+.primaryAction,
+.secondaryAction,
+.actionButton,
+.dangerAction {
+  min-height: 2.45rem;
+  border-radius: .68rem;
+  font-weight: 680;
+}
+
+.refreshButton:focus-visible,
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible,
+.actionButton:focus-visible,
+.dangerAction:focus-visible,
+.searchBox:focus-within,
+.adminGrantForm input:focus-visible,
+.directoryFilters select:focus-visible,
+.suspensionTools select:focus-visible,
+.pagination button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-blue) 58%, transparent);
+  outline-offset: 2px;
+}
+
+.searchBox,
+.adminGrantForm input,
+.directoryFilters select,
+.suspensionTools select {
+  min-height: 2.55rem;
+  border-radius: .68rem;
+  background: var(--color-background-muted, #f8fafc);
+  color: var(--color-text, #385875);
+}
+
+.searchForm,
+.adminGrantForm {
+  flex-wrap: wrap;
+}
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.userTable th {
+  font-weight: 780;
+}
+
+.userTable td {
+  line-height: 1.45;
+}
+
+.userTable tbody tr:hover {
+  background: color-mix(in srgb, var(--color-blue) 6%, var(--color-background-surface));
+}
+
+.directoryStats > div {
+  min-width: 0;
+  border-radius: .75rem;
+  background: var(--color-background-muted, #f8fafc);
+}
+
+.directoryStats > div > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.directoryFilters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: .65rem;
+}
+
+.userDetailPanel {
+  border-radius: 1rem;
+  box-shadow: 0 20px 60px rgba(15, 35, 58, .18);
+}
+
+.userDetailItem {
+  border-radius: .7rem;
+}
+
+.pagination {
+  flex-wrap: wrap;
+}
+
+.quickActions nav {
+  flex-wrap: wrap;
+}
+
+.quickActions a {
+  min-height: 2.2rem;
+  border-radius: .62rem;
+  font-weight: 680;
+}
+
+.adminAccessList li,
+.auditRow {
+  border-color: var(--color-border, #e9eef3);
+}
+
+.adminAccessList li > span {
+  min-width: 0;
+}
+
+.adminAccessList em {
+  flex: none;
+}
+
+.helperText,
+.userDetailFootnote {
+  max-width: 75rem;
+}
+
+:global(:root[data-theme='dark']) .card,
+:global(:root[data-theme='dark']) .dashboardPanel,
+:global(:root[data-theme='dark']) .quickActions,
+:global(:root[data-theme='dark']) .consoleSection {
+  border-color: #263b54;
+  background: #111f31;
+  box-shadow: 0 3px 16px rgba(0, 0, 0, .13);
+}
+
+:global(:root[data-theme='dark']) .consoleSectionHeader {
+  border-color: #263b54;
+}
+
+:global(:root[data-theme='dark']) .searchBox,
+:global(:root[data-theme='dark']) .adminGrantForm input,
+:global(:root[data-theme='dark']) .directoryFilters select,
+:global(:root[data-theme='dark']) .suspensionTools select {
+  border-color: #304760;
+  background: #17283d;
+  color: #e4edf8;
+}
+
+:global(:root[data-theme='dark']) .userTable th {
+  background: #17283d;
+  color: #a9bdd2;
+}
+
+:global(:root[data-theme='dark']) .userTable td {
+  border-color: #263b54;
+  color: #bfd0e2;
+}
+
+:global(:root[data-theme='dark']) .userTable tbody tr:hover {
+  background: #182b42;
+}
+
+:global(:root[data-theme='dark']) .totalPill {
+  border-color: #304760;
+  background: #17283d;
+  color: #b7c9dc;
+}
+
+@media (max-width: 900px) {
+  .dashboardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quickActions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .quickActions nav {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .managementHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .managementHeaderActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .consoleSectionHeader {
+    align-items: flex-start;
+  }
+
+  .consoleSectionHeader > .managementHeaderActions {
+    width: 100%;
+  }
+
+  .searchForm,
+  .adminGrantForm {
+    align-items: stretch;
+  }
+
+  .adminGrantForm > input {
+    flex: 1 1 14rem;
+  }
+
+  .pagination {
+    align-items: flex-start;
+  }
+
+  .pagination > div {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    min-height: 6.25rem;
+  }
+
+  .directoryFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .consoleSection {
+    padding: .95rem;
+  }
+
+  .adminGrantForm > input,
+  .adminGrantForm > button,
+  .searchForm > button {
+    width: 100%;
+  }
+
+  .quickActions nav {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quickActions a {
+    justify-content: space-between;
+  }
+
+  .userActions {
+    max-width: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .directoryFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quickActions nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .quickActions a,
+  .refreshButton,
+  .primaryAction,
+  .secondaryAction,
+  .actionButton,
+  .dangerAction {
+    transition: none;
+  }
+
+  .card:hover,
+  .quickActions a:hover,
+  .refreshButton:hover,
+  .primaryAction:hover,
+  .secondaryAction:hover,
+  .actionButton:hover,
+  .dangerAction:hover {
+    transform: none;
+  }
+}

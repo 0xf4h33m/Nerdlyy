@@ -1,5 +1,5 @@
 export type TextScale = 'normal' | 'large' | 'largest';
-export type RoomPovId = 'front' | 'close' | 'wide' | 'left' | 'right' | 'cinematic' | 'teacher';
+export type RoomPovId = 'front' | 'close' | 'wide' | 'left' | 'right';
 
 const PREFERENCES_EVENT = 'nerdlyy:preferences-change';
 
@@ -10,7 +10,7 @@ const IDE_THEMES = [
 ] as const;
 
 const TIMEOUT_OPTIONS = [5000, 8000, 12000, 15000, 30000, 60000];
-const ROOM_VIEWS: RoomPovId[] = ['front', 'close', 'wide', 'left', 'right', 'cinematic', 'teacher'];
+const ROOM_VIEWS: RoomPovId[] = ['front', 'wide', 'close', 'left', 'right'];
 
 function readValue(key: string): string | null {
   if (typeof window === 'undefined') return null;

@@ -242,7 +242,11 @@ const unique = [...new Set(found)];
 const read = (names) => unique.filter(file => names.includes(path.basename(file))).map(file => ({ file, body: fs.readFileSync(file, 'utf8') }));
 const sitemapFiles = read(['sitemap.xml', 'sitemap.xml.body']).filter(x => x.body.includes('<urlset') || x.body.includes('<sitemapindex'));
 const robotsFiles = read(['robots.txt', 'robots.txt.body']).filter(x => x.body.includes('User-agent:') || x.body.includes('User-Agent:'));
-const homepageFiles = read(['index.html']).filter(x => x.body.includes('<html') || x.body.includes('<!DOCTYPE'));
+// The real site homepage is Next's root route. Public embedded experiences
+// (for example /rooms/future-learning-studio/index.html) are intentionally
+// standalone HTML documents and must not be treated as the canonical homepage.
+const homepagePath = path.join(root, 'web/frontend/.next/server/app/index.html');
+const homepageFiles = read(['index.html']).filter(x => path.resolve(x.file) === path.resolve(homepagePath));
 if (!sitemapFiles.length) throw new Error('No generated sitemap XML was found in the production build output.');
 if (!robotsFiles.length) throw new Error('No generated robots.txt was found in the production build output.');
 if (!homepageFiles.length) throw new Error('No prerendered homepage HTML was found to verify its canonical.');
@@ -330,7 +334,9 @@ unsafe_staged_paths="$(git -C "$project_root" diff --cached --name-only --diff-f
   fail "Remove sensitive files from the Git index and review .gitignore before deploying."
 }
 
-git -C "$project_root" diff --cached --check || fail "Staged changes contain whitespace errors; fix them before deploying."
+# The bundled Three.js runtime contains upstream GLSL preprocessor whitespace;
+# keep that vendor file byte-for-byte and check all project-authored changes.
+git -C "$project_root" diff --cached --check -- . ':(exclude)web/frontend/public/rooms/future-learning-studio/vendor/three-runtime.js' || fail "Staged changes contain whitespace errors; fix them before deploying."
 if ! git -C "$project_root" diff --cached --quiet; then
   commit_message="Deploy Nerdlyy: $(date '+%Y-%m-%d %H:%M:%S %Z')"
   log "Creating Git commit: $commit_message"

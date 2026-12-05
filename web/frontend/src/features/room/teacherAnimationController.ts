@@ -38,8 +38,10 @@ const TEACHER_ROLE_CANDIDATES: Record<TeacherAnimationRole, {
   face?: string[];
 }> = {
   idle: {
-    body: ['NOVA_Human_Idle_Breathing_Sway_Loop', 'NOVA_Human_Idle_Weight_Shift_Left_Right', 'NOVA_Human_Idle_Attentive_Ready', 'NOVA_Human_Idle_Thoughtful_Posture_Shift', 'NOVA_Idle_Loop_HandDynamics', 'NOVA_Idle_Loop'],
-    face: ['NOVA_Human_Idle_Breathing_Sway_Loop_Face', 'NOVA_Human_Idle_Weight_Shift_Left_Right_Face', 'NOVA_Idle_Loop_HandDynamics_Face'],
+    // Prefer visible hand dynamics and a natural weight shift over the nearly
+    // imperceptible breathing-only loop. Breathing remains the lightweight fallback.
+    body: ['NOVA_Idle_Loop_HandDynamics', 'NOVA_Human_Idle_Weight_Shift_Left_Right', 'NOVA_Human_Idle_Breathing_Sway_Loop', 'NOVA_Idle_Loop', 'NOVA_Human_Idle_Attentive_Ready', 'NOVA_Human_Idle_Thoughtful_Posture_Shift'],
+    face: ['NOVA_Idle_Loop_HandDynamics_Face', 'NOVA_Human_Idle_Weight_Shift_Left_Right_Face', 'NOVA_Human_Idle_Breathing_Sway_Loop_Face'],
   },
   greeting: {
     body: ['NOVA_Teacher_Human_Warm_Greeting_Wave', 'NOVA_Teacher_Welcome_Gentle_Hello_Wave', 'NOVA_Teacher_Welcome_Enthusiastic_Hello_Wave', 'NOVA_Teacher_Welcome_Both_Hands_Welcome', 'NOVA_Teacher_Welcome_Good_Morning', 'NOVA_Teacher_Welcome_Good_Afternoon', 'NOVA_Teacher_Welcome_Introduce_Teacher', 'NOVA_Teacher_Welcome_Meet_The_Class', 'NOVA_Teacher_Welcome_Welcome_Class', 'NOVA_Teacher_Welcome_Begin_Lesson', 'NOVA_Teacher_Welcome_Settle_In', 'NOVA_Greeting_Wave'],
@@ -79,6 +81,24 @@ const TEACHER_FACE_CLIP_ALIASES: Record<string, string> = {
   NOVA_Teacher_Listening_Thinking_Listen_And_Nod: 'NOVA_Nod_Acknowledge_Face',
   NOVA_Teacher_Board_Work_Step_Back_And_Review: 'NOVA_Nod_Acknowledge_Face',
 };
+
+// A calm but visibly alive classroom presence: small lateral steps, a short
+// walk cycle, attentive nods and natural teaching gestures. Each clip is played
+// once, then the stronger idle loop resumes before the next action.
+const AMBIENT_PRESENCE_SEQUENCE = [
+  // Lead with a clearly visible movement, not another tiny idle variation.
+  'NOVA_Human_Step_Side_Left',
+  'NOVA_Teacher_Human_Point_Board_Upper_Right',
+  'NOVA_Teacher_Human_Explain_Conversational_Loop',
+  'NOVA_Human_Step_Side_Right',
+  'NOVA_Human_Walk_InPlace_Loop',
+  'NOVA_Teacher_Human_Encourage_And_Nod',
+  'NOVA_Teacher_Board_Work_Step_Back_And_Review',
+  'NOVA_Teacher_Human_Emphasize_Key_Point',
+  'NOVA_Teacher_Listening_Thinking_Listen_And_Nod',
+  'NOVA_Human_Turn_InPlace_Left_90',
+  'NOVA_Human_Turn_InPlace_Right_90',
+] as const;
 
 function isFaceClip(name: string): boolean {
   return name.startsWith('NOVA_Face_') || name.endsWith('_Face');
@@ -159,7 +179,6 @@ export function createTeacherAnimationController(
   let bodyContinuation: { trigger: string; next: string; loop: boolean } | null = null;
   let isSeated = false;
   let ambientPresenceTimer: ReturnType<typeof setTimeout> | null = null;
-  let ambientPresenceStep = 0;
   const clearAmbientPresenceTimer = () => {
     if (ambientPresenceTimer !== null) {
       clearTimeout(ambientPresenceTimer);
@@ -265,16 +284,21 @@ export function createTeacherAnimationController(
     return true;
   };
 
-  // A low-frequency timer schedules skeletal one-shots only while the teacher is
-  // in the idle loop. No per-frame JavaScript, procedural rig updates or extra model.
+  // Schedule short skeletal actions only while the teacher is in its idle loop.
+  // The timer is deliberately low-frequency: no per-frame JS, procedural rig updates,
+  // extra model, or continuous transform animation is added to the classroom.
   scheduleAmbientPresence = () => {
     clearAmbientPresenceTimer();
     if (disposed || !performanceProfile?.ambientIdleAnimation) return;
-    const delay = performanceProfile.tier === 'minimal'
-      ? 28_000
-      : performanceProfile.tier === 'efficient'
-        ? 23_000
-        : 17_000;
+    const delay = performanceProfile.tier === 'cinematic'
+      ? 6_500
+      : performanceProfile.tier === 'high'
+        ? 7_250
+        : performanceProfile.tier === 'balanced'
+          ? 8_000
+          : performanceProfile.tier === 'efficient'
+            ? 10_500
+            : 13_500;
     ambientPresenceTimer = setTimeout(() => {
       ambientPresenceTimer = null;
       const liveProfile = performanceProfile;
@@ -286,20 +310,13 @@ export function createTeacherAnimationController(
         || !TEACHER_ROLE_CANDIDATES.idle.body.includes(current.name)
       ) return;
 
-      // Every tier gets a small step-back/review occasionally; constrained devices
-      // run it less often, while all tiers keep the same model and animation data.
-      const stepBackCadence = liveProfile.tier === 'minimal'
-        ? 8
-        : liveProfile.tier === 'efficient'
-          ? 6
-          : 4;
-      const useStepBack = ambientPresenceStep > 0
-        && ambientPresenceStep % stepBackCadence === stepBackCadence - 1;
-      ambientPresenceStep += 1;
-      const motion = useStepBack
-        ? 'NOVA_Teacher_Board_Work_Step_Back_And_Review'
-        : 'NOVA_Teacher_Listening_Thinking_Listen_And_Nod';
-      if (!available.has(motion) || !playPairedBody(motion, false)) scheduleAmbientPresence();
+      const motion = nextAvailable(
+        [...AMBIENT_PRESENCE_SEQUENCE],
+        available,
+        roleCursors,
+        'ambient-presence',
+      );
+      if (!motion || !playPairedBody(motion, false)) scheduleAmbientPresence();
     }, delay);
   };
 
@@ -390,7 +407,9 @@ export function createTeacherAnimationController(
     playListening: () => { playRole('listening', true); },
     playThinking: () => { playRole('thinking', false); },
     playSpeaking: () => { playRole('speaking', true); },
-    playExplaining: () => { playRole('explaining', false); },
+    // Keep an explanatory gesture loop active while the learner reads the answer;
+    // a single four-second gesture followed by idle made the teacher look frozen.
+    playExplaining: () => { playRole('explaining', true); },
     playPointing: () => { playRole('pointing', false); },
     playHappy: () => { playRole('happy', false); },
     playWalk: () => {

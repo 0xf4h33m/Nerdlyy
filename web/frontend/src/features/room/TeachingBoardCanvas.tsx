@@ -5,6 +5,7 @@ import type { LessonVisual } from '@nerdlyy/brain';
 import { useEffect, useRef } from 'react';
 import styles from './ImmersiveRoom.module.css';
 import type { ClassroomPerformanceProfile } from './classroomPerformance';
+import type { ClassroomBoardTheme } from './classroomPreferences';
 import { getMathRaster, latexToPlainText } from './mathRenderer';
 import { resolveBoardVisualAsset } from './boardVisualAssets';
 
@@ -25,6 +26,12 @@ const BOARD_FONT_SCALE = 0.9;
 // by the GPU with the board's own perspective projection, so it lines up with the board's edges
 // and foreshortens exactly as the board does when the POV or zoom changes.
 const BOARD_MATERIAL = 'MAT_BOARD_SCREEN';
+
+const BOARD_THEME_PALETTES: Record<ClassroomBoardTheme, { top: string; middle: string; bottom: string; visualBackground: string; border: string }> = {
+  midnight: { top: '#17263A', middle: '#101D2E', bottom: '#0B1422', visualBackground: '#101D2E', border: 'rgba(141, 181, 244, 0.28)' },
+  black: { top: '#0B0E14', middle: '#05080E', bottom: '#020408', visualBackground: '#05080E', border: 'rgba(141, 181, 244, 0.22)' },
+  slate: { top: '#263445', middle: '#1D2B3C', bottom: '#142132', visualBackground: '#1D2B3C', border: 'rgba(174, 199, 230, 0.28)' },
+};
 const BOARD_ATTACH_RETRIES = 180;
 type BoardTexture = { source: { element?: HTMLCanvasElement; update: () => void } };
 
@@ -53,6 +60,7 @@ type BoardCanvasProps = {
   pageIndex: number;
   onPageCountChange?: (pageCount: number, busy: boolean) => void;
   performanceProfile: ClassroomPerformanceProfile;
+  boardTheme: ClassroomBoardTheme;
 };
 
 type BoardFrame = BoardCanvasProps;
@@ -72,17 +80,17 @@ type LoadedVisual = {
 
 // Renders nothing visible. This canvas is the drawing surface for the board texture, and it
 // sits inside <model-viewer> so the texture binding can find the viewer it belongs to.
-export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCountChange, performanceProfile }: BoardCanvasProps) {
+export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCountChange, performanceProfile, boardTheme = 'midnight' }: BoardCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const frame = useRef<BoardFrame>({ text, busy, visuals, pageIndex, onPageCountChange, performanceProfile });
+  const frame = useRef<BoardFrame>({ text, busy, visuals, pageIndex, onPageCountChange, performanceProfile, boardTheme });
   const loadedVisuals = useRef<LoadedVisual[]>([]);
   const pages = useRef<BoardPage[]>([{ start: 0, end: 0, prefix: '', suffix: '' }]);
   const repaint = useRef<() => void>(() => undefined);
   const publishFrame = useRef<() => void>(() => undefined);
 
   useEffect(() => {
-    frame.current = { text, busy, visuals, pageIndex, onPageCountChange, performanceProfile };
-  }, [text, busy, visuals, pageIndex, onPageCountChange, performanceProfile]);
+    frame.current = { text, busy, visuals, pageIndex, onPageCountChange, performanceProfile, boardTheme };
+  }, [text, busy, visuals, pageIndex, onPageCountChange, performanceProfile, boardTheme]);
 
   useEffect(() => {
     let disposed = false;
@@ -92,7 +100,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     for (const visual of visuals.slice(0, 2)) {
       try {
         const scene = visual.scene as { background?: string; title?: string };
-        const boardSvg = renderSceneToSvg({ ...scene, background: '#142337' }, { theme: 'dark', resolveImageAsset: resolveBoardVisualAsset });
+        const boardSvg = renderSceneToSvg({ ...scene, background: (BOARD_THEME_PALETTES[boardTheme] ?? BOARD_THEME_PALETTES.midnight).visualBackground }, { theme: 'dark', resolveImageAsset: resolveBoardVisualAsset });
         const objectUrl = URL.createObjectURL(new Blob([boardSvg], { type: 'image/svg+xml' }));
         objectUrls.push(objectUrl);
         const image = new Image();
@@ -111,7 +119,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
       disposed = true;
       for (const objectUrl of objectUrls) URL.revokeObjectURL(objectUrl);
     };
-  }, [visuals]);
+  }, [visuals, boardTheme]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -281,6 +289,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
         BOARD_FONT_SCALE,
         pageIndex + 1,
         pages.current.length,
+        current.boardTheme,
         handleMathReady,
       );
 
@@ -325,7 +334,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
 
   useEffect(() => {
     repaint.current();
-  }, [text, busy, visuals, pageIndex, onPageCountChange, performanceProfile]);
+  }, [text, busy, visuals, pageIndex, onPageCountChange, performanceProfile, boardTheme]);
 
 
   // Bind the live canvas to the room's board material. The GLB has a base-colour
@@ -341,6 +350,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     let attempts = 0;
     let retryFrame = 0;
     let attaching = false;
+    let pendingAttach = false;
     let material: BoardMaterial | undefined;
     let baseColorSlot: BoardMaterial['pbrMetallicRoughness']['baseColorTexture'] = null;
     let emissiveSlot: BoardMaterial['emissiveTexture'] = null;
@@ -351,25 +361,45 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
 
     const publish = () => {
       if (!texture || !target || !targetContext) return;
-      targetContext.setTransform(1, 0, 0, -1, 0, TEXTURE_HEIGHT);
+      // The baked board mesh has horizontally reversed U coordinates. Mirror
+      // the destination canvas once so words read left-to-right on the screen;
+      // do not invert the vertical axis, which turns glyphs upside down.
+      targetContext.setTransform(-1, 0, 0, 1, TEXTURE_WIDTH, 0);
       targetContext.drawImage(source, 0, 0);
       texture.source.update();
     };
 
     let attach: () => void = () => undefined;
 
+    const scheduleAttach = () => {
+      if (cancelled) return;
+      if (attaching) {
+        pendingAttach = true;
+        return;
+      }
+      retryFrame = requestAnimationFrame(attach);
+    };
+
     const retryOrFail = (reason: string) => {
       if (cancelled) return;
       if (attempts++ < BOARD_ATTACH_RETRIES) {
-        retryFrame = requestAnimationFrame(attach);
+        scheduleAttach();
         return;
       }
       console.warn('[Teacher board] ' + reason + '. The physical board texture could not be attached.');
     };
 
     attach = async () => {
-      if (cancelled || attaching) return;
-      const boardMaterial = viewer.model?.materials.find((item) => item.name === BOARD_MATERIAL);
+      if (cancelled) return;
+      if (attaching) {
+        pendingAttach = true;
+        return;
+      }
+      const boardMaterial = viewer.model?.materials.find((item) =>
+        item.name === BOARD_MATERIAL
+        || item.name.startsWith(`${BOARD_MATERIAL}__BAKED_`)
+        || item.name.includes('BOARD_SCREEN_SURFACE'),
+      );
       if (!boardMaterial || !viewer.createCanvasTexture) {
         retryOrFail(!boardMaterial
           ? 'Material "' + BOARD_MATERIAL + '" was not found'
@@ -387,10 +417,12 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
         attaching = false;
         console.warn('[Teacher board] Material load failed; retrying attachment.', error);
         retryOrFail('Material "' + BOARD_MATERIAL + '" could not be loaded');
+        if (pendingAttach) { pendingAttach = false; scheduleAttach(); }
         return;
       }
       attaching = false;
       if (cancelled) return;
+      if (pendingAttach) { pendingAttach = false; scheduleAttach(); return; }
 
       const baseSlot = boardMaterial.pbrMetallicRoughness.baseColorTexture;
       const lightSlot = boardMaterial.emissiveTexture ?? null;
@@ -438,17 +470,29 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
       target = element;
       targetContext = elementContext;
       publishFrame.current = publish;
+      viewer.dataset.boardTexture = 'attached';
+      viewer.dataset.boardTextureMaterial = boardMaterial.name;
+      attempts = 0;
       publish();
+      if (pendingAttach) { pendingAttach = false; scheduleAttach(); }
     };
 
-    if (viewer.loaded) attach();
-    else viewer.addEventListener('load', attach, { once: true });
+    // The classroom GLB loads first and the larger Teacher GLB loads second.
+    // model-viewer can rebuild its correlated scene graph at each load, which
+    // invalidates a material facade attached during the first stage. Rebind the
+    // same canvas texture after every load so the physical screen stays dark and
+    // keeps its live lesson texture once Teacher is mounted too.
+    const handleViewerLoad = () => scheduleAttach();
+    viewer.addEventListener('load', handleViewerLoad);
+    if (viewer.loaded) scheduleAttach();
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(retryFrame);
-      viewer.removeEventListener('load', attach);
+      viewer.removeEventListener('load', handleViewerLoad);
       publishFrame.current = () => undefined;
+      delete viewer.dataset.boardTexture;
+      delete viewer.dataset.boardTextureMaterial;
       try {
         baseColorSlot?.setTexture(null);
         emissiveSlot?.setTexture(null);
@@ -802,16 +846,18 @@ function drawBoard(
   fontScale: number,
   pageNumber: number,
   pageCount: number,
+  boardTheme: ClassroomBoardTheme,
   onMathReady: () => void = () => undefined,
 ): void {
   // Painted edge to edge: this plate becomes the whole lit surface of the classroom board.
+  const palette = BOARD_THEME_PALETTES[boardTheme] ?? BOARD_THEME_PALETTES.midnight;
   const gradient = context.createLinearGradient(0, 0, 0, HEIGHT);
-  gradient.addColorStop(0, '#1D3047');
-  gradient.addColorStop(0.52, '#17283D');
-  gradient.addColorStop(1, '#122236');
+  gradient.addColorStop(0, palette.top);
+  gradient.addColorStop(0.52, palette.middle);
+  gradient.addColorStop(1, palette.bottom);
   context.fillStyle = gradient;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.strokeStyle = 'rgba(141, 181, 244, 0.24)';
+  context.strokeStyle = palette.border;
   context.lineWidth = 2;
   context.strokeRect(18, 18, WIDTH - 36, HEIGHT - 36);
   context.textBaseline = 'top';

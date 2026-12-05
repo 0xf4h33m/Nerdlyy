@@ -4,7 +4,7 @@ import { noIndexMetadata } from '../../src/lib/seo';
 import { ConnectPage } from '../../src/features/connect/ConnectPage';
 
 export const dynamic = 'force-dynamic';
-export const metadata = noIndexMetadata('nerdlyy.tech Connect');
+export const metadata = noIndexMetadata('Nerdlyy Connect');
 
 export default async function NerdlyyConnectRoute() {
   const supabase = await createSupabaseServerClient();

@@ -10,3 +10,15 @@
 @media(prefers-reduced-motion:reduce){.qualityCard,.switch,.switch i{transition:none}.qualityCard:hover{transform:none}}
 :global(html[data-theme='dark']) .page{background:#0b1421;color:#e6edf6}:global(html[data-theme='dark']) .section{background:#111e2e;border-color:#26384c}:global(html[data-theme='dark']) .autoCard,:global(html[data-theme='dark']) .qualityCard,:global(html[data-theme='dark']) .reset{background:#142337;border-color:#2b3e54;color:#e6edf6}:global(html[data-theme='dark']) .selected{background:#172b42!important;border-color:#6897cf!important}
 .selectRow{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0}.selectRow>span{display:grid;gap:.25rem}.selectRow strong{font-size:.84rem}.selectRow small{color:var(--text-secondary,#718196);font-size:.73rem;line-height:1.5}.selectRow select{max-width:17rem;padding:.65rem .8rem;border:1px solid var(--border-subtle,#dfe6ed);border-radius:.65rem;background:var(--surface-card,#fff);color:inherit;font:inherit;font-size:.76rem}@media(max-width:600px){.selectRow{align-items:flex-start;flex-direction:column}.selectRow select{width:100%;max-width:none}}:global(html[data-theme='dark']) .selectRow select{background:#142337;border-color:#2b3e54;color:#e6edf6}
+
+/* Fine-grained camera controls */
+.rangeRow{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;padding:.82rem 0;border-bottom:1px solid var(--border-subtle,#e5ebf1)}
+.rangeRow>span:first-child{display:grid;gap:.24rem;min-width:0}
+.rangeRow strong{font-size:.84rem}
+.rangeRow small{color:var(--text-secondary,#718196);font-size:.73rem;line-height:1.5}
+.rangeControl{display:flex;align-items:center;gap:.65rem;width:min(48%,19rem);flex:none}
+.rangeControl input{width:100%;min-width:5rem;accent-color:#6f9bd4;cursor:pointer}
+.rangeControl output{min-width:3.8rem;color:var(--text-secondary,#718196);font-size:.72rem;font-variant-numeric:tabular-nums;text-align:right}
+:global(html[data-theme='dark']) .rangeRow{border-color:#26384c}
+:global(html[data-theme='dark']) .rangeControl output{color:#a9bdd4}
+@media(max-width:600px){.rangeRow{align-items:flex-start;flex-direction:column}.rangeControl{width:100%}}

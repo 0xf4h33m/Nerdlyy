@@ -74,7 +74,7 @@ export function TestYourselfAdmin() {
 
   return <section className={styles.page}><div className={styles.content}>
     <Link href="/admin" className={styles.back}><ArrowLeft size={16} /> Admin overview</Link>
-    <header><span><ShieldCheck size={20} /> NERDLYY.TECH · CONTENT ADMINISTRATION</span><h1>Test Yourself question bank</h1><p>Manage the expandable subject catalog and review questions before students can use them.</p></header>
+    <header><span><ShieldCheck size={20} /> Nerdlyy · CONTENT ADMINISTRATION</span><h1>Test Yourself question bank</h1><p>Manage the expandable subject catalog and review questions before students can use them.</p></header>
     {message ? <p className={styles.message}>{message}</p> : null}
     <section className={styles.panel}><h2>Subject and topic catalog</h2><form onSubmit={createCatalog} className={styles.form}>
       <select value={kind} onChange={(e) => setKind(e.target.value)}><option value="subject">Add subject</option><option value="chapter">Add chapter</option><option value="topic">Add topic / subtopic</option></select>

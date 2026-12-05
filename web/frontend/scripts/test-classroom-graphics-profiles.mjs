@@ -18,6 +18,13 @@ const {
 const roomSource = readFileSync(new URL('../src/features/room/ImmersiveRoom.tsx', import.meta.url), 'utf8');
 const modelViewerSource = readFileSync(new URL('../src/components/3d/ModelViewer.tsx', import.meta.url), 'utf8');
 const modelViewerCss = readFileSync(new URL('../src/components/3d/ModelViewer.module.css', import.meta.url), 'utf8');
+const roomCss = readFileSync(new URL('../src/features/room/ImmersiveRoom.module.css', import.meta.url), 'utf8');
+const boardSource = readFileSync(new URL('../src/features/room/TeachingBoardCanvas.tsx', import.meta.url), 'utf8');
+const classroomSettingsSource = readFileSync(new URL('../src/features/room/settings/ClassroomSettingsPage.tsx', import.meta.url), 'utf8');
+const preferenceSource = readFileSync(new URL('../src/lib/userPreferences.ts', import.meta.url), 'utf8');
+const classroomPreferenceSource = readFileSync(new URL('../src/features/room/classroomPreferences.ts', import.meta.url), 'utf8');
+const futureRoomEntry = readFileSync(new URL('../public/rooms/future-learning-studio/index.html', import.meta.url), 'utf8');
+const futureRoomRuntime = readFileSync(new URL('../public/rooms/future-learning-studio/app.js', import.meta.url), 'utf8');
 assert.ok(modelViewerSource.includes('MODEL_VIEWER_LOAD_TIMEOUT_MS'), '3D startup has a finite loading watchdog');
 assert.ok(modelViewerSource.includes('60_000'), 'The room model has a bounded startup watchdog');
 assert.ok(modelViewerSource.includes('180_000'), 'Teacher downloads have a separate bounded background watchdog');
@@ -61,8 +68,86 @@ assert.ok(modelViewerSource.includes('elapsedSeconds >= 0.2')
   'Download speed uses sampled, smoothed measurements and a final sample for fast transfers');
 assert.ok(modelViewerSource.includes('className={styles.downloadProgress}'),
   'The download meter is rendered with the model viewer');
-assert.ok(modelViewerCss.includes('.downloadProgress{') && /\.downloadProgress\{[^}]*right:[^;}]+/.test(modelViewerCss)
-  && /\.downloadProgress\{[^}]*bottom:[^;}]+/.test(modelViewerCss),
+assert.ok(modelViewerSource.includes('onRoomReady?: () => void') && modelViewerSource.includes('onRoomReady?.()'),
+  'The room-ready callback fires as soon as the room GLB is visible, before Teacher finishes');
+assert.match(roomSource, /cameraControls(?:\s|$)/, 'Native drag and scroll camera controls are enabled');
+assert.match(roomSource, /id: 'front',[^\n]+phi: 85, zoom: 60, fov: '55deg'/, 'The Front camera preset frames Teacher and the board');
+assert.ok(roomSource.includes('touchAction="none"') && modelViewerSource.includes('viewerElement.touchAction = settings.touchAction'),
+  'The full-screen classroom allows two-axis touch dragging without changing other viewers');
+assert.ok(roomSource.includes('interpolationDecay={cameraSmoothness}')
+  && roomSource.includes('orbitSensitivity={cameraSensitivity}')
+  && roomSource.includes('zoomSensitivity={cameraSensitivity * 0.93}')
+  && roomSource.includes('panSensitivity={cameraSensitivity}'),
+  'Classroom camera damping and sensitivity are live user preferences');
+assert.ok(roomSource.includes('minCameraOrbit="-18deg 70deg 5.2m"')
+  && roomSource.includes("maxCameraOrbit={isFutureLearningStudio ? '18deg 96deg 23m' : '18deg 96deg 15.5m'}")
+  && roomSource.includes('maxFieldOfView="62deg"')
+  && roomSource.includes("selection: 'custom'"),
+  'Manual rotation remains available within the safe classroom camera limits');
+assert.ok(modelViewerSource.includes('interpolationDecay?: number')
+  && modelViewerSource.includes('viewerElement.interpolationDecay = settings.interpolationDecay'),
+  'ModelViewer forwards native smooth-camera preferences without reloading assets');
+assert.ok(modelViewerSource.includes('keepCameraSharp?: boolean')
+  && modelViewerSource.includes('const minimumRenderScale = keepCameraSharp ? 1 : performanceProfile.minimumRenderScale')
+  && modelViewerSource.includes('cameraSettingsRef.current.keepCameraSharp')
+  && modelViewerSource.includes("viewerElement.dataset.cameraResolution = cameraSettingsRef.current.keepCameraSharp ? 'full' : 'adaptive'")
+  && !modelViewerSource.includes('cameraSharpnessTimer'),
+  'Sharp-camera mode holds full resolution for the entire viewer session, not only during a drag');
+assert.ok(roomSource.includes('className={styles.povStack}')
+  && !roomSource.includes('Free POV')
+  && !roomSource.includes("selection: 'free'")
+  && (roomSource.match(/id: '(?:front|wide|close|left|right)'/g) ?? []).length === 5,
+  'The classroom exposes exactly five quick camera angles and no Free POV control');
+assert.ok(preferenceSource.includes("['front', 'wide', 'close', 'left', 'right']"),
+  'Saved default POV choices are limited to the five supported angles');
+assert.ok(boardSource.includes('item.name.startsWith(`${BOARD_MATERIAL}__BAKED_`)')
+  && boardSource.includes("viewer.dataset.boardTexture = 'attached'"),
+  'The teaching canvas attaches to the baked physical board material and reports readiness');
+assert.ok(boardSource.includes("midnight: { top: '#17263A'")
+  && boardSource.includes("black: { top: '#0B0E14'")
+  && boardSource.includes("slate: { top: '#263445'"),
+  'The physical board has selectable dark canvas themes');
+assert.ok(classroomSettingsSource.includes('setClassroomBoardThemePreference')
+  && classroomSettingsSource.includes('setClassroomSharpCameraPreference')
+  && classroomSettingsSource.includes('setClassroomCameraSmoothnessPreference')
+  && classroomSettingsSource.includes('setClassroomCameraSensitivityPreference'),
+  'Classroom settings expose board appearance, sharp camera motion, smoothing and sensitivity');
+assert.ok(classroomSettingsSource.includes('getClassroomRoomPreference')
+  && classroomSettingsSource.includes('setClassroomRoomPreference')
+  && classroomSettingsSource.includes('value="future-learning-studio"')
+  && classroomSettingsSource.includes('Original Nerdlyy classroom'),
+  'Classroom settings let learners switch between the original and Future Learning Studio');
+assert.ok(classroomPreferenceSource.includes("'classic' | 'future-learning-studio'")
+  && classroomPreferenceSource.includes("'nerdlyy-classroom-room'"),
+  'Room selection is persisted locally and defaults to the original classroom');
+assert.ok(roomSource.includes('iframe')
+  && roomSource.includes('/rooms/future-learning-studio/index.html?embed=1')
+  && roomSource.includes('hidePrimaryModel={isFutureLearningStudio}')
+  && modelViewerSource.includes('setPrimaryModelVisible(viewerElement, !hidePrimaryModelRef.current)'),
+  'The alternate room replaces only the original room mesh while preserving the same extra Teacher model');
+assert.ok(roomSource.includes('onCameraChange={syncFutureRoomCamera}')
+  && roomSource.includes('setCameraState(position, state.target, state.fieldOfView)')
+  && roomSource.includes('api.appendLiveBoardText')
+  && futureRoomRuntime.includes('setCameraState: setCameraState')
+  && futureRoomRuntime.includes('appendLiveBoardText: appendLiveBoardText'),
+  'The second room shares camera, zoom and Teacher lesson-board updates');
+assert.ok(roomSource.includes('aria-label="Classroom zoom"')
+  && roomSource.includes('futureRoomRadiusFromZoom(cameraZoom)'),
+  'The restored zoom slider adjusts the alternate room through the same camera state');
+assert.ok(futureRoomEntry.includes('embedded-room')
+  && futureRoomEntry.includes('app.js')
+  && futureRoomRuntime.includes('requestAnimationFrame'),
+  'Future Learning Studio ships as a self-contained embedded scene with the standalone controls hidden');
+assert.ok(roomSource.includes('cameraHintVisible') && roomSource.includes('2_800')
+  && roomSource.includes('onPointerDown={handleCameraInteraction}'),
+  'The entry gesture hint auto-hides after 2.8 seconds and dismisses on interaction');
+assert.ok(modelViewerCss.includes(':global(html[data-theme=\'dark\']) .downloadProgress')
+  && modelViewerCss.includes('--download-surface') && roomCss.includes(':global(html[data-theme=\'dark\']) .room .studioLoader'),
+  'The download meter and classroom loader follow the active light/dark theme');
+assert.ok(roomCss.includes('.cameraHintVisible') && roomCss.includes('@media (prefers-reduced-motion: reduce)'),
+  'The gesture hint has an entrance/exit animation and reduced-motion support');
+assert.ok(/\.downloadProgress\s*\{[^}]*right:\s*[^;]+/s.test(modelViewerCss)
+  && /\.downloadProgress\s*\{[^}]*bottom:\s*[^;]+/s.test(modelViewerCss),
   'The progress meter is anchored to the bottom-right corner');
 assert.ok(!modelViewerSource.includes('rel="preload" as="fetch"'), 'Do not add an unused duplicate preload for the large room model');
 assert.ok(!roomSource.includes('data-scene-fallback'), 'A failed 3D scene must not cover or replace the original teaching board with a floating fallback card');
@@ -137,7 +222,7 @@ const profiles = order.map((tier) => createClassroomPerformanceProfile(tier, ass
 const expectedScales = [1, 0.79, 0.62, 0.5, 0.31];
 assert.deepEqual(profiles.map((p) => p.minimumRenderScale), expectedScales);
 assert.deepEqual(profiles.map((p) => p.useHdrEnvironment), [true, true, true, false, false]);
-assert.deepEqual(profiles.map((p) => p.shadowIntensity), [0.28, 0.22, 0.12, 0, 0]);
+assert.deepEqual(profiles.map((p) => p.shadowIntensity), [0.36, 0.29, 0.21, 0.07, 0]);
 assert.ok(profiles.every((p) => p.faceAnimationRoles.length === 8), 'Teacher face and teaching expressions stay available');
 assert.ok(profiles.every((p) => p.ambientIdleAnimation), 'Minimal quality keeps the low-frequency Teacher idle animation');
 assert.doesNotMatch(source, /WEBGL_debug_renderer_info|WEBGL_lose_context/,
@@ -165,7 +250,7 @@ assert.equal(constrainedNetwork.networkConstrained, true);
 assert.equal(constrainedNetwork.useHdrEnvironment, true, 'Network hint must not silently downgrade GPU graphics');
 
 console.log(JSON.stringify({
-  tests: 49,
+  tests: 57,
   passed: true,
   sameRoomPolicy: 'no GLB/geometry source selection exists in profile table',
   profiles: profiles.map((p) => ({

@@ -243,6 +243,153 @@
   .pageFrame { width: 100%; }
   .pageContext { gap: .55rem; }
 }
+
+/* Final admin shell pass: shared rhythm, calmer chrome and compact breakpoints. */
+.workspace {
+  background:
+    radial-gradient(52rem 34rem at 92% -10%, color-mix(in srgb, var(--color-blue) 7%, transparent), transparent 70%),
+    var(--color-background-body, #f5f8fc);
+}
+
+.workspace :global(main) {
+  min-width: 0;
+}
+
+.topBrand {
+  gap: .75rem;
+  border-radius: .7rem;
+}
+
+.brandMark {
+  border-color: color-mix(in srgb, var(--color-blue) 22%, var(--color-border));
+  border-radius: .72rem;
+  background: color-mix(in srgb, var(--color-blue) 11%, var(--color-background-surface));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+}
+
+.topBrand strong {
+  font-size: .86rem;
+  letter-spacing: -.015em;
+}
+
+.topBrand small {
+  font-size: .54rem;
+  letter-spacing: .16em;
+}
+
+.topActions {
+  gap: .6rem;
+}
+
+.adminBadge {
+  display: inline-flex;
+  flex: none;
+}
+
+.topEmail {
+  max-width: min(19vw, 17rem);
+  font-size: .7rem;
+}
+
+.siteLink {
+  min-height: 2.35rem;
+  padding-inline: .78rem;
+  border-radius: .68rem;
+  font-size: .72rem;
+  font-weight: 680;
+}
+
+.pageFrame {
+  width: min(100%, 98rem);
+  padding-inline: clamp(0rem, .6vw, .55rem);
+}
+
+.pageContext {
+  align-items: center;
+  min-height: 3.2rem;
+  margin-bottom: clamp(.9rem, 1.6vw, 1.35rem);
+  padding-bottom: .8rem;
+}
+
+.pageContext > div > span {
+  letter-spacing: .14em;
+}
+
+.pageContext > div > strong {
+  font-size: .92rem;
+  line-height: 1.25;
+}
+
+.sideIdentity {
+  padding: .9rem .7rem;
+  border-top-color: var(--color-border);
+}
+
+.identityAvatar {
+  border: 1px solid color-mix(in srgb, var(--color-blue) 20%, var(--color-border));
+  border-radius: .7rem;
+}
+
+.topBrand:focus-visible,
+.siteLink:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-blue) 65%, transparent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .topEmail {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .pageFrame {
+    padding-inline: 0;
+  }
+
+  .pageContext {
+    align-items: flex-start;
+    gap: .65rem;
+    min-height: 0;
+  }
+
+  .topActions {
+    gap: .45rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .adminBadge {
+    display: none;
+  }
+
+  .siteLink {
+    min-height: 2.25rem;
+    padding-inline: .62rem;
+  }
+
+  .pageContext :global([data-variant='success']) {
+    max-width: 9rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .topBrand {
+    gap: .5rem;
+  }
+
+  .topBrand small {
+    display: none;
+  }
+
+  .siteLinkLabel {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .siteLink { transition: none; }
+  .siteLink {
+    transition: none;
+  }
 }

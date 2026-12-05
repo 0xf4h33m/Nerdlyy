@@ -18,7 +18,7 @@ export function LearnerAvatar({
   className,
   tooltip = false,
 }: LearnerAvatarProps) {
-  const safeName = name?.trim() || 'nerdlyy.tech learner';
+  const safeName = name?.trim() || 'Nerdlyy learner';
   return (
     <Avatar
       name={safeName}

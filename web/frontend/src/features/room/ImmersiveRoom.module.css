@@ -17,6 +17,18 @@
   contain: strict;
 }
 
+.alternateRoomFrame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #17232d;
+  pointer-events: none;
+}
+
 /* —— Top chrome —— */
 .identity {
   position: absolute;
@@ -2909,5 +2921,180 @@
   .lesson .headerVoiceControl,
   .lesson .sendButton {
     transition: none;
+  }
+}
+
+/* The classroom loader and download meter follow the active Nerdlyy theme. */
+.studioLoader {
+  --studio-loader-start: #f5f8fc;
+  --studio-loader-end: #eaf0f8;
+  --studio-loader-glow: rgba(93, 139, 197, 0.13);
+  --studio-loader-title: #203a58;
+  --studio-loader-copy: #657b94;
+  --studio-loader-border: rgba(93, 117, 148, 0.24);
+  --studio-loader-accent: #527fb9;
+  background:
+    radial-gradient(ellipse 36rem 25rem at 50% 43%, var(--studio-loader-glow), transparent 76%),
+    linear-gradient(145deg, var(--studio-loader-start), var(--studio-loader-end));
+  color: var(--studio-loader-title);
+}
+
+.loaderLogo {
+  width: min(9.5rem, 54vw);
+  filter: brightness(0) saturate(100%);
+  opacity: 0.82;
+}
+
+.loaderMark {
+  position: relative;
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  margin: 0.25rem 0 0.1rem;
+}
+
+.loaderMark::before {
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 1.5px solid var(--studio-loader-border);
+  border-top-color: var(--studio-loader-accent);
+  border-right-color: var(--studio-loader-accent);
+  border-radius: 50%;
+  content: "";
+  animation: studioLoaderSpin 1.05s linear infinite;
+}
+
+.loaderMark::after {
+  position: absolute;
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: var(--studio-loader-accent);
+  content: "";
+}
+
+.loaderCopy {
+  gap: 0.34rem;
+}
+
+.loaderCopy strong {
+  color: var(--studio-loader-title);
+  font-size: 0.92rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+
+.loaderCopy span {
+  color: var(--studio-loader-copy);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+@keyframes studioLoaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+:global(html[data-theme='dark']) .room .studioLoader {
+  --studio-loader-start: #071423;
+  --studio-loader-end: #101f34;
+  --studio-loader-glow: rgba(83, 130, 190, 0.15);
+  --studio-loader-title: #edf4fc;
+  --studio-loader-copy: #9db1c9;
+  --studio-loader-border: rgba(166, 190, 219, 0.2);
+  --studio-loader-accent: #8db5f4;
+}
+
+:global(html[data-theme='dark']) .room .loaderLogo {
+  filter: brightness(0) invert(1);
+  opacity: 0.94;
+}
+
+/* A short, non-blocking gesture hint replaces the old fixed POV/zoom toolbar. */
+.cameraHint {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.42rem 0.62rem;
+  border: 1px solid rgba(93, 117, 148, 0.22);
+  border-radius: 0.7rem;
+  background: rgba(250, 252, 255, 0.92);
+  box-shadow: 0 5px 18px rgba(29, 51, 79, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #314a66;
+  font-size: 0.62rem;
+  font-weight: 550;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -0.35rem);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.cameraHintVisible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.cameraHint kbd {
+  padding: 0.15rem 0.28rem;
+  border: 1px solid rgba(93, 117, 148, 0.25);
+  border-radius: 0.3rem;
+  background: rgba(230, 237, 246, 0.78);
+  color: #526f91;
+  font-family: inherit;
+  font-size: 0.49rem;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+}
+
+.cameraHint i {
+  width: 1px;
+  height: 0.75rem;
+  margin: 0 0.12rem;
+  background: rgba(93, 117, 148, 0.27);
+}
+
+:global(html[data-theme='dark']) .room .cameraHint {
+  border-color: rgba(166, 190, 219, 0.18);
+  background: rgba(8, 21, 38, 0.88);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  color: #dbe7f5;
+}
+
+:global(html[data-theme='dark']) .room .cameraHint kbd {
+  border-color: rgba(166, 190, 219, 0.2);
+  background: rgba(141, 181, 244, 0.1);
+  color: #a9c9fa;
+}
+
+:global(html[data-theme='dark']) .room .cameraHint i {
+  background: rgba(166, 190, 219, 0.25);
+}
+
+@media (max-width: 560px) {
+  .cameraHint {
+    top: max(0.8rem, env(safe-area-inset-top));
+    gap: 0.32rem;
+    padding: 0.38rem 0.5rem;
+    font-size: 0.57rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loaderMark::before {
+    animation: none;
+  }
+
+  .cameraHint {
+    transition: none;
+    transform: translate(-50%, 0);
   }
 }

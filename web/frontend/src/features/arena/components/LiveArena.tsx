@@ -477,7 +477,7 @@ export function LiveArena() {
           body: JSON.stringify({
             code,
             hostName: name.slice(0, 16),
-            title: 'nerdlyy.tech Arena · ' + validated.mode,
+            title: 'Nerdlyy Arena · ' + validated.mode,
             mode: validated.mode,
             difficulty: validated.difficulty,
             rounds: validated.rounds,
@@ -1298,7 +1298,7 @@ export function LiveArena() {
               <p className={styles.kicker}>Live Arena</p>
               <h1 className={styles.title}>Competitive Python rounds.</h1>
               <p className={styles.intro}>
-                The classic nerdlyy.tech Arena rules — Speed Race, Code Golf, HP Battle and Battle Royale —
+                The classic Nerdlyy Arena rules — Speed Race, Code Golf, HP Battle and Battle Royale —
                 with isolated server-side Python judging. The database validates each submission and
                 computes the official results; local bot practice is always unranked.
               </p>

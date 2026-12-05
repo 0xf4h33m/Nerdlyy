@@ -23,9 +23,9 @@ interface CodeEditorProps {
 }
 
 /**
- * React host for the classic nerdlyy.tech Python editor component. The editor is
+ * React host for the classic Nerdlyy Python editor component. The editor is
  * mounted imperatively because it owns a textarea + highlight overlay, but all
- * visual styling is the current nerdlyy.tech theme.
+ * visual styling is the current Nerdlyy theme.
  */
 export function CodeEditor({
   value,

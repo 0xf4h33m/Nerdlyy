@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Atom, Calculator, Code2, Sparkles } from 'lucide-react';
 import { brandAssets } from '../../assets/assetRegistry';
 import { playSfx } from '../../lib/audio/sfx';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
@@ -144,7 +144,7 @@ export function WelcomeScreen() {
       tabIndex={-1}
     >
       <header className={styles.topbar}>
-        <div className={styles.logo} aria-label="nerdlyy.tech">
+        <div className={styles.logo} aria-label="Nerdlyy">
           <img
             className={styles.logoLight}
             src={brandAssets.logo.src}
@@ -173,20 +173,65 @@ export function WelcomeScreen() {
 
       <div className={styles.stage}>
         <div className={styles.content}>
-          <img className={styles.coreMark} src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="96" height="96" decoding="async" />
-          <h1 id="welcome-title" className={styles.title}>Learn physics, maths and computer science with Teacher</h1>
-          <p id="welcome-lede" className={styles.lede}>
-            Ask questions in the 3D classroom, work through labs and practice problems, and keep track of your progress.
-          </p>
-          <div className={styles.actions}>
-            <Button
-              size="lg"
-              icon={<ArrowRight aria-hidden="true" />}
-              onClick={dismiss}
-              className={styles.enter}
-            >
-              Enter nerdlyy.tech
-            </Button>
+          <div className={styles.copy}>
+            <div className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} />
+              YOUR LEARNING SPACE
+            </div>
+            <h1 id="welcome-title" className={styles.title}>
+              Learn by asking.
+              <span className={styles.titleAccent}> Understand by doing.</span>
+            </h1>
+            <p id="welcome-lede" className={styles.lede}>
+              Explore physics, maths and computer science with Teacher. Ask questions, see ideas come to life in the 3D classroom, and practise what you learn.
+            </p>
+            <div className={styles.actions}>
+              <Button
+                size="lg"
+                icon={<ArrowRight aria-hidden="true" />}
+                onClick={dismiss}
+                className={styles.enter}
+              >
+                Enter Nerdlyy
+              </Button>
+              <span className={styles.readyNote}><span /> Your learning space is ready</span>
+            </div>
+            <div className={styles.highlights} aria-label="Explore the learning experience">
+              <span><Atom aria-hidden="true" /> Physics</span>
+              <span><Calculator aria-hidden="true" /> Mathematics</span>
+              <span><Code2 aria-hidden="true" /> Computer science</span>
+            </div>
+          </div>
+
+          <div className={styles.preview} aria-hidden="true">
+            <div className={styles.previewGlow} />
+            <div className={styles.previewOrbit} />
+            <div className={styles.previewOrbitInner} />
+            <div className={styles.previewCard}>
+              <div className={styles.previewTop}>
+                <div className={styles.teacherIdentity}>
+                  <img src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="40" height="40" />
+                  <span><strong>Teacher</strong><small>INTERACTIVE CLASSROOM</small></span>
+                </div>
+                <span className={styles.statusPill}><i /> READY</span>
+              </div>
+              <div className={styles.previewBoard}>
+                <div className={styles.boardGrid} />
+                <span className={styles.boardLabel}>A QUESTION IN PHYSICS</span>
+                <div className={styles.equation}>F <i>=</i> m <b>a</b></div>
+                <div className={styles.boardCaption}>How does force change motion?</div>
+                <div className={styles.boardGraphic}>
+                  <span /><span /><span /><span /><span /><span /><span />
+                </div>
+              </div>
+              <div className={styles.previewBottom}>
+                <span><Sparkles aria-hidden="true" /> EXPLORE THE IDEA</span>
+                <div className={styles.progressDots}><i /><i /><i /></div>
+              </div>
+            </div>
+            <div className={cx(styles.subjectTag, styles.physicsTag)}><Atom /> PHYSICS</div>
+            <div className={cx(styles.subjectTag, styles.mathsTag)}><Calculator /> MATHS</div>
+            <div className={cx(styles.subjectTag, styles.codeTag)}><Code2 /> CODE</div>
           </div>
         </div>
       </div>

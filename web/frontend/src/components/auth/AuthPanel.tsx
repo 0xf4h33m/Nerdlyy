@@ -5,7 +5,7 @@ import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { Card } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, BrainCircuit, ChartNoAxesCombined, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { getSupabasePublicEnv } from '../../lib/supabase/env';
@@ -51,7 +51,7 @@ function friendlyAuthError(error: unknown): string {
     text.includes('domain is not verified') ||
     text.includes('email address not authorized')
   ) {
-    return 'nerdlyy.tech could not deliver the confirmation email because the email sender is not ready. Please try again later.';
+    return 'Nerdlyy could not deliver the confirmation email because the email sender is not ready. Please try again later.';
   }
   if (text.includes('captcha') || text.includes('turnstile')) {
     return 'The security check expired or could not be verified. Please try again.';
@@ -315,7 +315,7 @@ export function AuthPanel({
         const { error: authError } = await supabase.auth.updateUser({ password });
         if (authError) throw authError;
         playSfx('successPing');
-        setCustomMessage('Password updated. Returning to nerdlyy.tech…');
+        setCustomMessage('Password updated. Returning to Nerdlyy…');
         transitioning = true;
         showTransition('/');
       }
@@ -432,10 +432,10 @@ export function AuthPanel({
     'set-password': 'Choose a new password',
   };
   const descriptions: Record<AuthMode, string> = {
-    signin: '',
+    signin: 'Pick up where your curiosity left off. Your lessons, classroom and progress are ready when you are.',
     signup: 'Create a learner account to save lessons and build your progress over time.',
     forgot: 'We’ll send a secure reset link if an account matches your email.',
-    'set-password': 'Choose a new password for your nerdlyy.tech account.',
+    'set-password': 'Choose a new password for your Nerdlyy account.',
   };
   const buttonText: Record<AuthMode, string> = {
     signin: 'Sign in',
@@ -458,15 +458,38 @@ export function AuthPanel({
     <div className={styles.page}>
       <div className={styles.inner}>
         <div className={styles.copy}>
-          <p className={styles.kicker}>Your learning space</p>
+          <p className={styles.kicker}>{mode === 'signin' ? 'Welcome back to Nerdlyy' : 'Your learning space'}</p>
           <h1 className={styles.title}>{titles[mode]}</h1>
           {descriptions[mode] && <p className={styles.lede}>{descriptions[mode]}</p>}
+          {mode === 'signin' && (
+            <div className={styles.signinHighlights} aria-label="What you can continue learning">
+              <div className={styles.signinHighlight}>
+                <span className={styles.highlightIcon}><BrainCircuit aria-hidden="true" /></span>
+                <span><strong>Learn with Teacher</strong><small>Clear explanations in your interactive classroom</small></span>
+              </div>
+              <div className={styles.signinHighlight}>
+                <span className={styles.highlightIcon}><BookOpen aria-hidden="true" /></span>
+                <span><strong>Pick up any lesson</strong><small>Physics, maths and computer science in one place</small></span>
+              </div>
+              <div className={styles.signinHighlight}>
+                <span className={styles.highlightIcon}><ChartNoAxesCombined aria-hidden="true" /></span>
+                <span><strong>Keep your progress</strong><small>Your learning journey stays connected</small></span>
+              </div>
+            </div>
+          )}
           <Link href="/" className={styles.back}>
             Back to home
           </Link>
         </div>
 
         <Card className={styles.card} variant="transparent" padding={0}>
+          {mode === 'signin' && (
+            <div className={styles.cardIntro}>
+              <span>YOUR ACCOUNT</span>
+              <strong>Continue with email</strong>
+              <small>Securely access your Nerdlyy learning space</small>
+            </div>
+          )}
           {!configured && (
             <p className={styles.previewNote}>
               Account services are being configured. Add the Supabase project URL and anon key to
@@ -577,7 +600,7 @@ export function AuthPanel({
                     aria-invalid={termsInvalid || undefined}
                     aria-describedby={termsInvalid ? 'auth-error' : undefined}
                   />
-                  <span>I have read and agree to nerdlyy.tech&apos;s <Link href="/terms" target="_blank" rel="noreferrer">Terms of Service</Link>.</span>
+                  <span>I have read and agree to Nerdlyy&apos;s <Link href="/terms" target="_blank" rel="noreferrer">Terms of Service</Link>.</span>
                 </label>
               )}
 
@@ -749,7 +772,7 @@ export function AuthPanel({
           )}
           {mode === 'signin' && (
             <p className={styles.authLink}>
-              New to nerdlyy.tech? <Link href={`/signup${nextQuery}`}>Create an account</Link>
+              New to Nerdlyy? <Link href={`/signup${nextQuery}`}>Create an account</Link>
             </p>
           )}
           {mode === 'signup' && (

@@ -68,12 +68,12 @@ assert.ok(greetingBody, 'Greeting body clip is requested on Teacher mixer 1');
 assert.ok(greetingFace, 'Greeting facial clip is requested on Teacher mixer 1');
 mock.finish(greetingBody.name);
 mock.finish(greetingFace.name);
-assert.ok(mock.appendedAnimations.includes('NOVA_Human_Idle_Breathing_Sway_Loop'), 'Greeting completion restores breathing idle');
-assert.ok(mock.appendedAnimations.includes('NOVA_Human_Idle_Breathing_Sway_Loop_Face'), 'Greeting completion restores facial idle');
+assert.ok(mock.appendedAnimations.includes('NOVA_Idle_Loop_HandDynamics'), 'Greeting completion restores visible hand-dynamics idle');
+assert.ok(mock.appendedAnimations.includes('NOVA_Idle_Loop_HandDynamics_Face'), 'Greeting completion restores facial idle');
 
 controller.setPerformanceProfile(reduced);
-assert.ok(!mock.appendedAnimations.includes('NOVA_Human_Idle_Breathing_Sway_Loop'), 'Reduced motion stops body idle');
-assert.ok(!mock.appendedAnimations.includes('NOVA_Human_Idle_Breathing_Sway_Loop_Face'), 'Reduced motion stops facial idle');
+assert.ok(!mock.appendedAnimations.includes('NOVA_Idle_Loop_HandDynamics'), 'Reduced motion stops body idle');
+assert.ok(!mock.appendedAnimations.includes('NOVA_Idle_Loop_HandDynamics_Face'), 'Reduced motion stops facial idle');
 controller.playSpeaking();
 const speakingCallStart = mock.calls.length;
 controller.playSpeaking();
@@ -107,19 +107,34 @@ for (const [label, action] of [
   action();
   const selected = gestureViewer.calls.slice(before).filter((call) => call.type === 'append');
   assert.ok(selected.some((call) => call.options.modelIndex === 1), `${label} uses Teacher mixer 1`);
-  usedClips[label] = selected.map(({name, options}) => ({name, modelIndex: options.modelIndex}));
+  if (label === 'explaining') {
+    assert.ok(selected.some((call) => call.name === 'NOVA_Teacher_Human_Explain_Conversational_Loop' && call.options.repetitions === null), 'Explaining remains in a conversational loop while the learner reads');
+  }
+  usedClips[label] = selected.map(({name, options}) => ({name, modelIndex: options.modelIndex, repetitions: options.repetitions ?? null}));
   gestureController.stop();
 }
 gestureController.dispose();
+
+const ambientViewer = new MockViewer();
+const ambientController = controllerModule.createTeacherAnimationController(ambientViewer, undefined, minimal);
+ambientController.playIdle();
+const idleClip = ambientViewer.appendedAnimations.find((name) => name === 'NOVA_Idle_Loop_HandDynamics');
+assert.ok(idleClip, 'Teacher enters the visible idle loop');
+// The real timer is intentionally low-frequency; verify the complete authored
+// movement library is available to the ambient choreography independently.
+const ambientNames = ['NOVA_Human_Step_Side_Left','NOVA_Human_Step_Side_Right','NOVA_Human_Walk_InPlace_Loop','NOVA_Teacher_Human_Explain_Conversational_Loop','NOVA_Teacher_Human_Point_Board_Upper_Right','NOVA_Teacher_Board_Work_Step_Back_And_Review'];
+for (const name of ambientNames) assert.ok(clipNames.includes(name), `Ambient movement clip is present: ${name}`);
+ambientController.dispose();
 
 console.log(JSON.stringify({
   result: 'PASS',
   clips: clipNames.length,
   graphicsTiersIdleEnabled: ['cinematic','high','balanced','efficient','minimal'],
   minimalReducedMotionIdle: reduced.ambientIdleAnimation,
-  greetingRestoresIdle: true,
+  greetingRestoresVisibleHandDynamicsIdle: true,
   reducedMotionSuppressesBodyAndFaceIdle: true,
-  roleAnimationsRetained: ['listening','thinking','explaining','pointing','happy','board-writing'],
+  roleAnimationsRetained: ['listening','thinking','explaining-loop','pointing','happy','board-writing'],
+  ambientMovementClips: ['step-left','step-right','walk-in-place','explain','point-to-board','step-back-review'],
   teacherMixerIndex: 1,
   speakingClips,
   usedClips,

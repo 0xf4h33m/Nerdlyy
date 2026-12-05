@@ -21,3 +21,80 @@
 :global(:root[data-theme='dark']) .header h2,:global(:root[data-theme='dark']) .list strong{color:#e4edf8}
 :global(:root[data-theme='dark']) .form>label,:global(:root[data-theme='dark']) .list p{color:#c1d0df}
 :global(:root[data-theme='dark']) .form input:not([type=radio]),:global(:root[data-theme='dark']) .form textarea,:global(:root[data-theme='dark']) .audience,:global(:root[data-theme='dark']) .list article{border-color:#2b4059;background:#17283d;color:#e4edf8}
+
+/* Broadcast composer polish and compact responsive actions. */
+.section {
+  min-width: 0;
+  border-radius: .9rem;
+  box-shadow: 0 2px 12px rgba(25, 52, 82, .035);
+}
+
+.header {
+  align-items: flex-start;
+}
+
+.header > div {
+  min-width: 0;
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible,
+.tools select:focus-visible,
+.actions button:focus-visible,
+.listHeader button:focus-visible,
+.list article > button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-blue) 58%, transparent);
+  outline-offset: 2px;
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.actions button,
+.listHeader button {
+  min-height: 2.4rem;
+  border-radius: .65rem;
+  font-weight: 680;
+}
+
+.list article {
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.list article > div {
+  min-width: 0;
+}
+
+.list article > button {
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+@media (max-width: 560px) {
+  .header,
+  .listHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .actions button,
+  .listHeader button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions button,
+  .list article {
+    transition: none;
+  }
+}

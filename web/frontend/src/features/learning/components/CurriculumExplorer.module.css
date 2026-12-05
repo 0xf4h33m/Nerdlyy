@@ -291,7 +291,7 @@
   transition: transform var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast);
 }
 .topicCard:hover { transform: translateY(-2px); border-color: rgba(141, 181, 244, 0.7); box-shadow: var(--shadow-card); }
-.topicMeta { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--color-blue); font-size: var(--text-xs); font-weight: 750; }
+.topicMeta { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.35rem 0.5rem; color: var(--color-blue); font-size: var(--text-xs); font-weight: 750; }
 .supplemental { color: var(--color-coral-deep); }
 .topicCard h3 { margin-top: 0.65rem; color: var(--color-navy); font-size: var(--text-base); }
 .topicCard p { margin-top: 0.4rem; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.55; }
@@ -314,6 +314,9 @@
 .extraCard > svg { flex: none; color: var(--color-coral-deep); }
 @media (max-width: 950px) {
   .browser { grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); }
+  .topicGrid { grid-template-columns: minmax(0, 1fr); }
+  .topicMeta { justify-content: flex-start; }
+  .topicBadges { max-width: 100%; justify-content: flex-start; }
   .contentHead { align-items: flex-start; flex-direction: column; }
   .search { width: 100%; flex-basis: auto; }
   .filterGroups { justify-items: stretch; width: 100%; }

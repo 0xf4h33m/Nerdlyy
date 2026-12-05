@@ -386,7 +386,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
                 <tr key={user.id}>
                   <td>
                     <div className={styles.userIdentity}>
-                      <LearnerAvatar className={styles.userAvatar} name={user.displayName || user.email || 'nerdlyy.tech learner'} src={user.avatarUrl} size={40} />
+                      <LearnerAvatar className={styles.userAvatar} name={user.displayName || user.email || 'Nerdlyy learner'} src={user.avatarUrl} size={40} />
                       <div className={styles.userIdentityCopy}>
                         <strong className={styles.userDisplayName}>{user.displayName || 'Learner'}</strong>
                         <span className={styles.userEmail}>{user.email || 'No email'}</span>
@@ -429,7 +429,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
           <section className={styles.userDetailPanel} role="dialog" aria-modal="true" aria-label={'Account details for ' + (selectedUser.email || selectedUser.id)} tabIndex={-1}>
             <div className={styles.userDetailHeader}>
               <div className={styles.userIdentity}>
-                <LearnerAvatar className={styles.userAvatar + ' ' + styles.userAvatarLarge} name={selectedUser.displayName || selectedUser.email || 'nerdlyy.tech learner'} src={selectedUser.avatarUrl} size={60} />
+                <LearnerAvatar className={styles.userAvatar + ' ' + styles.userAvatarLarge} name={selectedUser.displayName || selectedUser.email || 'Nerdlyy learner'} src={selectedUser.avatarUrl} size={60} />
                 <div className={styles.userIdentityCopy}>
                   <strong className={styles.userDisplayName}>{selectedUser.displayName || 'Learner'}</strong>
                   <span className={styles.userEmail}>{selectedUser.email || 'No email'}</span>

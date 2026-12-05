@@ -214,7 +214,7 @@ select {
   select:not(:disabled),
   textarea:not(:disabled)
 ) {
-  transition-property: color, background-color, border-color, box-shadow, outline-color, opacity, transform;
+  transition-property: color, background-color, border-color, box-shadow, outline-color, opacity, transform, filter;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-standard);
 }
@@ -246,6 +246,122 @@ select {
 
 [data-motion~='press']:active {
   transform: scale(0.985);
+}
+
+/* Clickable cards share one quiet lift across every feature area. CSS-module
+   class names retain their source name, so cards animate consistently without
+   requiring every feature to implement its own motion rules. */
+[data-site-surface] :where(
+  a[class*='card' i],
+  button[class*='card' i],
+  [role='button'][class*='card' i],
+  a[class*='tile' i],
+  button[class*='tile' i],
+  [role='button'][class*='tile' i]
+):not([data-motion~='lift']):not([data-motion~='static']) {
+  transition:
+    transform var(--duration-base) var(--ease-apple),
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+/* Card collections enter with a short, restrained stagger on route changes. */
+@keyframes nerdlyy-card-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) [data-site-surface] :where(
+    [class*='grid' i],
+    [class*='cards' i]
+  ) > :where(
+    a,
+    article,
+    button,
+    [role='button'],
+    [class*='card' i],
+    [class*='tile' i]
+  ) {
+    animation: nerdlyy-card-arrive 420ms var(--ease-apple) both;
+  }
+
+  :root:not([data-motion='reduced']) [data-site-surface] :where(
+    [class*='grid' i],
+    [class*='cards' i]
+  ) > :where(
+    a,
+    article,
+    button,
+    [role='button'],
+    [class*='card' i],
+    [class*='tile' i]
+  ):nth-child(2) { animation-delay: 35ms; }
+
+  :root:not([data-motion='reduced']) [data-site-surface] :where(
+    [class*='grid' i],
+    [class*='cards' i]
+  ) > :where(
+    a,
+    article,
+    button,
+    [role='button'],
+    [class*='card' i],
+    [class*='tile' i]
+  ):nth-child(3) { animation-delay: 70ms; }
+
+  :root:not([data-motion='reduced']) [data-site-surface] :where(
+    [class*='grid' i],
+    [class*='cards' i]
+  ) > :where(
+    a,
+    article,
+    button,
+    [role='button'],
+    [class*='card' i],
+    [class*='tile' i]
+  ):nth-child(4) { animation-delay: 105ms; }
+
+  :root:not([data-motion='reduced']) [data-site-surface] :where(
+    [class*='grid' i],
+    [class*='cards' i]
+  ) > :where(
+    a,
+    article,
+    button,
+    [role='button'],
+    [class*='card' i],
+    [class*='tile' i]
+  ):nth-child(5) { animation-delay: 140ms; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) [data-site-surface] :where(
+    a[class*='card' i],
+    button[class*='card' i],
+    [role='button'][class*='card' i],
+    a[class*='tile' i],
+    button[class*='tile' i],
+    [role='button'][class*='tile' i]
+  ):not([data-motion~='lift']):not([data-motion~='static']):hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Form controls keep focus, validation and theme changes from snapping. */
+:where(input:not(:disabled), select:not(:disabled), textarea:not(:disabled)) {
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {

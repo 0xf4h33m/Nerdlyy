@@ -95,7 +95,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     summary: 'Maximum visual fidelity',
     detail: 'Native-resolution rendering, the custom neutral softbox studio environment and the strongest soft contact shadow. Automatic downscaling is disabled.',
     minimumRenderScale: 1,
-    shadowIntensity: 0.28,
+    shadowIntensity: 0.36,
     shadowSoftness: 0.72,
     useHdrEnvironment: true,
     faceAnimationRoles: ALL_FACE_ROLES,
@@ -109,7 +109,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     summary: 'High-quality visuals',
     detail: 'Uses the same neutral softbox studio lighting and a clear contact shadow; allows one adaptive resolution step under sustained GPU pressure.',
     minimumRenderScale: 0.79,
-    shadowIntensity: 0.22,
+    shadowIntensity: 0.29,
     shadowSoftness: 0.72,
     useHdrEnvironment: true,
     faceAnimationRoles: ALL_FACE_ROLES,
@@ -123,7 +123,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     summary: 'Recommended balance',
     detail: 'Uses the same neutral softbox studio lighting and a balanced contact shadow while allowing adaptive rendering down to 62%.',
     minimumRenderScale: 0.62,
-    shadowIntensity: 0.12,
+    shadowIntensity: 0.21,
     shadowSoftness: 0.72,
     useHdrEnvironment: true,
     faceAnimationRoles: ALL_FACE_ROLES,
@@ -135,9 +135,9 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
   efficient: {
     name: 'Efficient',
     summary: 'Lightweight for integrated graphics',
-    detail: 'Uses the neutral studio environment, disables the optional model shadow and allows a 50% adaptive render floor. All Teacher expressions remain available.',
+    detail: 'Uses the neutral studio environment, a restrained contact shadow and a 50% adaptive render floor. All Teacher expressions remain available.',
     minimumRenderScale: 0.5,
-    shadowIntensity: 0,
+    shadowIntensity: 0.07,
     shadowSoftness: 0.72,
     useHdrEnvironment: false,
     faceAnimationRoles: ALL_FACE_ROLES,
@@ -149,7 +149,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
   minimal: {
     name: 'Minimal',
     summary: 'Lowest rendering workload',
-    detail: 'Uses the neutral studio environment with no model shadow and a 31% adaptive render floor. Teacher keeps a low-frequency breathing idle; explicit reduced-motion preferences can disable ambient movement.',
+    detail: 'Uses the neutral studio environment, a very subtle grounding shadow and a 31% adaptive render floor. Teacher keeps a slower ambient gesture cycle; explicit reduced-motion preferences can disable ambient movement.',
     minimumRenderScale: 0.31,
     shadowIntensity: 0,
     shadowSoftness: 0.72,
@@ -187,7 +187,7 @@ function inspectWebGl(): Pick<
   'maxRenderbufferSize' | 'vertexUniformVectors' | 'fragmentUniformVectors'
 > {
   const canvas = document.createElement('canvas');
-  let gl: WebGL2RenderingContext | WebGLRenderingContext | null = null;
+  let gl: WebGL2RenderingContext | WebGLRenderingContext | null;
   let webgl2 = false;
   let acceleratedWebgl = false;
   let renderer: string | null = null;
