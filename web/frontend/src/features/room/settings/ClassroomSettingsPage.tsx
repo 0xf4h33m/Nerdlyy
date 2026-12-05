@@ -157,7 +157,7 @@ export function ClassroomSettingsPage() {
             </span>
           </label>
           <label className={styles.rangeRow}>
-            <span><strong>Camera sensitivity</strong><small>Adjust how quickly orbit, zoom and pan respond to your input.</small></span>
+            <span><strong>Camera sensitivity</strong><small>Adjust how quickly room rotation and zoom respond to your input. The viewing target stays fixed to keep the room framed.</small></span>
             <span className={styles.rangeControl}>
               <input type="range" min={0.5} max={1.25} step={0.05} value={cameraSensitivity} aria-label="Camera sensitivity" onChange={(event) => { const value = Number(event.target.value); setSaved(setClassroomCameraSensitivityPreference(value) ? `Camera sensitivity set to ${value.toFixed(2)}.` : 'Browser storage is unavailable; this choice may not persist.'); }} />
               <output>{Math.round(cameraSensitivity * 100)}%</output>
@@ -193,10 +193,6 @@ export function ClassroomSettingsPage() {
             <span className={styles.sectionIcon}><Sparkles size={18} /></span>
             <div><h2 id="motion-title">Motion & comfort</h2><p>Reduce decorative movement while keeping essential teaching feedback.</p></div>
           </div>
-          <button type="button" role="switch" aria-checked={boardReveal} className={styles.switchRow} onClick={toggleBoardReveal}>
-            <span><strong>Animated board writing</strong><small>Reveal lesson text progressively on the digital board.</small></span>
-            <span className={`${styles.switch} ${boardReveal ? styles.switchOn : ''}`}><i /></span>
-          </button>
           <button type="button" role="switch" aria-checked={reducedMotion} className={styles.switchRow} onClick={toggleReducedMotion}>
             <span><strong>Reduce classroom motion</strong><small>Use instant board reveals and reduce ambient idle movement where supported.</small></span>
             <span className={`${styles.switch} ${reducedMotion ? styles.switchOn : ''}`}><i /></span>

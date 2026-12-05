@@ -97,8 +97,8 @@ export async function POST(request: NextRequest) {
       ...(learnerProfile?.preferred_language ? { locale: learnerProfile.preferred_language } : {}),
     };
     let publisher: ((name: string, body: unknown) => void) | undefined;
-    // Classroom teaching responses prefer Gemini; the shared Brain router keeps
-    // Groq available as a provider fallback and retains its dedicated analysis route.
+    // Classroom teaching responses prefer schema-reliable Groq Qwen; Gemini remains
+    // an independent fallback if the primary provider is unavailable.
     const brain = createNerdlyyBrain((event) => {
       if (!request.signal.aborted) {
         try { publisher?.(event.type, event); } catch { /* the browser may close its stream */ }
@@ -106,13 +106,13 @@ export async function POST(request: NextRequest) {
       return Promise.resolve();
     }, {
       preferGeminiForResponses: true,
-      // Give Gemini a bounded first attempt and preserve enough of the stage
-      // deadline for Groq to complete the same turn when Gemini is slow/unavailable.
+      // Give Groq Qwen a bounded primary attempt, one retry, and preserve enough
+      // of the stage deadline for Gemini to complete the turn if Groq is unavailable.
       geminiModel: process.env.GEMINI_CLASSROOM_MODEL?.trim() || process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
       // A turn can run analysis and response sequentially under the 55s Brain
       // deadline. Bound each provider attempt so both stages retain fallback time.
       modelTimeoutMs: 25_000,
-      providerAttemptTimeoutMs: 11_000,
+      providerAttemptTimeoutMs: 8_000,
     }, auth);
     const principal = nerdlyyPrincipal(user.id);
     const stream = new ReadableStream<Uint8Array>({

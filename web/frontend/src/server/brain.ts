@@ -101,10 +101,9 @@ export function createNerdlyyBrain(
     : undefined;
   const brainTimeoutMs = options.modelTimeoutMs ?? Number(process.env.BRAIN_TIMEOUT_MS || 30_000);
   const providerAttemptTimeoutMs = options.providerAttemptTimeoutMs ?? Number(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS || 18_000);
-  // Explicit priority beats the opaque quality/latency score. Analysis runs on the
-  // schema-reliable Qwen model and Groq writes the default teaching response.
-  // Selected workflows can promote Gemini and override its model without changing
-  // the shared Brain or removing Groq's provider-fallback route.
+  // Explicit priority beats the quality/latency score. Classroom responses prefer
+  // schema-reliable Groq Qwen and retain Gemini as an independent provider fallback.
+  // Other Brain workflows keep their existing provider routing.
   const routes: ModelRoute[] = [];
   if (groqAnalysis) {
     routes.push({
@@ -119,8 +118,8 @@ export function createNerdlyyBrain(
       routes.push({
         provider: groqAnalysis,
         tasks: ['response'],
-        priority: 20,
-        quality: 0.88,
+        priority: 50,
+        quality: 0.90,
         latency: 0.90,
         costEfficiency: 0.92,
       });
@@ -128,8 +127,8 @@ export function createNerdlyyBrain(
   }
   if (groq) {
     // The classroom's GPT-OSS route has been observed returning invalid ModelAnswer JSON.
-    // Keep it available for intent analysis, but use schema-reliable Qwen as the
-    // classroom response fallback after Gemini. Other Brain workflows retain GPT-OSS.
+    // Keep it available for intent analysis; Gemini stays as the independent
+    // classroom-response backup to the Qwen route above.
     routes.push({
       provider: groq,
       ...(options.preferGeminiForResponses ? { tasks: ['analysis'] as const } : {}),
@@ -138,8 +137,8 @@ export function createNerdlyyBrain(
   }
   if (gemini) {
     if (options.preferGeminiForResponses) {
-      // Gemini leads classroom response generation, but it is also a real
-      // secondary route for analysis when Groq is unavailable or misconfigured.
+      // Gemini is the independent classroom-response fallback and an analysis
+      // backup if Groq is unavailable or misconfigured.
       routes.push({ provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
       routes.push({ provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
     } else {
@@ -175,7 +174,8 @@ export function createNerdlyyBrain(
         maxCostUsd: options.maxCostUsd ?? Number(process.env.BRAIN_MAX_COST_USD || 0.05),
         inputUsdPerMillionTokens: Number(process.env.BRAIN_INPUT_USD_PER_MILLION || 1),
         outputUsdPerMillionTokens: Number(process.env.BRAIN_OUTPUT_USD_PER_MILLION || 4),
-        maxRetries: 0,
+        // Retry one transient provider/network failure before failing over.
+        maxRetries: 1,
       },
       contextMessageLimit: 14,
       learnerMemoryLimit: 16,

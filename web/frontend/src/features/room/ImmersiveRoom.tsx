@@ -135,7 +135,10 @@ const FUTURE_ROOM_MIN_RADIUS = 5.2;
 const FUTURE_ROOM_MAX_RADIUS = 23;
 
 function radiusToZoom(radius: number, minRadius: number, maxRadius: number) {
-  return Math.round(((maxRadius - radius) / (maxRadius - minRadius)) * ZOOM_SLIDER_MAX);
+  const range = maxRadius - minRadius;
+  if (!Number.isFinite(radius) || !Number.isFinite(range) || range <= 0) return 0;
+  const zoom = ((maxRadius - radius) / range) * ZOOM_SLIDER_MAX;
+  return Math.max(0, Math.min(ZOOM_SLIDER_MAX, Math.round(zoom)));
 }
 
 function futureRoomZoomForPreset(id: PovId) {
@@ -233,6 +236,7 @@ export function ImmersiveRoom() {
   const futureRoomFrameRef = useRef<HTMLIFrameElement | null>(null);
   const teacherViewerRef = useRef<ModelViewerAnimationHost | null>(null);
   const futureRoomCameraRef = useRef<FutureRoomCameraState | null>(null);
+  const cameraGestureActiveRef = useRef(false);
   const futureBoardTextRef = useRef('');
   const lessonElement = useRef<HTMLElement>(null);
   const lessonDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
@@ -402,7 +406,12 @@ export function ImmersiveRoom() {
     setCameraHintVisible(true);
   }, []);
 
-  const commitCameraSnapshot = useCallback(() => {
+  const commitCameraSnapshot = useCallback((force = false) => {
+    if (!force && !cameraGestureActiveRef.current) return;
+    cameraGestureActiveRef.current = false;
+    // Wait until model-viewer has applied the final pointer/wheel delta. Saving
+    // the camera on pointer-down rerendered the controlled viewer mid-gesture,
+    // restoring a stale orbit/target and producing tiny or cropped room views.
     window.requestAnimationFrame(() => {
       const camera = futureRoomCameraRef.current;
       if (!camera) return;
@@ -414,19 +423,23 @@ export function ImmersiveRoom() {
       );
       const maxRadius = classroomRoom === 'future-learning-studio' ? FUTURE_ROOM_MAX_RADIUS : ZOOM_MAX_RADIUS;
       setZoomOverride({ room: classroomRoom, defaultId: defaultPovId as PovId, value: radiusToZoom(distance, ZOOM_MIN_RADIUS, maxRadius) });
+      setPovOverride({ defaultId: defaultPovId as PovId, selection: 'custom' });
     });
   }, [classroomRoom, defaultPovId]);
 
   const handleCameraInteraction = useCallback((event: PointerEvent<HTMLDivElement> | WheelEvent<HTMLDivElement>) => {
     setCameraHintVisible(false);
     const target = event.target;
-    if (target instanceof Element && target.closest('model-viewer')) {
-      // A direct orbit becomes a custom view, but keeps the same safe camera
-      // limits as the five presets. No separate unrestricted POV mode is exposed.
-      setPovOverride({ defaultId: defaultPovId as PovId, selection: 'custom' });
-      if (event.type === 'wheel') commitCameraSnapshot();
+    if (!(target instanceof Element) || !target.closest('model-viewer')) return;
+    if (event.type === 'pointerdown') {
+      cameraGestureActiveRef.current = true;
+      return;
     }
-  }, [commitCameraSnapshot, defaultPovId]);
+    if (event.type === 'wheel') {
+      // Let the native camera-controls wheel handler update its orbit first.
+      window.requestAnimationFrame(() => commitCameraSnapshot(true));
+    }
+  }, [commitCameraSnapshot]);
 
   const chooseCameraPreset = useCallback((id: PovId) => {
     setLastPresetOverride({ defaultId: defaultPovId as PovId, selection: id });
@@ -893,6 +906,22 @@ export function ImmersiveRoom() {
 
       const responseText: unknown = completedResponse.response?.text;
       const finalText = typeof responseText === 'string' ? responseText : '';
+      const degradedByProvider = completedResponse.decisionTrace?.selectedAction === 'safe-fallback'
+        || completedResponse.completion?.state === 'interrupted'
+        || completedResponse.decisionTrace?.reasonCodes?.some((code) => code.endsWith('-safe-fallback'));
+      if (degradedByProvider) {
+        // Brain can end an SSE turn with a safe recovery message after every
+        // provider fails. Do not count or display that as a completed lesson.
+        setAnswer('');
+        setStreamText('');
+        setVisuals([]);
+        setRecommendations([]);
+        setRecommendationsLoading(false);
+        updateQuestion(prompt);
+        setError('Teacher’s AI service is temporarily unavailable. Your question is still here—press send to retry in a moment.');
+        teacherAnimationControllerRef.current?.playIdle();
+        return;
+      }
       if (!finalText.trim()) {
         const invalidAnswer = new Error('Teacher returned an empty or invalid explanation.') as Error & { code?: string };
         invalidAnswer.code = 'INVALID_MODEL_OUTPUT';
@@ -1198,7 +1227,8 @@ export function ImmersiveRoom() {
       className={styles.room}
       data-nerdlyy-room
       onPointerDown={handleCameraInteraction}
-      onPointerUp={commitCameraSnapshot}
+      onPointerUp={() => commitCameraSnapshot()}
+      onPointerCancel={() => { cameraGestureActiveRef.current = false; }}
       onWheel={handleCameraInteraction}
     >
       {isFutureLearningStudio ? (
@@ -1231,7 +1261,8 @@ export function ImmersiveRoom() {
         onCameraChange={syncFutureRoomCamera}
         orbitSensitivity={cameraSensitivity}
         zoomSensitivity={cameraSensitivity * 0.93}
-        panSensitivity={cameraSensitivity}
+        // Keep the viewing target fixed. Pan can move the whole room off-screen.
+        panSensitivity={0}
         minCameraOrbit="-18deg 70deg 5.2m"
         maxCameraOrbit={isFutureLearningStudio ? '18deg 96deg 23m' : '18deg 96deg 15.5m'}
         maxFieldOfView="62deg"

@@ -188,16 +188,17 @@ describe('model providers and routing', () => {
     expect(router.select({ task: 'analysis', reasoningDepth: 'deep', maxOutputTokens: 300 })[0]?.providerId).toBe('quality');
   });
 
-  it('prefers Gemini for classroom responses and keeps both providers eligible for analysis failover', () => {
+  it('prefers Groq Qwen for classroom responses and keeps Gemini as an independent backup', () => {
     const groq: ModelProvider = { providerId: 'groq', modelId: 'groq-classroom', async generate() { throw new Error('unused'); } };
     const gemini: ModelProvider = { providerId: 'gemini', modelId: 'gemini-classroom', async generate() { throw new Error('unused'); } };
     const router = new ConfiguredModelRouter([
-      { provider: groq, priority: 20, quality: 0.9, latency: 0.95, costEfficiency: 0.9 },
+      { provider: groq, tasks: ['response'], priority: 50, quality: 0.9, latency: 0.95, costEfficiency: 0.9 },
+      { provider: groq, tasks: ['analysis'], priority: 30, quality: 0.9, latency: 0.95, costEfficiency: 0.9 },
       { provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.8, costEfficiency: 0.7 },
       { provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.8, costEfficiency: 0.7 },
     ]);
     expect(router.select({ task: 'response', reasoningDepth: 'fast', maxOutputTokens: 300 }).map((item) => item.providerId))
-      .toEqual(['gemini', 'groq']);
+      .toEqual(['groq', 'gemini']);
     expect(router.select({ task: 'analysis', reasoningDepth: 'fast', maxOutputTokens: 100 }).map((item) => item.providerId))
       .toEqual(['groq', 'gemini']);
   });
@@ -302,6 +303,30 @@ describe('model providers and routing', () => {
     expect(result.raw.provider).toBe('gemini');
     expect(result.fallbackUsed).toBe(true);
     expect(attempts).toEqual(['groq-analysis', 'gemini']);
+  });
+
+  it('retries one transient network failure on the same provider before failing over', async () => {
+    let attempts = 0;
+    const primary: ModelProvider = {
+      providerId: 'groq', modelId: 'qwen-classroom',
+      async generate() {
+        attempts += 1;
+        if (attempts === 1) throw new BrainError('PROVIDER_UNAVAILABLE', 'Temporary connection reset.', true);
+        return {
+          text: JSON.stringify({ text: 'The provider recovered after a transient failure.', contextUpdate: { summary: null }, visuals: [] }),
+          provider: this.providerId, model: this.modelId,
+          usage: { inputTokens: 12, outputTokens: 9, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const gateway = new ModelGateway(primary, {
+      timeoutMs: 1_000, providerAttemptTimeoutMs: 500,
+      maxInputTokens: 8_000, maxOutputTokens: 800,
+      maxCostUsd: 0, inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0, maxRetries: 1,
+    });
+    await expect(gateway.generate({ messages: request.messages, maxOutputTokens: 100, reasoningDepth: 'balanced' }))
+      .resolves.toMatchObject({ answer: { text: 'The provider recovered after a transient failure.' }, raw: { provider: 'groq' } });
+    expect(attempts).toBe(2);
   });
 
   it('fails over when the primary provider exceeds its per-attempt timeout', async () => {

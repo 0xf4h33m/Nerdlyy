@@ -93,7 +93,9 @@ export function setClassroomSharpCameraPreference(value: boolean): boolean {
 export type ClassroomCameraSmoothness = number;
 
 export function getClassroomCameraSmoothnessPreference(): ClassroomCameraSmoothness {
-  const value = Number(read('nerdlyy-classroom-camera-smoothness'));
+  const stored = read('nerdlyy-classroom-camera-smoothness');
+  if (stored === null || stored.trim() === '') return 150;
+  const value = Number(stored);
   return Number.isFinite(value) ? Math.max(80, Math.min(230, Math.round(value / 10) * 10)) : 150;
 }
 

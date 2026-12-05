@@ -279,7 +279,7 @@ function subscribeToModelDownloads(
       const contentLength = Number(response.headers.get('content-length'));
       // Fetch exposes decoded bytes for compressed responses, while the header
       // may describe the compressed transfer size. Do not show a false percent.
-      const total = (!contentEncoding || contentEncoding === 'identity')
+      let total = (!contentEncoding || contentEncoding === 'identity')
         && Number.isFinite(contentLength) && contentLength > 0
         ? contentLength
         : null;
@@ -300,6 +300,9 @@ function subscribeToModelDownloads(
           try {
             const { done, value } = await reader.read();
             if (done) {
+              // The drained response gives an exact decoded total even when the
+              // edge omits Content-Length for compressed GLB assets.
+              total ??= downloaded;
               if (sampleBytes > 0) {
                 const elapsedSeconds = Math.max((performance.now() - previousSampleTime) / 1000, 0.001);
                 const finalSpeed = sampleBytes / elapsedSeconds;

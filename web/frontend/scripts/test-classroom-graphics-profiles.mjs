@@ -77,8 +77,10 @@ assert.ok(roomSource.includes('touchAction="none"') && modelViewerSource.include
 assert.ok(roomSource.includes('interpolationDecay={cameraSmoothness}')
   && roomSource.includes('orbitSensitivity={cameraSensitivity}')
   && roomSource.includes('zoomSensitivity={cameraSensitivity * 0.93}')
-  && roomSource.includes('panSensitivity={cameraSensitivity}'),
-  'Classroom camera damping and sensitivity are live user preferences');
+  && roomSource.includes('panSensitivity={0}')
+  && roomSource.includes('cameraGestureActiveRef.current = true')
+  && roomSource.includes('onPointerCancel={() => { cameraGestureActiveRef.current = false; }}'),
+  'Classroom camera damping remains user-configurable while panning is disabled and POV snapshots occur after a gesture');
 assert.ok(roomSource.includes('minCameraOrbit="-18deg 70deg 5.2m"')
   && roomSource.includes("maxCameraOrbit={isFutureLearningStudio ? '18deg 96deg 23m' : '18deg 96deg 15.5m'}")
   && roomSource.includes('maxFieldOfView="62deg"')
@@ -129,8 +131,18 @@ assert.ok(roomSource.includes('onCameraChange={syncFutureRoomCamera}')
   && roomSource.includes('setCameraState(position, state.target, state.fieldOfView)')
   && roomSource.includes('api.appendLiveBoardText')
   && futureRoomRuntime.includes('setCameraState: setCameraState')
-  && futureRoomRuntime.includes('appendLiveBoardText: appendLiveBoardText'),
+  && futureRoomRuntime.includes('appendLiveBoardText: appendLiveBoardText')
+  && futureRoomRuntime.includes('controls.enablePan = false')
+  && futureRoomRuntime.includes('controls.minDistance = 5.2')
+  && futureRoomRuntime.includes('const distance = THREE.MathUtils.clamp(offset.length(), controls.minDistance, controls.maxDistance)'),
   'The second room shares camera, zoom and Teacher lesson-board updates');
+assert.ok(roomSource.includes('degradedByProvider')
+  && roomSource.includes("decisionTrace?.selectedAction === 'safe-fallback'")
+  && roomSource.includes('updateQuestion(prompt)')
+  && roomSource.includes('setError('),
+  'Provider-degraded Brain responses stay off the board and keep the learner prompt retryable');
+assert.ok(modelViewerSource.includes('total ??= downloaded'),
+  'Completed compressed model downloads report the exact received-byte total');
 assert.ok(roomSource.includes('aria-label="Classroom zoom"')
   && roomSource.includes('futureRoomRadiusFromZoom(cameraZoom)'),
   'The restored zoom slider adjusts the alternate room through the same camera state');

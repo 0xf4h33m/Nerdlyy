@@ -37,9 +37,11 @@
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
-  controls.enablePan = true;
-  controls.screenSpacePanning = true;
-  controls.minDistance = 5.1;
+  // The parent classroom owns camera input. Keep the target fixed so accidental
+  // trackpad/two-finger panning cannot throw the room outside the viewport.
+  controls.enablePan = false;
+  controls.screenSpacePanning = false;
+  controls.minDistance = 5.2;
   controls.maxDistance = 23;
   controls.minPolarAngle = 0.12;
   controls.maxPolarAngle = Math.PI * 0.495;
@@ -1453,8 +1455,12 @@
     if (!Array.isArray(position) || position.length !== 3 || !position.every(Number.isFinite)) return false;
     if (!Array.isArray(target) || target.length !== 3 || !target.every(Number.isFinite)) return false;
     cameraTween = null;
-    camera.position.fromArray(position);
     controls.target.fromArray(target);
+    const offset = new THREE.Vector3().fromArray(position).sub(controls.target);
+    const distance = THREE.MathUtils.clamp(offset.length(), controls.minDistance, controls.maxDistance);
+    if (offset.lengthSq() > 1e-8) offset.setLength(distance);
+    else offset.set(0, 0, distance);
+    camera.position.copy(controls.target).add(offset);
     if (Number.isFinite(fieldOfView)) {
       camera.fov = THREE.MathUtils.clamp(fieldOfView, 30, 75);
       camera.updateProjectionMatrix();
