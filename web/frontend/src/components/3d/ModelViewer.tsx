@@ -177,14 +177,189 @@ type RenderScaleDetails = {
 
 type ModelViewerModule = typeof import('@google/model-viewer');
 
+type ClassroomDownloadProgress = {
+  asset: 'Room' | 'Teacher';
+  downloaded: number;
+  total: number | null;
+  bytesPerSecond: number;
+};
+
+function formatDownloadBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  if (bytes >= 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${Math.max(0, Math.round(bytes))} B`;
+}
+
+function formatDownloadSpeed(bytesPerSecond: number): string {
+  if (bytesPerSecond >= 1024 * 1024) return `${(bytesPerSecond / (1024 * 1024)).toFixed(2)} MB/s`;
+  if (bytesPerSecond >= 1024) return `${(bytesPerSecond / 1024).toFixed(0)} KB/s`;
+  return `${Math.max(0, Math.round(bytesPerSecond))} B/s`;
+}
+
+type ModelDownloadListener = (progress: ClassroomDownloadProgress) => void;
+
+type ModelDownloadRegistration = {
+  asset: ClassroomDownloadProgress['asset'];
+  listeners: Set<ModelDownloadListener>;
+};
+
+type SharedModelDownloadTracker = {
+  originalFetch: typeof window.fetch;
+  trackedFetch: typeof window.fetch;
+  registrations: Map<string, ModelDownloadRegistration>;
+};
+
+let sharedModelDownloadTracker: SharedModelDownloadTracker | null = null;
+
+/**
+ * Observe only selected GLB responses. A shared wrapper prevents concurrent
+ * ModelViewer instances from wrapping/restoring window.fetch out of order.
+ */
+function subscribeToModelDownloads(
+  assets: Array<{ url: string; asset: ClassroomDownloadProgress['asset'] }>,
+  listener: ModelDownloadListener,
+): () => void {
+  const paths = assets.flatMap(({ url, asset }) => {
+    try {
+      return [{ path: new URL(url, window.location.href).pathname, asset }];
+    } catch {
+      return [];
+    }
+  });
+  if (paths.length === 0) return () => undefined;
+
+  if (sharedModelDownloadTracker && window.fetch !== sharedModelDownloadTracker.trackedFetch) {
+    // Another library replaced fetch while our wrapper was installed. Do not
+    // overwrite that library's implementation when this subscription ends.
+    sharedModelDownloadTracker = null;
+  }
+
+  if (!sharedModelDownloadTracker) {
+    const originalFetch = window.fetch;
+    const registrations = new Map<string, ModelDownloadRegistration>();
+    const getPath = (url: string) => {
+      try {
+        return new URL(url, window.location.href).pathname;
+      } catch {
+        return null;
+      }
+    };
+
+    const trackedFetch: typeof window.fetch = async (input, init) => {
+      const requestUrl = typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.href
+          : input.url;
+      const requestPath = getPath(requestUrl);
+      const registration = requestPath ? registrations.get(requestPath) : undefined;
+      const response = await originalFetch.call(window, input, init);
+      if (!registration || !response.ok || !response.body) return response;
+
+      const contentEncoding = response.headers.get('content-encoding');
+      const contentLength = Number(response.headers.get('content-length'));
+      // Fetch exposes decoded bytes for compressed responses, while the header
+      // may describe the compressed transfer size. Do not show a false percent.
+      const total = (!contentEncoding || contentEncoding === 'identity')
+        && Number.isFinite(contentLength) && contentLength > 0
+        ? contentLength
+        : null;
+      const reader = response.body.getReader();
+      let downloaded = 0;
+      let sampleBytes = 0;
+      let previousSampleTime = performance.now();
+      let smoothedSpeed = 0;
+
+      const publish = (bytesPerSecond = smoothedSpeed) => {
+        const progress = { asset: registration.asset, downloaded, total, bytesPerSecond };
+        for (const subscriber of registration.listeners) subscriber(progress);
+      };
+      publish(0);
+
+      const measuredStream = new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          try {
+            const { done, value } = await reader.read();
+            if (done) {
+              if (sampleBytes > 0) {
+                const elapsedSeconds = Math.max((performance.now() - previousSampleTime) / 1000, 0.001);
+                const finalSpeed = sampleBytes / elapsedSeconds;
+                smoothedSpeed = smoothedSpeed === 0
+                  ? finalSpeed
+                  : smoothedSpeed * 0.68 + finalSpeed * 0.32;
+              }
+              publish();
+              controller.close();
+              return;
+            }
+
+            downloaded += value.byteLength;
+            sampleBytes += value.byteLength;
+            const now = performance.now();
+            const elapsedSeconds = (now - previousSampleTime) / 1000;
+            if (elapsedSeconds >= 0.2) {
+              const instantSpeed = sampleBytes / elapsedSeconds;
+              smoothedSpeed = smoothedSpeed === 0
+                ? instantSpeed
+                : smoothedSpeed * 0.68 + instantSpeed * 0.32;
+              sampleBytes = 0;
+              previousSampleTime = now;
+            }
+
+            publish();
+            controller.enqueue(value);
+          } catch (error) {
+            controller.error(error);
+          }
+        },
+        cancel(reason) {
+          void reader.cancel(reason);
+        },
+      });
+
+      return new Response(measuredStream, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      });
+    };
+
+    sharedModelDownloadTracker = { originalFetch, trackedFetch, registrations };
+    window.fetch = trackedFetch;
+  }
+
+  const tracker = sharedModelDownloadTracker;
+  for (const { path, asset } of paths) {
+    let registration = tracker.registrations.get(path);
+    if (!registration) {
+      registration = { asset, listeners: new Set() };
+      tracker.registrations.set(path, registration);
+    }
+    registration.listeners.add(listener);
+  }
+
+  return () => {
+    for (const { path } of paths) {
+      const registration = tracker.registrations.get(path);
+      registration?.listeners.delete(listener);
+      if (registration?.listeners.size === 0) tracker.registrations.delete(path);
+    }
+    if (tracker.registrations.size === 0) {
+      if (window.fetch === tracker.trackedFetch) window.fetch = tracker.originalFetch;
+      if (sharedModelDownloadTracker === tracker) sharedModelDownloadTracker = null;
+    }
+  };
+}
+
+
 const MODEL_VIEWER_LOAD_TIMEOUT_MS = 60_000;
 const TEACHER_MODEL_LOAD_TIMEOUT_MS = 180_000;
 
 const RGB_STRIP_STOPS: [number, number, number][] = [
-  [0.48, 0.68, 1.0], // nerdlyy.tech blue
+  [0.48, 0.68, 1.0], // Nerdlyy blue
   [0.12, 0.78, 0.92], // cool cyan
   [0.52, 0.34, 0.94], // restrained violet
-  [1.0, 0.30, 0.17], // nerdlyy.tech coral
+  [1.0, 0.30, 0.17], // Nerdlyy coral
 ];
 
 function sampleRgbStripColour(progress: number): [number, number, number] {
@@ -240,6 +415,7 @@ export function ModelViewer({
   const extraRef = useRef<HTMLElement>(null);
   const [loaderFailed, setLoaderFailed] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<ClassroomDownloadProgress | null>(null);
   const extraSrc = extraModel?.src;
   const initialCameraOrbit = useRef(cameraOrbit);
   const extraOffset = extraModel?.offset;
@@ -252,6 +428,14 @@ export function ModelViewer({
     if (!element || !viewerElement) return;
 
     let cancelled = false;
+    setDownloadProgress(null);
+    const stopTrackingDownloads = subscribeToModelDownloads([
+      { url: src, asset: 'Room' },
+      ...(extraSrc ? [{ url: extraSrc, asset: 'Teacher' as const }] : []),
+    ], (progress) => {
+      if (!cancelled) setDownloadProgress(progress);
+    });
+
     let handleLoad: (() => void) | undefined;
     let handleError: ((event: Event) => void) | undefined;
     let handleCameraChange: (() => void) | undefined;
@@ -284,7 +468,7 @@ export function ModelViewer({
       }
       if (cancelled) return;
 
-      // Reduced-motion users keep the nerdlyy.tech blue strip. Other users get a
+      // Reduced-motion users keep the Nerdlyy blue strip. Other users get a
       // slow four-colour cycle. A timeout updates one emissive material only;
       // it does not run a requestAnimationFrame loop or create point lights.
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -472,6 +656,7 @@ export function ModelViewer({
       // Once the room is visible, a slow or failed Teacher download must never
       // put the student back behind the full-screen classroom loader.
       if (roomModelReady) {
+        setDownloadProgress(null);
         if (!unavailableNotified) {
           unavailableNotified = true;
           onViewerUnavailable?.();
@@ -479,6 +664,7 @@ export function ModelViewer({
         return;
       }
 
+      setDownloadProgress(null);
       setLoaderFailed(true);
       if (!unavailableNotified) {
         unavailableNotified = true;
@@ -571,6 +757,7 @@ export function ModelViewer({
             // Stage two: model-viewer emits another load event when the deferred
             // extra-model is attached and the Teacher GLB is ready.
             teacherModelReady = true;
+            setDownloadProgress(null);
           }
 
           if (classroomColorCorrection) void applyClassroomColorCorrection();
@@ -592,7 +779,7 @@ export function ModelViewer({
           viewerElement.dataset.gpuPressure = detail.reason === 'GPU throttling' ? 'true' : 'false';
           if (performanceProfileRef.current) viewerElement.dataset.performanceTier = performanceProfileRef.current.tier;
           if (process.env.NODE_ENV === 'development' && detail.reason === 'GPU throttling') {
-            console.debug('[nerdlyy.tech 3D] GPU adaptive render scale', {
+            console.debug('[Nerdlyy 3D] GPU adaptive render scale', {
               scale: Number(scale.toFixed(2)),
               pixelWidth: detail.pixelWidth,
               pixelHeight: detail.pixelHeight,
@@ -733,6 +920,7 @@ export function ModelViewer({
         if (modelLoadFallbackTimer !== undefined) window.clearTimeout(modelLoadFallbackTimer);
         if (modelLoadRetryTimer !== undefined) window.clearTimeout(modelLoadRetryTimer);
         if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
+        stopTrackingDownloads();
       };
     }
 
@@ -756,6 +944,7 @@ export function ModelViewer({
       if (modelLoadFallbackTimer !== undefined) window.clearTimeout(modelLoadFallbackTimer);
       if (modelLoadRetryTimer !== undefined) window.clearTimeout(modelLoadRetryTimer);
       if (rgbStripTimer !== undefined) window.clearTimeout(rgbStripTimer);
+      stopTrackingDownloads();
     };
   }, [
     alt,
@@ -862,7 +1051,44 @@ export function ModelViewer({
         />
         {viewer}
         {!modelLoaded && !loaderFailed ? loadingOverlay : null}
-          {loaderFailed && (
+        {downloadProgress ? (
+          <div
+            className={styles.downloadProgress}
+            role="status"
+            aria-live="off"
+            aria-label={`${downloadProgress.asset} download: ${downloadProgress.total
+              ? Math.min(100, Math.round((downloadProgress.downloaded / downloadProgress.total) * 100))
+              : 'percentage unavailable'} percent, ${formatDownloadBytes(downloadProgress.downloaded)} of ${downloadProgress.total
+                ? formatDownloadBytes(downloadProgress.total)
+                : 'unknown total'}, ${formatDownloadSpeed(downloadProgress.bytesPerSecond)}`}
+          >
+            <div className={styles.downloadProgressHeading}>
+              <span>{downloadProgress.asset}</span>
+              <strong>{downloadProgress.total
+                ? `${Math.min(100, Math.round((downloadProgress.downloaded / downloadProgress.total) * 100))}%`
+                : '—%'}</strong>
+            </div>
+            <div className={styles.downloadProgressDetails}>
+              <span>
+                {formatDownloadBytes(downloadProgress.downloaded)} / {downloadProgress.total
+                  ? formatDownloadBytes(downloadProgress.total)
+                  : '—'}
+              </span>
+              <span>{formatDownloadSpeed(downloadProgress.bytesPerSecond)}</span>
+            </div>
+            <div className={styles.downloadProgressTrack} aria-hidden="true">
+              <span
+                className={downloadProgress.total ? undefined : styles.downloadProgressIndeterminate}
+                style={{
+                  width: downloadProgress.total
+                    ? `${Math.min(100, (downloadProgress.downloaded / downloadProgress.total) * 100)}%`
+                    : undefined,
+                }}
+              />
+            </div>
+          </div>
+        ) : null}
+        {loaderFailed && (
           <span className={styles.fallback} role="status">
             The 3D view could not load; showing its preview.
           </span>

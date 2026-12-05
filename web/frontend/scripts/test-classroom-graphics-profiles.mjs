@@ -17,6 +17,7 @@ const {
 
 const roomSource = readFileSync(new URL('../src/features/room/ImmersiveRoom.tsx', import.meta.url), 'utf8');
 const modelViewerSource = readFileSync(new URL('../src/components/3d/ModelViewer.tsx', import.meta.url), 'utf8');
+const modelViewerCss = readFileSync(new URL('../src/components/3d/ModelViewer.module.css', import.meta.url), 'utf8');
 assert.ok(modelViewerSource.includes('MODEL_VIEWER_LOAD_TIMEOUT_MS'), '3D startup has a finite loading watchdog');
 assert.ok(modelViewerSource.includes('60_000'), 'The room model has a bounded startup watchdog');
 assert.ok(modelViewerSource.includes('180_000'), 'Teacher downloads have a separate bounded background watchdog');
@@ -40,6 +41,29 @@ assert.ok(
     && modelViewerSource.includes('material.setEmissiveFactor([0, 0, 0])'),
   'The teaching board uses matte, non-emissive material settings',
 );
+assert.ok(modelViewerSource.includes('window.fetch = trackedFetch'), 'Classroom model fetches are measured from the actual response stream');
+assert.ok(modelViewerSource.includes("response.headers.get('content-length')"), 'The progress meter uses the server-reported asset size');
+assert.ok(modelViewerSource.includes('response.body.getReader()') && modelViewerSource.includes('controller.enqueue(value)'),
+  'Download monitoring forwards every original response chunk without buffering the complete GLB');
+assert.ok(modelViewerSource.includes('bytesPerSecond') && modelViewerSource.includes('performance.now()'),
+  'Download speed is calculated from received bytes and elapsed time');
+assert.ok(modelViewerSource.includes('formatDownloadBytes(downloadProgress.downloaded)')
+  && modelViewerSource.includes('formatDownloadSpeed(downloadProgress.bytesPerSecond)'),
+  'The meter shows downloaded bytes, total bytes, and live transfer speed');
+assert.ok(modelViewerSource.includes('if (window.fetch === tracker.trackedFetch) window.fetch = tracker.originalFetch'),
+  'The shared fetch wrapper is restored after its last progress subscriber unmounts');
+assert.ok(modelViewerSource.includes('content-encoding')
+  && modelViewerSource.includes("contentEncoding === 'identity'"),
+  'Compressed responses do not claim a false percentage from their encoded Content-Length');
+assert.ok(modelViewerSource.includes('elapsedSeconds >= 0.2')
+  && modelViewerSource.includes('smoothedSpeed * 0.68')
+  && modelViewerSource.includes('if (sampleBytes > 0)'),
+  'Download speed uses sampled, smoothed measurements and a final sample for fast transfers');
+assert.ok(modelViewerSource.includes('className={styles.downloadProgress}'),
+  'The download meter is rendered with the model viewer');
+assert.ok(modelViewerCss.includes('.downloadProgress{') && /\.downloadProgress\{[^}]*right:[^;}]+/.test(modelViewerCss)
+  && /\.downloadProgress\{[^}]*bottom:[^;}]+/.test(modelViewerCss),
+  'The progress meter is anchored to the bottom-right corner');
 assert.ok(!modelViewerSource.includes('rel="preload" as="fetch"'), 'Do not add an unused duplicate preload for the large room model');
 assert.ok(!roomSource.includes('data-scene-fallback'), 'A failed 3D scene must not cover or replace the original teaching board with a floating fallback card');
 assert.match(roomSource, /const roomModelSource = studioAssets\.roomModel;/);
@@ -141,7 +165,7 @@ assert.equal(constrainedNetwork.networkConstrained, true);
 assert.equal(constrainedNetwork.useHdrEnvironment, true, 'Network hint must not silently downgrade GPU graphics');
 
 console.log(JSON.stringify({
-  tests: 38,
+  tests: 49,
   passed: true,
   sameRoomPolicy: 'no GLB/geometry source selection exists in profile table',
   profiles: profiles.map((p) => ({
