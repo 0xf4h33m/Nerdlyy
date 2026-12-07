@@ -165,16 +165,17 @@ node "$project_root/ai-system/shared/scripts/sync-contracts.mjs"
 for package in "${local_packages[@]}"; do
   package_dir="$project_root/ai-system/$package"
   [[ -s "$package_dir/package.json" ]] || fail "Missing package manifest: $package_dir/package.json"
-  [[ -s "$package_dir/package-lock.json" ]] || fail "Missing lockfile for @nerdlyy/$package; refusing a non-reproducible install."
-  node - "$package_dir/package.json" <<'NODE'
+  package_name="$(node - "$package_dir/package.json" <<'NODE'
 const fs = require('node:fs');
-const path = require('node:path');
 const pkg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const expectedName = `@nerdlyy/${path.basename(path.dirname(process.argv[2]))}`;
-if (typeof pkg.scripts?.build !== 'string' || pkg.name !== expectedName) {
-  throw new Error(`Expected a buildable ${expectedName} package: ${process.argv[2]}`);
+if (typeof pkg.name !== 'string' || !pkg.name.startsWith('@nerdlyy/') ||
+    pkg.name.length === '@nerdlyy/'.length || typeof pkg.scripts?.build !== 'string') {
+  throw new Error(`Expected a buildable first-party @nerdlyy/* package: ${process.argv[2]}`);
 }
+process.stdout.write(pkg.name);
 NODE
+)" || fail "Invalid first-party package manifest: $package_dir/package.json"
+  [[ -s "$package_dir/package-lock.json" ]] || fail "Missing lockfile for $package_name; refusing a non-reproducible install."
 
   # Reuse this package's node_modules only while its manifest, lockfile and
   # runtime/toolchain fingerprint remain identical. npm ci runs only when
@@ -197,28 +198,30 @@ NODE
 )"
   install_marker="$package_dir/node_modules/.nerdlyy-deploy-install-fingerprint"
   if [[ ! -x "$package_dir/node_modules/.bin/tsc" || "$(cat "$install_marker" 2>/dev/null || true)" != "$install_fingerprint" ]]; then
-    log "Installing @nerdlyy/$package dependencies from its lockfile (cache-aware)."
-    timed "@nerdlyy/$package dependency installation" npm ci --prefix "$package_dir" --include=dev --prefer-offline --no-audit --no-fund
+    log "Installing $package_name dependencies from its lockfile (cache-aware)."
+    timed "$package_name dependency installation" npm ci --prefix "$package_dir" --include=dev --prefer-offline --no-audit --no-fund
     mkdir -p "$package_dir/node_modules"
     printf '%s\n' "$install_fingerprint" > "$install_marker"
   else
-    log "Reusing @nerdlyy/$package dependencies; manifest, lockfile and toolchain are unchanged."
+    log "Reusing $package_name dependencies; manifest, lockfile and toolchain are unchanged."
   fi
 
   # Deliberately do not consult a previous build fingerprint or dist files.
   # Every package build runs on every production deployment; its build script
   # cleans dist first and compiles the current TypeScript/source tree.
-  log "Rebuilding @nerdlyy/$package from current source (no compiled-artifact reuse)."
-  timed "@nerdlyy/$package fresh source build" npm run --prefix "$package_dir" build
+  log "Rebuilding $package_name from current source (no compiled-artifact reuse)."
+  timed "$package_name fresh source build" npm run --prefix "$package_dir" build
 
   # Validate every concrete package export, not merely the root entry point.
   # This catches missing browser/server/Three.js subpath outputs before Vercel
   # bundles a frontend against stale or incomplete package artifacts.
-  node - "$package_dir" <<'NODE'
+  node - "$package_dir" "$package_name" <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
 const root = process.argv[2];
+const expectedName = process.argv[3];
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+if (pkg.name !== expectedName) throw new Error(`Package manifest changed during build: expected ${expectedName}, found ${pkg.name}`);
 const targets = new Set();
 function collect(value) {
   if (typeof value === 'string') {
