@@ -461,6 +461,12 @@ export function ModelViewer({
   const cameraSettingsRef = useRef({ cameraControls, touchAction, interpolationDecay, keepCameraSharp, orbitSensitivity, zoomSensitivity, panSensitivity });
   const onCameraChangeRef = useRef(onCameraChange);
   useEffect(() => { onCameraChangeRef.current = onCameraChange; }, [onCameraChange]);
+  const onViewerReadyRef = useRef(onViewerReady);
+  const onRoomReadyRef = useRef(onRoomReady);
+  const onViewerUnavailableRef = useRef(onViewerUnavailable);
+  useEffect(() => { onViewerReadyRef.current = onViewerReady; }, [onViewerReady]);
+  useEffect(() => { onRoomReadyRef.current = onRoomReady; }, [onRoomReady]);
+  useEffect(() => { onViewerUnavailableRef.current = onViewerUnavailable; }, [onViewerUnavailable]);
   const hidePrimaryModelRef = useRef(hidePrimaryModel);
   useEffect(() => { hidePrimaryModelRef.current = hidePrimaryModel; }, [hidePrimaryModel]);
   const [loaderFailed, setLoaderFailed] = useState(false);
@@ -731,7 +737,7 @@ export function ModelViewer({
         setDownloadProgress(null);
         if (!unavailableNotified) {
           unavailableNotified = true;
-          onViewerUnavailable?.();
+          onViewerUnavailableRef.current?.();
         }
         return;
       }
@@ -740,7 +746,7 @@ export function ModelViewer({
       setLoaderFailed(true);
       if (!unavailableNotified) {
         unavailableNotified = true;
-        onViewerUnavailable?.();
+        onViewerUnavailableRef.current?.();
       }
     };
 
@@ -759,7 +765,7 @@ export function ModelViewer({
       }
       setLoaderFailed(false);
       setModelLoaded(true);
-      onViewerReady?.(viewerElement);
+      onViewerReadyRef.current?.(viewerElement);
     };
 
     const loadViewer = async () => {
@@ -822,7 +828,7 @@ export function ModelViewer({
             roomModelReady = true;
             setLoaderFailed(false);
             setModelLoaded(true);
-            onRoomReady?.();
+            onRoomReadyRef.current?.();
             if (modelLoadFallbackTimer !== undefined) {
               window.clearTimeout(modelLoadFallbackTimer);
               modelLoadFallbackTimer = undefined;
@@ -908,7 +914,7 @@ export function ModelViewer({
             setLoaderFailed(true);
             if (!unavailableNotified) {
               unavailableNotified = true;
-              onViewerUnavailable?.();
+              onViewerUnavailableRef.current?.();
             }
             return;
           }
@@ -1051,9 +1057,6 @@ export function ModelViewer({
     staticLighting,
     classroomColorCorrection,
     loading,
-    onViewerReady,
-    onRoomReady,
-    onViewerUnavailable,
     poster,
     rgbStrip,
     src,
@@ -1078,10 +1081,8 @@ export function ModelViewer({
     if (!viewerElement || !modelViewerModule) return;
 
     if (!performanceProfile) return;
-    // Keep the renderer at full pixel density for the entire classroom session.
-    // model-viewer otherwise steps down to 79%, 62%, etc. under GPU pressure,
-    // which makes the room look blurred after the learner rotates the camera.
-    // The opt-out keeps adaptive scaling available for slower devices.
+    // Use the selected quality tier's adaptive render floor by default. Pinning
+    // full resolution is an explicit override for devices with enough GPU headroom.
     const minimumRenderScale = keepCameraSharp ? 1 : performanceProfile.minimumRenderScale;
     modelViewerModule.ModelViewerElement.minimumRenderScale = minimumRenderScale;
     viewerElement.dataset.cameraResolution = keepCameraSharp ? 'full' : 'adaptive';

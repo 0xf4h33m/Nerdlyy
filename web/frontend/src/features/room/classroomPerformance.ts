@@ -115,7 +115,7 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     faceAnimationRoles: ALL_FACE_ROLES,
     ambientIdleAnimation: true,
     boardRevealGraphemesPerSecond: 215,
-    boardPublishIntervalMs: 32,
+    boardPublishIntervalMs: 36,
     boardLayoutIntervalMs: 210,
   },
   balanced: {
@@ -129,8 +129,8 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     faceAnimationRoles: ALL_FACE_ROLES,
     ambientIdleAnimation: true,
     boardRevealGraphemesPerSecond: 195,
-    boardPublishIntervalMs: 40,
-    boardLayoutIntervalMs: 250,
+    boardPublishIntervalMs: 44,
+    boardLayoutIntervalMs: 260,
   },
   efficient: {
     name: 'Efficient',
@@ -143,8 +143,8 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     faceAnimationRoles: ALL_FACE_ROLES,
     ambientIdleAnimation: true,
     boardRevealGraphemesPerSecond: 170,
-    boardPublishIntervalMs: 50,
-    boardLayoutIntervalMs: 320,
+    boardPublishIntervalMs: 56,
+    boardLayoutIntervalMs: 360,
   },
   minimal: {
     name: 'Minimal',
@@ -157,8 +157,8 @@ export const CLASSROOM_GRAPHICS_PRESETS: Record<ClassroomQualityTier, ClassroomG
     faceAnimationRoles: ALL_FACE_ROLES,
     ambientIdleAnimation: true,
     boardRevealGraphemesPerSecond: 145,
-    boardPublishIntervalMs: 66,
-    boardLayoutIntervalMs: 420,
+    boardPublishIntervalMs: 72,
+    boardLayoutIntervalMs: 480,
   },
 };
 

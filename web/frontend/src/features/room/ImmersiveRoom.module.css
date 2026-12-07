@@ -2652,8 +2652,11 @@
   font-size: 0.72rem;
 }
 
-.classroomSettingsButton{margin-left:.05rem}
+.classroomSettingsButton{margin-left:.05rem;font:inherit;cursor:pointer}
 .classroomSettingsButton:hover{color:#fff}
+.classroomSettingsOverlay{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--surface-page,#f5f7fb);overscroll-behavior:contain;isolation:isolate}
+:global(html[data-theme='dark']) .classroomSettingsOverlay{background:#0b1421}
+.classroomSettingsOverlay :global(main){min-height:100svh}
 
 
 /* Quiet, topic-aware links below Teacher's composer. */

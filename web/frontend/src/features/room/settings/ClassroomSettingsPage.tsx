@@ -32,7 +32,7 @@ import styles from './ClassroomSettingsPage.module.css';
 const TIER_ORDER: ClassroomQualityTier[] = ['cinematic', 'high', 'balanced', 'efficient', 'minimal'];
 const QUALITY = TIER_ORDER.map((id) => ({ id, ...CLASSROOM_GRAPHICS_PRESETS[id] }));
 
-export function ClassroomSettingsPage() {
+export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?: boolean; onClose?: () => void } = {}) {
   const quality = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
   const room = useSyncExternalStore(subscribeUserPreferences, getClassroomRoomPreference, () => 'classic' as const);
   const activeSessionQuality = useSyncExternalStore(subscribeUserPreferences, getClassroomActiveQualityTier, () => null);
@@ -40,7 +40,7 @@ export function ClassroomSettingsPage() {
   const boardReveal = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardRevealPreference, () => true);
   const camera = useSyncExternalStore(subscribeUserPreferences, getRoomDefaultPovPreference, () => 'front' as const);
   const boardTheme = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardThemePreference, () => 'midnight' as ClassroomBoardTheme);
-  const sharpCamera = useSyncExternalStore(subscribeUserPreferences, getClassroomSharpCameraPreference, () => true);
+  const sharpCamera = useSyncExternalStore(subscribeUserPreferences, getClassroomSharpCameraPreference, () => false);
   const cameraSmoothness = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSmoothnessPreference, () => 150);
   const cameraSensitivity = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSensitivityPreference, () => 0.82);
   const [saved, setSaved] = useState('');
@@ -68,7 +68,7 @@ export function ClassroomSettingsPage() {
     setClassroomReducedMotionPreference(false);
     setClassroomBoardRevealPreference(true);
     setClassroomBoardThemePreference('midnight');
-    setClassroomSharpCameraPreference(true);
+    setClassroomSharpCameraPreference(false);
     setClassroomCameraSmoothnessPreference(150);
     setClassroomCameraSensitivityPreference(0.82);
     saveUserPreference('nerdlyy-room-default-pov', 'front');
@@ -78,11 +78,17 @@ export function ClassroomSettingsPage() {
   return (
     <main className={styles.page}>
       <div className={styles.shell}>
-        <Link href="/classroom" className={styles.back}><ArrowLeft size={16} /> Back to classroom</Link>
+        {embedded ? (
+          <button type="button" className={`${styles.back} ${styles.backAction}`} onClick={onClose}>
+            <ArrowLeft size={16} /> Back to classroom
+          </button>
+        ) : (
+          <Link href="/classroom" className={styles.back}><ArrowLeft size={16} /> Back to classroom</Link>
+        )}
         <header className={styles.header}>
           <span className={styles.kicker}><MonitorCog size={15} /> CLASSROOM CONFIGURATION</span>
           <h1>Make the room yours.</h1>
-          <p>Choose either Nerdlyy classroom environment and tune its rendering and camera. Changes save to this device and apply live to any open classroom tab. Open this page beside your lesson to keep the current room running while you change profiles.</p>
+          <p>Choose either Nerdlyy classroom environment and tune its rendering, camera and board. Changes save to this device and apply live to the classroom without restarting your lesson.</p>
         </header>
 
         <section className={styles.section} aria-labelledby="room-title">
@@ -164,7 +170,7 @@ export function ClassroomSettingsPage() {
             </span>
           </label>
           <button type="button" role="switch" aria-checked={sharpCamera} className={styles.switchRow} onClick={() => { const next = !sharpCamera; setSaved(setClassroomSharpCameraPreference(next) ? (next ? 'Full-resolution classroom enabled.' : 'Adaptive classroom resolution enabled.') : 'Browser storage is unavailable; this choice may not persist.'); }}>
-            <span><strong>Keep the classroom sharp</strong><small>Hold full resolution for the entire classroom session so the room stays crisp after rotation. Disable on slower GPUs to allow adaptive resolution.</small></span>
+            <span><strong>Pin full-resolution rendering</strong><small>Force the 3D room to stay at full pixel resolution. This can look sharper, but increases GPU load and may cause lag on integrated graphics. Adaptive resolution is recommended for most devices.</small></span>
             <span className={`${styles.switch} ${sharpCamera ? styles.switchOn : ''}`}><i /></span>
           </button>
         </section>

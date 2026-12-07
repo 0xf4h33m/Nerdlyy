@@ -129,6 +129,9 @@ function validateTeacher(binary, expected) {
   const gltf = readGlbJson(binary, 'Optimized Teacher GLB');
   const names = (gltf.animations ?? []).map((animation, index) => String(animation.name ?? 'unnamed-' + index)).sort();
   const required = gltf.extensionsRequired ?? [];
+  if ((gltf.scenes ?? []).length !== 1 || gltf.scene !== 0) {
+    throw new Error('Teacher runtime must contain only the normalized default rig scene.');
+  }
   if (names.length !== expected.animationNames.length || names.some((name, index) => name !== expected.animationNames[index])) {
     throw new Error('Teacher animation library changed during texture optimization.');
   }

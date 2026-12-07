@@ -81,9 +81,9 @@ export function setClassroomBoardThemePreference(value: ClassroomBoardTheme): bo
 }
 
 export function getClassroomSharpCameraPreference(): boolean {
-  // Crisp camera motion is the default; users on slower GPUs can opt back into
-  // adaptive downscaling while rotating to trade clarity for frame rate.
-  return read('nerdlyy-classroom-sharp-camera') !== 'false';
+  // Adaptive render scale is the default so integrated GPUs are not forced to
+  // render the full-resolution 3D scene every frame. Full resolution is opt-in.
+  return read('nerdlyy-classroom-sharp-camera') === 'true';
 }
 
 export function setClassroomSharpCameraPreference(value: boolean): boolean {

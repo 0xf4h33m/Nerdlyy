@@ -9,17 +9,25 @@ import type { ClassroomBoardTheme } from './classroomPreferences';
 import { getMathRaster, latexToPlainText } from './mathRenderer';
 import { resolveBoardVisualAsset } from './boardVisualAssets';
 
-// Everything is authored in a stable 1600x900 space (the board is 16:9). The bitmap that goes
-// to the GPU is TEXTURE_SCALE times larger, so text stays crisp when the camera zooms in.
+// All lesson layout is authored in a stable 1600x900 space (the board is 16:9).
+// The uploaded texture scales with the active graphics tier so integrated GPUs do
+// not upload a 2048x1152 canvas at full rate while the 3D scene is also rendering.
 const WIDTH = 1600;
 const HEIGHT = 900;
-const TEXTURE_SCALE = 1.28;
-const TEXTURE_WIDTH = Math.round(WIDTH * TEXTURE_SCALE);
-const TEXTURE_HEIGHT = Math.round(HEIGHT * TEXTURE_SCALE);
+const MAX_TEXTURE_SCALE = 1.28;
+const MAX_TEXTURE_WIDTH = Math.round(WIDTH * MAX_TEXTURE_SCALE);
+const MAX_TEXTURE_HEIGHT = Math.round(HEIGHT * MAX_TEXTURE_SCALE);
+const BOARD_TEXTURE_SCALES: Record<ClassroomPerformanceProfile['tier'], number> = {
+  cinematic: 1.28,
+  high: 1.12,
+  balanced: 0.96,
+  efficient: 0.78,
+  minimal: 0.66,
+};
 
 // The lesson is part of the board, so its size is fixed relative to the board; the camera
 // scales and tilts both together.
-const BOARD_FONT_SCALE = 0.9;
+const BOARD_FONT_SCALE = 1;
 
 // The lesson is painted straight onto the enlarged classroom board: the room GLB's flat
 // 8.208 m x 4.617 m (16:9) screen mesh, which has a material of its own. As a texture on that mesh it is mapped
@@ -167,11 +175,9 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
         : publishInterval;
       const revealIsActive = wasRevealing || hasRecentVisuals || current.busy;
 
-      // The GPU board texture is only published every 32 ms. Avoid repainting the same
-      // 2048x1152 source canvas on the intervening browser frames: the physical board
-      // cannot display those discarded intermediate paints anyway. This preserves the
-      // existing texture resolution and visible refresh cadence while reducing main-thread
-      // canvas work by roughly half during streamed text and visual reveals.
+      // Publish at the active graphics tier's cadence. Avoid repainting or laying out
+      // the same board between texture uploads: those discarded intermediate frames are
+      // invisible to the learner and waste main-thread time during streamed explanations.
       if (revealIsActive && now - lastPublish < activePublishInterval) {
         animationFrame = requestAnimationFrame(draw);
         return;
@@ -179,9 +185,16 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
 
       const boardFrameStartedAt = performance.now();
 
-      // Re-applied every rendered frame: resetting a canvas (context loss, resize) clears
-      // its transform, and the board must never silently fall back to drawing at the wrong scale.
-      context.setTransform(TEXTURE_SCALE, 0, 0, TEXTURE_SCALE, 0, 0);
+      const textureScale = BOARD_TEXTURE_SCALES[current.performanceProfile.tier];
+      const textureWidth = Math.round(WIDTH * textureScale);
+      const textureHeight = Math.round(HEIGHT * textureScale);
+      if (element.width !== textureWidth || element.height !== textureHeight) {
+        // Resizing resets the bitmap/context transform; set the selected tier's
+        // dimensions first, then restore the stable 1600x900 drawing coordinate space.
+        element.width = textureWidth;
+        element.height = textureHeight;
+      }
+      context.setTransform(textureScale, 0, 0, textureScale, 0, 0);
 
       if (current.text !== previousText) {
         const isAppendedStreamChunk = current.text.startsWith(previousText);
@@ -295,8 +308,8 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
 
       const visualsFading = loadedVisuals.current.some((visual) => now - visual.readyAt < 700);
       const animating = current.busy || isRevealing || visualsFading;
-      // Uploading a texture is the expensive part, so copy to the board at ~30fps while the
-      // writing animates, and always on the final frame so the settled text is exact.
+      // Uploading a texture is the expensive part, so respect the active profile's
+      // refresh cadence while writing and always publish the final settled frame.
       if (!animating || now - lastPublish >= activePublishInterval) {
         publishFrame.current();
         lastPublish = now;
@@ -361,10 +374,16 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
 
     const publish = () => {
       if (!texture || !target || !targetContext) return;
+      if (target.width !== source.width || target.height !== source.height) {
+        target.width = source.width;
+        target.height = source.height;
+        targetContext = target.getContext('2d', { alpha: false });
+        if (!targetContext) return;
+      }
       // The baked board mesh has horizontally reversed U coordinates. Mirror
       // the destination canvas once so words read left-to-right on the screen;
       // do not invert the vertical axis, which turns glyphs upside down.
-      targetContext.setTransform(-1, 0, 0, 1, TEXTURE_WIDTH, 0);
+      targetContext.setTransform(-1, 0, 0, 1, source.width, 0);
       targetContext.drawImage(source, 0, 0);
       texture.source.update();
     };
@@ -442,8 +461,8 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
         return;
       }
 
-      element.width = TEXTURE_WIDTH;
-      element.height = TEXTURE_HEIGHT;
+      element.width = source.width;
+      element.height = source.height;
       const elementContext = element.getContext('2d', { alpha: false });
       if (!elementContext) {
         retryOrFail('A 2D context could not be created for the board texture');
@@ -507,8 +526,8 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     <canvas
       ref={canvas}
       className={styles.boardSource}
-      width={TEXTURE_WIDTH}
-      height={TEXTURE_HEIGHT}
+      width={MAX_TEXTURE_WIDTH}
+      height={MAX_TEXTURE_HEIGHT}
       aria-hidden="true"
     />
   );

@@ -77,10 +77,27 @@ function applyStaticTeacherLighting(binary) {
   return output;
 }
 
-function repairStaticSkinBinding(binary) {
+function prepareTeacherSource(binary) {
   const source = Buffer.from(binary);
   const gltf = parseGlbJson(source, 'V2 source');
   let repaired = 0;
+  let removedInactiveScenes = 0;
+  const scenes = gltf.scenes ?? [];
+  const activeSceneIndex = Number.isInteger(gltf.scene) ? gltf.scene : 0;
+  const activeScene = scenes[activeSceneIndex];
+  if (!activeScene) {
+    throw new Error('Teacher GLB has no valid default scene at index ' + activeSceneIndex + '.');
+  }
+  if (scenes.length !== 1 || activeSceneIndex !== 0) {
+    // Three.js GLTFLoader reduces one shared association Map after loading each
+    // scene. Keeping Blender's one-node EEVEE preview alongside the real rig
+    // makes the preview scene overwrite the 132-node rig's primitive mappings.
+    // The runtime only uses the glTF-designated default scene, so publish that
+    // scene alone and normalize its index without touching its nodes or meshes.
+    removedInactiveScenes = scenes.length - 1;
+    gltf.scenes = [activeScene];
+    gltf.scene = 0;
+  }
   for (const node of gltf.nodes ?? []) {
     if (!Number.isInteger(node.skin) || !Number.isInteger(node.mesh)) continue;
     const primitives = gltf.meshes?.[node.mesh]?.primitives ?? [];
@@ -96,7 +113,7 @@ function repairStaticSkinBinding(binary) {
     }
   }
   if (repaired > 1) throw new Error('Unexpected number of static skin bindings: ' + repaired);
-  if (!repaired) return { binary: source, repaired: 0 };
+  if (!repaired && removedInactiveScenes === 0) return { binary: source, repaired: 0, removedInactiveScenes: 0 };
 
   const jsonLength = source.readUInt32LE(12);
   const jsonType = source.readUInt32LE(16);
@@ -113,7 +130,7 @@ function repairStaticSkinBinding(binary) {
   result.writeUInt32LE(jsonType, 16);
   padded.copy(result, 20);
   tail.copy(result, 20 + padded.length);
-  return { binary: result, repaired };
+  return { binary: result, repaired, removedInactiveScenes };
 }
 
 function hashAccessor(accessor) {
@@ -295,7 +312,7 @@ await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
 
 const sourceBytes = await readFile(inputPath);
-const { binary: repairedBytes, repaired } = repairStaticSkinBinding(sourceBytes);
+const { binary: repairedBytes, repaired, removedInactiveScenes } = prepareTeacherSource(sourceBytes);
 const io = new NodeIO()
   .registerExtensions([
     EXTMeshoptCompression,
@@ -375,6 +392,8 @@ const after = {
   textureManifest: textureManifest(verifiedDocument),
   extensionUsed: parseGlbJson(outputBytes, 'Compressed V2 output').extensionsUsed ?? [],
   extensionRequired: parseGlbJson(outputBytes, 'Compressed V2 output').extensionsRequired ?? [],
+  sceneCount: parseGlbJson(outputBytes, 'Compressed V2 output').scenes?.length ?? 0,
+  defaultScene: parseGlbJson(outputBytes, 'Compressed V2 output').scene ?? 0,
 };
 
 assert(JSON.stringify(bakedAnimationNames) === JSON.stringify(after.animationNames), 'Animation names changed during V2 build.');
@@ -386,6 +405,7 @@ assert(animationFidelity.maxTranslationError <= 0.0005, 'Translation precision e
 assert(animationFidelity.maxScaleError <= 0.0002, 'Scale precision exceeds the V2 web tolerance.');
 assert(animationFidelity.maxMorphWeightError <= 0.00001, 'Facial morph-weight precision exceeds the V2 web tolerance.');
 assert(animationFidelity.maxRotationAngleDeg <= 1.0, 'Rotation precision exceeds the V2 web tolerance.');
+assert(after.sceneCount === 1 && after.defaultScene === 0, 'Runtime Teacher must contain only its normalized default rig scene.');
 assert(after.meshCount === before.meshCount, 'Mesh count changed during V2 build.');
 assert(after.primitiveCount === before.primitiveCount, 'Primitive/draw-call structure changed during V2 build.');
 assert(after.triangles === before.triangles, 'Triangle count changed; geometry was altered.');
@@ -423,6 +443,8 @@ const report = {
   outputBytes: outputBytes.byteLength,
   sizeReductionPercent: Number(((1 - outputBytes.byteLength / sourceBytes.byteLength) * 100).toFixed(2)),
   staticUnweightedSkinBindingsRepaired: repaired,
+  inactivePreviewScenesRemoved: removedInactiveScenes,
+  defaultSceneRetained: after.sceneCount === 1,
   exactDuplicateAnimationsAtInput: before.animationSignatures.length - new Set(before.animationSignatures).size,
   constantTRSChannelsRemoved: constantChannelsRemoved,
   animations: after.animationNames.length,

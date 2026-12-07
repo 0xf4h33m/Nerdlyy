@@ -1,0 +1,63 @@
+diff --git a/web/frontend/src/features/room/ImmersiveRoom.tsx b/web/frontend/src/features/room/ImmersiveRoom.tsx
+index 596c9dc..8e22d8b 100644
+--- a/web/frontend/src/features/room/ImmersiveRoom.tsx
++++ b/web/frontend/src/features/room/ImmersiveRoom.tsx
+@@ -1,6 +1,6 @@
+ 'use client';
+
+-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type FormEvent, type KeyboardEvent, type PointerEvent, type WheelEvent, type CSSProperties } from 'react';
++import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type WheelEvent, type CSSProperties } from 'react';
+ import Link from 'next/link';
+ import { usePathname } from 'next/navigation';
+ import {
+@@ -794,6 +794,27 @@ export function ImmersiveRoom() {
+     setBoardPage(Math.min(Math.max(0, nextPage), boardPageCount - 1));
+   };
+
++  // Arrow-key board paging for Q&A: the presenter turns pages without hunting
++  // for the on-screen pager. Typing surfaces keep their caret behavior, modifier
++  // chords are left for browser shortcuts, and single-page boards are a no-op.
++  useEffect(() => {
++    if (boardPageCount < 2) return;
++    // The bare KeyboardEvent is the DOM event: React's type is imported as
++    // ReactKeyboardEvent so the listener keeps the browser's event shape.
++    const handleBoardPageKey = (event: KeyboardEvent) => {
++      if (event.ctrlKey || event.metaKey || event.altKey) return;
++      const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
++      if (!direction) return;
++      const target = event.target;
++      if (target instanceof HTMLElement
++        && (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
++      event.preventDefault();
++      setBoardPage((current) => Math.min(Math.max(0, current + direction), boardPageCount - 1));
++    };
++    window.addEventListener('keydown', handleBoardPageKey);
++    return () => window.removeEventListener('keydown', handleBoardPageKey);
++  }, [boardPageCount]);
++
+   const resizeComposer = () => {
+     const el = textareaRef.current;
+     if (!el) return;
+@@ -1154,7 +1175,7 @@ export function ImmersiveRoom() {
+     void askTeacher(message);
+   };
+
+-  const handleComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
++  const handleComposerKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+       event.preventDefault();
+       event.currentTarget.form?.requestSubmit();
+@@ -1428,12 +1449,12 @@ export function ImmersiveRoom() {
+
+       {boardPageCount > 1 ? (
+         <div className={styles.boardPager} role="group" aria-label="Classroom board pages">
+-          <IconButton label="Previous board page" tooltip="Previous page" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
++          <IconButton label="Previous board page" tooltip="Previous page (←)" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
+           <span className={styles.boardPageLabel} aria-live="polite">
+             Board <strong>{boardPage + 1}</strong> / {boardPageCount}
+             {busy ? <small>Writing</small> : null}
+           </span>
+-          <IconButton label="Next board page" tooltip="Next page" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
++          <IconButton label="Next board page" tooltip="Next page (→)" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
+         </div>
+       ) : null}

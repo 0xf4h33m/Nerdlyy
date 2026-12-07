@@ -23,6 +23,9 @@ const boardSource = readFileSync(new URL('../src/features/room/TeachingBoardCanv
 const classroomSettingsSource = readFileSync(new URL('../src/features/room/settings/ClassroomSettingsPage.tsx', import.meta.url), 'utf8');
 const preferenceSource = readFileSync(new URL('../src/lib/userPreferences.ts', import.meta.url), 'utf8');
 const classroomPreferenceSource = readFileSync(new URL('../src/features/room/classroomPreferences.ts', import.meta.url), 'utf8');
+const teacherAnimationSource = readFileSync(new URL('../src/features/room/teacherAnimationController.ts', import.meta.url), 'utf8');
+const teacherBuildSource = readFileSync(new URL('../scripts/prepare-teacher-v2-web.mjs', import.meta.url), 'utf8');
+const liveVoiceSource = readFileSync(new URL('../src/features/classroom/voice/ClassroomLiveVoice.ts', import.meta.url), 'utf8');
 const futureRoomEntry = readFileSync(new URL('../public/rooms/future-learning-studio/index.html', import.meta.url), 'utf8');
 const futureRoomRuntime = readFileSync(new URL('../public/rooms/future-learning-studio/app.js', import.meta.url), 'utf8');
 assert.ok(modelViewerSource.includes('MODEL_VIEWER_LOAD_TIMEOUT_MS'), '3D startup has a finite loading watchdog');
@@ -40,7 +43,7 @@ assert.ok(
 );
 assert.ok(
   modelViewerSource.includes('if (roomModelReady) {')
-    && modelViewerSource.includes('onViewerUnavailable?.();'),
+    && modelViewerSource.includes('onViewerUnavailableRef.current?.();'),
   'A failed or slow Teacher download does not hide the already-rendered room',
 );
 assert.ok(
@@ -72,9 +75,30 @@ assert.ok(modelViewerSource.includes('elapsedSeconds >= 0.2')
   'Download speed uses sampled, smoothed measurements and a final sample for fast transfers');
 assert.ok(modelViewerSource.includes('className={styles.downloadProgress}'),
   'The download meter is rendered with the model viewer');
-assert.ok(modelViewerSource.includes('onRoomReady?: () => void') && modelViewerSource.includes('onRoomReady?.()'),
+assert.ok(modelViewerSource.includes('onRoomReady?: () => void') && modelViewerSource.includes('onRoomReadyRef.current?.()'),
   'The room-ready callback fires as soon as the room GLB is visible, before Teacher finishes');
 assert.match(roomSource, /cameraControls(?:\s|$)/, 'Native drag and scroll camera controls are enabled');
+assert.ok(!roomSource.includes('target="_blank"')
+  && roomSource.includes('classroomSettingsOverlay')
+  && roomSource.includes('<ClassroomSettingsPage embedded'),
+  'Classroom settings open as an in-place overlay without unmounting the live Teacher/board session');
+assert.ok(classroomPreferenceSource.includes("read('nerdlyy-classroom-sharp-camera') === 'true'")
+  && roomSource.includes('getClassroomSharpCameraPreference, () => false'),
+  'Adaptive render scale is the default and full-resolution rendering is an explicit opt-in');
+assert.ok(liveVoiceSource.includes('if (this.#state === state) return')
+  && liveVoiceSource.includes('createScriptProcessor(1024, 1, 1)'),
+  'Repeated live-voice packets do not retrigger the same Teacher state and audio callbacks are less frequent');
+assert.ok(roomSource.includes('speakingMotionStarted')
+  && roomSource.includes('if (!speakingMotionStarted)'),
+  'Browser speech chunks do not restart Teacher speaking gestures at every sentence boundary');
+assert.ok(modelViewerSource.includes('onViewerReadyRef.current')
+  && modelViewerSource.includes('onRoomReadyRef.current')
+  && !/\n\s*onViewerReady,\n\s*onRoomReady,\n\s*onViewerUnavailable,/.test(modelViewerSource),
+  'Callback identity changes do not tear down and reload both 3D models during a room switch');
+assert.ok(teacherAnimationSource.includes('currentBody && candidates.body.includes(currentBody.name)')
+  && teacherAnimationSource.includes('faceStillMatches')
+  && teacherAnimationSource.includes('Never leave the previous role\'s expression running'),
+  'Teacher role changes are idempotent and do not leave a stale face expression after a gesture');
 assert.match(roomSource, /id: 'front',[^\n]+phi: 85, zoom: 100, fov: '55deg'/, 'The Front camera preset opens at a closer, room-filling distance while retaining the Teacher and board');
 assert.ok(roomSource.includes('touchAction="none"') && modelViewerSource.includes('viewerElement.touchAction = settings.touchAction'),
   'The full-screen classroom allows two-axis touch dragging without changing other viewers');
@@ -207,6 +231,33 @@ assert.ok(classroomAssetSizeSource.includes(`room: ${roomAsset.binary.length},`)
   'The generated progress manifest matches the exact room and Teacher GLB byte lengths');
 assert.ok(teacherAsset.binary.length < 8 * 1024 * 1024, 'The full Teacher GLB stays below 8 MB');
 assert.equal(teacherAsset.gltf.animations.length, 197, 'The full Teacher animation library remains intact');
+const referencedTeacherClips = new Set();
+const teacherControllerAst = ts.createSourceFile('teacherAnimationController.ts', teacherAnimationSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const collectTeacherClips = (node) => {
+  if (ts.isStringLiteral(node) && node.text.startsWith('NOVA_') && !node.text.endsWith('_')) referencedTeacherClips.add(node.text);
+  ts.forEachChild(node, collectTeacherClips);
+};
+collectTeacherClips(teacherControllerAst);
+const availableTeacherClips = new Set(teacherAsset.gltf.animations.map((animation) => animation.name));
+assert.ok([...referencedTeacherClips].every((name) => availableTeacherClips.has(name)),
+  'Every named animation used by the Teacher controller exists in the runtime GLB');
+assert.equal(teacherAsset.gltf.scenes.length, 1, 'Only the default Teacher rig scene is shipped; the one-node preview scene is excluded');
+assert.equal(teacherAsset.gltf.scene, 0, 'The active Teacher rig is normalized as the only runtime scene');
+assert.ok(teacherBuildSource.includes('removedInactiveScenes')
+  && teacherBuildSource.includes('gltf.scenes = [activeScene]')
+  && teacherBuildSource.includes('Three.js GLTFLoader reduces one shared association Map'),
+  'The Teacher build removes inactive preview scenes to preserve Three.js mesh associations');
+const teacherSceneNodeIndices = new Set();
+const visitTeacherNode = (nodeIndex) => {
+  if (teacherSceneNodeIndices.has(nodeIndex)) return;
+  teacherSceneNodeIndices.add(nodeIndex);
+  for (const childIndex of teacherAsset.gltf.nodes[nodeIndex]?.children ?? []) visitTeacherNode(childIndex);
+};
+for (const rootNodeIndex of teacherAsset.gltf.scenes[0].nodes) visitTeacherNode(rootNodeIndex);
+const teacherSceneMeshes = new Set([...teacherSceneNodeIndices]
+  .map((nodeIndex) => teacherAsset.gltf.nodes[nodeIndex]?.mesh)
+  .filter((meshIndex) => Number.isInteger(meshIndex)));
+assert.equal(teacherSceneMeshes.size, 71, 'The retained scene includes every Teacher mesh and its associations');
 assert.equal(teacherAsset.gltf.meshes.length, 71, 'Teacher mesh structure is unchanged');
 assert.equal(teacherAsset.gltf.nodes.filter((node) => Number.isInteger(node.skin)).length, 70,
   'Teacher skin bindings are unchanged');
@@ -249,8 +300,12 @@ assert.doesNotMatch(source, /WEBGL_debug_renderer_info|WEBGL_lose_context/,
   'Hardware probing must not use the deprecated debug extension or deliberately destroy a WebGL context');
 assert.ok(source.includes('gl.getParameter(gl.RENDERER)'),
   'Hardware probing must use the standard RENDERER enum');
-assert.deepEqual(profiles.map((p) => p.boardPublishIntervalMs), [32, 32, 40, 50, 66]);
-assert.deepEqual(profiles.map((p) => p.boardLayoutIntervalMs), [180, 210, 250, 320, 420]);
+assert.deepEqual(profiles.map((p) => p.boardPublishIntervalMs), [32, 36, 44, 56, 72]);
+assert.deepEqual(profiles.map((p) => p.boardLayoutIntervalMs), [180, 210, 260, 360, 480]);
+assert.ok(boardSource.includes('BOARD_TEXTURE_SCALES')
+  && boardSource.includes('target.width !== source.width')
+  && boardSource.includes('context.setTransform(textureScale'),
+  'The digital board uploads a tier-sized texture instead of forcing 2048x1152 on every device');
 assert.equal(CLASSROOM_GRAPHICS_PRESETS.balanced.name, 'Balanced');
 
 const reduced = createClassroomPerformanceProfile('minimal', {
@@ -270,7 +325,7 @@ assert.equal(constrainedNetwork.networkConstrained, true);
 assert.equal(constrainedNetwork.useHdrEnvironment, true, 'Network hint must not silently downgrade GPU graphics');
 
 console.log(JSON.stringify({
-  tests: 57,
+  checks: 97,
   passed: true,
   sameRoomPolicy: 'no GLB/geometry source selection exists in profile table',
   profiles: profiles.map((p) => ({

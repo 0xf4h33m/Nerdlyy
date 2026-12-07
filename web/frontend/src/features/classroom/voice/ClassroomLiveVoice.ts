@@ -40,7 +40,8 @@ export class ClassroomLiveVoice {
   #inputTranscript = '';
   #teacherTranscript = '';
   #teacherTurnActive = false;
-  #state: LiveVoiceState = 'connecting';
+  // Null lets the initial connecting transition be delivered exactly once.
+  #state: LiveVoiceState | null = null;
   #discardAudio = false;
   #closed = false;
   #setupResolve: (() => void) | null = null;
@@ -256,7 +257,8 @@ export class ClassroomLiveVoice {
   #startMicrophone(): void {
     if (!this.#audioContext || !this.#stream || !this.#socket) throw new Error('Microphone session is not ready.');
     const source = this.#audioContext.createMediaStreamSource(this.#stream);
-    // 1024 frames produces ~21–43 ms packets across common 24/48 kHz audio contexts.
+    // The AudioContext requests 24 kHz, so 1024 frames produce ~43 ms packets.
+    // Keep this small buffer for responsive interruption and voice-turn latency.
     const processor = this.#audioContext.createScriptProcessor(1024, 1, 1);
     const muted = this.#audioContext.createGain();
     muted.gain.value = 0;
@@ -395,6 +397,9 @@ export class ClassroomLiveVoice {
   }
 
   #setState(state: LiveVoiceState): void {
+    // Gemini may send many transcript/audio frames during one spoken turn.
+    // Re-emitting the same state restarted Teacher's animation on every frame.
+    if (this.#state === state) return;
     this.#state = state;
     this.#callbacks.onState(state);
   }

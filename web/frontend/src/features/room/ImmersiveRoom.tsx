@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type FormEvent, type KeyboardEvent, type PointerEvent, type WheelEvent, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type WheelEvent, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -35,6 +35,7 @@ import { studioAssets } from '../../assets/assetRegistry';
 import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
 import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
 import { TeachingBoardCanvas } from './TeachingBoardCanvas';
+import { ClassroomSettingsPage } from './settings/ClassroomSettingsPage';
 import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
 import {
@@ -227,12 +228,13 @@ export function ImmersiveRoom() {
   const [roomSize, setRoomSize] = useState({ width: 0, height: 0 });
   const [boardPage, setBoardPage] = useState(0);
   const [boardPageCount, setBoardPageCount] = useState(1);
+  const [showClassroomSettings, setShowClassroomSettings] = useState(false);
   const [hardwareAssessment] = useState(() => detectClassroomHardware());
   const qualityPreference = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
   const classroomReducedMotion = useSyncExternalStore(subscribeUserPreferences, getClassroomReducedMotionPreference, () => false);
   const classroomBoardReveal = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardRevealPreference, () => true);
   const classroomBoardTheme = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardThemePreference, () => 'midnight' as ClassroomBoardTheme);
-  const keepCameraSharp = useSyncExternalStore(subscribeUserPreferences, getClassroomSharpCameraPreference, () => true);
+  const keepCameraSharp = useSyncExternalStore(subscribeUserPreferences, getClassroomSharpCameraPreference, () => false);
   const cameraSmoothness = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSmoothnessPreference, () => 150);
   const cameraSensitivity = useSyncExternalStore(subscribeUserPreferences, getClassroomCameraSensitivityPreference, () => 0.82);
   const selectedQuality = qualityPreference === 'auto' ? hardwareAssessment.tier : qualityPreference;
@@ -277,11 +279,16 @@ export function ImmersiveRoom() {
   const futureRoomCameraRef = useRef<FutureRoomCameraState | null>(null);
   const cameraGestureActiveRef = useRef(false);
   const futureBoardTextRef = useRef('');
+  const boardPageRef = useRef(0);
+  const boardPageCountRef = useRef(1);
+  const followLatestBoardPageRef = useRef(true);
   const lessonElement = useRef<HTMLElement>(null);
   const lessonDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
   const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
   const pendingStreamTextRef = useRef('');
   const streamFlushTimerRef = useRef<number | null>(null);
+  const pendingTeacherTranscriptRef = useRef('');
+  const teacherTranscriptFlushTimerRef = useRef<number | null>(null);
   const performanceProfileRef = useRef(performanceProfile);
   const sessionIdRef = useRef('');
   const questionRef = useRef('');
@@ -498,7 +505,27 @@ export function ImmersiveRoom() {
     return () => window.clearTimeout(timeout);
   }, [cameraHintVisible]);
 
+  useEffect(() => {
+    if (!showClassroomSettings) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.querySelector<HTMLElement>('[role="dialog"][aria-label="Classroom settings"] button')?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowClassroomSettings(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      document.querySelector<HTMLButtonElement>('.classroomSettingsButton')?.focus();
+    };
+  }, [showClassroomSettings]);
+
   useEffect(() => () => {
+    if (teacherTranscriptFlushTimerRef.current !== null) {
+      window.clearTimeout(teacherTranscriptFlushTimerRef.current);
+      teacherTranscriptFlushTimerRef.current = null;
+    }
     teacherAnimationControllerRef.current?.dispose();
     teacherAnimationControllerRef.current = null;
   }, []);
@@ -715,6 +742,25 @@ export function ImmersiveRoom() {
     };
   }, [classroomReady, hardwareAssessment, selectedQuality, qualityPreference, classroomReducedMotion, classroomBoardReveal, setPerformanceProfile]);
 
+  const queueTeacherTranscript = useCallback((value: string) => {
+    pendingTeacherTranscriptRef.current = value;
+    if (!value) {
+      if (teacherTranscriptFlushTimerRef.current !== null) {
+        window.clearTimeout(teacherTranscriptFlushTimerRef.current);
+        teacherTranscriptFlushTimerRef.current = null;
+      }
+      setTeacherTranscript('');
+      return;
+    }
+    if (teacherTranscriptFlushTimerRef.current !== null) return;
+    // Live transcript fragments can arrive several times per second. Batching the
+    // visual transcript avoids rerendering the whole 3D room for every audio frame.
+    teacherTranscriptFlushTimerRef.current = window.setTimeout(() => {
+      teacherTranscriptFlushTimerRef.current = null;
+      setTeacherTranscript(pendingTeacherTranscriptRef.current);
+    }, 120);
+  }, []);
+
   const stopSpeaking = () => {
     speechTokenRef.current += 1;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -734,6 +780,7 @@ export function ImmersiveRoom() {
     setSpeaking(false);
     const chunks = splitSpeechChunks(text);
     let chunkIndex = 0;
+    let speakingMotionStarted = false;
     const speakChunk = () => {
       if (speechTokenRef.current !== token) return;
       if (chunkIndex >= chunks.length) {
@@ -748,7 +795,10 @@ export function ImmersiveRoom() {
         if (speechTokenRef.current !== token) return;
         // Start the body/face speaking lanes on the browser's actual audio start,
         // rather than when the utterance is merely queued.
-        teacherAnimationControllerRef.current?.playSpeaking();
+        if (!speakingMotionStarted) {
+          speakingMotionStarted = true;
+          teacherAnimationControllerRef.current?.playSpeaking();
+        }
         setSpeaking(true);
       };
       utterance.onend = () => speakChunk();
@@ -784,15 +834,50 @@ export function ImmersiveRoom() {
 
   const handleBoardPageCountChange = useCallback((pageCount: number) => {
     const safeCount = Math.max(1, pageCount);
+    const wasFollowingLatest = followLatestBoardPageRef.current
+      || boardPageRef.current >= boardPageCountRef.current - 1;
+    boardPageCountRef.current = safeCount;
     setBoardPageCount(safeCount);
-    // Keep the learner on the page they are reading. New pages are available
-    // through the explicit Next control; streaming must never steal the page.
-    setBoardPage((current) => Math.min(current, safeCount - 1));
+    // Follow newly generated pages until the learner deliberately navigates
+    // backwards. This prevents long lessons from looking truncated on page 1.
+    const nextPage = wasFollowingLatest
+      ? safeCount - 1
+      : Math.min(boardPageRef.current, safeCount - 1);
+    followLatestBoardPageRef.current = wasFollowingLatest;
+    boardPageRef.current = nextPage;
+    setBoardPage(nextPage);
   }, []);
 
   const changeBoardPage = (nextPage: number) => {
-    setBoardPage(Math.min(Math.max(0, nextPage), boardPageCount - 1));
+    const next = Math.min(Math.max(0, nextPage), boardPageCountRef.current - 1);
+    boardPageRef.current = next;
+    followLatestBoardPageRef.current = next >= boardPageCountRef.current - 1;
+    setBoardPage(next);
   };
+
+  // Arrow-key board paging for Q&A: the presenter turns pages without hunting
+  // for the on-screen pager. Typing surfaces keep their caret behavior, modifier
+  // chords are left for browser shortcuts, and single-page boards are a no-op.
+  useEffect(() => {
+    if (boardPageCount < 2) return;
+    // The bare KeyboardEvent is the DOM event: React's type is imported as
+    // ReactKeyboardEvent so the listener keeps the browser's event shape.
+    const handleBoardPageKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!direction) return;
+      const target = event.target;
+      if (target instanceof HTMLElement
+        && (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+      event.preventDefault();
+      const next = Math.min(Math.max(0, boardPageRef.current + direction), boardPageCountRef.current - 1);
+      boardPageRef.current = next;
+      followLatestBoardPageRef.current = next >= boardPageCountRef.current - 1;
+      setBoardPage(next);
+    };
+    window.addEventListener('keydown', handleBoardPageKey);
+    return () => window.removeEventListener('keydown', handleBoardPageKey);
+  }, [boardPageCount]);
 
   const resizeComposer = () => {
     const el = textareaRef.current;
@@ -824,6 +909,9 @@ export function ImmersiveRoom() {
     setVisuals([]);
     setRecommendations([]);
     setRecommendationsLoading(false);
+    boardPageRef.current = 0;
+    boardPageCountRef.current = 1;
+    followLatestBoardPageRef.current = true;
     setBoardPage(0);
     setBoardPageCount(1);
     if (!liveTurn) stopSpeaking();
@@ -837,12 +925,13 @@ export function ImmersiveRoom() {
     const queueStreamDelta = (delta: string) => {
       pendingStreamTextRef.current += delta;
       if (streamFlushTimerRef.current !== null) return;
+      const flushInterval = Math.max(32, performanceProfile.boardPublishIntervalMs);
       streamFlushTimerRef.current = window.setTimeout(() => {
         streamFlushTimerRef.current = null;
         const queued = pendingStreamTextRef.current;
         pendingStreamTextRef.current = '';
         if (queued && isCurrent()) setStreamText((current) => current + queued);
-      }, 32);
+      }, flushInterval);
     };
     const flushQueuedStreamDelta = () => {
       if (streamFlushTimerRef.current !== null) {
@@ -1084,7 +1173,7 @@ export function ImmersiveRoom() {
   const startLiveVoice = async () => {
     if (liveVoiceRef.current || busyRef.current) return;
     setVoiceNotice('');
-    setTeacherTranscript('');
+    queueTeacherTranscript('');
     stopSpeaking();
     const instance = new ClassroomLiveVoice({
       onState: (state) => {
@@ -1097,7 +1186,7 @@ export function ImmersiveRoom() {
         else if (state === 'closed' || state === 'failed') teacherAnimationControllerRef.current?.playIdle();
       },
       onUserTurn: (text) => { void askTeacher(text, { liveVoice: true }); },
-      onTeacherTranscript: setTeacherTranscript,
+      onTeacherTranscript: queueTeacherTranscript,
       onError: setVoiceNotice,
     }, answer ? `Previous lesson explanation: ${answer.slice(-4000)}` : 'No lesson has been started yet.');
     liveVoiceRef.current = instance;
@@ -1118,7 +1207,7 @@ export function ImmersiveRoom() {
     liveVoiceRef.current = null;
     setLiveVoiceState('idle');
     setSpeaking(false);
-    setTeacherTranscript('');
+    queueTeacherTranscript('');
     setVoiceNotice('');
     teacherAnimationControllerRef.current?.playIdle();
   };
@@ -1154,7 +1243,7 @@ export function ImmersiveRoom() {
     void askTeacher(message);
   };
 
-  const handleComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleComposerKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       event.currentTarget.form?.requestSubmit();
@@ -1418,22 +1507,28 @@ export function ImmersiveRoom() {
           <ArrowLeft size={14} aria-hidden="true" />
           <span>Go back</span>
         </Link>
-        <Link href="/classroom/settings" target="_blank" rel="noopener noreferrer" className={`${styles.backButton} ${styles.classroomSettingsButton}`} aria-label="Classroom settings (opens in a new tab)" title="Classroom settings · opens in a new tab so your lesson stays active">
+        <button type="button" className={`${styles.backButton} ${styles.classroomSettingsButton}`} aria-label="Open classroom settings" title="Open classroom settings without leaving this lesson" aria-expanded={showClassroomSettings} onClick={() => setShowClassroomSettings(true)}>
           <Settings2 size={14} aria-hidden="true" />
           <span>Settings</span>
-        </Link>
+        </button>
         <span className={styles.srOnly} role="status" aria-live="polite">{teacherAnimationStatus}</span>
         {busy ? <span className={styles.srOnly} role="status">Teacher is preparing a lesson</span> : null}
       </div>
 
+      {showClassroomSettings ? (
+        <div className={styles.classroomSettingsOverlay} role="dialog" aria-modal="true" aria-label="Classroom settings">
+          <ClassroomSettingsPage embedded onClose={() => setShowClassroomSettings(false)} />
+        </div>
+      ) : null}
+
       {boardPageCount > 1 ? (
         <div className={styles.boardPager} role="group" aria-label="Classroom board pages">
-          <IconButton label="Previous board page" tooltip="Previous page" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
+          <IconButton label="Previous board page" tooltip="Previous page (←)" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
           <span className={styles.boardPageLabel} aria-live="polite">
             Board <strong>{boardPage + 1}</strong> / {boardPageCount}
             {busy ? <small>Writing</small> : null}
           </span>
-          <IconButton label="Next board page" tooltip="Next page" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
+          <IconButton label="Next board page" tooltip="Next page (→)" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
         </div>
       ) : null}
 

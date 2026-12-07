@@ -233,6 +233,39 @@ export function createTeacherAnimationController(
   const playRole = (role: TeacherAnimationRole, loop?: boolean): boolean => {
     if (isSeated && role === 'idle') return playSeatedIdle();
     const candidates = TEACHER_ROLE_CANDIDATES[role];
+
+    // State callbacks can arrive repeatedly while one Gemini turn is streaming.
+    // Keep a role's current body clip running instead of cycling to another clip
+    // and crossfading the Teacher on every packet/transcript fragment.
+    const currentBody = active.body;
+    if (currentBody && candidates.body.includes(currentBody.name)
+      && viewer.appendedAnimations.includes(currentBody.name)) {
+      const expectedBodyLoop = loop === undefined ? isLoopClip(currentBody.name) : loop && isLoopClip(currentBody.name);
+      if (currentBody.loop === expectedBodyLoop) {
+        const faceEnabled = Boolean(performanceProfile?.faceAnimationRoles.includes(role));
+        const face = firstAvailable(candidates.face, available);
+        const faceLoop = face ? (loop === undefined ? isLoopClip(face) : loop && isLoopClip(face)) : false;
+        const faceStillMatches = faceEnabled && face
+          ? Boolean(active.face && (candidates.face ?? []).includes(active.face.name)
+            && viewer.appendedAnimations.includes(active.face.name) && active.face.loop === faceLoop)
+          : !active.face;
+
+        if (!faceStillMatches) {
+          if (active.face) {
+            viewer.detachAnimation(active.face.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
+            active.face = null;
+            activeFaceRole = null;
+          }
+          if (faceEnabled && face) {
+            playClip(face, 'face', faceLoop);
+            activeFaceRole = role;
+          }
+        }
+        onStatus?.(ROLE_STATUS[role]);
+        return true;
+      }
+    }
+
     const body = nextAvailable(candidates.body, available, roleCursors, `${role}:body`, loop);
     const face = nextAvailable(candidates.face, available, roleCursors, `${role}:face`, loop);
     let played = false;
@@ -280,6 +313,12 @@ export function createTeacherAnimationController(
     const faceName = TEACHER_FACE_CLIP_ALIASES[name] ?? name + '_Face';
     if (available.has(faceName) && (performanceProfile?.faceAnimationRoles.length ?? 0) > 0) {
       if (playClip(faceName, 'face', loop)) activeFaceRole = 'speaking';
+    } else if (active.face) {
+      // Never leave the previous role's expression running when the next body
+      // gesture has no matching face clip in this GLB.
+      viewer.detachAnimation(active.face.name, { modelIndex: TEACHER_MODEL_INDEX, fade: CROSSFADE_SECONDS });
+      active.face = null;
+      activeFaceRole = null;
     }
     return true;
   };
@@ -322,6 +361,9 @@ export function createTeacherAnimationController(
 
   const playSeatedIdle = (): boolean => {
     isSeated = true;
+    if (active.body?.name === 'NOVA_Human_Seated_Idle_Loop'
+      && viewer.appendedAnimations.includes(active.body.name)
+      && active.body.loop) return true;
     return playPairedBody('NOVA_Human_Seated_Idle_Loop', true);
   };
 
