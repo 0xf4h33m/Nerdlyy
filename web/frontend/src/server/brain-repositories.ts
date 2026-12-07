@@ -136,9 +136,12 @@ export function createSupabaseBrainRepositories(db: BrainDb, writeDb: BrainDb = 
 
   const messages = {
     async listMessages(scope: SessionScope, limit: number, signal?: AbortSignal) {
+      // Secondary sort on message_id: user+assistant pairs share created_at at
+      // millisecond granularity, and the tie-free ORDER BY made pair order
+      // nondeterministic in reconstructed history.
       let query = scoped(
         db.from('nerdlyy_messages').select('*').eq('session_id', scope.sessionId), scope,
-      ).order('created_at', { ascending: false }).limit(Math.max(0, Math.trunc(limit)));
+      ).order('created_at', { ascending: false }).order('message_id', { ascending: false }).limit(Math.max(0, Math.trunc(limit)));
       if (signal) query = query.abortSignal(signal);
       const { data, error } = await query;
       dbError(error);
@@ -153,8 +156,12 @@ export function createSupabaseBrainRepositories(db: BrainDb, writeDb: BrainDb = 
 
   const memory = {
     async listObservations(scope: IdentityScope, limit: number, signal?: AbortSignal) {
+      // Reserve one slot for the synthetic profile-language observation appended
+      // below: querying the full limit returned limit+1 items and the language
+      // preference was silently sliced away downstream.
+      const boundedLimit = Math.max(0, Math.trunc(limit));
       let query = scoped(db.from('nerdlyy_learner_observations').select('*'), scope)
-        .order('updated_at', { ascending: false }).limit(Math.max(0, Math.trunc(limit)));
+        .order('updated_at', { ascending: false }).limit(Math.max(0, boundedLimit - 1));
       if (signal) query = query.abortSignal(signal);
       const [{ data, error }, { data: profile, error: profileError }] = await Promise.all([
         query, db.from('nerdlyy_profiles').select('preferred_language').eq('user_id', requireUser(scope)).maybeSingle(),
@@ -180,7 +187,7 @@ export function createSupabaseBrainRepositories(db: BrainDb, writeDb: BrainDb = 
         };
       });
       const preferredLanguage = typeof profile?.preferred_language === 'string' ? profile.preferred_language.trim() : '';
-      if (preferredLanguage) observations.push({
+      if (preferredLanguage && boundedLimit >= 1) observations.push({
         observationId: 'profile-language', kind: 'user-preferences', value: { language: preferredLanguage },
         status: 'verified', source: 'nerdlyy_profiles', confidence: 1, createdAt: new Date(0).toISOString(),
         updatedAt: new Date(0).toISOString(), expiresAt: null, category: 'user_profile', scopeType: 'user', origin: 'explicit',

@@ -245,7 +245,10 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
           measureContext,
           current.text,
           loadedVisuals.current.length > 0 ? 780 : WIDTH - 200,
-          HEIGHT - 112,
+          // Must match drawLessonText's real geometry (top 64, bottom margin 64):
+          // the old HEIGHT-112 probe packed one line more than the drawing area
+          // holds, and the last line clipped off the board.
+          HEIGHT - 128,
           handleMathReady,
         );
         previousLayoutText = current.text;
@@ -519,6 +522,16 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
       } catch {
         // The viewer may already be torn down with the page.
       }
+      // Free the GPU texture on teardown: the 2048×1152 canvas texture used to
+      // stay referenced forever after leaving the classroom (one leak per mount).
+      try {
+        (pendingTexture as { dispose?: () => void } | undefined)?.dispose?.();
+        (texture as { dispose?: () => void } | undefined)?.dispose?.();
+      } catch {
+        // The texture may already be disposed with the viewer.
+      }
+      pendingTexture = undefined;
+      texture = undefined;
     };
   }, []);
 
@@ -566,7 +579,10 @@ function paginateBoardText(
   let current: BoardPage | null = null;
   const fits = (page: BoardPage): boolean => {
     const candidate = page.prefix + source.slice(page.start, page.end) + page.suffix;
-    return drawLessonText(context, candidate, 120, 72, maxWidth, maxHeight, 1, true, onMathReady).fits;
+    // Probe with the REAL drawing geometry (left 100, top 64): the old probe
+    // used 120/72, letting pagination place a line 24px below the actual
+    // content bottom, where drawLessonText clipped it off the board.
+    return drawLessonText(context, candidate, 100, 64, maxWidth, maxHeight, 1, true, onMathReady).fits;
   };
   const flush = (): void => {
     if (current) pages.push(current);
@@ -807,7 +823,11 @@ function paginateBoardText(
         lineIndex += 1;
       }
       const lastDiagramLine = lineIndex - 1;
-      if (lastDiagramLine > firstDiagramLine) {
+      // `>=` (not `>`): the loop above already advanced lineIndex past every
+      // diagram line, so a SINGLE-line diagram used to fall through this guard
+      // to the prose path — which starts at the line AFTER it — and the line
+      // was silently dropped from every page.
+      if (lastDiagramLine >= firstDiagramLine) {
         const start = offsets[firstDiagramLine]!;
         const end = offsets[lastDiagramLine]! + lines[lastDiagramLine]!.length;
         const candidate: BoardPage = current ? { ...current, end } : { start, end, prefix: '', suffix: '' };
@@ -1279,7 +1299,9 @@ function wrapSegments(
 
   const measureSegment = (seg: TextSegment): number => {
     if (!seg.math) return measure(seg, seg.text);
-    const raster = getMathRaster(seg.text, Boolean(seg.display), size, '#2B4056', onMathReady);
+    // Same color as the draw path: the raster cache key includes the color, and
+    // a mismatched measure color rasterized EVERY formula twice (cache thrash).
+    const raster = getMathRaster(seg.text, Boolean(seg.display), size, '#D9E8FF', onMathReady);
     if (raster) return Math.min(maxWidth, raster.width);
     return Math.min(maxWidth, measure(seg, latexToPlainText(seg.text)));
   };

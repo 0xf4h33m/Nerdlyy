@@ -36,7 +36,13 @@ const requestJson = async (url: string, init?: RequestInit) => {
   return body;
 };
 const minutes = (seconds: number) => Math.floor(Math.max(0, seconds) / 60);
-const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'No target date';
+const dateLabel = (value?: string | null) => {
+  if (!value) return 'No target date';
+  // Date-only strings ('YYYY-MM-DD') parse as UTC midnight: in negative-offset
+  // timezones the label showed the PREVIOUS day. Anchor them to local noon.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + 'T12:00:00') : new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'No target date';
+};
 
 function mergePathSnapshot(current: FullPath | null, incoming: FullPath): FullPath {
   if (!current?.roadmap?.phases || !incoming?.roadmap?.phases) return incoming;

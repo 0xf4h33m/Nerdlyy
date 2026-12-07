@@ -648,7 +648,8 @@ const __NERDLYY$editor = {};
       var n = frames || 2;
       for (var i = 0; i < n; i++) window.requestAnimationFrame(syncScroll);
     }
-    window.addEventListener('resize', function () { syncScroll(); syncSoon(2); });
+    var onWindowResize = function () { syncScroll(); syncSoon(2); };
+    window.addEventListener('resize', onWindowResize);
 
     /* ---------- live decorations (v6) ----------
        • matching-bracket highlight — the bracket beside the caret and its
@@ -952,6 +953,22 @@ const __NERDLYY$editor = {};
 
     ta.addEventListener('input', function () {
       formatUndo = null;
+      // IME composition (CJK input): mutating the textarea or re-rendering the
+      // highlight layers mid-composition corrupts the candidate session. Only
+      // notify onChange; the compositionend handler below re-syncs.
+      if (ta.isComposing || ta.getAttribute('data-composing') === '1') {
+        if (opts.onChange) try { opts.onChange(ta.value); } catch (e) { /* ignore */ }
+        return;
+      }
+      if (!dedentGuard) smartDedent();
+      render(); updateSuggestions('typing'); syncSoon();
+      if (opts.onChange) try { opts.onChange(ta.value); } catch (e) { /* ignore */ }
+    });
+    ta.addEventListener('compositionstart', function () {
+      ta.setAttribute('data-composing', '1');
+    });
+    ta.addEventListener('compositionend', function () {
+      ta.removeAttribute('data-composing');
       if (!dedentGuard) smartDedent();
       render(); updateSuggestions('typing'); syncSoon();
       if (opts.onChange) try { opts.onChange(ta.value); } catch (e) { /* ignore */ }
@@ -1163,7 +1180,12 @@ const __NERDLYY$editor = {};
       acceptSuggestion: acceptSuggestion,
       hideSuggestions: hideSuggestions,
       openFind: openFind,
-      closeFind: closeFind
+      closeFind: closeFind,
+      /* Releases the window-level listeners (the resize handler used to leak
+         and re-sync dead layers on every editor remount). */
+      destroy: function () {
+        window.removeEventListener('resize', onWindowResize);
+      }
     };
   }
 

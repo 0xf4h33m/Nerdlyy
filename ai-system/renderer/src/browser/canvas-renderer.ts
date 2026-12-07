@@ -1,6 +1,6 @@
 import type { SimulationScene, VisualScene } from '../contracts.js';
 import { RendererError } from '../errors.js';
-import { drawSceneToCanvas, canvasSize } from '../canvas.js';
+import { drawValidatedSceneToCanvas, canvasSize } from '../canvas.js';
 import { validateVisualScene } from '../validation.js';
 
 export type RenderQuality = 'low' | 'balanced' | 'high';
@@ -38,7 +38,9 @@ export class CanvasSceneRenderer {
     const context = canvas.getContext('2d', { alpha: true, desynchronized: true });
     if (!context) throw new RendererError('RENDER_FAILED', 'Canvas2D is unavailable in this browser.');
     this.#canvas = canvas;
-    this.#scene = scene;
+    // Retain a deep copy: the scene is plain validated JSON, and the old code
+    // kept the caller's object — a host mutation mid-playback corrupted frames.
+    this.#scene = structuredClone(scene);
     this.#context = context;
     this.#quality = options.quality ?? 'low';
     assertQuality(this.#quality);
@@ -68,7 +70,9 @@ export class CanvasSceneRenderer {
     this.#assertActive();
     if (!Number.isFinite(time)) throw new TypeError('Render time must be finite.');
     if (this.#scene.kind === 'simulation') this.#time = Math.max(0, Math.min(this.#scene.duration, time));
-    drawSceneToCanvas(this.#context, this.#scene, this.#time);
+    // The scene was validated (and copied) in the constructor; re-running the
+    // full schema validation 60×/s during playback wasted the frame budget.
+    drawValidatedSceneToCanvas(this.#context, this.#scene, this.#time);
   }
 
   seek(time: number): void {

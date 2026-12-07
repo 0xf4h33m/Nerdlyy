@@ -345,6 +345,47 @@ describe('model providers and routing', () => {
     expect(attempts).toEqual(['groq-analysis', 'gemini']);
   });
 
+  it('tries the next model on the same provider when the selected model is unavailable', async () => {
+    const attempts: string[] = [];
+    const unavailableModel: ModelProvider = {
+      providerId: 'groq',
+      modelId: 'retired-qwen-model',
+      async generate() {
+        attempts.push(this.modelId);
+        throw new BrainError('PROVIDER_MODEL_NOT_FOUND', 'The configured model is no longer available.', false);
+      },
+    };
+    const healthyModel: ModelProvider = {
+      providerId: 'groq',
+      modelId: 'openai/gpt-oss-20b',
+      async generate() {
+        attempts.push(this.modelId);
+        return {
+          text: JSON.stringify({ text: 'The backup model answered successfully.', contextUpdate: { summary: null }, visuals: [] }),
+          provider: this.providerId,
+          model: this.modelId,
+          usage: { inputTokens: 12, outputTokens: 10, estimatedCostUsd: 0 },
+        };
+      },
+    };
+    const gateway = new ModelGateway(new ConfiguredModelRouter([
+      { provider: unavailableModel, priority: 50, quality: 1, latency: 1, costEfficiency: 1 },
+      { provider: healthyModel, priority: 40, quality: 0.9, latency: 0.9, costEfficiency: 0.9 },
+    ]), {
+      timeoutMs: 2_000, maxInputTokens: 8_000, maxOutputTokens: 800,
+      maxCostUsd: 0, inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0, maxRetries: 0,
+    });
+
+    await expect(gateway.generate({
+      messages: request.messages, maxOutputTokens: 100, reasoningDepth: 'balanced',
+    })).resolves.toMatchObject({
+      answer: { text: 'The backup model answered successfully.' },
+      raw: { provider: 'groq', model: 'openai/gpt-oss-20b' },
+      fallbackUsed: true,
+    });
+    expect(attempts).toEqual(['retired-qwen-model', 'openai/gpt-oss-20b']);
+  });
+
   it('retries one transient network failure on the same provider before failing over', async () => {
     let attempts = 0;
     const primary: ModelProvider = {

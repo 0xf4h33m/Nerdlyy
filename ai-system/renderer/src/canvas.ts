@@ -7,6 +7,16 @@ import { validateVisualScene } from './validation.js';
 export function drawSceneToCanvas(context: CanvasRenderingContext2D, value: unknown, time = 0): void {
   const scene = validateVisualScene(value);
   if (scene.kind === 'three' || scene.kind === 'image') throw new RendererError('INVALID_SCENE', 'Canvas2D fallback supports generated diagrams, graphs, and 2D simulations; image assets require the SVG renderer.');
+  drawValidatedSceneToCanvas(context, scene, time);
+}
+
+/** Draws an already contract-validated scene. Playback re-renders 60×/s and
+    the per-frame full-schema re-validation dominated every animation frame. */
+export function drawValidatedSceneToCanvas(
+  context: CanvasRenderingContext2D,
+  scene: Exclude<VisualScene, { kind: 'three' | 'image' }>,
+  time = 0,
+): void {
   context.save();
   try {
     context.clearRect(0, 0, scene.width, scene.height);
@@ -109,12 +119,19 @@ function drawSimulation(context: CanvasRenderingContext2D, scene: SimulationScen
     const y = graphToPixel(graphLike, { x: scene.xRange.min, y: scene.groundY }).y;
     context.beginPath(); context.strokeStyle = '#718096'; context.lineWidth = 2; context.moveTo(area.x, y); context.lineTo(area.x + area.width, y); context.stroke();
   }
+  // Bodies are clipped to the plot area: an escaped body used to paint over
+  // the axes and margins (the integrator itself now also keeps bodies bounded).
+  context.save();
+  context.beginPath();
+  context.rect(area.x, area.y, area.width, area.height);
+  context.clip();
   for (const body of frame.bodies) {
     const center = graphToPixel(graphLike, body.position);
     const edge = graphToPixel(graphLike, { x: body.position.x + body.radius, y: body.position.y });
     context.beginPath(); context.arc(center.x, center.y, Math.max(2, Math.abs(edge.x - center.x)), 0, Math.PI * 2);
     context.fillStyle = body.color; context.fill();
   }
+  context.restore();
 }
 
 function formatTick(value: number): string { return Number(value.toPrecision(3)).toString(); }

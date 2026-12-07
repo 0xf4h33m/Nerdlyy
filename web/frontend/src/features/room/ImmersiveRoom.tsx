@@ -962,12 +962,19 @@ export function ImmersiveRoom() {
       if (!activeSession) {
         const sessionsResponse = await fetch('/api/sessions', { cache: 'no-store', signal: abort.signal });
         const sessionsBody = await sessionsResponse.json() as { sessions?: Array<{ session_id: string; status: string }>; error?: string };
-        if (!sessionsResponse.ok) throw new Error(sessionsBody.error || 'Sign in to start a lesson.');
+        if (!sessionsResponse.ok) {
+          // Raw server error text used to reach the learner verbatim.
+          console.warn('classroom.session_list_failed', sessionsBody.error);
+          throw new Error('Your lesson could not be loaded. Sign in and try again.');
+        }
         activeSession = sessionsBody.sessions?.find((item) => item.status === 'active')?.session_id ?? '';
         if (!activeSession) {
           const created = await fetch('/api/sessions', { method: 'POST', signal: abort.signal });
           const createdBody = await created.json() as { session?: Session; error?: string };
-          if (!created.ok || !createdBody.session) throw new Error(createdBody.error || 'A lesson could not be started.');
+          if (!created.ok || !createdBody.session) {
+            console.warn('classroom.session_create_failed', createdBody.error);
+            throw new Error('A lesson could not be started. Please try again in a moment.');
+          }
           activeSession = createdBody.session.sessionId;
         }
         if (!isCurrent()) return;
@@ -1050,7 +1057,13 @@ export function ImmersiveRoom() {
         throwStreamError();
         if (done) break;
       }
-      if (buffer.trim()) handleFrame(buffer);
+      // The tail after `done` may still contain several frames (servers do not
+      // guarantee a trailing blank line): parsing only the first chunk used to
+      // drop a trailing lesson.completed event. Parse every complete frame, in
+      // order, before flushing streamed text into the final answer.
+      for (const frame of buffer.split(/\r?\n\r?\n/u)) {
+        if (frame.trim()) handleFrame(frame);
+      }
       throwStreamError();
       if (!isCurrent()) return;
       flushQueuedStreamDelta();

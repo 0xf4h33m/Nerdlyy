@@ -106,6 +106,14 @@ function assertJsonData(value: unknown): void {
 
 export function evaluateMathExpression(expression: readonly MathInstruction[], x: number): number | undefined {
   validateMathExpression(expression);
+  return evaluateValidatedMathExpression(expression, x);
+}
+
+/** Same evaluation without the per-call schema re-validation. Callers MUST have
+    validated the expression once (validateMathExpression / validateVisualScene):
+    graph sampling used to re-validate every sample, ≈1.5M schema checks per
+    graph render. */
+export function evaluateValidatedMathExpression(expression: readonly MathInstruction[], x: number): number | undefined {
   if (!Number.isFinite(x) || Math.abs(x) > 10_000) return undefined;
   const stack: number[] = [];
   for (const instruction of expression) {

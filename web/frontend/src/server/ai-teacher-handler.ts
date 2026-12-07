@@ -33,14 +33,21 @@ type GuestQuota = {
   dayLimit: number;
 };
 
-function guestClientFingerprint(request: NextRequest): string {
+function guestQuotaConfigured(): boolean {
   const secret = process.env.GUEST_QUOTA_HMAC_SECRET?.trim();
-  if (!secret || secret.length < 32) throw new Error('Guest quota signing secret is not configured.');
-  // Vercel sets x-forwarded-for at the edge. HMAC prevents raw IP addresses
-  // from being stored in Supabase or exposed to project operators in logs.
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  const address = forwarded || request.headers.get('x-real-ip')?.trim() || 'shared-unknown-client';
-  return createHmac('sha256', secret).update(address.slice(0, 128)).digest('hex');
+  return Boolean(secret && secret.length >= 32);
+}
+
+function guestClientFingerprint(request: NextRequest): string {
+  if (!guestQuotaConfigured()) throw new Error('Guest quota signing secret is not configured.');
+  // Support common proxy headers so guests do not share one fallback quota bucket.
+  // HMAC prevents raw IP addresses from being stored in Supabase or logs.
+  const address = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+    || request.headers.get('cf-connecting-ip')?.trim()
+    || request.headers.get('x-real-ip')?.trim()
+    || request.headers.get('forwarded')?.match(/(?:^|[;,]\s*)for=([^;,]+)/i)?.[1]?.trim().replace(/^"|"$/g, '')
+    || 'shared-unknown-client';
+  return createHmac('sha256', process.env.GUEST_QUOTA_HMAC_SECRET!.trim()).update(address.slice(0, 128)).digest('hex');
 }
 
 async function consumeGuestQuota(request: NextRequest): Promise<GuestQuota> {
@@ -184,7 +191,7 @@ export async function getAiTeacher() {
       service: 'ai-teacher',
       authRequired: false,
       guestDailyLimit: GUEST_DAILY_LIMIT,
-      guestQuotaDurable: Boolean(process.env.GUEST_QUOTA_HMAC_SECRET?.trim()),
+      guestQuotaDurable: guestQuotaConfigured(),
       ...(!ready ? { error: 'No supported AI model provider is configured on this deployment.' } : {}),
     },
     { status: ready ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
@@ -226,7 +233,8 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
     if (allowAgentMode && requestedMode !== 'agent') {
       return NextResponse.json({ ok: false, error: 'Nerdlyy Agent accepts agent-mode requests only.' }, { status: 400 });
     }
-    const mode = ['chat', 'explain', 'quiz', 'grade', 'generate', 'agent'].includes(requestedMode) ? requestedMode : 'chat';
+    // Keep programming modes reachable; productContext below already supports them.
+    const mode = ['chat', 'explain', 'quiz', 'grade', 'generate', 'agent', 'code', 'debug', 'programming'].includes(requestedMode) ? requestedMode : 'chat';
     const subject = subjectFromRequest(request);
     const pageContext = payload.context && typeof payload.context === 'object' && !Array.isArray(payload.context)
       ? payload.context as Record<string, unknown>
@@ -282,7 +290,7 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
 
       brain = createNerdlyyBrain(
         onBrainEvent ? async (event) => { onBrainEvent(event); } : undefined,
-        { preferGeminiForResponses: true },
+        { preferGeminiForResponses: true, ...(mode === 'quiz' || mode === 'generate' ? { maxOutputTokens: 4_000 } : {}) },
         auth.supabase,
       );
       principal = nerdlyyPrincipal(auth.user.id);
@@ -320,7 +328,7 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
       // counter is durable. Conversation history remains request-scoped.
       brain = createNerdlyyBrain(
         onBrainEvent ? async (event) => { onBrainEvent(event); } : undefined,
-        { ephemeralStorage: true, preferGeminiForResponses: true },
+        { ephemeralStorage: true, preferGeminiForResponses: true, ...(mode === 'quiz' || mode === 'generate' ? { maxOutputTokens: 4_000 } : {}) },
       );
       principal = nerdlyyGuestPrincipal(randomUUID());
     }
@@ -404,7 +412,25 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
       ...(mode === 'agent' ? { actions: agentActions } : {}),
     };
 
-    if (mode === 'quiz' && Array.isArray(structured?.questions)) data.questions = structured.questions;
+    if (mode === 'quiz' && Array.isArray(structured?.questions)) {
+      data.questions = (structured.questions as unknown[])
+        .filter((item): item is Record<string, unknown> => {
+          if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+          const candidate = item as Record<string, unknown>;
+          if (typeof candidate.question !== 'string' || !candidate.question.trim()) return false;
+          if (!Array.isArray(candidate.options) || candidate.options.length !== 4
+            || !candidate.options.every((option) => typeof option === 'string' && option.trim())) return false;
+          return Number.isInteger(candidate.answer) && (candidate.answer as number) >= 0 && (candidate.answer as number) <= 3;
+        })
+        .map((question) => ({
+          question: text(question.question, 1_000),
+          options: (question.options as string[]).map((option) => text(option, 400)),
+          answer: question.answer as number,
+          ...(typeof question.explanation === 'string' && question.explanation.trim()
+            ? { explanation: text(question.explanation, 1_000) }
+            : {}),
+        }));
+    }
     if (mode === 'grade' && structured) data.review = structured.review ?? structured;
     if (mode === 'generate' && structured) data.challenge = structured.challenge ?? structured;
 

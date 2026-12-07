@@ -43,6 +43,7 @@ export class ClassroomLiveVoice {
   // Null lets the initial connecting transition be delivered exactly once.
   #state: LiveVoiceState | null = null;
   #discardAudio = false;
+  #discardTimer: ReturnType<typeof setTimeout> | null = null;
   #closed = false;
   #setupResolve: (() => void) | null = null;
   #setupReject: ((error: Error) => void) | null = null;
@@ -128,8 +129,20 @@ export class ClassroomLiveVoice {
       }
       throw new Error('Live voice could not reach the classroom service. Check the connection and try again.', { cause: error });
     }
+    // Keep the abort armed through the BODY read: the old code cleared the
+    // timer as soon as headers arrived, so a stalled response body hung
+    // start() forever with the spinner running.
+    let tokenBody: { token?: string; model?: string; error?: string };
+    try {
+      tokenBody = await tokenResponse.json() as { token?: string; model?: string; error?: string };
+    } catch (error) {
+      clearTimeout(tokenTimer);
+      if (tokenTimeout.signal.aborted) {
+        throw new Error('Live voice is taking too long to reach the classroom service. Check the connection and try again.', { cause: error });
+      }
+      tokenBody = {};
+    }
     clearTimeout(tokenTimer);
-    const tokenBody = await tokenResponse.json().catch(() => ({})) as { token?: string; model?: string; error?: string };
     if (this.#closed) throw new Error('Live voice connection was cancelled.');
     if (!tokenResponse.ok || !tokenBody.token || !tokenBody.model) {
       throw new Error(tokenBody.error || 'Live voice could not be initialized.');
@@ -208,9 +221,14 @@ export class ClassroomLiveVoice {
     const wasResponding = this.#state === 'thinking' || this.#state === 'speaking'
       || this.#teacherTurnActive || this.#playing.size > 0;
     this.#stopAudio();
-    this.#discardAudio = wasResponding;
+    if (wasResponding) this.#beginDiscardWindow();
+    else this.#clearDiscardWindow();
     this.#turnFinished = false;
     this.#teacherTranscript = '';
+    // A stale mic transcript used to survive the typed turn: at turnComplete
+    // the old transcript fired onUserTurn again — duplicate askTeacher call,
+    // double quota spend.
+    this.#inputTranscript = '';
     this.#teacherTurnActive = false;
     this.#callbacks.onTeacherTranscript('');
     this.#setState('thinking');
@@ -225,7 +243,7 @@ export class ClassroomLiveVoice {
     this.#stopAudio();
     // Stop audible output immediately and signal a new learner activity to Gemini.
     // The microphone remains live so the learner can continue without restarting voice.
-    this.#discardAudio = true;
+    this.#beginDiscardWindow();
     this.#turnFinished = false;
     this.#teacherTranscript = '';
     this.#teacherTurnActive = false;
@@ -243,6 +261,7 @@ export class ClassroomLiveVoice {
     if (this.#closed) return;
     this.#closed = true;
     if (this.#setupTimer) clearTimeout(this.#setupTimer);
+    this.#clearDiscardWindow();
     this.#stopMicrophone();
     this.#stopAudio();
     this.#stream?.getTracks().forEach((track) => track.stop());
@@ -330,7 +349,7 @@ export class ClassroomLiveVoice {
     if (content.interrupted) {
       this.#stopAudio();
       this.#turnFinished = false;
-      this.#discardAudio = false;
+      this.#clearDiscardWindow();
       this.#teacherTranscript = '';
       this.#teacherTurnActive = false;
       this.#callbacks.onTeacherTranscript('');
@@ -351,7 +370,7 @@ export class ClassroomLiveVoice {
       this.#inputTranscript = '';
       this.#teacherTranscript = '';
       this.#teacherTurnActive = false;
-      this.#discardAudio = false;
+      this.#clearDiscardWindow();
       this.#turnFinished = true;
       if (learnerText) {
         const responseAlreadyStarted = Boolean(content.outputTranscription?.text
@@ -394,6 +413,26 @@ export class ClassroomLiveVoice {
     }
     this.#playing.clear();
     this.#nextPlaybackAt = this.#audioContext?.currentTime ?? 0;
+  }
+
+  /* Discard stale audio from the interrupted teacher turn only briefly. An
+     interrupted turn may never send turnComplete, so an untimed flag would
+     otherwise discard the entire next answer. */
+  #beginDiscardWindow(): void {
+    this.#discardAudio = true;
+    if (this.#discardTimer !== null) clearTimeout(this.#discardTimer);
+    this.#discardTimer = setTimeout(() => {
+      this.#discardTimer = null;
+      this.#discardAudio = false;
+    }, 600);
+  }
+
+  #clearDiscardWindow(): void {
+    if (this.#discardTimer !== null) {
+      clearTimeout(this.#discardTimer);
+      this.#discardTimer = null;
+    }
+    this.#discardAudio = false;
   }
 
   #setState(state: LiveVoiceState): void {

@@ -106,6 +106,10 @@ const nextConfig: NextConfig = {
         '/python/js/cs/:path*',
         '/physics-legacy/:path*',
         '/social-icons/:path*',
+        // The room runtime (studio app.js and friends) is mutable and not
+        // content-hashed; without must-revalidate clients pinned the stale
+        // room runtime after deploys until the CDN entry expired.
+        '/rooms/:path*',
       ].map((source) => ({
         source,
         headers: [

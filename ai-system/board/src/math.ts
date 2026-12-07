@@ -14,7 +14,10 @@ const functions = new Set(['sin', 'cos', 'tan', 'log', 'ln', 'exp', 'max', 'min'
 type Token = { readonly kind: 'command' | 'number' | 'letter' | 'symbol'; readonly value: string };
 
 export function parseMathExpression(input: string): readonly MathNode[] {
-  if (input.length === 0 || input.length > 2_000 || hasControlCharacter(input)) {
+  // The board contract allows math expressions up to 10 000 chars
+  // (contracts.ts math maxLength); the parser used to reject anything over
+  // 2 000, so every valid long math block failed before rendering.
+  if (input.length === 0 || input.length > 10_000 || hasControlCharacter(input)) {
     throw new TypeError('Mathematical expression is empty, oversized, or contains control characters.');
   }
   const source = input.trim().replace(/^\$\$?/u, '').replace(/\$\$?$/u, '');

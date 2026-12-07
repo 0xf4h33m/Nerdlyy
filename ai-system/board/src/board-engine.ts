@@ -45,6 +45,7 @@ export class TeachingBoard {
   #visibleBlockCount = 0;
   #highlightedBlockId: string | undefined;
   #revision = 0;
+  #lastRenderSignature = '';
   #destroyed = false;
 
   constructor(host: HTMLElement, presentationValue: unknown, options: BoardOptions = {}) {
@@ -208,6 +209,20 @@ export class TeachingBoard {
   }
 
   #render(): void {
+    // Signature of everything the full DOM build depends on EXCEPT the block
+    // highlight: a highlight-only commit (the most frequent operation) used to
+    // run the whole replaceChildren rebuild, destroying the learner's text
+    // selection and scroll position mid-lesson.
+    const step = this.#currentStep();
+    const signature = JSON.stringify([
+      this.#stepIndex, this.#visibleBlockCount, this.#presentation.title,
+      this.#presentation.subtitle, this.#presentation.theme, step,
+    ]);
+    if (signature === this.#lastRenderSignature && this.#root.childElementCount > 0) {
+      this.#syncHighlightInPlace();
+      return;
+    }
+    this.#lastRenderSignature = signature;
     const fragment = this.#document.createDocumentFragment();
     const visuals: Array<{ readonly block: Extract<BoardBlock, { type: 'visual' }>; readonly target: HTMLElement }> = [];
     const header = this.#document.createElement('header');
@@ -224,7 +239,6 @@ export class TeachingBoard {
     }
     fragment.append(header);
 
-    const step = this.#currentStep();
     const progress = this.#document.createElement('p');
     progress.className = 'nerdlyy-board__progress';
     progress.setAttribute('aria-live', 'polite');
@@ -284,6 +298,19 @@ export class TeachingBoard {
       const dispose = this.#mountVisual(pending.block, pending.target);
       if (dispose) pending.entry.dispose = dispose;
     }
+  }
+
+  /** Refreshes only the highlight/aria state on the existing DOM: no rebuild,
+      so selection, scroll position and focus survive highlight changes. */
+  #syncHighlightInPlace(): void {
+    this.#root.querySelectorAll<HTMLElement>('[data-board-block]').forEach((element) => {
+      const id = element.dataset.boardBlock ?? '';
+      const highlighted = this.#highlightedBlockId === id;
+      element.classList.toggle('nerdlyy-board__highlighted', highlighted);
+      if (highlighted) element.setAttribute('aria-current', 'true');
+      else element.removeAttribute('aria-current');
+    });
+    this.#applyTheme();
   }
 
   #renderBlock(

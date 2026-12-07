@@ -283,12 +283,15 @@ export function createTeacherAnimationController(
     }
 
     if (body) {
-      const bodyLoop = loop === undefined ? isLoopClip(body) : loop && isLoopClip(body);
+      // An explicitly requested loop is honored; `loop && isLoopClip(...)`
+      // silently downgraded it to one-shot whenever the clip was not in the
+      // loop-candidate list, freezing role changes that rely on repetition.
+      const bodyLoop = loop === undefined ? isLoopClip(body) : loop;
       played = playClip(body, 'body', bodyLoop) || played;
     }
     const faceEnabled = Boolean(performanceProfile?.faceAnimationRoles.includes(role));
     if (face && faceEnabled) {
-      const faceLoop = loop === undefined ? isLoopClip(face) : loop && isLoopClip(face);
+      const faceLoop = loop === undefined ? isLoopClip(face) : loop;
       const facePlayed = playClip(face, 'face', faceLoop);
       played = facePlayed || played;
       if (facePlayed) activeFaceRole = role;

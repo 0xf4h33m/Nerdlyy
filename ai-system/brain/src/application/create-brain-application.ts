@@ -188,8 +188,35 @@ function decisionTrace(input: {
 }
 
 const GENERAL_LESSON_RECOVERY = 'I’m having a little trouble preparing that explanation right now. Please try again in a moment.';
+const GENERAL_LESSON_RECOVERY_ZH = '我这边准备讲解时遇到了一点小问题，请稍后再试一次。';
+const BUDGET_RECOVERY_ZH = '要一次讲完这些内容确实太多了。我们先从一个部分开始吧——你想先从哪里讲起？';
+const INVALID_OUTPUT_RECOVERY_ZH = '我刚才没能整理出清楚的讲解。请换个方式再问一次。';
+const FINISH_RECOVERY_ZH = '好的，我们先停在这里。准备好了随时告诉我，我们继续。';
 
-function fallbackFor(error: BrainError): string | undefined {
+/** Degraded-turn copy follows the learner's language: Chinese (Han script)
+    gets localized fallbacks; other languages keep the English defaults. */
+function detectFallbackLanguage(message: string): 'en' | 'zh' {
+  return /[\u3400-\u9FFF\uF900-\uFAFF]/u.test(message) ? 'zh' : 'en';
+}
+
+function fallbackFor(error: BrainError, language: 'en' | 'zh' = 'en'): string | undefined {
+  if (language === 'zh') {
+    if ([
+      'PROVIDER_UNAVAILABLE',
+      'PROVIDER_AUTH_FAILED',
+      'PROVIDER_MODEL_NOT_FOUND',
+      'PROVIDER_REQUEST_REJECTED',
+      'PROVIDER_TIMEOUT',
+      'RATE_LIMITED',
+      'CONTEXT_UNAVAILABLE',
+      'MEMORY_UNAVAILABLE',
+    ].includes(error.code)) {
+      return GENERAL_LESSON_RECOVERY_ZH;
+    }
+    if (error.code === 'BUDGET_EXCEEDED') return BUDGET_RECOVERY_ZH;
+    if (error.code === 'INVALID_MODEL_OUTPUT') return INVALID_OUTPUT_RECOVERY_ZH;
+    return undefined;
+  }
   if ([
     'PROVIDER_UNAVAILABLE',
     'PROVIDER_AUTH_FAILED',
@@ -333,11 +360,15 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
     const controller = new AbortController();
     activeTurns.set(activeKey, controller);
     const abortFromCaller = (): void => controller.abort(command.signal?.reason);
-    const turnDeadline = AbortSignal.timeout(turnTimeoutMs);
-    const turnSignal = AbortSignal.any([controller.signal, turnDeadline]);
+    let turnDeadline = AbortSignal.timeout(turnTimeoutMs);
+    let turnSignal = AbortSignal.any([controller.signal, turnDeadline]);
     const startedAt = globalThis.performance.now();
     let textDeltaSequence = 0;
     let hasProvisionalText = false;
+    // Delta publishes are queued on a chain instead of awaited inside the
+    // provider stream loop: awaiting each one serialized the visible stream
+    // behind a publisher call capped at 1 s per delta.
+    let deltaPublishChain: Promise<void> = Promise.resolve();
     const ensureTurnActive = (): void => {
       if (!turnSignal.aborted) return;
       const cancelled = command.signal?.aborted === true || controller.signal.aborted;
@@ -381,6 +412,15 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       };
       await publishSafely(ports, { ...eventBase, type: 'turn.started' }, turnSignal);
       releaseSession = await acquireSessionQueue(sessionQueues, sessionQueueKey, turnSignal, isCancelled);
+      // Stage reservation: the session-queue wait can consume most of the shared
+      // turn deadline, leaving the model stages seconds or less. Re-arm the
+      // deadline from here — bounded by the configured turn timeout — with a
+      // reserved minimum slice for the analysis + response stages.
+      const queuedMs = globalThis.performance.now() - startedAt;
+      const stageTimeoutMs = Math.min(configuredTurnTimeoutMs, Math.max(
+        Math.min(configuredTurnTimeoutMs, 8_000), turnTimeoutMs - queuedMs));
+      turnDeadline = AbortSignal.timeout(stageTimeoutMs);
+      turnSignal = AbortSignal.any([controller.signal, turnDeadline]);
       const existingTurn = await awaitWithAbort(
         ports.turns.getTurn(toIdentityScope(principal), turnId, turnSignal), turnSignal, isCancelled,
       ).catch((error: unknown) => {
@@ -576,15 +616,21 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       let responseVisuals: BrainResponse['response']['presentation']['visuals'] = [];
       let completionState: BrainResponse['completion']['state'] = 'complete';
       if (decision.selectedAction === 'finish') {
-        responseText = 'Okay, I will pause here. Tell me when you are ready to continue.';
+        responseText = detectFallbackLanguage(message) === 'zh'
+          ? FINISH_RECOVERY_ZH
+          : 'Okay, I will pause here. Tell me when you are ready to continue.';
         completionState = 'interrupted';
       } else if (decision.selectedAction === 'clarify') {
         responseText = analysis?.clarificationQuestion ?? clarificationText(intent);
       } else if (decision.selectedAction === 'safe-fallback') {
         responseText = decisionInput.sessionActive
           ? !responseBudgetAvailable
-            ? 'That is a big question to cover all at once. Let’s focus on one part first.'
-            : GENERAL_LESSON_RECOVERY
+            ? detectFallbackLanguage(message) === 'zh'
+              ? BUDGET_RECOVERY_ZH
+              : 'That is a big question to cover all at once. Let’s focus on one part first.'
+            : detectFallbackLanguage(message) === 'zh'
+              ? GENERAL_LESSON_RECOVERY_ZH
+              : GENERAL_LESSON_RECOVERY
           : 'Let’s reopen this lesson before we continue.';
         completionState = 'interrupted';
         stages.push('safe-fallback');
@@ -601,20 +647,21 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
                 if (!text || turnSignal.aborted) return;
                 textDeltaSequence += 1;
                 hasProvisionalText = true;
-                await publishSafely(ports, {
+                const sequence = textDeltaSequence;
+                deltaPublishChain = deltaPublishChain.then(() => publishSafely(ports, {
                   ...eventBase,
                   type: 'content.text.delta',
-                  data: { sequence: textDeltaSequence, text, provisional: true },
-                }, turnSignal);
+                  data: { sequence, text, provisional: true },
+                }, turnSignal)).catch(() => { /* publishSafely logs its own failures. */ });
               },
               onReset: async (reason) => {
                 if (!hasProvisionalText) return;
-                await publishSafely(ports, {
+                hasProvisionalText = false;
+                deltaPublishChain = deltaPublishChain.then(() => publishSafely(ports, {
                   ...eventBase,
                   type: 'content.text.reset',
                   data: { afterSequence: textDeltaSequence, reason },
-                }, turnSignal);
-                hasProvisionalText = false;
+                }, turnSignal)).catch(() => { /* publishSafely logs its own failures. */ });
               },
             },
           }, budget);
@@ -627,8 +674,11 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
           decision = makeDecision({ ...decisionInput, providerFallbackUsed });
         } catch (error) {
           const normalized = asBrainError(error);
-          const fallback = fallbackFor(normalized);
-          if (!fallback || turnSignal.aborted) throw normalized;
+          const fallback = fallbackFor(normalized, detectFallbackLanguage(message));
+          // Only a learner-initiated cancel skips the safe message. A deadline
+          // timeout used to abort here too, making the designed graceful
+          // fallback unreachable — the learner got a bare turn.cancelled.
+          if (!fallback || isCancelled()) throw normalized;
           logSafely(ports.logger, 'warn', {
             requestId, turnId, stage: 'response-generation', code: normalized.code,
             retryable: normalized.retryable, details: normalized.details,
@@ -692,7 +742,16 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
         completionState,
         usage: budget.usage,
       });
-      ensureTurnActive();
+      // After a deadline-driven graceful fallback the turn deadline has already
+      // fired: only a learner-initiated cancel stops the commit, and persistence
+      // gets a bounded fresh window (the old code let the fired deadline abort
+      // the fallback before it was ever saved).
+      if (isCancelled()) {
+        throw new BrainError('REQUEST_CANCELLED', 'The turn was cancelled by the learner.', true);
+      }
+      const completionSignal = turnSignal.aborted
+        ? AbortSignal.any([controller.signal, AbortSignal.timeout(2_000)])
+        : turnSignal;
       const now = ports.clock.now().toISOString();
       const entries: readonly ConversationMessage[] = [
         { messageId: randomId('msg'), role: 'user', content: message, createdAt: now, requestId },
@@ -700,9 +759,9 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       ];
       const storedTurn: StoredTurn = { turnId, sessionId: command.sessionId, requestId, response, createdAt: now };
       await awaitWithAbort(
-        ports.turns.commitTurn(scope, storedTurn, entries, turnSignal), turnSignal, isCancelled,
+        ports.turns.commitTurn(scope, storedTurn, entries, completionSignal), completionSignal, isCancelled,
       ).catch((error: unknown) => {
-        if (turnSignal.aborted || error instanceof BrainError) throw error;
+        if (completionSignal.aborted || error instanceof BrainError) throw error;
         throw persistenceError(error, 'The completed turn could not be saved.');
       });
       // Conversation summaries are updated only after the turn has committed.
@@ -771,6 +830,12 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       }
       const committedEventBase = { ...eventBase, occurredAt: now };
       const eventSequenceDeadline = AbortSignal.timeout(1_000);
+      // Flush queued delta publishes so completion events stay ordered after
+      // the streamed text, but never let a slow publisher stall completion.
+      await Promise.race([
+        deltaPublishChain,
+        new Promise<void>((resolve) => { setTimeout(resolve, 2_000); }),
+      ]);
       for (const [index, block] of response.response.blocks.entries()) {
         if (eventSequenceDeadline.aborted) break;
         await publishSafely(ports, {

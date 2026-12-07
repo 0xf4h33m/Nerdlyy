@@ -25,6 +25,11 @@ export function presentationFromBrainResponse(value: unknown, options: BrainBoar
       case 'math': return { id, type: 'math', expression: candidate.expression as string, display: candidate.display as boolean };
       case 'list': return { id, type: 'list', ordered: candidate.ordered as boolean, items: candidate.items as string[] };
       case 'table': {
+        // Missing columns/rows used to throw a raw TypeError from the cast below
+        // instead of the adapter's own INVALID_PRESENTATION error.
+        if (!Array.isArray(candidate.columns) || !Array.isArray(candidate.rows)) {
+          throw new BoardError('INVALID_PRESENTATION', 'Brain response table block is missing columns or rows.');
+        }
         const columns = candidate.columns as string[];
         const rows = (candidate.rows as string[][]).map((row) => [...row, ...Array(Math.max(0, columns.length - row.length)).fill('')]);
         return { id, type: 'table', columns, rows };

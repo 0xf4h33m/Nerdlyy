@@ -1625,6 +1625,9 @@
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
     textures.forEach(function (texture) {
       texture.anisotropy = Math.max(1, Math.min(maxAnisotropy, config.anisotropy));
+      // three.js re-reads anisotropy only on re-upload: without needsUpdate the
+      // change silently waited for a future texture update (often never).
+      texture.needsUpdate = true;
     });
     scene.environment = environmentTexture;
     applyLightingProfile(config);
@@ -1806,7 +1809,11 @@
     animationFrameId = 0;
     if (document.hidden) return;
     lastAnimationFrameAt = now;
+    // try/finally: one exception inside a frame used to leave renderingFrame
+    // stuck true forever — controls 'change' then never scheduled again and
+    // the camera froze until a full page reload.
     renderingFrame = true;
+    try {
     if (cameraTween) {
       const elapsed = now - cameraTween.start;
       const t = THREE.MathUtils.clamp(elapsed / cameraTween.duration, 0, 1);
@@ -1839,17 +1846,21 @@
     frameCount += 1;
     if (now - lastSample >= 1000) {
       const elapsed = now - lastSample;
-      currentFps = frameCount * 1000 / elapsed;
+      // On-demand rendering idles for minutes between frames: a lone frame over
+      // a long window is not a real 0.02 FPS sample. Skip the sample (and the
+      // auto-downshift decision) unless frames are actually streaming.
+      const streaming = elapsed <= 2_500 && frameCount >= 2;
+      currentFps = streaming ? frameCount * 1000 / elapsed : currentFps;
       frameMs = elapsed / Math.max(1, frameCount);
       frameCount = 0;
       lastSample = now;
       const info = renderer.info.render;
-      statFps.textContent = String(Math.round(currentFps));
-      statFrame.textContent = frameMs.toFixed(1) + ' ms';
-      window.__NERDLLY_ROOM_TEST__.fps = Number(currentFps.toFixed(1));
-      window.__NERDLLY_ROOM_TEST__.frameMs = Number(frameMs.toFixed(2));
+      statFps.textContent = streaming ? String(Math.round(currentFps)) : '—';
+      statFrame.textContent = streaming ? frameMs.toFixed(1) + ' ms' : 'idle';
+      window.__NERDLLY_ROOM_TEST__.fps = streaming ? Number(currentFps.toFixed(1)) : null;
+      window.__NERDLLY_ROOM_TEST__.frameMs = streaming ? Number(frameMs.toFixed(2)) : null;
 
-      if (qualityPreference === 'auto') {
+      if (qualityPreference === 'auto' && streaming) {
         const currentIndex = GRAPHICS_PROFILE_ORDER.indexOf(activeQualityTier);
         const slow = currentFps < activeGraphicsProfile.targetFps * 0.72 || frameMs > 46;
         autoSlowWindows = slow ? autoSlowWindows + 1 : 0;
@@ -1863,7 +1874,20 @@
       }
     }
     if (cameraTween || controlsNeedsUpdate || liveBoardState.pendingText) scheduleRender(false);
+    } finally {
+      renderingFrame = false;
+    }
   }
+  renderer.domElement.addEventListener('webglcontextlost', function (event) {
+    // Without preventDefault the browser never fires webglcontextrestored.
+    event.preventDefault();
+    console.warn('[Nerdlyy Studio] WebGL context lost; waiting for restore.');
+    if (animationFrameId) { window.cancelAnimationFrame(animationFrameId); animationFrameId = 0; }
+  }, false);
+  renderer.domElement.addEventListener('webglcontextrestored', function () {
+    console.info('[Nerdlyy Studio] WebGL context restored; resuming rendering.');
+    scheduleRender(true);
+  }, false);
   setQualityPreference(qualityPreference, false);
   setZoomSlider();
   scheduleRender();

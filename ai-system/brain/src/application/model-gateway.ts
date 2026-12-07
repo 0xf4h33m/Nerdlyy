@@ -212,20 +212,30 @@ export class ModelGateway {
     const deadline = AbortSignal.timeout(this.options.timeoutMs);
     const signal = request.signal ? AbortSignal.any([request.signal, deadline]) : deadline;
     let lastError: BrainError | undefined;
-    // Several task-specific routes may share one provider key (e.g. Groq Qwen
-    // analysis and Groq GPT-OSS responses). Once the key/host is known to be
-    // unhealthy, skip its sibling routes so the independent provider gets the
-    // remaining deadline instead of wasting another full attempt on the same key.
+    // Distinguish provider-wide outages from model-specific failures. A bad
+    // model ID / unsupported schema must advance to a sibling model on the same
+    // provider; an invalid key, rate limit, or provider outage should skip every
+    // sibling route that shares that provider identity.
     const unavailableProviderIds = new Set<string>();
+    const unavailableModelRoutes = new Set<string>();
+    const routeKey = (provider: ModelProvider): string => JSON.stringify([provider.providerId, provider.modelId]);
+    const isUnavailable = (provider: ModelProvider): boolean => (
+      unavailableProviderIds.has(provider.providerId) || unavailableModelRoutes.has(routeKey(provider))
+    );
+    // Attempt epoch: in-flight delta callbacks from a failed attempt must stop
+    // flowing the moment that attempt is abandoned — otherwise the next
+    // provider's text interleaves with the previous one's tail.
+    let epoch = 0;
     for (let providerIndex = 0; providerIndex < providers.length; providerIndex += 1) {
       const provider = providers[providerIndex];
-      if (!provider || unavailableProviderIds.has(provider.providerId)) continue;
+      if (!provider || isUnavailable(provider)) continue;
       for (let attempt = 0; attempt <= this.options.maxRetries; attempt += 1) {
         if (signal.aborted) {
           throw new BrainError(abortCode(signal, request.signal), 'The model request was cancelled or timed out.', true);
         }
         const reservedUsd = budget.reserve(estimatedUsd, this.options.maxCostUsd);
         let settled = false;
+        const myEpoch = epoch;
         const textStream = new JsonTextStreamDecoder();
         let streamedText = false;
         // A provider that stalls must not consume the entire stage deadline: the
@@ -246,6 +256,7 @@ export class ModelGateway {
           const operation = canStream
             ? provider.stream!(modelRequest, async (chunk) => {
               await textStream.push(chunk, async (delta) => {
+                if (myEpoch !== epoch) return;
                 streamedText = true;
                 await request.stream?.onTextDelta(delta);
               });
@@ -264,7 +275,14 @@ export class ModelGateway {
             throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned invalid response metadata.');
           }
           if (raw.usage.inputTokens > this.options.maxInputTokens || raw.usage.outputTokens > maxOutputTokens) {
-            throw new BrainError('BUDGET_EXCEEDED', 'The model response exceeded configured token limits.');
+            // The provider ignored the configured limits — a provider-specific
+            // failure, not turn-level budget exhaustion (which reserve/reconcile
+            // still report as BUDGET_EXCEEDED). INVALID_MODEL_OUTPUT is
+            // non-retryable but fallback-eligible, so a provider that returns
+            // near-limit oversized responses no longer kills the whole turn.
+            throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider ignored the configured token limits.', false, {
+              details: { provider: provider.providerId, model: provider.modelId, stage: request.task },
+            });
           }
           const actualUsd = raw.usage.estimatedCostUsd ?? (
             raw.usage.inputTokens * this.options.inputUsdPerMillionTokens
@@ -275,11 +293,22 @@ export class ModelGateway {
           settled = true;
           budget.reconcile(reservedUsd, actualUsd, this.options.maxCostUsd);
           const answer = parseJson(raw.text, request.responseSchema) as Static<S>;
-          if (canStream && streamedText && !textStream.isComplete((answer as ModelAnswer).text)) {
+          // Completeness is only defined for ModelAnswer-shaped results; casting
+          // every generic generateStructured<S> answer to ModelAnswer made the
+          // check read `undefined` and fail for all non-answer schemas.
+          const answerText = (answer as { text?: unknown }).text;
+          // Reject empty structured answers inside the attempt loop. Checking
+          // this only in generate() happens after the gateway has returned and
+          // prevents the configured fallback model from ever being tried.
+          if (request.task === 'response' && typeof answerText === 'string' && !answerText.trim()) {
+            throw new BrainError('INVALID_MODEL_OUTPUT', 'The model returned an empty answer.');
+          }
+          if (canStream && streamedText && typeof answerText === 'string' && !textStream.isComplete(answerText)) {
             throw new BrainError('INVALID_MODEL_OUTPUT', 'The streamed text did not match the validated model response.');
           }
           return { answer, raw, fallbackUsed: providerIndex > 0 };
         } catch (error) {
+          epoch += 1;
           if (!settled) budget.release(reservedUsd);
           if (signal.aborted) {
             if (streamedText) await resetStreamSafely(request.stream, 'provider-failure');
@@ -300,22 +329,36 @@ export class ModelGateway {
               details: providerDetails,
             });
           lastError = normalized;
-          if (['PROVIDER_AUTH_FAILED', 'RATE_LIMITED', 'PROVIDER_UNAVAILABLE', 'PROVIDER_TIMEOUT'].includes(normalized.code)) {
+          if (['PROVIDER_AUTH_FAILED', 'RATE_LIMITED', 'PROVIDER_UNAVAILABLE'].includes(normalized.code)) {
             unavailableProviderIds.add(provider.providerId);
+          } else if ([
+            'PROVIDER_MODEL_NOT_FOUND',
+            'PROVIDER_REQUEST_REJECTED',
+            'PROVIDER_TIMEOUT',
+            'INVALID_MODEL_OUTPUT',
+          ].includes(normalized.code)) {
+            unavailableModelRoutes.add(routeKey(provider));
           }
-          const hasAnotherProvider = providers.slice(providerIndex + 1)
-            .some((candidate) => !unavailableProviderIds.has(candidate.providerId));
-          const canRetry = normalized.retryable && attempt < this.options.maxRetries;
-          // HTTP 401/403/404 are terminal upstream errors but must still fail over
-          // to the independently configured secondary provider.
-          const providerSpecificFailure = normalized.code === 'PROVIDER_AUTH_FAILED'
-            || normalized.code === 'PROVIDER_MODEL_NOT_FOUND'
-            || normalized.code === 'PROVIDER_REQUEST_REJECTED';
-          const canFallback = hasAnotherProvider && (
+          const hasAnotherRoute = providers.slice(providerIndex + 1).some((candidate) => !isUnavailable(candidate));
+          // Retry brief connection resets, not exhausted model deadlines or explicit upstream failures.
+          const hasUpstreamStatus = typeof normalized.details.upstreamStatus === 'number';
+          const canRetry = normalized.retryable
+            && attempt < this.options.maxRetries
+            && normalized.code !== 'PROVIDER_TIMEOUT'
+            && normalized.code !== 'RATE_LIMITED'
+            && !(normalized.code === 'PROVIDER_UNAVAILABLE' && hasUpstreamStatus);
+          // Authentication, rate-limit, and upstream outages advance to another
+          // provider. Model 404s, request incompatibilities, timeouts, and invalid
+          // output advance to the next model even when it uses the same provider.
+          const providerSpecificFailure = normalized.code === 'PROVIDER_AUTH_FAILED';
+          const modelSpecificFailure = normalized.code === 'PROVIDER_MODEL_NOT_FOUND'
+            || normalized.code === 'PROVIDER_REQUEST_REJECTED'
+            || normalized.code === 'INVALID_MODEL_OUTPUT';
+          const canFallback = hasAnotherRoute && (
             normalized.retryable
             || normalized.code === 'PROVIDER_UNAVAILABLE'
             || providerSpecificFailure
-            || normalized.code === 'INVALID_MODEL_OUTPUT'
+            || modelSpecificFailure
           );
           if (streamedText) {
             await resetStreamSafely(request.stream, canRetry || canFallback

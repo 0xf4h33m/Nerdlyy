@@ -65,11 +65,24 @@ export async function* readSseJson(response: Response): AsyncGenerator<unknown> 
       if (done) break;
     }
     if (buffer.trim()) {
-      const event = parseFrame(buffer);
-      if (event !== undefined && event !== STREAM_DONE) yield event;
+      try {
+        const event = parseFrame(buffer);
+        if (event !== undefined && event !== STREAM_DONE) yield event;
+      } catch (error) {
+        // A connection drop mid-event leaves a truncated tail frame. That is a
+        // retryable stream end, not permanently-bad model output — the old path
+        // surfaced it as non-retryable INVALID_MODEL_OUTPUT and killed the turn.
+        throw new BrainError('PROVIDER_UNAVAILABLE', 'The model provider stream ended mid-event.', true, {
+          cause: error instanceof Error ? error : undefined,
+        });
+      }
     }
   } catch (error) {
     if (error instanceof BrainError) throw error;
+    // A caller-initiated abort must surface as cancellation, not as a provider
+    // outage: the old wrapper turned every user cancel / stage timeout into a
+    // retryable PROVIDER_UNAVAILABLE and burned retries + failover on it.
+    if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) throw error;
     throw new BrainError('PROVIDER_UNAVAILABLE', 'The model provider stream ended unexpectedly.', true, {
       cause: error instanceof Error ? error : undefined,
     });
@@ -84,7 +97,23 @@ export function streamedProviderError(event: unknown): BrainError | undefined {
   if (!event || typeof event !== 'object') return undefined;
   const error = (event as { error?: unknown }).error;
   if (error === undefined) return undefined;
-  const candidate = error && typeof error === 'object' ? error as { status?: unknown; code?: unknown } : {};
-  return typeof candidate.status === 'number' ? providerStatusError(candidate.status)
-    : new BrainError('PROVIDER_UNAVAILABLE', 'The model provider stream reported an error.', true);
+  const candidate = error && typeof error === 'object'
+    ? error as { status?: unknown; code?: unknown; type?: unknown; message?: unknown }
+    : {};
+  if (typeof candidate.status === 'number') return providerStatusError(candidate.status);
+  // Gemini streams errors as { error: { code, message, status } } and OpenAI as
+  // { error: { message, type, code } } — neither carries a numeric status. The
+  // old fallback made every streamed error retryable, burning 3 retries plus
+  // failover on terminal request errors. Classify from the code/type instead.
+  const text = [candidate.status, candidate.type, candidate.code, candidate.message]
+    .filter((value): value is string | number => typeof value === 'string' || typeof value === 'number')
+    .map((value) => String(value).toLowerCase())
+    .join(' ');
+  if (/invalid_argument|invalid_request|unauthenticated|permission_denied|failed_precondition|not_found|context_length|insufficient_quota|authentication|forbidden|rejected|unsupported/.test(text)) {
+    return new BrainError('PROVIDER_REQUEST_REJECTED', 'The model provider stream reported a non-retryable error.', false);
+  }
+  if (/resource_exhausted|rate_limit|overloaded/.test(text)) {
+    return new BrainError('RATE_LIMITED', 'The model provider stream reported a rate limit.', true);
+  }
+  return new BrainError('PROVIDER_UNAVAILABLE', 'The model provider stream reported an error.', true);
 }

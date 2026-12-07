@@ -21,6 +21,14 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
     const supabase = createSupabaseBrowserClient();
 
     if (hashMode && typeof window !== 'undefined' && window.location.hash) {
+      // Flow-initiation proof: a genuine sign-in set this short-lived marker
+      // cookie on the server start route. A crafted token link cannot set
+      // cookies for this origin, so bare token hashes are refused.
+      const initiatedHere = /(?:^|;\s*)nerdlyy-oauth-initiated=[^;]+/.test(document.cookie);
+      if (!initiatedHere) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        return { status: 'anonymous', code: 'oauth-callback-failed' };
+      }
       const hashParams = new URLSearchParams(window.location.hash.slice(1));
       const hashError = hashParams.get('error');
       const hashDesc = hashParams.get('error_description') ?? '';
@@ -35,6 +43,18 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
 
       const accessToken = hashParams.get('access_token');
       const refreshToken = hashParams.get('refresh_token');
+      // Provider-redirect proof: a genuine Supabase implicit callback always
+      // carries token_type=bearer and expires_in alongside the token pair.
+      // Accepting bare tokens from ANY URL let a crafted link inject sessions.
+      // (A server-issued nonce on /api/auth/*/start is the complete fix.)
+      const providerProof = hashParams.get('token_type') === 'bearer'
+        && /^\d+$/.test(hashParams.get('expires_in') ?? '');
+      if ((accessToken || refreshToken) && !providerProof) {
+        // Scrub unrecognized token hashes too: a lone access_token used to be
+        // left in browser history.
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        return { status: 'anonymous', code: 'oauth-callback-failed' };
+      }
       if (accessToken && refreshToken) {
         const { data, error } = await supabase.auth.setSession({
           access_token: accessToken,
@@ -42,6 +62,8 @@ async function verifySession(hashMode: boolean): Promise<VerifyOutcome> {
         });
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
         if (!error && data.user) {
+          // Consume the one-flow marker: a second hash callback cannot reuse it.
+          document.cookie = 'nerdlyy-oauth-initiated=; Max-Age=0; path=/';
           return { status: 'user' };
         }
         return { status: 'anonymous', code: 'oauth-callback-failed' };

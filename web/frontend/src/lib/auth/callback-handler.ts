@@ -202,14 +202,13 @@ export async function handleAuthCallback(
             },
           });
           if (termsError) {
+            // The user already holds a valid session; bouncing them to the
+            // sign-in form while signed in is a dead end. Log the bookkeeping
+            // failure and continue — the app re-confirms terms in-app if needed.
             console.error('auth.terms.acceptance_record_failed', termsError);
-            return failure(origin, 'oauth-callback-failed', next);
-          } else {
-            return success(origin, next);
           }
-        } else {
-          return success(origin, next);
         }
+        return success(origin, next);
       }
       message = classifyVerificationError(error, false);
     } else if (tokenHash && isEmailOtpType(type)) {

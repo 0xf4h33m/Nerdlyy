@@ -97,7 +97,12 @@ export function TestYourself() {
       }
     }).catch((error) => { if (!cancelled) setNotice(error instanceof Error ? error.message : 'The challenge could not be loaded.'); });
     return () => { cancelled = true; };
-  }, [challengeId, subjects]);
+  // subjects is a fresh array after every catalog load; depending on its
+  // identity re-fired this fetch on every reload (catalog → setSubjects →
+  // challenge refetch → setConfig → catalog …). A stable slug signature breaks
+  // the cycle while still reacting to real catalog changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [challengeId, subjects.map((item) => item.slug).join(',')]);
   // Visible while the learner has not chosen a module and no flow message
   // replaces it; an active challenge always explains itself this way.
   const challengeIntro = challengeId && !moduleChoice && !notice && !session && !result

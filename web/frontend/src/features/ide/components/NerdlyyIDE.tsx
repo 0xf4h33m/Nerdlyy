@@ -115,8 +115,20 @@ function loadInitialFiles(): IDEFile[] {
   try {
     const raw = window.localStorage.getItem(IDE_STORAGE_KEYS.files);
     if (!raw) return [DEFAULT_MAIN_FILE];
-    const parsed = JSON.parse(raw) as IDEFile[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [DEFAULT_MAIN_FILE];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [DEFAULT_MAIN_FILE];
+    // Validate every stored entry: a corrupt entry (missing fields, undefined
+    // content) used to crash the editor render on mount.
+    const files = parsed
+      .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
+      .map((item) => ({
+        id: typeof item.id === 'string' && item.id ? item.id : `file-${Math.random().toString(36).slice(2, 10)}`,
+        name: typeof item.name === 'string' && item.name.trim() ? item.name : 'main.py',
+        content: typeof item.content === 'string' ? item.content : '',
+        stdin: typeof item.stdin === 'string' ? item.stdin : '',
+        updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+      }));
+    return files.length > 0 ? files : [DEFAULT_MAIN_FILE];
   } catch {
     return [DEFAULT_MAIN_FILE];
   }
@@ -300,6 +312,9 @@ export function NerdlyyIDE({
 
   const consoleRef = useRef<HTMLDivElement | null>(null);
   const lastOutputRef = useRef<{ cls: string; node: Text } | null>(null);
+  // Output written while the terminal panel is closed: the old writeConsole
+  // early-returned, silently discarding run output and judged results.
+  const pendingConsoleRef = useRef<Array<{ text: string; tone: OutputTone }>>([]);
   const editorRef = useRef<EditorApi | null>(null);
   const paletteInputRef = useRef<HTMLInputElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -405,7 +420,12 @@ export function NerdlyyIDE({
       return;
     }
     try {
-      if (window.sessionStorage.getItem(key) === '1') return;
+      const reloadState = window.sessionStorage.getItem(key);
+      // LiveArena shares this flag and promotes '1' → 'ready' after its own
+      // reload. Treating 'ready' as "not reloaded yet" re-armed a full page
+      // reload whenever the IDE was mounted mid-arena, ejecting players from
+      // live matches — one reload per session is the contract.
+      if (reloadState === '1' || reloadState === 'ready') return;
       window.sessionStorage.setItem(key, '1');
       window.location.reload();
     } catch {
@@ -441,8 +461,17 @@ export function NerdlyyIDE({
   }, [paletteOpen]);
 
   const writeConsole = useCallback((text: string, tone: OutputTone = 'stdout') => {
+    if (!text) return;
     const box = consoleRef.current;
-    if (!box || !text) return;
+    if (!box) {
+      // Terminal closed: buffer the output (judged results included) and flush
+      // it when the panel reopens instead of discarding it.
+      const pending = pendingConsoleRef.current;
+      pending.push({ text, tone });
+      if (pending.length > 400) pending.splice(0, pending.length - 400);
+      setHasConsoleOutput(true);
+      return;
+    }
     setHasConsoleOutput(true);
     const cls = OUTPUT_CLASS[tone];
     const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 48;
@@ -467,9 +496,20 @@ export function NerdlyyIDE({
   const clearConsole = useCallback(() => {
     if (consoleRef.current) consoleRef.current.replaceChildren();
     lastOutputRef.current = null;
+    pendingConsoleRef.current = [];
     setHasConsoleOutput(false);
     setTerminalMeta('python3 — ready');
   }, []);
+
+  // Drain output buffered while the terminal was closed once the panel mounts.
+  useEffect(() => {
+    if (!terminalOpen) return;
+    if (!pendingConsoleRef.current.length) return;
+    const pending = pendingConsoleRef.current.splice(0);
+    window.requestAnimationFrame(() => {
+      for (const item of pending) writeConsole(item.text, item.tone);
+    });
+  }, [terminalOpen, writeConsole]);
 
   const refreshPackages = useCallback(async () => {
     try {
@@ -961,7 +1001,12 @@ export function NerdlyyIDE({
         }
         writeConsole(`Installing ${spec} through Pyodide…\n`, 'meta');
         setTerminalMeta(`installing ${spec}…`);
-        const result = await installPythonPackage(spec);
+        // An engine boot failure used to surface as an unhandled rejection here.
+        const result = await installPythonPackage(spec).catch((error) => ({
+          ok: false,
+          error: error instanceof Error ? error.message : 'The Python runtime is not available.',
+          log: '',
+        }));
         if (result.ok) {
           writeConsole(`✓ ${spec} installed — remembered across restarts and reloads\n`, 'ok');
         } else {
@@ -974,7 +1019,12 @@ export function NerdlyyIDE({
       }
       if (verb === 'pip' && (parts[1] === 'list' || parts[1] === 'ls')) {
         writeConsole('Reading installed packages…\n', 'meta');
-        const result = await listPythonPackages();
+        // An engine boot failure used to surface as an unhandled rejection here.
+        const result = await listPythonPackages().catch((error) => ({
+          ok: false,
+          log: error instanceof Error ? error.message : 'The Python runtime is not available.',
+          specs: [] as string[],
+        }));
         writeConsole(`${result.log}\n`, result.ok ? 'stdout' : 'error');
         setInstalledSpecs(result.specs);
         setTerminalMeta('python3 — ready');
@@ -1183,6 +1233,11 @@ export function NerdlyyIDE({
       }
       const modifier = event.metaKey || event.ctrlKey;
       if (!modifier) return;
+      // Only intercept inside the IDE shell: a window-level hijack stole the
+      // browser's find/print shortcuts (Ctrl/Cmd+F/P) and text shortcuts
+      // (Ctrl/Cmd+B) from every other input on the page.
+      const target = event.target;
+      if (!(target instanceof Node) || !shellRef.current?.contains(target)) return;
       const key = event.key.toLowerCase();
       if (key === 'p') {
         event.preventDefault();
@@ -1812,6 +1867,9 @@ export function NerdlyyIDE({
                       }
                     }}
                     onKeyDown={(event) => {
+                      // During IME composition ArrowUp/Down navigate candidates;
+                      // stealing them broke CJK input sessions in the terminal.
+                      if (event.nativeEvent.isComposing) return;
                       if (event.key === 'ArrowUp' && inputHistory.length) {
                         event.preventDefault();
                         if (inputHistoryIndex === -1) setInputDraft(inputValue);

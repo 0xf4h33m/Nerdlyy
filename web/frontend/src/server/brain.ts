@@ -46,6 +46,26 @@ export const nerdlyyGuestPrincipal = (requestId: string): Principal => ({
   roles: ['guest'],
 });
 
+/** Numeric env fallbacks with NaN guards: `Number('garbage')` silently became
+    NaN and broke timeouts/token budgets (or threw deep inside the gateway). */
+function positiveIntEnv(value: string | undefined, fallback: number): number {
+  const parsed = Number(value?.trim());
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function nonNegativeNumberEnv(value: string | undefined, fallback: number): number {
+  const parsed = Number(value?.trim());
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+/** Comma-separated ordered model failover list. Set to off/none/disabled to opt out. */
+function modelFallbackListEnv(value: string | undefined, defaults: readonly string[] = []): string[] {
+  const configured = value?.trim();
+  if (!configured) return [...new Set(defaults.map((model) => model.trim()).filter(Boolean))].slice(0, 8);
+  if (/^(off|none|disabled)$/iu.test(configured)) return [];
+  return [...new Set(configured.split(',').map((model) => model.trim()).filter(Boolean))].slice(0, 8);
+}
+
 export function createNerdlyyBrain(
   publish?: (event: BrainEvent) => Promise<void>,
   options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean; geminiModel?: string; modelTimeoutMs?: number; providerAttemptTimeoutMs?: number } = {},
@@ -81,6 +101,22 @@ export function createNerdlyyBrain(
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     model: options.geminiModel?.trim() || process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
   }) : undefined;
+  // Keep production fallbacks on stable/GA model IDs. Environment-provided
+  // lists replace these defaults and preserve the listed order.
+  const groqFallbackModelIds = modelFallbackListEnv(
+    process.env.GROQ_FALLBACK_MODELS,
+    ['openai/gpt-oss-20b'],
+  ).filter((model) => model !== groq?.modelId && model !== groqAnalysis?.modelId);
+  const geminiFallbackModelIds = modelFallbackListEnv(
+    process.env.GEMINI_FALLBACK_MODELS,
+    ['gemini-3.5-flash-lite'],
+  ).filter((model) => model !== gemini?.modelId);
+  const groqFallbacks = groqKey ? groqFallbackModelIds.map((model) => createModelProvider({
+    provider: 'groq', apiKey: groqKey, baseUrl: 'https://api.groq.com/openai/v1', model,
+  })) : [];
+  const geminiFallbacks = geminiKey ? geminiFallbackModelIds.map((model) => createModelProvider({
+    provider: 'gemini', apiKey: geminiKey, baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model,
+  })) : [];
   const compatDefaults = {
     openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4.1-mini' },
     groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
@@ -92,16 +128,39 @@ export function createNerdlyyBrain(
   if (compatProvider && !compatProviderName && !groq && !gemini && !useSessionOnlyMock) {
     throw new Error('MODEL_PROVIDER must be one of: openai, groq, gemini.');
   }
-  const compatProviderConfig = !groq && !gemini && !useSessionOnlyMock && compatKey && compatProviderName
+  const compatBaseUrl = compatProviderName
+    ? process.env.MODEL_BASE_URL?.trim() || compatDefaults[compatProviderName].baseUrl
+    : undefined;
+  const compatModel = compatProviderName
+    ? process.env.MODEL_NAME?.trim() || compatDefaults[compatProviderName].model
+    : undefined;
+  const compatProviderConfig = !groq && !gemini && !useSessionOnlyMock && compatKey && compatProviderName && compatBaseUrl && compatModel
     ? createModelProvider({
       provider: compatProviderName,
       apiKey: compatKey,
-      baseUrl: process.env.MODEL_BASE_URL?.trim() || compatDefaults[compatProviderName].baseUrl,
-      model: process.env.MODEL_NAME?.trim() || compatDefaults[compatProviderName].model,
+      baseUrl: compatBaseUrl,
+      model: compatModel,
     })
     : undefined;
-  const brainTimeoutMs = options.modelTimeoutMs ?? Number(process.env.BRAIN_TIMEOUT_MS || 30_000);
-  const providerAttemptTimeoutMs = options.providerAttemptTimeoutMs ?? Number(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS || 18_000);
+  const compatFallbackDefaults = compatProviderName === 'groq'
+    ? ['openai/gpt-oss-20b']
+    : compatProviderName === 'gemini'
+      ? ['gemini-3.5-flash-lite']
+      : [];
+  const compatFallbackModelIds = modelFallbackListEnv(
+    process.env.MODEL_FALLBACK_MODELS,
+    compatFallbackDefaults,
+  ).filter((model) => model !== compatProviderConfig?.modelId);
+  const compatFallbacks = compatProviderConfig && compatKey && compatProviderName && compatBaseUrl
+    ? compatFallbackModelIds.map((model) => createModelProvider({
+      provider: compatProviderName,
+      apiKey: compatKey,
+      baseUrl: compatBaseUrl,
+      model,
+    }))
+    : [];
+  const brainTimeoutMs = options.modelTimeoutMs ?? positiveIntEnv(process.env.BRAIN_TIMEOUT_MS, 30_000);
+  const providerAttemptTimeoutMs = options.providerAttemptTimeoutMs ?? positiveIntEnv(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS, 18_000);
   // Explicit priority beats the quality/latency score. Classroom responses prefer
   // schema-reliable Groq Qwen and retain Gemini as an independent provider fallback.
   // Other Brain workflows keep their existing provider routing.
@@ -127,27 +186,66 @@ export function createNerdlyyBrain(
     }
   }
   if (groq) {
-    // The classroom's GPT-OSS route has been observed returning invalid ModelAnswer JSON.
-    // Keep it available for intent analysis; Qwen remains the independent
-    // classroom-response backup behind stable Gemini.
+    // GPT-OSS remains a secondary route. If this model is retired or rejects
+    // this task's schema, the gateway advances to the next Groq model.
     routes.push({
       provider: groq,
       ...(options.preferGeminiForResponses ? { tasks: ['analysis'] as const } : {}),
       priority: 20, quality: 0.90, latency: 0.95, costEfficiency: 0.88,
     });
+    if (options.preferGeminiForResponses) {
+      routes.push({
+        provider: groq,
+        tasks: ['response'],
+        priority: 35,
+        quality: 0.88,
+        latency: 0.92,
+        costEfficiency: 0.93,
+      });
+    }
   }
+  groqFallbacks.forEach((provider, index) => {
+    routes.push({
+      provider,
+      ...(options.preferGeminiForResponses ? { tasks: ['response'] as const } : {}),
+      priority: (options.preferGeminiForResponses ? 30 : 15) - index,
+      quality: 0.84,
+      latency: 0.94,
+      costEfficiency: 0.97,
+    });
+    if (options.preferGeminiForResponses) {
+      routes.push({
+        provider,
+        tasks: ['analysis'],
+        priority: 15 - index,
+        quality: 0.84,
+        latency: 0.94,
+        costEfficiency: 0.97,
+      });
+    }
+  });
   if (gemini) {
     if (options.preferGeminiForResponses) {
-      // Gemini is the stable classroom-response primary and an analysis
-      // backup if Groq is unavailable or misconfigured.
+      // Gemini is the classroom-response primary; its stable Flash-Lite sibling
+      // is tried before switching to the independent Groq provider.
       routes.push({ provider: gemini, tasks: ['response'], priority: CLASSROOM_RESPONSE_MODEL_PRIORITIES.geminiPrimary, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
       routes.push({ provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+      geminiFallbacks.forEach((provider, index) => {
+        routes.push({ provider, tasks: ['response'], priority: 45 - index, quality: 0.90, latency: 0.96, costEfficiency: 0.96 });
+        routes.push({ provider, tasks: ['analysis'], priority: 9 - index, quality: 0.90, latency: 0.96, costEfficiency: 0.96 });
+      });
     } else {
       routes.push({ provider: gemini, priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+      geminiFallbacks.forEach((provider, index) => {
+        routes.push({ provider, priority: 9 - index, quality: 0.90, latency: 0.96, costEfficiency: 0.96 });
+      });
     }
   }
   if (compatProviderConfig) {
-    routes.push({ provider: compatProviderConfig, priority: 0, quality: 0.85, latency: 0.75, costEfficiency: 0.80 });
+    routes.push({ provider: compatProviderConfig, priority: 20, quality: 0.85, latency: 0.75, costEfficiency: 0.80 });
+    compatFallbacks.forEach((provider, index) => {
+      routes.push({ provider, priority: 19 - index, quality: 0.84, latency: 0.90, costEfficiency: 0.95 });
+    });
   }
   const providerAdapter = useSessionOnlyMock
     ? createModelProvider({ provider: 'mock' })
@@ -166,15 +264,15 @@ export function createNerdlyyBrain(
     repositories,
     logger: brainLogger,
     configuration: {
-      turnTimeoutMs: Number(process.env.BRAIN_TURN_TIMEOUT_MS || 55_000),
+      turnTimeoutMs: positiveIntEnv(process.env.BRAIN_TURN_TIMEOUT_MS, 55_000),
       modelGateway: {
         timeoutMs: brainTimeoutMs,
         providerAttemptTimeoutMs: Math.min(providerAttemptTimeoutMs, brainTimeoutMs),
-        maxInputTokens: Number(process.env.BRAIN_MAX_INPUT_TOKENS || 12_000),
-        maxOutputTokens: options.maxOutputTokens ?? Number(process.env.BRAIN_MAX_OUTPUT_TOKENS || 1_400),
-        maxCostUsd: options.maxCostUsd ?? Number(process.env.BRAIN_MAX_COST_USD || 0.05),
-        inputUsdPerMillionTokens: Number(process.env.BRAIN_INPUT_USD_PER_MILLION || 1),
-        outputUsdPerMillionTokens: Number(process.env.BRAIN_OUTPUT_USD_PER_MILLION || 4),
+        maxInputTokens: positiveIntEnv(process.env.BRAIN_MAX_INPUT_TOKENS, 12_000),
+        maxOutputTokens: options.maxOutputTokens ?? positiveIntEnv(process.env.BRAIN_MAX_OUTPUT_TOKENS, 1_400),
+        maxCostUsd: options.maxCostUsd ?? nonNegativeNumberEnv(process.env.BRAIN_MAX_COST_USD, 0.05),
+        inputUsdPerMillionTokens: nonNegativeNumberEnv(process.env.BRAIN_INPUT_USD_PER_MILLION, 1),
+        outputUsdPerMillionTokens: nonNegativeNumberEnv(process.env.BRAIN_OUTPUT_USD_PER_MILLION, 4),
         // Retry one transient provider/network failure before failing over.
         maxRetries: 1,
       },

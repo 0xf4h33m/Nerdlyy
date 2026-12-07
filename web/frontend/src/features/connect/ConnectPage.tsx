@@ -122,6 +122,9 @@ export function ConnectPage() {
       const first = data.memberships[0]?.channel_id ?? data.channels.find((item) => item.slug === 'general')?.id ?? '';
       if (first) setActiveId(first);
     }
+    // Return the fresh directory: callers that need to act on the new
+    // memberships must not read the stale render-closure state.
+    return data;
   }, [activeId]);
 
   useEffect(() => {
@@ -362,8 +365,13 @@ export function ConnectPage() {
     setBusyChannel(channel.id);
     try {
       await runAction({ action: 'leave', channelId: channel.id });
-      await loadDirectory();
-      selectChannel(joinedChannels.find((item) => item.id !== channel.id)?.id ?? '');
+      const directory = await loadDirectory();
+      // Select from the FRESH membership list: the render-closure joinedChannels
+      // still contained the channel just left.
+      const freshJoined = directory.channels
+        .filter((item) => directory.memberships.some((membership) => membership.channel_id === item.id))
+        .sort((a, b) => Number(b.slug === 'global-chat') - Number(a.slug === 'global-chat'));
+      selectChannel(freshJoined.find((item) => item.id !== channel.id)?.id ?? '');
       setMessages([]);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not leave channel.'); }
     finally { setBusyChannel(''); }

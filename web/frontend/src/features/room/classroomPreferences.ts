@@ -1,5 +1,5 @@
 import type { ClassroomQualityTier } from './classroomPerformance';
-import { removeUserPreferences, saveUserPreference } from '../../lib/userPreferences';
+import { saveUserPreference } from '../../lib/userPreferences';
 
 export type ClassroomQualityPreference = 'auto' | ClassroomQualityTier;
 
@@ -53,17 +53,32 @@ const CLASSROOM_QUALITY_TIERS: readonly ClassroomQualityTier[] = [
   'cinematic', 'high', 'balanced', 'efficient', 'minimal',
 ];
 
+/* The "currently running" tier lives in sessionStorage: it describes the
+   classroom open in THIS tab. A localStorage key survived hard tab closes, so
+   the settings page kept claiming "Currently running: X" with no classroom
+   open at all. */
 export function getClassroomActiveQualityTier(): ClassroomQualityTier | null {
-  const value = read('nerdlyy-classroom-active-quality');
-  return CLASSROOM_QUALITY_TIERS.find((tier) => tier === value) ?? null;
+  if (typeof window === 'undefined') return null;
+  try {
+    const value = window.sessionStorage.getItem('nerdlyy-classroom-active-quality');
+    return CLASSROOM_QUALITY_TIERS.find((tier) => tier === value) ?? null;
+  } catch { return null; }
 }
 
 export function setClassroomActiveQualityTier(value: ClassroomQualityTier): boolean {
-  return saveUserPreference('nerdlyy-classroom-active-quality', value);
+  if (typeof window === 'undefined') return false;
+  try { window.sessionStorage.setItem('nerdlyy-classroom-active-quality', value); return true; }
+  catch { return false; }
 }
 
 export function clearClassroomActiveQualityTier(): boolean {
-  return removeUserPreferences(['nerdlyy-classroom-active-quality']);
+  if (typeof window === 'undefined') return false;
+  try {
+    window.sessionStorage.removeItem('nerdlyy-classroom-active-quality');
+    // Best-effort cleanup of the old localStorage key left by earlier builds.
+    window.localStorage.removeItem('nerdlyy-classroom-active-quality');
+    return true;
+  } catch { return false; }
 }
 
 

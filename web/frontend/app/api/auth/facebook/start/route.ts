@@ -5,6 +5,7 @@ import { isSameOriginRequest } from '../../../../../src/server/request-origin';
 import { getTurnstileConfiguration, verifyTurnstileToken } from '../../../../../src/server/turnstile';
 import { GOOGLE_TERMS_COOKIE, TERMS_VERSION } from '../../../../../src/lib/legal';
 import { readBoundedJson } from '../../../../../src/server/request-body';
+const OAUTH_INITIATED_COOKIE = 'nerdlyy-oauth-initiated';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -92,6 +93,18 @@ export async function POST(request: NextRequest) {
     }
 
     const result = response({ url: authorizationUrl.toString() });
+    // Proof that THIS browser began an OAuth flow with the server: the client
+    // hash-mode verifier refuses token hashes without this short-lived marker,
+    // so a crafted link cannot inject a session into a victim's browser.
+    result.cookies.set({
+      name: OAUTH_INITIATED_COOKIE,
+      value: crypto.randomUUID(),
+      httpOnly: false,
+      secure: request.nextUrl.protocol === 'https:',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 10 * 60,
+    });
     if (mode === 'signup') {
       result.cookies.set({
         name: GOOGLE_TERMS_COOKIE,

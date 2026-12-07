@@ -19,6 +19,7 @@ describe('core teaching modules', () => {
     expect(understandIntent({ message: 'Show a graph of this' }).kind).toBe('visual-request');
     expect(understandIntent({ message: 'What is momentum?' }).kind).toBe('question');
     expect(understandIntent({ message: 'Stop, that is enough.' }).kind).toBe('interruption');
+    expect(understandIntent({ message: 'Wait, how does photosynthesis work?' }).kind).not.toBe('interruption');
     expect(understandIntent({ message: 'Could you stop explaining?' }).kind).toBe('interruption');
     expect(understandIntent({ message: 'Explain inertia simply.' }).kind).toBe('simplification');
   });
@@ -157,7 +158,10 @@ describe('core teaching modules', () => {
   it('parses standalone inline math and keeps excessive block counts inside the response contract', () => {
     expect(toResponseBlocks('$v = d/t$')).toEqual([{ type: 'math', expression: 'v = d/t', display: false }]);
     const manyBlocks = Array.from({ length: 205 }, (_, index) => `Step ${index + 1}.`).join('\n\n');
-    expect(toResponseBlocks(manyBlocks)).toEqual([{ type: 'paragraph', text: manyBlocks }]);
+    const boundedBlocks = toResponseBlocks(manyBlocks);
+    expect(boundedBlocks).toHaveLength(200);
+    expect(boundedBlocks[0]).toEqual({ type: 'paragraph', text: 'Step 1.' });
+    expect(boundedBlocks[199]).toEqual({ type: 'paragraph', text: 'Step 200.' });
   });
 
   it('selects only in-scope, unexpired, sufficiently trusted learner observations', () => {

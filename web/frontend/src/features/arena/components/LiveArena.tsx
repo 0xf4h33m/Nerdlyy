@@ -102,10 +102,18 @@ const ACTIVE_ROOM_KEY = 'nerdlyy-arena-active-room';
 function readPlayerId(): string {
   if (typeof window === 'undefined') return 'player';
   try {
-    const existing = window.localStorage.getItem(PLAYER_ID_KEY);
-    if (existing) return existing;
+    // Per-tab identity: one shared localStorage id made every tab claim the
+    // same player, so the local transport dropped self-addressed envelopes and
+    // two-tab rooms never exchanged messages. sessionStorage is scoped to one
+    // tab and still survives a reload, so an in-progress match is not lost.
+    const existing = window.sessionStorage.getItem(PLAYER_ID_KEY) ?? window.localStorage.getItem(PLAYER_ID_KEY);
+    if (existing) {
+      window.sessionStorage.setItem(PLAYER_ID_KEY, existing);
+      window.localStorage.removeItem(PLAYER_ID_KEY);
+      return existing;
+    }
     const id = `p-${Math.random().toString(36).slice(2, 10)}`;
-    window.localStorage.setItem(PLAYER_ID_KEY, id);
+    window.sessionStorage.setItem(PLAYER_ID_KEY, id);
     return id;
   } catch {
     return `p-${Math.random().toString(36).slice(2, 10)}`;
@@ -261,6 +269,7 @@ export function LiveArena() {
   const joinTimeoutRef = useRef<number | null>(null);
   const judgeBusyRef = useRef(false);
   const challengeIdRef = useRef('');
+  const workspaceSaveTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -387,7 +396,7 @@ export function LiveArena() {
         }
         if (message.kind === 'submit') {
           const incoming = message.submission as ArenaSubmission | undefined;
-          if (!incoming || typeof incoming.id !== 'string' || !current.players[incoming.id]) return;
+          if (!incoming || typeof incoming.id !== 'string' || incoming.id !== from || !current.players[incoming.id]) return;
           const next = applySubmission(current, {
             ...incoming,
             name: current.players[incoming.id].name,
@@ -395,6 +404,19 @@ export function LiveArena() {
           commitRoom(next);
           const decided = decideRound(next, false);
           if (decided) commitRoom(decided);
+          return;
+        }
+        if (message.kind === 'bye') {
+          // A departing player is removed by SENDER id, never by the (spoofable)
+          // playerId field: departed players used to sit on the scoreboard
+          // forever because the host ignored this message kind entirely.
+          if (current.players[from]) {
+            commitRoom({
+              ...current,
+              players: Object.fromEntries(Object.entries(current.players).filter(([id]) => id !== from)),
+            });
+          }
+          return;
         }
         return;
       }
@@ -402,6 +424,12 @@ export function LiveArena() {
       if (message.kind === 'state') {
         const snapshot = message.snapshot as ArenaSnapshot | null;
         if (!snapshot || typeof snapshot.code !== 'string' || !snapshot.players) return;
+        // Trust only the room's host: once in a room the sender must be the
+        // known host; when joining, the sender must be the host named by the
+        // snapshot itself. Without this check any tab on the channel could
+        // broadcast a fabricated or replayed snapshot and rewrite scores,
+        // HP and round state for everyone (state hijack).
+        if (current ? from !== current.hostId : from !== snapshot.hostId) return;
         const next = mergeSnapshot(snapshot);
         setNow(Date.now());
         clearJoinTimeout();
@@ -552,15 +580,27 @@ export function LiveArena() {
     if (!code) throw new Error('Join an Arena room before submitting.');
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;
-    const response = await fetch('/api/arena/classic/command', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ ...payload, code }),
-      cache: 'no-store',
-    });
-    const body = await response.json() as Record<string, unknown>;
-    if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : 'The Arena server rejected that action.');
-    return body;
+    // Bounded request: a hung request used to hold judgeBusyRef (submit
+    // disabled) for as long as the browser keeps the socket open.
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15_000);
+    try {
+      const response = await fetch('/api/arena/classic/command', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ ...payload, code }),
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      const body = await response.json() as Record<string, unknown>;
+      if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : 'The Arena server rejected that action.');
+      return body;
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error('The Arena server took too long to answer. Try again in a moment.', { cause: error });
+      throw error;
+    } finally {
+      window.clearTimeout(timeout);
+    }
   }, []);
 
   const sendChatMessage = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
@@ -915,15 +955,21 @@ export function LiveArena() {
   const persistArenaWorkspace = useCallback((workspace: IDEWorkspace) => {
     const challengeId = roomRef.current?.challenge?.id;
     if (!challengeId) return;
-    try {
-      window.localStorage.setItem(`nerdlyy-arena-workspace-${challengeId}`, JSON.stringify(workspace));
-      const activeFile = workspace.files.find((file) => file.id === workspace.activeFileId);
-      if (activeFile) {
-        window.localStorage.setItem(`nerdlyy-arena-draft-${challengeId}`, activeFile.content);
+    // Debounced: the old path stringified and wrote the whole workspace to
+    // localStorage synchronously on EVERY keystroke.
+    if (workspaceSaveTimerRef.current !== null) window.clearTimeout(workspaceSaveTimerRef.current);
+    workspaceSaveTimerRef.current = window.setTimeout(() => {
+      workspaceSaveTimerRef.current = null;
+      try {
+        window.localStorage.setItem(`nerdlyy-arena-workspace-${challengeId}`, JSON.stringify(workspace));
+        const activeFile = workspace.files.find((file) => file.id === workspace.activeFileId);
+        if (activeFile) {
+          window.localStorage.setItem(`nerdlyy-arena-draft-${challengeId}`, activeFile.content);
+        }
+      } catch {
+        // Workspace persistence is optional; the current editor session remains usable.
       }
-    } catch {
-      // Workspace persistence is optional; the current editor session remains usable.
-    }
+    }, 500);
   }, []);
 
   const resetArenaWorkspace = useCallback(() => {
@@ -1171,7 +1217,13 @@ export function LiveArena() {
           }
         }
         if (body.closed || body.kicked || body.left) {
-          throw new Error(body.kicked ? 'You were removed from this Arena room.' : body.left ? 'You have left this Arena room.' : 'This Arena room has been closed.');
+          // These flags used to only throw into the poll's catch — the room
+          // stayed on screen with the player still on the scoreboard.
+          active = false;
+          resetRoom(body.kicked
+            ? 'You were removed from this Arena room.'
+            : body.left ? 'You have left this Arena room.' : 'This Arena room has been closed.');
+          return;
         }
       } catch (error) {
         if (active) setChatStatus(error instanceof Error ? error.message : 'Live chat connection was interrupted.');
@@ -1238,11 +1290,16 @@ export function LiveArena() {
 
   useEffect(() => {
     if (!isHost || roomPhase !== 'playing' || !roomDeadline) return;
+    let lastFinishAttemptAt = 0;
     const timer = window.setInterval(() => {
       const current = roomRef.current;
       if (!current || current.phase !== 'playing' || !current.deadline) return;
       if (Date.now() >= current.deadline) {
         if (chatReady && serverRoomCode) {
+          // Rate-limited retry: the old interval fired postArenaCommand('finish')
+          // every 500 ms until a round-end poll finally landed.
+          if (Date.now() - lastFinishAttemptAt < 5_000) return;
+          lastFinishAttemptAt = Date.now();
           void postArenaCommand({ action: 'finish', code: current.code, force: false })
             .catch((error) => setLobbyNote(error instanceof Error ? error.message : 'The server could not finalize the timed round.'));
         } else {
@@ -1253,6 +1310,17 @@ export function LiveArena() {
     }, 500);
     return () => window.clearInterval(timer);
   }, [chatReady, commitRoom, isHost, postArenaCommand, roomDeadline, roomPhase, serverRoomCode]);
+
+  // Broadcast host departure on tab close: guests otherwise sat in the room
+  // forever waiting for a host that is gone.
+  useEffect(() => {
+    if (!isHost) return;
+    const onUnload = () => {
+      try { transportRef.current?.send({ kind: 'bye', playerId: selfId }); } catch { /* Channel may be gone. */ }
+    };
+    window.addEventListener('pagehide', onUnload);
+    return () => window.removeEventListener('pagehide', onUnload);
+  }, [isHost, selfId]);
 
   useEffect(() => {
     const challenge = room?.challenge;
@@ -1275,7 +1343,15 @@ export function LiveArena() {
     return [...new Set(available.flatMap((challenge) => challenge.topics ?? []))].sort();
   }, [settings.difficulty]);
   const currentMode = room?.settings.mode ?? settings.mode;
-  const modeInfo = ARENA_CORE.MODES[currentMode];
+  // Unknown server modes used to make MODES[currentMode] undefined and blank
+  // the whole page on the next `.tagline` access.
+  const modeInfo = ARENA_CORE.MODES[currentMode] ?? Object.values(ARENA_CORE.MODES)[0]!;
+  // Memoized per challenge: the inline call used to re-read and JSON-parse the
+  // workspace from localStorage on every one-second clock tick.
+  const challengeWorkspace = useMemo(
+    () => (room?.challenge ? loadArenaWorkspace(room.challenge.id, room.challenge.starter || '') : undefined),
+    [room?.challenge?.id, room?.challenge?.starter],
+  );
   const players = room
     ? Object.values(room.players).sort((a, b) => {
         const scoreDiff = (room.scores[b.id] || 0) - (room.scores[a.id] || 0);
@@ -1687,7 +1763,7 @@ export function LiveArena() {
                         arenaMode
                         key={`${room.challenge.id}:${editorRevision}`}
                         sourceKey={`arena:${room.challenge.id}:${editorRevision}`}
-                        initialWorkspace={loadArenaWorkspace(room.challenge.id, room.challenge.starter || '')}
+                        initialWorkspace={challengeWorkspace}
                         workspaceLabel={`Arena · ${room.challenge.title}`}
                         runLabel="Run"
                         submitLabel={judging ? 'Judging…' : 'Submit solution'}

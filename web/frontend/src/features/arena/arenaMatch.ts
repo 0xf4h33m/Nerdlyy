@@ -131,7 +131,9 @@ export function beginRound(
   for (const [id, player] of Object.entries(room.players)) {
     players[id] = room.settings.mode === 'royale'
       ? player
-      : { ...player, hp: core.HP_START, eliminated: false };
+      // Keep match-level elimination: HP-eliminated players used to resurrect
+      // with fresh HP at the start of every round.
+      : player.eliminated ? player : { ...player, hp: core.HP_START, eliminated: false };
   }
   return {
     ...room,
@@ -155,7 +157,10 @@ export function applySubmission(room: ArenaRoom, incoming: ArenaSubmission): Are
   if (!player || player.eliminated) return room;
 
   const total = room.challenge.tests.length;
-  const passedAll = incoming.done && incoming.passed === incoming.total && incoming.total > 0;
+  // Compare against the AUTHORITATIVE test count: the client claimed its own
+  // `incoming.total`, so a tampered submission reported passed === total(=1)
+  // for a ten-test challenge and dodged every hidden test.
+  const passedAll = incoming.done && incoming.passed === total && total > 0;
   const next: ArenaSubmission = {
     id: player.id,
     name: player.name,
@@ -383,6 +388,17 @@ export function snapshotRoom(room: ArenaRoom): ArenaSnapshot {
 }
 
 export function mergeSnapshot(snapshot: ArenaSnapshot): ArenaRoom {
+  // Minimal shape guard: the transport already verifies the SENDER is the host;
+  // this guards the SHAPE so a malformed snapshot cannot flow into room state
+  // and crash rendering mid-match.
+  if (!snapshot || typeof snapshot !== 'object'
+    || typeof snapshot.code !== 'string'
+    || typeof snapshot.hostId !== 'string'
+    || typeof snapshot.phase !== 'string'
+    || !snapshot.players || typeof snapshot.players !== 'object'
+    || !snapshot.settings || typeof snapshot.settings !== 'object') {
+    throw new TypeError('The arena room snapshot is malformed.');
+  }
   return { ...snapshot };
 }
 

@@ -211,6 +211,7 @@ export interface EditorApi {
   hideSuggestions(): void;
   openFind(): void;
   closeFind(): void;
+  destroy(): void;
 }
 
 export interface EditorModule {

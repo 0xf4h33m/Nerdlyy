@@ -193,7 +193,10 @@ export class OpenAICompatibleProvider implements ModelProvider {
   }
 
   async stream(request: ModelRequest, onDelta: (text: string) => void | Promise<void>): Promise<ModelResult> {
-    if (!this.supportsStreaming()) return this.generate(request);
+    // Pass the real request: defaulting to task 'response' made a Groq analysis
+    // request (json-schema mode, which cannot stream) attempt streaming anyway
+    // and get rejected by Groq.
+    if (!this.supportsStreaming(request)) return this.generate(request);
     const url = `${this.options.baseUrl.replace(/\/$/, '')}/chat/completions`;
     const mode = structuredOutputMode(this.options, request.task);
     const responseFormat = mode === 'json-schema'

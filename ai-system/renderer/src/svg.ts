@@ -6,10 +6,16 @@ import { RendererError } from './errors.js';
 
 export interface SvgRenderOptions { readonly time?: number; readonly theme?: 'light' | 'dark'; readonly resolveImageAsset?: (assetId: string) => string | undefined }
 
+let svgRenderCounter = 0;
+
 export function renderSceneToSvg(value: unknown, options: SvgRenderOptions = {}): string {
   const scene = validateVisualScene(value);
+  // Marker IDs must be unique per rendered SVG: scene-relative `arrow-0` IDs
+  // collided across inline SVGs on the same page — every url(#arrow-0)
+  // resolved to the first document match and arrows got the wrong colors.
+  const markerSalt = (++svgRenderCounter).toString(36);
   const content = scene.kind === 'image' ? renderImage(scene, options.resolveImageAsset)
-    : scene.kind === 'diagram' ? renderDiagram(scene)
+    : scene.kind === 'diagram' ? renderDiagram(scene, markerSalt)
       : scene.kind === 'graph' ? renderGraph(scene)
         : scene.kind === 'simulation' ? renderSimulation(scene, options.time ?? 0)
           : renderThreeFallback(scene);
@@ -40,14 +46,14 @@ function renderImage(scene: ImageScene, resolveImageAsset?: (assetId: string) =>
     + '" href="' + escapeXml(source) + '" preserveAspectRatio="' + preserve + '"/>';
 }
 
-function renderDiagram(scene: DiagramScene): string {
-  return scene.elements.map((element, index) => renderElement(element, index)).join('');
+function renderDiagram(scene: DiagramScene, markerSalt: string): string {
+  return scene.elements.map((element, index) => renderElement(element, index, markerSalt)).join('');
 }
 
-function renderElement(element: DiagramElement, index: number): string {
+function renderElement(element: DiagramElement, index: number, markerSalt: string): string {
   switch (element.type) {
     case 'line':
-      return `<line x1="${element.from.x}" y1="${element.from.y}" x2="${element.to.x}" y2="${element.to.y}" stroke="${element.color}" stroke-width="${element.width}"${element.arrowEnd ? ` marker-end="url(#arrow-${index})"` : ''}/>${element.arrowEnd ? `<defs><marker id="arrow-${index}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="${element.color}"/></marker></defs>` : ''}`;
+      return `<line x1="${element.from.x}" y1="${element.from.y}" x2="${element.to.x}" y2="${element.to.y}" stroke="${element.color}" stroke-width="${element.width}"${element.arrowEnd ? ` marker-end="url(#arrow-${markerSalt}-${index})"` : ''}/>${element.arrowEnd ? `<defs><marker id="arrow-${markerSalt}-${index}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="${element.color}"/></marker></defs>` : ''}`;
     case 'circle':
       return `<circle cx="${element.center.x}" cy="${element.center.y}" r="${element.radius}" fill="${element.fill}"${element.stroke ? ` stroke="${element.stroke}" stroke-width="${element.strokeWidth ?? 1}"` : ''}/>`;
     case 'rectangle':

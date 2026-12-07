@@ -62,9 +62,11 @@ export class GeminiProvider implements ModelProvider {
       model: this.modelId,
       usage: {
         inputTokens: geminiTokens(usage?.promptTokenCount) ?? Math.ceil(promptLength / 4),
-        // Thinking tokens are billed as output even though they are never shown to the learner.
-        outputTokens: (geminiTokens(usage?.candidatesTokenCount) ?? Math.ceil(content.length / 4))
-          + (geminiTokens(usage?.thoughtsTokenCount) ?? 0),
+        // Thinking tokens are billed as output even though they are never shown
+        // to the learner. Count them exactly once via totalTokenCount: API
+        // versions differ on whether candidatesTokenCount already includes
+        // thoughts, and summing both produced false BUDGET_EXCEEDED near limits.
+        outputTokens: geminiOutputTokens(usage) ?? Math.ceil(content.length / 4),
       },
     };
   }
@@ -98,7 +100,7 @@ export class GeminiProvider implements ModelProvider {
     let content = '';
     let inputTokens = 0;
     let outputTokens = 0;
-    let thoughtTokens = 0;
+    let lastUsage: GeminiUsage | undefined;
     for await (const event of readSseJson(response)) {
       const providerError = streamedProviderError(event);
       if (providerError) throw providerError;
@@ -117,7 +119,7 @@ export class GeminiProvider implements ModelProvider {
       }
       if (typeof payload.usageMetadata?.promptTokenCount === 'number') inputTokens = payload.usageMetadata.promptTokenCount;
       if (typeof payload.usageMetadata?.candidatesTokenCount === 'number') outputTokens = payload.usageMetadata.candidatesTokenCount;
-      if (typeof payload.usageMetadata?.thoughtsTokenCount === 'number') thoughtTokens = payload.usageMetadata.thoughtsTokenCount;
+      if (payload.usageMetadata) lastUsage = payload.usageMetadata;
     }
     if (!content) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned no response text.');
     const promptLength = request.messages.reduce((sum, item) => sum + item.content.length, 0);
@@ -127,7 +129,9 @@ export class GeminiProvider implements ModelProvider {
       model: this.modelId,
       usage: {
         inputTokens: inputTokens || Math.ceil(promptLength / 4),
-        outputTokens: (outputTokens || Math.ceil(content.length / 4)) + thoughtTokens,
+        // Same exact-once accounting as generate(): totalTokenCount-derived
+        // output tokens, falling back to candidatesTokenCount / length estimate.
+        outputTokens: geminiOutputTokens(lastUsage) ?? (outputTokens || Math.ceil(content.length / 4)),
       },
     };
   }
@@ -142,6 +146,7 @@ interface GeminiUsage {
   readonly promptTokenCount?: unknown;
   readonly candidatesTokenCount?: unknown;
   readonly thoughtsTokenCount?: unknown;
+  readonly totalTokenCount?: unknown;
 }
 
 function geminiText(parts: readonly GeminiPart[] | undefined): string {
@@ -155,6 +160,18 @@ function geminiText(parts: readonly GeminiPart[] | undefined): string {
 
 function geminiTokens(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+}
+
+/** Output tokens counted exactly once: totalTokenCount - promptTokenCount is
+    correct whether or not candidatesTokenCount already includes thinking
+    tokens, so near-limit responses can no longer trip BUDGET_EXCEEDED twice. */
+function geminiOutputTokens(usage: GeminiUsage | undefined): number | undefined {
+  const total = geminiTokens(usage?.totalTokenCount);
+  const prompt = geminiTokens(usage?.promptTokenCount);
+  if (total !== undefined && prompt !== undefined && total >= prompt) return total - prompt;
+  const candidates = geminiTokens(usage?.candidatesTokenCount);
+  const thoughts = geminiTokens(usage?.thoughtsTokenCount);
+  return candidates === undefined ? undefined : candidates + (thoughts ?? 0);
 }
 
 function geminiGenerationConfig(request: ModelRequest, modelId: string): Record<string, unknown> {
@@ -198,7 +215,7 @@ function normalizeGeminiAnswer(text: string, request: ModelRequest): string {
   return text;
 }
 
-const GEMINI_SCHEMA_KEYS = new Set(['type', 'properties', 'required', 'additionalProperties', 'items', 'anyOf', 'oneOf', 'enum', 'minimum', 'maximum', 'minItems', 'maxItems', 'format', 'title', 'description']);
+const GEMINI_SCHEMA_KEYS = new Set(['type', 'properties', 'required', 'additionalProperties', 'items', 'anyOf', 'oneOf', 'enum', 'minimum', 'maximum', 'minItems', 'maxItems', 'minLength', 'maxLength', 'pattern', 'format', 'title', 'description']);
 
 function toGeminiJsonSchema(schema: TSchema): Record<string, unknown> {
   const visit = (value: unknown): unknown => {

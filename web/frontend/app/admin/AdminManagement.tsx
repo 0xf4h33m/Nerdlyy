@@ -1,7 +1,7 @@
 'use client';
 
 import { LearnerAvatar } from '../../src/components/ui/LearnerAvatar';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, Ban, CheckCircle2, ChevronLeft, ChevronRight, Crown, Download,
   Eye, KeyRound, LoaderCircle, RefreshCw, Search, Shield, ShieldOff,
@@ -129,8 +129,13 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
   const [userDossier, setUserDossier] = useState<UserDossier | null>(null);
   const [dossierLoading, setDossierLoading] = useState(false);
   const [dossierError, setDossierError] = useState<string | null>(null);
+  const loadSequenceRef = useRef(0);
+  const dossierPanelRef = useRef<HTMLElement | null>(null);
 
   const load = useCallback(async (nextOffset = offset, nextQuery = query) => {
+    // Request sequencing: a slow response for an older filter used to resolve
+    // after a newer one and overwrite the fresh directory with stale rows.
+    const requestId = ++loadSequenceRef.current;
     setLoading(true);
     try {
       const params = new URLSearchParams({ q: nextQuery, limit: String(PAGE_SIZE), offset: String(nextOffset) });
@@ -139,11 +144,13 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
         const response = await fetch('/api/admin/users?' + params.toString(), { cache: 'no-store' });
         const body = await response.json() as { directory?: ConsoleData; error?: string };
         if (!response.ok || !body.directory) throw new Error(body.error || 'Could not load the user directory.');
+        if (requestId !== loadSequenceRef.current) return;
         setData({ ...body.directory, admins: [], auditLog: [], guestAiPolicy: null });
       } else {
         const response = await fetch('/api/admin/console?' + params.toString(), { cache: 'no-store' });
         const body = await response.json() as { console?: ConsoleData; error?: string };
         if (!response.ok || !body.console) throw new Error(body.error || 'Could not load administrator data.');
+        if (requestId !== loadSequenceRef.current) return;
         setData(body.console);
         if (body.console.guestAiPolicy) {
           setGuestAiEnabled(body.console.guestAiPolicy.enabled);
@@ -151,11 +158,14 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
           setGuestAiPerDay(body.console.guestAiPolicy.requestsPerDay);
         }
       }
+      if (requestId !== loadSequenceRef.current) return;
       setNotice((current) => current?.kind === 'error' ? null : current);
     } catch (error) {
-      setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not load administrator data.' });
+      if (requestId === loadSequenceRef.current) {
+        setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Could not load administrator data.' });
+      }
     } finally {
-      setLoading(false);
+      if (requestId === loadSequenceRef.current) setLoading(false);
     }
   }, [offset, query, filters, view]);
 
@@ -229,6 +239,26 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
     () => data?.users.find((user) => user.id === selectedUserId) ?? null,
     [data?.users, selectedUserId],
   );
+
+  // Dossier dialog: move focus into the panel on open and keep Tab cycling
+  // inside it (the old modal left keyboard focus behind the overlay).
+  useEffect(() => {
+    if (!selectedUser) return;
+    const panel = dossierPanelRef.current;
+    if (!panel) return;
+    panel.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const focusables = panel.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [selectedUser]);
 
   useEffect(() => {
     if (!selectedUserId) return;
@@ -426,7 +456,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
           </table>
         </div>
         {selectedUser && (
-          <section className={styles.userDetailPanel} role="dialog" aria-modal="true" aria-label={'Account details for ' + (selectedUser.email || selectedUser.id)} tabIndex={-1}>
+          <section ref={dossierPanelRef} className={styles.userDetailPanel} role="dialog" aria-modal="true" aria-label={'Account details for ' + (selectedUser.email || selectedUser.id)} tabIndex={-1}>
             <div className={styles.userDetailHeader}>
               <div className={styles.userIdentity}>
                 <LearnerAvatar className={styles.userAvatar + ' ' + styles.userAvatarLarge} name={selectedUser.displayName || selectedUser.email || 'Nerdlyy learner'} src={selectedUser.avatarUrl} size={60} />

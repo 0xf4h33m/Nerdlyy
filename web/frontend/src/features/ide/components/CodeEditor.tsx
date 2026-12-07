@@ -94,6 +94,9 @@ export function CodeEditor({
 
     return () => {
       disposed = true;
+      // Release window-level listeners; the resize handler used to leak and
+      // re-sync dead layers on every editor remount.
+      try { editorRef.current?.destroy?.(); } catch { /* Already torn down. */ }
       editorRef.current = null;
       host.replaceChildren();
     };

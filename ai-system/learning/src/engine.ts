@@ -76,7 +76,11 @@ export class LearningEngine {
     }
     const items = [...profiles.values()].map((profile) => {
       if (profile.evidenceCount === 0) return { subjectId: profile.subjectId, skillId: profile.skillId, action: 'baseline-assessment' as const, reasonCode: 'no-assessment-evidence' as const, priority: 70, mastery: profile.mastery, nextReviewAt: null };
-      const dueAt = profile.nextReviewAt === null ? Number.POSITIVE_INFINITY : Date.parse(profile.nextReviewAt);
+      // An unparseable nextReviewAt used to produce NaN, and every NaN
+      // comparison is false — the skill silently never got scheduled for
+      // review again. Treat malformed dates as overdue instead.
+      const parsedDueAt = profile.nextReviewAt === null ? Number.POSITIVE_INFINITY : Date.parse(profile.nextReviewAt);
+      const dueAt = Number.isFinite(parsedDueAt) ? parsedDueAt : Number.NEGATIVE_INFINITY;
       if (dueAt <= reference) return {
         subjectId: profile.subjectId, skillId: profile.skillId, action: 'spaced-review' as const,
         reasonCode: dueAt < reference ? 'review-overdue' as const : 'review-due' as const,

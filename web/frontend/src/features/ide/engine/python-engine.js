@@ -80,6 +80,22 @@ const __NERDLYY$pythonEngine = {};
     saveSpecs(list);
   }
   var packageRestorePromise = null;
+  /* Resolves once no learner operation is queued or running — background
+     package restores yield to learner runs between every install (the old
+     chain enqueued N×15 s installs ahead of the very first user Run). */
+  function whenEngineIdle() {
+    return new Promise(function (resolve) {
+      var poll = function () {
+        if ((state === 'idle' || state === 'ready') && Object.keys(pending).length === 0) {
+          resolve();
+          return;
+        }
+        setTimeout(poll, 250);
+      };
+      poll();
+    });
+  }
+
   function restorePackages() {
     if (packageRestorePromise) return packageRestorePromise;
     var specs = loadSpecs();
@@ -88,7 +104,7 @@ const __NERDLYY$pythonEngine = {};
     /* A failed/offline restore must be eligible for retry after the next worker
        restart. Keep one in-flight restore chain, but never permanently latch it. */
     packageRestorePromise = specs.reduce(function (chain, spec) {
-      return chain.then(function () {
+      return chain.then(whenEngineIdle).then(function () {
         return installPackage(spec, true, 15000).then(function (result) {
           if (!result || !result.ok) throw new Error(result && result.error || 'Package restore did not complete.');
         }).catch(function (error) {
@@ -136,6 +152,18 @@ const __NERDLYY$pythonEngine = {};
       Atomics.store(IAB_I32, 1, bytes.length);
       Atomics.store(IAB_I32, 0, STATE_READY);
       Atomics.notify(IAB_I32, 0);
+      /* The student answered, so the run is no longer blocked on input().
+         The pause flag used to be cleared only on input-cancelled — it stayed
+         true forever after the first answer, and the runaway-loop timer then
+         re-armed itself indefinitely: an infinite loop after one input() was
+         never killed. Clear the flag now and grant a fresh time budget. */
+      Object.keys(pending).forEach(function (k) {
+        var e = pending[k];
+        if (e && e.pendingInput) {
+          e.pendingInput = false;
+          if (e.rearm) e.rearm();
+        }
+      });
       return true;
     } catch (e) { return false; }
   }
@@ -306,6 +334,9 @@ const __NERDLYY$pythonEngine = {};
 
   function postToWorker(target, message, operation) {
     if (!target || typeof target.postMessage !== 'function') {
+      /* The worker vanished without a crash event: the bare throw left the
+         engine stuck on 'running' forever (no state transition at all). */
+      if (state === 'running' || state === 'ready') setState('crashed');
       throw new Error('The Python runtime worker is no longer available while ' + operation + '. Run again to start a fresh runtime.');
     }
     try {
@@ -394,25 +425,31 @@ const __NERDLYY$pythonEngine = {};
           onInputRequest: opts.onInputRequest || null,
           onInputCancelled: opts.onInputCancelled || null,
           pendingInput: false,
-          timer: setTimeout(function onTimer() {
-            /* A program waiting for typed input is not a runaway loop — grant
-               a fresh time budget each time the student is given the mic. */
-            if (entry.pendingInput) {
-              entry.timer = setTimeout(onTimer, timeoutMs);
-              return;
-            }
-            /* Runaway loop: terminate and respawn — the only reliable kill switch. */
-            delete pending[id];
-            respawn();
-            resolve({
-              ok: false,
-              output: entry.output,
-              error: 'Time limit exceeded (' + Math.round(timeoutMs / 1000) + ' s). Your program ran too long — ' +
-                     'check for an infinite loop (a while that never ends) or a much too large range.',
-              elapsed: timeoutMs,
-              timedOut: true
-            });
-          }, timeoutMs)
+          timer: null
+        };
+        var onTimer = function onTimer() {
+          /* A program waiting for typed input is not a runaway loop — grant
+             a fresh time budget each time the student is given the mic. */
+          if (entry.pendingInput) {
+            entry.timer = setTimeout(onTimer, timeoutMs);
+            return;
+          }
+          /* Runaway loop: terminate and respawn — the only reliable kill switch. */
+          delete pending[id];
+          respawn();
+          resolve({
+            ok: false,
+            output: entry.output,
+            error: 'Time limit exceeded (' + Math.round(timeoutMs / 1000) + ' s). Your program ran too long — ' +
+                   'check for an infinite loop (a while that never ends) or a much too large range.',
+            elapsed: timeoutMs,
+            timedOut: true
+          });
+        };
+        entry.timer = setTimeout(onTimer, timeoutMs);
+        entry.rearm = function () {
+          if (entry.timer) clearTimeout(entry.timer);
+          entry.timer = setTimeout(onTimer, timeoutMs);
         };
         pending[id] = entry;
         try {
@@ -521,14 +558,30 @@ const __NERDLYY$pythonEngine = {};
      -quoted strings and line continuations all keep their exact meaning;
      formatError already renames <exec> frames to <your code>. */
   function buildProbedCode(studentCode, probeCode) {
-    return 'import sys as __jdg_sys, io as __jdg_io\n' +
+    /* The student source must run in its own namespace, never in the judge's
+       globals: shared globals let the code read the saved stdout handle, or
+       shadow `print`/`len` so the probe's honest output was replaced by a
+       forged string — hidden tests passed without solving anything. The
+       probe still sees the student's definitions, but builtins shadowing is
+       stripped on publish so the probe always prints through the real `print`. */
+    return 'import sys as __jdg_sys, io as __jdg_io, builtins as __jdg_bi\n' +
       '__jdg_real = __jdg_sys.stdout\n' +
-      '__jdg_sys.stdout = __jdg_io.StringIO()\n' +
+      '__jdg_err = __jdg_sys.stderr\n' +
+      '__jdg_sink = __jdg_io.StringIO()\n' +
+      '__jdg_sys.stdout = __jdg_sink\n' +
+      '__jdg_sys.stderr = __jdg_sink\n' +
+      '__jdg_ns = {"__name__": "<student>"}\n' +
+      '__jdg_k = __jdg_v = None\n' +
       'try:\n' +
-      '    exec(compile(' + pyLiteral(studentCode) + ', "<exec>", "exec"), globals(), globals())\n' +
+      '    exec(compile(' + pyLiteral(studentCode) + ', "<exec>", "exec"), __jdg_ns, __jdg_ns)\n' +
       'finally:\n' +
       '    __jdg_sys.stdout = __jdg_real\n' +
-      'del __jdg_real, __jdg_sys, __jdg_io\n' +
+      '    __jdg_sys.stderr = __jdg_err\n' +
+      'del __jdg_real, __jdg_err, __jdg_sink\n' +
+      'for __jdg_k, __jdg_v in list(__jdg_ns.items()):\n' +
+      '    if not __jdg_k.startswith("__") and not hasattr(__jdg_bi, __jdg_k):\n' +
+      '        globals()[__jdg_k] = __jdg_v\n' +
+      'del __jdg_ns, __jdg_k, __jdg_v, __jdg_bi\n' +
       String(probeCode).trim() + '\n';
   }
 
@@ -615,6 +668,14 @@ const __NERDLYY$pythonEngine = {};
         if (!res.pass && !r.error && !r.timedOut && (t.match || 'exact') === 'exact' && lenientEquals(r.output, t.expect)) {
           res.pass = true;
           res.lenient = true;
+        }
+        /* Hidden tests must not leak their stdin, expected output, or the
+           probe's printed result: the judge log prints these verbatim. Pass/
+           fail and runtime errors are all the learner needs for hidden tests. */
+        if (res.hidden) {
+          res.expected = '';
+          res.stdin = '';
+          res.got = res.pass ? '' : '(hidden test — output not shown)';
         }
         results.push(res);
         if (onEach) { try { onEach(res, testIndex, tests.length); } catch (e) { /* ignore */ } }

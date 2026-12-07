@@ -39,16 +39,20 @@ export function createTestBrain(options: TestBrainOptions = {}) {
     events: options.events ?? new NullEventPublisher(),
     ...(options.educationalContext ? { educationalContext: options.educationalContext } : {}),
     configuration: {
-    modelGateway: {
-      timeoutMs: 2_000,
-      maxInputTokens: 12_000,
-      maxOutputTokens: 1_200,
-      maxCostUsd: 0,
-      inputUsdPerMillionTokens: 0,
-      outputUsdPerMillionTokens: 0,
-      maxRetries: 0,
-    },
       ...options.configuration,
+      // Deep-merge the gateway block: spreading a partial override on top used
+      // to replace the whole object and the missing required fields made the
+      // gateway constructor throw a TypeError in tests.
+      modelGateway: {
+        timeoutMs: 2_000,
+        maxInputTokens: 12_000,
+        maxOutputTokens: 1_200,
+        maxCostUsd: 0,
+        inputUsdPerMillionTokens: 0,
+        outputUsdPerMillionTokens: 0,
+        maxRetries: 0,
+        ...(options.configuration?.modelGateway ?? {}),
+      },
     },
   });
   const principal = options.principal ?? {

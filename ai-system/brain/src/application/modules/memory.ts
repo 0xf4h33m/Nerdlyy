@@ -63,8 +63,12 @@ export function selectLearnerMemory(
 export type LearnerLevel = 'unknown' | 'beginner' | 'developing' | 'proficient';
 
 export function inferLearnerLevel(observations: readonly LearnerObservation[]): LearnerLevel {
+  // The model can only author 'demonstrated-skill' evidence (see
+  // MemoryCandidateSchema): the old kinds ('knowledge-level', 'mastery',
+  // 'demonstrated-knowledge') can never exist, so the level stayed 'unknown'
+  // forever and the teaching adaptation keyed off it never fired.
   const evidence = observations
-    .filter((item) => ['knowledge-level', 'mastery', 'demonstrated-knowledge'].includes(item.kind)
+    .filter((item) => item.kind === 'demonstrated-skill'
       && (item.status === 'verified' || item.confidence >= 0.85))
     .toSorted((left, right) => right.createdAt.localeCompare(left.createdAt))[0];
   if (!evidence) return 'unknown';
@@ -74,5 +78,10 @@ export function inferLearnerLevel(observations: readonly LearnerObservation[]): 
       ? String(evidence.value.level).toLowerCase()
       : '';
   if (value === 'beginner' || value === 'developing' || value === 'proficient') return value;
+  // Free-text evidence: map teaching-signal words conservatively; anything
+  // ambiguous stays 'unknown' instead of guessing.
+  if (/\b(advanced|proficient|confident|independently|without help|expert|fluent)\b/.test(value)) return 'proficient';
+  if (/\b(beginner|new to|first time|basic|struggl\w*|difficulty|difficulties|needs? help|with help)\b/.test(value)) return 'beginner';
+  if (/\b(improving|getting better|with guidance|progressing|some examples|practice more)\b/.test(value)) return 'developing';
   return 'unknown';
 }

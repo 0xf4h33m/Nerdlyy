@@ -39,7 +39,7 @@ import { IDE_STORAGE_KEYS } from '../../ide/ideData';
 import styles from './SettingsPage.module.css';
 
 type TextScale = 'normal' | 'large' | 'largest';
-type RoomPov = 'front' | 'close' | 'wide' | 'left' | 'right' | 'cinematic' | 'teacher';
+type RoomPov = 'front' | 'close' | 'wide' | 'left' | 'right';
 type IdeTheme =
   | 'nerdlyy' | 'catppuccin' | 'gruvbox' | 'rose-pine' | 'ayu' | 'kanagawa'
   | 'everforest' | 'monokai' | 'dracula' | 'nord' | 'one-dark' | 'tokyo'
@@ -142,8 +142,8 @@ const ROOM_VIEWS: { value: RoomPov; label: string; description: string }[] = [
   { value: 'front', label: 'Front', description: 'Teacher and board together' },
   { value: 'wide', label: 'Wide', description: 'The full teaching studio' },
   { value: 'close', label: 'Close', description: 'A closer teacher view' },
-  { value: 'cinematic', label: 'Cinema', description: 'A tighter cinematic frame' },
-  { value: 'teacher', label: 'Teacher portrait', description: 'A portrait view of Teacher' },
+  // 'cinematic' and 'teacher' entries removed: no such POV presets exist in the
+  // room (POV_PRESETS), so picking them silently degraded to 'front'.
   { value: 'left', label: 'Left angle', description: 'View the room from the left' },
   { value: 'right', label: 'Right angle', description: 'View the room from the right' },
 ];

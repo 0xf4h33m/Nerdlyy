@@ -56,6 +56,11 @@ export function buildThreeObjects(sceneValue: unknown, resolveAsset?: ThreeAsset
 
   for (const bucket of buckets.values()) {
     const mesh = new THREE.InstancedMesh(bucket.geometry, bucket.material, bucket.objects.length);
+    // InstancedMesh keeps its bounding sphere at the shared geometry origin —
+    // transformed instances outside that sphere were frustum-culled and whole
+    // instance groups vanished at certain camera angles. Instances move every
+    // frame, so per-instance culling is not cheap: disable mesh-level culling.
+    mesh.frustumCulled = false;
     group.add(mesh);
     instancedMeshes.push({ mesh, objects: bucket.objects });
   }
@@ -94,6 +99,12 @@ export class ThreeSceneRenderer {
   readonly #scene!: THREE.Scene;
   readonly #camera!: THREE.PerspectiveCamera;
   readonly #built!: ThreeObjectBuildResult;
+  // Tracked CSS size of the canvas. setSize(…, false) never wrote CSS, so the
+  // canvas displayed at its buffer size on pages without explicit styling and
+  // setQuality() read a clientWidth that grew with every call, compounding the
+  // backing store.
+  #cssWidth: number;
+  #cssHeight: number;
   #quality: RenderQuality;
   #destroyed = false;
   #time = 0;
@@ -112,6 +123,8 @@ export class ThreeSceneRenderer {
     const maximumPixelRatio = Math.min(qualityRatio, options.maximumPixelRatio ?? qualityRatio, 1.5);
     let renderer: THREE.WebGLRenderer | undefined;
     let built: ThreeObjectBuildResult | undefined;
+    this.#cssWidth = sceneSpec.width;
+    this.#cssHeight = sceneSpec.height;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
@@ -124,12 +137,16 @@ export class ThreeSceneRenderer {
       });
       this.#renderer = renderer;
       this.#renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, maximumPixelRatio));
-      this.#renderer.setSize(sceneSpec.width, sceneSpec.height, false);
+      // updateStyle stays on: the CSS box must match the spec dimensions, or
+      // the canvas renders oversized/blurry wherever the page does not style it.
+      this.#renderer.setSize(sceneSpec.width, sceneSpec.height);
       this.#renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.#renderer.setClearColor(sceneSpec.background ?? '#ffffff', 1);
       this.#scene = new THREE.Scene();
       this.#scene.background = new THREE.Color(sceneSpec.background ?? '#ffffff');
-      this.#camera = new THREE.PerspectiveCamera(sceneSpec.camera.fov, sceneSpec.width / sceneSpec.height, 0.1, 2_000);
+      // The contract allows scene coordinates up to ±10 000; a far plane of
+      // 2 000 clipped valid scenes to nothing once the camera pulled back.
+      this.#camera = new THREE.PerspectiveCamera(sceneSpec.camera.fov, sceneSpec.width / sceneSpec.height, 0.1, 30_000);
       this.#camera.position.set(sceneSpec.camera.position.x, sceneSpec.camera.position.y, sceneSpec.camera.position.z);
       this.#camera.lookAt(sceneSpec.camera.target.x, sceneSpec.camera.target.y, sceneSpec.camera.target.z);
       this.#scene.add(new THREE.AmbientLight('#ffffff', 1.25));
@@ -166,7 +183,9 @@ export class ThreeSceneRenderer {
     if (!Number.isInteger(width) || width < 160 || width > 2048 || !Number.isInteger(height) || height < 120 || height > 2048) {
       throw new TypeError('3D render dimensions are outside the allowed range.');
     }
-    this.#renderer.setSize(width, height, false);
+    this.#cssWidth = width;
+    this.#cssHeight = height;
+    this.#renderer.setSize(width, height);
     this.#camera.aspect = width / height;
     this.#camera.updateProjectionMatrix();
     this.render();
@@ -178,7 +197,12 @@ export class ThreeSceneRenderer {
     this.#quality = quality;
     const ratio = quality === 'low' ? 1 : quality === 'balanced' ? 1.25 : 1.5;
     this.#renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, ratio, 1.5));
-    this.#renderer.setSize(this.#canvas.clientWidth || this.#spec.width, this.#canvas.clientHeight || this.#spec.height, false);
+    // Size from the tracked CSS size, never clientWidth: the canvas displayed
+    // at its buffer size, so clientWidth grew with every quality change and
+    // the backing store compounded. Keep the projection in sync with the box.
+    this.#renderer.setSize(this.#cssWidth, this.#cssHeight);
+    this.#camera.aspect = this.#cssWidth / this.#cssHeight;
+    this.#camera.updateProjectionMatrix();
     this.render();
   }
 

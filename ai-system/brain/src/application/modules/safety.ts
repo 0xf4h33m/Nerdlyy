@@ -60,7 +60,10 @@ export function toResponseBlocks(text: string): ResponseBlock[] {
   const flushParagraph = (): void => {
     const value = paragraph.join('\n').trim();
     if (!value) return;
-    const question = value.match(/^(?:question\s*:\s*)?(.+\?)$/is);
+    // No dotAll: with the `s` flag `.+` swallowed whole multi-line paragraphs
+    // and re-typed any of them merely ending in `?` as one giant question block.
+    // Only a single-line question (or "Question: …?") becomes a question block.
+    const question = value.match(/^(?:question\s*:\s*)?(.+\?)$/i);
     blocks.push(question
       ? { type: 'question', text: question[1]?.trim() || value }
       : { type: 'paragraph', text: value });
@@ -170,10 +173,22 @@ export function toResponseBlocks(text: string): ResponseBlock[] {
     paragraph.push(line);
   }
   flushParagraph();
-  const candidate = blocks.length > 0 ? blocks : [{ type: 'paragraph' as const, text: text.trim() }];
-  return Value.Check(Type.Array(ResponseBlockSchema, { minItems: 1, maxItems: 200 }), candidate)
-    ? candidate as ResponseBlock[]
-    : [{ type: 'paragraph', text: text.trim() }];
+  const candidate: ResponseBlock[] = blocks.length > 0 ? blocks : [{ type: 'paragraph', text: text.trim() }];
+  if (Value.Check(Type.Array(ResponseBlockSchema, { minItems: 1, maxItems: 200 }), candidate as unknown)) {
+    return candidate as ResponseBlock[];
+  }
+  // One oversized/malformed block used to fail the whole array check and flatten
+  // the entire answer into a plain paragraph; >200 blocks failed outright. Keep
+  // the valid blocks (in order, up to the contract cap) and only fall back to a
+  // single paragraph when nothing survives — a good answer is never discarded.
+  const sanitized = (candidate as unknown[])
+    .filter((block: unknown) => Value.Check(ResponseBlockSchema, block))
+    .slice(0, 200) as ResponseBlock[];
+  if (sanitized.length > 0
+    && Value.Check(Type.Array(ResponseBlockSchema, { minItems: 1, maxItems: 200 }), sanitized)) {
+    return sanitized;
+  }
+  return [{ type: 'paragraph', text: text.trim().slice(0, 24_000) }];
 }
 
 export function buildBrainResponse(input: {

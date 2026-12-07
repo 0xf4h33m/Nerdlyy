@@ -775,11 +775,6 @@
   color: #132541;
   box-shadow: 0 5px 16px rgba(141, 181, 244, 0.28);
 }
-@media (max-width: 700px) {
-  .lesson {
-    max-height: min(39rem, calc(100svh - 12.5rem));
-  }
-}
 
 /* Keep the primary classroom actions sky blue, with the orange asset as its effect. */
 .modeActive,
@@ -1281,9 +1276,13 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .boardPager {
-    bottom: calc(min(42rem, 100svh - 7.5rem) + max(0.8rem, env(safe-area-inset-bottom)) + 0.5rem);
+    /* The phone layout caps the lesson panel at 16rem, but this pager still
+       offset itself for the desktop 42rem cap — it floated far above the
+       lesson, right over the board screen, covering the lesson text on
+       phones (and colliding with the top chrome on short viewports). */
+    bottom: calc(min(16rem, calc(100svh - 1rem)) + max(0.8rem, env(safe-area-inset-bottom)) + 0.5rem);
     min-height: 2.65rem;
     gap: 0.3rem;
     padding: 0.25rem 0.38rem;

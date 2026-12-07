@@ -13,7 +13,7 @@ const simulation: SimulationScene = {
 function fakeContext(): CanvasRenderingContext2D {
   return {
     save: vi.fn(), restore: vi.fn(), clearRect: vi.fn(), fillRect: vi.fn(), beginPath: vi.fn(),
-    moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), arc: vi.fn(), fill: vi.fn(), closePath: vi.fn(),
+    moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), arc: vi.fn(), fill: vi.fn(), closePath: vi.fn(), rect: vi.fn(), clip: vi.fn(),
     strokeRect: vi.fn(), fillText: vi.fn(), setTransform: vi.fn(),
   } as unknown as CanvasRenderingContext2D;
 }
@@ -42,7 +42,7 @@ describe('CanvasSceneRenderer lifecycle', () => {
     expect(canvas.height).toBe(420);
     expect(canvas.style.width).toBe('640px');
     expect(canvas.style.height).toBe('420px');
-    expect(context.save).toHaveBeenCalledOnce();
+    expect(context.save).toHaveBeenCalledTimes(2);
 
     renderer.seek(0.05);
     renderer.setSpeed(2);
