@@ -23,9 +23,11 @@
   --color-warm-white: #FAFAF8;
   --color-white: #FFFFFF;
 
-  --gradient-brand: linear-gradient(112deg, var(--brand-orange) 0%, var(--brand-blue) 100%);
-  --gradient-brand-soft: linear-gradient(135deg, #FFF0EC 0%, #FFFFFF 48%, #EEF5FF 100%);
-  --gradient-brand-border: linear-gradient(135deg, rgba(255, 107, 80, 0.5) 0%, rgba(141, 181, 244, 0.58) 100%);
+  /* unslop: hue-to-hue gradient on chrome read as template slop; the brand
+     carries through as the solid marker orange instead. */
+  --gradient-brand: var(--brand-orange);
+  --gradient-brand-soft: var(--color-orange-pale);
+  --gradient-brand-border: rgba(255, 107, 80, 0.45);
   --gradient-brand-wash: none;
 
   /* Text */
@@ -126,8 +128,8 @@
   --color-navy-deep: #091525;
   --color-warm-white: #0a1422;
   --color-white: #FFFFFF;
-  --gradient-brand-soft: linear-gradient(135deg, #1b2638 0%, #101c2d 48%, #1b2c43 100%);
-  --gradient-brand-wash: radial-gradient(ellipse at 10% 85%, rgba(255, 107, 80, 0.075), transparent 38%), radial-gradient(ellipse at 90% 8%, rgba(141, 181, 244, 0.105), transparent 40%);
+  --gradient-brand-soft: #16202f;
+  --gradient-brand-wash: none;
   --color-text: #e4edf8;
   --color-text-secondary: #b0bfd2;
   --color-text-muted: #8799af;

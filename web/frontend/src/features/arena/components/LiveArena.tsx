@@ -1928,7 +1928,7 @@ export function LiveArena() {
                                 <span className={styles.chatEmptyIcon}><MessageCircle size={22} /></span>
                                 <strong>Your room, your conversation.</strong>
                                 <p>Break the ice. Cheer someone on. Share that little “aha!” moment.</p>
-                                <span className={styles.chatPrompt}>Try saying hello 👋</span>
+                                <span className={styles.chatPrompt}>Try saying hello</span>
                               </div>
                             )}
                             {chatMessages.slice(-60).map((event) => {

@@ -24,8 +24,8 @@
   color: var(--color-text-secondary);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+
 }
 
 .kicker::before {
@@ -301,7 +301,7 @@
 }
 .termsConsent a {
   color: var(--color-blue);
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: .15em;
 }
@@ -466,7 +466,7 @@
 
 .kicker {
   margin-bottom: 0.85rem;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.01em;
 }
 
 .title {
@@ -509,7 +509,7 @@
 
 .label {
   font-size: 0.84rem;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .input {
@@ -633,7 +633,7 @@
   margin: .12rem 0 0;
   accent-color: var(--color-blue);
 }
-.termsConsent a { color: var(--color-blue); font-weight: 680; text-decoration: underline; text-underline-offset: .15em; }
+.termsConsent a { color: var(--color-blue); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
 .back { display: inline-flex; min-height: 2.75rem; align-items: center; }
 .authLink { min-height: 2.75rem; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
 .authLink a { display: inline-flex; min-height: 2.75rem; align-items: center; padding-inline: .12rem; }
@@ -729,7 +729,7 @@
   color: var(--color-text);
   font: inherit;
   font-size: .8rem;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .captchaRetry:disabled { opacity: .55; cursor: not-allowed; }
@@ -765,7 +765,7 @@
 
 .errorBox a {
   color: inherit;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.16em;
 }
@@ -878,7 +878,7 @@
 .signinHighlight strong {
   color: var(--color-navy);
   font-size: 0.87rem;
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .signinHighlight small {
@@ -925,14 +925,14 @@
 .cardIntro span {
   color: var(--color-blue);
   font-size: 0.63rem;
-  font-weight: 780;
-  letter-spacing: 0.13em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .cardIntro strong {
   color: var(--color-navy);
   font-size: 1.04rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 

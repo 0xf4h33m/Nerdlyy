@@ -5,9 +5,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--brand-blue, #8db5f4) 11%, transparent), transparent 43%),
-    var(--color-warm-white);
+  background: var(--color-warm-white);
   color: var(--color-text);
 }
 
@@ -94,28 +92,6 @@
   place-items: center;
   min-height: 0;
   padding: 0 var(--space-6) var(--space-16);
-}
-
-.stage::before,
-.stage::after {
-  position: absolute;
-  z-index: -1;
-  width: min(58vw, 34rem);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--brand-blue, #8db5f4) 12%, transparent);
-  border-radius: 50%;
-  content: '';
-  pointer-events: none;
-}
-
-.stage::before {
-  animation: welcome-orbit 34s linear infinite;
-}
-
-.stage::after {
-  width: min(72vw, 42rem);
-  border-color: color-mix(in srgb, var(--brand-orange, #ff6b50) 9%, transparent);
-  animation: welcome-orbit 46s linear infinite reverse;
 }
 
 .content {
@@ -208,11 +184,6 @@
   50% { transform: translateY(-7px) rotate(2deg); }
 }
 
-@keyframes welcome-orbit {
-  from { transform: rotate(0deg) scale(0.96); }
-  to { transform: rotate(360deg) scale(1.04); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .entering, .leaving, .content, .coreMark, .title, .lede, .actions, .stage::before, .stage::after {
     animation: none !important;
@@ -228,34 +199,6 @@
   overflow-y: auto;
 }
 
-.overlay::before,
-.overlay::after {
-  position: absolute;
-  z-index: 0;
-  width: min(46rem, 76vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  content: '';
-  filter: blur(2.4rem);
-  opacity: 0.42;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.overlay::before {
-  top: -24rem;
-  left: -18rem;
-  background: radial-gradient(circle, color-mix(in srgb, var(--brand-blue, #8db5f4) 24%, transparent), transparent 68%);
-  animation: welcome-light-drift 19s var(--ease-out) infinite alternate;
-}
-
-.overlay::after {
-  right: -21rem;
-  bottom: -28rem;
-  background: radial-gradient(circle, color-mix(in srgb, var(--brand-orange, #ff6b50) 16%, transparent), transparent 68%);
-  animation: welcome-light-drift 24s var(--ease-out) -7s infinite alternate-reverse;
-}
-
 .topbar {
   position: relative;
   z-index: 2;
@@ -265,18 +208,6 @@
 .stage {
   z-index: 1;
   padding-top: clamp(0.5rem, 3vh, 2rem);
-}
-
-.stage::before {
-  width: min(78vw, 36rem);
-  opacity: 0.82;
-  animation: welcome-orbit 38s linear infinite;
-}
-
-.stage::after {
-  width: min(92vw, 44rem);
-  opacity: 0.72;
-  animation: welcome-orbit 52s linear infinite reverse;
 }
 
 .content {
@@ -331,11 +262,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes welcome-light-drift {
-  from { transform: translate3d(0, 0, 0) scale(0.92); }
-  to { transform: translate3d(3rem, 2.5rem, 0) scale(1.12); }
-}
-
 @media (max-height: 650px) and (orientation: landscape) {
   .topbar { padding-block: 0.65rem; }
   .stage { padding-block: 0.5rem 1rem; }
@@ -348,16 +274,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlay::before,
-  .overlay::after,
   .topbar {
     animation: none !important;
   }
 }
 
 @media (max-width: 560px) {
-  .overlay::before { top: -16rem; left: -20rem; width: 34rem; }
-  .overlay::after { right: -22rem; bottom: -22rem; width: 36rem; }
   .stage::before { width: min(88vw, 31rem); }
   .stage::after { width: min(98vw, 35rem); }
   .content { max-width: 34rem; }
@@ -402,20 +324,18 @@
   animation: welcome-copy-in 780ms var(--ease-apple) 80ms both;
 }
 
+/* unslop: the pill badge above the headline became a quiet kicker — the
+   brand dot is the signature, the label reads in sentence case. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: .55rem;
   width: fit-content;
   margin-bottom: 1.2rem;
-  padding: .48rem .72rem;
-  border: 1px solid color-mix(in srgb, var(--color-blue) 18%, var(--color-border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-blue) 7%, var(--surface-raised));
   color: var(--color-text-secondary);
-  font-size: .63rem;
-  font-weight: 780;
-  letter-spacing: .14em;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .01em;
 }
 
 .eyebrowDot,
@@ -433,9 +353,9 @@
   margin: 0;
   color: var(--color-heading, #182f50);
   font-size: clamp(2.65rem, 5.1vw, 4.55rem);
-  font-weight: 730;
-  letter-spacing: -.065em;
-  line-height: .99;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.03;
   text-wrap: balance;
   animation: welcome-item-in 700ms var(--ease-apple) 180ms both;
 }
@@ -533,63 +453,6 @@
   animation: welcome-preview-in 900ms var(--ease-apple) 100ms both;
 }
 
-.previewGlow {
-  position: absolute;
-  z-index: -2;
-  inset: 9% 5%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--color-blue) 17%, transparent), transparent 68%);
-  filter: blur(1.6rem);
-  animation: welcome-glow-breathe 7s ease-in-out infinite alternate;
-}
-
-.previewOrbit,
-.previewOrbitInner {
-  position: absolute;
-  z-index: -1;
-  width: 88%;
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--color-blue) 20%, transparent);
-  border-radius: 50%;
-  pointer-events: none;
-  transform: rotate(-18deg) scaleY(.76);
-}
-
-.previewOrbit::before,
-.previewOrbitInner::before {
-  position: absolute;
-  top: 12%;
-  left: 17%;
-  width: .65rem;
-  height: .65rem;
-  border: 2px solid var(--color-blue);
-  border-radius: 50%;
-  background: var(--surface-raised);
-  box-shadow: 0 0 0 .38rem color-mix(in srgb, var(--color-blue) 10%, transparent);
-  content: '';
-}
-
-.previewOrbit {
-  animation: welcome-orbit 42s linear infinite;
-}
-
-.previewOrbitInner {
-  width: 72%;
-  border-color: color-mix(in srgb, var(--color-coral, #ff765f) 24%, transparent);
-  transform: rotate(38deg) scaleY(.76);
-  animation: welcome-orbit 54s linear infinite reverse;
-}
-
-.previewOrbitInner::before {
-  top: auto;
-  right: 14%;
-  bottom: 16%;
-  left: auto;
-  width: .5rem;
-  height: .5rem;
-  border-color: var(--color-coral, #ff765f);
-}
-
 .previewCard {
   position: relative;
   width: min(100%, 31rem);
@@ -604,7 +467,6 @@
     0 10px 28px -20px rgba(38, 74, 119, .2),
     inset 0 1px 0 rgba(255,255,255,.8);
   transform: perspective(1000px) rotateY(-5deg) rotateX(2deg);
-  animation: welcome-card-float 8s ease-in-out 1s infinite;
 }
 
 .previewCard::before {
@@ -614,7 +476,8 @@
   left: 1.5rem;
   height: 2px;
   border-radius: 0 0 999px 999px;
-  background: linear-gradient(90deg, var(--color-coral, #ff765f), var(--color-blue, #8db5f4));
+  /* unslop: the card edge carries the single marker color, not a hue sweep. */
+  background: var(--color-coral, #ff765f);
   content: '';
 }
 
@@ -656,29 +519,26 @@
 .teacherIdentity strong {
   color: var(--color-heading);
   font-size: .9rem;
-  font-weight: 740;
+  font-weight: 600;
 }
 
 .teacherIdentity small {
   color: var(--color-text-secondary);
-  font-size: .55rem;
-  font-weight: 750;
-  letter-spacing: .13em;
+  font-size: .62rem;
+  font-weight: 600;
+  letter-spacing: .01em;
 }
 
+/* unslop: quiet status text instead of a glowing pill. */
 .statusPill {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
   flex: none;
-  padding: .4rem .55rem;
-  border: 1px solid rgba(66, 167, 122, .2);
-  border-radius: 999px;
-  background: rgba(66, 167, 122, .08);
   color: #3d946f;
-  font-size: .56rem;
-  font-weight: 780;
-  letter-spacing: .09em;
+  font-size: .62rem;
+  font-weight: 600;
+  letter-spacing: .01em;
 }
 
 .statusPill i {
@@ -719,9 +579,9 @@
 .boardLabel {
   position: relative;
   color: #a8c2e7;
-  font-size: .58rem;
-  font-weight: 760;
-  letter-spacing: .16em;
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .05em;
 }
 
 .equation {
@@ -789,9 +649,9 @@
 .previewBottom > span {
   gap: .38rem;
   color: var(--color-text-secondary);
-  font-size: .57rem;
-  font-weight: 780;
-  letter-spacing: .11em;
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .01em;
 }
 
 .previewBottom svg {
@@ -830,11 +690,10 @@
   background: color-mix(in srgb, var(--surface-raised) 95%, transparent);
   box-shadow: 0 14px 35px -24px rgba(28, 56, 91, .4);
   color: var(--color-heading);
-  font-size: .62rem;
-  font-weight: 800;
-  letter-spacing: .09em;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .01em;
   white-space: nowrap;
-  backdrop-filter: blur(12px);
 }
 
 .subjectTag svg {
@@ -846,19 +705,16 @@
 .physicsTag {
   top: -6%;
   right: 0;
-  animation: welcome-tag-float 5s ease-in-out infinite;
 }
 
 .mathsTag {
   bottom: 16%;
   left: -2%;
-  animation: welcome-tag-float 6s ease-in-out -2s infinite;
 }
 
 .codeTag {
   right: 2%;
   bottom: 7%;
-  animation: welcome-tag-float 5.5s ease-in-out -1s infinite;
 }
 
 @keyframes welcome-copy-in {
@@ -869,21 +725,6 @@
 @keyframes welcome-preview-in {
   from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.98); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes welcome-card-float {
-  0%, 100% { transform: perspective(1000px) rotateY(-5deg) rotateX(2deg) translateY(0); }
-  50% { transform: perspective(1000px) rotateY(-3deg) rotateX(1deg) translateY(-7px); }
-}
-
-@keyframes welcome-glow-breathe {
-  from { opacity: .55; transform: scale(.92); }
-  to { opacity: .9; transform: scale(1.08); }
-}
-
-@keyframes welcome-tag-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
 }
 
 @keyframes welcome-bar-pulse {
@@ -991,18 +832,12 @@
     width: 88%;
     padding: .85rem;
     transform: none;
-    animation-name: welcome-card-float-mobile;
   }
   .previewBoard { min-height: 13rem; }
   .equation { font-size: 4rem; }
   .physicsTag { top: -12%; right: 0; }
   .mathsTag { bottom: 12%; left: 0; }
   .codeTag { right: 0; bottom: 3%; }
-}
-
-@keyframes welcome-card-float-mobile {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
 }
 
 @media (max-width: 440px) {
@@ -1037,9 +872,6 @@
 @media (prefers-reduced-motion: reduce) {
   .preview,
   .previewCard,
-  .previewGlow,
-  .previewOrbit,
-  .previewOrbitInner,
   .subjectTag,
   .copy,
   .boardGraphic span,
@@ -1051,13 +883,6 @@
   .enter {
     transition: none !important;
   }
-}
-
-/* Keep the ambient light attached to the viewport, not in the scrollable
-   height of the welcome panel on short phones. */
-.overlay::before,
-.overlay::after {
-  position: fixed;
 }
 
 /* On narrow phones, let the welcome content flow down from the header.

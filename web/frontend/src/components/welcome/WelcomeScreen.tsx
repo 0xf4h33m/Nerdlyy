@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Atom, Calculator, Code2, Sparkles } from 'lucide-react';
+import { ArrowRight, Atom, Calculator, Code2 } from 'lucide-react';
 import { brandAssets } from '../../assets/assetRegistry';
 import { playSfx } from '../../lib/audio/sfx';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
@@ -176,7 +176,7 @@ export function WelcomeScreen() {
           <div className={styles.copy}>
             <div className={styles.eyebrow}>
               <span className={styles.eyebrowDot} />
-              YOUR LEARNING SPACE
+              Your learning space
             </div>
             <h1 id="welcome-title" className={styles.title}>
               Learn by asking.
@@ -204,20 +204,17 @@ export function WelcomeScreen() {
           </div>
 
           <div className={styles.preview} aria-hidden="true">
-            <div className={styles.previewGlow} />
-            <div className={styles.previewOrbit} />
-            <div className={styles.previewOrbitInner} />
             <div className={styles.previewCard}>
               <div className={styles.previewTop}>
                 <div className={styles.teacherIdentity}>
                   <img src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="40" height="40" />
-                  <span><strong>Teacher</strong><small>INTERACTIVE CLASSROOM</small></span>
+                  <span><strong>Teacher</strong><small>Interactive classroom</small></span>
                 </div>
-                <span className={styles.statusPill}><i /> READY</span>
+                <span className={styles.statusPill}><i /> Ready</span>
               </div>
               <div className={styles.previewBoard}>
                 <div className={styles.boardGrid} />
-                <span className={styles.boardLabel}>A QUESTION IN PHYSICS</span>
+                <span className={styles.boardLabel}>A question in physics</span>
                 <div className={styles.equation}>F <i>=</i> m <b>a</b></div>
                 <div className={styles.boardCaption}>How does force change motion?</div>
                 <div className={styles.boardGraphic}>
@@ -225,13 +222,13 @@ export function WelcomeScreen() {
                 </div>
               </div>
               <div className={styles.previewBottom}>
-                <span><Sparkles aria-hidden="true" /> EXPLORE THE IDEA</span>
+                <span>Explore the idea</span>
                 <div className={styles.progressDots}><i /><i /><i /></div>
               </div>
             </div>
-            <div className={cx(styles.subjectTag, styles.physicsTag)}><Atom /> PHYSICS</div>
-            <div className={cx(styles.subjectTag, styles.mathsTag)}><Calculator /> MATHS</div>
-            <div className={cx(styles.subjectTag, styles.codeTag)}><Code2 /> CODE</div>
+            <div className={cx(styles.subjectTag, styles.physicsTag)}><Atom /> Physics</div>
+            <div className={cx(styles.subjectTag, styles.mathsTag)}><Calculator /> Maths</div>
+            <div className={cx(styles.subjectTag, styles.codeTag)}><Code2 /> Code</div>
           </div>
         </div>
       </div>

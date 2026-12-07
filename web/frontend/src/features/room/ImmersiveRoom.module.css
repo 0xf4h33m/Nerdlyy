@@ -46,8 +46,8 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .liveDot {
@@ -102,8 +102,8 @@
   padding: 0 0.4rem 0 0.35rem;
   color: #9fb3c8;
   font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .povButton {
@@ -150,8 +150,8 @@
   flex: none;
   color: #9fb3c8;
   font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .zoomIcon {
@@ -283,8 +283,8 @@
   padding: 0.05rem 0.2rem 0;
   color: #d3deeb;
   font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .lessonHeader span + span {
@@ -360,7 +360,7 @@
 
 .modeCopy strong {
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -394,8 +394,8 @@
   margin-bottom: 0.35rem;
   color: #9fb3c8;
   font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .answerHead > span:first-child {
@@ -839,7 +839,7 @@
   background: rgba(255, 255, 255, 0.08);
   color: #dce8f7;
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
   transition: background 140ms ease, border-color 140ms ease;
 }
@@ -908,7 +908,7 @@
 .loaderCopy strong {
   color: #f2f6fc;
   font-size: 0.95rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .loaderCopy span {
@@ -980,7 +980,7 @@
 
 .modeCopy strong {
   font-size: 0.7rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .modeCopy small {
@@ -1257,14 +1257,14 @@
 .boardPageLabel strong {
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .boardPageLabel small {
   margin-left: 0.15rem;
   color: #8db5f4;
   font-size: 0.55rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1322,7 +1322,7 @@
 .zoomLabel {
   color: #8298b2;
   font-size: 0.58rem;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.01em;
 }
 
 .povButton {
@@ -1705,7 +1705,7 @@
     display: block;
     color: #f4f7fb;
     font-size: 0.65rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.3;
   }
 
@@ -2373,7 +2373,7 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.01em;
 }
 
 .lessonHeader:active { cursor: grabbing; }
@@ -2677,9 +2677,9 @@
   gap: 0.35rem;
   color: #a9c7f5;
   font-size: 0.61rem;
-  font-weight: 750;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+
 }
 
 .resourceRecommendationList {
@@ -2728,7 +2728,7 @@
   overflow: hidden;
   color: #a9bfdc;
   font-size: 0.56rem;
-  font-weight: 650;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2736,7 +2736,7 @@
 .resourceRecommendationCopy strong {
   overflow: hidden;
   font-size: 0.68rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2828,7 +2828,7 @@
 :global(html[data-theme]) .lesson .modeCopy strong {
   color: inherit;
   font-size: 0.64rem;
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .lesson .modeCopy small,
@@ -2852,7 +2852,7 @@
   color: var(--color-text-secondary) !important;
   box-shadow: none !important;
   font-size: 0.63rem;
-  font-weight: 620;
+  font-weight: 600;
   transition:
     background-color var(--duration-fast, 180ms) ease,
     border-color var(--duration-fast, 180ms) ease,
@@ -2983,7 +2983,7 @@
 .loaderCopy strong {
   color: var(--studio-loader-title);
   font-size: 0.92rem;
-  font-weight: 680;
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
@@ -3053,7 +3053,7 @@
   color: #526f91;
   font-family: inherit;
   font-size: 0.49rem;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: 0.055em;
 }
 

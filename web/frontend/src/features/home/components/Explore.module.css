@@ -19,8 +19,8 @@
   color: var(--color-text-secondary);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+
 }
 
 .title {
@@ -74,9 +74,6 @@
   transition: transform var(--duration-base) var(--ease-apple), background-color var(--duration-base) var(--ease-standard);
 }
 
-.subjectCard:hover .subjectIcon {
-  transform: scale(1.04);
-}
 
 .subjectIcon svg {
   width: 1.25rem;
