@@ -9,8 +9,8 @@ schema_paths = []
 # ./scripts/apply-supabase-auth-templates.sh
 [auth.email.template.confirmation]
 subject = "Welcome to Nerdlyy — confirm your email"
-content_path = "./templates/confirmation.html"
+content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
 subject = "Reset your Nerdlyy password"
-content_path = "./templates/recovery.html"
+content_path = "./supabase/templates/recovery.html"
