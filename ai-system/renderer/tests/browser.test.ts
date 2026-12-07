@@ -33,13 +33,15 @@ class ManualScheduler implements FrameScheduler {
 describe('CanvasSceneRenderer lifecycle', () => {
   it('uses on-demand frames, deterministic seek/pause, quality caps, and cleanup', () => {
     const context = fakeContext();
-    const canvas = { width: 0, height: 0, getContext: () => context } as unknown as HTMLCanvasElement;
+    const canvas = { width: 0, height: 0, style: { width: '', height: '' }, getContext: () => context } as unknown as HTMLCanvasElement;
     const scheduler = new ManualScheduler();
     const renderer = new CanvasSceneRenderer(canvas, simulation, { quality: 'low', scheduler });
     const events: string[] = [];
     renderer.subscribe((event) => events.push(event.type));
     expect(canvas.width).toBe(640);
     expect(canvas.height).toBe(420);
+    expect(canvas.style.width).toBe('640px');
+    expect(canvas.style.height).toBe('420px');
     expect(context.save).toHaveBeenCalledOnce();
 
     renderer.seek(0.05);

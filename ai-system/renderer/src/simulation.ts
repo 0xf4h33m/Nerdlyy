@@ -23,7 +23,7 @@ export function simulateAt(value: unknown, requestedTime: number): SimulationFra
   if (scene.kind !== 'simulation') throw new RendererError('INVALID_SCENE', 'Simulation frames require a simulation scene.');
   if (!Number.isFinite(requestedTime)) throw new RendererError('INVALID_SCENE', 'Simulation time must be finite.');
   const time = Math.max(0, Math.min(scene.duration, requestedTime));
-  const steps = Math.floor(time / scene.timeStep);
+  const steps = Math.floor(time / scene.timeStep + 1e-9); // epsilon guards float miscounts such as floor(0.3/0.1)
   const remainder = time - steps * scene.timeStep;
   const bodies = scene.bodies.map((initial) => {
     let x = initial.position.x;

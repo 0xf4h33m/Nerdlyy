@@ -31,7 +31,7 @@ export function selectLearnerMemory(
   observations: readonly LearnerObservation[],
   options: MemorySelectionOptions = {},
 ): readonly LearnerObservation[] {
-  const limit = Math.max(0, Math.min(8, Math.trunc(options.limit ?? 8)));
+  const limit = Math.max(0, Math.min(32, Math.trunc(options.limit ?? 8)));
   if (limit === 0) return [];
   const now = (options.now ?? new Date()).getTime();
   const queryTerms = terms(options.query ?? '');

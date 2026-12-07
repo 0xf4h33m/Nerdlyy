@@ -336,5 +336,14 @@ export class ModelGateway {
 }
 
 function estimateTokens(messages: readonly ModelRequest['messages'][number][]): number {
-  return messages.reduce((sum, message) => sum + Math.ceil(message.content.length / 4), 0);
+  // Latin text averages ~4 characters per token; CJK text is closer to one
+  // token per character. Counting both keeps input-budget gates honest for
+  // multilingual lessons instead of underestimating CJK content ~4x.
+  return messages.reduce((sum, message) => {
+    let estimate = 0;
+    for (const character of message.content) {
+      estimate += /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3040-\u30FF\uAC00-\uD7AF]/u.test(character) ? 1 : 0.25;
+    }
+    return sum + Math.max(1, Math.ceil(estimate));
+  }, 0);
 }

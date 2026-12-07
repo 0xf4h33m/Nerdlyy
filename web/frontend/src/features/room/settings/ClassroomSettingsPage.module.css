@@ -23,3 +23,15 @@
 :global(html[data-theme='dark']) .rangeRow{border-color:#26384c}
 :global(html[data-theme='dark']) .rangeControl output{color:#a9bdd4}
 @media(max-width:600px){.rangeRow{align-items:flex-start;flex-direction:column}.rangeControl{width:100%}}
+
+
+/* Dark-theme visibility: the meter track and filled bars were tuned for the
+   light card surface and nearly disappeared on dark backgrounds. */
+@media (prefers-color-scheme: dark) {
+  .meter i {
+    background: rgba(122, 162, 210, 0.22);
+  }
+  .meter i.meterOn {
+    background: #8ab7f0;
+  }
+}

@@ -3101,3 +3101,27 @@
     transform: translate(-50%, 0);
   }
 }
+
+
+/* Cross-platform classroom shell: safe-area insets for notched phones and
+   fluid paddings on small viewports so controls never sit under the notch or
+   the home indicator. */
+@media (max-width: 640px) {
+  .stage,
+  .povStack,
+  .controlBar,
+  .lessonPanel {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .povButton,
+  .controlButton,
+  .lessonPanel,
+  .hint {
+    animation: none !important;
+    transition-duration: 0.12s !important;
+  }
+}

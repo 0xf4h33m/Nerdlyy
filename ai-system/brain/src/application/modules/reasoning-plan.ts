@@ -29,7 +29,12 @@ export function planReasoning(input: {
       reasonCodes: ['explicit-interruption-fast-path'],
     };
   }
-  const words = input.message.trim().split(/\s+/).filter(Boolean).length;
+  const trimmedMessage = input.message.trim();
+  // CJK text has no whitespace: count each CJK character as roughly one word
+  // so depth classification stays meaningful for CJK learners.
+  const spaceWords = trimmedMessage.split(/\s+/).filter(Boolean).length;
+  const cjkChars = (trimmedMessage.match(/[\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/gu) ?? []).length;
+  const words = spaceWords + cjkChars;
   const hardSignals = Number(deepSignals.test(input.message)) + Number(compoundSignals.test(input.message))
     + Number(input.intent.candidates.length > 1);
   const depth: ReasoningDepth = highComplexitySignals.test(input.message) || words >= 60 || hardSignals >= 2 || (hardSignals > 0 && words >= 24)

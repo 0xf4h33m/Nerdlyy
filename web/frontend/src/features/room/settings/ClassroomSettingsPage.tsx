@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Gauge, MonitorCog, RotateCcw, Sparkles } from 'lucide
 import { CLASSROOM_GRAPHICS_PRESETS, type ClassroomQualityTier } from '../classroomPerformance';
 import { getRoomDefaultPovPreference, saveUserPreference, subscribeUserPreferences } from '../../../lib/userPreferences';
 import {
+  clearClassroomActiveQualityTier,
   getClassroomActiveQualityTier,
   getClassroomRoomPreference,
   setClassroomRoomPreference,
@@ -63,6 +64,7 @@ export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?
   };
 
   const reset = () => {
+    clearClassroomActiveQualityTier();
     setClassroomRoomPreference('classic');
     setClassroomQualityPreference('auto');
     setClassroomReducedMotionPreference(false);
@@ -126,7 +128,7 @@ export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?
                 <span className={styles.qualityTop}><span className={styles.qualityNumber}>0{index + 1}</span>{quality === item.id && <Check className={styles.check} size={17} />}</span>
                 <strong>{item.name}</strong>
                 <small>{item.summary}</small>
-                <span className={styles.meter} aria-label={`${5 - index} of 5 graphics level`}>
+                <span className={styles.meter} role="img" aria-label={`${5 - index} of 5 graphics level`}>
                   {TIER_ORDER.map((tier) => <i key={tier} className={TIER_ORDER.indexOf(tier) >= index ? styles.meterOn : ''} />)}
                 </span>
                 <span className={styles.detail}>{quality === item.id ? 'Selected manually · ' : quality === 'auto' && activeSessionQuality === item.id ? 'Running automatically · ' : ''}{item.detail}</span>

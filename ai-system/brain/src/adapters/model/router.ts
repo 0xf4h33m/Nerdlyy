@@ -34,7 +34,7 @@ export class ConfiguredModelRouter implements ModelProviderRouter {
   }): readonly ModelProvider[] {
     const candidates = this.routes.filter((route) =>
       (!route.tasks || route.tasks.includes(input.task))
-      && (!route.maxOutputTokens || route.maxOutputTokens >= input.maxOutputTokens)
+      && (route.maxOutputTokens === undefined || route.maxOutputTokens >= input.maxOutputTokens)
       && isRouteAvailable(route));
     const weights = input.reasoningDepth === 'deep'
       ? { quality: 0.72, latency: 0.12, costEfficiency: 0.16 }

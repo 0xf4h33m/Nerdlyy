@@ -81,7 +81,7 @@ function renderGraph(scene: GraphScene): string {
     parts.push(`<line x1="${zeroX}" y1="${area.y}" x2="${zeroX}" y2="${area.y + area.height}" stroke="#4a5565" stroke-width="1.5"/>`);
     parts.push(`<line x1="${area.x}" y1="${zeroY}" x2="${area.x + area.width}" y2="${zeroY}" stroke="#4a5565" stroke-width="1.5"/>`);
   }
-  for (const entry of series) {
+  for (const [index, entry] of series.entries()) {
     let path = '';
     let penDown = false;
     for (const point of entry.points) {
@@ -91,7 +91,7 @@ function renderGraph(scene: GraphScene): string {
       penDown = true;
     }
     parts.push(`<path d="${path.trim()}" fill="none" stroke="${entry.color}" stroke-width="${entry.width}" stroke-linecap="round" stroke-linejoin="round"/>`);
-    if (entry.label) parts.push(`<text x="${area.x + 8}" y="${area.y + 20 + parts.length * 16}" fill="${entry.color}" font-size="14">${escapeXml(entry.label)}</text>`);
+    if (entry.label) parts.push(`<text x="${area.x + 8}" y="${area.y + 20 + (index + 1) * 16}" fill="${entry.color}" font-size="14">${escapeXml(entry.label)}</text>`);
   }
   return parts.join('');
 }

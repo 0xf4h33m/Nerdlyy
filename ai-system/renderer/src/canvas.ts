@@ -50,7 +50,7 @@ function drawElement(context: CanvasRenderingContext2D, element: DiagramElement)
     case 'text':
       context.fillStyle = element.color; context.font = `${element.size}px system-ui, sans-serif`;
       context.textAlign = element.anchor === 'middle' ? 'center' : element.anchor ?? 'start';
-      context.fillText(element.text, element.point.x, element.point.y, 400);
+      context.fillText(element.text, element.point.x, element.point.y);
       break;
   }
 }

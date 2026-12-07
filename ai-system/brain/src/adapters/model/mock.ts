@@ -15,9 +15,9 @@ export class MockModelProvider implements ModelProvider {
       const analysis = {
         intent,
         objective: rawRequest.slice(0, 300) || 'Address the learning request',
-        complexity: /\b(derive|prove|compare|contrast|debug|critique|step by step|in detail|multi[- ]part|trade[- ]off)\\b/i.test(rawRequest)
+        complexity: /\b(derive|prove|compare|contrast|debug|critique|step by step|in detail|multi[- ]part|trade[- ]off)\b/i.test(rawRequest)
           || /Reasoning depth: deep/i.test(system) ? 'complex'
-          : /\b(define|meaning of|what is|who is|when was|where is|simply|in simple terms)\\b/i.test(rawRequest) ? 'simple' : 'moderate',
+          : /\b(define|meaning of|what is|who is|when was|where is|simply|in simple terms)\b/i.test(rawRequest) ? 'simple' : 'moderate',
         confidence: 0.82,
         ambiguous,
         needsClarification: ambiguous,

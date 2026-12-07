@@ -373,3 +373,25 @@ select {
     transform: none !important;
   }
 }
+
+
+/* Fluid cross-platform baseline: stop iOS text inflation, remove the mobile
+   tap highlight, and add a global reduced-motion guard for every animation or
+   transition that does not ship its own prefers-reduced-motion block. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

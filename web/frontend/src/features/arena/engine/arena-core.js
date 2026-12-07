@@ -240,8 +240,10 @@ const __NERDLYY$arenaCore = {};
     if (!winnerIds || !winnerIds.length) return out;      // draw → nobody pays
     var pot = stake ? stake * 2 : 15;
     var reason = stake ? 'Arena match win (stake ' + stake + ')' : 'Arena match win';
-    winnerIds.forEach(function (id) {
-      out.push({ id: id, amount: pot, reason: reason });
+    var share = Math.floor(pot / winnerIds.length);
+    var remainder = pot - share * winnerIds.length;
+    winnerIds.forEach(function (id, index) {
+      out.push({ id: id, amount: share + (index === 0 ? remainder : 0), reason: reason });
     });
     if (stake) {
       (playerIds || []).forEach(function (id) {

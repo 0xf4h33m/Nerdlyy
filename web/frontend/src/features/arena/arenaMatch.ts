@@ -377,7 +377,7 @@ export function snapshotRoom(room: ArenaRoom): ArenaSnapshot {
   }
   return {
     ...room,
-    challenge: room.challenge ? { ...room.challenge, solution: undefined, probe: null } : null,
+    challenge: room.challenge ? { ...room.challenge, solution: undefined, probe: null, tests: room.challenge.tests?.filter((test: { hidden?: boolean }) => !test.hidden) } : null,
     submissions,
   };
 }

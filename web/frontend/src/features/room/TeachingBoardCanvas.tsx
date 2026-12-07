@@ -1545,7 +1545,7 @@ function drawVisuals(context: CanvasRenderingContext2D, visuals: LoadedVisual[],
 }
 
 function wrapCanvasText(context: CanvasRenderingContext2D, value: string, maxWidth: number, maxLines: number): string[] {
-  const words = value.trim().split(/\\s+/u).filter(Boolean);
+  const words = value.trim().split(/\s+/u).filter(Boolean);
   const lines: string[] = [];
   let line = '';
   for (const word of words) {

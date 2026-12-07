@@ -96,7 +96,8 @@ export function getClassroomCameraSmoothnessPreference(): ClassroomCameraSmoothn
   const stored = read('nerdlyy-classroom-camera-smoothness');
   if (stored === null || stored.trim() === '') return 150;
   const value = Number(stored);
-  return Number.isFinite(value) ? Math.max(80, Math.min(230, Math.round(value / 10) * 10)) : 150;
+  if (!Number.isFinite(value) || value < 80 || value > 230) return 150;
+  return Math.max(80, Math.min(230, Math.round(value / 10) * 10));
 }
 
 export function setClassroomCameraSmoothnessPreference(value: ClassroomCameraSmoothness): boolean {

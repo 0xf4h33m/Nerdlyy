@@ -296,6 +296,7 @@ export function ImmersiveRoom() {
   const modeRef = useRef<RoomMode>('text');
   const liveVoiceRef = useRef<ClassroomLiveVoice | null>(null);
   const speechTokenRef = useRef(0);
+  const speechTimeoutRef = useRef<number | null>(null);
   const lessonAbortRef = useRef<AbortController | null>(null);
   const lessonTokenRef = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -763,6 +764,10 @@ export function ImmersiveRoom() {
 
   const stopSpeaking = () => {
     speechTokenRef.current += 1;
+    if (speechTimeoutRef.current !== null) {
+      window.clearTimeout(speechTimeoutRef.current);
+      speechTimeoutRef.current = null;
+    }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeaking(false);
     if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
@@ -816,7 +821,8 @@ export function ImmersiveRoom() {
     };
     // Chrome can swallow an utterance queued in the same tick as cancel();
     // give the synthesizer a moment to settle before the first chunk.
-    window.setTimeout(speakChunk, 80);
+    if (speechTimeoutRef.current !== null) window.clearTimeout(speechTimeoutRef.current);
+    speechTimeoutRef.current = window.setTimeout(speakChunk, 80);
   };
 
   const updateQuestion = (value: string) => {
@@ -1047,15 +1053,25 @@ export function ImmersiveRoom() {
         || completedResponse.completion?.state === 'interrupted'
         || completedResponse.decisionTrace?.reasonCodes?.some((code) => code.endsWith('-safe-fallback'));
       if (degradedByProvider) {
-        // Brain can end an SSE turn with a safe recovery message after every
-        // provider fails. Do not count or display that as a completed lesson.
+        // Brain can return a safe recovery response for several distinct causes.
+        // Tell the learner what happened instead of labelling every fallback as an outage.
+        const reasonCodes = completedResponse.decisionTrace?.reasonCodes ?? [];
+        const retryMessage = reasonCodes.some((code) => code.includes('rate-limited'))
+          ? 'Teacher is receiving too many requests right now. Your question is saved—press send to retry shortly.'
+          : reasonCodes.some((code) => code.includes('timeout'))
+            ? 'Teacher took too long to prepare this explanation. Your question is saved—press send to retry.'
+            : reasonCodes.some((code) => code.includes('turn-budget'))
+              ? 'That request needs a smaller explanation. Your question is still here—try sending it in a shorter form.'
+              : reasonCodes.some((code) => code.includes('invalid-model-output'))
+                ? 'Teacher could not format a reliable explanation this time. Your question is saved—press send to retry.'
+                : 'Teacher could not reach a working response provider. Your question is saved—press send to retry shortly.';
         setAnswer('');
         setStreamText('');
         setVisuals([]);
         setRecommendations([]);
         setRecommendationsLoading(false);
         updateQuestion(prompt);
-        setError('Teacher’s AI service is temporarily unavailable. Your question is still here—press send to retry in a moment.');
+        setError(retryMessage);
         teacherAnimationControllerRef.current?.playIdle();
         return;
       }
@@ -1150,6 +1166,10 @@ export function ImmersiveRoom() {
       }
 
       const failureCode = failure?.code;
+      // A session that no longer exists (server restart, expiry) must not pin
+      // every future ask to the same dead id — clear it so the next turn
+      // re-discovers or creates a fresh session.
+      if (failure?.status === 404 || failure?.status === 410 || failureCode === 'SESSION_NOT_FOUND') sessionIdRef.current = '';
       const requiresSignIn = failure?.status === 401
         || failureCode === 'AUTHENTICATION_REQUIRED'
         || internalMessage.toLowerCase().includes('sign in');
@@ -1275,6 +1295,8 @@ export function ImmersiveRoom() {
     lessonTokenRef.current += 1;
     liveVoiceRef.current?.close();
     liveVoiceRef.current = null;
+    speechTokenRef.current += 1;
+    if (speechTimeoutRef.current !== null) window.clearTimeout(speechTimeoutRef.current);
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, []);
 

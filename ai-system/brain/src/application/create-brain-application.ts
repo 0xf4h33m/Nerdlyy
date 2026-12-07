@@ -790,9 +790,10 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
           ...committedEventBase, type: 'context.updated', data: { summary: response.contextUpdate.summary },
         }, eventSequenceDeadline);
       }
-      if (!eventSequenceDeadline.aborted) {
-        await publishSafely(ports, { ...committedEventBase, type: 'turn.completed' }, eventSequenceDeadline);
-      }
+      // turn.completed is the event frontends rely on to unlock the UI. It must
+      // go out even when the shared block/behaviour budget is spent, otherwise
+      // learners wait on a completion event that never arrives.
+      await publishSafely(ports, { ...committedEventBase, type: 'turn.completed' }, eventSequenceDeadline.aborted ? AbortSignal.timeout(2_000) : eventSequenceDeadline);
       logSafely(ports.logger, 'info', {
         requestId, turnId, applicationId: principal.applicationId, tenantId: principal.tenantId,
         provider: 'providerId' in ports.modelProvider ? ports.modelProvider.providerId : 'routed',

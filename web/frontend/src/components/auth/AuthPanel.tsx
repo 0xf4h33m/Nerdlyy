@@ -179,14 +179,11 @@ export function AuthPanel({
         forgetAuthNext();
       }
     };
-    const resetOnFocus = () => {
-      setBusyProvider((current) => (current ? null : current));
-    };
+    // Focus must not clear an in-flight provider's busy state: doing so let
+    // users fire duplicate submissions while the first request still ran.
     window.addEventListener('pageshow', resetFromHistory);
-    window.addEventListener('focus', resetOnFocus);
     return () => {
       window.removeEventListener('pageshow', resetFromHistory);
-      window.removeEventListener('focus', resetOnFocus);
     };
   }, []);
 

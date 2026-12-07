@@ -122,7 +122,14 @@ export class CanvasSceneRenderer {
     const delta = Math.max(0, Math.min(250, timestamp - previous));
     this.#lastTimestamp = timestamp;
     this.#time = Math.min(this.#scene.duration, this.#time + delta / 1_000 * this.#speed);
-    this.render(this.#time);
+    try {
+      this.render(this.#time);
+    } catch {
+      // An exception in the rAF callback kills the loop while state stays
+      // 'playing', permanently bricking playback. Stop the loop cleanly.
+      this.#lastTimestamp = undefined;
+      return;
+    }
     if (this.#time >= this.#scene.duration) {
       this.#state = 'completed';
       this.#lastTimestamp = undefined;
@@ -134,6 +141,10 @@ export class CanvasSceneRenderer {
     const size = canvasSize(this.#scene, globalThis.devicePixelRatio || 1, qualityRatio[this.#quality]);
     this.#canvas.width = size.width;
     this.#canvas.height = size.height;
+    // Keep the CSS box at scene dimensions so the larger HiDPI backing store is
+    // scaled down visually instead of blowing up the layout.
+    this.#canvas.style.width = `${this.#scene.width}px`;
+    this.#canvas.style.height = `${this.#scene.height}px`;
     this.#context.setTransform(size.width / this.#scene.width, 0, 0, size.height / this.#scene.height, 0, 0);
   }
 
@@ -155,7 +166,7 @@ const nativeScheduler: FrameScheduler = {
 };
 
 function assertQuality(quality: RenderQuality): void {
-  if (!(quality in qualityRatio)) throw new TypeError('Render quality must be low, balanced, or high.');
+  if (!Object.prototype.hasOwnProperty.call(qualityRatio, quality)) throw new TypeError('Render quality must be low, balanced, or high.');
 }
 
 export type Browser2DScene = SimulationScene | Exclude<VisualScene, { kind: 'simulation' | 'three' | 'image' }>;

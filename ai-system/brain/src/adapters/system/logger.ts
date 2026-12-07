@@ -32,7 +32,7 @@ export class StructuredConsoleLogger implements Logger {
     const time = new Date().toISOString();
     let record: string;
     try {
-      record = JSON.stringify({ level, time, ...redact(fields) as object, msg: message });
+      record = JSON.stringify({ ...redact(fields) as object, level, time, msg: message });
     } catch {
       record = JSON.stringify({ level, time, msg: message, fields: '[unserializable]' });
     }
