@@ -143,12 +143,24 @@ if [[ -n "$project_build_command" && "$project_build_command" != "npm run build"
   fail "The refreshed cached Vercel Build Command is '$project_build_command', not 'npm run build'."
 fi
 
-# These are the actual local workspace packages consumed by web/frontend via
-# file: dependencies. npm does not run their build scripts during the Next.js
-# build, so rebuild them explicitly from their lockfiles before installing the
-# frontend. Keep this list aligned with @nerdlyy/* dependencies in its package.json.
-local_packages=(board brain renderer)
-log "Synchronizing shared AI contracts before rebuilding local packages."
+# Build every first-party AI-system package from source before Next.js. The
+# frontend directly consumes board/brain/renderer, while the remaining packages
+# are independently versioned parts of the same product and must not be left
+# with stale dist output after source changes. Discover package folders instead
+# of maintaining a partial hard-coded list, so newly added packages join this
+# build gate automatically.
+mapfile -t local_packages < <(
+  find "$project_root/ai-system" -mindepth 2 -maxdepth 2 -type f -name package.json \
+    -printf '%h\n' | sort | sed "s#^$project_root/ai-system/##"
+)
+(( ${#local_packages[@]} > 0 )) || fail "No buildable first-party packages were found under ai-system/."
+
+# These are the local file: dependencies that the frontend package-lock must
+# link back to the freshly built source package directories. This is distinct
+# from local_packages above, which intentionally includes every AI package.
+frontend_local_packages=(board brain renderer)
+
+log "Synchronizing shared AI contracts before rebuilding all ${#local_packages[@]} AI-system packages."
 node "$project_root/ai-system/shared/scripts/sync-contracts.mjs"
 for package in "${local_packages[@]}"; do
   package_dir="$project_root/ai-system/$package"
@@ -156,9 +168,11 @@ for package in "${local_packages[@]}"; do
   [[ -s "$package_dir/package-lock.json" ]] || fail "Missing lockfile for @nerdlyy/$package; refusing a non-reproducible install."
   node - "$package_dir/package.json" <<'NODE'
 const fs = require('node:fs');
+const path = require('node:path');
 const pkg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-if (typeof pkg.scripts?.build !== 'string' || !pkg.name?.startsWith('@nerdlyy/')) {
-  throw new Error(`Expected a buildable @nerdlyy package: ${process.argv[2]}`);
+const expectedName = `@nerdlyy/${path.basename(path.dirname(process.argv[2]))}`;
+if (typeof pkg.scripts?.build !== 'string' || pkg.name !== expectedName) {
+  throw new Error(`Expected a buildable ${expectedName} package: ${process.argv[2]}`);
 }
 NODE
 
@@ -191,13 +205,35 @@ NODE
     log "Reusing @nerdlyy/$package dependencies; manifest, lockfile and toolchain are unchanged."
   fi
 
-  # Deliberately do not consult the previous build fingerprint or dist files.
-  # The package build runs on every production deployment, even if its source
-  # hash matches the previous release. The package build script cleans dist first.
+  # Deliberately do not consult a previous build fingerprint or dist files.
+  # Every package build runs on every production deployment; its build script
+  # cleans dist first and compiles the current TypeScript/source tree.
   log "Rebuilding @nerdlyy/$package from current source (no compiled-artifact reuse)."
   timed "@nerdlyy/$package fresh source build" npm run --prefix "$package_dir" build
-  [[ -s "$package_dir/dist/index.js" ]] || fail "@nerdlyy/$package fresh build did not produce dist/index.js."
-  [[ -s "$package_dir/dist/index.d.ts" ]] || fail "@nerdlyy/$package fresh build did not produce dist/index.d.ts."
+
+  # Validate every concrete package export, not merely the root entry point.
+  # This catches missing browser/server/Three.js subpath outputs before Vercel
+  # bundles a frontend against stale or incomplete package artifacts.
+  node - "$package_dir" <<'NODE'
+const fs = require('node:fs');
+const path = require('node:path');
+const root = process.argv[2];
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const targets = new Set();
+function collect(value) {
+  if (typeof value === 'string') {
+    if (value.startsWith('./') && !value.includes('*')) targets.add(value);
+    return;
+  }
+  if (Array.isArray(value)) { for (const item of value) collect(item); return; }
+  if (value && typeof value === 'object') for (const item of Object.values(value)) collect(item);
+}
+collect(pkg.exports);
+if (!targets.size) throw new Error(`${pkg.name} declares no concrete package exports.`);
+const missing = [...targets].filter(target => !fs.existsSync(path.resolve(root, target)));
+if (missing.length) throw new Error(`${pkg.name} build is missing exported files: ${missing.join(', ')}`);
+console.log(`[deploy] ${pkg.name}: verified ${targets.size} exported source-build artifacts.`);
+NODE
 done
 
 # Vercel's configured installCommand is `npm ci`, which performs its own
@@ -275,7 +311,7 @@ console.log('[deploy] SEO verified: ' + sitemapUrlCount + ' unique apex-domain s
 NODE
 
 # Confirm Vercel's clean install linked the exact freshly-built local packages.
-for package in "${local_packages[@]}"; do
+for package in "${frontend_local_packages[@]}"; do
   package_dir="$project_root/ai-system/$package"
   linked_package="$frontend_root/node_modules/@nerdlyy/$package"
   [[ -L "$linked_package" ]] || fail "Vercel install did not create the local @nerdlyy/$package package link."
@@ -325,6 +361,17 @@ git -C "$project_root" remote get-url origin >/dev/null 2>&1 || fail "Git remote
 
 log "Staging the current Nerdlyy source tree for GitHub."
 git -C "$project_root" add --all
+
+# Patch artifacts are local hand-off files, not product source. Keep every
+# root/nested .patch file out of deployment commits, including additions,
+# modifications and deletions of previously tracked patch files.
+while IFS= read -r patch_path; do
+  [[ -n "$patch_path" ]] || continue
+  git -C "$project_root" reset --quiet -- "$patch_path"
+done < <(git -C "$project_root" diff --cached --name-only --diff-filter=ACMRD | grep -E '(^|/)[^/]+\.patch$' || true)
+staged_patch_paths="$(git -C "$project_root" diff --cached --name-only --diff-filter=ACMRD | grep -E '(^|/)[^/]+\.patch$' || true)"
+[[ -z "$staged_patch_paths" ]] || fail "Patch artifacts are still staged and cannot be included in a deployment commit: $staged_patch_paths"
+log "Patch artifacts excluded from the Git commit index."
 
 # Never commit local environment files, private keys, or common credential files,
 # even if a future .gitignore change accidentally stops excluding them.
