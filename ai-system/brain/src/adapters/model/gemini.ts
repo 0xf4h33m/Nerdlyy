@@ -183,9 +183,9 @@ function geminiGenerationConfig(request: ModelRequest, modelId: string): Record<
     // the teaching response; ModelGateway still validates the complete result.
     ...(request.task === 'analysis' ? { responseJsonSchema: toGeminiJsonSchema(request.responseSchema) } : {}),
     maxOutputTokens: request.maxOutputTokens,
-    // Gemini 3.8 rejects temperature/top_p/top_k; use its native default
-    // sampling behaviour instead of sending legacy generation parameters.
-    ...( /^gemini-3\.8(?:-|$)/u.test(modelId) ? {} : { temperature: 0.3 }),
+    // Gemini 3.x models use native defaults and do not support custom
+    // temperature/top_p/top_k parameters consistently.
+    ...(/^gemini-3\./u.test(modelId) ? {} : { temperature: 0.3 }),
   };
 }
 
