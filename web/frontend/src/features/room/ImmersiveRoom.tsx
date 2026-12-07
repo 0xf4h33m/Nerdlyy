@@ -157,6 +157,43 @@ function getRoomPresetZoom(room: ClassroomRoomPreference, id: PovId) {
     : POV_PRESETS.find((item) => item.id === id)?.zoom ?? 60;
 }
 
+// Chrome silently truncates long SpeechSynthesis utterances (a long-standing
+// Chromium limitation): full lessons stop mid-sentence after roughly fifteen
+// seconds. Queue the answer as sentence-bounded chunks instead — the same
+// browser voice, rate, and sequencing behavior, without the cut-off.
+const SPEECH_CHUNK_TARGET = 210;
+function splitSpeechChunks(text: string): string[] {
+  const sentences = text.replace(/\s+/gu, ' ').match(/[^.!?…]+[.!?…]+["')\]]*|[^.!?…]+$/gu) ?? [];
+  const chunks: string[] = [];
+  let current = '';
+  const flush = () => {
+    if (current.trim()) chunks.push(current.trim());
+    current = '';
+  };
+  for (const raw of sentences) {
+    const sentence = raw.trim();
+    if (!sentence) continue;
+    if (sentence.length > 280) {
+      // One run-on sentence: split at word boundaries so no chunk is oversized.
+      flush();
+      let line = '';
+      for (const word of sentence.split(' ')) {
+        const candidate = line ? line + ' ' + word : word;
+        if (candidate.length > SPEECH_CHUNK_TARGET && line) {
+          chunks.push(line);
+          line = word;
+        } else line = candidate;
+      }
+      if (line) chunks.push(line);
+      continue;
+    }
+    if (current && (current + ' ' + sentence).length > SPEECH_CHUNK_TARGET) flush();
+    current = current ? current + ' ' + sentence : sentence;
+  }
+  flush();
+  return chunks.length ? chunks : [text];
+}
+
 function parseEvent(frame: string): RoomEvent | null {
   let event = 'message';
   const data: string[] = [];
@@ -694,33 +731,42 @@ export function ImmersiveRoom() {
     const token = speechTokenRef.current + 1;
     speechTokenRef.current = token;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = navigator.language || 'en-US';
-    utterance.rate = 0.98;
-    utterance.onstart = () => {
-      if (speechTokenRef.current !== token) return;
-      // Start the body/face speaking lanes on the browser's actual audio start,
-      // rather than when the utterance is merely queued.
-      teacherAnimationControllerRef.current?.playSpeaking();
-      setSpeaking(true);
-    };
-    utterance.onend = () => {
-      if (speechTokenRef.current !== token) return;
-      setSpeaking(false);
-      teacherAnimationControllerRef.current?.playIdle();
-    };
-    utterance.onerror = () => {
-      if (speechTokenRef.current !== token) return;
-      setSpeaking(false);
-      teacherAnimationControllerRef.current?.playIdle();
-    };
     setSpeaking(false);
-    try {
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setSpeaking(false);
-      teacherAnimationControllerRef.current?.playIdle();
-    }
+    const chunks = splitSpeechChunks(text);
+    let chunkIndex = 0;
+    const speakChunk = () => {
+      if (speechTokenRef.current !== token) return;
+      if (chunkIndex >= chunks.length) {
+        setSpeaking(false);
+        teacherAnimationControllerRef.current?.playIdle();
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex++]!);
+      utterance.lang = navigator.language || 'en-US';
+      utterance.rate = 0.98;
+      utterance.onstart = () => {
+        if (speechTokenRef.current !== token) return;
+        // Start the body/face speaking lanes on the browser's actual audio start,
+        // rather than when the utterance is merely queued.
+        teacherAnimationControllerRef.current?.playSpeaking();
+        setSpeaking(true);
+      };
+      utterance.onend = () => speakChunk();
+      utterance.onerror = () => {
+        if (speechTokenRef.current !== token) return;
+        setSpeaking(false);
+        teacherAnimationControllerRef.current?.playIdle();
+      };
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setSpeaking(false);
+        teacherAnimationControllerRef.current?.playIdle();
+      }
+    };
+    // Chrome can swallow an utterance queued in the same tick as cancel();
+    // give the synthesizer a moment to settle before the first chunk.
+    window.setTimeout(speakChunk, 80);
   };
 
   const updateQuestion = (value: string) => {

@@ -80,22 +80,54 @@ export class ClassroomLiveVoice {
     // Request microphone access while the learner is explicitly starting voice.
     // Doing this before network provisioning gives permission errors immediately
     // and avoids leaving a half-open Gemini session when access is denied.
-    this.#stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: false,
-    });
+    try {
+      this.#stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false,
+      });
+    } catch (error) {
+      // Browsers reject getUserMedia with opaque DOMExceptions ("Permission
+      // dismissed", "Requested device not found"). Map them to actions the
+      // presenter or learner can actually take.
+      const name = (error as DOMException)?.name ?? '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        throw new Error('Microphone access is blocked for this site. Allow the microphone in the browser, then start voice again.', { cause: error });
+      }
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+        throw new Error('No microphone was found on this device. Connect one, or continue in text mode.', { cause: error });
+      }
+      if (name === 'NotReadableError' || name === 'AbortError') {
+        throw new Error('The microphone is in use by another application or could not be read. Close other apps using it and try again.', { cause: error });
+      }
+      throw new Error('The microphone could not be started. Check the device and try again.', { cause: error });
+    }
     if (this.#closed) {
       this.#stream.getTracks().forEach((track) => track.stop());
       this.#stream = null;
       throw new Error('Live voice connection was cancelled.');
     }
 
-    const tokenResponse = await fetch('/api/voice/live-token', {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-      signal: AbortSignal.timeout(15_000),
-    });
+    // Manual timeout instead of AbortSignal.timeout: older Safari builds do not
+    // ship AbortSignal.timeout, and a silent network stall must surface as a
+    // clear, recoverable message rather than a generic "Failed to fetch".
+    const tokenTimeout = new AbortController();
+    const tokenTimer = setTimeout(() => tokenTimeout.abort(), 15_000);
+    let tokenResponse: Response;
+    try {
+      tokenResponse = await fetch('/api/voice/live-token', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: tokenTimeout.signal,
+      });
+    } catch (error) {
+      clearTimeout(tokenTimer);
+      if (tokenTimeout.signal.aborted) {
+        throw new Error('Live voice is taking too long to reach the classroom service. Check the connection and try again.', { cause: error });
+      }
+      throw new Error('Live voice could not reach the classroom service. Check the connection and try again.', { cause: error });
+    }
+    clearTimeout(tokenTimer);
     const tokenBody = await tokenResponse.json().catch(() => ({})) as { token?: string; model?: string; error?: string };
     if (this.#closed) throw new Error('Live voice connection was cancelled.');
     if (!tokenResponse.ok || !tokenBody.token || !tokenBody.model) {
