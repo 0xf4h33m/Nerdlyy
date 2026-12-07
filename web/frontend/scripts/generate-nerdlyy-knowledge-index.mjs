@@ -360,7 +360,7 @@ for (const challenge of challengeById.values()) {
     topicId: '',
     topicTitle: (challenge.topics ?? []).join(', '),
     title: challenge.title,
-    route: '/arena',
+    route: '/computer/labs',
     source: 'src/features/arena/data/cs-computer-public.json / cs-arena-public.json / cs-challenges.json',
     summary: challenge.brief,
     keywords: [challenge.id, challenge.chapter ?? '', ...(challenge.topics ?? [])],
@@ -375,6 +375,7 @@ const productPages = [
   ['/physics', 'Physics', 'Physics curriculum, topic lessons, formulas, simulations and interactive physics laboratories.'],
   ['/maths', 'Mathematics', 'Mathematics curriculum, lessons, formula reference and interactive mathematics workbenches.'],
   ['/computer', 'Computer Science and Entrepreneurship', 'Nine-unit curriculum, Python programming lessons, worked code examples and practice.'],
+  ['/computer/labs', 'Computer Labs', 'Python coding challenge bank with searchable problems, starter code, hints, difficulty filters, runnable tests and saved progress.'],
   ['/labs', 'Labs', 'Interactive subject laboratories and simulations.'],
   ['/arena', 'Coding Arena', 'Programming challenges grouped by topic and difficulty with practice and code evaluation.'],
   ['/ide', 'IDE', 'Browser-based coding workspace for writing and running supported code.'],
@@ -416,6 +417,7 @@ const stats = {
     units: documents.filter((doc) => doc.subjectSlug === slug && doc.kind === 'unit').length,
     topics: documents.filter((doc) => doc.subjectSlug === slug && doc.kind === 'topic').length,
     labs: documents.filter((doc) => doc.subjectSlug === slug && doc.kind === 'lab').length,
+    challenges: documents.filter((doc) => doc.subjectSlug === slug && doc.kind === 'challenge').length,
   }])),
 };
 mkdirSync(dirname(output), { recursive: true });

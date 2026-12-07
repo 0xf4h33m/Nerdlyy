@@ -4,16 +4,16 @@ import { getNerdlyyKnowledgeContext, getNerdlyyKnowledgeStats } from './nerdlyy-
 describe('Nerdlyy first-party knowledge retrieval', () => {
   it('indexes every course, topic, public challenge and interactive lab source', () => {
     const stats = getNerdlyyKnowledgeStats();
-    expect(stats.documentCount).toBe(742);
-    expect(stats.bySubject.physics).toEqual({ units: 12, topics: 130, labs: 139 });
-    expect(stats.bySubject.maths).toEqual({ units: 19, topics: 87, labs: 30 });
-    expect(stats.bySubject.computer).toEqual({ units: 9, topics: 72, labs: 0 });
-    expect(stats.bySubject.python).toEqual({ units: 5, topics: 3, labs: 0 });
+    expect(stats.documentCount).toBe(743);
+    expect(stats.bySubject.physics).toEqual({ units: 12, topics: 130, labs: 139, challenges: 0 });
+    expect(stats.bySubject.maths).toEqual({ units: 19, topics: 87, labs: 30, challenges: 0 });
+    expect(stats.bySubject.computer).toEqual({ units: 9, topics: 72, labs: 0, challenges: 219 });
+    expect(stats.bySubject.python).toEqual({ units: 5, topics: 3, labs: 0, challenges: 0 });
     expect(stats.byKind.challenge).toBe(219);
     expect(stats.byKind.unit).toBe(45);
     expect(stats.byKind.topic).toBe(292);
     expect(stats.byKind.lab).toBe(169);
-    expect(stats.byKind.feature).toBe(17);
+    expect(stats.byKind.feature).toBe(18);
   });
 
   it('retrieves the exact logical fifth line of a named Maths topic in Unit 10', () => {
@@ -87,6 +87,16 @@ describe('Nerdlyy first-party knowledge retrieval', () => {
     });
     expect(context).toContain('[maths:topic:proving-identities]');
     expect(context).toContain('Line 5 [Learning objective]: Avoid treating an identity as an equation.');
+  });
+
+  it('retrieves Computer Labs coding challenges from the actual Computer Labs route', () => {
+    const context = getNerdlyyKnowledgeContext({
+      message: 'I need help understanding the 0/1 Knapsack coding challenge.',
+      pathname: '/computer/labs',
+    });
+    expect(context).toContain('[computer:challenge:brutal-001]');
+    expect(context).toContain('Challenge brief');
+    expect(context).toContain('/computer/labs');
   });
 
   it('resolves follow-up references using recent conversation context', () => {

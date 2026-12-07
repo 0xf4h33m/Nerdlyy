@@ -147,6 +147,46 @@ describe('model providers and routing', () => {
     });
   });
 
+  it('extracts Qwen JSON after a private thinking block and markdown fence', async () => {
+    const modelContent = '<think>private reasoning that must never be shown</think>\n```json\n'
+      + JSON.stringify({
+        text: 'An identity is true for every allowed value of its variable.',
+        contextUpdate: { summary: null, providerMetadata: 'ignored' },
+        visuals: 'not-an-array',
+      })
+      + '\n```\n';
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: modelContent } }],
+      usage: { prompt_tokens: 18, completion_tokens: 24 },
+    }), { status: 200 })));
+    const provider = new OpenAICompatibleProvider({
+      providerId: 'groq', baseUrl: 'https://models.example/openai/v1',
+      apiKey: 'groq-test-key', model: 'qwen/qwen3.8-27b',
+    });
+    const result = await provider.generate(request);
+    const answer = JSON.parse(result.text) as { text: string; visuals: unknown[] };
+    expect(answer.text).toBe('An identity is true for every allowed value of its variable.');
+    expect(answer.visuals).toEqual([]);
+    expect(result.text).not.toContain('private reasoning');
+  });
+
+  it('wraps Nerdlyy Agent reply/actions inside the Brain ModelAnswer text contract', async () => {
+    const agentPayload = { reply: 'The fifth line states the identity must hold for every allowed x.', actions: [] };
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(agentPayload) } }],
+      usage: { prompt_tokens: 18, completion_tokens: 24 },
+    }), { status: 200 })));
+    const provider = new OpenAICompatibleProvider({
+      providerId: 'groq', baseUrl: 'https://models.example/openai/v1',
+      apiKey: 'groq-test-key', model: 'qwen/qwen3.8-27b',
+    });
+    const result = await provider.generate(request);
+    const answer = JSON.parse(result.text) as { text: string; visuals: unknown[] };
+    expect(JSON.parse(answer.text)).toEqual(agentPayload);
+    expect(answer.visuals).toEqual([]);
+    expect(answer.text).not.toContain('contextUpdate');
+  });
+
   it('normalizes malformed provider JSON without exposing the provider response body', async () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response('secret provider error details', { status: 200 })));
     const provider = new OpenAICompatibleProvider({

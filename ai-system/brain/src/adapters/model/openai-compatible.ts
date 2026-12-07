@@ -32,31 +32,102 @@ function completionParameters(options: OpenAICompatibleOptions, request: ModelRe
   };
 }
 
+function extractGroqJsonObject(content: string): Record<string, unknown> | null {
+  // Qwen may include a private <think> block before its JSON-object answer even
+  // when JSON mode is enabled. Never forward that block into the learner answer.
+  const withoutThinking = content.replace(/<think\b[^>]*>[\s\S]*?<\/think>/giu, '').trim();
+  const fenced = withoutThinking
+    .replace(/^\x60{3}(?:json)?\s*/iu, '')
+    .replace(/\s*\x60{3}\s*$/u, '')
+    .trim();
+  const start = fenced.indexOf('{');
+  if (start < 0) return null;
+
+  // Walk balanced braces instead of slicing at the last brace: explanations can
+  // contain JSON snippets inside quoted strings.
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = start; index < fenced.length; index += 1) {
+    const character = fenced[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') { inString = true; continue; }
+    if (character === '{') depth += 1;
+    else if (character === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          const parsed: unknown = JSON.parse(fenced.slice(start, index + 1));
+          return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+            ? parsed as Record<string, unknown>
+            : null;
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function normalizeGroqResponse(text: string, options: OpenAICompatibleOptions, request: ModelRequest): string {
   if (options.providerId !== 'groq' || request.task !== 'response') return text;
-  try {
-    const parsed: unknown = JSON.parse(text);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return text;
-    const response = parsed as Record<string, unknown>;
-    const normalized = {
-      ...response,
-      // GPT-OSS occasionally omits the optional visual enhancement field or
-      // emits an unrenderable scene. Preserve the explanation and let the
-      // application fall back to text-only after strict contract validation.
-      visuals: Array.isArray(response.visuals) ? response.visuals : [],
-    };
-    const isValidAnswer = (candidate: unknown): boolean => Value.Check(request.responseSchema, candidate);
-    if (isValidAnswer(normalized)) return JSON.stringify(normalized);
-
-    normalized.visuals = [];
-    if (isValidAnswer(normalized)) return JSON.stringify(normalized);
-
-    const textOnly = { text: response.text, visuals: [] };
-    if (isValidAnswer(textOnly)) return JSON.stringify(textOnly);
-    return text;
-  } catch {
+  const response = extractGroqJsonObject(text);
+  if (!response) {
+    // Keep logs limited to shape metadata. Never log model content, learner
+    // prompts, keys, or private reasoning tokens.
+    console.warn('[Nerdlyy Brain] groq.response_normalization_failed', {
+      model: options.model,
+      reason: 'no-json-object',
+      outputLength: text.length,
+      hadThinkTag: /<think\b/iu.test(text),
+      hadCodeFence: /^\s*\x60{3}/u.test(text),
+    });
     return text;
   }
+
+  // Agent responses use reply/actions internally, while Brain still owns the
+  // public ModelAnswer contract. Convert the agent payload into ModelAnswer.text;
+  // the HTTP handler parses and independently allowlists every action afterwards.
+  const agentPayload = typeof response.reply === 'string'
+    ? JSON.stringify({
+      reply: response.reply,
+      actions: Array.isArray(response.actions) ? response.actions : [],
+    })
+    : null;
+  const candidate: Record<string, unknown> = {
+    text: agentPayload ?? response.text,
+    visuals: Array.isArray(response.visuals) ? response.visuals : [],
+    ...(response.contextUpdate !== undefined ? { contextUpdate: response.contextUpdate } : {}),
+  };
+  const isValidAnswer = (value: unknown): boolean => Value.Check(request.responseSchema, value);
+  if (isValidAnswer(candidate)) return JSON.stringify(candidate);
+
+  // Optional context memory and visuals must not block a valid text explanation.
+  const withoutContext = { text: candidate.text, visuals: candidate.visuals };
+  if (isValidAnswer(withoutContext)) return JSON.stringify(withoutContext);
+
+  const textOnly = { text: candidate.text, visuals: [] };
+  if (isValidAnswer(textOnly)) return JSON.stringify(textOnly);
+
+  const errors = [...Value.Errors(request.responseSchema, textOnly)]
+    .slice(0, 8)
+    .map((error) => ({ path: error.instancePath, keyword: error.keyword, message: error.message }));
+  console.warn('[Nerdlyy Brain] groq.response_schema_mismatch', {
+    model: options.model,
+    keys: Object.keys(response).slice(0, 12),
+    textType: typeof candidate.text,
+    textLength: typeof candidate.text === 'string' ? candidate.text.length : null,
+    visualsType: Array.isArray(candidate.visuals) ? 'array' : typeof candidate.visuals,
+    contextUpdateType: response.contextUpdate === null ? 'null' : typeof response.contextUpdate,
+    errors,
+  });
+  return text;
 }
 
 export class OpenAICompatibleProvider implements ModelProvider {
