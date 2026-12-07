@@ -15,6 +15,7 @@ import {
 import type { BrainDb } from './brain-repositories';
 import { createSupabaseBrainRepositories } from './brain-repositories';
 import { createPathsAdminClient } from './paths-admin';
+import { CLASSROOM_RESPONSE_MODEL_PRIORITIES } from './classroom-model-routing';
 
 const brainLogger: Logger = {
   debug(fields, message) {
@@ -63,8 +64,8 @@ export function createNerdlyyBrain(
   }) : undefined;
   // GPT-OSS 120B rejects JSON-schema analysis on Groq with tool_use_failed and
   // returns partial JSON in json_object mode. Qwen follows the compact
-  // IntentAnalysis schema reliably, so keep analysis on its own model while
-  // the larger GPT-OSS model writes the teaching response.
+  // IntentAnalysis schema reliably, so keep analysis on its own model. Classroom
+  // answers prefer stable Gemini first and retain Qwen as an independent backup.
   const groqAnalysisModel = (process.env.GROQ_ANALYSIS_MODEL?.trim() || 'qwen/qwen3.8-27b');
   const groqAnalysis = groqKey && !/^(off|none|disabled)$/i.test(groqAnalysisModel)
     ? createModelProvider({
@@ -118,7 +119,7 @@ export function createNerdlyyBrain(
       routes.push({
         provider: groqAnalysis,
         tasks: ['response'],
-        priority: 50,
+        priority: CLASSROOM_RESPONSE_MODEL_PRIORITIES.qwenFallback,
         quality: 0.90,
         latency: 0.90,
         costEfficiency: 0.92,
@@ -127,8 +128,8 @@ export function createNerdlyyBrain(
   }
   if (groq) {
     // The classroom's GPT-OSS route has been observed returning invalid ModelAnswer JSON.
-    // Keep it available for intent analysis; Gemini stays as the independent
-    // classroom-response backup to the Qwen route above.
+    // Keep it available for intent analysis; Qwen remains the independent
+    // classroom-response backup behind stable Gemini.
     routes.push({
       provider: groq,
       ...(options.preferGeminiForResponses ? { tasks: ['analysis'] as const } : {}),
@@ -137,9 +138,9 @@ export function createNerdlyyBrain(
   }
   if (gemini) {
     if (options.preferGeminiForResponses) {
-      // Gemini is the independent classroom-response fallback and an analysis
+      // Gemini is the stable classroom-response primary and an analysis
       // backup if Groq is unavailable or misconfigured.
-      routes.push({ provider: gemini, tasks: ['response'], priority: 40, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+      routes.push({ provider: gemini, tasks: ['response'], priority: CLASSROOM_RESPONSE_MODEL_PRIORITIES.geminiPrimary, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
       routes.push({ provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
     } else {
       routes.push({ provider: gemini, priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });

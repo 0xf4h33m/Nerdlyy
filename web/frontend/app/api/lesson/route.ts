@@ -8,6 +8,7 @@ import { isSameOriginRequest } from '../../../src/server/request-origin';
 import { PUBLIC_LESSON_RETRY_MESSAGE, reportServerError } from '../../../src/server/error-reporting';
 import { readBoundedJson } from '../../../src/server/request-body';
 import { getClassroomSyllabusSystemPrompt } from '../../../src/server/classroom-syllabus-context';
+import { getNerdlyyKnowledgeContext } from '../../../src/server/nerdlyy-knowledge';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -97,8 +98,8 @@ export async function POST(request: NextRequest) {
       ...(learnerProfile?.preferred_language ? { locale: learnerProfile.preferred_language } : {}),
     };
     let publisher: ((name: string, body: unknown) => void) | undefined;
-    // Classroom teaching responses prefer schema-reliable Groq Qwen; Gemini remains
-    // an independent fallback if the primary provider is unavailable.
+    // Classroom teaching responses prefer stable Gemini; Groq Qwen is the
+    // independent fallback if Gemini is unavailable or returns invalid output.
     const brain = createNerdlyyBrain((event) => {
       if (!request.signal.aborted) {
         try { publisher?.(event.type, event); } catch { /* the browser may close its stream */ }
@@ -106,13 +107,17 @@ export async function POST(request: NextRequest) {
       return Promise.resolve();
     }, {
       preferGeminiForResponses: true,
-      // Give Groq Qwen a bounded primary attempt, one retry, and preserve enough
-      // of the stage deadline for Gemini to complete the turn if Groq is unavailable.
+      // Give stable Gemini a bounded primary attempt and preserve enough of
+      // the stage deadline for the independent Groq Qwen fallback.
       geminiModel: process.env.GEMINI_CLASSROOM_MODEL?.trim() || process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
       // A turn can run analysis and response sequentially under the 55s Brain
       // deadline. Bound each provider attempt so both stages retain fallback time.
-      modelTimeoutMs: 25_000,
-      providerAttemptTimeoutMs: 8_000,
+      // Leave enough room for the stable Gemini primary and the independent
+      // Qwen fallback. The previous 8s attempt budget could expire both routes
+      // before a normal long-form classroom answer finished generating.
+      modelTimeoutMs: 30_000,
+      providerAttemptTimeoutMs: 10_000,
+      maxOutputTokens: 1_800,
     }, auth);
     const principal = nerdlyyPrincipal(user.id);
     const stream = new ReadableStream<Uint8Array>({
@@ -126,8 +131,40 @@ export async function POST(request: NextRequest) {
             delete trustedLessonPayload.memoryScope;
             delete trustedLessonPayload.productContext;
             delete trustedLessonPayload.systemPrompt;
-            trustedLessonPayload.systemPrompt = getClassroomSyllabusSystemPrompt(String(trustedLessonPayload.message ?? ''));
+            const learnerMessage = String(trustedLessonPayload.message ?? '');
+            const recentContent = Array.isArray(trustedLessonPayload.content)
+              ? trustedLessonPayload.content
+                .filter((part): part is { type: string; text: string } => Boolean(part)
+                  && typeof part === 'object'
+                  && (part as Record<string, unknown>).type === 'text'
+                  && typeof (part as Record<string, unknown>).text === 'string')
+                .map((part) => part.text)
+                .join('\n')
+                .slice(-3_000)
+              : '';
+            const firstPartyKnowledge = getNerdlyyKnowledgeContext({
+              message: learnerMessage,
+              conversationContext: recentContent,
+              referer: request.headers.get('referer') ?? '',
+              maxChars: 7_600,
+              subjectHint: learnerMessage,
+            });
+            trustedLessonPayload.systemPrompt = [
+              getClassroomSyllabusSystemPrompt(learnerMessage),
+              firstPartyKnowledge,
+            ].join('\n\n');
             const response = await brain.processTurn({ ...trustedLessonPayload, principal, signal: request.signal, productContext: 'teaching' } as unknown as Parameters<typeof brain.processTurn>[0]);
+            const fallbackReasons = response.decisionTrace?.reasonCodes ?? [];
+            if (response.decisionTrace?.selectedAction === 'safe-fallback' || response.completion?.state === 'interrupted') {
+              console.warn('[Nerdlyy] lesson.safe_fallback', {
+                requestId,
+                turnId: turnId ?? null,
+                sessionId: sessionId ?? null,
+                selectedAction: response.decisionTrace?.selectedAction ?? null,
+                completionState: response.completion?.state ?? null,
+                reasonCodes: fallbackReasons.slice(0, 8),
+              });
+            }
             try {
               const admin = createPathsAdminClient();
               const activity = await admin.rpc('record_nerdlyy_learning_event', {
