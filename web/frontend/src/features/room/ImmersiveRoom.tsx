@@ -117,7 +117,7 @@ function zoomToRadius(zoom: number) {
 }
 
 const POV_PRESETS: PovPreset[] = [
-  { id: 'front', label: 'Front', hint: 'Teacher and the board', theta: 0, phi: 85, zoom: 60, fov: '55deg', icon: User },
+  { id: 'front', label: 'Front', hint: 'Teacher and the board', theta: 0, phi: 85, zoom: 100, fov: '55deg', icon: User },
   { id: 'wide', label: 'Wide', hint: 'The whole studio', theta: 0, phi: 86, zoom: 25, fov: '58deg', icon: Maximize2 },
   { id: 'close', label: 'Close', hint: 'Closer to Teacher', theta: 0, phi: 83, zoom: 125, fov: '50deg', icon: Focus },
   { id: 'left', label: 'Left', hint: 'View from the left', theta: -14, phi: 84, zoom: 60, fov: '55deg', icon: ChevronLeft },

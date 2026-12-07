@@ -50,6 +50,10 @@ assert.ok(
 );
 assert.ok(modelViewerSource.includes('window.fetch = trackedFetch'), 'Classroom model fetches are measured from the actual response stream');
 assert.ok(modelViewerSource.includes("response.headers.get('content-length')"), 'The progress meter uses the server-reported asset size');
+assert.ok(modelViewerSource.includes('CLASSROOM_ASSET_TOTAL_BYTES')
+  && modelViewerSource.includes('registration.expectedTotal')
+  && modelViewerSource.includes('const CLASSROOM_MODEL_TOTALS'),
+  'Compressed room and Teacher responses fall back to exact build-generated decoded asset sizes');
 assert.ok(modelViewerSource.includes('response.body.getReader()') && modelViewerSource.includes('controller.enqueue(value)'),
   'Download monitoring forwards every original response chunk without buffering the complete GLB');
 assert.ok(modelViewerSource.includes('bytesPerSecond') && modelViewerSource.includes('performance.now()'),
@@ -71,7 +75,7 @@ assert.ok(modelViewerSource.includes('className={styles.downloadProgress}'),
 assert.ok(modelViewerSource.includes('onRoomReady?: () => void') && modelViewerSource.includes('onRoomReady?.()'),
   'The room-ready callback fires as soon as the room GLB is visible, before Teacher finishes');
 assert.match(roomSource, /cameraControls(?:\s|$)/, 'Native drag and scroll camera controls are enabled');
-assert.match(roomSource, /id: 'front',[^\n]+phi: 85, zoom: 60, fov: '55deg'/, 'The Front camera preset frames Teacher and the board');
+assert.match(roomSource, /id: 'front',[^\n]+phi: 85, zoom: 100, fov: '55deg'/, 'The Front camera preset opens at a closer, room-filling distance while retaining the Teacher and board');
 assert.ok(roomSource.includes('touchAction="none"') && modelViewerSource.includes('viewerElement.touchAction = settings.touchAction'),
   'The full-screen classroom allows two-axis touch dragging without changing other viewers');
 assert.ok(roomSource.includes('interpolationDecay={cameraSmoothness}')
@@ -197,6 +201,10 @@ assert.ok(roomAsset.gltf.nodes.some((node) => node.name === 'NERDLLY_WALL_LOGO')
   'The optimized room preserves the Nerdlyy wall logo');
 
 const teacherAsset = readGlbJson('../public/generated/teacher-room-v2.glb');
+const classroomAssetSizeSource = readFileSync(new URL('../src/assets/generated/classroomAssetSizes.generated.ts', import.meta.url), 'utf8');
+assert.ok(classroomAssetSizeSource.includes(`room: ${roomAsset.binary.length},`)
+  && classroomAssetSizeSource.includes(`teacher: ${teacherAsset.binary.length},`),
+  'The generated progress manifest matches the exact room and Teacher GLB byte lengths');
 assert.ok(teacherAsset.binary.length < 8 * 1024 * 1024, 'The full Teacher GLB stays below 8 MB');
 assert.equal(teacherAsset.gltf.animations.length, 197, 'The full Teacher animation library remains intact');
 assert.equal(teacherAsset.gltf.meshes.length, 71, 'Teacher mesh structure is unchanged');
