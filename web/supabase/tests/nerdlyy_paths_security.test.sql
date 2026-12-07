@@ -6,7 +6,7 @@ select has_table('public','nerdlyy_learning_path_events','Path event journal exi
 select ok((select relrowsecurity from pg_class where oid='public.nerdlyy_learning_paths'::regclass),'RLS is enabled on learning paths');
 select ok((select relrowsecurity from pg_class where oid='public.nerdlyy_learning_path_events'::regclass),'RLS is enabled on path events');
 select ok(has_table_privilege('authenticated','public.nerdlyy_learning_paths','SELECT'),'Learners can read their own paths through RLS');
-select ok(has_table_privilege('authenticated','public.nerdlyy_learning_paths','INSERT'),'Learners can create their own path rows through RLS');
+select ok(not has_table_privilege('authenticated','public.nerdlyy_learning_paths','INSERT'),'Path creation is server-authoritative; clients cannot insert path rows');
 select ok(not has_table_privilege('authenticated','public.nerdlyy_learning_paths','UPDATE'),'Clients cannot directly overwrite authoritative path state');
 select ok(not has_table_privilege('authenticated','public.nerdlyy_learning_paths','DELETE'),'Clients cannot directly delete path state');
 select ok(not has_table_privilege('authenticated','public.nerdlyy_learning_path_events','INSERT'),'Clients cannot forge path events');

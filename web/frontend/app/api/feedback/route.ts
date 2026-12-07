@@ -1,9 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
 import { createHmac } from 'node:crypto';
 import { createPathsAdminClient } from '../../../src/server/paths-admin';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getRequestSupabase } from '../../../src/server/request-supabase';
-import { getSupabasePublicEnv } from '../../../src/lib/supabase/env';
 import { isSameOriginRequest } from '../../../src/server/request-origin';
 import { readBoundedJson } from '../../../src/server/request-body';
 
@@ -40,9 +38,15 @@ export async function POST(request: NextRequest) {
   }
   const fingerprint = createHmac('sha256', quotaSecret).update(address.slice(0, 128)).digest('hex');
   const messageHash = createHmac('sha256', quotaSecret).update(message.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
+  let adminClient;
   try {
-    const limiter = createPathsAdminClient();
-    const { data: quota, error: quotaError } = await limiter.rpc('consume_nerdlyy_feedback_quota', {
+    adminClient = createPathsAdminClient();
+  } catch (error) {
+    console.error('feedback.service_unavailable', error);
+    return reply({ error: 'Feedback protection is temporarily unavailable. Please try again later.' }, 503);
+  }
+  try {
+    const { data: quota, error: quotaError } = await adminClient.rpc('consume_nerdlyy_feedback_quota', {
       p_fingerprint: fingerprint,
       p_user_id: auth?.user.id ?? null,
       p_message_hash: messageHash,
@@ -63,11 +67,10 @@ export async function POST(request: NextRequest) {
     console.error('feedback.rate_limit_unavailable', error);
     return reply({ error: 'Feedback protection is temporarily unavailable. Please try again later.' }, 503);
   }
-  const config = getSupabasePublicEnv();
-  if (!auth && !config) return reply({ error: 'Feedback is temporarily unavailable.' }, 503);
-  const client = auth?.supabase ?? createClient(config!.url, config!.key, { auth: { persistSession: false, autoRefreshToken: false } });
+  // The database grants INSERT on feedback to service_role only: direct
+  // PostgREST writes with the anon key cannot bypass the quota above.
   const page = typeof value.page === 'string' ? value.page.slice(0, 300) : '';
-  const { error } = await client.from('feedback').insert({ kind, message, contact_method: contactMethod, contact_value: contactValue, email: contactMethod === 'Email' ? contactValue : '', page, user_id: auth?.user.id ?? null });
+  const { error } = await adminClient.from('feedback').insert({ kind, message, contact_method: contactMethod, contact_value: contactValue, email: contactMethod === 'Email' ? contactValue : '', page, user_id: auth?.user.id ?? null });
   if (error) {
     console.error('feedback.submit_failed', error);
     return reply({ error: 'Your report could not be saved right now. Please try again.' }, 503);

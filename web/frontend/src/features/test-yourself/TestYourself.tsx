@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   Activity, ArrowLeft, ArrowRight, BookOpenCheck,
   ChevronLeft, ChevronRight, CircleHelp, Clock3, FileCheck2, Flame,
@@ -43,8 +44,14 @@ export function TestYourself() {
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [config, setConfig] = useState<Config>(initialConfig);
-  const [challengeId, setChallengeId] = useState('');
-  const [activeModule, setActiveModule] = useState('ai');
+  // The friend-challenge link (?challenge=<id>) is derived from the URL instead
+  // of module state so challenge mode is active for the entire lifetime of the
+  // page. The learner's manual module choice starts unset and falls back to the
+  // challenge module; every explicit selection takes precedence afterwards.
+  const challengeParam = useSearchParams().get('challenge');
+  const challengeId = challengeParam ?? '';
+  const [moduleChoice, setModuleChoice] = useState<string | null>(null);
+  const activeModule = moduleChoice ?? (challengeId ? 'verified' : 'ai');
   const [session, setSession] = useState<Session | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
@@ -74,14 +81,6 @@ export function TestYourself() {
   const usesCatalogOnly = activeModule === 'verified' || activeModule === 'quick';
 
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('challenge');
-    if (!id) return;
-    setChallengeId(id);
-    setActiveModule('verified');
-    setNotice('Friend challenge mode is active. Select the invited subject and complete a verified test to submit your result.');
-  }, []);
-
-  useEffect(() => {
     if (!challengeId || !subjects.length) return;
     let cancelled = false;
     void fetch('/api/learning/social', { cache: 'no-store' }).then(async (response) => {
@@ -99,6 +98,12 @@ export function TestYourself() {
     }).catch((error) => { if (!cancelled) setNotice(error instanceof Error ? error.message : 'The challenge could not be loaded.'); });
     return () => { cancelled = true; };
   }, [challengeId, subjects]);
+  // Visible while the learner has not chosen a module and no flow message
+  // replaces it; an active challenge always explains itself this way.
+  const challengeIntro = challengeId && !moduleChoice && !notice && !session && !result
+    ? 'Friend challenge mode is active. Select the invited subject and complete a verified test to submit your result.'
+    : '';
+  const displayNotice = notice || challengeIntro;
   const hasCustomCatalogFields = Boolean(customSubject.trim() || customChapter.trim() || customTopic.trim() || customSubtopic.trim());
   const startHint = needsSignIn ? 'Sign in before starting a test.' : loading ? '' : activeModule === 'ai'
     ? !config.subjectId && !customSubject.trim()
@@ -180,7 +185,7 @@ export function TestYourself() {
       setSession({ ...body.session, config: body.config, mode }); setQuestions(body.questions); setAnswers({});
       setReviewed([]); setIndex(0); setResult(null); setPendingSubmit(false); setSubmissionError(false); setSaveStatus('Saved');
       setRemaining(Math.max(0, Math.floor((Date.parse(body.session.expires_at || body.session.expiresAt) - Date.now()) / 1000)));
-      setActiveModule('exam'); setNotice('');
+      setModuleChoice('exam'); setNotice('');
     } catch (error) { setNotice(error instanceof Error ? error.message : 'The test could not be started.'); }
     finally { setBusy(false); }
   };
@@ -196,7 +201,7 @@ export function TestYourself() {
       const body = await response.json();
       if (response.status === 409 && body.code === 'TEST_EXPIRED') {
         setSession((currentSession) => currentSession ? { ...currentSession, status: 'expired' } : currentSession);
-        setActiveModule('results');
+        setModuleChoice('results');
         await load();
         setNotice('Time expired before the server received your submission. This attempt is closed and was not graded.');
         return;
@@ -205,7 +210,7 @@ export function TestYourself() {
       setSubmissionError(false);
       autoSubmitAttempts.current = 0;
       autoSubmitLastAttemptAt.current = 0;
-      setResult(body.result); setActiveModule('result'); setNotice(automatic ? 'Time expired. Your answers were submitted automatically.' : 'Your test has been submitted.');
+      setResult(body.result); setModuleChoice('result'); setNotice(automatic ? 'Time expired. Your answers were submitted automatically.' : 'Your test has been submitted.');
       await load();
     } catch (error) {
       setSubmissionError(true);
@@ -287,10 +292,10 @@ export function TestYourself() {
       setReviewed(Array.isArray(storedAnswers.__reviewed) ? storedAnswers.__reviewed : []);
       setSaveStatus('Saved');
       setResult(body.session.result ?? null); setIndex(0); setPendingSubmit(false); setSubmissionError(false);
-      if (body.session.status === 'submitted') setActiveModule('result');
+      if (body.session.status === 'submitted') setModuleChoice('result');
       else {
         setRemaining(Math.max(0, Math.floor((Date.parse(body.session.expiresAt) - Date.now()) / 1000)));
-        setActiveModule('exam');
+        setModuleChoice('exam');
       }
       setNotice('');
     } catch (error) { setNotice(error instanceof Error ? error.message : 'This test could not be opened.'); }
@@ -310,7 +315,7 @@ export function TestYourself() {
     }));
     setCustomSubject(String(previous.subjectId ? '' : previous.subjectName ?? ''));
     setCustomChapter(String(previous.chapterName ?? '')); setCustomTopic(String(previous.topicName ?? '')); setCustomLanguage(String(previous.language ?? 'English'));
-    setSession(null); setResult(null); setActiveModule(session?.mode === 'verified' ? 'verified' : session?.mode === 'quick' ? 'quick' : 'ai');
+    setSession(null); setResult(null); setModuleChoice(session?.mode === 'verified' ? 'verified' : session?.mode === 'quick' ? 'quick' : 'ai');
   };
 
   const answerCurrent = (value: unknown) => {
@@ -329,7 +334,7 @@ export function TestYourself() {
       <section className={styles.page}>
         <div className={styles.examShell}>
           <header className={styles.examTop}>
-            <button className={styles.backButton} onClick={async () => { if (window.confirm('Leave this examination? Your saved answers will remain in your test history.')) { await fetch(`/api/test-yourself/sessions/${session.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }) }); setActiveModule('results'); void load(); } }}><ArrowLeft size={17} /> Exit exam</button>
+            <button className={styles.backButton} onClick={async () => { if (window.confirm('Leave this examination? Your saved answers will remain in your test history.')) { await fetch(`/api/test-yourself/sessions/${session.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }) }); setModuleChoice('results'); void load(); } }}><ArrowLeft size={17} /> Exit exam</button>
             <div><span className={styles.eyebrow}>Nerdlyy · EXAMINATION</span><h1>{String((session as unknown as { config?: { subjectName?: string } }).config?.subjectName || config.subjectName)} practice</h1></div>
             <div className={styles.timer} data-warning={remaining < 120}><Timer size={17} /><strong>{formatTime(remaining)}</strong></div>
           </header>
@@ -381,7 +386,7 @@ export function TestYourself() {
               </button>
             </aside>
           </div>
-          {notice ? <p className={styles.notice}>{notice}</p> : null}
+          {displayNotice ? <p className={styles.notice}>{displayNotice}</p> : null}
         </div>
       </section>
     );
@@ -389,16 +394,16 @@ export function TestYourself() {
 
   if (activeModule === 'result' && result) {
     return <section className={styles.page}><div className={styles.content}>
-      <button className={styles.backButton} onClick={() => { setActiveModule('results'); void load(); }}><ArrowLeft size={16} /> Back to Test Yourself</button>
+      <button className={styles.backButton} onClick={() => { setModuleChoice('results'); void load(); }}><ArrowLeft size={16} /> Back to Test Yourself</button>
       <section className={styles.resultHero}><div className={styles.resultIcon}><Trophy size={28} /></div><span className={styles.eyebrow}>EXAMINATION COMPLETE</span><h1>{result.score} <small>/ {result.maxScore}</small></h1><p>{result.accuracy}% accuracy · {result.correctCount} correct out of {result.totalCount} · {Math.ceil((result.timeTakenSeconds ?? 0) / 60)} min taken</p></section>
       <section className={styles.reviewList}><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>ANSWER REVIEW</span><h2>Learn from every question</h2></div></div>
         {result.review.map((item, i) => <article className={styles.reviewCard} key={item.id}><div className={styles.reviewHeading}><span>Q{i + 1}</span><strong>{item.question}</strong><b data-correct={item.isCorrect}>{item.isCorrect ? 'Correct' : 'Review'}</b></div><p><strong>Your answer:</strong> {Array.isArray(item.studentAnswer) ? item.studentAnswer.join(', ') : String(item.studentAnswer ?? 'Not answered')}</p><p><strong>Correct answer:</strong> {Array.isArray(item.correctAnswer) ? item.correctAnswer.join(', ') : String(item.correctAnswer)}</p><p><strong>Marks:</strong> {item.earned} / {item.marks}</p>{item.options?.length ? <p><strong>Options:</strong> {item.options.join(' · ')}</p> : null}{item.rubric && Array.isArray(item.rubric.criteria) ? <p><strong>Grading rubric:</strong> {(item.rubric.criteria as string[]).join(' · ')}</p> : null}<p className={styles.explanation}>{item.explanation}</p></article>)}
-      </section><div className={styles.heroActions}><button className={styles.primaryButton} onClick={retakeTest}><RotateCcw size={16} /> Retake this test</button><button className={styles.secondaryButton} onClick={() => { setActiveModule('ai'); setSession(null); setResult(null); }}>Create another test <ArrowRight size={17} /></button></div>
+      </section><div className={styles.heroActions}><button className={styles.primaryButton} onClick={retakeTest}><RotateCcw size={16} /> Retake this test</button><button className={styles.secondaryButton} onClick={() => { setModuleChoice('ai'); setSession(null); setResult(null); }}>Create another test <ArrowRight size={17} /></button></div>
     </div></section>;
   }
 
   const startModule = (id: string) => {
-    setActiveModule(id);
+    setModuleChoice(id);
     if (id === 'results' || id === 'analytics') void load();
   };
 
@@ -420,7 +425,7 @@ export function TestYourself() {
           </button>)}
         </section>
 
-        {notice ? <div className={styles.notice} role={needsSignIn ? 'alert' : 'status'}>{notice}{needsSignIn ? <> <a href="/signin?next=%2Ftest-yourself">Sign in</a></> : null}</div> : null}
+        {displayNotice ? <div className={styles.notice} role={needsSignIn ? 'alert' : 'status'}>{displayNotice}{needsSignIn ? <> <a href="/signin?next=%2Ftest-yourself">Sign in</a></> : null}</div> : null}
         {loading ? <div className={styles.loading}><LoaderCircle className={styles.spin} /> Loading your test space…</div> : null}
 
         {(activeModule === 'ai' || activeModule === 'verified' || activeModule === 'quick') && (

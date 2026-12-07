@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Nerdlyy teaching platform \u2014 Next.js web application",
+  "description": "Nerdlyy teaching platform — Next.js web application",
   "engines": {
     "node": "^22.13.0 || ^24.0.0"
   },
@@ -15,6 +15,7 @@
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs && vitest run",
     "screenshots": "node scripts/capture-screenshots.mjs",
     "pretypecheck": "node scripts/generate-feature-assets.mjs && node scripts/generate-classroom-asset-manifest.mjs",
     "seo:indexnow": "node scripts/submit-indexnow.mjs",
@@ -49,6 +50,9 @@
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.65.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -56,12 +60,15 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
     "meshoptimizer": "^1.2.0",
     "postcss": "^8.5.33",
     "postcss-custom-media": "^12.0.4",
     "prettier": "^3.10.1",
+    "three": "^0.183.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "cross-spawn": "7.1.2"

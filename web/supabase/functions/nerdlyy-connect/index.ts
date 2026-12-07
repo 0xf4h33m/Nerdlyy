@@ -250,10 +250,18 @@ Deno.serve(async(req:Request)=>{
       const {data:blockedByMe}=await db.from("nerdlyy_connect_blocks").select("blocker_id").eq("blocker_id",user.id).eq("blocked_id",m.user_id).maybeSingle();
       const {data:blockedMe}=await db.from("nerdlyy_connect_blocks").select("blocker_id").eq("blocker_id",m.user_id).eq("blocked_id",user.id).maybeSingle();
       if(blockedByMe||blockedMe)return json({error:"You cannot react to a blocked learner's message."},403);
-      const {data:old}=await db.from("nerdlyy_connect_reactions").select("message_id").eq("message_id",body.messageId).eq("user_id",user.id).eq("emoji",body.emoji as string).maybeSingle();
-      const q=old?db.from("nerdlyy_connect_reactions").delete().eq("message_id",body.messageId).eq("user_id",user.id).eq("emoji",body.emoji as string):
-        db.from("nerdlyy_connect_reactions").insert({message_id:body.messageId,user_id:user.id,emoji:body.emoji});
-      const {error}=await q;if(error)throw error;return json({reacted:!old});
+      // Toggle atomically: remove first; if nothing was removed, add. A unique
+      // violation on the insert means a concurrent request just reacted — that
+      // counts as reacted instead of surfacing a spurious 503.
+      const {error:delError,count:delCount}=await db.from("nerdlyy_connect_reactions").delete({count:"exact"}).eq("message_id",body.messageId).eq("user_id",user.id).eq("emoji",body.emoji as string);
+      if(delError)throw delError;
+      if((delCount??0)>0)return json({reacted:false});
+      const {error}=await db.from("nerdlyy_connect_reactions").insert({message_id:body.messageId,user_id:user.id,emoji:body.emoji});
+      if(error){
+        if(error.code==="23505")return json({reacted:true});
+        throw error;
+      }
+      return json({reacted:true});
     }
     if(action==="report") {
       const reportRate=await db.rpc("consume_nerdlyy_connect_rate_limit",{p_user_id:user.id,p_action:"report"});

@@ -39,14 +39,8 @@
     "node_modules",
     "dist",
     "src/test",
-    "src/main.tsx",
-    "src/app/App.tsx",
-    "src/app/router.tsx",
-    "src/app/ScrollManager.tsx",
-    "src/types/env.d.ts",
-    "vite.config.ts",
+    "vitest.config.ts",
     "**/*.test.ts",
-    "**/*.test.tsx",
-    "src/services/api/client.ts"
+    "**/*.test.tsx"
   ]
 }

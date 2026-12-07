@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useMemo, type FormEvent, type KeyboardEvent, type PointerEvent, type WheelEvent, type CSSProperties } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowUp,
@@ -168,6 +169,7 @@ function parseEvent(frame: string): RoomEvent | null {
 }
 
 export function ImmersiveRoom() {
+  const pathname = usePathname();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [streamText, setStreamText] = useState('');
@@ -1441,7 +1443,7 @@ export function ImmersiveRoom() {
           })}
         </div>
 
-        {error && <div className={styles.error} role="alert">{error}{error.toLowerCase().includes('sign in') && <a href="/signin?next=%2Froom">Sign in</a>}</div>}
+        {error && <div className={styles.error} role="alert">{error}{error.toLowerCase().includes('sign in') && <a href={`/signin?next=${encodeURIComponent(pathname)}`}>Sign in</a>}</div>}
 
         <form className={styles.composer} onSubmit={handleSubmit}>
           <textarea

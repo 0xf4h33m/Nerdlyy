@@ -1,0 +1,2300 @@
+.
+├── ai-system
+│   ├── board
+│   │   ├── docs
+│   │   │   └── BOARD_CONTRACT.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   └── clean-dist.mjs
+│   │   ├── src
+│   │   │   ├── board-engine.ts
+│   │   │   ├── brain-adapter.ts
+│   │   │   ├── contracts.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── index.ts
+│   │   │   ├── math.ts
+│   │   │   ├── validation.ts
+│   │   │   └── visual-contract.ts
+│   │   ├── tests
+│   │   │   ├── contracts.test.ts
+│   │   │   ├── engine.test.ts
+│   │   │   └── math.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── styles.css
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── brain
+│   │   ├── docs
+│   │   │   ├── adr
+│   │   │   ├── BRAIN_COMPLETION_AUDIT.md
+│   │   │   └── REFACTOR_AUDIT.md
+│   │   ├── examples
+│   │   │   ├── consumer-node
+│   │   │   ├── deno
+│   │   │   └── nerdlyy-backend
+│   │   ├── prompts
+│   │   │   └── path-tutor
+│   │   ├── scripts
+│   │   │   └── clean-dist.mjs
+│   │   ├── src
+│   │   │   ├── adapters
+│   │   │   ├── application
+│   │   │   ├── config
+│   │   │   ├── contracts
+│   │   │   ├── domain
+│   │   │   ├── ports
+│   │   │   ├── sdk
+│   │   │   ├── testing
+│   │   │   ├── transport
+│   │   │   ├── create-brain.ts
+│   │   │   └── index.ts
+│   │   ├── tests
+│   │   │   ├── integration
+│   │   │   ├── unit
+│   │   │   ├── application.test.ts
+│   │   │   ├── provider.test.ts
+│   │   │   ├── public-api.test.ts
+│   │   │   └── storage.test.ts
+│   │   ├── ARCHITECTURE.md
+│   │   ├── eslint.config.js
+│   │   ├── INTEGRATION_GUIDE.md
+│   │   ├── INTELLIGENCE_AND_DECISION_ENGINE.md
+│   │   ├── MODULES.md
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── RUNTIME_COMPATIBILITY.md
+│   │   ├── SECURITY.md
+│   │   ├── TESTING.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── docs
+│   │   ├── ARCHITECTURE.md
+│   │   ├── DATA_FLOW.md
+│   │   ├── ENGINE_COMPLETION_STATUS.md
+│   │   ├── INTEGRATION_BOUNDARIES.md
+│   │   ├── MASTER_DEVELOPMENT_ROADMAP.md
+│   │   └── MODULES.md
+│   ├── examples
+│   │   └── README.md
+│   ├── learning
+│   │   ├── docs
+│   │   │   └── LEARNING_CONTRACT.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   ├── clean-dist.mjs
+│   │   │   └── perf-check.mjs
+│   │   ├── src
+│   │   │   ├── adapters
+│   │   │   ├── contracts.ts
+│   │   │   ├── engine.ts
+│   │   │   ├── errors.ts
+│   │   │   └── index.ts
+│   │   ├── tests
+│   │   │   └── learning.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── renderer
+│   │   ├── docs
+│   │   │   └── SCENE_CONTRACT.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   ├── clean-dist.mjs
+│   │   │   └── perf-check.mjs
+│   │   ├── src
+│   │   │   ├── browser
+│   │   │   ├── three
+│   │   │   ├── canvas.ts
+│   │   │   ├── contracts.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── graph.ts
+│   │   │   ├── index.ts
+│   │   │   ├── simulation.ts
+│   │   │   ├── svg.ts
+│   │   │   ├── validation.ts
+│   │   │   └── visual-contract.ts
+│   │   ├── tests
+│   │   │   ├── browser.test.ts
+│   │   │   ├── renderer.test.ts
+│   │   │   └── three.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── room-controller
+│   │   ├── docs
+│   │   │   └── ROOM_CONTROLLER_CONTRACT.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   ├── clean-dist.mjs
+│   │   │   └── perf-check.mjs
+│   │   ├── src
+│   │   │   ├── three
+│   │   │   ├── contracts.ts
+│   │   │   ├── controller.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── index.ts
+│   │   │   └── presets.ts
+│   │   ├── tests
+│   │   │   └── controller.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── session-sync
+│   │   ├── docs
+│   │   │   └── SESSION_SYNC_CONTRACT.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   ├── clean-dist.mjs
+│   │   │   └── perf-check.mjs
+│   │   ├── src
+│   │   │   ├── contracts.ts
+│   │   │   ├── coordinator.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── index.ts
+│   │   │   ├── replay.ts
+│   │   │   └── validation.ts
+│   │   ├── tests
+│   │   │   └── session-sync.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── shared
+│   │   ├── contracts
+│   │   │   ├── README.md
+│   │   │   └── visual-contract.ts
+│   │   ├── errors
+│   │   │   └── README.md
+│   │   ├── schemas
+│   │   │   └── README.md
+│   │   ├── scripts
+│   │   │   └── sync-contracts.mjs
+│   │   ├── types
+│   │   │   └── README.md
+│   │   └── README.md
+│   ├── system
+│   │   ├── docs
+│   │   │   └── COMPOSITION.md
+│   │   ├── examples
+│   │   │   ├── consumer-node
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   └── clean-dist.mjs
+│   │   ├── src
+│   │   │   ├── contracts.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── index.ts
+│   │   │   └── system.ts
+│   │   ├── tests
+│   │   │   └── system.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── teacher-animation
+│   │   ├── docs
+│   │   │   └── TEACHER_CLIPS.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   ├── clean-dist.mjs
+│   │   │   └── perf-check.mjs
+│   │   ├── src
+│   │   │   ├── three
+│   │   │   ├── contracts.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── index.ts
+│   │   │   └── registry.ts
+│   │   ├── tests
+│   │   │   ├── registry.test.ts
+│   │   │   └── three.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── tests
+│   │   └── README.md
+│   ├── text
+│   │   ├── docs
+│   │   │   └── ARCHITECTURE.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   └── clean-dist.mjs
+│   │   ├── src
+│   │   │   ├── contracts.ts
+│   │   │   ├── document.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── index.ts
+│   │   │   ├── input.ts
+│   │   │   └── streaming.ts
+│   │   ├── tests
+│   │   │   ├── document.test.ts
+│   │   │   ├── input.test.ts
+│   │   │   └── streaming.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   ├── voice
+│   │   ├── docs
+│   │   │   └── PROVIDER_PROTOCOL.md
+│   │   ├── examples
+│   │   │   └── basic.mjs
+│   │   ├── scripts
+│   │   │   ├── clean-dist.mjs
+│   │   │   └── perf-check.mjs
+│   │   ├── src
+│   │   │   ├── browser
+│   │   │   ├── server
+│   │   │   ├── audio.ts
+│   │   │   ├── contracts.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── index.ts
+│   │   │   ├── providers.ts
+│   │   │   ├── session.ts
+│   │   │   └── vad.ts
+│   │   ├── tests
+│   │   │   ├── browser.test.ts
+│   │   │   ├── server.test.ts
+│   │   │   ├── session.test.ts
+│   │   │   └── vad.test.ts
+│   │   ├── eslint.config.js
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   ├── tsconfig.json
+│   │   └── tsconfig.tests.json
+│   └── README.md
+├── assets
+│   ├── 3d
+│   │   ├── characters
+│   │   │   └── teacher
+│   │   └── room
+│   │       ├── baked
+│   │       ├── reports
+│   │       ├── scripts
+│   │       ├── textures
+│   │       └── room.blend
+│   ├── animations
+│   │   ├── lottie
+│   │   │   ├── nerdlyy-anim-arc-sweep-spinner.json
+│   │   │   ├── nerdlyy-anim-arrow-swoosh.json
+│   │   │   ├── nerdlyy-anim-badge-unlock.json
+│   │   │   ├── nerdlyy-anim-bars-pulse-loader.json
+│   │   │   ├── nerdlyy-anim-battery-charge.json
+│   │   │   ├── nerdlyy-anim-bobbing-hexagon-empty.json
+│   │   │   ├── nerdlyy-anim-breathing-card-empty.json
+│   │   │   ├── nerdlyy-anim-check-draw.json
+│   │   │   ├── nerdlyy-anim-clock-sweep-loader.json
+│   │   │   ├── nerdlyy-anim-compass-draw.json
+│   │   │   ├── nerdlyy-anim-confetti-burst.json
+│   │   │   ├── nerdlyy-anim-cursor-tap-ripple.json
+│   │   │   ├── nerdlyy-anim-dots-cascade-loader.json
+│   │   │   ├── nerdlyy-anim-dotted-orbit-spinner.json
+│   │   │   ├── nerdlyy-anim-drifting-dots-empty.json
+│   │   │   ├── nerdlyy-anim-drifting-leaf-empty.json
+│   │   │   ├── nerdlyy-anim-equation-reveal.json
+│   │   │   ├── nerdlyy-anim-floating-pages-empty.json
+│   │   │   ├── nerdlyy-anim-floating-plus-signs.json
+│   │   │   ├── nerdlyy-anim-fraction-flip.json
+│   │   │   ├── nerdlyy-anim-fraction-pie-fill.json
+│   │   │   ├── nerdlyy-anim-gear-mesh-motion.json
+│   │   │   ├── nerdlyy-anim-gradient-wave-thinker.json
+│   │   │   ├── nerdlyy-anim-graph-curve-draw.json
+│   │   │   ├── nerdlyy-anim-hourglass-flip-loader.json
+│   │   │   ├── nerdlyy-anim-idea-bulb-flicker.json
+│   │   │   ├── nerdlyy-anim-indeterminate-bar-slide.json
+│   │   │   ├── nerdlyy-anim-magnet-swing.json
+│   │   │   ├── nerdlyy-anim-magnifier-sweep-empty.json
+│   │   │   ├── nerdlyy-anim-medallion-shine.json
+│   │   │   ├── nerdlyy-anim-milestone-tick-flag.json
+│   │   │   ├── nerdlyy-anim-molecule-orbit.json
+│   │   │   ├── nerdlyy-anim-orbital-dots-thinker.json
+│   │   │   ├── nerdlyy-anim-orbiting-dot-accent.json
+│   │   │   ├── nerdlyy-anim-orbit-satellite-loader.json
+│   │   │   ├── nerdlyy-anim-paper-plane-loop.json
+│   │   │   ├── nerdlyy-anim-plus-drift.json
+│   │   │   ├── nerdlyy-anim-plus-ripple.json
+│   │   │   ├── nerdlyy-anim-progress-bar-fill.json
+│   │   │   ├── nerdlyy-anim-progress-dot-runners.json
+│   │   │   ├── nerdlyy-anim-pulse-ring-accent.json
+│   │   │   ├── nerdlyy-anim-pulsing-dots-grid-empty.json
+│   │   │   ├── nerdlyy-anim-pulsing-thinking-orb.json
+│   │   │   ├── nerdlyy-anim-radar-ping-thinker.json
+│   │   │   ├── nerdlyy-anim-radial-sweep-gauge.json
+│   │   │   ├── nerdlyy-anim-ring-progress.json
+│   │   │   ├── nerdlyy-anim-ring-pulse-loader.json
+│   │   │   ├── nerdlyy-anim-rotating-prism.json
+│   │   │   ├── nerdlyy-anim-ruler-measure.json
+│   │   │   ├── nerdlyy-anim-scanning-beam.json
+│   │   │   ├── nerdlyy-anim-segmented-progress.json
+│   │   │   ├── nerdlyy-anim-seven-segment-count.json
+│   │   │   ├── nerdlyy-anim-shimmer-steps.json
+│   │   │   ├── nerdlyy-anim-slider-toggle-switch.json
+│   │   │   ├── nerdlyy-anim-soft-flicker-ember.json
+│   │   │   ├── nerdlyy-anim-sparkle-thinking.json
+│   │   │   ├── nerdlyy-anim-sparkle-twinkle.json
+│   │   │   ├── nerdlyy-anim-spiral-grow-loader.json
+│   │   │   ├── nerdlyy-anim-square-corner-spin.json
+│   │   │   ├── nerdlyy-anim-square-ripple.json
+│   │   │   ├── nerdlyy-anim-stacked-cards-flip.json
+│   │   │   ├── nerdlyy-anim-star-burst-rotate.json
+│   │   │   ├── nerdlyy-anim-star-pop.json
+│   │   │   ├── nerdlyy-anim-three-dot-rhythm.json
+│   │   │   ├── nerdlyy-anim-trophy-lift.json
+│   │   │   ├── nerdlyy-anim-typing-caret.json
+│   │   │   ├── nerdlyy-anim-wave-equaliser.json
+│   │   │   ├── nerdlyy-anim-wave-fill-progress.json
+│   │   │   ├── nerdlyy-anim-wave-propagation.json
+│   │   │   └── nerdlyy-anim-wobble-folder-empty.json
+│   │   └── svg
+│   │       ├── nerdlyy-anim-blinking-cursor-svg.svg
+│   │       ├── nerdlyy-anim-bouncing-check-svg.svg
+│   │       ├── nerdlyy-anim-bouncing-chevron-svg.svg
+│   │       ├── nerdlyy-anim-bouncing-diamond-svg.svg
+│   │       ├── nerdlyy-anim-breathing-blob-svg.svg
+│   │       ├── nerdlyy-anim-chevron-cascade-svg.svg
+│   │       ├── nerdlyy-anim-crosshair-rotate-svg.svg
+│   │       ├── nerdlyy-anim-css-pulse-bars-wave-svg.svg
+│   │       ├── nerdlyy-anim-css-shimmer-cards-svg.svg
+│   │       ├── nerdlyy-anim-dancing-bars-svg.svg
+│   │       ├── nerdlyy-anim-dash-chase-svg.svg
+│   │       ├── nerdlyy-anim-dashed-circle-spin-svg.svg
+│   │       ├── nerdlyy-anim-expanding-halo-svg.svg
+│   │       ├── nerdlyy-anim-floating-plus-signs-svg.svg
+│   │       ├── nerdlyy-anim-floating-sparkle-svg.svg
+│   │       ├── nerdlyy-anim-gradient-sweep-svg.svg
+│   │       ├── nerdlyy-anim-morphing-squares-svg.svg
+│   │       ├── nerdlyy-anim-orbiting-satellite-svg.svg
+│   │       ├── nerdlyy-anim-pulsing-dot-ring-svg.svg
+│   │       ├── nerdlyy-anim-ripple-circles-svg.svg
+│   │       ├── nerdlyy-anim-rising-stack-svg.svg
+│   │       ├── nerdlyy-anim-rotating-gear-svg.svg
+│   │       ├── nerdlyy-anim-rotating-hexagon-svg.svg
+│   │       ├── nerdlyy-anim-shimmer-line-svg.svg
+│   │       ├── nerdlyy-anim-shooting-star-svg.svg
+│   │       ├── nerdlyy-anim-sparkle-burst-ring-svg.svg
+│   │       ├── nerdlyy-anim-springing-arrow-svg.svg
+│   │       ├── nerdlyy-anim-ticking-clock-hand-svg.svg
+│   │       ├── nerdlyy-anim-waving-arc-svg.svg
+│   │       └── nerdlyy-anim-waving-banner-svg.svg
+│   ├── audio
+│   │   ├── ogg
+│   │   │   ├── nerdlyy-sfx-access-denied.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-badge.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-crown.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-fanfare-lite.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-gem.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-level-up-fanfare.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-medal.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-streak-milestone.ogg
+│   │   │   ├── nerdlyy-sfx-achievement-trophy.ogg
+│   │   │   ├── nerdlyy-sfx-ambient-background-hum.ogg
+│   │   │   ├── nerdlyy-sfx-ambient-data-flow.ogg
+│   │   │   ├── nerdlyy-sfx-ambient-focus-drone.ogg
+│   │   │   ├── nerdlyy-sfx-ambient-network-idle.ogg
+│   │   │   ├── nerdlyy-sfx-ambient-soft-room-tone.ogg
+│   │   │   ├── nerdlyy-sfx-ambient-sync-pulse.ogg
+│   │   │   ├── nerdlyy-sfx-answer-correct.ogg
+│   │   │   ├── nerdlyy-sfx-answer-incorrect.ogg
+│   │   │   ├── nerdlyy-sfx-answer-reveal.ogg
+│   │   │   ├── nerdlyy-sfx-answer-streak.ogg
+│   │   │   ├── nerdlyy-sfx-attendance-call.ogg
+│   │   │   ├── nerdlyy-sfx-attention-chime.ogg
+│   │   │   ├── nerdlyy-sfx-button-hover-tick.ogg
+│   │   │   ├── nerdlyy-sfx-button-long-press-charge.ogg
+│   │   │   ├── nerdlyy-sfx-button-press-duck.ogg
+│   │   │   ├── nerdlyy-sfx-button-press-hard.ogg
+│   │   │   ├── nerdlyy-sfx-button-press.ogg
+│   │   │   ├── nerdlyy-sfx-button-release.ogg
+│   │   │   ├── nerdlyy-sfx-button-release-soft.ogg
+│   │   │   ├── nerdlyy-sfx-button-ripple-click.ogg
+│   │   │   ├── nerdlyy-sfx-button-toggle-off-muted.ogg
+│   │   │   ├── nerdlyy-sfx-button-toggle-off.ogg
+│   │   │   ├── nerdlyy-sfx-button-toggle-on-confirm.ogg
+│   │   │   ├── nerdlyy-sfx-button-toggle-on.ogg
+│   │   │   ├── nerdlyy-sfx-checkbox-check.ogg
+│   │   │   ├── nerdlyy-sfx-checkbox-uncheck.ogg
+│   │   │   ├── nerdlyy-sfx-classroom-bell.ogg
+│   │   │   ├── nerdlyy-sfx-click-sharp.ogg
+│   │   │   ├── nerdlyy-sfx-click-soft.ogg
+│   │   │   ├── nerdlyy-sfx-correction.ogg
+│   │   │   ├── nerdlyy-sfx-dropdown-open.ogg
+│   │   │   ├── nerdlyy-sfx-dropdown-select.ogg
+│   │   │   ├── nerdlyy-sfx-error-buzz.ogg
+│   │   │   ├── nerdlyy-sfx-error-soft-nudge.ogg
+│   │   │   ├── nerdlyy-sfx-failure-deep.ogg
+│   │   │   ├── nerdlyy-sfx-hint-reveal.ogg
+│   │   │   ├── nerdlyy-sfx-invalid-input.ogg
+│   │   │   ├── nerdlyy-sfx-lesson-bell-toll.ogg
+│   │   │   ├── nerdlyy-sfx-level-complete.ogg
+│   │   │   ├── nerdlyy-sfx-level-up.ogg
+│   │   │   ├── nerdlyy-sfx-list-row-select.ogg
+│   │   │   ├── nerdlyy-sfx-list-tick.ogg
+│   │   │   ├── nerdlyy-sfx-multi-select.ogg
+│   │   │   ├── nerdlyy-sfx-notif-attention-chime.ogg
+│   │   │   ├── nerdlyy-sfx-notif-attention-knock.ogg
+│   │   │   ├── nerdlyy-sfx-notif-inbox-new.ogg
+│   │   │   ├── nerdlyy-sfx-notif-info-bubble.ogg
+│   │   │   ├── nerdlyy-sfx-notif-info-chime.ogg
+│   │   │   ├── nerdlyy-sfx-notif-message-arrive.ogg
+│   │   │   ├── nerdlyy-sfx-notif-reminder.ogg
+│   │   │   ├── nerdlyy-sfx-notif-success-double-chime.ogg
+│   │   │   ├── nerdlyy-sfx-notif-success-ping.ogg
+│   │   │   ├── nerdlyy-sfx-notif-system-notice.ogg
+│   │   │   ├── nerdlyy-sfx-notif-warning.ogg
+│   │   │   ├── nerdlyy-sfx-notif-warning-triple-beep.ogg
+│   │   │   ├── nerdlyy-sfx-offline.ogg
+│   │   │   ├── nerdlyy-sfx-practice-correct.ogg
+│   │   │   ├── nerdlyy-sfx-praise.ogg
+│   │   │   ├── nerdlyy-sfx-quiz-advance.ogg
+│   │   │   ├── nerdlyy-sfx-quiz-complete.ogg
+│   │   │   ├── nerdlyy-sfx-radio-change.ogg
+│   │   │   ├── nerdlyy-sfx-radio-dot.ogg
+│   │   │   ├── nerdlyy-sfx-raise-hand.ogg
+│   │   │   ├── nerdlyy-sfx-retry.ogg
+│   │   │   ├── nerdlyy-sfx-segment-switch.ogg
+│   │   │   ├── nerdlyy-sfx-session-end.ogg
+│   │   │   ├── nerdlyy-sfx-session-start.ogg
+│   │   │   ├── nerdlyy-sfx-spotlight.ogg
+│   │   │   ├── nerdlyy-sfx-streak-milestone.ogg
+│   │   │   ├── nerdlyy-sfx-subtle-blip.ogg
+│   │   │   ├── nerdlyy-sfx-subtle-breath.ogg
+│   │   │   ├── nerdlyy-sfx-subtle-pop.ogg
+│   │   │   ├── nerdlyy-sfx-subtle-rustle.ogg
+│   │   │   ├── nerdlyy-sfx-subtle-soft-thud.ogg
+│   │   │   ├── nerdlyy-sfx-subtle-tick.ogg
+│   │   │   ├── nerdlyy-sfx-success-arpeggio.ogg
+│   │   │   ├── nerdlyy-sfx-success-confirm-chord.ogg
+│   │   │   ├── nerdlyy-sfx-task-complete.ogg
+│   │   │   ├── nerdlyy-sfx-task-saved.ogg
+│   │   │   ├── nerdlyy-sfx-transition-carousel-advance.ogg
+│   │   │   ├── nerdlyy-sfx-transition-collapse.ogg
+│   │   │   ├── nerdlyy-sfx-transition-drawer-open.ogg
+│   │   │   ├── nerdlyy-sfx-transition-expand.ogg
+│   │   │   ├── nerdlyy-sfx-transition-page-fade-noise.ogg
+│   │   │   ├── nerdlyy-sfx-transition-page-slide-whoosh.ogg
+│   │   │   ├── nerdlyy-sfx-transition-panel-close.ogg
+│   │   │   ├── nerdlyy-sfx-transition-panel-open.ogg
+│   │   │   ├── nerdlyy-sfx-transition-sheet-slide-up.ogg
+│   │   │   ├── nerdlyy-sfx-transition-tab-change.ogg
+│   │   │   ├── nerdlyy-sfx-xp-burst.ogg
+│   │   │   └── nerdlyy-sfx-xp-gain.ogg
+│   │   └── wav
+│   │       ├── nerdlyy-sfx-access-denied.wav
+│   │       ├── nerdlyy-sfx-achievement-badge.wav
+│   │       ├── nerdlyy-sfx-achievement-crown.wav
+│   │       ├── nerdlyy-sfx-achievement-fanfare-lite.wav
+│   │       ├── nerdlyy-sfx-achievement-gem.wav
+│   │       ├── nerdlyy-sfx-achievement-level-up-fanfare.wav
+│   │       ├── nerdlyy-sfx-achievement-medal.wav
+│   │       ├── nerdlyy-sfx-achievement-streak-milestone.wav
+│   │       ├── nerdlyy-sfx-achievement-trophy.wav
+│   │       ├── nerdlyy-sfx-ambient-background-hum.wav
+│   │       ├── nerdlyy-sfx-ambient-data-flow.wav
+│   │       ├── nerdlyy-sfx-ambient-focus-drone.wav
+│   │       ├── nerdlyy-sfx-ambient-network-idle.wav
+│   │       ├── nerdlyy-sfx-ambient-soft-room-tone.wav
+│   │       ├── nerdlyy-sfx-ambient-sync-pulse.wav
+│   │       ├── nerdlyy-sfx-answer-correct.wav
+│   │       ├── nerdlyy-sfx-answer-incorrect.wav
+│   │       ├── nerdlyy-sfx-answer-reveal.wav
+│   │       ├── nerdlyy-sfx-answer-streak.wav
+│   │       ├── nerdlyy-sfx-attendance-call.wav
+│   │       ├── nerdlyy-sfx-attention-chime.wav
+│   │       ├── nerdlyy-sfx-button-hover-tick.wav
+│   │       ├── nerdlyy-sfx-button-long-press-charge.wav
+│   │       ├── nerdlyy-sfx-button-press-duck.wav
+│   │       ├── nerdlyy-sfx-button-press-hard.wav
+│   │       ├── nerdlyy-sfx-button-press.wav
+│   │       ├── nerdlyy-sfx-button-release-soft.wav
+│   │       ├── nerdlyy-sfx-button-release.wav
+│   │       ├── nerdlyy-sfx-button-ripple-click.wav
+│   │       ├── nerdlyy-sfx-button-toggle-off-muted.wav
+│   │       ├── nerdlyy-sfx-button-toggle-off.wav
+│   │       ├── nerdlyy-sfx-button-toggle-on-confirm.wav
+│   │       ├── nerdlyy-sfx-button-toggle-on.wav
+│   │       ├── nerdlyy-sfx-checkbox-check.wav
+│   │       ├── nerdlyy-sfx-checkbox-uncheck.wav
+│   │       ├── nerdlyy-sfx-classroom-bell.wav
+│   │       ├── nerdlyy-sfx-click-sharp.wav
+│   │       ├── nerdlyy-sfx-click-soft.wav
+│   │       ├── nerdlyy-sfx-correction.wav
+│   │       ├── nerdlyy-sfx-dropdown-open.wav
+│   │       ├── nerdlyy-sfx-dropdown-select.wav
+│   │       ├── nerdlyy-sfx-error-buzz.wav
+│   │       ├── nerdlyy-sfx-error-soft-nudge.wav
+│   │       ├── nerdlyy-sfx-failure-deep.wav
+│   │       ├── nerdlyy-sfx-hint-reveal.wav
+│   │       ├── nerdlyy-sfx-invalid-input.wav
+│   │       ├── nerdlyy-sfx-lesson-bell-toll.wav
+│   │       ├── nerdlyy-sfx-level-complete.wav
+│   │       ├── nerdlyy-sfx-level-up.wav
+│   │       ├── nerdlyy-sfx-list-row-select.wav
+│   │       ├── nerdlyy-sfx-list-tick.wav
+│   │       ├── nerdlyy-sfx-multi-select.wav
+│   │       ├── nerdlyy-sfx-notif-attention-chime.wav
+│   │       ├── nerdlyy-sfx-notif-attention-knock.wav
+│   │       ├── nerdlyy-sfx-notif-inbox-new.wav
+│   │       ├── nerdlyy-sfx-notif-info-bubble.wav
+│   │       ├── nerdlyy-sfx-notif-info-chime.wav
+│   │       ├── nerdlyy-sfx-notif-message-arrive.wav
+│   │       ├── nerdlyy-sfx-notif-reminder.wav
+│   │       ├── nerdlyy-sfx-notif-success-double-chime.wav
+│   │       ├── nerdlyy-sfx-notif-success-ping.wav
+│   │       ├── nerdlyy-sfx-notif-system-notice.wav
+│   │       ├── nerdlyy-sfx-notif-warning-triple-beep.wav
+│   │       ├── nerdlyy-sfx-notif-warning.wav
+│   │       ├── nerdlyy-sfx-offline.wav
+│   │       ├── nerdlyy-sfx-practice-correct.wav
+│   │       ├── nerdlyy-sfx-praise.wav
+│   │       ├── nerdlyy-sfx-quiz-advance.wav
+│   │       ├── nerdlyy-sfx-quiz-complete.wav
+│   │       ├── nerdlyy-sfx-radio-change.wav
+│   │       ├── nerdlyy-sfx-radio-dot.wav
+│   │       ├── nerdlyy-sfx-raise-hand.wav
+│   │       ├── nerdlyy-sfx-retry.wav
+│   │       ├── nerdlyy-sfx-segment-switch.wav
+│   │       ├── nerdlyy-sfx-session-end.wav
+│   │       ├── nerdlyy-sfx-session-start.wav
+│   │       ├── nerdlyy-sfx-spotlight.wav
+│   │       ├── nerdlyy-sfx-streak-milestone.wav
+│   │       ├── nerdlyy-sfx-subtle-blip.wav
+│   │       ├── nerdlyy-sfx-subtle-breath.wav
+│   │       ├── nerdlyy-sfx-subtle-pop.wav
+│   │       ├── nerdlyy-sfx-subtle-rustle.wav
+│   │       ├── nerdlyy-sfx-subtle-soft-thud.wav
+│   │       ├── nerdlyy-sfx-subtle-tick.wav
+│   │       ├── nerdlyy-sfx-success-arpeggio.wav
+│   │       ├── nerdlyy-sfx-success-confirm-chord.wav
+│   │       ├── nerdlyy-sfx-task-complete.wav
+│   │       ├── nerdlyy-sfx-task-saved.wav
+│   │       ├── nerdlyy-sfx-transition-carousel-advance.wav
+│   │       ├── nerdlyy-sfx-transition-collapse.wav
+│   │       ├── nerdlyy-sfx-transition-drawer-open.wav
+│   │       ├── nerdlyy-sfx-transition-expand.wav
+│   │       ├── nerdlyy-sfx-transition-page-fade-noise.wav
+│   │       ├── nerdlyy-sfx-transition-page-slide-whoosh.wav
+│   │       ├── nerdlyy-sfx-transition-panel-close.wav
+│   │       ├── nerdlyy-sfx-transition-panel-open.wav
+│   │       ├── nerdlyy-sfx-transition-sheet-slide-up.wav
+│   │       ├── nerdlyy-sfx-transition-tab-change.wav
+│   │       ├── nerdlyy-sfx-xp-burst.wav
+│   │       └── nerdlyy-sfx-xp-gain.wav
+│   ├── backgrounds
+│   │   ├── abstract
+│   │   │   ├── nerdlyy-bg-arc-stack.svg
+│   │   │   ├── nerdlyy-bg-diagonal-swoosh.svg
+│   │   │   ├── nerdlyy-bg-dot-cloud.svg
+│   │   │   ├── nerdlyy-bg-layered-curves.svg
+│   │   │   ├── nerdlyy-bg-particle-field.svg
+│   │   │   ├── nerdlyy-bg-ring-scatter.svg
+│   │   │   ├── nerdlyy-bg-scattered-shapes.svg
+│   │   │   ├── nerdlyy-bg-soft-blobs.svg
+│   │   │   ├── nerdlyy-bg-square-spiral.svg
+│   │   │   └── nerdlyy-bg-wave-field.svg
+│   │   ├── dark
+│   │   │   ├── nerdlyy-bg-dark-blue-gradient.svg
+│   │   │   ├── nerdlyy-bg-deep-navy-surface.svg
+│   │   │   ├── nerdlyy-bg-navy-arcs.svg
+│   │   │   ├── nerdlyy-bg-navy-dots.svg
+│   │   │   ├── nerdlyy-bg-navy-glow.svg
+│   │   │   ├── nerdlyy-bg-navy-gradient-surface.svg
+│   │   │   ├── nerdlyy-bg-navy-grid.svg
+│   │   │   └── nerdlyy-bg-navy-waves.svg
+│   │   ├── educational
+│   │   │   ├── nerdlyy-bg-binary-grid.svg
+│   │   │   ├── nerdlyy-bg-chemistry-lattice.svg
+│   │   │   ├── nerdlyy-bg-code-braces.svg
+│   │   │   ├── nerdlyy-bg-compass-rose.svg
+│   │   │   ├── nerdlyy-bg-fraction-bars.svg
+│   │   │   ├── nerdlyy-bg-graph-paper-fine.svg
+│   │   │   ├── nerdlyy-bg-graph-paper.svg
+│   │   │   ├── nerdlyy-bg-lattice-dots.svg
+│   │   │   ├── nerdlyy-bg-music-staff.svg
+│   │   │   ├── nerdlyy-bg-number-line-dots.svg
+│   │   │   ├── nerdlyy-bg-ruler-ticks.svg
+│   │   │   └── nerdlyy-bg-timeline-ticks.svg
+│   │   ├── geometric
+│   │   │   ├── nerdlyy-bg-checker-soft.svg
+│   │   │   ├── nerdlyy-bg-circles-outline.svg
+│   │   │   ├── nerdlyy-bg-crosshatch.svg
+│   │   │   ├── nerdlyy-bg-diagonal-stripes.svg
+│   │   │   ├── nerdlyy-bg-diagonal-stripes-wide.svg
+│   │   │   ├── nerdlyy-bg-dots-grid-blue.svg
+│   │   │   ├── nerdlyy-bg-dots-grid-fine.svg
+│   │   │   ├── nerdlyy-bg-dots-grid.svg
+│   │   │   ├── nerdlyy-bg-hexagon-grid.svg
+│   │   │   ├── nerdlyy-bg-plus-grid-blue.svg
+│   │   │   ├── nerdlyy-bg-plus-grid.svg
+│   │   │   ├── nerdlyy-bg-squares-outline.svg
+│   │   │   ├── nerdlyy-bg-staircase.svg
+│   │   │   ├── nerdlyy-bg-triangle-grid.svg
+│   │   │   ├── nerdlyy-bg-wave-lines.svg
+│   │   │   └── nerdlyy-bg-zigzag-lines.svg
+│   │   ├── gradients
+│   │   │   ├── nerdlyy-bg-blue-radial.svg
+│   │   │   ├── nerdlyy-bg-blue-soft-fade.svg
+│   │   │   ├── nerdlyy-bg-dual-tone-soft.svg
+│   │   │   ├── nerdlyy-bg-mist-to-pale.svg
+│   │   │   ├── nerdlyy-bg-navy-deep-angle.svg
+│   │   │   ├── nerdlyy-bg-navy-radial.svg
+│   │   │   ├── nerdlyy-bg-navy-to-blue-135.svg
+│   │   │   ├── nerdlyy-bg-navy-to-blue.svg
+│   │   │   ├── nerdlyy-bg-orange-fade.svg
+│   │   │   ├── nerdlyy-bg-orange-radial.svg
+│   │   │   ├── nerdlyy-bg-orange-to-blue.svg
+│   │   │   └── nerdlyy-bg-paper-to-mist.svg
+│   │   ├── light
+│   │   │   ├── nerdlyy-bg-haze-surface.svg
+│   │   │   ├── nerdlyy-bg-mist-surface.svg
+│   │   │   ├── nerdlyy-bg-pale-dots.svg
+│   │   │   ├── nerdlyy-bg-pale-surface.svg
+│   │   │   ├── nerdlyy-bg-paper-dots.svg
+│   │   │   ├── nerdlyy-bg-paper-surface.svg
+│   │   │   ├── nerdlyy-bg-paper-to-white.svg
+│   │   │   ├── nerdlyy-bg-warm-corner-glow.svg
+│   │   │   └── nerdlyy-bg-white-panel-lines.svg
+│   │   └── sections
+│   │       ├── nerdlyy-bg-angled-divider.svg
+│   │       ├── nerdlyy-bg-curve-divider.svg
+│   │       ├── nerdlyy-bg-hero-panel.svg
+│   │       ├── nerdlyy-bg-modal-panel.svg
+│   │       ├── nerdlyy-bg-panel-card.svg
+│   │       ├── nerdlyy-bg-sidebar-panel.svg
+│   │       ├── nerdlyy-bg-soft-divider.svg
+│   │       └── nerdlyy-bg-wave-divider.svg
+│   ├── branding
+│   │   ├── nerdlyy
+│   │   │   ├── guidelines
+│   │   │   ├── icons
+│   │   │   ├── logos
+│   │   │   ├── original-sources
+│   │   │   ├── references
+│   │   │   ├── social
+│   │   │   ├── BRANDING_ASSETS.md
+│   │   │   ├── teacher_posture_cutout.webp
+│   │   │   └── teacher_posture.jpeg
+│   │   └── README.md
+│   ├── educational
+│   │   ├── architecture
+│   │   │   ├── nerdlyy-edu-arch-bridge-types.svg
+│   │   │   ├── nerdlyy-edu-arch-column-orders.svg
+│   │   │   ├── nerdlyy-edu-arch-dome-section.svg
+│   │   │   ├── nerdlyy-edu-arch-elevation.svg
+│   │   │   ├── nerdlyy-edu-arch-floor-plan.svg
+│   │   │   ├── nerdlyy-edu-arch-isometric-house.svg
+│   │   │   ├── nerdlyy-edu-arch-load-path.svg
+│   │   │   └── nerdlyy-edu-arch-site-plan.svg
+│   │   ├── biology
+│   │   │   ├── nerdlyy-edu-bio-butterfly-cycle.svg
+│   │   │   ├── nerdlyy-edu-bio-cell-animal.svg
+│   │   │   ├── nerdlyy-edu-bio-cell-plant.svg
+│   │   │   ├── nerdlyy-edu-bio-dna-helix.svg
+│   │   │   ├── nerdlyy-edu-bio-food-chain.svg
+│   │   │   ├── nerdlyy-edu-bio-heart-circulation.svg
+│   │   │   ├── nerdlyy-edu-bio-photosynthesis.svg
+│   │   │   └── nerdlyy-edu-bio-water-cycle.svg
+│   │   ├── chemistry
+│   │   │   ├── nerdlyy-edu-chem-atom-bohr.svg
+│   │   │   ├── nerdlyy-edu-chem-bonding-covalent.svg
+│   │   │   ├── nerdlyy-edu-chem-bonding-ionic.svg
+│   │   │   ├── nerdlyy-edu-chem-periodic-trend.svg
+│   │   │   ├── nerdlyy-edu-chem-phase-changes.svg
+│   │   │   ├── nerdlyy-edu-chem-reaction-energy.svg
+│   │   │   ├── nerdlyy-edu-chem-states-matter.svg
+│   │   │   └── nerdlyy-edu-chem-water-molecule.svg
+│   │   ├── equations
+│   │   │   ├── nerdlyy-edu-eq-balance-scale.svg
+│   │   │   ├── nerdlyy-edu-eq-completing-square.svg
+│   │   │   ├── nerdlyy-edu-eq-gradient-rise-run.svg
+│   │   │   ├── nerdlyy-edu-eq-identity-vs-equation.svg
+│   │   │   ├── nerdlyy-edu-eq-inequality.svg
+│   │   │   ├── nerdlyy-edu-eq-linear-intercepts.svg
+│   │   │   ├── nerdlyy-edu-eq-one-step.svg
+│   │   │   ├── nerdlyy-edu-eq-quadratic-factoring.svg
+│   │   │   ├── nerdlyy-edu-eq-quadratic-formula.svg
+│   │   │   ├── nerdlyy-edu-eq-simultaneous-elimination.svg
+│   │   │   ├── nerdlyy-edu-eq-simultaneous-substitution.svg
+│   │   │   └── nerdlyy-edu-eq-two-step.svg
+│   │   ├── flowcharts
+│   │   │   ├── nerdlyy-edu-fc-approval.svg
+│   │   │   ├── nerdlyy-edu-fc-bubble-sort.svg
+│   │   │   ├── nerdlyy-edu-fc-for-loop.svg
+│   │   │   ├── nerdlyy-edu-fc-function-call.svg
+│   │   │   ├── nerdlyy-edu-fc-if-else.svg
+│   │   │   ├── nerdlyy-edu-fc-login.svg
+│   │   │   ├── nerdlyy-edu-fc-state-light.svg
+│   │   │   ├── nerdlyy-edu-fc-sum-algorithm.svg
+│   │   │   ├── nerdlyy-edu-fc-switch.svg
+│   │   │   └── nerdlyy-edu-fc-while-loop.svg
+│   │   ├── geometry
+│   │   │   ├── nerdlyy-edu-geo-angle-sum.svg
+│   │   │   ├── nerdlyy-edu-geo-area-rectangle.svg
+│   │   │   ├── nerdlyy-edu-geo-area-triangle.svg
+│   │   │   ├── nerdlyy-edu-geo-circle-area.svg
+│   │   │   ├── nerdlyy-edu-geo-circle-parts.svg
+│   │   │   ├── nerdlyy-edu-geo-compass-bisector.svg
+│   │   │   ├── nerdlyy-edu-geo-congruence-marks.svg
+│   │   │   ├── nerdlyy-edu-geo-nets-cube.svg
+│   │   │   ├── nerdlyy-edu-geo-polygon-angles.svg
+│   │   │   ├── nerdlyy-edu-geo-pythagoras.svg
+│   │   │   ├── nerdlyy-edu-geo-quadrilateral-family.svg
+│   │   │   ├── nerdlyy-edu-geo-rotation-symmetry.svg
+│   │   │   ├── nerdlyy-edu-geo-similar-triangles.svg
+│   │   │   ├── nerdlyy-edu-geo-symmetry-reflection.svg
+│   │   │   ├── nerdlyy-edu-geo-tangent-line.svg
+│   │   │   ├── nerdlyy-edu-geo-translation-slide.svg
+│   │   │   ├── nerdlyy-edu-geo-triangle-types.svg
+│   │   │   └── nerdlyy-edu-geo-volume-cuboid.svg
+│   │   ├── graphs
+│   │   │   ├── nerdlyy-edu-graph-bar-fruits.svg
+│   │   │   ├── nerdlyy-edu-graph-box-plot.svg
+│   │   │   ├── nerdlyy-edu-graph-conversion.svg
+│   │   │   ├── nerdlyy-edu-graph-cumulative.svg
+│   │   │   ├── nerdlyy-edu-graph-dot-plot.svg
+│   │   │   ├── nerdlyy-edu-graph-dual-axis.svg
+│   │   │   ├── nerdlyy-edu-graph-frequency-polygon.svg
+│   │   │   ├── nerdlyy-edu-graph-histogram.svg
+│   │   │   ├── nerdlyy-edu-graph-line-temperature.svg
+│   │   │   ├── nerdlyy-edu-graph-pictogram.svg
+│   │   │   ├── nerdlyy-edu-graph-pie-subjects.svg
+│   │   │   ├── nerdlyy-edu-graph-scatter.svg
+│   │   │   ├── nerdlyy-edu-graph-stem-leaf.svg
+│   │   │   ├── nerdlyy-edu-graph-tally-chart.svg
+│   │   │   ├── nerdlyy-edu-graph-travel.svg
+│   │   │   ├── nerdlyy-edu-graph-velocity-time.svg
+│   │   │   ├── nerdlyy-edu-graph-venn-2.svg
+│   │   │   └── nerdlyy-edu-graph-venn-3.svg
+│   │   ├── math
+│   │   │   ├── nerdlyy-edu-math-equivalent-fractions.svg
+│   │   │   ├── nerdlyy-edu-math-factor-tree.svg
+│   │   │   ├── nerdlyy-edu-math-fraction-bars.svg
+│   │   │   ├── nerdlyy-edu-math-fraction-pie-half.svg
+│   │   │   ├── nerdlyy-edu-math-fraction-pie-quarters.svg
+│   │   │   ├── nerdlyy-edu-math-fraction-pie-thirds.svg
+│   │   │   ├── nerdlyy-edu-math-function-machine.svg
+│   │   │   ├── nerdlyy-edu-math-long-division.svg
+│   │   │   ├── nerdlyy-edu-math-mean-average.svg
+│   │   │   ├── nerdlyy-edu-math-multiplication-array.svg
+│   │   │   ├── nerdlyy-edu-math-multiplication-grid.svg
+│   │   │   ├── nerdlyy-edu-math-number-line-negative.svg
+│   │   │   ├── nerdlyy-edu-math-number-line.svg
+│   │   │   ├── nerdlyy-edu-math-order-operations.svg
+│   │   │   ├── nerdlyy-edu-math-percent-circle.svg
+│   │   │   ├── nerdlyy-edu-math-place-value.svg
+│   │   │   ├── nerdlyy-edu-math-ratio-bricks.svg
+│   │   │   └── nerdlyy-edu-math-rounding-hill.svg
+│   │   ├── motion
+│   │   │   ├── nerdlyy-edu-mot-acceleration.svg
+│   │   │   ├── nerdlyy-edu-mot-circular-motion.svg
+│   │   │   ├── nerdlyy-edu-mot-distance-time.svg
+│   │   │   ├── nerdlyy-edu-mot-free-fall-strobe.svg
+│   │   │   ├── nerdlyy-edu-mot-hooke-spring.svg
+│   │   │   ├── nerdlyy-edu-mot-momentum-collision.svg
+│   │   │   ├── nerdlyy-edu-mot-pendulum.svg
+│   │   │   └── nerdlyy-edu-mot-projectile.svg
+│   │   ├── physics
+│   │   │   ├── nerdlyy-edu-phys-circuit-parallel.svg
+│   │   │   ├── nerdlyy-edu-phys-circuit-series.svg
+│   │   │   ├── nerdlyy-edu-phys-density-blocks.svg
+│   │   │   ├── nerdlyy-edu-phys-em-spectrum.svg
+│   │   │   ├── nerdlyy-edu-phys-lens-convex.svg
+│   │   │   ├── nerdlyy-edu-phys-mirror-ray.svg
+│   │   │   ├── nerdlyy-edu-phys-ohms-law-triangle.svg
+│   │   │   ├── nerdlyy-edu-phys-pressure-depth.svg
+│   │   │   ├── nerdlyy-edu-phys-reflection-law.svg
+│   │   │   ├── nerdlyy-edu-phys-refraction-light.svg
+│   │   │   ├── nerdlyy-edu-phys-wave-anatomy.svg
+│   │   │   └── nerdlyy-edu-phys-wave-interference.svg
+│   │   ├── programming
+│   │   │   ├── nerdlyy-edu-prog-api-request.svg
+│   │   │   ├── nerdlyy-edu-prog-array-index.svg
+│   │   │   ├── nerdlyy-edu-prog-binary-search.svg
+│   │   │   ├── nerdlyy-edu-prog-git-branch.svg
+│   │   │   ├── nerdlyy-edu-prog-merge-sort.svg
+│   │   │   ├── nerdlyy-edu-prog-queue-fifo.svg
+│   │   │   ├── nerdlyy-edu-prog-recursion-stack.svg
+│   │   │   ├── nerdlyy-edu-prog-stack-push-pop.svg
+│   │   │   ├── nerdlyy-edu-prog-truth-table.svg
+│   │   │   └── nerdlyy-edu-prog-variable-box.svg
+│   │   ├── science
+│   │   │   ├── nerdlyy-edu-sci-food-web.svg
+│   │   │   ├── nerdlyy-edu-sci-moon-phases.svg
+│   │   │   ├── nerdlyy-edu-sci-seasons-earth.svg
+│   │   │   ├── nerdlyy-edu-sci-simple-machines.svg
+│   │   │   ├── nerdlyy-edu-sci-solar-system.svg
+│   │   │   └── nerdlyy-edu-sci-sound-vibrations.svg
+│   │   ├── timelines
+│   │   │   ├── nerdlyy-edu-tl-ancient-civilisations.svg
+│   │   │   ├── nerdlyy-edu-tl-day-schedule.svg
+│   │   │   ├── nerdlyy-edu-tl-geological-eras.svg
+│   │   │   ├── nerdlyy-edu-tl-project-phases.svg
+│   │   │   ├── nerdlyy-edu-tl-school-year.svg
+│   │   │   └── nerdlyy-edu-tl-science-discoveries.svg
+│   │   └── vectors
+│   │       ├── nerdlyy-edu-vec-addition-parallelogram.svg
+│   │       ├── nerdlyy-edu-vec-addition-triangle.svg
+│   │       ├── nerdlyy-edu-vec-components.svg
+│   │       ├── nerdlyy-edu-vec-dot-product.svg
+│   │       ├── nerdlyy-edu-vec-position.svg
+│   │       ├── nerdlyy-edu-vec-resultant-force.svg
+│   │       ├── nerdlyy-edu-vec-scalar-multiple.svg
+│   │       └── nerdlyy-edu-vec-subtraction.svg
+│   ├── icons
+│   │   └── ui
+│   │       ├── nerdlyy-icon-accessibility-person.svg
+│   │       ├── nerdlyy-icon-agent-workflow.svg
+│   │       ├── nerdlyy-icon-ai-chat.svg
+│   │       ├── nerdlyy-icon-ai-image.svg
+│   │       ├── nerdlyy-icon-alert-circle.svg
+│   │       ├── nerdlyy-icon-alert-octagon.svg
+│   │       ├── nerdlyy-icon-alert-triangle.svg
+│   │       ├── nerdlyy-icon-angle.svg
+│   │       ├── nerdlyy-icon-api-key.svg
+│   │       ├── nerdlyy-icon-api-plug.svg
+│   │       ├── nerdlyy-icon-app-grid.svg
+│   │       ├── nerdlyy-icon-arrow-down.svg
+│   │       ├── nerdlyy-icon-arrow-left.svg
+│   │       ├── nerdlyy-icon-arrow-right.svg
+│   │       ├── nerdlyy-icon-arrow-up-right.svg
+│   │       ├── nerdlyy-icon-arrow-up.svg
+│   │       ├── nerdlyy-icon-assignment-clipboard.svg
+│   │       ├── nerdlyy-icon-atom.svg
+│   │       ├── nerdlyy-icon-audio-waveform.svg
+│   │       ├── nerdlyy-icon-auto-generate.svg
+│   │       ├── nerdlyy-icon-avatar-placeholder.svg
+│   │       ├── nerdlyy-icon-badge-id.svg
+│   │       ├── nerdlyy-icon-battery-low.svg
+│   │       ├── nerdlyy-icon-battery.svg
+│   │       ├── nerdlyy-icon-bell-off.svg
+│   │       ├── nerdlyy-icon-bell-ring.svg
+│   │       ├── nerdlyy-icon-bell.svg
+│   │       ├── nerdlyy-icon-bookmark.svg
+│   │       ├── nerdlyy-icon-book-open.svg
+│   │       ├── nerdlyy-icon-book.svg
+│   │       ├── nerdlyy-icon-breadcrumb.svg
+│   │       ├── nerdlyy-icon-bug.svg
+│   │       ├── nerdlyy-icon-calculator.svg
+│   │       ├── nerdlyy-icon-calendar.svg
+│   │       ├── nerdlyy-icon-camera-off.svg
+│   │       ├── nerdlyy-icon-camera.svg
+│   │       ├── nerdlyy-icon-certificate.svg
+│   │       ├── nerdlyy-icon-chat-bubble.svg
+│   │       ├── nerdlyy-icon-chat-multiple.svg
+│   │       ├── nerdlyy-icon-check-circle.svg
+│   │       ├── nerdlyy-icon-check-double.svg
+│   │       ├── nerdlyy-icon-check.svg
+│   │       ├── nerdlyy-icon-chevron-down.svg
+│   │       ├── nerdlyy-icon-chevron-up.svg
+│   │       ├── nerdlyy-icon-circle-shape.svg
+│   │       ├── nerdlyy-icon-clock.svg
+│   │       ├── nerdlyy-icon-close-circle.svg
+│   │       ├── nerdlyy-icon-close.svg
+│   │       ├── nerdlyy-icon-cloud.svg
+│   │       ├── nerdlyy-icon-cloud-upload.svg
+│   │       ├── nerdlyy-icon-code-brackets.svg
+│   │       ├── nerdlyy-icon-code-review-bot.svg
+│   │       ├── nerdlyy-icon-compass.svg
+│   │       ├── nerdlyy-icon-contact-card.svg
+│   │       ├── nerdlyy-icon-container.svg
+│   │       ├── nerdlyy-icon-context-window.svg
+│   │       ├── nerdlyy-icon-contrast.svg
+│   │       ├── nerdlyy-icon-counting-numbers.svg
+│   │       ├── nerdlyy-icon-cpu-chip.svg
+│   │       ├── nerdlyy-icon-crop.svg
+│   │       ├── nerdlyy-icon-dashboard.svg
+│   │       ├── nerdlyy-icon-database.svg
+│   │       ├── nerdlyy-icon-derivative.svg
+│   │       ├── nerdlyy-icon-dna.svg
+│   │       ├── nerdlyy-icon-draft-compass.svg
+│   │       ├── nerdlyy-icon-ear-listen.svg
+│   │       ├── nerdlyy-icon-embedding-grid.svg
+│   │       ├── nerdlyy-icon-equalizer.svg
+│   │       ├── nerdlyy-icon-equals.svg
+│   │       ├── nerdlyy-icon-external-link.svg
+│   │       ├── nerdlyy-icon-eye-off.svg
+│   │       ├── nerdlyy-icon-eye.svg
+│   │       ├── nerdlyy-icon-face-id.svg
+│   │       ├── nerdlyy-icon-fast-forward.svg
+│   │       ├── nerdlyy-icon-film-strip.svg
+│   │       ├── nerdlyy-icon-fine-tune-sliders.svg
+│   │       ├── nerdlyy-icon-fingerprint.svg
+│   │       ├── nerdlyy-icon-flashcard.svg
+│   │       ├── nerdlyy-icon-flask.svg
+│   │       ├── nerdlyy-icon-focus-outline.svg
+│   │       ├── nerdlyy-icon-formula.svg
+│   │       ├── nerdlyy-icon-fullscreen-exit.svg
+│   │       ├── nerdlyy-icon-fullscreen.svg
+│   │       ├── nerdlyy-icon-function-call.svg
+│   │       ├── nerdlyy-icon-function-fx.svg
+│   │       ├── nerdlyy-icon-gesture-touch.svg
+│   │       ├── nerdlyy-icon-git-branch.svg
+│   │       ├── nerdlyy-icon-git-commit.svg
+│   │       ├── nerdlyy-icon-git-merge.svg
+│   │       ├── nerdlyy-icon-git-pull-request.svg
+│   │       ├── nerdlyy-icon-globe.svg
+│   │       ├── nerdlyy-icon-glossary.svg
+│   │       ├── nerdlyy-icon-grade-chart.svg
+│   │       ├── nerdlyy-icon-graduation-cap.svg
+│   │       ├── nerdlyy-icon-grid-preview.svg
+│   │       ├── nerdlyy-icon-guardrail-warning.svg
+│   │       ├── nerdlyy-icon-guest-user.svg
+│   │       ├── nerdlyy-icon-hand-grab.svg
+│   │       ├── nerdlyy-icon-hand-tap.svg
+│   │       ├── nerdlyy-icon-headphones.svg
+│   │       ├── nerdlyy-icon-headset-mic.svg
+│   │       ├── nerdlyy-icon-help-circle.svg
+│   │       ├── nerdlyy-icon-hexagon-shape.svg
+│   │       ├── nerdlyy-icon-highlighter.svg
+│   │       ├── nerdlyy-icon-home.svg
+│   │       ├── nerdlyy-icon-hourglass.svg
+│   │       ├── nerdlyy-icon-images-gallery.svg
+│   │       ├── nerdlyy-icon-image.svg
+│   │       ├── nerdlyy-icon-inference-gauge.svg
+│   │       ├── nerdlyy-icon-infinity.svg
+│   │       ├── nerdlyy-icon-info-circle.svg
+│   │       ├── nerdlyy-icon-integral.svg
+│   │       ├── nerdlyy-icon-keyboard.svg
+│   │       ├── nerdlyy-icon-key.svg
+│   │       ├── nerdlyy-icon-laptop.svg
+│   │       ├── nerdlyy-icon-layers.svg
+│   │       ├── nerdlyy-icon-lesson-plan.svg
+│   │       ├── nerdlyy-icon-library-shelf.svg
+│   │       ├── nerdlyy-icon-lightbulb-idea.svg
+│   │       ├── nerdlyy-icon-limit.svg
+│   │       ├── nerdlyy-icon-list-view.svg
+│   │       ├── nerdlyy-icon-live-badge.svg
+│   │       ├── nerdlyy-icon-lock.svg
+│   │       ├── nerdlyy-icon-login.svg
+│   │       ├── nerdlyy-icon-logout.svg
+│   │       ├── nerdlyy-icon-magic-wand.svg
+│   │       ├── nerdlyy-icon-map-pin.svg
+│   │       ├── nerdlyy-icon-map.svg
+│   │       ├── nerdlyy-icon-measure-ruler.svg
+│   │       ├── nerdlyy-icon-medal.svg
+│   │       ├── nerdlyy-icon-memory-stick.svg
+│   │       ├── nerdlyy-icon-mentor-star.svg
+│   │       ├── nerdlyy-icon-menu.svg
+│   │       ├── nerdlyy-icon-microphone-clip.svg
+│   │       ├── nerdlyy-icon-microphone-off.svg
+│   │       ├── nerdlyy-icon-microphone.svg
+│   │       ├── nerdlyy-icon-microscope.svg
+│   │       ├── nerdlyy-icon-mind-map.svg
+│   │       ├── nerdlyy-icon-model-layers.svg
+│   │       ├── nerdlyy-icon-monitor.svg
+│   │       ├── nerdlyy-icon-more-horizontal.svg
+│   │       ├── nerdlyy-icon-mouse-pointer.svg
+│   │       ├── nerdlyy-icon-music-notes.svg
+│   │       ├── nerdlyy-icon-music-note.svg
+│   │       ├── nerdlyy-icon-navigation-arrow.svg
+│   │       ├── nerdlyy-icon-neural-nodes.svg
+│   │       ├── nerdlyy-icon-notebook.svg
+│   │       ├── nerdlyy-icon-package-box.svg
+│   │       ├── nerdlyy-icon-palette.svg
+│   │       ├── nerdlyy-icon-panel-collapse.svg
+│   │       ├── nerdlyy-icon-panel-expand.svg
+│   │       ├── nerdlyy-icon-parent-child.svg
+│   │       ├── nerdlyy-icon-pause-circle.svg
+│   │       ├── nerdlyy-icon-pause.svg
+│   │       ├── nerdlyy-icon-pencil-edit.svg
+│   │       ├── nerdlyy-icon-percentage.svg
+│   │       ├── nerdlyy-icon-person-settings.svg
+│   │       ├── nerdlyy-icon-picture-in-picture.svg
+│   │       ├── nerdlyy-icon-pinch-zoom.svg
+│   │       ├── nerdlyy-icon-pi.svg
+│   │       ├── nerdlyy-icon-play-circle.svg
+│   │       ├── nerdlyy-icon-playlist-add.svg
+│   │       ├── nerdlyy-icon-playlist.svg
+│   │       ├── nerdlyy-icon-play.svg
+│   │       ├── nerdlyy-icon-plus-minus.svg
+│   │       ├── nerdlyy-icon-privacy-eye.svg
+│   │       ├── nerdlyy-icon-profile-card.svg
+│   │       ├── nerdlyy-icon-prompt.svg
+│   │       ├── nerdlyy-icon-protractor.svg
+│   │       ├── nerdlyy-icon-queue.svg
+│   │       ├── nerdlyy-icon-quiz-checklist.svg
+│   │       ├── nerdlyy-icon-reading-progress.svg
+│   │       ├── nerdlyy-icon-record-stop.svg
+│   │       ├── nerdlyy-icon-record.svg
+│   │       ├── nerdlyy-icon-refresh.svg
+│   │       ├── nerdlyy-icon-repeat.svg
+│   │       ├── nerdlyy-icon-replay.svg
+│   │       ├── nerdlyy-icon-rewind.svg
+│   │       ├── nerdlyy-icon-robot.svg
+│   │       ├── nerdlyy-icon-rotate-image.svg
+│   │       ├── nerdlyy-icon-router.svg
+│   │       ├── nerdlyy-icon-route.svg
+│   │       ├── nerdlyy-icon-scales.svg
+│   │       ├── nerdlyy-icon-server.svg
+│   │       ├── nerdlyy-icon-settings-gear.svg
+│   │       ├── nerdlyy-icon-shield-account.svg
+│   │       ├── nerdlyy-icon-shuffle.svg
+│   │       ├── nerdlyy-icon-sidebar-left.svg
+│   │       ├── nerdlyy-icon-sidebar-right.svg
+│   │       ├── nerdlyy-icon-sigma.svg
+│   │       ├── nerdlyy-icon-signal-bars.svg
+│   │       ├── nerdlyy-icon-signature.svg
+│   │       ├── nerdlyy-icon-skip-next.svg
+│   │       ├── nerdlyy-icon-skip-previous.svg
+│   │       ├── nerdlyy-icon-sliders-horizontal.svg
+│   │       ├── nerdlyy-icon-sliders-vertical.svg
+│   │       ├── nerdlyy-icon-smartphone.svg
+│   │       ├── nerdlyy-icon-software-stack.svg
+│   │       ├── nerdlyy-icon-sparkle-single.svg
+│   │       ├── nerdlyy-icon-sparkles.svg
+│   │       ├── nerdlyy-icon-speaker.svg
+│   │       ├── nerdlyy-icon-spinner.svg
+│   │       ├── nerdlyy-icon-square-shape.svg
+│   │       ├── nerdlyy-icon-star-favorite.svg
+│   │       ├── nerdlyy-icon-status-badge.svg
+│   │       ├── nerdlyy-icon-status-dot.svg
+│   │       ├── nerdlyy-icon-stop-circle.svg
+│   │       ├── nerdlyy-icon-student-cap.svg
+│   │       ├── nerdlyy-icon-subtitles.svg
+│   │       ├── nerdlyy-icon-suggest-lightbulb.svg
+│   │       ├── nerdlyy-icon-sync.svg
+│   │       ├── nerdlyy-icon-tablet.svg
+│   │       ├── nerdlyy-icon-table-view.svg
+│   │       ├── nerdlyy-icon-target-goal.svg
+│   │       ├── nerdlyy-icon-teacher-board.svg
+│   │       ├── nerdlyy-icon-telescope.svg
+│   │       ├── nerdlyy-icon-temperature.svg
+│   │       ├── nerdlyy-icon-terminal.svg
+│   │       ├── nerdlyy-icon-test-tube.svg
+│   │       ├── nerdlyy-icon-text-size.svg
+│   │       ├── nerdlyy-icon-text-to-speech.svg
+│   │       ├── nerdlyy-icon-theme-dark.svg
+│   │       ├── nerdlyy-icon-theme-light.svg
+│   │       ├── nerdlyy-icon-toggle-off.svg
+│   │       ├── nerdlyy-icon-toggle-on.svg
+│   │       ├── nerdlyy-icon-token-counter.svg
+│   │       ├── nerdlyy-icon-translate.svg
+│   │       ├── nerdlyy-icon-triangle-shape.svg
+│   │       ├── nerdlyy-icon-trophy.svg
+│   │       ├── nerdlyy-icon-universal-access.svg
+│   │       ├── nerdlyy-icon-unlock.svg
+│   │       ├── nerdlyy-icon-user-check.svg
+│   │       ├── nerdlyy-icon-user-edit.svg
+│   │       ├── nerdlyy-icon-user-group.svg
+│   │       ├── nerdlyy-icon-user-plus.svg
+│   │       ├── nerdlyy-icon-user.svg
+│   │       ├── nerdlyy-icon-vector-store.svg
+│   │       ├── nerdlyy-icon-video-off.svg
+│   │       ├── nerdlyy-icon-video.svg
+│   │       ├── nerdlyy-icon-voice-wave.svg
+│   │       ├── nerdlyy-icon-volume-high.svg
+│   │       ├── nerdlyy-icon-volume-low.svg
+│   │       ├── nerdlyy-icon-volume-medium.svg
+│   │       ├── nerdlyy-icon-volume-mute.svg
+│   │       ├── nerdlyy-icon-webhook.svg
+│   │       ├── nerdlyy-icon-wifi-off.svg
+│   │       ├── nerdlyy-icon-wifi.svg
+│   │       ├── nerdlyy-icon-zoom-in.svg
+│   │       ├── nerdlyy-icon-zoom-out.svg
+│   │       └── nerdlyy-icon-zoom-tool.svg
+│   ├── illustrations
+│   │   ├── ai-assistant
+│   │   │   ├── nerdlyy-illustration-assistant-chat.svg
+│   │   │   ├── nerdlyy-illustration-assistant-code-review.svg
+│   │   │   ├── nerdlyy-illustration-assistant-equation.svg
+│   │   │   ├── nerdlyy-illustration-assistant-explaining.svg
+│   │   │   ├── nerdlyy-illustration-assistant-generating.svg
+│   │   │   ├── nerdlyy-illustration-assistant-hint.svg
+│   │   │   ├── nerdlyy-illustration-assistant-quiz-me.svg
+│   │   │   ├── nerdlyy-illustration-assistant-step-by-step.svg
+│   │   │   ├── nerdlyy-illustration-assistant-suggestion.svg
+│   │   │   ├── nerdlyy-illustration-assistant-summarise.svg
+│   │   │   ├── nerdlyy-illustration-assistant-translate.svg
+│   │   │   └── nerdlyy-illustration-assistant-voice.svg
+│   │   ├── concepts
+│   │   │   ├── nerdlyy-illustration-concept-balance.svg
+│   │   │   ├── nerdlyy-illustration-concept-causation.svg
+│   │   │   ├── nerdlyy-illustration-concept-collaboration.svg
+│   │   │   ├── nerdlyy-illustration-concept-comparison.svg
+│   │   │   ├── nerdlyy-illustration-concept-cycle.svg
+│   │   │   ├── nerdlyy-illustration-concept-energy-flow.svg
+│   │   │   ├── nerdlyy-illustration-concept-growth.svg
+│   │   │   ├── nerdlyy-illustration-concept-hierarchy.svg
+│   │   │   ├── nerdlyy-illustration-concept-innovation.svg
+│   │   │   ├── nerdlyy-illustration-concept-network.svg
+│   │   │   ├── nerdlyy-illustration-concept-parts-whole.svg
+│   │   │   └── nerdlyy-illustration-concept-pattern.svg
+│   │   ├── empty-states
+│   │   │   ├── nerdlyy-illustration-empty-analytics.svg
+│   │   │   ├── nerdlyy-illustration-empty-assignments.svg
+│   │   │   ├── nerdlyy-illustration-empty-course-list.svg
+│   │   │   ├── nerdlyy-illustration-empty-glossary.svg
+│   │   │   ├── nerdlyy-illustration-empty-inbox.svg
+│   │   │   ├── nerdlyy-illustration-empty-library.svg
+│   │   │   ├── nerdlyy-illustration-empty-messages.svg
+│   │   │   ├── nerdlyy-illustration-empty-saved-items.svg
+│   │   │   ├── nerdlyy-illustration-empty-schedule.svg
+│   │   │   ├── nerdlyy-illustration-no-notifications.svg
+│   │   │   ├── nerdlyy-illustration-no-projects-yet.svg
+│   │   │   └── nerdlyy-illustration-no-search-results.svg
+│   │   ├── landing
+│   │   │   ├── nerdlyy-illustration-blog-hero.svg
+│   │   │   ├── nerdlyy-illustration-cta-enterprise.svg
+│   │   │   ├── nerdlyy-illustration-cta-signup.svg
+│   │   │   ├── nerdlyy-illustration-cta-teacher.svg
+│   │   │   ├── nerdlyy-illustration-feature-3d.svg
+│   │   │   ├── nerdlyy-illustration-feature-accessibility.svg
+│   │   │   ├── nerdlyy-illustration-feature-analytics.svg
+│   │   │   ├── nerdlyy-illustration-feature-assessments.svg
+│   │   │   ├── nerdlyy-illustration-feature-assistant.svg
+│   │   │   ├── nerdlyy-illustration-feature-collaboration.svg
+│   │   │   ├── nerdlyy-illustration-feature-lab.svg
+│   │   │   ├── nerdlyy-illustration-feature-live-class.svg
+│   │   │   ├── nerdlyy-illustration-footer-illustration.svg
+│   │   │   ├── nerdlyy-illustration-hero-main.svg
+│   │   │   ├── nerdlyy-illustration-hero-secondary.svg
+│   │   │   └── nerdlyy-illustration-pricing-hero.svg
+│   │   ├── learning
+│   │   │   ├── nerdlyy-illustration-assignment-brief.svg
+│   │   │   ├── nerdlyy-illustration-concept-map.svg
+│   │   │   ├── nerdlyy-illustration-diagram-explain.svg
+│   │   │   ├── nerdlyy-illustration-flashcard-review.svg
+│   │   │   ├── nerdlyy-illustration-group-project.svg
+│   │   │   ├── nerdlyy-illustration-lab-experiment.svg
+│   │   │   ├── nerdlyy-illustration-lesson-complete.svg
+│   │   │   ├── nerdlyy-illustration-lesson-step.svg
+│   │   │   ├── nerdlyy-illustration-peer-review.svg
+│   │   │   ├── nerdlyy-illustration-practice-lab-report.svg
+│   │   │   ├── nerdlyy-illustration-practice-question.svg
+│   │   │   ├── nerdlyy-illustration-quiz-session.svg
+│   │   │   ├── nerdlyy-illustration-study-streak.svg
+│   │   │   └── nerdlyy-illustration-worked-example.svg
+│   │   ├── loading
+│   │   │   ├── nerdlyy-illustration-loading-ai-response.svg
+│   │   │   ├── nerdlyy-illustration-loading-assets.svg
+│   │   │   ├── nerdlyy-illustration-loading-content.svg
+│   │   │   ├── nerdlyy-illustration-loading-profile.svg
+│   │   │   ├── nerdlyy-illustration-loading-progress.svg
+│   │   │   ├── nerdlyy-illustration-loading-quiz.svg
+│   │   │   ├── nerdlyy-illustration-loading-report.svg
+│   │   │   ├── nerdlyy-illustration-loading-session.svg
+│   │   │   ├── nerdlyy-illustration-loading-sync.svg
+│   │   │   └── nerdlyy-illustration-loading-upload.svg
+│   │   ├── onboarding
+│   │   │   ├── nerdlyy-illustration-step-accessibility.svg
+│   │   │   ├── nerdlyy-illustration-step-ai-assistant.svg
+│   │   │   ├── nerdlyy-illustration-step-classroom.svg
+│   │   │   ├── nerdlyy-illustration-step-course.svg
+│   │   │   ├── nerdlyy-illustration-step-goal.svg
+│   │   │   ├── nerdlyy-illustration-step-notifications.svg
+│   │   │   ├── nerdlyy-illustration-step-profile.svg
+│   │   │   ├── nerdlyy-illustration-step-ready.svg
+│   │   │   ├── nerdlyy-illustration-step-security.svg
+│   │   │   ├── nerdlyy-illustration-step-teacher.svg
+│   │   │   ├── nerdlyy-illustration-step-tour.svg
+│   │   │   └── nerdlyy-illustration-step-welcome.svg
+│   │   └── states
+│   │       ├── nerdlyy-illustration-conflict-detected.svg
+│   │       ├── nerdlyy-illustration-data-restored.svg
+│   │       ├── nerdlyy-illustration-error-state.svg
+│   │       ├── nerdlyy-illustration-maintenance-mode.svg
+│   │       ├── nerdlyy-illustration-offline-state.svg
+│   │       ├── nerdlyy-illustration-payment-due.svg
+│   │       ├── nerdlyy-illustration-permission-needed.svg
+│   │       ├── nerdlyy-illustration-quota-reached.svg
+│   │       ├── nerdlyy-illustration-session-expired.svg
+│   │       ├── nerdlyy-illustration-success-state.svg
+│   │       ├── nerdlyy-illustration-verification-pending.svg
+│   │       └── nerdlyy-illustration-warning-state.svg
+│   ├── models3d
+│   │   ├── glb
+│   │   │   ├── nerdlyy-3d-abacus.glb
+│   │   │   ├── nerdlyy-3d-atom-model.glb
+│   │   │   ├── nerdlyy-3d-balance-scale.glb
+│   │   │   ├── nerdlyy-3d-bar-magnet.glb
+│   │   │   ├── nerdlyy-3d-beaker.glb
+│   │   │   ├── nerdlyy-3d-blob-column.glb
+│   │   │   ├── nerdlyy-3d-bookshelf-block.glb
+│   │   │   ├── nerdlyy-3d-button-block.glb
+│   │   │   ├── nerdlyy-3d-capsule.glb
+│   │   │   ├── nerdlyy-3d-chair-block.glb
+│   │   │   ├── nerdlyy-3d-checkmark-badge.glb
+│   │   │   ├── nerdlyy-3d-cluster-of-spheres.glb
+│   │   │   ├── nerdlyy-3d-compass.glb
+│   │   │   ├── nerdlyy-3d-cone.glb
+│   │   │   ├── nerdlyy-3d-conical-flask.glb
+│   │   │   ├── nerdlyy-3d-cube.glb
+│   │   │   ├── nerdlyy-3d-cursor-arrow-block.glb
+│   │   │   ├── nerdlyy-3d-cylinder.glb
+│   │   │   ├── nerdlyy-3d-desk-plane-tile.glb
+│   │   │   ├── nerdlyy-3d-dna-double-helix.glb
+│   │   │   ├── nerdlyy-3d-dodecahedron.glb
+│   │   │   ├── nerdlyy-3d-eraser.glb
+│   │   │   ├── nerdlyy-3d-faceted-crystal-shard.glb
+│   │   │   ├── nerdlyy-3d-floor-tile.glb
+│   │   │   ├── nerdlyy-3d-frustum-pyramid.glb
+│   │   │   ├── nerdlyy-3d-gear.glb
+│   │   │   ├── nerdlyy-3d-gradient-orb.glb
+│   │   │   ├── nerdlyy-3d-graduated-cylinder.glb
+│   │   │   ├── nerdlyy-3d-gyroscope.glb
+│   │   │   ├── nerdlyy-3d-heat-source-lamp.glb
+│   │   │   ├── nerdlyy-3d-hemisphere.glb
+│   │   │   ├── nerdlyy-3d-hexagonal-prism.glb
+│   │   │   ├── nerdlyy-3d-icosahedron.glb
+│   │   │   ├── nerdlyy-3d-knot-sculpture.glb
+│   │   │   ├── nerdlyy-3d-lamp-shade.glb
+│   │   │   ├── nerdlyy-3d-lens.glb
+│   │   │   ├── nerdlyy-3d-magnet-field-lines-model.glb
+│   │   │   ├── nerdlyy-3d-magnet-horseshoe.glb
+│   │   │   ├── nerdlyy-3d-magnetised-iron-filings.glb
+│   │   │   ├── nerdlyy-3d-microscope-slide.glb
+│   │   │   ├── nerdlyy-3d-mirror.glb
+│   │   │   ├── nerdlyy-3d-molecule-ball-and-stick.glb
+│   │   │   ├── nerdlyy-3d-notification-bell.glb
+│   │   │   ├── nerdlyy-3d-octahedron.glb
+│   │   │   ├── nerdlyy-3d-pencil.glb
+│   │   │   ├── nerdlyy-3d-pendulum.glb
+│   │   │   ├── nerdlyy-3d-plant-pot-with-leaf.glb
+│   │   │   ├── nerdlyy-3d-prism.glb
+│   │   │   ├── nerdlyy-3d-progress-bar-channel.glb
+│   │   │   ├── nerdlyy-3d-protractor.glb
+│   │   │   ├── nerdlyy-3d-pulley-wheel.glb
+│   │   │   ├── nerdlyy-3d-pyramid.glb
+│   │   │   ├── nerdlyy-3d-ribbon-spiral.glb
+│   │   │   ├── nerdlyy-3d-rounded-card-slab.glb
+│   │   │   ├── nerdlyy-3d-rounded-cube.glb
+│   │   │   ├── nerdlyy-3d-ruler.glb
+│   │   │   ├── nerdlyy-3d-set-square.glb
+│   │   │   ├── nerdlyy-3d-slider-knob.glb
+│   │   │   ├── nerdlyy-3d-solar-system-orbit-model.glb
+│   │   │   ├── nerdlyy-3d-sphere.glb
+│   │   │   ├── nerdlyy-3d-spiral-staircase-form.glb
+│   │   │   ├── nerdlyy-3d-spiral-tower.glb
+│   │   │   ├── nerdlyy-3d-spring.glb
+│   │   │   ├── nerdlyy-3d-stacked-rings.glb
+│   │   │   ├── nerdlyy-3d-tab-bar-block.glb
+│   │   │   ├── nerdlyy-3d-table-block.glb
+│   │   │   ├── nerdlyy-3d-toggle-switch-body.glb
+│   │   │   ├── nerdlyy-3d-torus.glb
+│   │   │   ├── nerdlyy-3d-torus-knot.glb
+│   │   │   ├── nerdlyy-3d-triangular-prism.glb
+│   │   │   ├── nerdlyy-3d-truncated-cone.glb
+│   │   │   ├── nerdlyy-3d-twisted-prism.glb
+│   │   │   ├── nerdlyy-3d-wall-panel.glb
+│   │   │   ├── nerdlyy-3d-wave-surface.glb
+│   │   │   └── nerdlyy-3d-window-frame.glb
+│   │   └── source
+│   │       └── README.md
+│   ├── motion
+│   │   └── presets
+│   │       ├── nerdlyy-motion-button-arrow-nudge.json
+│   │       ├── nerdlyy-motion-button-bounce-click.json
+│   │       ├── nerdlyy-motion-button-check-confirm.json
+│   │       ├── nerdlyy-motion-button-checkmark-draw.json
+│   │       ├── nerdlyy-motion-button-glow-pulse.json
+│   │       ├── nerdlyy-motion-button-ink-bloom.json
+│   │       ├── nerdlyy-motion-button-morph-to-send.json
+│   │       ├── nerdlyy-motion-button-pill-morph.json
+│   │       ├── nerdlyy-motion-button-press-squash.json
+│   │       ├── nerdlyy-motion-button-ripple-expand.json
+│   │       ├── nerdlyy-motion-button-shake-error.json
+│   │       ├── nerdlyy-motion-button-slide-fill.json
+│   │       ├── nerdlyy-motion-button-spinner-swap.json
+│   │       ├── nerdlyy-motion-button-swipe-confirm.json
+│   │       ├── nerdlyy-motion-drag-drop-settle.json
+│   │       ├── nerdlyy-motion-drag-ghost-fade.json
+│   │       ├── nerdlyy-motion-drag-lift-pickup.json
+│   │       ├── nerdlyy-motion-drag-magnet-jitter.json
+│   │       ├── nerdlyy-motion-drag-outline-trace.json
+│   │       ├── nerdlyy-motion-drag-slot-highlight.json
+│   │       ├── nerdlyy-motion-drag-snap-back.json
+│   │       ├── nerdlyy-motion-drag-tilt-follow.json
+│   │       ├── nerdlyy-motion-dropdown-bounce-drop.json
+│   │       ├── nerdlyy-motion-dropdown-fade-slide-down.json
+│   │       ├── nerdlyy-motion-dropdown-flip-up.json
+│   │       ├── nerdlyy-motion-dropdown-reveal-clip.json
+│   │       ├── nerdlyy-motion-dropdown-roll-unfold.json
+│   │       ├── nerdlyy-motion-dropdown-scale-origin-top.json
+│   │       ├── nerdlyy-motion-dropdown-slide-left.json
+│   │       ├── nerdlyy-motion-dropdown-slide-right.json
+│   │       ├── nerdlyy-motion-dropdown-stagger-list.json
+│   │       ├── nerdlyy-motion-dropdown-wipe-radial.json
+│   │       ├── nerdlyy-motion-focus-caret-blink.json
+│   │       ├── nerdlyy-motion-focus-check-tick.json
+│   │       ├── nerdlyy-motion-focus-halo-sweep.json
+│   │       ├── nerdlyy-motion-focus-marker-highlight.json
+│   │       ├── nerdlyy-motion-focus-outline-trace.json
+│   │       ├── nerdlyy-motion-focus-radio-dot.json
+│   │       ├── nerdlyy-motion-focus-ring-expand.json
+│   │       ├── nerdlyy-motion-focus-scale-lift.json
+│   │       ├── nerdlyy-motion-focus-scan-sweep.json
+│   │       ├── nerdlyy-motion-focus-selection-expand.json
+│   │       ├── nerdlyy-motion-focus-selection-highlight.json
+│   │       ├── nerdlyy-motion-focus-tab-underline.json
+│   │       ├── nerdlyy-motion-focus-toggle-knob.json
+│   │       ├── nerdlyy-motion-focus-underline-grow.json
+│   │       ├── nerdlyy-motion-hover-border-sweep.json
+│   │       ├── nerdlyy-motion-hover-icon-slide.json
+│   │       ├── nerdlyy-motion-hover-icon-spin.json
+│   │       ├── nerdlyy-motion-hover-lift-shadow.json
+│   │       ├── nerdlyy-motion-hover-nudge-bounce.json
+│   │       ├── nerdlyy-motion-hover-orange-edge.json
+│   │       ├── nerdlyy-motion-hover-ring-glow.json
+│   │       ├── nerdlyy-motion-hover-saturation-lift.json
+│   │       ├── nerdlyy-motion-hover-scale-pop.json
+│   │       ├── nerdlyy-motion-hover-skew-stretch.json
+│   │       ├── nerdlyy-motion-hover-tilt-card.json
+│   │       ├── nerdlyy-motion-hover-tint-shift.json
+│   │       ├── nerdlyy-motion-hover-underline-draw.json
+│   │       ├── nerdlyy-motion-hover-zoom-preview.json
+│   │       ├── nerdlyy-motion-loading-arc-dash-spin.json
+│   │       ├── nerdlyy-motion-loading-bar-grow.json
+│   │       ├── nerdlyy-motion-loading-bar-sweep.json
+│   │       ├── nerdlyy-motion-loading-equalizer-bars.json
+│   │       ├── nerdlyy-motion-loading-fade-swap.json
+│   │       ├── nerdlyy-motion-loading-hourglass-flip.json
+│   │       ├── nerdlyy-motion-loading-orbit-dots.json
+│   │       ├── nerdlyy-motion-loading-pulse-fade.json
+│   │       ├── nerdlyy-motion-loading-ring-draw.json
+│   │       ├── nerdlyy-motion-loading-shimmer-sweep.json
+│   │       ├── nerdlyy-motion-loading-spinner-rotate.json
+│   │       ├── nerdlyy-motion-loading-three-dot-bounce.json
+│   │       ├── nerdlyy-motion-modal-backdrop-focus.json
+│   │       ├── nerdlyy-motion-modal-bottom-sheet.json
+│   │       ├── nerdlyy-motion-modal-fade-collapse.json
+│   │       ├── nerdlyy-motion-modal-iris-open.json
+│   │       ├── nerdlyy-motion-modal-lift-hesitate.json
+│   │       ├── nerdlyy-motion-modal-pop.json
+│   │       ├── nerdlyy-motion-modal-rise-fade.json
+│   │       ├── nerdlyy-motion-modal-settle-shadow.json
+│   │       ├── nerdlyy-motion-modal-side-drawer.json
+│   │       ├── nerdlyy-motion-modal-soft-scale.json
+│   │       ├── nerdlyy-motion-modal-spring-pop.json
+│   │       ├── nerdlyy-motion-modal-unfold.json
+│   │       ├── nerdlyy-motion-page-blur-swap.json
+│   │       ├── nerdlyy-motion-page-clip-wipe.json
+│   │       ├── nerdlyy-motion-page-curtain-sweep.json
+│   │       ├── nerdlyy-motion-page-depth-push.json
+│   │       ├── nerdlyy-motion-page-fade-down.json
+│   │       ├── nerdlyy-motion-page-fade-through.json
+│   │       ├── nerdlyy-motion-page-fade-up.json
+│   │       ├── nerdlyy-motion-page-rise-scale.json
+│   │       ├── nerdlyy-motion-page-rotate-in.json
+│   │       ├── nerdlyy-motion-page-skew-slide.json
+│   │       ├── nerdlyy-motion-page-slide-left.json
+│   │       ├── nerdlyy-motion-page-slide-right.json
+│   │       ├── nerdlyy-motion-page-zoom-in.json
+│   │       ├── nerdlyy-motion-page-zoom-out.json
+│   │       ├── nerdlyy-motion-progress-bar-fill.json
+│   │       ├── nerdlyy-motion-progress-bar-glow.json
+│   │       ├── nerdlyy-motion-progress-counter-roll.json
+│   │       ├── nerdlyy-motion-progress-dot-trail.json
+│   │       ├── nerdlyy-motion-progress-gradient-pan.json
+│   │       ├── nerdlyy-motion-progress-indeterminate.json
+│   │       ├── nerdlyy-motion-progress-ring-dash.json
+│   │       ├── nerdlyy-motion-progress-ring-pulse.json
+│   │       ├── nerdlyy-motion-progress-segment-fill.json
+│   │       ├── nerdlyy-motion-progress-stepped-fill.json
+│   │       ├── nerdlyy-motion-reveal-blur-clear.json
+│   │       ├── nerdlyy-motion-reveal-cascade-rise.json
+│   │       ├── nerdlyy-motion-reveal-clip-wipe.json
+│   │       ├── nerdlyy-motion-reveal-fade-up.json
+│   │       ├── nerdlyy-motion-reveal-flip-up.json
+│   │       ├── nerdlyy-motion-reveal-letter-spread.json
+│   │       ├── nerdlyy-motion-reveal-line-draw.json
+│   │       ├── nerdlyy-motion-reveal-mask-wipe.json
+│   │       ├── nerdlyy-motion-reveal-parallax-drift.json
+│   │       ├── nerdlyy-motion-reveal-skew-in.json
+│   │       ├── nerdlyy-motion-reveal-slide-left.json
+│   │       ├── nerdlyy-motion-reveal-zoom-scale.json
+│   │       ├── nerdlyy-motion-skeleton-breathe.json
+│   │       ├── nerdlyy-motion-skeleton-fade-in-place.json
+│   │       ├── nerdlyy-motion-skeleton-line-trace.json
+│   │       ├── nerdlyy-motion-skeleton-pulse.json
+│   │       ├── nerdlyy-motion-skeleton-settle.json
+│   │       ├── nerdlyy-motion-skeleton-shimmer-sweep.json
+│   │       ├── nerdlyy-motion-skeleton-slide-highlight.json
+│   │       ├── nerdlyy-motion-skeleton-stacked-reveal.json
+│   │       ├── nerdlyy-motion-skeleton-wave-gradient.json
+│   │       ├── nerdlyy-motion-skeleton-wipe-mask.json
+│   │       ├── nerdlyy-motion-toast-depth-push.json
+│   │       ├── nerdlyy-motion-toast-expand-vertical.json
+│   │       ├── nerdlyy-motion-toast-fade-slide-stack.json
+│   │       ├── nerdlyy-motion-toast-flip-in.json
+│   │       ├── nerdlyy-motion-toast-highlight-flash.json
+│   │       ├── nerdlyy-motion-toast-icon-swipe.json
+│   │       ├── nerdlyy-motion-toast-pop-bounce.json
+│   │       ├── nerdlyy-motion-toast-pulse-ring.json
+│   │       ├── nerdlyy-motion-toast-shake-attention.json
+│   │       ├── nerdlyy-motion-toast-slide-right.json
+│   │       ├── nerdlyy-motion-toast-slide-top.json
+│   │       ├── nerdlyy-motion-toast-slide-up-bottom.json
+│   │       ├── nerdlyy-motion-tooltip-arrow-drop.json
+│   │       ├── nerdlyy-motion-tooltip-clip-reveal.json
+│   │       ├── nerdlyy-motion-tooltip-fade-float-up.json
+│   │       ├── nerdlyy-motion-tooltip-invert-pop.json
+│   │       ├── nerdlyy-motion-tooltip-scale-fade.json
+│   │       ├── nerdlyy-motion-tooltip-spring-overshoot.json
+│   │       ├── nerdlyy-motion-tooltip-type-reveal.json
+│   │       └── nerdlyy-motion-tooltip-underline-glow.json
+│   ├── previews
+│   │   ├── contact-sheets
+│   │   │   ├── animations-smil.png
+│   │   │   ├── backgrounds.png
+│   │   │   ├── educational.png
+│   │   │   ├── icons.png
+│   │   │   ├── illustrations.png
+│   │   │   └── vfx.png
+│   │   └── gallery
+│   │       ├── vendor
+│   │       ├── gallery.css
+│   │       ├── gallery.html
+│   │       ├── gallery.js
+│   │       ├── _qa-detail.png
+│   │       └── _qa-grid.png
+│   ├── source
+│   │   ├── generators
+│   │   │   ├── brand.py
+│   │   │   ├── edu_families_a.py
+│   │   │   ├── edu_families_b.py
+│   │   │   ├── edu_families_c.py
+│   │   │   ├── edu_families_d.py
+│   │   │   ├── edu_families_e.py
+│   │   │   ├── edu_primitives.py
+│   │   │   ├── gen_animations.py
+│   │   │   ├── gen_audio.py
+│   │   │   ├── gen_backgrounds.py
+│   │   │   ├── gen_educational.py
+│   │   │   ├── gen_icons.py
+│   │   │   ├── gen_illustrations.py
+│   │   │   ├── gen_models3d.py
+│   │   │   ├── gen_motion_presets.py
+│   │   │   ├── gen_vfx.py
+│   │   │   ├── icons_data_1.py
+│   │   │   ├── icons_data_2.py
+│   │   │   ├── icons_data_3.py
+│   │   │   ├── icons_data_4.py
+│   │   │   └── illustration_parts.py
+│   │   ├── _meta
+│   │   │   ├── animations.json
+│   │   │   ├── audio.json
+│   │   │   ├── backgrounds.json
+│   │   │   ├── educational.json
+│   │   │   ├── icons.json
+│   │   │   ├── illustrations.json
+│   │   │   ├── models3d.json
+│   │   │   ├── motion.json
+│   │   │   └── vfx.json
+│   │   ├── tools
+│   │   │   ├── build_contact_sheets.py
+│   │   │   ├── build_manifest.py
+│   │   │   └── validate_library.py
+│   │   └── ASSET_SPEC.md
+│   ├── vfx
+│   │   ├── celebration
+│   │   │   ├── nerdlyy-vfx-celebrate-balloons.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-confetti-cannon.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-confetti-rain.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-firework-bloom.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-medal-burst.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-party-poppers.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-ribbon-swoosh.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-star-burst.svg
+│   │   │   ├── nerdlyy-vfx-celebrate-streamers.svg
+│   │   │   └── nerdlyy-vfx-celebrate-trophy-sparkle.svg
+│   │   ├── emphasis
+│   │   │   ├── nerdlyy-vfx-emphasis-attention-arrow.svg
+│   │   │   ├── nerdlyy-vfx-emphasis-glow-halo.svg
+│   │   │   ├── nerdlyy-vfx-emphasis-pointer-click.svg
+│   │   │   ├── nerdlyy-vfx-emphasis-pulse-double.svg
+│   │   │   ├── nerdlyy-vfx-emphasis-pulse-ring.svg
+│   │   │   ├── nerdlyy-vfx-emphasis-redraw-circle.svg
+│   │   │   ├── nerdlyy-vfx-emphasis-shake-lines.svg
+│   │   │   └── nerdlyy-vfx-emphasis-throb-dots.svg
+│   │   ├── focus
+│   │   │   ├── nerdlyy-vfx-focus-corner-brackets.svg
+│   │   │   ├── nerdlyy-vfx-focus-crosshair.svg
+│   │   │   ├── nerdlyy-vfx-focus-dim-frame.svg
+│   │   │   ├── nerdlyy-vfx-focus-highlight-box.svg
+│   │   │   ├── nerdlyy-vfx-focus-pulse-rings.svg
+│   │   │   ├── nerdlyy-vfx-focus-radar-sector.svg
+│   │   │   ├── nerdlyy-vfx-focus-ring-double.svg
+│   │   │   └── nerdlyy-vfx-focus-spotlight-vignette.svg
+│   │   ├── highlight
+│   │   │   ├── nerdlyy-vfx-highlight-arrow-swoosh.svg
+│   │   │   ├── nerdlyy-vfx-highlight-box-sketch.svg
+│   │   │   ├── nerdlyy-vfx-highlight-bracket-underline.svg
+│   │   │   ├── nerdlyy-vfx-highlight-circle-scribble.svg
+│   │   │   ├── nerdlyy-vfx-highlight-double-underline.svg
+│   │   │   ├── nerdlyy-vfx-highlight-edge-glow.svg
+│   │   │   ├── nerdlyy-vfx-highlight-star-emphasis.svg
+│   │   │   ├── nerdlyy-vfx-highlight-swipe-straight.svg
+│   │   │   ├── nerdlyy-vfx-highlight-underline-sweep.svg
+│   │   │   └── nerdlyy-vfx-highlight-wave-underline.svg
+│   │   ├── particles
+│   │   │   ├── nerdlyy-vfx-particles-bubble-rise.svg
+│   │   │   ├── nerdlyy-vfx-particles-burst-radial-16.svg
+│   │   │   ├── nerdlyy-vfx-particles-burst-radial-8.svg
+│   │   │   ├── nerdlyy-vfx-particles-comet-tail.svg
+│   │   │   ├── nerdlyy-vfx-particles-confetti-burst.svg
+│   │   │   ├── nerdlyy-vfx-particles-dust-scatter.svg
+│   │   │   ├── nerdlyy-vfx-particles-ember-drift.svg
+│   │   │   ├── nerdlyy-vfx-particles-grid-dissolve.svg
+│   │   │   ├── nerdlyy-vfx-particles-pollen-drift.svg
+│   │   │   ├── nerdlyy-vfx-particles-ring-particles.svg
+│   │   │   ├── nerdlyy-vfx-particles-snow-drift.svg
+│   │   │   ├── nerdlyy-vfx-particles-spiral-dots.svg
+│   │   │   ├── nerdlyy-vfx-particles-splash-droplets.svg
+│   │   │   └── nerdlyy-vfx-particles-starfield.svg
+│   │   ├── paths
+│   │   │   ├── nerdlyy-vfx-path-arc-jump.svg
+│   │   │   ├── nerdlyy-vfx-path-bezier-nodes.svg
+│   │   │   ├── nerdlyy-vfx-path-breadcrumbs.svg
+│   │   │   ├── nerdlyy-vfx-path-curve-c.svg
+│   │   │   ├── nerdlyy-vfx-path-curve-s.svg
+│   │   │   ├── nerdlyy-vfx-path-loop.svg
+│   │   │   ├── nerdlyy-vfx-path-orbit-ellipse.svg
+│   │   │   ├── nerdlyy-vfx-path-racing-line.svg
+│   │   │   ├── nerdlyy-vfx-path-return-loop.svg
+│   │   │   ├── nerdlyy-vfx-path-spiral.svg
+│   │   │   ├── nerdlyy-vfx-path-wave.svg
+│   │   │   └── nerdlyy-vfx-path-zigzag.svg
+│   │   ├── progress
+│   │   │   ├── nerdlyy-vfx-progress-bar-shine.svg
+│   │   │   ├── nerdlyy-vfx-progress-buffering-bars.svg
+│   │   │   ├── nerdlyy-vfx-progress-gauge-semi.svg
+│   │   │   ├── nerdlyy-vfx-progress-milestone-ring.svg
+│   │   │   ├── nerdlyy-vfx-progress-ring-25.svg
+│   │   │   ├── nerdlyy-vfx-progress-ring-75.svg
+│   │   │   ├── nerdlyy-vfx-progress-ring-full-glow.svg
+│   │   │   ├── nerdlyy-vfx-progress-ring-indeterminate.svg
+│   │   │   ├── nerdlyy-vfx-progress-segments-spinner.svg
+│   │   │   └── nerdlyy-vfx-progress-steps-4.svg
+│   │   ├── selection
+│   │   │   ├── nerdlyy-vfx-select-anchor-points.svg
+│   │   │   ├── nerdlyy-vfx-select-column.svg
+│   │   │   ├── nerdlyy-vfx-select-ellipse-marching.svg
+│   │   │   ├── nerdlyy-vfx-select-freehand-dash.svg
+│   │   │   ├── nerdlyy-vfx-select-group-brackets.svg
+│   │   │   ├── nerdlyy-vfx-select-lasso.svg
+│   │   │   ├── nerdlyy-vfx-select-marching-ants.svg
+│   │   │   ├── nerdlyy-vfx-select-node-handles.svg
+│   │   │   ├── nerdlyy-vfx-select-row.svg
+│   │   │   └── nerdlyy-vfx-select-text.svg
+│   │   ├── sparkles
+│   │   │   ├── nerdlyy-vfx-sparkle-corner-pair.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-cross-glint.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-diamond-duo.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-gradient-star.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-hero-burst.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-mini-scatter.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-nested.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-orbit.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-pair-diagonal.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-quintet.svg
+│   │   │   ├── nerdlyy-vfx-sparkle-single-large.svg
+│   │   │   └── nerdlyy-vfx-sparkle-trio-triangle.svg
+│   │   └── transitions
+│   │       ├── nerdlyy-vfx-transition-crossfade-blur.json
+│   │       ├── nerdlyy-vfx-transition-crossfade-blur.svg
+│   │       ├── nerdlyy-vfx-transition-curtain-vertical.json
+│   │       ├── nerdlyy-vfx-transition-curtain-vertical.svg
+│   │       ├── nerdlyy-vfx-transition-fade-veil.json
+│   │       ├── nerdlyy-vfx-transition-fade-veil.svg
+│   │       ├── nerdlyy-vfx-transition-iris-circle.json
+│   │       ├── nerdlyy-vfx-transition-iris-circle.svg
+│   │       ├── nerdlyy-vfx-transition-slide-panel.json
+│   │       ├── nerdlyy-vfx-transition-slide-panel.svg
+│   │       ├── nerdlyy-vfx-transition-wipe-left.json
+│   │       └── nerdlyy-vfx-transition-wipe-left.svg
+│   ├── ASSET_AUDIT_REPORT.md
+│   ├── ASSET_INTEGRATION_GUIDE.md
+│   ├── ASSET_LIBRARY.md
+│   ├── ASSET_LICENSES.md
+│   ├── ASSET_MANIFEST.json
+│   ├── ASSET_PIPELINE.md
+│   └── ASSET_TAXONOMY.md
+├── backups
+│   ├── room
+│   │   ├── pre-bake-2026-11-29
+│   │   │   ├── room-shape.blend
+│   │   │   ├── room-shape.glb
+│   │   │   └── room-shape-performance-report.json
+│   │   ├── pre-bake-2026-12-04
+│   │   │   ├── source-scenes
+│   │   │   └── room-v3-before-bake.glb
+│   │   ├── pre-cinematic-polish-2026-11-29
+│   │   │   ├── room-beast-before-cinematic.glb
+│   │   │   ├── room-before-cinematic.blend
+│   │   │   ├── room-before-cinematic.glb
+│   │   │   ├── room-cheap-before-cinematic.glb
+│   │   │   ├── room-cinematic-v1.blend
+│   │   │   ├── room-cinematic-v1.glb
+│   │   │   ├── room-high-before-cinematic.glb
+│   │   │   ├── room-low-before-cinematic.glb
+│   │   │   └── room-medium-before-cinematic.glb
+│   │   ├── pre-final-room-design-2026-11-29
+│   │   │   ├── room.blend
+│   │   │   ├── room.glb
+│   │   │   └── room-shape-performance-report.json
+│   │   ├── pre-logo-rgb-final-2026-11-29
+│   │   │   ├── room-beast-before-logo-rgb.glb
+│   │   │   ├── room-before-logo-rgb.blend
+│   │   │   ├── room-before-logo-rgb.glb
+│   │   │   ├── room-cheap-before-logo-rgb.glb
+│   │   │   ├── room-high-before-logo-rgb.glb
+│   │   │   ├── room-low-before-logo-rgb.glb
+│   │   │   └── room-medium-before-logo-rgb.glb
+│   │   ├── pre-production-refine-2026-11-29
+│   │   │   ├── room-overloaded.blend
+│   │   │   └── room-overloaded.glb
+│   │   ├── pre-shape-2026-11-29
+│   │   │   ├── room.blend
+│   │   │   ├── room.glb
+│   │   │   ├── room-theme-material-overrides.json
+│   │   │   └── room-theme-performance-report.json
+│   │   └── pre-theme-2026-11-29
+│   │       ├── qa_hero_decor.pre-theme-2026-11-29.png
+│   │       ├── room.pre-theme-2026-11-29.blend
+│   │       └── room.pre-theme-2026-11-29.glb
+│   └── teacher
+│       ├── runtime-before-motion-2026-11-29
+│       │   ├── meshopt-decoder.js
+│       │   ├── teacher.glb
+│       │   ├── teacher-room-efficient.glb
+│       │   └── teacher-room.glb
+│       ├── v2
+│       │   ├── teacher_v2-full-fidelity.glb
+│       │   ├── teacher_v2-source-deduped.glb
+│       │   └── teacher_v2-web-16bit-no-filter.glb
+│       ├── v2-runtime-before-integration-2026-11-29
+│       │   ├── teacher-room-143-clips.glb
+│       │   └── teacher-room-efficient-143-clips.glb
+│       └── teacher.pre-motion-2026-11-29.blend
+├── dev
+│   ├── classroom-blender-review
+│   │   ├── prechange
+│   │   │   ├── classroomPerformance.ts
+│   │   │   ├── ImmersiveRoom.tsx
+│   │   │   └── teacherAnimationController.ts
+│   │   ├── add_existing_hdr_environment.py
+│   │   ├── after-blender-rendered-ui.png
+│   │   ├── after-blender-ui.png
+│   │   ├── after-cam_board.png
+│   │   ├── after-cam_ceiling.png
+│   │   ├── after-cam_logo.png
+│   │   ├── after-cam_nova.png
+│   │   ├── after-cam_sidewall.png
+│   │   ├── after-cam_table.png
+│   │   ├── after-contact-sheet.jpg
+│   │   ├── after-room-wide.png
+│   │   ├── after-room-wide-preview.jpg
+│   │   ├── baseline-render.log
+│   │   ├── before-after-comparison.jpg
+│   │   ├── before-blender-ui.png
+│   │   ├── before-cam_board.png
+│   │   ├── before-cam_ceiling.png
+│   │   ├── before-cam_logo.png
+│   │   ├── before-cam_nova.png
+│   │   ├── before-cam_sidewall.png
+│   │   ├── before-cam_table.png
+│   │   ├── before-contact-sheet.jpg
+│   │   ├── before-contact-sheet.png
+│   │   ├── before-room-wide.png
+│   │   ├── blender-console.png
+│   │   ├── blender-verification.json
+│   │   ├── blender-verification.log
+│   │   ├── browser-run.log
+│   │   ├── enhance_room_working_copy.py
+│   │   ├── final-static-checks.log
+│   │   ├── full-room-before-after.jpg
+│   │   ├── hdr-blender.log
+│   │   ├── inspect_material_links.py
+│   │   ├── inspect_room.py
+│   │   ├── render_before_details.py
+│   │   ├── render_before_wide_matched.py
+│   │   ├── REPORT.md
+│   │   ├── spruit-sunrise-preview.jpg
+│   │   ├── teacher-animation-runtime.json
+│   │   ├── teacher-animation-runtime.png
+│   │   ├── teacher-animation-simulation.json
+│   │   ├── test_extra_model.html
+│   │   ├── verify_blender_copy.py
+│   │   ├── verify_model_viewer_browser.mjs
+│   │   └── verify_teacher_animation.mjs
+│   ├── classroom-color-review
+│   │   ├── prechange
+│   │   │   ├── classroomPerformance.ts
+│   │   │   ├── ImmersiveRoom.module.css
+│   │   │   ├── ImmersiveRoom.tsx
+│   │   │   └── ModelViewer.tsx
+│   │   ├── actual-web-room-final.json
+│   │   ├── actual-web-room-final.png
+│   │   ├── actual-web-room-test.log
+│   │   ├── actual-web-room-wide-final.json
+│   │   ├── actual-web-room-wide-final.png
+│   │   ├── actual-web-room-wide-test.log
+│   │   ├── baked-corrected-palette25-test.log
+│   │   ├── baked-corrected-palette-lights15.png
+│   │   ├── baked-corrected-palette-lights25.png
+│   │   ├── baked-corrected-palette-test.log
+│   │   ├── baked-palette-light-strength-comparison.jpg
+│   │   ├── baked-room-dark-theme.png
+│   │   ├── baked-room-five-tier-test.json
+│   │   ├── baked-room-five-tier-test.log
+│   │   ├── baked-room-glb-build.json
+│   │   ├── baked-room-light-theme.png
+│   │   ├── baked-tier-balanced.png
+│   │   ├── baked-tier-cinematic.png
+│   │   ├── baked-tier-efficient.png
+│   │   ├── baked-tier-high.png
+│   │   ├── baked-tier-minimal.png
+│   │   ├── balance-blender-lighting.log
+│   │   ├── balance_blender_lighting.py
+│   │   ├── base-balanced.png
+│   │   ├── base-cinematic.png
+│   │   ├── base-efficient.png
+│   │   ├── base-high.png
+│   │   ├── base-minimal.png
+│   │   ├── before-after-color-fix.jpg
+│   │   ├── blender-after-texture-final.png
+│   │   ├── blender-after-texture-hero-preview.png
+│   │   ├── blender-after-texture-plant-detail-preview.png
+│   │   ├── blender-baked-room-preview.png
+│   │   ├── blender-before-texture-hero.png
+│   │   ├── blender-before-texture-matched.png
+│   │   ├── blender-final-lit-room-preview.png
+│   │   ├── blender-floor-texture-detail.png
+│   │   ├── blender-geometry-integrity.json
+│   │   ├── blender-material-detail-contact.jpg
+│   │   ├── blender-material-inspection.log
+│   │   ├── blender-plant-macro-detail.png
+│   │   ├── blender-texture-floor-crop.png
+│   │   ├── blender-texture-pass-before-after.jpg
+│   │   ├── blender-texture-pass.log
+│   │   ├── BLENDER_TEXTURE_PASS_REPORT.md
+│   │   ├── blender-texture-plant-crop.png
+│   │   ├── blender-texture-wall-crop.png
+│   │   ├── blender-wall-texture-detail.png
+│   │   ├── build-baked-room-glb-final.log
+│   │   ├── build-baked-room-glb.log
+│   │   ├── build-baked-room-glb-packed.log
+│   │   ├── build_baked_room_glb.py
+│   │   ├── build_blender_texture_pass.py
+│   │   ├── capture_actual_room_route.mjs
+│   │   ├── capture_actual_room_wide.mjs
+│   │   ├── capture_baked_corrected_palette25.mjs
+│   │   ├── capture_baked_corrected_palette.mjs
+│   │   ├── capture_baked_room_tiers.mjs
+│   │   ├── capture_current_room.mjs
+│   │   ├── capture_environment_comparison.mjs
+│   │   ├── capture_final_five_tiers.mjs
+│   │   ├── capture_final_plant_matrix.mjs
+│   │   ├── capture_final_production_five_tiers.mjs
+│   │   ├── capture_final_quality_matrix.mjs
+│   │   ├── capture_jpeg_five_tiers.mjs
+│   │   ├── capture_light15_compare.mjs
+│   │   ├── capture_light_balance.mjs
+│   │   ├── capture_old_room_comparison.mjs
+│   │   ├── capture_palette_comparison.mjs
+│   │   ├── capture_plant_lighting.mjs
+│   │   ├── capture_production_glb_five_tiers.mjs
+│   │   ├── capture_renderer_comparison.mjs
+│   │   ├── capture_web40_compare.mjs
+│   │   ├── capture_web_ibl_calibration.mjs
+│   │   ├── capture_web_ibl_mid_calibration.mjs
+│   │   ├── capture_web_palette_compare.mjs
+│   │   ├── capture_web_tonemap_comparison.mjs
+│   │   ├── color-check-ambient.d.ts
+│   │   ├── create-hdri.log
+│   │   ├── create_neutral_studio_hdri.py
+│   │   ├── create-web-hdr-40.log
+│   │   ├── create-web-hdr.log
+│   │   ├── create-web-hdr-mid.log
+│   │   ├── create_web_hdr_variants.py
+│   │   ├── css-validation.log
+│   │   ├── current-materials-webibl-52.png
+│   │   ├── current-no-overlays.png
+│   │   ├── current-overlays.png
+│   │   ├── current-render-matrix.log
+│   │   ├── deeper-neutrals-webibl-52-exp090.png
+│   │   ├── deeper-neutrals-webibl-52.png
+│   │   ├── deeper-neutrals-webibl-56.png
+│   │   ├── direct-next-build.log
+│   │   ├── environment-comparison.json
+│   │   ├── environment-comparison.log
+│   │   ├── environment-contact-sheet.jpg
+│   │   ├── env-neutral-0-95.png
+│   │   ├── env-neutral-1-05.png
+│   │   ├── env-neutral-1-0-agx.png
+│   │   ├── env-neutral-1-0.png
+│   │   ├── env-sunrise-1-0.png
+│   │   ├── export-room-jpeg-test.log
+│   │   ├── export_room_jpeg_test.py
+│   │   ├── export-source-inspection.log
+│   │   ├── exposure-0-95-aces.png
+│   │   ├── exposure-1-0-aces.png
+│   │   ├── exposure-1-0-agx.png
+│   │   ├── exposure-1-0-neutral.png
+│   │   ├── final-balanced-dark.png
+│   │   ├── final-balanced-light.png
+│   │   ├── final-balanced-wide.png
+│   │   ├── final-browser-matrix.log
+│   │   ├── final-cinematic-light.png
+│   │   ├── final-css-validation.log
+│   │   ├── final-efficient-light.png
+│   │   ├── final-eslint.log
+│   │   ├── final-five-tier-contact.jpg
+│   │   ├── final-five-tier-validation.json
+│   │   ├── final-five-tier-validation.log
+│   │   ├── final-focused-typecheck.log
+│   │   ├── final-high-light.png
+│   │   ├── final-minimal-dark.png
+│   │   ├── final-minimal-light.png
+│   │   ├── final-production-five-tier-validation.log
+│   │   ├── final-quality-matrix.json
+│   │   ├── final-quality-theme-contact.jpg
+│   │   ├── final-room-dark-theme.png
+│   │   ├── final-room-light-theme.png
+│   │   ├── final-room-verification.json
+│   │   ├── final-static-checks.log
+│   │   ├── final-tier-balanced.png
+│   │   ├── final-tier-cinematic.png
+│   │   ├── final-tier-efficient.png
+│   │   ├── final-tier-high.png
+│   │   ├── final-tier-minimal.png
+│   │   ├── final-web-eslint.log
+│   │   ├── final-web-typecheck.log
+│   │   ├── focused-typecheck.log
+│   │   ├── hd620-live-browser.png
+│   │   ├── hd620-live-browser-window.png
+│   │   ├── hdr-luminance.log
+│   │   ├── inspect-baked-uv-frame.log
+│   │   ├── inspect_baked_uv_frame.py
+│   │   ├── inspect_blend_materials.py
+│   │   ├── inspect_export_source.py
+│   │   ├── inspect_hdr_luminance.py
+│   │   ├── inspect_material_users.py
+│   │   ├── inspect_plant_geometry.py
+│   │   ├── inspect_plant_world_bounds.py
+│   │   ├── inspect_room_bounds.py
+│   │   ├── inspect_texture_network.py
+│   │   ├── intel-hd620-chrome-gpu.png
+│   │   ├── jpeg-five-tier-validation.json
+│   │   ├── jpeg-five-tier-validation.log
+│   │   ├── jpeg-room-dark-theme.png
+│   │   ├── jpeg-room-light-theme.png
+│   │   ├── jpeg-tier-balanced.png
+│   │   ├── jpeg-tier-cinematic.png
+│   │   ├── jpeg-tier-efficient.png
+│   │   ├── jpeg-tier-high.png
+│   │   ├── jpeg-tier-minimal.png
+│   │   ├── light-15-compare.log
+│   │   ├── light-15-final-contact.jpg
+│   │   ├── light-15-hdr-40.png
+│   │   ├── light-15-hdr-52.png
+│   │   ├── light-25.png
+│   │   ├── light-35-hdr-40.json
+│   │   ├── light-35-hdr-40.log
+│   │   ├── light-35-hdr-40.png
+│   │   ├── light-35.png
+│   │   ├── light-balance-compare.json
+│   │   ├── light-balance-compare.log
+│   │   ├── light-balance-contact.jpg
+│   │   ├── make_light_energy_variants.py
+│   │   ├── ModelViewerColorContractCheck.tsx
+│   │   ├── neutral-studio-hdri-preview.jpg
+│   │   ├── noise-diagnostic.log
+│   │   ├── old-room-web40-comparison.log
+│   │   ├── old-room-web40-comparison.png
+│   │   ├── palette-after-brand.png
+│   │   ├── palette-after-full-original-lighting.png
+│   │   ├── palette-after-subtle-shade.png
+│   │   ├── palette-before-current.png
+│   │   ├── palette-comparison.json
+│   │   ├── palette-comparison.log
+│   │   ├── palette-contact-sheet.jpg
+│   │   ├── palette-dark-theme.png
+│   │   ├── patch_bake_builder.py
+│   │   ├── plant-geometry.log
+│   │   ├── plant-lighting-before-after.jpg
+│   │   ├── plant-lighting-contact.jpg
+│   │   ├── plant-lighting.log
+│   │   ├── PLANT_LIGHTING_REPORT.md
+│   │   ├── plant-lighting-results.json
+│   │   ├── plants-neutral-085.png
+│   │   ├── plants-studio-075.png
+│   │   ├── plants-studio-080.png
+│   │   ├── plants-studio-085.png
+│   │   ├── plants-studio-090.png
+│   │   ├── pre-web-calibration-ImmersiveRoom.tsx
+│   │   ├── pre-web-calibration-ModelViewer.tsx
+│   │   ├── procedural-noise-diagnostic.png
+│   │   ├── production-five-tier-contact.jpg
+│   │   ├── production-five-tier-final-validation.log
+│   │   ├── production-five-tier-validation.json
+│   │   ├── production-five-tier-validation.log
+│   │   ├── production-room-dark-theme.png
+│   │   ├── production-room-export-jpeg.log
+│   │   ├── production-room-export.log
+│   │   ├── production-room-light-theme.png
+│   │   ├── production-tier-balanced.png
+│   │   ├── production-tier-cinematic.png
+│   │   ├── production-tier-efficient.png
+│   │   ├── production-tier-high.png
+│   │   ├── production-tier-minimal.png
+│   │   ├── quality-tiers-contact-sheet.jpg
+│   │   ├── refined-balanced-dark.png
+│   │   ├── refined-balanced-light.png
+│   │   ├── refined-cinematic-light.png
+│   │   ├── refined-classroom-front.jpg
+│   │   ├── refined-efficient-light.png
+│   │   ├── refined-high-light.png
+│   │   ├── refined-minimal-dark.png
+│   │   ├── refined-minimal-light.png
+│   │   ├── refined-plant-matrix.log
+│   │   ├── refined-plant-quality-matrix.json
+│   │   ├── refined-quality-theme-contact.jpg
+│   │   ├── refine-texture-strength.log
+│   │   ├── refine_texture_strength.py
+│   │   ├── render-baked-blend-preview-final.log
+│   │   ├── render-baked-blend-preview.log
+│   │   ├── render_baked_blend_preview.py
+│   │   ├── render-blender-baseline.log
+│   │   ├── render_blender_baseline.py
+│   │   ├── renderer-comparison.json
+│   │   ├── renderer-comparison.log
+│   │   ├── renderer-contact-sheet.jpg
+│   │   ├── render-final-blender.log
+│   │   ├── render_final_blender_texture.py
+│   │   ├── render-final-lit-blend-preview.log
+│   │   ├── render_final_lit_blend_preview.py
+│   │   ├── render-matching-before.log
+│   │   ├── render_matching_before.py
+│   │   ├── render-plant-macro-inside.log
+│   │   ├── render-plant-macro.log
+│   │   ├── render_plant_macro.py
+│   │   ├── render-room-blend-final-inspection.log
+│   │   ├── render-surface-macros.log
+│   │   ├── render_surface_macros.py
+│   │   ├── render_texture_pass_preview.py
+│   │   ├── render-texture-preview-balanced-lights.log
+│   │   ├── render-texture-preview-final.log
+│   │   ├── render-texture-preview.log
+│   │   ├── REPORT.md
+│   │   ├── room-bake-requirements.log
+│   │   ├── room-blend-final-inspection.png
+│   │   ├── room-bounds.log
+│   │   ├── room-render-test-baked.html
+│   │   ├── room-render-test.html
+│   │   ├── room-v3-jpeg-test-report.json
+│   │   ├── save-latest-canonical-blend.log
+│   │   ├── save_latest_canonical_blend.py
+│   │   ├── summarize_room_bake_requirements.py
+│   │   ├── targeted-eslint.log
+│   │   ├── targeted-typecheck.log
+│   │   ├── test-bake-uv-packing.log
+│   │   ├── test_bake_uv_packing.py
+│   │   ├── test_procedural_signal.py
+│   │   ├── test-roughness-normal-bake.log
+│   │   ├── test_roughness_normal_bake.py
+│   │   ├── test-single-bake.log
+│   │   ├── test_single_material_bake.py
+│   │   ├── test-wall-basecolor-bake.png
+│   │   ├── test-wall-normal-bake.png
+│   │   ├── test-wall-roughness-bake.png
+│   │   ├── texture-network.log
+│   │   ├── tsconfig.focused.json
+│   │   ├── verify-blender-geometry.log
+│   │   ├── verify_texture_blend_integrity.py
+│   │   ├── web-baked-light-final-comparison.jpg
+│   │   ├── web-built-in-neutral-080.png
+│   │   ├── WEB_COLOR_CALIBRATION_REPORT.md
+│   │   ├── web-deeper-neutral-material-contact.jpg
+│   │   ├── web-fix-eslint.log
+│   │   ├── web-fix-focused-typecheck.log
+│   │   ├── web-full-brightness-custom-080.png
+│   │   ├── web-ibl-40-aces-080.png
+│   │   ├── web-ibl-48-aces-080.png
+│   │   ├── web-ibl-52-aces-080.png
+│   │   ├── web-ibl-52-agx-080.png
+│   │   ├── web-ibl-52-agx-090.png
+│   │   ├── web-ibl-56-aces-080.png
+│   │   ├── web-ibl-56-agx-080.png
+│   │   ├── web-ibl-calibration-contact.jpg
+│   │   ├── web-ibl-calibration.json
+│   │   ├── web-ibl-calibration.log
+│   │   ├── web-ibl-mid-calibration-contact.jpg
+│   │   ├── web-ibl-mid-calibration.json
+│   │   ├── web-ibl-mid-calibration.log
+│   │   ├── web-palette-comparison.json
+│   │   ├── web-palette-comparison.log
+│   │   ├── web-tonemap-comparison-contact.jpg
+│   │   ├── web-tonemap-comparison.json
+│   │   ├── web-tonemap-comparison.log
+│   │   ├── web-web-ibl-18-080.png
+│   │   ├── web-web-ibl-22-080.png
+│   │   ├── web-web-ibl-26-080.png
+│   │   ├── web-web-ibl-30-080.png
+│   │   ├── web-web-ibl-34-080.png
+│   │   ├── web-web-ibl-40-080.png
+│   │   ├── web-web-ibl-48-080.png
+│   │   ├── web-web-ibl-52-080.png
+│   │   ├── web-web-ibl-56-080.png
+│   │   └── web-web-ibl-60-080.png
+│   ├── room-lab
+│   │   ├── public
+│   │   │   └── assets
+│   │   ├── src
+│   │   │   ├── data
+│   │   │   ├── scene
+│   │   │   ├── App.jsx
+│   │   │   ├── main.jsx
+│   │   │   └── styles.css
+│   │   ├── test-results
+│   │   │   └── room-lab-final.png
+│   │   ├── tests
+│   │   │   └── room-lab.spec.js
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── playwright.config.js
+│   │   ├── README.md
+│   │   └── vite.config.js
+│   └── tools
+├── docs
+│   ├── ARCHITECTURE_PRINCIPLES.md
+│   ├── COMPONENT_STATUS.md
+│   ├── PROJECT_OVERVIEW.md
+│   ├── PROJECT_ROADMAP.md
+│   └── PROJECT_STRUCTURE.md
+├── recon-output
+│   └── commands.log
+├── scripts
+│   └── apply-supabase-auth-templates.sh
+├── supabase
+│   ├── migrations -> ../web/supabase/migrations
+│   ├── templates
+│   │   ├── confirmation.html
+│   │   └── recovery.html
+│   └── config.toml
+├── web
+│   ├── docs
+│   │   └── AUTH_EMAIL_SETUP.md
+│   ├── frontend
+│   │   ├── app
+│   │   │   ├── about
+│   │   │   ├── achievements
+│   │   │   ├── admin
+│   │   │   ├── api
+│   │   │   ├── arena
+│   │   │   ├── auth
+│   │   │   ├── challenges
+│   │   │   ├── classroom
+│   │   │   ├── computer
+│   │   │   ├── connect
+│   │   │   ├── cookies
+│   │   │   ├── dashboard
+│   │   │   ├── focus
+│   │   │   ├── forgot-password
+│   │   │   ├── friends
+│   │   │   ├── ide
+│   │   │   ├── labs
+│   │   │   ├── leaderboard
+│   │   │   ├── maths
+│   │   │   ├── paths
+│   │   │   ├── physics
+│   │   │   ├── privacy
+│   │   │   ├── profile
+│   │   │   ├── python
+│   │   │   ├── reset-password
+│   │   │   ├── room
+│   │   │   ├── settings
+│   │   │   ├── signin
+│   │   │   ├── signup
+│   │   │   ├── studio
+│   │   │   ├── subjects
+│   │   │   ├── terms
+│   │   │   ├── test-yourself
+│   │   │   ├── layout.tsx
+│   │   │   ├── legal.module.css
+│   │   │   ├── manifest.ts
+│   │   │   ├── not-found.tsx
+│   │   │   ├── opengraph-image.tsx
+│   │   │   ├── page.tsx
+│   │   │   ├── robots.ts
+│   │   │   ├── sitemap.ts
+│   │   │   └── twitter-image.tsx
+│   │   ├── docs
+│   │   │   ├── screenshots
+│   │   │   ├── CLASSROOM_GRAPHICS_PROFILES.md
+│   │   │   └── SEO.md
+│   │   ├── public
+│   │   │   ├── generated
+│   │   │   ├── maths-models
+│   │   │   ├── nerdlyy
+│   │   │   ├── physics-legacy
+│   │   │   ├── physics-models
+│   │   │   ├── python
+│   │   │   ├── rooms
+│   │   │   ├── social-icons
+│   │   │   ├── 4efc08a5a7e964af9d070ecf4ab04926.txt
+│   │   │   ├── favicon.ico
+│   │   │   └── favicon.png
+│   │   ├── scripts
+│   │   │   ├── security-regression
+│   │   │   ├── build-astryx-theme.mjs
+│   │   │   ├── capture-screenshots.mjs
+│   │   │   ├── generate-feature-assets.mjs
+│   │   │   ├── generate-motion-presets.mjs
+│   │   │   ├── prepare-build-assets.mjs
+│   │   │   ├── prepare-classroom-runtime-assets.mjs
+│   │   │   ├── prepare-teacher-room.mjs
+│   │   │   ├── prepare-teacher-v2.mjs
+│   │   │   ├── prepare-teacher-v2-web.mjs
+│   │   │   ├── sanitize-vercel-traces.mjs
+│   │   │   ├── submit-indexnow.mjs
+│   │   │   └── test-classroom-graphics-profiles.mjs
+│   │   ├── src
+│   │   │   ├── app
+│   │   │   ├── assets
+│   │   │   ├── components
+│   │   │   ├── features
+│   │   │   ├── hooks
+│   │   │   ├── lib
+│   │   │   ├── server
+│   │   │   ├── services
+│   │   │   ├── styles
+│   │   │   ├── test
+│   │   │   ├── types
+│   │   │   └── main.tsx
+│   │   ├── tests
+│   │   │   ├── curriculum-audit.test.mjs
+│   │   │   ├── presentation-fallback.test.mjs
+│   │   │   └── recommendation-syllabus-policy.test.mjs
+│   │   ├── AGENTS.md
+│   │   ├── eslint.config.js
+│   │   ├── GEMINI.md
+│   │   ├── index.html
+│   │   ├── next.config.ts
+│   │   ├── next-env.d.ts
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── postcss.config.js
+│   │   ├── proxy.ts
+│   │   ├── README.md
+│   │   ├── SECURITY-FINDINGS.md
+│   │   ├── tsconfig.app.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.learning-check.tsbuildinfo
+│   │   ├── tsconfig.node.json
+│   │   ├── tsconfig.paths-check.tsbuildinfo
+│   │   ├── tsconfig.tsbuildinfo
+│   │   └── vite.config.ts
+│   ├── supabase
+│   │   ├── functions
+│   │   │   ├── arena-judge
+│   │   │   └── nerdlyy-connect
+│   │   ├── migrations
+│   │   │   ├── 20261124122224_nerdlyy_learning.sql
+│   │   │   ├── 20261124122931_authenticated_learning_and_admin.sql
+│   │   │   ├── 20261124123526_harden_learning_rpcs.sql
+│   │   │   ├── 20261124133724_learner_profiles.sql
+│   │   │   ├── 20261124133842_restrict_rls_auto_enable.sql
+│   │   │   ├── 20261125170000_persistent_learning_and_arena.sql
+│   │   │   ├── 20261126160000_subject_progress_sync.sql
+│   │   │   ├── 20261126173000_classic_arena_lobby.sql
+│   │   │   ├── 20261126180000_subject_leaderboard_optin.sql
+│   │   │   ├── 20261126190000_ai_request_quota.sql
+│   │   │   ├── 20261126193000_add_nerdlyy_admins.sql
+│   │   │   ├── 20261126194500_admin_overview_rpc.sql
+│   │   │   ├── 20261126200000_classic_arena_authority.sql
+│   │   │   ├── 20261129143000_admin_console_guest_quota_chat.sql
+│   │   │   ├── 20261129150000_admin_delete_user.sql
+│   │   │   ├── 20261129152000_fix_admin_email_validation.sql
+│   │   │   ├── 20261129173000_profile_avatars_guest_ai_policy.sql
+│   │   │   ├── 20261129180000_server_authoritative_arena.sql
+│   │   │   ├── 20261129190000_admin_user_profiles_dashboard.sql
+│   │   │   ├── 20261130100031_nerdlyy_paths.sql
+│   │   │   ├── 20261130110333_nerdlyy_paths.sql
+│   │   │   ├── 20261130111549_profile_customizations.sql
+│   │   │   ├── 20261130111903_nerdlyy_connect_community.sql
+│   │   │   ├── 20261130111908_nerdlyy_connect_global_chat.sql
+│   │   │   ├── 20261130112243_fix_nerdlyy_connect_public_profiles.sql
+│   │   │   ├── 20261130123031_test_yourself_assessments.sql
+│   │   │   ├── 20261130123037_admin_user_dossier.sql
+│   │   │   ├── 20261130123042_brain_memory_personalization.sql
+│   │   │   ├── 20261130123048_security_hardening.sql
+│   │   │   ├── 20261130123318_optimize_nerdlyy_connect_unread_counts.sql
+│   │   │   ├── 20261130123407_optimize_nerdlyy_connect_unread_counts.sql
+│   │   │   ├── 20261130123511_harden_guest_ai_quota_rpc_access.sql
+│   │   │   ├── 20261130123536_harden_test_yourself_rpc_surface.sql
+│   │   │   ├── 20261130123621_optimize_nerdlyy_rls_initplans.sql
+│   │   │   ├── 20261130124446_harden_nerdlyy_admin_identity.sql
+│   │   │   ├── 20261130124509_connect_server_verified_presence.sql
+│   │   │   ├── 20261130125213_harden_ai_test_session_creation.sql
+│   │   │   ├── 20261130125328_harden_learning_path_creation.sql
+│   │   │   ├── 20261130125516_verified_assessment_leaderboard.sql
+│   │   │   ├── 20261130125531_restrict_connect_read_markers.sql
+│   │   │   ├── 20261130125733_server_authoritative_brain_memory.sql
+│   │   │   ├── 20261130125907_optimize_nerdlyy_connect_message_search.sql
+│   │   │   ├── 20261130130001_optimize_nerdlyy_connect_message_search.sql
+│   │   │   ├── 20261130130244_harden_brain_repository_writes.sql
+│   │   │   ├── 20261130131751_remove_seeded_connect_demo_channels.sql
+│   │   │   ├── 20261130131856_add_mathematics_leaderboard.sql
+│   │   │   ├── 20261130145955_add_student_feedback_inbox.sql
+│   │   │   ├── 20261201093714_feedback_abuse_protection_and_admin_inbox.sql
+│   │   │   ├── 20261201093758_admin_user_directory_filters.sql
+│   │   │   ├── 20261201095601_record_terms_acceptance_ledger.sql
+│   │   │   ├── 20261201095712_restrict_legal_acceptance_ledger_writes.sql
+│   │   │   ├── 20261201111425_fix_leaderboard_xp_compatibility.sql
+│   │   │   ├── 20261201111611_optimize_feedback_rls_policy_initplans.sql
+│   │   │   ├── 20261201111710_index_feedback_owner_fk.sql
+│   │   │   ├── 20261201121530_fix_admin_user_dossier_audit_order.sql
+│   │   │   ├── 20261201141601_sync_connect_cards_from_auth_metadata.sql
+│   │   │   ├── 20261202111244_restore_private_schema_usage_for_authenticated.sql
+│   │   │   ├── 20261202125615_index_missing_foreign_keys.sql
+│   │   │   ├── 20261204170000_authoritative_learning_social.sql
+│   │   │   └── 20261204170100_nerdlyy_focus.sql
+│   │   ├── templates
+│   │   │   ├── confirmation.html
+│   │   │   └── recovery.html
+│   │   ├── tests
+│   │   │   ├── nerdlyy_connect_security.test.sql
+│   │   │   └── nerdlyy_paths_security.test.sql
+│   │   ├── config.toml
+│   │   └── NERDLYY_PATHS_DEPLOYMENT.md
+│   └── README.md
+├── deploy-prod.sh
+├── nerdlyy_structure.txt
+├── opencode.json
+├── package.json
+├── package-lock.json
+├── PROJECT_AI_SYSTEM_ORGANIZATION_AUDIT.md
+├── PROJECT_STRUCTURE_AUDIT.md
+└── README.md
+
+282 directories, 2016 files

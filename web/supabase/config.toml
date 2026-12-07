@@ -1,14 +1,12 @@
+# Functions configuration for the web app's Supabase project.
+#
+# Auth email templates are owned by the repository-root supabase/config.toml
+# (correct ./templates/ paths, applied via scripts/apply-supabase-auth-templates.sh).
+# Do not duplicate [auth.email.template.*] here: the relative content_path
+# resolves against web/supabase/ and pointed at a nonexistent directory.
 
 [functions.arena-judge]
 verify_jwt = true
 
 [functions.nerdlyy-connect]
 verify_jwt = true
-
-[auth.email.template.confirmation]
-subject = "Confirm your Nerdlyy account"
-content_path = "./supabase/templates/confirmation.html"
-
-[auth.email.template.recovery]
-subject = "Reset your Nerdlyy password"
-content_path = "./supabase/templates/recovery.html"

@@ -1,6 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { SiteHeader } from './SiteHeader';
 
@@ -9,11 +8,7 @@ describe('SiteHeader', () => {
     Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
     const user = userEvent.setup();
 
-    render(
-      <MemoryRouter>
-        <SiteHeader />
-      </MemoryRouter>,
-    );
+    render(<SiteHeader />);
 
     // The toggle is visually hidden at desktop widths by CSS; jsdom reports the
     // desktop media query, so query its accessible label directly.
