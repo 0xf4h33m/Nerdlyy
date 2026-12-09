@@ -10,6 +10,14 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 const clean = (v: unknown, max: number) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 const idOk = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/iu.test(v);
 const dateOk = (v: unknown): v is string => { if (typeof v !== 'string' || v.length !== 10 || v[4] !== '-' || v[7] !== '-') return false; const date = new Date(v + 'T00:00:00.000Z'); return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === v; };
+const parseFocusInstant = (value: unknown): number | null => {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const raw = value.trim();
+  if (dateOk(raw)) return Date.parse(raw + 'T12:00:00.000Z');
+  if (!/T.*(?:Z|[+-]\d{2}:\d{2})$/iu.test(raw)) return null;
+  const parsed = Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+};
 const subjects = ['physics', 'mathematics', 'computer_science', 'general', 'custom'] as const;
 const priorities = ['low', 'medium', 'high'] as const;
 const resourceUrlOk = (v: unknown): v is string => typeof v === 'string' && v.length <= 240 && v.startsWith('/') && !v.startsWith('//')
@@ -33,17 +41,17 @@ export async function GET() {
     const auth = await getIdentity();
     if (!auth) return json({ error: 'Sign in to use Nerdlyy Focus.' }, 401);
     const { db, user } = auth;
-    const [goals, milestones, tasks, sessions] = await Promise.all([
+    const [goals, milestones, tasks, sessions, activeSession] = await Promise.all([
       db.from(T.goals).select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100),
       db.from(T.milestones).select('*').eq('user_id', user.id).order('position').limit(500),
       db.from(T.tasks).select('*').eq('user_id', user.id).order('position').order('created_at', { ascending: false }).limit(500),
       db.from(T.sessions).select('*').eq('user_id', user.id).order('started_at', { ascending: false }).limit(250),
+      db.from(T.sessions).select('*').eq('user_id', user.id).in('status', ['active', 'paused']).order('started_at', { ascending: false }).limit(1).maybeSingle(),
     ]);
-    const error = goals.error || milestones.error || tasks.error || sessions.error;
+    const error = goals.error || milestones.error || tasks.error || sessions.error || activeSession.error;
     if (error) throw error;
-    const allSessions = sessions.data ?? [];
     return json({ goals: goals.data ?? [], milestones: milestones.data ?? [], tasks: tasks.data ?? [],
-      sessions: allSessions, activeSession: allSessions.find((s) => s.status === 'active' || s.status === 'paused') ?? null });
+      sessions: sessions.data ?? [], activeSession: activeSession.data ?? null });
   } catch (error) {
     console.error('focus.read_failed', error);
     return json({ error: 'Focus data could not be loaded. Check that its database migration is applied.' }, 503);
@@ -86,8 +94,16 @@ export async function POST(request: NextRequest) {
             description: clean(row.description, 1000), position: i, due_date: dateOk(row.dueDate) ? row.dueDate : null }];
         });
         const insertedMilestones = milestones.length ? await db.from(T.milestones).insert(milestones).select('*') : { data: [], error: null };
+        const rollbackGoalPlan = async () => {
+          const tasksCleanup = await db.from(T.tasks).delete().eq('goal_id', goal.id).eq('user_id', user.id);
+          if (tasksCleanup.error) console.error('focus.plan_task_rollback_failed', tasksCleanup.error);
+          const milestonesCleanup = await db.from(T.milestones).delete().eq('goal_id', goal.id).eq('user_id', user.id);
+          if (milestonesCleanup.error) console.error('focus.plan_milestone_rollback_failed', milestonesCleanup.error);
+          const goalCleanup = await db.from(T.goals).delete().eq('id', goal.id).eq('user_id', user.id);
+          if (goalCleanup.error) console.error('focus.plan_goal_rollback_failed', goalCleanup.error);
+        };
         if (insertedMilestones.error) {
-          await db.from(T.goals).delete().eq('id', goal.id).eq('user_id', user.id);
+          await rollbackGoalPlan();
           throw insertedMilestones.error;
         }
         const tasks = rawTasks.flatMap((value, i) => {
@@ -99,13 +115,13 @@ export async function POST(request: NextRequest) {
           return [{ user_id: user.id, goal_id: goal.id, milestone_id: milestone?.id ?? null, title: name,
             description: clean(row.description, 2000), subject: rowSubject, priority, status: 'open', position: i,
             estimated_minutes: Number.isInteger(row.estimatedMinutes) ? Math.max(1, Math.min(720, Number(row.estimatedMinutes))) : 25,
-            due_at: dateOk(row.dueDate) ? new Date(row.dueDate + 'T23:59:00').toISOString() : null,
+            due_at: dateOk(row.dueDate) ? new Date(row.dueDate + 'T12:00:00.000Z').toISOString() : null,
             resource_type: ['lesson','lab','assessment','classroom'].includes(String(row.resourceType)) ? row.resourceType : null,
             resource_id: clean(row.resourceId, 120) || null, resource_url: resourceUrlOk(row.resourceUrl) ? row.resourceUrl : null }];
         });
         const insertedTasks = tasks.length ? await db.from(T.tasks).insert(tasks).select('*') : { data: [], error: null };
         if (insertedTasks.error) {
-          await db.from(T.goals).delete().eq('id', goal.id).eq('user_id', user.id);
+          await rollbackGoalPlan();
           throw insertedTasks.error;
         }
         return json({ goal, milestones: insertedMilestones.data ?? [], tasks: insertedTasks.data ?? [] }, 201);
@@ -131,21 +147,21 @@ export async function POST(request: NextRequest) {
       const resourceUrl = body.resourceUrl == null || body.resourceUrl === '' ? null : resourceUrlOk(body.resourceUrl) ? body.resourceUrl : undefined;
       if (title.length < 2 || (body.goalId && !idOk(body.goalId)) || (body.milestoneId && (!idOk(body.milestoneId) || !idOk(body.goalId))) || resourceUrl === undefined
         || (estimated !== null && (!Number.isInteger(estimated) || estimated < 1 || estimated > 720))) return json({ error: 'Check the task title, goal, resource and estimated time.' }, 400);
-      const start = body.scheduledStart ? Date.parse(String(body.scheduledStart)) : NaN;
-      const end = body.scheduledEnd ? Date.parse(String(body.scheduledEnd)) : NaN;
-      if (Boolean(body.scheduledStart) !== Boolean(body.scheduledEnd) || (body.scheduledStart && (!Number.isFinite(start) || !Number.isFinite(end) || end <= start))) return json({ error: 'Choose a valid schedule time range.' }, 400);
-      if (Number.isFinite(start) && Number.isFinite(end)) {
+      const start = body.scheduledStart ? parseFocusInstant(body.scheduledStart) : null;
+      const end = body.scheduledEnd ? parseFocusInstant(body.scheduledEnd) : null;
+      if (Boolean(body.scheduledStart) !== Boolean(body.scheduledEnd) || (body.scheduledStart && (start === null || end === null || end <= start))) return json({ error: 'Choose a valid schedule time range.' }, 400);
+      if (start !== null && end !== null) {
         const overlap = await db.from(T.tasks).select('id').eq('user_id', user.id).eq('status','open').not('scheduled_start_at','is',null)
           .lt('scheduled_start_at',new Date(end).toISOString()).gt('scheduled_end_at',new Date(start).toISOString()).limit(1);
         if (overlap.error) throw overlap.error;
         if (overlap.data?.length) return json({ error: 'That time overlaps another scheduled task.' }, 409);
       }
-      const dueAt = body.dueAt ? Date.parse(String(body.dueAt)) : NaN;
-      if (body.dueAt && !Number.isFinite(dueAt)) return json({ error: 'Choose a valid due date.' }, 400);
+      const dueAt = body.dueAt ? parseFocusInstant(body.dueAt) : null;
+      if (body.dueAt && dueAt === null) return json({ error: 'Choose a valid due date with a timezone.' }, 400);
       const { data, error } = await db.from(T.tasks).insert({ user_id: user.id, goal_id: idOk(body.goalId) ? body.goalId : null,
         milestone_id: idOk(body.milestoneId) ? body.milestoneId : null, title, description: clean(body.description, 2000),
-        notes: clean(body.notes, 2000), subject, priority, status: 'open', due_at: Number.isFinite(dueAt) ? new Date(dueAt).toISOString() : null,
-        scheduled_start_at: Number.isFinite(start) ? new Date(start).toISOString() : null, scheduled_end_at: Number.isFinite(end) ? new Date(end).toISOString() : null,
+        notes: clean(body.notes, 2000), subject, priority, status: 'open', due_at: dueAt !== null ? new Date(dueAt).toISOString() : null,
+        scheduled_start_at: start !== null ? new Date(start).toISOString() : null, scheduled_end_at: end !== null ? new Date(end).toISOString() : null,
         estimated_minutes: estimated, resource_type: ['lesson','lab','assessment','classroom'].includes(String(body.resourceType)) ? body.resourceType : null,
         resource_id: clean(body.resourceId, 120) || null, resource_url: resourceUrl }).select('*').single();
       if (error) throw error;
@@ -195,7 +211,7 @@ export async function PATCH(request: NextRequest) {
       }
       if (action === 'pause') {
         if (current.status !== 'active' || !current.running_since) return json({ error:'This session is not running.' },409);
-        const elapsed = Math.min(21600,current.elapsed_seconds + Math.max(0,Math.floor((now-Date.parse(current.running_since))/1000)));
+        const elapsed = Math.min(2_147_483_647,current.elapsed_seconds + Math.max(0,Math.floor((now-Date.parse(current.running_since))/1000)));
         const { data,error } = await db.from(T.sessions).update({ status:'paused',elapsed_seconds:elapsed,running_since:null,updated_at:iso })
           .eq('id',current.id).eq('user_id',user.id).eq('status','active').select('*').maybeSingle();
         if (error) throw error;
@@ -209,7 +225,7 @@ export async function PATCH(request: NextRequest) {
         return data ? json({session:data}) : json({error:'The session changed in another tab. Refresh and retry.'},409);
       }
       if (!['active','paused'].includes(current.status)) return json({error:'This session has already ended.'},409);
-      const elapsed = Math.min(21600,current.elapsed_seconds + (current.status==='active' && current.running_since
+      const elapsed = Math.min(2_147_483_647,current.elapsed_seconds + (current.status==='active' && current.running_since
         ? Math.max(0,Math.floor((now-Date.parse(current.running_since))/1000)) : 0));
       const status = action==='finish' ? 'completed' : 'cancelled';
       const {data,error}=await db.from(T.sessions).update({status,elapsed_seconds:elapsed,running_since:null,ended_at:iso,updated_at:iso,
@@ -258,16 +274,16 @@ export async function PATCH(request: NextRequest) {
       if(body.milestoneId!==undefined){if(body.milestoneId&&!idOk(body.milestoneId))return json({error:'Choose a valid milestone.'},400);update.milestone_id=body.milestoneId||null;}
       if(body.status!==undefined){if(!['open','completed'].includes(String(body.status)))return json({error:'Choose a valid task state.'},400);update.status=body.status;update.completed_at=body.status==='completed'?new Date().toISOString():null;}
       if(body.goalId!==undefined){if(body.goalId!==null&&body.goalId!==''&&!idOk(body.goalId))return json({error:'Choose a valid goal.'},400);update.goal_id=idOk(body.goalId)?body.goalId:null;if(!idOk(body.goalId))update.milestone_id=null;}
-      if(body.dueAt!==undefined){if(body.dueAt&&!Number.isFinite(Date.parse(String(body.dueAt))))return json({error:'Choose a valid due date.'},400);update.due_at=body.dueAt?new Date(String(body.dueAt)).toISOString():null;}
+      if(body.dueAt!==undefined){const parsedDueAt=body.dueAt?parseFocusInstant(body.dueAt):null;if(body.dueAt&&parsedDueAt===null)return json({error:'Choose a valid due date with a timezone.'},400);update.due_at=parsedDueAt!==null?new Date(parsedDueAt).toISOString():null;}
       if(body.scheduledStart!==undefined||body.scheduledEnd!==undefined){
-        const start=body.scheduledStart?Date.parse(String(body.scheduledStart)):NaN,end=body.scheduledEnd?Date.parse(String(body.scheduledEnd)):NaN;
-        if(Boolean(body.scheduledStart)!==Boolean(body.scheduledEnd)||(body.scheduledStart&&(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)))return json({error:'Choose a valid schedule range.'},400);
-        if(Number.isFinite(start)&&Number.isFinite(end)){
+        const start=body.scheduledStart?parseFocusInstant(body.scheduledStart):null,end=body.scheduledEnd?parseFocusInstant(body.scheduledEnd):null;
+        if(Boolean(body.scheduledStart)!==Boolean(body.scheduledEnd)||(body.scheduledStart&&(start===null||end===null||end<=start)))return json({error:'Choose a valid schedule range.'},400);
+        if(start!==null&&end!==null){
           const conflict=await db.from(T.tasks).select('id').eq('user_id',user.id).eq('status','open').neq('id',body.id).not('scheduled_start_at','is',null)
             .lt('scheduled_start_at',new Date(end).toISOString()).gt('scheduled_end_at',new Date(start).toISOString()).limit(1);
           if(conflict.error)throw conflict.error;if(conflict.data?.length)return json({error:'That time overlaps another scheduled task.'},409);
         }
-        update.scheduled_start_at=Number.isFinite(start)?new Date(start).toISOString():null;update.scheduled_end_at=Number.isFinite(end)?new Date(end).toISOString():null;
+        update.scheduled_start_at=start!==null?new Date(start).toISOString():null;update.scheduled_end_at=end!==null?new Date(end).toISOString():null;
       }
       if(body.position!==undefined){if(!Number.isInteger(body.position)||Number(body.position)<0||Number(body.position)>10000)return json({error:'Invalid task order.'},400);update.position=body.position;}
       const {data,error}=await db.from(T.tasks).update(update).eq('id',body.id).eq('user_id',user.id).select('*').maybeSingle();

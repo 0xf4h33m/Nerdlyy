@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Award, BookOpen, BookCopy, Layers, Flame, FlaskConical, GraduationCap,
-  Lightbulb, Medal, Sparkles, Star, Target, Wrench, Zap,
+  Award, Activity, BookOpen, BookCopy, CalendarDays, Layers, FlaskConical, GraduationCap,
+  Lightbulb, Medal, MessageCircle, Star, Target, Wrench,
 } from 'lucide-react';
 import {
   ACHIEVEMENT_DEFINITIONS,
@@ -35,13 +35,13 @@ const ICONS = {
   flask: FlaskConical,
   medal: Medal,
   target: Target,
-  flame: Flame,
+  flame: CalendarDays,
   graduation: GraduationCap,
   cards: Layers,
   lightbulb: Lightbulb,
   wrench: Wrench,
-  sparkles: Sparkles,
-  zap: Zap,
+  sparkles: MessageCircle,
+  zap: Activity,
   star: Star,
 } satisfies Record<AchievementDefinition['icon'], typeof Award>;
 

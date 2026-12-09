@@ -48,6 +48,7 @@ import {
 import {
   DEFAULT_MAIN_FILE,
   IDE_STORAGE_KEYS,
+  migrateLegacyDefaultStdin,
   type IDEFile,
   type IDEWorkspace,
 } from '../ideData';
@@ -127,7 +128,8 @@ function loadInitialFiles(): IDEFile[] {
         content: typeof item.content === 'string' ? item.content : '',
         stdin: typeof item.stdin === 'string' ? item.stdin : '',
         updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
-      }));
+      }))
+      .map(migrateLegacyDefaultStdin);
     return files.length > 0 ? files : [DEFAULT_MAIN_FILE];
   } catch {
     return [DEFAULT_MAIN_FILE];
@@ -1948,6 +1950,7 @@ export function NerdlyyIDE({
                 setPaletteIndex(0);
               }}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                 if (event.key === 'ArrowDown') {
                   event.preventDefault();
                   setPaletteIndex((prev) => Math.min(prev + 1, Math.max(0, paletteItems.length - 1)));

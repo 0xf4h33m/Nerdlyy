@@ -93,7 +93,7 @@ export default function SubjectsPage() {
                 <div><strong>35</strong><span>Topics</span></div>
                 <div><strong>219</strong><span>Challenges</span></div>
               </div>
-              <ButtonLink to="/computer" size="lg" icon={<ArrowRight size={17} />}>
+              <ButtonLink to="/computer-science" size="lg" icon={<ArrowRight size={17} />}>
                 Explore Computer Science
               </ButtonLink>
               <div className={styles.subLinks}>

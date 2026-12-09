@@ -28,7 +28,7 @@
 .questions article > div:first-child { display: grid; gap: .35rem; min-width: 0; }
 .questions article span:not(.status), .questions article small { color: var(--color-text-muted); font-size: .7rem; }
 .questions article strong { font-size: .82rem; line-height: 1.5; }
-.status { justify-self: start; padding: .25rem .5rem; border-radius: 99px; background: rgba(220,170,80,.16); color: #a87528; font-size: .65rem; font-weight: 850; text-transform: uppercase; }
+.status { justify-self: start; padding: .25rem .5rem; border-radius: 99px; background: rgba(220,170,80,.16); color: #a87528; font-size: .65rem; font-weight: 600; text-transform: capitalize; }
 .status[data-status='approved'] { background: rgba(54,167,122,.14); color: #368d76; }
 .status[data-status='rejected'], .status[data-status='archived'] { background: rgba(255,107,80,.12); color: #d65e47; }
 .actions { display: flex; flex: 0 0 auto; gap: .4rem; }

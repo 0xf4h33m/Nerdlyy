@@ -38,7 +38,7 @@ function getSiteSurface(pathname: string | null): string {
   if (!pathname || pathname === '/') return 'home';
   if (pathname.startsWith('/maths')) return 'maths';
   if (pathname.startsWith('/physics')) return 'physics';
-  if (pathname.startsWith('/computer') || pathname.startsWith('/python') || pathname.startsWith('/ide') || pathname.startsWith('/labs')) return 'developer';
+  if (pathname.startsWith('/computer-science') || pathname.startsWith('/python-track') || pathname.startsWith('/ide') || pathname.startsWith('/labs')) return 'developer';
   if (pathname.startsWith('/arena')) return 'arena';
   if (pathname.startsWith('/connect')) return 'community';
   if (pathname.startsWith('/profile') || pathname.startsWith('/settings') || pathname.startsWith('/auth') || pathname.startsWith('/signin') || pathname.startsWith('/sign-in') || pathname.startsWith('/account')) return 'account';
@@ -59,6 +59,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     || pathname === '/forgot-password'
     || pathname === '/reset-password';
   const bare = standaloneClassroom || immersiveRoom || authTransition;
+  // Each navigation replays the shared page entrance. The classroom owns
+  // its own staged entry, and auth completion has its own handoff, so
+  // those routes opt out.
+  const pageEnterClassName = bare ? undefined : 'nerdlyy-motion-page-fade-up';
 
   return (
     <div className={styles.site} style={siteBackgroundVariables}>
@@ -72,7 +76,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main
         key={pathname ?? 'site'}
         id="main"
-        className={immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom ? styles.standaloneMain : styles.main}
+        className={`${immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom ? styles.standaloneMain : styles.main} ${pageEnterClassName ?? ''}`}
         data-site-surface={getSiteSurface(pathname)}
         tabIndex={-1}
       >

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createTestBrain } from '../src/testing/index.js';
 import { BrainError, createBrain, createMemoryRepositories, MockModelProvider, StaticCapabilityRegistry } from '../src/index.js';
 import type { IntentAnalysis, ModelProvider } from '../src/index.js';
@@ -370,6 +370,28 @@ describe('in-process Brain application', () => {
     expect(calls).toBe(1);
     fixture.brain.cancelTurn(fixture.principal, 'turn-duplicate-01');
     await expect(pending).rejects.toMatchObject({ code: 'REQUEST_CANCELLED' });
+  });
+
+  it('rounds fractional performance timing before creating the model-stage deadline', async () => {
+    const fixture = createTestBrain({ configuration: { turnTimeoutMs: 55_000 } });
+    const session = await fixture.brain.createSession(fixture.principal);
+    const realNow = globalThis.performance.now.bind(globalThis.performance);
+    const now = vi.spyOn(globalThis.performance, 'now')
+      .mockReturnValueOnce(1_000)
+      .mockReturnValueOnce(1_008.964091)
+      .mockImplementation(realNow);
+
+    try {
+      const response = await fixture.brain.processTurn({
+        principal: fixture.principal,
+        sessionId: session.sessionId,
+        message: 'Explain inertia simply.',
+      });
+      expect(response.response.text).toBeTruthy();
+      expect(now).toHaveBeenCalled();
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('applies its deadline while waiting on host repository reads', async () => {

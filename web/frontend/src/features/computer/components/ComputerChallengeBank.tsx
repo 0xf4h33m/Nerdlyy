@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Code2, Search, Terminal, XCircle } from 'lucide-react';
+import { CheckCircle2, Code2, Search, Terminal, XCircle } from 'lucide-react';
 import { ButtonLink } from '../../../components/ui/Button';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 import { NerdlyyIDE, type IDEExternalRunResult } from '../../ide/components/NerdlyyIDE';
 import { judgeChallenge } from '../../ide/pythonEngine';
 import type { Challenge, EngineTestResult } from '../../engines/types';
@@ -262,7 +263,8 @@ export function ComputerChallengeBank({ initialChallengeId }: { initialChallenge
         <header className={styles.hero}>
           <div>
             <p className={styles.eyebrow}>Computer Science and Entrepreneurship · Practice</p>
-            <h1>Programming challenge bank</h1>
+            {/* An indexable challenge URL should identify the selected exercise in its h1. */}
+            <h1>{selected ? selected.title : 'Programming challenge bank'}</h1>
             <p>219 Python coding challenges, retained alongside the full PECTAA curriculum. Filter the existing Python challenge bank by its mapped textbook unit, run visible and hidden tests, and keep your solved record and code drafts.</p>
             <div className={styles.metrics}>
               <strong>219 <span>challenges</span></strong>
@@ -279,7 +281,7 @@ export function ComputerChallengeBank({ initialChallengeId }: { initialChallenge
         <section className={styles.browser}>
           <aside className={styles.library}>
             <div className={styles.libraryTitle}>
-              <div><BookOpen size={17} /><strong>Challenge library</strong></div>
+              <div><NerdlyyGlyph name="computer" size={17} /><strong>Challenge library</strong></div>
               <span>{visible.length} / {challenges.length}</span>
             </div>
             <label className={styles.search}>

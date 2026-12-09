@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Gauge, MonitorCog, RotateCcw, Sparkles } from 'lucide-react';
+import { Accessibility, ArrowLeft, Check, Gauge, MonitorCog, RotateCcw } from 'lucide-react';
 import { CLASSROOM_GRAPHICS_PRESETS, type ClassroomQualityTier } from '../classroomPerformance';
 import { getRoomDefaultPovPreference, saveUserPreference, subscribeUserPreferences } from '../../../lib/userPreferences';
 import {
@@ -118,7 +118,7 @@ export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?
             <div><h2 id="graphics-title">Graphics quality</h2><p>Choose a rendering budget for the one shared room. Automatic selects a safe starting profile and can step down only after sustained GPU pressure.</p></div>
           </div>
           <button type="button" className={`${styles.autoCard} ${quality === 'auto' ? styles.selected : ''}`} onClick={() => chooseQuality('auto')} aria-pressed={quality === 'auto'}>
-            <span className={styles.autoIcon}><Sparkles size={19} /></span>
+            <span className={styles.autoIcon}><Gauge size={19} /></span>
             <span className={styles.optionCopy}><strong>Automatic</strong><small>Detects GPU, memory, WebGL capabilities and viewport workload, then steps down only after sustained frame pressure.</small></span>
             {quality === 'auto' && <Check className={styles.check} size={18} />}
           </button>
@@ -198,7 +198,7 @@ export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?
 
         <section className={styles.section} aria-labelledby="motion-title">
           <div className={styles.sectionHeading}>
-            <span className={styles.sectionIcon}><Sparkles size={18} /></span>
+            <span className={styles.sectionIcon}><Accessibility size={18} /></span>
             <div><h2 id="motion-title">Motion & comfort</h2><p>Reduce decorative movement while keeping essential teaching feedback.</p></div>
           </div>
           <button type="button" role="switch" aria-checked={reducedMotion} className={styles.switchRow} onClick={toggleReducedMotion}>

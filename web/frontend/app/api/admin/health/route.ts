@@ -9,7 +9,7 @@ function reply(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 }
 
-export async function GET(request: NextRequest) {
+async function GET__impl(request: NextRequest) {
   const auth = await getRequestSupabase(request);
   if (!auth) return reply({ error: 'Sign in to continue.' }, 401);
 
@@ -87,5 +87,13 @@ export async function GET(request: NextRequest) {
       ok: false,
       error: 'The health check could not reach the server database.',
     }, 503);
+  }
+}
+export async function GET(request: NextRequest) {
+  try {
+    return await GET__impl(request);
+  } catch (error) {
+    console.error('admin.health_failed', error);
+    return reply({ error: 'System health could not be loaded.' }, 503);
   }
 }

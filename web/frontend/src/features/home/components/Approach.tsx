@@ -1,5 +1,8 @@
+'use client';
+
 import { homeFeatureAssets } from '../../../assets/generated/feature-assets/homeAssets.generated';
 import styles from './Approach.module.css';
+import { useInViewReveal } from '../../../lib/useInViewReveal';
 
 const steps = [
   {
@@ -23,8 +26,10 @@ const steps = [
 ];
 
 export function Approach() {
+  const { ref: revealRef, className: revealClassName } = useInViewReveal<HTMLElement>();
+
   return (
-    <section id="approach" className={styles.section} aria-labelledby="approach-title">
+  <section id="approach" ref={revealRef} className={`${styles.section} ${revealClassName}`} aria-labelledby="approach-title">
       <div className={styles.inner}>
         <div className={styles.head}>
           <div>

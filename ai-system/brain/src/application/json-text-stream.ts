@@ -10,6 +10,9 @@ export class JsonTextStreamDecoder {
   private compositeDepth = 0;
   private unicodeDigits = '';
   private targetClosed = false;
+  private targetSeen = false;
+  private afterComma = false;
+  private pendingHighSurrogate: number | null = null;
   private decodedText = '';
 
   get text(): string { return this.decodedText; }
@@ -24,8 +27,10 @@ export class JsonTextStreamDecoder {
           break;
         case 'key-start':
           if (/\s/.test(char)) break;
-          if (char === '}') this.state = 'done';
-          else if (char === '"') { this.keyRaw = '"'; this.keyEscaped = false; this.state = 'key'; }
+          if (char === '}') {
+            if (this.afterComma) this.state = 'invalid';
+            else this.state = 'done';
+          } else if (char === '"') { this.afterComma = false; this.keyRaw = '"'; this.keyEscaped = false; this.state = 'key'; }
           else this.state = 'invalid';
           break;
         case 'key':
@@ -44,6 +49,8 @@ export class JsonTextStreamDecoder {
         case 'value-start':
           if (/\s/.test(char)) break;
           if (this.rootKey === 'text' && char === '"') {
+            if (this.targetSeen) { this.state = 'invalid'; break; }
+            this.targetSeen = true;
             this.state = 'target';
             this.targetClosed = false;
           } else if (char === '"') {
@@ -58,14 +65,30 @@ export class JsonTextStreamDecoder {
           else this.state = 'skip-primitive';
           break;
         case 'target':
-          if (char === '"') { this.targetClosed = true; this.state = 'after-value'; }
-          else if (char === '\\') this.state = 'target-escape';
+          if (char === '"') {
+            if (this.pendingHighSurrogate !== null) {
+              delta += String.fromCharCode(this.pendingHighSurrogate);
+              this.pendingHighSurrogate = null;
+            }
+            this.targetClosed = true;
+            this.state = 'after-value';
+          } else if (char === '\\') this.state = 'target-escape';
           else if (char.charCodeAt(0) < 0x20) this.state = 'invalid';
-          else delta += char;
+          else {
+            if (this.pendingHighSurrogate !== null) {
+              delta += String.fromCharCode(this.pendingHighSurrogate);
+              this.pendingHighSurrogate = null;
+            }
+            delta += char;
+          }
           break;
         case 'target-escape':
           if (char === 'u') { this.unicodeDigits = ''; this.state = 'target-unicode'; }
           else {
+            if (this.pendingHighSurrogate !== null) {
+              delta += String.fromCharCode(this.pendingHighSurrogate);
+              this.pendingHighSurrogate = null;
+            }
             const escaped = ({ '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' } as Record<string, string>)[char];
             if (escaped === undefined) this.state = 'invalid';
             else { delta += escaped; this.state = 'target'; }
@@ -76,7 +99,20 @@ export class JsonTextStreamDecoder {
           else {
             this.unicodeDigits += char;
             if (this.unicodeDigits.length === 4) {
-              delta += String.fromCharCode(Number.parseInt(this.unicodeDigits, 16));
+              const codeUnit = Number.parseInt(this.unicodeDigits, 16);
+              if (codeUnit >= 0xd800 && codeUnit <= 0xdbff) {
+                if (this.pendingHighSurrogate !== null) delta += String.fromCharCode(this.pendingHighSurrogate);
+                this.pendingHighSurrogate = codeUnit;
+              } else if (codeUnit >= 0xdc00 && codeUnit <= 0xdfff && this.pendingHighSurrogate !== null) {
+                delta += String.fromCharCode(this.pendingHighSurrogate, codeUnit);
+                this.pendingHighSurrogate = null;
+              } else {
+                if (this.pendingHighSurrogate !== null) {
+                  delta += String.fromCharCode(this.pendingHighSurrogate);
+                  this.pendingHighSurrogate = null;
+                }
+                delta += String.fromCharCode(codeUnit);
+              }
               this.state = 'target';
             }
           }
@@ -99,12 +135,12 @@ export class JsonTextStreamDecoder {
           }
           break;
         case 'skip-primitive':
-          if (char === ',') this.state = 'key-start';
+          if (char === ',') { this.afterComma = true; this.state = 'key-start'; }
           else if (char === '}') this.state = 'done';
           break;
         case 'after-value':
           if (/\s/.test(char)) break;
-          if (char === ',') this.state = 'key-start';
+          if (char === ',') { this.afterComma = true; this.state = 'key-start'; }
           else if (char === '}') this.state = 'done';
           else this.state = 'invalid';
           break;

@@ -9,7 +9,7 @@ import {
 } from 'react';
 import {
   ArrowRight,
-  Bot,
+  Cpu,
   Check,
   Clock,
   Copy,
@@ -1348,9 +1348,11 @@ export function LiveArena() {
   const modeInfo = ARENA_CORE.MODES[currentMode] ?? Object.values(ARENA_CORE.MODES)[0]!;
   // Memoized per challenge: the inline call used to re-read and JSON-parse the
   // workspace from localStorage on every one-second clock tick.
+  const challengeId = room?.challenge?.id;
+  const challengeStarter = room?.challenge?.starter;
   const challengeWorkspace = useMemo(
-    () => (room?.challenge ? loadArenaWorkspace(room.challenge.id, room.challenge.starter || '') : undefined),
-    [room?.challenge?.id, room?.challenge?.starter],
+    () => (challengeId ? loadArenaWorkspace(challengeId, challengeStarter || '') : undefined),
+    [challengeId, challengeStarter],
   );
   const players = room
     ? Object.values(room.players).sort((a, b) => {
@@ -1683,7 +1685,7 @@ export function LiveArena() {
                     <Button icon={<Users aria-hidden="true" />} disabled={roomMotion === 'creating'} onClick={() => startRoom(false)}>
                       {roomMotion === 'creating' ? 'Creating room…' : 'Create room'}
                     </Button>
-                    <Button variant="secondary" icon={<Bot aria-hidden="true" />} disabled={roomMotion === 'creating'} onClick={() => startRoom(true)}>
+                    <Button variant="secondary" icon={<Cpu aria-hidden="true" />} disabled={roomMotion === 'creating'} onClick={() => startRoom(true)}>
                       Practice against {Math.min(settings.maxPlayers - 1, Math.max(2, botCount))} {Math.min(settings.maxPlayers - 1, Math.max(2, botCount)) === 1 ? 'bot' : 'bots'}
                     </Button>
                   </div>

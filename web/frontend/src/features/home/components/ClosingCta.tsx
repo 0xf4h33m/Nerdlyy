@@ -1,10 +1,15 @@
+'use client';
+
 import { ArrowRight } from 'lucide-react';
 import { ButtonLink } from '../../../components/ui/Button';
 import styles from './ClosingCta.module.css';
+import { useInViewReveal } from '../../../lib/useInViewReveal';
 
 export function ClosingCta() {
+  const { ref: revealRef, className: revealClassName } = useInViewReveal<HTMLElement>();
+
   return (
-    <section className={styles.section} aria-labelledby="cta-title">
+  <section ref={revealRef} className={`${styles.section} ${revealClassName}`} aria-labelledby="cta-title">
       <div className={styles.inner}>
         <div className={styles.panel}>
           <div className={styles.copy}>

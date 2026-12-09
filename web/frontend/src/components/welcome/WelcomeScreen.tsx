@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Atom, Calculator, Code2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { brandAssets } from '../../assets/assetRegistry';
 import { playSfx } from '../../lib/audio/sfx';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
 import { welcomeStorageKey } from '../../lib/welcome';
 import { Button } from '../ui/Button';
+import { NerdlyyGlyph } from '../ui/NerdlyyGlyph';
 import { SoundToggle } from '../layout/SoundToggle';
 import { ThemeToggle } from '../layout/ThemeToggle';
 import styles from './WelcomeScreen.module.css';
@@ -64,6 +65,7 @@ export function WelcomeScreen() {
   useIsomorphicLayoutEffect(() => {
     dismissedRef.current = false;
     if (!onHome) {
+      document.documentElement.setAttribute('data-welcome', 'seen');
       setPhase('closed');
       return;
     }
@@ -197,9 +199,9 @@ export function WelcomeScreen() {
               <span className={styles.readyNote}><span /> Your learning space is ready</span>
             </div>
             <div className={styles.highlights} aria-label="Explore the learning experience">
-              <span><Atom aria-hidden="true" /> Physics</span>
-              <span><Calculator aria-hidden="true" /> Mathematics</span>
-              <span><Code2 aria-hidden="true" /> Computer science</span>
+              <span><NerdlyyGlyph name="physics" /> Physics</span>
+              <span><NerdlyyGlyph name="maths" /> Mathematics</span>
+              <span><NerdlyyGlyph name="computer" /> Computer science</span>
             </div>
           </div>
 
@@ -226,9 +228,9 @@ export function WelcomeScreen() {
                 <div className={styles.progressDots}><i /><i /><i /></div>
               </div>
             </div>
-            <div className={cx(styles.subjectTag, styles.physicsTag)}><Atom /> Physics</div>
-            <div className={cx(styles.subjectTag, styles.mathsTag)}><Calculator /> Maths</div>
-            <div className={cx(styles.subjectTag, styles.codeTag)}><Code2 /> Code</div>
+            <div className={cx(styles.subjectTag, styles.physicsTag)}><NerdlyyGlyph name="physics" /> Physics</div>
+            <div className={cx(styles.subjectTag, styles.mathsTag)}><NerdlyyGlyph name="maths" /> Maths</div>
+            <div className={cx(styles.subjectTag, styles.codeTag)}><NerdlyyGlyph name="computer" /> Code</div>
           </div>
         </div>
       </div>

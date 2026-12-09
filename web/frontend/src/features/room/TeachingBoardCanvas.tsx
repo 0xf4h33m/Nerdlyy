@@ -8,6 +8,7 @@ import type { ClassroomPerformanceProfile } from './classroomPerformance';
 import type { ClassroomBoardTheme } from './classroomPreferences';
 import { getMathRaster, latexToPlainText } from './mathRenderer';
 import { resolveBoardVisualAsset } from './boardVisualAssets';
+import { getRevealedBoardPageIndex } from './boardPagination';
 
 // All lesson layout is authored in a stable 1600x900 space (the board is 16:9).
 // The uploaded texture scales with the active graphics tier so integrated GPUs do
@@ -66,7 +67,7 @@ type BoardCanvasProps = {
   busy: boolean;
   visuals: LessonVisual[];
   pageIndex: number;
-  onPageCountChange?: (pageCount: number, busy: boolean) => void;
+  onPageCountChange?: (pageCount: number, revealedPageIndex: number) => void;
   performanceProfile: ClassroomPerformanceProfile;
   boardTheme: ClassroomBoardTheme;
 };
@@ -152,8 +153,21 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     let animationFrame = 0;
     let lastPublish = -Infinity;
     let lastReportedPageCount = 0;
+    let lastReportedRevealPageIndex = -1;
     let lastLayoutAt = -Infinity;
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const prefersReducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = prefersReducedMotionQuery?.matches ?? false;
+    const handleReducedMotionChange = (event: MediaQueryListEvent) => {
+      prefersReducedMotion = event.matches;
+      if (prefersReducedMotion) {
+        visibleGraphemes = graphemes.length;
+        visibleUtf16Length = frame.current.text.length;
+        revealProgress = 0;
+        punctuationPause = 0;
+      }
+      repaint.current();
+    };
+    prefersReducedMotionQuery?.addEventListener?.('change', handleReducedMotionChange);
     const handleMathReady = () => {
       lineLayoutCache.clear();
       lastLayoutAt = -Infinity;
@@ -254,10 +268,6 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
         previousLayoutText = current.text;
         previousVisualCount = loadedVisuals.current.length;
         lastLayoutAt = now;
-        if (pages.current.length !== lastReportedPageCount) {
-          lastReportedPageCount = pages.current.length;
-          current.onPageCountChange?.(lastReportedPageCount, current.busy);
-        }
       }
 
       const delta = Math.min(64, Math.max(0, now - previousTime));
@@ -287,6 +297,17 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
       // response that arrives while the previous buffer is empty can draw one frame
       // and then stop, leaving the rest of the answer permanently unrevealed.
       const isRevealing = visibleGraphemes < graphemes.length;
+      const revealedPageIndex = getRevealedBoardPageIndex(pages.current, visibleUtf16Length);
+
+      // Publish pagination only after advancing the reveal cursor. Reporting the
+      // final page count before its text is visible used to jump the pager straight
+      // to an empty page, which rendered the welcome state over an active lesson.
+      if (pages.current.length !== lastReportedPageCount
+        || revealedPageIndex !== lastReportedRevealPageIndex) {
+        lastReportedPageCount = pages.current.length;
+        lastReportedRevealPageIndex = revealedPageIndex;
+        current.onPageCountChange?.(lastReportedPageCount, revealedPageIndex);
+      }
 
       const pageIndex = Math.min(Math.max(0, current.pageIndex), pages.current.length - 1);
       const page = pages.current[pageIndex] ?? pages.current[0]!;
@@ -345,6 +366,7 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
     return () => {
       disposed = true;
       cancelAnimationFrame(animationFrame);
+      prefersReducedMotionQuery?.removeEventListener?.('change', handleReducedMotionChange);
     };
   }, []);
 

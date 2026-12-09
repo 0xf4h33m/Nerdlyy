@@ -264,7 +264,7 @@
 }
 .moduleBtnActive {
   border-color: rgba(255, 107, 80, 0.52);
-  background: linear-gradient(120deg, var(--color-orange-pale), var(--color-sky-pale));
+  background: var(--color-sky-pale);
   box-shadow: inset 3px 0 0 var(--color-coral);
 }
 .lessonMeta { color: var(--color-coral-deep); }

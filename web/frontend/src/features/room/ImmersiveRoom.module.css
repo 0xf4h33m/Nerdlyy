@@ -101,7 +101,7 @@
   gap: 0.28rem;
   padding: 0 0.4rem 0 0.35rem;
   color: #9fb3c8;
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -282,14 +282,14 @@
   gap: 1rem;
   padding: 0.05rem 0.2rem 0;
   color: #d3deeb;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .lessonHeader span + span {
   color: #91a4b9;
-  font-size: 0.56rem;
+  font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -2947,34 +2947,33 @@
   opacity: 0.82;
 }
 
-.loaderMark {
-  position: relative;
-  display: grid;
-  width: 2.2rem;
-  height: 2.2rem;
-  place-items: center;
-  margin: 0.25rem 0 0.1rem;
+.loaderDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-width: 3.4rem;
+  height: 1.15rem;
+  margin: 0.32rem 0 0.18rem;
 }
 
-.loaderMark::before {
-  width: 1.65rem;
-  height: 1.65rem;
-  border: 1.5px solid var(--studio-loader-border);
-  border-top-color: var(--studio-loader-accent);
-  border-right-color: var(--studio-loader-accent);
-  border-radius: 50%;
-  content: "";
-  animation: studioLoaderSpin 1.05s linear infinite;
-}
-
-.loaderMark::after {
-  position: absolute;
-  width: 0.34rem;
-  height: 0.34rem;
+.loaderDots span {
+  width: 0.36rem;
+  height: 0.36rem;
+  flex: 0 0 0.36rem;
   border-radius: 50%;
   background: var(--studio-loader-accent);
-  content: "";
+  opacity: 0.26;
+  transform: translateY(0) scale(0.78);
+  box-shadow: 0 0 0 rgba(82, 127, 185, 0);
+  animation: loaderDotFifo 1.35s cubic-bezier(0.22, 0.72, 0.24, 1) infinite;
 }
+
+.loaderDots span:nth-child(1) { animation-delay: 0ms; }
+.loaderDots span:nth-child(2) { animation-delay: 135ms; }
+.loaderDots span:nth-child(3) { animation-delay: 270ms; }
+.loaderDots span:nth-child(4) { animation-delay: 405ms; }
+.loaderDots span:nth-child(5) { animation-delay: 540ms; }
 
 .loaderCopy {
   gap: 0.34rem;
@@ -2993,8 +2992,22 @@
   line-height: 1.5;
 }
 
-@keyframes studioLoaderSpin {
-  to { transform: rotate(360deg); }
+@keyframes loaderDotFifo {
+  0%, 100% {
+    opacity: 0.24;
+    transform: translateY(0) scale(0.78);
+    box-shadow: 0 0 0 rgba(82, 127, 185, 0);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-0.2rem) scale(1.12);
+    box-shadow: 0 0 0.62rem rgba(82, 127, 185, 0.24);
+  }
+  44% {
+    opacity: 0.68;
+    transform: translateY(0) scale(0.94);
+    box-shadow: 0 0 0.28rem rgba(82, 127, 185, 0.12);
+  }
 }
 
 :global(html[data-theme='dark']) .room .studioLoader {
@@ -3091,8 +3104,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loaderMark::before {
+  .loaderDots span {
     animation: none;
+    opacity: 0.72;
+    transform: none;
+    box-shadow: none;
   }
 
   .cameraHint {
@@ -3122,5 +3138,37 @@
   .hint {
     animation: none !important;
     transition-duration: 0.12s !important;
+  }
+}
+
+/* Progressive classroom reveal: the scene leads, the UI chrome follows once
+   the studio is ready to teach (room + Teacher models loaded, the alternate
+   frame mounted, or the wall-clock fallback). Elements stay out of the tab
+   order and out of reach while hidden. */
+.chrome {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms);
+}
+
+.r1 { --reveal-delay: 0ms; }
+.r2 { --reveal-delay: 70ms; }
+.r3 { --reveal-delay: 140ms; }
+.r4 { --reveal-delay: 210ms; }
+
+.roomReady .chrome {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome {
+    transition: none;
+    transform: none;
   }
 }

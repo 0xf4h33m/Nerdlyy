@@ -7,5 +7,8 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  // Stays open to guests: the guest pipeline (/api/ai-teacher with the
+  // admin-managed quota) is the documented path in. /classroom now gates
+  // identically — both doors behave the same for the same studio.
   return <ImmersiveRoom />;
 }

@@ -1,5 +1,4 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
-import { brandAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import styles from './AboutPage.module.css';
@@ -51,10 +50,10 @@ export default function AboutPage() {
         <div className={`${styles.container} ${styles.teacherGrid}`}>
           <div className={styles.teacherMedia}>
             <img
-              src={brandAssets.teacherCutout.src}
-              alt={brandAssets.teacherCutout.alt}
-              width={brandAssets.teacherCutout.width}
-              height={brandAssets.teacherCutout.height}
+              src="/nerdlyy/branding/teacher-about-portrait.webp"
+              alt="Teacher, Nerdlyy’s white-and-orange robotic AI teacher, standing upright."
+              width={400}
+              height={514}
               loading="lazy"
               decoding="async"
             />

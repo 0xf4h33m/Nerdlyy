@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
 import { completeVerifiedLesson, loadVerifiedLearningSummary } from '../../progress/verifiedLearning';
 import Link from 'next/link';
-import { ArrowRight, BookmarkCheck, CheckCircle2, FlaskConical } from 'lucide-react';
+import { ArrowRight, BookmarkCheck, CheckCircle2 } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 import { RichText } from '../../../components/ui/RichText';
 import { mathsLessonVisuals } from '../../lessonVisualAssets';
 import { playSfx } from '../../../lib/audio/sfx';
@@ -75,7 +76,7 @@ export function MathsLessonPage({ topicId }: { topicId: string }) {
 
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>Maths · Lesson {topic.num ?? ''}</p>
+            <p className={styles.eyebrow}><NerdlyyGlyph name="maths" size={14} /> Maths · Lesson {topic.num ?? ''}</p>
             <h1><RichText value={topic.name} /></h1>
             <p><RichText value={topic.short} /></p>
             <div className={styles.badges}>
@@ -239,7 +240,7 @@ export function MathsLessonPage({ topicId }: { topicId: string }) {
 
           <aside className={styles.aside}>
             <div className={styles.asideCard}>
-              <div className={styles.asideTitle}><FlaskConical size={18} /><h2>Experiments</h2></div>
+              <div className={styles.asideTitle}><NerdlyyGlyph name="labs" size={18} /><h2>Experiments</h2></div>
               {labs.length ? labs.map((lab) => (
                 <Link className={styles.labLink} href={'/maths/labs/' + lab.id} key={lab.id}>
                   <span><RichText value={lab.name} /></span><ArrowRight size={15} /><small><RichText value={lab.sims} /></small>

@@ -1,7 +1,7 @@
 export const subjectOptions = [
   { id: 'physics', label: 'Physics', shortLabel: 'Phy', fullLabel: 'Physics', href: '/physics' },
   { id: 'maths', label: 'Maths', shortLabel: 'Maths', fullLabel: 'Mathematics', href: '/maths' },
-  { id: 'computer', label: 'Computer', shortLabel: 'CS', fullLabel: 'Computer Science', href: '/computer' },
+  { id: 'computer', label: 'Computer', shortLabel: 'CS', fullLabel: 'Computer Science', href: '/computer-science' },
 ] as const;
 
 export type SubjectId = (typeof subjectOptions)[number]['id'];
@@ -9,7 +9,7 @@ export type SubjectId = (typeof subjectOptions)[number]['id'];
 const subjectRoots: Record<SubjectId, string> = {
   physics: '/physics',
   maths: '/maths',
-  computer: '/computer',
+  computer: '/computer-science',
 };
 
 function normalizePath(pathname: string | null | undefined): string {

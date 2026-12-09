@@ -178,7 +178,7 @@
 }
 .challengeItemBtnActive {
   border-color: rgba(255, 107, 80, 0.55);
-  background: linear-gradient(120deg, var(--color-orange-pale), var(--color-sky-pale));
+  background: var(--color-sky-pale);
   box-shadow: 0 8px 22px -18px rgba(255, 107, 80, 0.65);
 }
 @media (hover: hover) and (pointer: fine) {

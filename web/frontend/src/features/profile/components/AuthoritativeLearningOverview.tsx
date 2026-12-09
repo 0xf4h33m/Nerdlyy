@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Award, BookOpenCheck, CalendarDays, FlaskConical, Target, Zap } from 'lucide-react';
+import { Award, BookOpenCheck, CalendarDays, FlaskConical, Target } from 'lucide-react';
 import { loadVerifiedLearningSummary } from '../../progress/verifiedLearning';
 import styles from './AuthoritativeLearningOverview.module.css';
 
@@ -48,7 +48,7 @@ export function AuthoritativeLearningOverview() {
         <div><BookOpenCheck size={16} /><strong>{summary.lessonsCompleted ?? 0}</strong><span>Lessons</span></div>
         <div><FlaskConical size={16} /><strong>{summary.labsCompleted ?? 0}</strong><span>Validated labs</span></div>
         <div><Award size={16} /><strong>{summary.achievements?.length ?? 0}</strong><span>Achievements</span></div>
-        <div><Zap size={16} /><strong>{Number(summary.gamification?.xp ?? 0).toLocaleString()}</strong><span>Verified XP</span></div>
+        <div><Award size={16} /><strong>{Number(summary.gamification?.xp ?? 0).toLocaleString()}</strong><span>Verified XP</span></div>
       </div>
       <div className={styles.streak}><CalendarDays size={15} /><span>Learning streak</span><strong>{summary.gamification?.currentStreak ?? 0} days</strong><small>Best: {summary.gamification?.bestStreak ?? 0} days · {summary.testsCompleted ?? 0} server-graded tests</small></div>
       {weak.length ? <div className={styles.mastery}><h3>Topics to strengthen</h3>{weak.map((item) => <div key={String(item.subject) + ':' + String(item.topicName)}><span>{item.topicName || 'Curriculum topic'}</span><strong>{Math.round(Number(item.mastery ?? 0) * 100)}%</strong></div>)}</div> : <p className={styles.muted}>Complete verified assessments to build topic mastery records.</p>}

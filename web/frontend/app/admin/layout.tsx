@@ -6,7 +6,8 @@ import { AdminWorkspace } from './AdminWorkspace';
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   if (!getSupabasePublicEnv()) notFound();
   const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw authError;
   if (!user) redirect('/signin?next=/admin');
   const { data: isAdmin, error } = await supabase.rpc('is_nerdlyy_admin');
   if (error || isAdmin !== true) notFound();

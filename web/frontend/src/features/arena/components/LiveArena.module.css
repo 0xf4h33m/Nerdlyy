@@ -264,7 +264,7 @@
 }
 .modeCardActive {
   border-color: rgba(255, 107, 80, 0.62);
-  background: linear-gradient(125deg, var(--color-orange-pale), var(--color-sky-pale));
+  background: var(--color-sky-pale);
   box-shadow: 0 10px 26px -20px rgba(255, 107, 80, 0.75);
 }
 .roomCodeInput:focus,
@@ -529,7 +529,7 @@
   padding: 0.9rem 1rem;
   border: 1px solid rgba(141, 181, 244, 0.32);
   border-radius: var(--radius-md);
-  background: linear-gradient(120deg, var(--color-blue-pale), rgba(255, 107, 80, 0.06));
+  background: var(--color-blue-pale);
 }
 
 .resultTitle {

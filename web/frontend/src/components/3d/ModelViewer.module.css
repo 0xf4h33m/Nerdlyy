@@ -36,7 +36,12 @@
   min-height: inherit;
   background: transparent;
   opacity: 0;
-  transition: opacity 350ms ease;
+  /* The scene settles in as it reveals: a slow ease past a 1.2% zoom, so the
+     room feels placed rather than flashed on. Transform and opacity only. */
+  transform: scale(1.012);
+  transition:
+    opacity 480ms var(--ease-out, ease),
+    transform 900ms var(--ease-out, ease);
   --poster-color: transparent;
   --progress-bar-color: #f07845;
   --progress-bar-height: 2px;
@@ -44,6 +49,7 @@
 
 .visible {
   opacity: 1;
+  transform: none;
 }
 
 .fallback {
@@ -90,14 +96,14 @@
 .downloadProgressHeading {
   color: var(--download-muted, #516d8d);
   font-size: 0.65rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.025em;
 }
 
 .downloadProgressHeading strong {
   color: var(--download-accent, #315d95);
   font-size: 0.76rem;
-  font-weight: 760;
+  font-weight: 600;
 }
 
 .downloadProgressDetails {

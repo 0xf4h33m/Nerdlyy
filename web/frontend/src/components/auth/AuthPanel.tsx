@@ -5,7 +5,7 @@ import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { Card } from '@astryxdesign/core/Card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BookOpen, BrainCircuit, ChartNoAxesCombined, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { getSupabasePublicEnv } from '../../lib/supabase/env';
@@ -128,7 +128,7 @@ export function AuthPanel({
     theme: 'auto' as const,
     size: 'normal' as const,
     appearance: 'always' as const,
-    action: `auth-${mode}`,
+    action: mode === 'set-password' ? 'auth-password-update' : `auth-${mode}`,
     retry: 'auto' as const,
     refreshExpired: 'auto' as const,
   }), [mode]);
@@ -309,8 +309,18 @@ export function AuthPanel({
         if (authError) throw authError;
         setCustomMessage('If an account matches that email, a password reset link is on its way.');
       } else {
-        const { error: authError } = await supabase.auth.updateUser({ password });
-        if (authError) throw authError;
+        // Supabase JS updateUser does not expose a captchaToken option. Verify
+        // the reset-screen Turnstile token on our same-origin server route before
+        // invoking updateUser with the authenticated recovery session.
+        const response = await fetch('/api/auth/password/update', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify({ password, ...(captchaToken ? { captchaToken } : {}) }),
+        });
+        const result = await response.json().catch(() => null) as { error?: unknown } | null;
+        if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : 'Your password could not be updated.');
         playSfx('successPing');
         setCustomMessage('Password updated. Returning to Nerdlyy…');
         transitioning = true;
@@ -429,7 +439,7 @@ export function AuthPanel({
     'set-password': 'Choose a new password',
   };
   const descriptions: Record<AuthMode, string> = {
-    signin: 'Pick up where your curiosity left off. Your lessons, classroom and progress are ready when you are.',
+    signin: '',
     signup: 'Create a learner account to save lessons and build your progress over time.',
     forgot: 'We’ll send a secure reset link if an account matches your email.',
     'set-password': 'Choose a new password for your Nerdlyy account.',
@@ -458,22 +468,6 @@ export function AuthPanel({
           <p className={styles.kicker}>{mode === 'signin' ? 'Welcome back to Nerdlyy' : 'Your learning space'}</p>
           <h1 className={styles.title}>{titles[mode]}</h1>
           {descriptions[mode] && <p className={styles.lede}>{descriptions[mode]}</p>}
-          {mode === 'signin' && (
-            <div className={styles.signinHighlights} aria-label="What you can continue learning">
-              <div className={styles.signinHighlight}>
-                <span className={styles.highlightIcon}><BrainCircuit aria-hidden="true" /></span>
-                <span><strong>Learn with Teacher</strong><small>Clear explanations in your interactive classroom</small></span>
-              </div>
-              <div className={styles.signinHighlight}>
-                <span className={styles.highlightIcon}><BookOpen aria-hidden="true" /></span>
-                <span><strong>Pick up any lesson</strong><small>Physics, maths and computer science in one place</small></span>
-              </div>
-              <div className={styles.signinHighlight}>
-                <span className={styles.highlightIcon}><ChartNoAxesCombined aria-hidden="true" /></span>
-                <span><strong>Keep your progress</strong><small>Your learning journey stays connected</small></span>
-              </div>
-            </div>
-          )}
           <Link href="/" className={styles.back}>
             Back to home
           </Link>
@@ -670,6 +664,7 @@ export function AuthPanel({
                   )
                 }
                 disabled={submitDisabled}
+                nativeDisabled
               >
                 {busyProvider === 'email' ? busyText[mode] : buttonText[mode]}
               </Button>

@@ -52,6 +52,10 @@
       var q = qs[i];
       var right = idx === q.answer;
       if (right) score++;
+      // Keep the visible score chip in sync with the answer just graded.
+      // showQ() used to update it only after Next was clicked.
+      var meta = stage.querySelector('.quiz-meta');
+      if (meta) meta.textContent = 'Question ' + (i + 1) + ' of ' + qs.length + ' · Score ' + score;
       U.$$('.quiz-opt', stage).forEach(function (b, j) {
         b.disabled = true;
         if (j === q.answer) b.classList.add('correct');

@@ -10,7 +10,7 @@ import {
   AudioLines,
   BookOpen,
   FlaskConical,
-  Sparkles,
+  BookOpenCheck,
   ChevronLeft,
   ChevronRight,
   Focus,
@@ -33,6 +33,7 @@ import { Button as AstryxButton } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { studioAssets } from '../../assets/assetRegistry';
 import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
+import { createClientId } from '../../lib/clientId';
 import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
 import { TeachingBoardCanvas } from './TeachingBoardCanvas';
 import { ClassroomSettingsPage } from './settings/ClassroomSettingsPage';
@@ -228,6 +229,7 @@ export function ImmersiveRoom() {
   const [roomSize, setRoomSize] = useState({ width: 0, height: 0 });
   const [boardPage, setBoardPage] = useState(0);
   const [boardPageCount, setBoardPageCount] = useState(1);
+  const [boardRevealPageIndex, setBoardRevealPageIndex] = useState(0);
   const [showClassroomSettings, setShowClassroomSettings] = useState(false);
   const [hardwareAssessment] = useState(() => detectClassroomHardware());
   const qualityPreference = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
@@ -274,6 +276,9 @@ export function ImmersiveRoom() {
   // Increment for every iframe load, including room switches. A boolean alone
   // is insufficient because a second iframe can load while `ready` is already true.
   const [futureRoomFrameVersion, setFutureRoomFrameVersion] = useState(0);
+  // Reveal the classroom controls only after a room is ready; fall back after a
+  // bounded wait so a slow or unavailable 3D asset cannot trap the learner.
+  const [chromeFallbackReady, setChromeFallbackReady] = useState(false);
   const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
 
   const roomElement = useRef<HTMLDivElement>(null);
@@ -284,7 +289,9 @@ export function ImmersiveRoom() {
   const futureBoardTextRef = useRef('');
   const boardPageRef = useRef(0);
   const boardPageCountRef = useRef(1);
+  const boardRevealPageRef = useRef(0);
   const followLatestBoardPageRef = useRef(true);
+  const previousClassroomRoomRef = useRef(classroomRoom);
   const lessonElement = useRef<HTMLElement>(null);
   const lessonDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
   const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
@@ -444,6 +451,7 @@ export function ImmersiveRoom() {
       performanceProfileRef.current,
     );
     teacherAnimationControllerRef.current = controller;
+    setCameraHintVisible(true);
     setClassroomReady(true);
     // Greet the learner once, then the one-shot finished event returns the body to
     // its idle loop while the independent face idle loop continues.
@@ -455,8 +463,19 @@ export function ImmersiveRoom() {
   }, []);
 
   const handleRoomModelReady = useCallback(() => {
-    setCameraHintVisible(true);
+    // The room mesh can load before Teacher. Keep camera guidance hidden under
+    // the loader until the complete classroom is ready.
+    setCameraHintVisible(false);
   }, []);
+
+  // Either room variant counts as ready for the UI reveal; the wall-clock
+  // fallback covers slow networks and unavailable 3D previews alike.
+  useEffect(() => {
+    if (classroomReady || futureRoomReady) return;
+    const timer = window.setTimeout(() => setChromeFallbackReady(true), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [classroomReady, futureRoomReady]);
+  const chromeReady = classroomReady || futureRoomReady || chromeFallbackReady;
 
   const commitCameraSnapshot = useCallback((force = false) => {
     if (!force && !cameraGestureActiveRef.current) return;
@@ -843,26 +862,51 @@ export function ImmersiveRoom() {
     pendingStreamTextRef.current = '';
   };
 
-  const handleBoardPageCountChange = useCallback((pageCount: number) => {
-    const safeCount = Math.max(1, pageCount);
+  const resetBoardPagination = useCallback(() => {
+    boardPageRef.current = 0;
+    boardPageCountRef.current = 1;
+    boardRevealPageRef.current = 0;
+    followLatestBoardPageRef.current = true;
+    setBoardPage(0);
+    setBoardPageCount(1);
+    setBoardRevealPageIndex(0);
+  }, []);
+
+  // A room switch must not carry a stale page number from the previous board.
+  useEffect(() => {
+    if (previousClassroomRoomRef.current === classroomRoom) return;
+    previousClassroomRoomRef.current = classroomRoom;
+    resetBoardPagination();
+  }, [classroomRoom, resetBoardPagination]);
+
+  const handleBoardPageCountChange = useCallback((
+    pageCount: number,
+    revealedPageIndex: number,
+  ) => {
+    const safeCount = Math.max(1, Math.floor(pageCount));
+    const safeRevealPage = Math.max(0, Math.min(safeCount - 1, Math.floor(revealedPageIndex)));
     const wasFollowingLatest = followLatestBoardPageRef.current
       || boardPageRef.current >= boardPageCountRef.current - 1;
+
     boardPageCountRef.current = safeCount;
+    boardRevealPageRef.current = safeRevealPage;
     setBoardPageCount(safeCount);
-    // Follow newly generated pages until the learner deliberately navigates
-    // backwards. This prevents long lessons from looking truncated on page 1.
+    setBoardRevealPageIndex(safeRevealPage);
+
+    // Follow the page whose text is currently being revealed, not the last page
+    // discovered by pagination. This keeps the pager and visible board in sync.
     const nextPage = wasFollowingLatest
-      ? safeCount - 1
-      : Math.min(boardPageRef.current, safeCount - 1);
+      ? safeRevealPage
+      : Math.min(boardPageRef.current, safeRevealPage, safeCount - 1);
     followLatestBoardPageRef.current = wasFollowingLatest;
     boardPageRef.current = nextPage;
     setBoardPage(nextPage);
   }, []);
 
   const changeBoardPage = (nextPage: number) => {
-    const next = Math.min(Math.max(0, nextPage), boardPageCountRef.current - 1);
+    const next = Math.min(Math.max(0, nextPage), boardRevealPageRef.current);
     boardPageRef.current = next;
-    followLatestBoardPageRef.current = next >= boardPageCountRef.current - 1;
+    followLatestBoardPageRef.current = next >= boardRevealPageRef.current;
     setBoardPage(next);
   };
 
@@ -881,9 +925,9 @@ export function ImmersiveRoom() {
       if (target instanceof HTMLElement
         && (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
       event.preventDefault();
-      const next = Math.min(Math.max(0, boardPageRef.current + direction), boardPageCountRef.current - 1);
+      const next = Math.min(Math.max(0, boardPageRef.current + direction), boardRevealPageRef.current);
       boardPageRef.current = next;
-      followLatestBoardPageRef.current = next >= boardPageCountRef.current - 1;
+      followLatestBoardPageRef.current = next >= boardRevealPageRef.current;
       setBoardPage(next);
     };
     window.addEventListener('keydown', handleBoardPageKey);
@@ -895,6 +939,43 @@ export function ImmersiveRoom() {
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  };
+
+  // When the AI provider fails, degrades or returns nothing, teach from the
+  // curriculum that already ships with the site instead of showing only an
+  // apology. The lookup is best-effort: any problem resolves to null.
+  const fetchCurriculumAnswer = async (
+    question: string,
+    turnSignal?: AbortSignal,
+  ): Promise<string | null> => {
+    const controller = new AbortController();
+    const abortWithTurn = () => controller.abort();
+    if (turnSignal?.aborted) controller.abort();
+    else turnSignal?.addEventListener('abort', abortWithTurn, { once: true });
+    const timeout = window.setTimeout(() => controller.abort(), 8_000);
+    try {
+      const response = await fetch('/api/curriculum-answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+        signal: controller.signal,
+      });
+      if (!response.ok) return null;
+      const body = await response.json() as { found?: boolean; answer?: string };
+      return body.found && typeof body.answer === 'string' && body.answer.trim() ? body.answer : null;
+    } catch {
+      return null;
+    } finally {
+      window.clearTimeout(timeout);
+      turnSignal?.removeEventListener('abort', abortWithTurn);
+    }
+  };
+
+  const rememberCurriculumAnswer = (answer: string) => {
+    classroomConversationRef.current = [
+      ...classroomConversationRef.current.slice(-8),
+      { role: 'assistant' as const, content: answer.slice(0, 4_000) },
+    ].slice(-9);
   };
 
   const askTeacher = async (message: string, options: { liveVoice?: boolean } = {}) => {
@@ -933,11 +1014,7 @@ export function ImmersiveRoom() {
     setVisuals([]);
     setRecommendations([]);
     setRecommendationsLoading(false);
-    boardPageRef.current = 0;
-    boardPageCountRef.current = 1;
-    followLatestBoardPageRef.current = true;
-    setBoardPage(0);
-    setBoardPageCount(1);
+    resetBoardPagination();
     if (!liveTurn) stopSpeaking();
     teacherAnimationControllerRef.current?.playThinking();
     if (textareaRef.current) {
@@ -975,6 +1052,42 @@ export function ImmersiveRoom() {
         const sessionsResponse = await fetch('/api/sessions', { cache: 'no-store', signal: abort.signal });
         const sessionsBody = await sessionsResponse.json() as { sessions?: Array<{ session_id: string; status: string }>; error?: string };
         if (!sessionsResponse.ok) {
+          // Guests cannot list brain sessions (401). /api/ai-teacher is the
+          // documented guest pipeline (30 questions/day, 6/minute), so route
+          // the question there instead of failing the whole lesson preflight.
+          if (sessionsResponse.status === 401) {
+            if (!isCurrent()) return;
+            const guestResponse = await fetch('/api/ai-teacher', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                messages: [{ role: 'user', content: prompt }],
+                ...(conversationContext ? { context: { conversationContext } } : {}),
+              }),
+              signal: abort.signal,
+            });
+            const guestBody = await guestResponse.json().catch(() => ({})) as { ok?: boolean; reply?: string; error?: string; retryAfterSeconds?: number };
+            if (!isCurrent()) return;
+            if (guestResponse.ok && guestBody.ok && typeof guestBody.reply === 'string' && guestBody.reply.trim()) {
+              recordStudyEvent('ai-ask');
+              setAnswer(guestBody.reply);
+              classroomConversationRef.current = [
+                ...classroomConversationRef.current.slice(-8),
+                { role: 'assistant' as const, content: guestBody.reply.slice(0, 4_000) },
+              ].slice(-9);
+              teacherAnimationControllerRef.current?.playExplaining();
+              return;
+            }
+            // Quota or provider failure: keep the question in the composer so
+            // the learner never loses their typed text, and surface the reason.
+            updateQuestion(prompt);
+            const quotaNotice = typeof guestBody.retryAfterSeconds === 'number' && guestBody.retryAfterSeconds > 0
+              ? ` Guest AI usage is limited — try again in ${Math.ceil(guestBody.retryAfterSeconds / 60)} minute(s), or sign in for the higher learner allowance.`
+              : guestBody.error ? ' ' + guestBody.error : '';
+            setError('Teacher could not answer as a guest right now.' + quotaNotice);
+            teacherAnimationControllerRef.current?.playIdle();
+            return;
+          }
           // Raw server error text used to reach the learner verbatim.
           console.warn('classroom.session_list_failed', sessionsBody.error);
           throw new Error('Your lesson could not be loaded. Sign in and try again.');
@@ -999,8 +1112,8 @@ export function ImmersiveRoom() {
         headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
         body: JSON.stringify({
           version: '1',
-          requestId: `req_${crypto.randomUUID()}`,
-          turnId: `turn_${crypto.randomUUID()}`,
+          requestId: `req_${createClientId()}`,
+          turnId: `turn_${createClientId()}`,
           sessionId: activeSession,
           message: prompt,
           ...(conversationContext ? {
@@ -1043,6 +1156,7 @@ export function ImmersiveRoom() {
         } else if (parsed.event === 'content.text.reset') {
           if (isCurrent()) {
             clearQueuedStreamText();
+            resetBoardPagination();
             setStreamText('');
           }
         } else if (parsed.event === 'lesson.completed') {
@@ -1091,6 +1205,27 @@ export function ImmersiveRoom() {
         || completedResponse.decisionTrace?.reasonCodes?.some((code) => code.endsWith('-safe-fallback'));
       if (degradedByProvider) {
         // Brain can return a safe recovery response for several distinct causes.
+        // Before showing a recovery notice, try to answer from the curriculum —
+        // a failed provider turn should still teach something real.
+        const degradedCurriculumAnswer = await fetchCurriculumAnswer(prompt, abort.signal);
+        if (!isCurrent()) return;
+        if (degradedCurriculumAnswer) {
+          rememberCurriculumAnswer(degradedCurriculumAnswer);
+          setError('');
+          setStreamText('');
+          setAnswer(degradedCurriculumAnswer);
+          setVisuals([]);
+          setRecommendations([]);
+          setRecommendationsLoading(false);
+          if (modeRef.current === 'text-to-voice' || (modeRef.current === 'voice' && !liveVoiceRef.current)) {
+            speak(degradedCurriculumAnswer);
+          } else if (liveVoiceRef.current) {
+            teacherAnimationControllerRef.current?.playListening();
+          } else {
+            teacherAnimationControllerRef.current?.playExplaining();
+          }
+          return;
+        }
         // Tell the learner what happened instead of labelling every fallback as an outage.
         const reasonCodes = completedResponse.decisionTrace?.reasonCodes ?? [];
         const retryMessage = reasonCodes.some((code) => code.includes('rate-limited'))
@@ -1102,6 +1237,7 @@ export function ImmersiveRoom() {
               : reasonCodes.some((code) => code.includes('invalid-model-output'))
                 ? 'Teacher could not format a reliable explanation this time. Your question is saved—press send to retry.'
                 : 'Teacher could not reach a working response provider. Your question is saved—press send to retry shortly.';
+        resetBoardPagination();
         setAnswer('');
         setStreamText('');
         setVisuals([]);
@@ -1178,6 +1314,33 @@ export function ImmersiveRoom() {
       const internalMessage = failure?.message ?? '';
       if (internalMessage.toLowerCase().includes('abort')) return;
 
+      // A curriculum answer beats a canned apology whenever the topic is one
+      // the site actually teaches. Auth problems still need a sign-in first.
+      const canTeachFromCurriculum = failure?.status !== 401
+        && failure?.code !== 'AUTHENTICATION_REQUIRED'
+        && !internalMessage.toLowerCase().includes('sign in');
+      if (canTeachFromCurriculum) {
+        const curriculumAnswer = await fetchCurriculumAnswer(prompt, abort.signal);
+        if (!isCurrent()) return;
+        if (curriculumAnswer) {
+          rememberCurriculumAnswer(curriculumAnswer);
+          setError('');
+          setStreamText('');
+          setAnswer(curriculumAnswer);
+          setVisuals([]);
+          setRecommendations([]);
+          setRecommendationsLoading(false);
+          if (modeRef.current === 'text-to-voice' || (modeRef.current === 'voice' && !liveVoiceRef.current)) {
+            speak(curriculumAnswer);
+          } else if (liveVoiceRef.current) {
+            teacherAnimationControllerRef.current?.playListening();
+          } else {
+            teacherAnimationControllerRef.current?.playWriteBoard();
+          }
+          return;
+        }
+      }
+
       const fallback = getPresentationFallbackForFailure(
         prompt,
         lessonRequestStarted ? 'live-failure' : 'preflight-failure',
@@ -1190,6 +1353,7 @@ export function ImmersiveRoom() {
 
       if (fallback) {
         setError('');
+        resetBoardPagination();
         setStreamText('');
         setAnswer(fallback.answer);
         setVisuals([]);
@@ -1215,11 +1379,17 @@ export function ImmersiveRoom() {
         || failureCode === 'AUTHENTICATION_REQUIRED'
         || internalMessage.toLowerCase().includes('sign in');
       const requiresAuthorization = failure?.status === 403 || failureCode === 'FORBIDDEN';
+      if (requiresSignIn && !lessonRequestStarted) {
+        // Preflight failures never reached Teacher: the typed question must
+        // survive so the learner can retry or sign in without retyping it.
+        updateQuestion(prompt);
+      }
       setError(requiresSignIn
         ? 'Please sign in to continue your lesson.'
         : requiresAuthorization
           ? 'This lesson request could not be authorized. Refresh the page and try again.'
           : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
+      resetBoardPagination();
       setStreamText('');
       teacherAnimationControllerRef.current?.playIdle();
     } finally {
@@ -1330,6 +1500,9 @@ export function ImmersiveRoom() {
 
   useEffect(() => () => {
     lessonAbortRef.current?.abort();
+    if (teacherTranscriptFlushTimerRef.current !== null) window.clearTimeout(teacherTranscriptFlushTimerRef.current);
+    teacherTranscriptFlushTimerRef.current = null;
+    pendingTeacherTranscriptRef.current = '';
     if (streamFlushTimerRef.current !== null) window.clearTimeout(streamFlushTimerRef.current);
     streamFlushTimerRef.current = null;
     pendingStreamTextRef.current = '';
@@ -1459,7 +1632,7 @@ export function ImmersiveRoom() {
   return (
     <div
       ref={roomElement}
-      className={styles.room}
+      className={`${styles.room} ${chromeReady ? styles.roomReady : ''}`}
       data-nerdlyy-room
       onPointerDown={handleCameraInteraction}
       onPointerUp={() => commitCameraSnapshot()}
@@ -1528,7 +1701,13 @@ export function ImmersiveRoom() {
               height={724}
               decoding="async"
             />
-            <span className={styles.loaderMark} aria-hidden="true" />
+            <span className={styles.loaderDots} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
             <div className={styles.loaderCopy}>
               <strong>Opening your classroom</strong>
               <span>Preparing the teaching studio and Teacher</span>
@@ -1548,9 +1727,9 @@ export function ImmersiveRoom() {
           />
         )}
       />
-      <div className={styles.povStack}>
+      <div className={`${styles.chrome} ${styles.r1} ${styles.povStack}`}>
         <div className={styles.povBar} role="group" aria-label="Classroom camera angles">
-          <span className={styles.povLabel}>VIEW</span>
+          <span className={styles.povLabel}>View</span>
           {POV_PRESETS.map((preset) => {
             const Icon = preset.icon;
             const active = activePov === preset.id;
@@ -1600,7 +1779,7 @@ export function ImmersiveRoom() {
         <kbd>SCROLL</kbd>
         <span>Zoom</span>
       </div>
-      <div className={styles.identity}>
+      <div className={`${styles.chrome} ${styles.r2} ${styles.identity}`}>
         <Link href="/" className={styles.backButton}>
           <ArrowLeft size={14} aria-hidden="true" />
           <span>Go back</span>
@@ -1620,19 +1799,19 @@ export function ImmersiveRoom() {
       ) : null}
 
       {boardPageCount > 1 ? (
-        <div className={styles.boardPager} role="group" aria-label="Classroom board pages">
+        <div className={`${styles.chrome} ${styles.r3} ${styles.boardPager}`} role="group" aria-label="Classroom board pages">
           <IconButton label="Previous board page" tooltip="Previous page (←)" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
           <span className={styles.boardPageLabel} aria-live="polite">
             Board <strong>{boardPage + 1}</strong> / {boardPageCount}
             {busy ? <small>Writing</small> : null}
           </span>
-          <IconButton label="Next board page" tooltip="Next page (→)" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardPageCount - 1} />
+          <IconButton label="Next board page" tooltip="Next page (→)" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardRevealPageIndex} />
         </div>
       ) : null}
 
       <section
         ref={lessonElement}
-        className={styles.lesson}
+        className={`${styles.chrome} ${styles.r4} ${styles.lesson}`}
         aria-label="Ask Teacher"
         style={lessonPosition ? { left: lessonPosition.x, top: lessonPosition.y, right: 'auto', bottom: 'auto' } : undefined}
       >
@@ -1644,7 +1823,7 @@ export function ImmersiveRoom() {
           onPointerCancel={handleLessonDragEnd}
           title="Drag to move lesson controls"
         >
-          <span><GripHorizontal size={13} aria-hidden="true" /> ASK TEACHER</span>
+          <span><GripHorizontal size={13} aria-hidden="true" /> Ask Teacher</span>
           <span>
             {speaking ? (
               <AstryxButton label="Interrupt Teacher" variant="secondary" size="sm" className={styles.headerVoiceControl} onPointerDown={(event) => event.stopPropagation()} onClick={interruptTeacher} icon={<Square size={12} aria-hidden="true" />}>Interrupt</AstryxButton>
@@ -1682,7 +1861,7 @@ export function ImmersiveRoom() {
           })}
         </div>
 
-        {error && <div className={styles.error} role="alert">{error}{error.toLowerCase().includes('sign in') && <a href={`/signin?next=${encodeURIComponent(pathname)}`}>Sign in</a>}</div>}
+        {error && <div className={styles.error} role="alert">{error}{error.toLowerCase().includes('sign in') && <> <a href={`/signin?next=${encodeURIComponent(pathname)}`}>Sign in</a></>}</div>}
 
         <form className={styles.composer} onSubmit={handleSubmit}>
           <textarea
@@ -1728,7 +1907,7 @@ export function ImmersiveRoom() {
         </form>
         {(recommendationsLoading || recommendations.length > 0) && (
           <div className={styles.resourceRecommendations} aria-label="Related learning recommendations">
-            <div className={styles.resourceRecommendationHeading}><Sparkles size={12} aria-hidden="true" /> Explore this concept next</div>
+            <div className={styles.resourceRecommendationHeading}><BookOpenCheck size={12} aria-hidden="true" /> Explore this concept next</div>
             {recommendationsLoading && recommendations.length === 0 ? (
               <span className={styles.resourceRecommendationLoading}>Finding a related lesson or experiment…</span>
             ) : (

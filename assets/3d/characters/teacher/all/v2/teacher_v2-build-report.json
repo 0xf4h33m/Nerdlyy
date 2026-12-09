@@ -1,14 +1,14 @@
 {
-  "build": "Teacher Teacher V2 — full-detail, high-quality Meshopt web export",
-  "meshoptMode": "Meshopt high-quality filter, 16-bit geometry attributes, 8-bit octahedral normals and quaternion filter",
-  "generatedAt": "2026-12-07T13:21:42.360Z",
+  "build": "Teacher V2 \u2014 optimized classroom runtime with verified right ankle skin repair",
+  "meshoptMode": "Existing optimized Meshopt geometry preserved; only the right ankle-gasket mesh and its rig-weighted buffer views were replaced",
+  "generatedAt": "2026-12-09T12:21:49Z",
   "source": "/home/kali/Nerdlyy/backups/teacher/v2/teacher_v2-source-deduped.glb",
   "output": "/home/kali/Nerdlyy/assets/3d/characters/teacher/all/v2/teacher_v2.glb",
   "runtimeOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/teacher-room-v2.glb",
   "meshoptDecoderOutput": "/home/kali/Nerdlyy/web/frontend/public/generated/meshopt-decoder.js",
-  "sourceBytes": 41671904,
-  "outputBytes": 9711360,
-  "sizeReductionPercent": 76.7,
+  "sourceBytes": 41702012,
+  "outputBytes": 8090752,
+  "sizeReductionPercent": 80.6,
   "staticUnweightedSkinBindingsRepaired": 1,
   "inactivePreviewScenesRemoved": 1,
   "defaultSceneRetained": true,
@@ -25,117 +25,119 @@
   "textures": [
     {
       "name": "nerdlyy-symbol",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 1254,
       "height": 1254,
-      "byteLength": 419876,
-      "hash": "3e09a2e75ff559f754b289fdabd5c3ea06e493980496ee8faa503ae0bea70656"
+      "byteLength": 124008,
+      "hash": "fb9ff39f938f9cff153814d12c8df5d585c5cac35eb71ec247862c174c512f2c"
     },
     {
       "name": "nova_armour_basecolor_slight_dark",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 32301,
-      "hash": "5c2ae233575171a3b943dd826c02274813da8a7b6b9f5d22439d8599ed950aeb"
+      "byteLength": 546,
+      "hash": "abb4db20e7c30b9cde25f03398a0a1243eaca5833a4997bc4da41495eec64a46"
     },
     {
       "name": "nova_armour_roughness",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 21731,
-      "hash": "a5731724e930ddae14a70983edb29ee6f2c7239afaf893a4018ebaa7ac91d9a0"
+      "byteLength": 1100,
+      "hash": "7762ebf104fda129ead48aa556dcf087096b2a4cf5a8984729ed03eb0f3ccd1c"
     },
     {
       "name": "nova_blue_basecolor",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 13212,
-      "hash": "497eab87c0f74f73ff4e5bf701d5b2fd4202da8750a62e07ec366e01a576c595"
+      "byteLength": 658,
+      "hash": "7252ecb083538e5c281e8d336867d8d54ca1ec83f232a30bdb26034827e7725e"
     },
     {
       "name": "nova_blue_roughness",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 21785,
-      "hash": "4851e8e63d49b00d2e7261a3b53ff5536cef803c471a5bb40dbbb48917de3116"
+      "byteLength": 1086,
+      "hash": "df03ac96ff78711f38eb0ab7977d8bb4a0ecfcbf36458d2b7559308799efdbde"
     },
     {
       "name": "nova_charcoal_basecolor",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 7898,
-      "hash": "c26c3019cd8a32858b4ade2d289c4f3bca793703609dc6108d598866b2a1d940"
+      "byteLength": 498,
+      "hash": "7e99849957cc35b50e0bc1867fdd396fd1f5d19fd4e7dfe95f82750d5b43b970"
     },
     {
       "name": "nova_charcoal_roughness",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 21785,
-      "hash": "24319e0924ac9dbe0547b80d85d4006bd6fbc9253e7d84998f691b019203d951"
+      "byteLength": 1090,
+      "hash": "6f74c452f46db34ec7fd272963d5bb99febfab932a19b2087dfd20ce4d22ca7c"
     },
     {
       "name": "nova_detail_normal",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
-      "byteLength": 375278,
-      "hash": "cb03cd06232593af168314a81e42b384cb96621cf433c6f28feb75ec4cfac1cd"
+      "byteLength": 13334,
+      "hash": "cae3051d138aa75b6d8ead070463548a0a1b54288cfa88939a852d159dcae6ae"
     },
     {
       "name": "nova_navy_basecolor",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 6847,
-      "hash": "ddd3240b0bdcb2f225679745ce1977228b94e00f6ec71eff0244ce49337731bf"
+      "byteLength": 440,
+      "hash": "bb3fd7b001ac14c1b8befbdf9994d357ad06d1929504170d750eb922312c8b08"
     },
     {
       "name": "nova_navy_roughness",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 21731,
-      "hash": "a5731724e930ddae14a70983edb29ee6f2c7239afaf893a4018ebaa7ac91d9a0"
+      "byteLength": 1100,
+      "hash": "7762ebf104fda129ead48aa556dcf087096b2a4cf5a8984729ed03eb0f3ccd1c"
     },
     {
       "name": "nova_orange_basecolor",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 15329,
-      "hash": "c5b53cdea3f0b605ae0f2235ae70c6c47eb62d9a3806b7bf9fd8ab44f38450cc"
+      "byteLength": 778,
+      "hash": "6a3a8f4db83aa36c6a642a573061e6958ebf9882acf8c2b9a5c18cf39072a2d7"
     },
     {
       "name": "nova_orange_roughness",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 21751,
-      "hash": "e4631399d1bc18edc4fe7e4d1a70ad6e25d29c5617104f20bfcfdce9843ee3bf"
+      "byteLength": 1050,
+      "hash": "5258329007e0d94101efb3ef6bb0e143a39bcf58c4886e3a5a4ade7f3dab9373"
     },
     {
       "name": "nova_screen_roughness",
-      "mimeType": "image/png",
+      "mimeType": "image/webp",
       "width": 256,
       "height": 256,
-      "byteLength": 21442,
-      "hash": "ab59e6ab82598bc86d8ba0a895d4637b2d2a5d5a73af8370363f7d0fc3eb2d83"
+      "byteLength": 1076,
+      "hash": "374e631182886eddc270184730d430ff1cbfb20773e9b5c480f02f7292f169af"
     }
   ],
   "extensionsUsed": [
     "EXT_meshopt_compression",
+    "EXT_texture_webp",
     "KHR_materials_clearcoat",
     "KHR_materials_emissive_strength",
     "KHR_mesh_quantization"
   ],
   "extensionsRequired": [
     "EXT_meshopt_compression",
+    "EXT_texture_webp",
     "KHR_mesh_quantization"
   ],
   "animationFidelity": {
@@ -146,23 +148,36 @@
     "lengthMismatches": 0,
     "maxTimeError": 0,
     "maxTranslationError": 0.0004170471802353859,
-    "maxScaleError": 0.00009870529174804688,
+    "maxScaleError": 9.870529174804688e-05,
     "maxMorphWeightError": 0,
-    "maxRotationComponentError": 0.00003923983483256066,
+    "maxRotationComponentError": 3.923983483256066e-05,
     "maxRotationAngleDeg": 0.8258667065337227
   },
   "visualFidelity": {
     "geometrySimplification": false,
-    "vertexQuantization": "16-bit across geometry attributes; no topology or texture reduction",
+    "vertexQuantization": "Existing optimized runtime geometry preserved; repaired right ankle uses rigged source geometry",
     "textureResampling": false,
     "textureRecompression": false,
+    "textureFormat": "Existing 13 WebP texture payloads preserved byte-for-byte",
     "atlasSubstitution": false,
     "animationResampling": false,
     "maximumRotationDeviationDegrees": 0.8258667065337227,
     "maximumTranslationComponentDeviation": 0.0004170471802353859,
-    "maximumScaleComponentDeviation": 0.00009870529174804688,
+    "maximumScaleComponentDeviation": 9.870529174804688e-05,
     "triangleCountPreserved": true,
+    "textureCountPreserved": true,
+    "textureDimensionsPreserved": true,
     "textureBytesPreserved": true,
     "animationKeyframesPreserved": true
+  },
+  "rightAnkleSkinRepair": {
+    "node": "NOVA_minimal_shoe_ankle_gasket_R",
+    "weightedBones": [
+      "NOVA_foot_R",
+      "NOVA_shin_R"
+    ],
+    "primitives": 2,
+    "allShoeMeshesHaveSkinAttributes": true,
+    "existingGeometryTexturesAndAnimationsPreserved": true
   }
 }

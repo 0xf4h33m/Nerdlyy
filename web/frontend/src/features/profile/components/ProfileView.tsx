@@ -3,9 +3,11 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { Heading } from '@astryxdesign/core/Heading';
+import { ArrowUpRight, CalendarDays } from 'lucide-react';
 import { profileAssets } from '../../../assets/assetRegistry';
 import { ButtonLink } from '../../../components/ui/Button';
 import { LearnerAvatar } from '../../../components/ui/LearnerAvatar';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 import { SignOutButton } from '../../dashboard/components/SignOutButton';
 import { AuthoritativeLearningOverview } from './AuthoritativeLearningOverview';
 import { ProfileForm, type LearnerProfile } from './ProfileForm';
@@ -41,7 +43,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
             <Heading level={1} id="profile-title" className={styles.title}>Profile</Heading>
             <p className={styles.lede}>Your account, your learning style, all in one place.</p>
           </div>
-          <Link href="/dashboard" className={styles.backLink}> <img src={profileAssets.icons.arrowUpRight} alt="" aria-hidden="true" /> Dashboard</Link>
+          <Link href="/dashboard" className={styles.backLink}> <ArrowUpRight aria-hidden="true" /> Dashboard</Link>
         </header>
 
         <section className={styles.hero} aria-labelledby="profile-name">
@@ -55,14 +57,14 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
               shape={currentProfile.avatarShape}
             />
             <div className={styles.heroCopy}>
-              <span className={styles.heroLabel}><img src={profileAssets.icons.sparkles} alt="" aria-hidden="true" /> LEARNER PROFILE</span>
+              <span className={styles.heroLabel}><NerdlyyGlyph name="learner" size={14} /> LEARNER PROFILE</span>
               <h2 id="profile-name" className={styles.heroName}>{displayName || 'Make this space yours'}</h2>
               <p className={styles.heroEmail}>{address}</p>
-              {memberSince ? <p className={styles.memberSince}><img src={profileAssets.icons.calendar} alt="" aria-hidden="true" /> Learning with Nerdlyy since {memberSince}</p> : null}
+              {memberSince ? <p className={styles.memberSince}><CalendarDays aria-hidden="true" /> Learning with Nerdlyy since {memberSince}</p> : null}
             </div>
           </div>
           <div className={styles.heroActions}>
-            <ButtonLink to="/classroom" className={styles.continueButton} icon={<img src={profileAssets.icons.bookOpen} alt="" aria-hidden="true" />}>Continue learning</ButtonLink>
+            <ButtonLink to="/classroom" className={styles.continueButton} icon={<NerdlyyGlyph name="subjects" size={16} />}>Continue learning</ButtonLink>
           </div>
         </section>
 
@@ -74,7 +76,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
           <aside className={styles.sidebar} aria-label="Learning overview">
             <section className={styles.sideCard} aria-labelledby="activity-title">
               <div className={styles.sideHeading}>
-                <div className={styles.sideIcon}><img src={profileAssets.icons.graduationCap} alt="" aria-hidden="true" /></div>
+                <div className={styles.sideIcon}><NerdlyyGlyph name="progress" size={17} /></div>
                 <div><p className={styles.sideEyebrow}>YOUR PROGRESS</p><h2 id="activity-title">Learning activity</h2></div>
               </div>
               <div className={styles.statsGrid}>
@@ -91,7 +93,7 @@ export function ProfileView({ email, memberSince, profile, stats }: ProfileViewP
 
             <section className={styles.sideCard} aria-labelledby="learning-style-title">
               <div className={styles.sideHeading}>
-                <div className={styles.sideIcon}><img src={profileAssets.icons.translate} alt="" aria-hidden="true" /></div>
+                <div className={styles.sideIcon}><NerdlyyGlyph name="language" size={17} /></div>
                 <div><p className={styles.sideEyebrow}>PERSONALIZATION</p><h2 id="learning-style-title">Your learning style</h2></div>
               </div>
               <p className={styles.learningBio}>{currentProfile.bio.trim() || `Add a short introduction so Teacher can shape examples around what matters to you, ${firstName}.`}</p>
@@ -122,7 +124,7 @@ export function ProfileUnavailable() {
         <p className={styles.eyebrow}>YOUR ACCOUNT</p>
         <Heading level={1} className={styles.unavailableTitle}>Your profile is almost ready.</Heading>
         <p className={styles.unavailableBody}>Account services are not configured in this environment yet. Add the Supabase project URL and anon key to enable sign-in and saved profiles.</p>
-        <Link className={styles.unavailableLink} href="/">Back home <img src={profileAssets.icons.arrowUpRight} alt="" aria-hidden="true" /></Link>
+        <Link className={styles.unavailableLink} href="/">Back home <ArrowUpRight aria-hidden="true" /></Link>
       </div>
     </section>
   );

@@ -176,9 +176,9 @@ export function CurriculumExplorer({
                       <span className={styles.moduleNumber}>{module.code ?? String(module.num).padStart(2, '0')}</span>
                       <span className={styles.moduleText}>
                         <strong><RichText value={module.name} /></strong>
-                        {module.examStatus ? <span className={styles.moduleExamStatus} data-status={module.examStatus}>{module.examStatus === 'included' ? 'Included' : module.examStatus === 'reduced' ? 'Reduced' : module.examStatus === 'excluded' ? 'Deleted' : module.examStatus === 'optional' ? 'Additional learning' : 'Prerequisite'}</span> : null}
+                        {module.examStatus ? <span className={styles.moduleExamStatus} data-status={module.examStatus}>{module.examStatus === 'included' ? 'Included' : module.examStatus === 'reduced' ? 'Reduced' : module.examStatus === 'excluded' ? 'Excluded from exam' : module.examStatus === 'optional' ? 'Additional learning' : 'Prerequisite'}</span> : null}
                         <small>{topics.filter((topic) => topic.module === module.id && isTopicStudied(progress, progressSubject, topic.id)).length} of {count} studied</small>
-                        {module.examProfile ? <small>{module.examProfile.mcqs} MCQs · {module.examProfile.shortAnswerQuestions} short questions</small> : null}
+                        {module.examProfile ? <small>Published paper: {module.examProfile.mcqs} MCQs · {module.examProfile.shortAnswerQuestions} short-answer questions</small> : null}
                         {module.importance ? <small>{module.importance === 'high-priority' ? 'High exam priority' : 'Exam important'}</small> : null}
                       </span>
                       <ArrowRight size={15} />
@@ -196,7 +196,7 @@ export function CurriculumExplorer({
                 <h2><RichText value={active?.name ?? 'Explore the curriculum'} /></h2>
                 <p><RichText value={active?.blurb ?? ''} /></p>
                 {active?.examNote ? <p className={styles.chapterNotice}>{active.examNote}</p> : null}
-                {active?.examProfile ? <p className={styles.pairingNote}>Official paper pairing: {active.examProfile.mcqs} MCQs and {active.examProfile.shortAnswerQuestions} short questions in this chapter. This describes the published paper structure, not a prediction of individual questions.</p> : null}
+                {active?.examProfile ? <p className={styles.pairingNote}>Published examination format for this chapter: {active.examProfile.mcqs} MCQs and {active.examProfile.shortAnswerQuestions} short-answer questions. This is the official paper blueprint; it does not mean this individual lesson contains short-answer practice questions.</p> : null}
                 {active?.importanceNote && active.importance ? <p className={styles.importanceNote}>{active.importance === 'high-priority' ? 'High priority' : 'Important'} · {active.importanceNote}</p> : null}
               </div>
               <label className={styles.search}>
@@ -220,7 +220,7 @@ export function CurriculumExplorer({
                     ['important', 'Important'],
                     ['high-priority', 'High priority'],
                     ['reduced', 'Reduced'],
-                    ['excluded', 'Deleted'],
+                    ['excluded', 'Excluded from exam'],
                     ['optional', 'Optional'],
                     ['prerequisite', 'Prerequisites'],
                   ] as Array<[SyllabusFilter, string]>).map(([value, label]) => (
@@ -252,7 +252,7 @@ export function CurriculumExplorer({
                         >
                           {topic.examStatus === 'included' ? 'Included' : null}
                           {topic.examStatus === 'reduced' ? 'Reduced' : null}
-                          {topic.examStatus === 'excluded' ? 'Deleted' : null}
+                          {topic.examStatus === 'excluded' ? 'Excluded from exam' : null}
                           {topic.examStatus === 'optional' ? 'Optional' : null}
                           {topic.examStatus === 'prerequisite' ? 'Prerequisite' : null}
                         </span>

@@ -16,7 +16,7 @@ const allowed = {
 function choice<T extends readonly string[]>(value: string | null, values: T): T[number] {
   return values.includes(value as T[number]) ? value as T[number] : values[0];
 }
-export async function GET(request: NextRequest) {
+async function GET__impl(request: NextRequest) {
   const auth = await getRequestSupabase(request, undefined, true);
   if (!auth) return reply({ error: 'Sign in to continue.' }, 401);
   const { data: isAdmin, error: accessError } = await auth.supabase.rpc('is_nerdlyy_admin');
@@ -39,4 +39,12 @@ export async function GET(request: NextRequest) {
     return reply({ error: 'User directory could not load. Apply the user directory migration.' }, error.code === '42501' ? 404 : 503);
   }
   return reply({ ok: true, directory: data });
+}
+export async function GET(request: NextRequest) {
+  try {
+    return await GET__impl(request);
+  } catch (error) {
+    console.error('admin.users_directory_failed', error);
+    return reply({ error: 'The user directory could not be loaded.' }, 503);
+  }
 }

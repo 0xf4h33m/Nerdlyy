@@ -1,38 +1,41 @@
-# Teacher Teacher V2
+# Teacher V2
 
-The active V2 delivery contains only the editable Blender master and the latest optimized browser GLB.
+The classroom uses one V2 Teacher model across all graphics tiers. The editable source is `teacher_v2.blend`; the optimized runtime is:
 
-- `teacher_v2.blend` — editable V2 master.
-- `teacher_v2.glb` — latest browser-optimized animated GLB (9.71 MB).
+- `teacher_v2.glb` — the byte-identical mirror of `web/frontend/public/generated/teacher-room-v2.glb`.
+- Runtime size: 8,090,752 bytes (7.716 MiB), below the enforced 8 MiB budget.
 
-## Verified build
+## Verified runtime
 
-- 197 unique animation clips.
-- 71 meshes, 78 primitives, 233,230 triangles.
-- 10 materials, one shared skin, 60 joints.
-- Used texture images preserved byte-for-byte.
-- 19,384 constant base-pose TRS channels removed.
-- 25 exact duplicate clips removed.
-- 33 additional unique clips vs the previous classroom GLB.
+- 197 unique animation clips and 9,811 animation channels.
+- 71 meshes, 78 primitives and 233,230 triangles.
+- One shared skin with 60 joints.
+- All 71 skinned nodes retain their rig associations.
+- All 13 WebP textures are preserved.
+- All six shoe parts (left/right ankle gaskets, soles and uppers) have joint and weight attributes.
+- The right ankle gasket is weighted only to `NOVA_foot_R` and `NOVA_shin_R`.
 
-The browser GLB is about 76.69% smaller than the merged 41.67 MB V2 source. High-quality Meshopt filters and 16-bit geometry attributes are used. No triangle simplification, texture resizing, texture recompression, or animation resampling was performed. Measured animation errors: maximum rotation deviation 0.826 degrees, translation component error below 0.00042 model units, scale error below 0.00010, and morph-weight error zero. Keyframe timestamps/counts are unchanged.
+The runtime keeps its existing optimized geometry, WebP textures and animation data. The foot repair replaces only the faulty right ankle-gasket mesh and appends its rig-weighted geometry, leaving the rest of the model and its 197 clips intact.
 
-## Build and archive
+## Root cause and repair
+
+The Blender master contains both the production `Scene` and a low-end preview scene. The old runtime's right ankle gasket had been emitted without `JOINTS_0` / `WEIGHTS_0`, so the ankle ring did not follow the right foot and shin. The repaired export selects the production scene and verifies the 60-joint skeleton. The patcher replaces the old right gasket mesh in the existing compressed GLB, rather than rebuilding or recompressing the complete character.
+
+## Rebuild and verification
+
+Run from the repository root:
+
+```bash
+BLENDER_BIN=/path/to/blender assets/3d/characters/teacher/all/v2/build-runtime.sh
+```
+
+The script exports the two ankle gaskets against the production rig, applies the verified mesh repair, updates the public runtime and editable asset mirror, regenerates the download-size manifest, and runs the runtime validator plus the classroom graphics-profile regression suite.
+
+The runtime validator checks the actual decoded bone weights, all six shoe meshes, animation count, skeleton, texture format, byte budget and byte-identical asset mirror. The graphics-profile suite contains 97 checks across the five quality tiers.
 
 Validation report: `teacher_v2-build-report.json`
-Exact animation duplicate audit: `teacher_v2-animation-dedupe-audit.json`
+Animation duplicate audit: `teacher_v2-animation-dedupe-audit.json`
 
-The committed V2 Blender master, optimized GLB, and validation reports form a release snapshot. Intermediate source GLBs and workstation-only rebuild helpers are intentionally not part of this repository snapshot.
+## Deployment status
 
-The live classroom has not been switched to V2 or deployed. Production `teacher.blend` and `teacher.glb` remain unchanged.
-
-
-## Nerdlyy runtime integration (local, not deployed)
-
-- Runtime copy: web/frontend/public/generated/teacher-room-v2.glb.
-- studioAssets.teacherModel and studioAssets.teacherRoomModel now point to this V2 file.
-- The immersive classroom uses the same V2 character on every hardware tier, so all 197 clips—including new walking, idle and teaching motions—remain available. Per-tier renderer budgets still adapt independently.
-- The V2 build script also refreshes the public runtime copy and public/generated/meshopt-decoder.js after validating the GLB.
-- The room is loaded from the five baked /generated/room-*.glb variants. Those were already the current room assets and remain unchanged by this teacher integration.
-
-No build has been deployed and no Git commit or push has been made. The older 143-clip runtime GLBs are preserved under backups/teacher/v2-runtime-before-integration-2026-11-29/ for rollback.
+The local source and runtime assets are repaired and validated. No production deployment or GitHub push has been performed. The main production `teacher.blend` and `teacher.glb` assets remain unchanged.

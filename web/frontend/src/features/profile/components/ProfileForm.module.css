@@ -30,10 +30,10 @@
 .field { display: grid; gap: .38rem; min-width: 0; }
 .field > span { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; color: var(--color-navy); font-size: .73rem; font-weight: 650; }
 .field small { color: var(--color-text-muted); font-size: .63rem; font-weight: 450; }
-.field input, .field textarea { width: 100%; min-width: 0; border: 1px solid #d8e0e9; border-radius: 9px; background: #fff; color: var(--color-text); font: inherit; font-size: .76rem; transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease; }
+.field input, .field textarea { width: 100%; min-width: 0; border: 1px solid #d8e0e9; border-radius: 9px; background: #fff; color: #192d4f; font: inherit; font-size: .76rem; transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease; }
 .field input { height: 2.55rem; padding: 0 .75rem; }
 .field textarea { min-height: 5.2rem; padding: .65rem .75rem; line-height: 1.5; resize: vertical; }
-.field input::placeholder, .field textarea::placeholder { color: #98a4b3; opacity: 1; }
+.field input::placeholder, .field textarea::placeholder { color: #64748b; opacity: 1; }
 .field input:hover, .field textarea:hover { border-color: #a8bfdf; }
 .field input:focus, .field textarea:focus { outline: none; border-color: #7da6df; background: #fcfdff; box-shadow: 0 0 0 3px rgba(141,181,244,.2); }
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }

@@ -50,7 +50,7 @@ function allowedHostnames(): Set<string> {
 
 export async function verifyTurnstileToken(
   token: string,
-  expectedAction: 'auth-signin' | 'auth-signup',
+  expectedAction: 'auth-signin' | 'auth-signup' | 'auth-password-update',
 ): Promise<TurnstileVerification> {
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret) return { ok: false, reason: 'missing-secret' };

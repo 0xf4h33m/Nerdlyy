@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import { createSeoMetadata, noIndexMetadata } from '../../../../src/lib/seo';
 import { ComputerChallengeBank } from '../../../../src/features/computer/components/ComputerChallengeBank';
 import { challengeBank } from '../../../../src/features/arena/challengeBank';
+import { getComputerPracticeChallenge } from '../../../../src/features/computer/computerPracticeSeo';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const challenge = challengeBank.byId[id];
+  const challenge = getComputerPracticeChallenge(id, challengeBank.byId);
   if (!challenge) return noIndexMetadata('Python Challenge');
   return createSeoMetadata({
     title: challenge.title,

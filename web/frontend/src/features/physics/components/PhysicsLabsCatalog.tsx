@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, FlaskConical, Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { PHYSICS_LAB_LIST, PHYSICS_MODULES } from '../physicsData';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 import { useStudyProgress } from '../../progress/studyProgress';
 import styles from './PhysicsLabsCatalog.module.css';
 
@@ -46,7 +47,7 @@ export function PhysicsLabsCatalog() {
       <div><p className={styles.eyebrow}>Physics · Laboratory</p><h1>Explore physics by doing.</h1>
         <p>The complete catalogue is restored: 139 experiments across the full 12-chapter syllabus. Adjust parameters, run the underlying physics models and inspect the measurements.</p>
         <div className={styles.stats}><strong>139 <span>experiments</span></strong><strong>12 <span>chapters</span></strong><strong>117 <span>physics engines</span></strong><strong>{threeDLabs.length} <span>3D labs</span></strong></div>
-      </div><FlaskConical size={62} strokeWidth={1.15}/>
+      </div><NerdlyyGlyph name="labs" size={62} strokeWidth={1.45}/>
     </header>
     <section className={styles.catalog}>
       <div className={styles.typeFilters} role="group" aria-label="Experiment type">

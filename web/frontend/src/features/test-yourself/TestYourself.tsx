@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Activity, ArrowLeft, ArrowRight, BookOpenCheck,
-  ChevronLeft, ChevronRight, CircleHelp, Clock3, FileCheck2, Flame,
-  LoaderCircle, LockKeyhole, Play, RotateCcw, Save, ShieldCheck, Sparkles,
-  Timer, Trophy,
+  ChevronLeft, ChevronRight, CircleHelp, Clock3, FileCheck2,
+  LoaderCircle, LockKeyhole, Play, RotateCcw, Save, ShieldCheck,
+  Timer,
 } from 'lucide-react';
 import styles from './TestYourself.module.css';
+import { getTestSessionDeadline, getTestSessionRemainingSeconds } from './sessionTiming';
 
 type Subject = { id: string; name: string; slug: string; description: string };
 type Chapter = { id: string; subject_id: string; name: string };
@@ -24,6 +25,10 @@ const initialConfig: Config = {
   mixedTopics: false, difficulty: 'medium', count: 10, durationMinutes: 15,
   language: 'English', questionTypes: ['mcq', 'true_false'], personalization: [],
 };
+const safeDisplayDate = (value: unknown) => {
+  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) return 'Date unavailable';
+  return new Date(value).toLocaleDateString();
+};
 const typeLabels: Record<string, string> = {
   mcq: 'MCQs', true_false: 'True / False', multiple_select: 'Multiple-select',
   short_answer: 'Short answer', numerical: 'Numerical',
@@ -31,8 +36,8 @@ const typeLabels: Record<string, string> = {
 const modules = [
   { id: 'ai', title: 'Practice Builder', description: 'Choose a subject, chapter, or topic and create a focused practice test.', icon: BookOpenCheck, accent: 'blue' },
   { id: 'verified', title: 'Verified Tests', description: 'Practice from administrator-reviewed question banks only.', icon: ShieldCheck, accent: 'orange' },
-  { id: 'quick', title: 'Quick Quiz', description: 'A short objective quiz when you have a few spare minutes.', icon: Flame, accent: 'blue' },
-  { id: 'results', title: 'My Results', description: 'Review every attempt, answer and explanation.', icon: Trophy, accent: 'blue' },
+  { id: 'quick', title: 'Quick Quiz', description: 'A short objective quiz when you have a few spare minutes.', icon: Timer, accent: 'blue' },
+  { id: 'results', title: 'My Results', description: 'Review every attempt, answer and explanation.', icon: FileCheck2, accent: 'blue' },
   { id: 'analytics', title: 'Performance Analytics', description: 'See your progress, accuracy and topics to revisit.', icon: Activity, accent: 'blue' },
 ];
 
@@ -185,11 +190,14 @@ export function TestYourself() {
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'The test could not be started.');
+      if (!body.session || !Array.isArray(body.questions) || body.questions.length === 0) {
+        throw new Error('This test did not return any questions. Choose another topic or try again.');
+      }
       autoSubmitAttempts.current = 0;
       autoSubmitLastAttemptAt.current = 0;
       setSession({ ...body.session, config: body.config, mode }); setQuestions(body.questions); setAnswers({});
       setReviewed([]); setIndex(0); setResult(null); setPendingSubmit(false); setSubmissionError(false); setSaveStatus('Saved');
-      setRemaining(Math.max(0, Math.floor((Date.parse(body.session.expires_at || body.session.expiresAt) - Date.now()) / 1000)));
+      setRemaining(getTestSessionRemainingSeconds(body.session) ?? 0);
       setModuleChoice('exam'); setNotice('');
     } catch (error) { setNotice(error instanceof Error ? error.message : 'The test could not be started.'); }
     finally { setBusy(false); }
@@ -229,8 +237,8 @@ export function TestYourself() {
 
   useEffect(() => {
     if (!session || activeModule !== 'exam' || result) return;
-    const deadline = Date.parse(session.expires_at || session.expiresAt || '');
-    if (!Number.isFinite(deadline)) return;
+    const deadline = getTestSessionDeadline(session);
+    if (deadline === null) return;
     const tick = () => {
       const secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       setRemaining(secondsLeft);
@@ -289,6 +297,12 @@ export function TestYourself() {
       const response = await fetch('/api/test-yourself/sessions/' + id, { cache: 'no-store' });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'This test could not be opened.');
+      if (!body.session || !Array.isArray(body.questions)) throw new Error('The saved test response is incomplete.');
+      if (body.session.status !== 'submitted' && body.questions.length === 0) {
+        setNotice('This saved examination has no questions and cannot be resumed. It remains in your results history.');
+        setModuleChoice('results');
+        return;
+      }
       const storedAnswers = body.session.answers ?? {};
       autoSubmitAttempts.current = 0;
       autoSubmitLastAttemptAt.current = 0;
@@ -299,7 +313,7 @@ export function TestYourself() {
       setResult(body.session.result ?? null); setIndex(0); setPendingSubmit(false); setSubmissionError(false);
       if (body.session.status === 'submitted') setModuleChoice('result');
       else {
-        setRemaining(Math.max(0, Math.floor((Date.parse(body.session.expiresAt) - Date.now()) / 1000)));
+        setRemaining(getTestSessionRemainingSeconds(body.session) ?? 0);
         setModuleChoice('exam');
       }
       setNotice('');
@@ -339,19 +353,35 @@ export function TestYourself() {
       <section className={styles.page}>
         <div className={styles.examShell}>
           <header className={styles.examTop}>
-            <button className={styles.backButton} onClick={async () => { if (window.confirm('Leave this examination? Your saved answers will remain in your test history.')) { await fetch(`/api/test-yourself/sessions/${session.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }) }); setModuleChoice('results'); void load(); } }}><ArrowLeft size={17} /> Exit exam</button>
+            <button className={styles.backButton} disabled={busy} onClick={async () => {
+              if (!window.confirm('Leave this examination? Your saved answers will remain in your test history.')) return;
+              setBusy(true);
+              try {
+                const response = await fetch(`/api/test-yourself/sessions/${session.id}`, {
+                  method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ answers: { ...answers, __reviewed: reviewed } }),
+                });
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(body.error || 'Your latest answers could not be saved. Stay in the exam and try again.');
+                setModuleChoice('results');
+                void load();
+              } catch (error) {
+                setNotice(error instanceof Error ? error.message : 'Your latest answers could not be saved.');
+              } finally { setBusy(false); }
+            }}><ArrowLeft size={17} /> Exit exam</button>
             <div><span className={styles.eyebrow}>Nerdlyy · EXAMINATION</span><h1>{String((session as unknown as { config?: { subjectName?: string } }).config?.subjectName || config.subjectName)} practice</h1></div>
             <div className={styles.timer} data-warning={remaining < 120}><Timer size={17} /><strong>{formatTime(remaining)}</strong></div>
           </header>
           <div className={styles.examProgress}><span style={{ width: `${((index + 1) / questions.length) * 100}%` }} /></div>
           <div className={styles.examLayout}>
             <section className={styles.questionPanel}>
-              <div className={styles.questionMeta}><span>QUESTION {index + 1} OF {questions.length}</span><span>{current?.difficulty} · {current?.marks} mark{current?.marks === 1 ? '' : 's'}</span></div>
-              <h2>{current?.question}</h2>
+              <div className={styles.questionMeta}><span>QUESTION {index + 1} OF {questions.length}</span><span>{current?.difficulty || 'Standard'} · {Number.isFinite(current?.marks) ? current?.marks : 1} mark{current?.marks === 1 ? '' : 's'}</span></div>
+              <h2>{current?.question || 'Question unavailable'}</h2>
               {current?.type === 'mcq' || current?.type === 'true_false' ? (
                 <div className={styles.answerOptions}>
                   {(current.type === 'true_false' ? ['True', 'False'] : current.options).map((option) => (
                     <button key={option} className={`${styles.option} ${answers[current.id] === (current.type === 'true_false' ? option === 'True' : option) ? styles.optionSelected : ''}`}
+                      aria-pressed={answers[current.id] === (current.type === 'true_false' ? option === 'True' : option)}
                       onClick={() => answerCurrent(current.type === 'true_false' ? option === 'True' : option)}>
                       <span className={styles.optionDot} />{option}
                     </button>
@@ -359,7 +389,7 @@ export function TestYourself() {
                 </div>
               ) : current?.type === 'multiple_select' ? (
                 <div className={styles.answerOptions}>{current.options.map((option) => (
-                  <button key={option} className={`${styles.option} ${Array.isArray(answers[current.id]) && (answers[current.id] as string[]).includes(option) ? styles.optionSelected : ''}`} onClick={() => toggleMulti(option)}>
+                  <button key={option} className={`${styles.option} ${Array.isArray(answers[current.id]) && (answers[current.id] as string[]).includes(option) ? styles.optionSelected : ''}`} aria-pressed={Array.isArray(answers[current.id]) && (answers[current.id] as string[]).includes(option)} onClick={() => toggleMulti(option)}>
                     <span className={styles.optionDot} />{option}
                   </button>
                 ))}<p className={styles.helper}>Select every answer that applies.</p></div>
@@ -400,9 +430,9 @@ export function TestYourself() {
   if (activeModule === 'result' && result) {
     return <section className={styles.page}><div className={styles.content}>
       <button className={styles.backButton} onClick={() => { setModuleChoice('results'); void load(); }}><ArrowLeft size={16} /> Back to Test Yourself</button>
-      <section className={styles.resultHero}><div className={styles.resultIcon}><Trophy size={28} /></div><span className={styles.eyebrow}>EXAMINATION COMPLETE</span><h1>{result.score} <small>/ {result.maxScore}</small></h1><p>{result.accuracy}% accuracy · {result.correctCount} correct out of {result.totalCount} · {Math.ceil((result.timeTakenSeconds ?? 0) / 60)} min taken</p></section>
+      <section className={styles.resultHero}><div className={styles.resultIcon}><FileCheck2 size={28} /></div><span className={styles.eyebrow}>EXAMINATION COMPLETE</span><h1>{result.score} <small>/ {result.maxScore}</small></h1><p>{result.accuracy}% accuracy · {result.correctCount} correct out of {result.totalCount} · {Math.ceil((result.timeTakenSeconds ?? 0) / 60)} min taken</p></section>
       <section className={styles.reviewList}><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>ANSWER REVIEW</span><h2>Learn from every question</h2></div></div>
-        {result.review.map((item, i) => <article className={styles.reviewCard} key={item.id}><div className={styles.reviewHeading}><span>Q{i + 1}</span><strong>{item.question}</strong><b data-correct={item.isCorrect}>{item.isCorrect ? 'Correct' : 'Review'}</b></div><p><strong>Your answer:</strong> {Array.isArray(item.studentAnswer) ? item.studentAnswer.join(', ') : String(item.studentAnswer ?? 'Not answered')}</p><p><strong>Correct answer:</strong> {Array.isArray(item.correctAnswer) ? item.correctAnswer.join(', ') : String(item.correctAnswer)}</p><p><strong>Marks:</strong> {item.earned} / {item.marks}</p>{item.options?.length ? <p><strong>Options:</strong> {item.options.join(' · ')}</p> : null}{item.rubric && Array.isArray(item.rubric.criteria) ? <p><strong>Grading rubric:</strong> {(item.rubric.criteria as string[]).join(' · ')}</p> : null}<p className={styles.explanation}>{item.explanation}</p></article>)}
+        {result.review.map((item, i) => <article className={styles.reviewCard} key={item.id}><div className={styles.reviewHeading}><span>Q{i + 1}</span><strong>{item.question}</strong><b data-correct={item.isCorrect}>{item.isCorrect ? 'Correct' : 'Review'}</b></div><p><strong>Your answer:</strong> {Array.isArray(item.studentAnswer) ? item.studentAnswer.join(', ') : String(item.studentAnswer ?? 'Not answered')}</p><p><strong>Correct answer:</strong> {Array.isArray(item.correctAnswer) ? item.correctAnswer.join(', ') : String(item.correctAnswer ?? 'Not available')}</p><p><strong>Marks:</strong> {item.earned} / {item.marks}</p>{item.options?.length ? <p><strong>Options:</strong> {item.options.join(' · ')}</p> : null}{item.rubric && Array.isArray(item.rubric.criteria) ? <p><strong>Grading rubric:</strong> {(item.rubric.criteria as string[]).join(' · ')}</p> : null}<p className={styles.explanation}>{item.explanation}</p></article>)}
       </section><div className={styles.heroActions}><button className={styles.primaryButton} onClick={retakeTest}><RotateCcw size={16} /> Retake this test</button><button className={styles.secondaryButton} onClick={() => { setModuleChoice('ai'); setSession(null); setResult(null); }}>Create another test <ArrowRight size={17} /></button></div>
     </div></section>;
   }
@@ -420,20 +450,32 @@ export function TestYourself() {
             <span className={styles.eyebrow}>TEST YOURSELF</span>
             <h1>Test what you know.</h1>
             <p>Create a practice test, take a verified assessment, or review your previous results.</p>
-            <div className={styles.heroActions}><button className={styles.primaryButton} onClick={() => startModule('ai')}><Sparkles size={17} /> Create a practice test</button><button className={styles.secondaryButton} onClick={() => startModule('verified')}><ShieldCheck size={17} /> Browse verified tests</button></div>
+            {!needsSignIn && !loading ? <div className={styles.heroActions}><button className={styles.primaryButton} onClick={() => startModule('ai')}><BookOpenCheck size={17} /> Create a practice test</button><button className={styles.secondaryButton} onClick={() => startModule('verified')}><ShieldCheck size={17} /> Browse verified tests</button></div> : null}
           </div>
         </header>
 
-        <section className={styles.moduleGrid} aria-label="Test Yourself modules">
+        {!needsSignIn && !loading ? <section className={styles.moduleGrid} aria-label="Test Yourself modules">
           {modules.map(({ id, title, description, icon: Icon, accent }) => <button key={id} className={styles.moduleCard} data-motion="surface lift press" onClick={() => startModule(id)}>
             <span className={styles.moduleIcon} data-accent={accent}><Icon size={20} /></span><span className={styles.moduleTitle}>{title}</span><span className={styles.moduleDescription}>{description}</span><span className={styles.moduleArrow}><ArrowRight size={17} /></span>
           </button>)}
-        </section>
+        </section> : null}
 
         {displayNotice ? <div className={styles.notice} role={needsSignIn ? 'alert' : 'status'}>{displayNotice}{needsSignIn ? <> <a href="/signin?next=%2Ftest-yourself">Sign in</a></> : null}</div> : null}
         {loading ? <div className={styles.loading}><LoaderCircle className={styles.spin} /> Loading your test space…</div> : null}
+        {needsSignIn && !loading ? (
+          <section className={styles.builder} aria-labelledby="test-yourself-signin-heading">
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.eyebrow}>YOUR TEST SPACE</span>
+                <h2 id="test-yourself-signin-heading">Sign in to use Test Yourself</h2>
+                <p>The test catalogue and saved results are account-protected. Sign in to choose a subject, start a quiz and keep your progress.</p>
+              </div>
+            </div>
+            <a className={styles.primaryButton} href="/signin?next=%2Ftest-yourself">Sign in to continue</a>
+          </section>
+        ) : null}
 
-        {(activeModule === 'ai' || activeModule === 'verified' || activeModule === 'quick') && (
+        {!needsSignIn && !loading && (activeModule === 'ai' || activeModule === 'verified' || activeModule === 'quick') && (
           <section className={styles.builder}>
             <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>{activeModule === 'ai' ? 'PRACTICE BUILDER' : activeModule === 'verified' ? 'CURATED QUESTION BANK' : 'QUICK QUIZ'}</span><h2>{activeModule === 'ai' ? 'Create your practice test' : activeModule === 'verified' ? 'Choose a verified test' : 'Start a quick quiz'}</h2><p>{activeModule === 'verified' ? 'Only approved questions from Nerdlyy’s curated bank are used. If there are not enough questions, we will tell you.' : activeModule === 'quick' ? 'Pick a topic and jump into objective questions.' : 'Choose exactly what you want to practice. Custom subjects and topics are welcome.'}</p></div><span className={styles.modePill}>{activeModule === 'ai' ? 'AI PRACTICE' : activeModule === 'verified' ? 'VERIFIED' : 'QUICK QUIZ'}</span></div>
             <label className={styles.field}><span>Search catalog</span><input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder="Search subjects, chapters and topics…" /></label>
@@ -465,7 +507,7 @@ export function TestYourself() {
           </section>
         )}
 
-        {(activeModule === 'results' || activeModule === 'analytics') && (
+        {!needsSignIn && !loading && (activeModule === 'results' || activeModule === 'analytics') && (
           <section className={styles.builder}>
             <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>{activeModule === 'results' ? 'YOUR EXAM HISTORY' : 'LEARNING INSIGHTS'}</span><h2>{activeModule === 'results' ? 'My results' : 'Performance analytics'}</h2><p>Your examination history is private to your account.</p></div><button className={styles.secondaryButton} onClick={() => void load()}><RotateCcw size={15} /> Refresh</button></div>
             <div className={styles.metricGrid}>
@@ -475,13 +517,13 @@ export function TestYourself() {
               {analytics?.subjectPerformance.length ? <><h3>Subject performance</h3>{analytics.subjectPerformance.map((item) => <div key={item.subject}><span>{item.subject}<small>{item.attempted} tests</small></span><strong>{item.score}%</strong><div><i style={{ width: `${item.score}%` }} /></div></div>)}</> : null}
               {analytics?.topicPerformance.length ? <><h3>Topics to strengthen</h3>{analytics.topicPerformance.slice(0, 8).map((item) => <div key={item.topic}><span>{item.topic}<small>{item.attempted} questions</small></span><strong>{item.accuracy}%</strong><div><i style={{ width: `${item.accuracy}%` }} /></div></div>)}</> : null}
               {!analytics?.subjectPerformance.length && !analytics?.topicPerformance.length ? <p className={styles.empty}>Complete a test to unlock subject-wise and topic-wise performance insights.</p> : null}
-              {analytics?.scoreProgression.length ? <><h3>Score progression</h3><div className={styles.progression}>{analytics.scoreProgression.map((point, pointIndex) => <div key={point.date + pointIndex} title={point.subject + ' · ' + point.score + '%'}><span style={{ height: Math.max(5, point.score) + '%' }} /><small>{new Date(point.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>)}</div></> : null}
+              {analytics?.scoreProgression.length ? <><h3>Score progression</h3><div className={styles.progression}>{analytics.scoreProgression.map((point, pointIndex) => <div key={point.date + pointIndex} title={point.subject + ' · ' + point.score + '%'}><span style={{ height: Math.max(5, point.score) + '%' }} /><small>{safeDisplayDate(point.date)}</small></div>)}</div></> : null}
             </div> : null}
-            {activeModule === 'results' ? <div className={styles.history}>{recent.length ? recent.map((item) => <article key={String(item.id)}><span className={styles.historyIcon}><FileCheck2 size={17} /></span><div><strong>{String((item.config as Record<string, unknown>)?.subjectName || 'Practice test')}</strong><small>{String(item.mode)} · {new Date(String(item.created_at)).toLocaleDateString()} · {Math.round(Number(item.time_taken_seconds || 0) / 60)} min</small></div><b>{item.status === 'submitted' ? `${Math.round(Number(item.score) / Math.max(1, Number(item.max_score)) * 100)}%` : 'In progress'}</b><button className={styles.secondaryButton} onClick={() => void openSession(String(item.id))}>{item.status === 'submitted' ? 'Review' : 'Resume'}</button></article>) : <p className={styles.empty}>No test attempts yet. Your completed tests will appear here.</p>}</div> : null}
+            {activeModule === 'results' ? <div className={styles.history}>{recent.length ? recent.map((item) => <article key={String(item.id)}><span className={styles.historyIcon}><FileCheck2 size={17} /></span><div><strong>{String((item.config as Record<string, unknown>)?.subjectName || 'Practice test')}</strong><small>{String(item.mode)} · {safeDisplayDate(item.created_at)} · {Math.round(Number(item.time_taken_seconds || 0) / 60)} min</small></div><b>{item.status === 'submitted' ? `${Math.round(Number(item.score) / Math.max(1, Number(item.max_score)) * 100)}%` : 'In progress'}</b><button className={styles.secondaryButton} onClick={() => void openSession(String(item.id))}>{item.status === 'submitted' ? 'Review' : 'Resume'}</button></article>) : <p className={styles.empty}>No test attempts yet. Your completed tests will appear here.</p>}</div> : null}
           </section>
         )}
 
-        <section className={styles.bottomInfo}><div><span className={styles.infoIcon}><CircleHelp size={18} /></span><div><strong>Don’t see your subject or topic?</strong><p>Enter a custom subject, chapter or topic above. The catalog is expandable and administrators can add more verified content.</p></div></div></section>
+        {!needsSignIn && !loading ? <section className={styles.bottomInfo}><div><span className={styles.infoIcon}><CircleHelp size={18} /></span><div><strong>Don’t see your subject or topic?</strong><p>Enter a custom subject, chapter or topic above. The catalog is expandable and administrators can add more verified content.</p></div></div></section> : null}
       </div>
     </section>
   );

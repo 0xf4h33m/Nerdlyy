@@ -1,10 +1,19 @@
 'use client';
 
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ComponentProps, ComponentPropsWithoutRef, ReactNode } from 'react';
 import Link from 'next/link';
 import { Button as AstryxButton } from '@astryxdesign/core/Button';
 import { cx } from '../../lib/cx';
 import styles from './Button.module.css';
+
+// Astryx intentionally uses aria-disabled for most buttons to preserve its
+// focus model. A few form controls (notably CAPTCHA-gated submits) also need
+// the native disabled attribute so assistive technology and browser form
+// behaviour agree with the visual state.
+type AstryxButtonWithNativeDisabledProps = ComponentProps<typeof AstryxButton> & { disabled?: boolean };
+const AstryxButtonWithNativeDisabled = AstryxButton as unknown as (
+  props: AstryxButtonWithNativeDisabledProps,
+) => ReactNode;
 
 type Variant = 'primary' | 'secondary' | 'inverse' | 'ghost';
 type Size = 'md' | 'lg';
@@ -69,6 +78,8 @@ interface ButtonProps extends Omit<ComponentPropsWithoutRef<'button'>, 'classNam
   icon?: ReactNode;
   block?: boolean;
   className?: string;
+  /** Also emit the native disabled attribute for form/assistive-technology semantics. */
+  nativeDisabled?: boolean;
   children: ReactNode;
 }
 
@@ -82,12 +93,13 @@ export function Button({
   children,
   type = 'button',
   disabled,
+  nativeDisabled = false,
   title,
   ...rest
 }: ButtonProps) {
   const label = rest['aria-label'] || accessibleLabel(children) || title || 'Action';
   return (
-    <AstryxButton
+    <AstryxButtonWithNativeDisabled
       type={type}
       label={label}
       variant={astryxVariant(variant)}
@@ -95,6 +107,7 @@ export function Button({
       icon={icon}
       width={block ? '100%' : undefined}
       isDisabled={disabled}
+      disabled={nativeDisabled ? disabled : undefined}
       tooltip={title}
       className={cx(
         styles.button,
@@ -107,6 +120,6 @@ export function Button({
       {...rest}
     >
       {children}
-    </AstryxButton>
+    </AstryxButtonWithNativeDisabled>
   );
 }

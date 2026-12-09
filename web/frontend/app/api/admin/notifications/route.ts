@@ -15,7 +15,7 @@ async function requireAdmin(request: NextRequest) {
   const { data, error } = await auth.supabase.rpc('is_nerdlyy_admin');
   return !error && data === true ? auth : null;
 }
-export async function GET(request: NextRequest) {
+async function GET__impl(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
   const db = createPathsAdminClient();
@@ -27,7 +27,16 @@ export async function GET(request: NextRequest) {
     id: row.id, title: row.title, body: row.body, recipients: row.recipient_count, created_at: row.created_at,
   })) });
 }
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
+  try {
+    return await GET__impl(request);
+  } catch (error) {
+    console.error('admin.notifications_read_failed', error);
+    return reply({ error: 'The message center could not be loaded.' }, 503);
+  }
+}
+
+async function POST__impl(request: NextRequest) {
   if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
   const auth = await requireAdmin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
@@ -86,7 +95,16 @@ export async function POST(request: NextRequest) {
     return reply({ error: 'The notification could not be sent. Check the database connection and retry.' }, 503);
   }
 }
-export async function DELETE(request: NextRequest) {
+export async function POST(request: NextRequest) {
+  try {
+    return await POST__impl(request);
+  } catch (error) {
+    console.error('admin.notifications_send_failed', error);
+    return reply({ error: 'The announcement could not be sent.' }, 503);
+  }
+}
+
+async function DELETE__impl(request: NextRequest) {
   if (!isSameOriginRequest(request)) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
   const auth = await requireAdmin(request);
   if (!auth) return reply({ error: 'Administrator access is required.' }, 404);
@@ -100,4 +118,12 @@ export async function DELETE(request: NextRequest) {
   const { error } = await db.from('nerdlyy_admin_announcements').delete().eq('id', id);
   if (error) return reply({ error: 'Could not delete this announcement.' }, 503);
   return reply({ ok: true });
+}
+export async function DELETE(request: NextRequest) {
+  try {
+    return await DELETE__impl(request);
+  } catch (error) {
+    console.error('admin.notifications_delete_failed', error);
+    return reply({ error: 'The announcement could not be removed.' }, 503);
+  }
 }

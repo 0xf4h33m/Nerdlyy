@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, FlaskConical, Sparkles, Trophy, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { hydrateStudyProgress, useStudyProgress } from '../../progress/studyProgress';
 import styles from './LearningHomePulse.module.css';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 
 function dateKey(date: Date): string {
   return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
@@ -57,7 +58,7 @@ export function LearningHomePulse({ testAttempts }: { testAttempts: number | nul
         copy: 'Try a short practice session and see which ideas are sticking.',
         href: '/test-yourself',
         action: 'Practice now',
-        icon: BookOpen,
+        icon: 'practice' as const,
       }
     : topicsStudied > 0 && labsCompleted === 0 && strongestSubject.count > 0
       ? {
@@ -66,7 +67,7 @@ export function LearningHomePulse({ testAttempts }: { testAttempts: number | nul
           copy: 'Move beyond the explanation and experiment with the idea yourself.',
           href: strongestSubject.href,
           action: 'Explore labs',
-          icon: FlaskConical,
+          icon: 'labs' as const,
         }
       : labsCompleted > 0 || quizAttempts > 0
         ? {
@@ -75,7 +76,7 @@ export function LearningHomePulse({ testAttempts }: { testAttempts: number | nul
             copy: 'Start a new classroom question and build on what you already know.',
             href: '/classroom',
             action: 'Open classroom',
-            icon: Sparkles,
+            icon: 'classroom' as const,
           }
         : {
             eyebrow: 'Your next discovery',
@@ -83,17 +84,16 @@ export function LearningHomePulse({ testAttempts }: { testAttempts: number | nul
             copy: 'Ask Teacher about a concept, then explore its lesson and experiment.',
             href: '/classroom',
             action: 'Meet Teacher',
-            icon: Sparkles,
+            icon: 'classroom' as const,
           };
 
-  const StepIcon = nextStep.icon;
 
   return (
     <section className={styles.hub} aria-label="Your personalised learning hub">
       <div className={styles.nextCard}>
-        <div className={styles.eyebrow}><Sparkles size={14} aria-hidden="true" /> {nextStep.eyebrow}</div>
+        <div className={styles.eyebrow}>{nextStep.eyebrow}</div>
         <div className={styles.nextBody}>
-          <span className={styles.iconWrap}><StepIcon size={21} aria-hidden="true" /></span>
+          <span className={styles.iconWrap}><NerdlyyGlyph name={nextStep.icon} size={21} /></span>
           <div>
             <h2>{nextStep.title}</h2>
             <p>{nextStep.copy}</p>
@@ -110,7 +110,7 @@ export function LearningHomePulse({ testAttempts }: { testAttempts: number | nul
       <div className={styles.weekCard}>
         <div className={styles.weekHeading}>
           <div><span className={styles.weekEyebrow}>YOUR LEARNING RECAP</span><h2>This week</h2></div>
-          <span className={styles.xp}><Sparkles size={13} aria-hidden="true" /> {Number(progress.xp ?? 0).toLocaleString()} XP</span>
+          <span className={styles.xp}><NerdlyyGlyph name="achievement" size={13} /> {Number(progress.xp ?? 0).toLocaleString()} XP</span>
         </div>
         <div className={styles.activityBars} role="img" aria-label={activeDays + ' active learning days and ' + weeklyInteractions + ' recorded learning actions in the last seven days'}>
           {week.map((day) => (
@@ -131,8 +131,8 @@ export function LearningHomePulse({ testAttempts }: { testAttempts: number | nul
 
       <nav className={styles.communityLinks} aria-label="Learning community">
         <span>Keep learning together</span>
-        <Link href="/connect"><Users size={15} aria-hidden="true" /> Share a discovery <ArrowRight size={13} aria-hidden="true" /></Link>
-        <Link href="/leaderboard"><Trophy size={15} aria-hidden="true" /> See learning rankings <ArrowRight size={13} aria-hidden="true" /></Link>
+        <Link href="/connect"><NerdlyyGlyph name="connect" size={15} /> Share a discovery <ArrowRight size={13} aria-hidden="true" /></Link>
+        <Link href="/leaderboard"><NerdlyyGlyph name="leaderboard" size={15} /> See learning rankings <ArrowRight size={13} aria-hidden="true" /></Link>
         <Link href="/achievements">Your achievements <ArrowRight size={13} aria-hidden="true" /></Link>
       </nav>
     </section>

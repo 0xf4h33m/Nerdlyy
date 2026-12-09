@@ -36,7 +36,7 @@ const candidates: TopicCandidate[] = [
       topic.id.replaceAll('-', ' '),
       ...(topic.keyTerms ?? []).map((item) => item.term),
     ],
-    href: '/python',
+    href: '/python-track',
     practiceHref: '/ide',
     practiceTitle: 'Python IDE',
     labs: [],
@@ -115,7 +115,7 @@ export function resourcesForPathMilestone(milestone: MilestoneDescriptor): PathR
   const { candidate } = best;
   const resources: PathResource[] = [{
     kind: 'lesson',
-    label: candidate.href === '/python' ? 'Open Python Track' : 'Open lesson',
+    label: candidate.href === '/python-track' ? 'Open Python Track' : 'Open lesson',
     title: candidate.name,
     href: candidate.href,
   }];

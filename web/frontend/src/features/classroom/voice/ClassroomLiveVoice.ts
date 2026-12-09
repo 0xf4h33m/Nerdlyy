@@ -45,6 +45,7 @@ export class ClassroomLiveVoice {
   #discardAudio = false;
   #discardTimer: ReturnType<typeof setTimeout> | null = null;
   #closed = false;
+  #setupComplete = false;
   #setupResolve: (() => void) | null = null;
   #setupReject: ((error: Error) => void) | null = null;
   #setupTimer: ReturnType<typeof setTimeout> | null = null;
@@ -217,7 +218,7 @@ export class ClassroomLiveVoice {
 
   sendText(text: string): void {
     const message = text.trim();
-    if (!message || this.#closed || this.#socket?.readyState !== WebSocket.OPEN) return;
+    if (!message || this.#closed || !this.#setupComplete || this.#socket?.readyState !== WebSocket.OPEN) return;
     const wasResponding = this.#state === 'thinking' || this.#state === 'speaking'
       || this.#teacherTurnActive || this.#playing.size > 0;
     this.#stopAudio();
@@ -239,7 +240,7 @@ export class ClassroomLiveVoice {
   }
 
   interrupt(): void {
-    if (this.#closed) return;
+    if (this.#closed || !this.#setupComplete) return;
     this.#stopAudio();
     // Stop audible output immediately and signal a new learner activity to Gemini.
     // The microphone remains live so the learner can continue without restarting voice.
@@ -260,6 +261,7 @@ export class ClassroomLiveVoice {
   close(): void {
     if (this.#closed) return;
     this.#closed = true;
+    this.#setupComplete = false;
     if (this.#setupTimer) clearTimeout(this.#setupTimer);
     this.#clearDiscardWindow();
     this.#stopMicrophone();
@@ -321,6 +323,7 @@ export class ClassroomLiveVoice {
       return;
     }
     if (message.setupComplete) {
+      this.#setupComplete = true;
       if (this.#setupTimer) clearTimeout(this.#setupTimer);
       this.#setupTimer = null;
       this.#setupResolve?.();
@@ -389,7 +392,13 @@ export class ClassroomLiveVoice {
     if (!samples.length) return;
     this.#turnFinished = false;
     const parsedRate = /rate=(\d+)/u.exec(mimeType)?.[1];
-    const sampleRate = parsedRate ? Number(parsedRate) : OUTPUT_RATE;
+    const requestedRate = parsedRate ? Number(parsedRate) : OUTPUT_RATE;
+    // Some provider/proxy errors have included rate=0. createBuffer throws for
+    // that value, which used to escape the WebSocket message handler and leave
+    // the voice state machine stuck. Use the protocol's expected output rate.
+    const sampleRate = Number.isFinite(requestedRate) && requestedRate >= 8_000 && requestedRate <= 96_000
+      ? requestedRate
+      : OUTPUT_RATE;
     const audio = this.#audioContext.createBuffer(1, samples.length, sampleRate);
     const channel = audio.getChannelData(0);
     for (let index = 0; index < samples.length; index += 1) channel[index] = samples[index] / 32768;

@@ -14,8 +14,17 @@
 
 .copy {
   max-width: 39rem;
+}
+
+/* Copy lands in four quiet beats: eyebrow, title, lede, actions. */
+.copy > * {
   animation: hero-copy-enter var(--duration-enter) var(--ease-apple) both;
 }
+
+.copy > .title { animation-delay: 45ms; }
+.copy > .lede { animation-delay: 90ms; }
+.copy > .actions { animation-delay: 135ms; }
+.copy > .meta { animation-delay: 175ms; }
 
 .eyebrow {
   display: flex;
@@ -186,6 +195,7 @@
 @media (prefers-reduced-motion: reduce) {
   .copy,
   .stage { animation: none; }
+  .copy > * { animation: none; }
 }
 
 /* Responsive and accessibility corrections from the homepage audit. */

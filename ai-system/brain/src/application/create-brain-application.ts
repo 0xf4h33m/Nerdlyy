@@ -417,8 +417,14 @@ export function createBrainApplication(ports: BrainPorts, options: BrainApplicat
       // deadline from here — bounded by the configured turn timeout — with a
       // reserved minimum slice for the analysis + response stages.
       const queuedMs = globalThis.performance.now() - startedAt;
-      const stageTimeoutMs = Math.min(configuredTurnTimeoutMs, Math.max(
-        Math.min(configuredTurnTimeoutMs, 8_000), turnTimeoutMs - queuedMs));
+      // performance.now() is fractional. AbortSignal.timeout() follows Node's
+      // integer-millisecond timer contract, so floor the computed remainder
+      // before passing it to the runtime (otherwise every ordinary turn can
+      // fail with ERR_OUT_OF_RANGE before the model is called).
+      const stageTimeoutMs = Math.max(1, Math.floor(Math.min(
+        configuredTurnTimeoutMs,
+        Math.max(Math.min(configuredTurnTimeoutMs, 8_000), turnTimeoutMs - queuedMs),
+      )));
       turnDeadline = AbortSignal.timeout(stageTimeoutMs);
       turnSignal = AbortSignal.any([controller.signal, turnDeadline]);
       const existingTurn = await awaitWithAbort(

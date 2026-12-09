@@ -8,6 +8,7 @@ import {
   Users, XCircle,
 } from 'lucide-react';
 import styles from './admin.module.css';
+import { useFocusTrap } from '../../src/hooks/useFocusTrap';
 
 type AdminUser = {
   id: string;
@@ -130,7 +131,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
   const [dossierLoading, setDossierLoading] = useState(false);
   const [dossierError, setDossierError] = useState<string | null>(null);
   const loadSequenceRef = useRef(0);
-  const dossierPanelRef = useRef<HTMLElement | null>(null);
+  const dossierPanelRef = useFocusTrap<HTMLElement>(Boolean(selectedUserId));
 
   const load = useCallback(async (nextOffset = offset, nextQuery = query) => {
     // Request sequencing: a slow response for an older filter used to resolve
@@ -240,25 +241,7 @@ export function AdminManagement({ currentAdminEmail, currentUserId, view }: {
     [data?.users, selectedUserId],
   );
 
-  // Dossier dialog: move focus into the panel on open and keep Tab cycling
-  // inside it (the old modal left keyboard focus behind the overlay).
-  useEffect(() => {
-    if (!selectedUser) return;
-    const panel = dossierPanelRef.current;
-    if (!panel) return;
-    panel.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab') return;
-      const focusables = panel.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-      if (!focusables.length) return;
-      const first = focusables[0]!;
-      const last = focusables[focusables.length - 1]!;
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [selectedUser]);
+  // The shared focus-trap hook owns initial focus, Tab cycling and restoration.
 
   useEffect(() => {
     if (!selectedUserId) return;

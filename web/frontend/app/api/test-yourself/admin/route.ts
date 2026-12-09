@@ -15,7 +15,7 @@ async function requireAdmin(request: NextRequest) {
   return { auth };
 }
 
-export async function GET(request: NextRequest) {
+async function GET__impl(request: NextRequest) {
   const checked = await requireAdmin(request);
   if (checked.response) return checked.response;
   const db = checked.auth!.supabase;
@@ -29,8 +29,17 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: 'Question bank data could not be loaded.' }, { status: 503 });
   return NextResponse.json({ subjects: subjects.data ?? [], chapters: chapters.data ?? [], topics: topics.data ?? [], questions: questions.data ?? [] }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
+export async function GET(request: NextRequest) {
+  try {
+    return await GET__impl(request);
+  } catch (error) {
+    console.error('ty_admin.read_failed', error);
+    return NextResponse.json({ error: 'The question bank could not be loaded.' }, { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
+  }
+}
 
-export async function POST(request: NextRequest) {
+
+async function POST__impl(request: NextRequest) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
   const checked = await requireAdmin(request);
   if (checked.response) return checked.response;
@@ -127,8 +136,17 @@ export async function POST(request: NextRequest) {
   }
   return NextResponse.json({ error: 'Unknown admin action.' }, { status: 400 });
 }
+export async function POST(request: NextRequest) {
+  try {
+    return await POST__impl(request);
+  } catch (error) {
+    console.error('ty_admin.create_failed', error);
+    return NextResponse.json({ error: 'The question could not be created.' }, { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
+  }
+}
 
-export async function PATCH(request: NextRequest) {
+
+async function PATCH__impl(request: NextRequest) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
   const checked = await requireAdmin(request);
   if (checked.response) return checked.response;
@@ -214,8 +232,17 @@ export async function PATCH(request: NextRequest) {
   if (error) return NextResponse.json({ error: 'Question status could not be updated.' }, { status: 400 });
   return NextResponse.json({ item: data });
 }
+export async function PATCH(request: NextRequest) {
+  try {
+    return await PATCH__impl(request);
+  } catch (error) {
+    console.error('ty_admin.update_failed', error);
+    return NextResponse.json({ error: 'The question could not be updated.' }, { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
+  }
+}
 
-export async function DELETE(request: NextRequest) {
+
+async function DELETE__impl(request: NextRequest) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
   const checked = await requireAdmin(request);
   if (checked.response) return checked.response;
@@ -226,4 +253,12 @@ export async function DELETE(request: NextRequest) {
   const { error } = await checked.auth!.supabase.from('nerdlyy_test_questions').delete().eq('id', body.id);
   if (error) return NextResponse.json({ error: 'Question could not be removed.' }, { status: 400 });
   return NextResponse.json({ removed: true });
+}
+export async function DELETE(request: NextRequest) {
+  try {
+    return await DELETE__impl(request);
+  } catch (error) {
+    console.error('ty_admin.delete_failed', error);
+    return NextResponse.json({ error: 'The question could not be removed.' }, { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
+  }
 }

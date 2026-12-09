@@ -29,6 +29,7 @@ const EMPTY_JSON = JSON.stringify({
   streak: { current: 0, best: 0, lastDay: '' }, awards: {}, events: {},
 });
 let cloudSyncTimer: ReturnType<typeof setTimeout> | null = null;
+let cloudSyncChain: Promise<void> = Promise.resolve();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -42,11 +43,11 @@ function defaults(value: unknown): StudyProgressDocument {
     mathsTopicsRead: isRecord(source.mathsTopicsRead) ? source.mathsTopicsRead as Record<string, number> : {},
     csTopicsRead: isRecord(source.csTopicsRead) ? source.csTopicsRead as Record<string, number> : {},
     labsCompleted: isRecord(source.labsCompleted) ? source.labsCompleted as Record<string, number> : {},
-    quizHistory: Array.isArray(source.quizHistory) ? source.quizHistory as Array<Record<string, unknown>> : [],
-    csQuizHistory: Array.isArray(source.csQuizHistory) ? source.csQuizHistory as Array<Record<string, unknown>> : [],
+    quizHistory: Array.isArray(source.quizHistory) ? (source.quizHistory as Array<Record<string, unknown>>).slice(-500) : [],
+    csQuizHistory: Array.isArray(source.csQuizHistory) ? (source.csQuizHistory as Array<Record<string, unknown>>).slice(-500) : [],
     activity: isRecord(source.activity) ? source.activity as Record<string, number> : {},
     xp: Math.max(0, Number(source.xp) || 0),
-    xpLog: Array.isArray(source.xpLog) ? source.xpLog as StudyProgressDocument['xpLog'] : [],
+    xpLog: Array.isArray(source.xpLog) ? (source.xpLog as NonNullable<StudyProgressDocument['xpLog']>).slice(-120) : [],
     streak: isRecord(source.streak)
       ? {
           current: Math.max(0, Number(source.streak.current) || 0),
@@ -177,11 +178,8 @@ function writeLocal(progress: StudyProgressDocument, dispatch = true) {
   }
 }
 
-function scheduleCloudSync() {
-  if (typeof window === 'undefined') return;
-  if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(async () => {
-    cloudSyncTimer = null;
+function syncCloudProgress(): Promise<void> {
+  const sync = async (): Promise<void> => {
     try {
       const authResponse = await fetch('/api/learning/subject-progress', { cache: 'no-store' });
       if (authResponse.status === 401 || !authResponse.ok) return;
@@ -189,14 +187,28 @@ function scheduleCloudSync() {
       if (!authBody.userId) return;
       const merged = mergeStudyProgress(defaults(authBody.progress), readStudyProgress());
       writeLocal(merged, true);
-      await fetch('/api/learning/subject-progress', {
+      const saveResponse = await fetch('/api/learning/subject-progress', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ expectedUserId: authBody.userId, progress: merged }),
       });
+      if (!saveResponse.ok && saveResponse.status !== 401) throw new Error('Cloud progress sync was rejected.');
     } catch {
       // Keep the offline-first copy; a later study action retries sync.
     }
+  };
+  // Read/merge/write cycles are serialized so overlapping syncs cannot race
+  // and let a later stale POST overwrite an earlier learner update.
+  cloudSyncChain = cloudSyncChain.then(sync, sync);
+  return cloudSyncChain;
+}
+
+function scheduleCloudSync() {
+  if (typeof window === 'undefined') return;
+  if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    cloudSyncTimer = null;
+    void syncCloudProgress();
   }, 850);
 }
 
@@ -294,19 +306,5 @@ export function evaluateExistingAchievements(): void {
 
 export async function hydrateStudyProgress(): Promise<void> {
   if (typeof window === 'undefined') return;
-  try {
-    const response = await fetch('/api/learning/subject-progress', { cache: 'no-store' });
-    if (response.status === 401 || !response.ok) return;
-    const body = await response.json() as { userId?: string; progress?: StudyProgressDocument };
-    if (!body.userId) return;
-    const merged = mergeStudyProgress(defaults(body.progress), readStudyProgress());
-    writeLocal(merged, true);
-    await fetch('/api/learning/subject-progress', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expectedUserId: body.userId, progress: merged }),
-    });
-  } catch {
-    // Local progress remains available until cloud sync is reachable.
-  }
+  await syncCloudProgress();
 }

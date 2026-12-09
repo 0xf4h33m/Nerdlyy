@@ -111,7 +111,7 @@ describe('Nerdlyy first-party knowledge retrieval', () => {
   it('indexes the standalone Python Track separately from Computer Science', () => {
     const context = getNerdlyyKnowledgeContext({
       message: 'Explain the fifth line in Python Track Unit 1.',
-      pathname: '/python',
+      pathname: '/python-track',
     });
     expect(context).toContain('[python:topic:intro-what-python]');
     expect(context).toContain('src/features/python/curriculumData.ts');

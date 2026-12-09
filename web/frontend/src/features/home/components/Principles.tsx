@@ -1,27 +1,32 @@
-import { AudioLines, Gauge, Presentation } from 'lucide-react';
+'use client';
+
+import { NerdlyyGlyph, type NerdlyyGlyphName } from '../../../components/ui/NerdlyyGlyph';
 import styles from './Principles.module.css';
+import { useInViewReveal } from '../../../lib/useInViewReveal';
 
 const principles = [
   {
-    icon: AudioLines,
+    icon: 'voice' as const,
     title: 'Spoken first',
     body: 'Ask out loud. Teacher replies in conversation, not a wall of text.',
   },
   {
-    icon: Presentation,
+    icon: 'board' as const,
     title: 'The board does the drawing',
     body: 'Diagrams and worked steps appear on the board beside the explanation as it happens.',
   },
   {
-    icon: Gauge,
+    icon: 'pace' as const,
     title: 'Your pace, kept',
     body: 'Teacher revisits an idea when it has not landed, and moves on once it has.',
   },
 ];
 
 export function Principles() {
+  const { ref: revealRef, className: revealClassName } = useInViewReveal<HTMLElement>();
+
   return (
-    <section className={styles.section} aria-labelledby="principles-title">
+  <section ref={revealRef} className={`${styles.section} ${revealClassName}`} aria-labelledby="principles-title">
       <div className={styles.inner}>
         <div className={styles.head}>
           <div>
@@ -38,11 +43,10 @@ export function Principles() {
 
         <ul className={styles.grid}>
           {principles.map((principle) => {
-            const Icon = principle.icon;
             return (
               <li key={principle.title} className={styles.item}>
                 <span className={styles.iconWrap} aria-hidden="true">
-                  <Icon />
+                  <NerdlyyGlyph name={principle.icon as NerdlyyGlyphName} />
                 </span>
                 <h3 className={styles.itemTitle}>{principle.title}</h3>
                 <p className={styles.itemBody}>{principle.body}</p>

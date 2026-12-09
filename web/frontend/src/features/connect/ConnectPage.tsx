@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Bell, CalendarDays, Check, ChevronDown, Hash, LoaderCircle, LogOut, MessageCircle, Smile, UserRound,
+  Archive, Bell, CalendarDays, Check, ChevronDown, Hash, LoaderCircle, LogOut, MessageCircle, Smile, UserRound,
   MoreHorizontal, Pin, Plus, Search, Send, ShieldAlert, Users, X, Globe,
 } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
+import { createClientId } from '../../lib/clientId';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { LearnerAvatar } from '../../components/ui/LearnerAvatar';
 import styles from './ConnectPage.module.css';
 
@@ -15,7 +17,7 @@ type Channel = {
   visibility: string; is_announcement: boolean; is_read_only: boolean; member_count: number;
 };
 type Membership = { channel_id: string; last_read_at: string; role: string };
-type Profile = { user_id: string; display_name: string; avatar_url: string | null; community_username?: string | null; community_bio?: string; community_interests?: string[] };
+type Profile = { user_id: string; display_name: string; avatar_url: string | null; community_username?: string | null; community_bio?: string; community_interests?: string[]; role?: string };
 type PublicProfile = { display_name: string; avatar_url: string | null; community_username: string | null; community_bio: string; community_interests: string[] };
 type Message = {
   id: string; channel_id: string; user_id: string; parent_message_id: string | null; content: string;
@@ -46,6 +48,7 @@ async function api<T>(method: 'GET' | 'POST', query?: string, body?: unknown): P
 
 function formatTime(value: string) {
   const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '—';
   const now = new Date();
   return date.toDateString() === now.toDateString() ? timeFormat.format(date) : dateFormat.format(date);
 }
@@ -81,6 +84,7 @@ export function ConnectPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [showDiscover, setShowDiscover] = useState(false);
+  const [showCreateChannel, setShowCreateChannel] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notificationItems, setNotificationItems] = useState<NotificationItem[]>([]);
@@ -90,6 +94,8 @@ export function ConnectPage() {
   const isNearMessageBottom = useRef(true);
   const activeIdRef = useRef(activeId);
   const messageRequestRef = useRef(0);
+  const searchRequestRef = useRef(0);
+  const typingLastBroadcastAt = useRef(0);
   const lastRenderedMessageId = useRef<string | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingNonce = useRef<string | null>(null);
@@ -97,6 +103,7 @@ export function ConnectPage() {
   const realtimeRef = useRef<RealtimeChannel[]>([]);
   const activeChannel = channels.find((channel) => channel.id === activeId) ?? null;
   const selectChannel = (channelId: string) => {
+    searchRequestRef.current += 1;
     activeIdRef.current = channelId;
     setActiveId(channelId);
     setSearchResults(null);
@@ -104,13 +111,29 @@ export function ConnectPage() {
     setReplyTo(null);
     setEditing(null);
     setViewingProfileId(null);
+    setShowMembers(false);
     setLoadingOlder(false);
     isNearMessageBottom.current = true;
     lastRenderedMessageId.current = null;
   };
   const joinedIds = useMemo(() => new Set(memberships.map((item) => item.channel_id)), [memberships]);
   const joinedChannels = channels.filter((channel) => joinedIds.has(channel.id)).sort((a, b) => Number(b.slug === 'global-chat') - Number(a.slug === 'global-chat'));
+  const joinedChannelGroups = useMemo(() => {
+    const grouped = new Map<string, Channel[]>();
+    for (const channel of channels) {
+      if (!joinedIds.has(channel.id)) continue;
+      const key = channel.category_slug ?? 'community';
+      const items = grouped.get(key) ?? [];
+      items.push(channel);
+      grouped.set(key, items);
+    }
+    return [...grouped.entries()].sort(([a], [b]) => {
+      const order = ['community', 'subjects', 'building'];
+      return (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b));
+    });
+  }, [channels, joinedIds]);
   const availableChannels = channels.filter((channel) => !joinedIds.has(channel.id));
+  const canViewMembers = Boolean(activeChannel && joinedIds.has(activeId));
   const messageProfiles = profiles;
 
   const loadDirectory = useCallback(async () => {
@@ -269,7 +292,7 @@ export function ConnectPage() {
       finally { heartbeatInFlight = false; }
     };
     const presenceChannel = client.channel('connect:' + activeId, {
-      config: { private: true, presence: { key: crypto.randomUUID() } },
+      config: { private: true, presence: { key: createClientId() } },
     })
       .on('postgres_changes', {
         event: '*', schema: 'public', table: 'nerdlyy_connect_messages', filter: 'channel_id=eq.' + activeId,
@@ -344,7 +367,33 @@ export function ConnectPage() {
     } finally { if (activeIdRef.current === channelId) setLoadingOlder(false); }
   };
 
-  const runAction = async (body: Record<string, unknown>) => api<{ message?: Message; ok?: boolean; reacted?: boolean }>('POST', undefined, body);
+  const runAction = async (body: Record<string, unknown>) => api<{ message?: Message; channel?: Channel; ok?: boolean; reacted?: boolean }>('POST', undefined, body);
+
+  const createChannel = async (value: { name: string; description: string; categorySlug: string }) => {
+    const baseSlug = value.name.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/gu, '')
+      .replace(/[^a-z0-9]+/gu, '-').replace(/^-|-$/gu, '').slice(0, 42) || 'study-room';
+    const slug = 'learner-' + baseSlug.slice(0, 34) + '-' + createClientId().replace(/-/gu, '').slice(0, 6);
+    setBusyChannel('create');
+    setError('');
+    try {
+      const result = await runAction({ action: 'create-channel', ...value, slug });
+      const directory = await loadDirectory();
+      const createdId = result.channel?.id;
+      const created = directory.channels.find((channel) => channel.id === createdId || channel.slug === slug);
+      if (created) selectChannel(created.id);
+      else if (createdId) selectChannel(createdId);
+      setShowCreateChannel(false);
+      setShowDiscover(false);
+      setMobileChannels(false);
+      setNotice('Your channel is ready. You are its owner and can manage its moderators.');
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Your channel could not be created.';
+      setError(message);
+      throw cause;
+    } finally {
+      setBusyChannel('');
+    }
+  };
 
   const joinChannel = async (channel: Channel) => {
     setBusyChannel(channel.id); setError('');
@@ -355,6 +404,31 @@ export function ConnectPage() {
       setNotice(channel.slug === 'global-chat' ? 'You are in Global Chat. Everyone on Nerdlyy can join the conversation.' : 'Joined #' + channel.slug + '.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not join channel.'); }
     finally { setBusyChannel(''); }
+  };
+
+  const archiveChannel = async (channel: Channel) => {
+    if (!isAdmin && !memberships.some((item) => item.channel_id === channel.id && item.role === 'owner')) {
+      setError('Only the channel owner can archive this space.');
+      return;
+    }
+    if (!window.confirm('Archive #' + channel.slug + '? Members will no longer be able to open or post in this channel.')) return;
+    setBusyChannel(channel.id);
+    setError('');
+    try {
+      await runAction({ action: 'archive-channel', channelId: channel.id });
+      const directory = await loadDirectory();
+      const nextChannel = directory.channels.find((item) =>
+        directory.memberships.some((membership) => membership.channel_id === item.id)
+      );
+      selectChannel(nextChannel?.id ?? '');
+      setMessages([]);
+      setShowMembers(false);
+      setNotice('Channel archived. You can create another study space now.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Channel could not be archived.');
+    } finally {
+      setBusyChannel('');
+    }
   };
 
   const leaveChannel = async (channel: Channel) => {
@@ -384,7 +458,7 @@ export function ConnectPage() {
     try {
       const nonce = pendingContent.current === content && pendingNonce.current
         ? pendingNonce.current
-        : crypto.randomUUID();
+        : createClientId();
       if (!editing) { pendingNonce.current = nonce; pendingContent.current = content; }
       const mentionNames = [...new Set([...content.matchAll(/@([a-z0-9_]{3,24})/giu)].map((match) => match[1].toLowerCase()))];
       let mentionIds: string[] = [];
@@ -412,9 +486,16 @@ export function ConnectPage() {
   const setTypingState = () => {
     const channel = realtimeRef.current[0];
     if (!channel) return;
-    void channel.send({ type: 'broadcast', event: 'typing', payload: { userId, isTyping: true } });
+    const now = Date.now();
+    // Typing presence is a state signal, not a keystroke stream. Send at most
+    // once every 800 ms while refreshing the expiry on each local keystroke.
+    if (now - typingLastBroadcastAt.current >= 800) {
+      typingLastBroadcastAt.current = now;
+      void channel.send({ type: 'broadcast', event: 'typing', payload: { userId, isTyping: true } });
+    }
     if (typingTimer.current) clearTimeout(typingTimer.current);
     typingTimer.current = setTimeout(() => {
+      typingLastBroadcastAt.current = 0;
       void channel.send({ type: 'broadcast', event: 'typing', payload: { userId, isTyping: false } });
     }, 1600);
   };
@@ -477,23 +558,28 @@ export function ConnectPage() {
 
   const searchMessages = async () => {
     const channelId = activeId;
-    if (messageSearch.trim().length < 3) {
+    const query = messageSearch.trim();
+    const requestId = ++searchRequestRef.current;
+    if (query.length < 3) {
       setSearchResults(null);
       setError('Enter at least 3 characters to search messages.');
       return;
     }
     try {
-      const data = await api<{ messages: Message[]; profiles?: Profile[] }>('GET', 'resource=search&q=' + encodeURIComponent(messageSearch.trim()) + '&channelId=' + encodeURIComponent(channelId));
-      if (activeIdRef.current === channelId) {
+      const data = await api<{ messages: Message[]; profiles?: Profile[] }>('GET', 'resource=search&q=' + encodeURIComponent(query) + '&channelId=' + encodeURIComponent(channelId));
+      if (activeIdRef.current === channelId && searchRequestRef.current === requestId) {
         setSearchResults(data.messages);
         if (data.profiles) setProfiles((current) => ({ ...current, ...Object.fromEntries(data.profiles!.map((profile) => [profile.user_id, profile])) }));
       }
-    } catch (cause) { if (activeIdRef.current === channelId) setError(cause instanceof Error ? cause.message : 'Search failed.'); }
+    } catch (cause) {
+      if (activeIdRef.current === channelId && searchRequestRef.current === requestId) setError(cause instanceof Error ? cause.message : 'Search failed.');
+    }
   };
 
   const messagesToShow = searchResults ?? messages;
   const pinned = messages.find((message) => pinnedIds.includes(message.id));
-  const canModerate = isAdmin || memberships.some((item) => item.channel_id === activeId && item.role === 'moderator');
+  const isChannelOwner = memberships.some((item) => item.channel_id === activeId && item.role === 'owner');
+  const canModerate = isAdmin || isChannelOwner || memberships.some((item) => item.channel_id === activeId && item.role === 'moderator');
   const grouped = useMemo(() => {
     const roots: Message[] = [];
     const repliesByParent = new Map<string, Message[]>();
@@ -522,13 +608,17 @@ export function ConnectPage() {
     <section className={styles.page}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}><span className={styles.liveDot} /> Nerdlyy GLOBAL CHAT</span>
-          <h1>One room. <span>Every perspective.</span></h1>
-          <p>A shared conversation for the whole Nerdlyy community. Ask questions, exchange ideas and learn from people around the world.</p>
+          <span className={styles.eyebrow}><span className={styles.liveDot} /> NERDLYY CONNECT · LEARN TOGETHER</span>
+          <h1>Find your people. <span>Build ideas together.</span></h1>
+          <p>Join subject rooms, trade explanations, share projects and build a study circle with learners who are curious about the same things.</p>
+          <div className={styles.heroCtas}>
+            <button className={styles.primaryCta} onClick={() => setShowCreateChannel(true)}><Plus size={16} /> Create a channel</button>
+            <button className={styles.secondaryCta} onClick={() => setShowDiscover(true)}><Search size={16} /> Explore communities</button>
+          </div>
         </div>
         <div className={styles.heroStats}>
-          <div><strong>{channels.find((item) => item.slug === 'global-chat')?.member_count ?? 0}</strong><span>Learners here</span></div>
-          <div><strong>{onlineCount}</strong><span>Online now</span></div>
+          <div><strong>{channels.reduce((sum, item) => sum + item.member_count, 0).toLocaleString()}</strong><span>Community memberships</span></div>
+          <div><strong>{onlineCount}</strong><span>Online in this room</span></div>
         </div>
       </header>
 
@@ -540,7 +630,8 @@ export function ConnectPage() {
           <div className={styles.sidebarTop}>
             <div><span className={styles.sideEyebrow}>YOUR SPACE</span><h2>Channels</h2></div>
             <div className={styles.sidebarTopActions}>
-              {availableChannels.length > 0 && <button className={styles.iconButton} onClick={() => setShowDiscover((value) => !value)} aria-label="Browse channels" title="Browse channels"><Plus size={18} /></button>}
+              <button className={styles.iconButton} onClick={() => setShowCreateChannel(true)} aria-label="Create a channel" title="Create a channel"><Plus size={18} /></button>
+              <button className={styles.iconButton} onClick={() => setShowDiscover(true)} aria-label="Explore channels" title="Explore channels"><Search size={16} /></button>
               {mobileChannels && <button className={styles.iconButton + ' ' + styles.mobileSidebarClose} onClick={() => setMobileChannels(false)} aria-label="Close channels"><X size={17} /></button>}
             </div>
           </div>
@@ -551,22 +642,32 @@ export function ConnectPage() {
           <div className={styles.channelList}>
             {loading ? <div className={styles.loading}><LoaderCircle className={styles.spin} /> Loading channels…</div> : (
               <>
-                <span className={styles.listLabel}>JOINED CHANNELS</span>
-                {joinedChannels.filter((item) => item.name.toLowerCase().includes(search.toLowerCase())).map((channel) => (
-                  <button key={channel.id} className={styles.channelButton + (activeId === channel.id ? ' ' + styles.channelActive : '')}
-                    onClick={() => { selectChannel(channel.id); setMobileChannels(false); }}>
-                    {channel.slug === 'global-chat' ? <Globe size={16} /> : <Hash size={16} />}<span>{channel.name}</span>
-                    {unread[channel.id] > 0 && <b className={styles.unread}>{unread[channel.id] > 99 ? '99+' : unread[channel.id]}</b>}
-                  </button>
-                ))}
+                <span className={styles.listLabel}>YOUR COMMUNITIES</span>
+                {joinedChannelGroups.map(([category, groupChannels]) => {
+                  const matching = groupChannels.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
+                  if (matching.length === 0) return null;
+                  return <div className={styles.channelCategory} key={category}>
+                    <span className={styles.categoryLabel}>{categoryNames[category] ?? 'Community'}</span>
+                    {matching.map((channel) => {
+                      const role = memberships.find((item) => item.channel_id === channel.id)?.role;
+                      return <button key={channel.id} className={styles.channelButton + (activeId === channel.id ? ' ' + styles.channelActive : '')}
+                        onClick={() => { selectChannel(channel.id); setMobileChannels(false); }}>
+                        {channel.slug === 'global-chat' ? <Globe size={16} /> : <Hash size={16} />}<span>{channel.name}</span>
+                        {role && role !== 'member' && <small className={styles.channelRoleLabel}>{role}</small>}
+                        {unread[channel.id] > 0 && <b className={styles.unread}>{unread[channel.id] > 99 ? '99+' : unread[channel.id]}</b>}
+                      </button>;
+                    })}
+                  </div>;
+                })}
                 {joinedChannels.length === 0 && <p className={styles.emptySide}>Join a channel to start connecting.</p>}
+                {joinedChannels.length > 0 && joinedChannels.every((item) => !item.name.toLowerCase().includes(search.toLowerCase())) && <p className={styles.emptySide}>No joined channels match that search.</p>}
               </>
             )}
           </div>
           <div className={styles.sidebarBottom}>
             <button className={styles.sideUtility} onClick={() => setShowProfile(true)}><UserRound size={15} /> Edit community profile</button>
             <div className={styles.onlineSummary}><span className={styles.onlineDot} /><strong>{onlineCount} online</strong><span>in this channel</span></div>
-            <button className={styles.sideUtility} onClick={() => setShowMembers((value) => !value)}><Users size={15} /> Members <ChevronDown size={14} /></button>
+            <button className={styles.sideUtility} onClick={() => setShowMembers((value) => !value)} disabled={!canViewMembers}><Users size={15} /> Members <ChevronDown size={14} /></button>
           </div>
         </aside>
 
@@ -580,21 +681,27 @@ export function ConnectPage() {
             <div className={styles.channelActions}>
               {activeChannel && <span className={styles.memberCount}><Users size={15} /> {activeChannel.member_count.toLocaleString()} members</span>}
               <button className={styles.iconButton} onClick={() => void openNotifications()} aria-label="Notifications" title="Notifications"><Bell size={16} />{notifications > 0 && <b className={styles.headerBadge}>{notifications > 9 ? '9+' : notifications}</b>}</button>
-              <button className={styles.iconButton} onClick={() => setShowMembers((value) => !value)} aria-label="Channel members"><Users size={17} /></button>
-              {activeChannel && activeChannel.slug !== 'general' && activeChannel.slug !== 'global-chat' && <button className={styles.iconButton} onClick={() => void leaveChannel(activeChannel)} aria-label="Leave channel" title="Leave channel"><LogOut size={16} /></button>}
+              <button className={styles.iconButton} onClick={() => setShowMembers((value) => !value)} aria-label="Channel members" disabled={!canViewMembers}><Users size={17} /></button>
+              {activeChannel && (isChannelOwner || isAdmin) && activeChannel.slug !== 'global-chat' && <button className={styles.iconButton} onClick={() => void archiveChannel(activeChannel)} aria-label="Archive channel" title="Archive channel" disabled={busyChannel === activeChannel.id}><Archive size={16} /></button>}
+              {activeChannel && joinedIds.has(activeId) && activeChannel.slug !== 'global-chat' && !isChannelOwner && <button className={styles.iconButton} onClick={() => void leaveChannel(activeChannel)} aria-label="Leave channel" title="Leave channel" disabled={busyChannel === activeChannel.id}><LogOut size={16} /></button>}
             </div>
           </div>
 
           {activeChannel?.is_announcement && <div className={styles.announcementBanner}><Pin size={15} /> Official community announcements. Only authorized moderators can post here.</div>}
           {pinned && <button className={styles.pinnedBanner} onClick={() => document.getElementById('message-' + pinned.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Pin size={14} /> Pinned: {pinned.content.slice(0, 100)}</button>}
 
-          {showMembers && (
-            <MembersPanel channelId={activeId} onlineCount={onlineCount} onClose={() => setShowMembers(false)} onOpenProfile={(memberId) => setViewingProfileId(memberId)} />
+          {showMembers && canViewMembers && activeChannel && activeId && (
+            <MembersPanel channelId={activeId} onlineCount={onlineCount} memberCount={activeChannel.member_count} canManage={isAdmin || isChannelOwner}
+              onToggleModerator={async (memberId, enabled) => {
+                await runAction({ action: isAdmin ? 'admin-assign-moderator' : 'owner-assign-moderator', channelId: activeId, targetUserId: memberId, enabled });
+                setNotice(enabled ? 'Channel moderator permissions granted.' : 'Moderator permissions removed.');
+              }}
+              onClose={() => setShowMembers(false)} onOpenProfile={(memberId) => setViewingProfileId(memberId)} />
           )}
 
           <div className={styles.messageSearchBar}>
             <Search size={15} />
-            <input aria-label="Search messages in this channel" placeholder="Search this conversation" value={messageSearch} onChange={(event) => setMessageSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void searchMessages(); if (event.key === 'Escape') { setSearchResults(null); setMessageSearch(''); } }} />
+            <input aria-label="Search messages in this channel" placeholder="Search this conversation" value={messageSearch} onChange={(event) => { searchRequestRef.current += 1; setMessageSearch(event.target.value); setSearchResults(null); }} onKeyDown={(event) => { if (event.key === 'Enter') void searchMessages(); if (event.key === 'Escape') { setSearchResults(null); setMessageSearch(''); } }} />
             {messageSearch && <button onClick={() => { setMessageSearch(''); setSearchResults(null); }} aria-label="Clear message search"><X size={14} /></button>}
             <button onClick={() => void searchMessages()} aria-label="Search messages"><Search size={15} /></button>
           </div>
@@ -643,7 +750,7 @@ export function ConnectPage() {
                   onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage(); } }}
                   placeholder={activeChannel.is_read_only ? 'Only moderators can post in this channel.' : activeChannel.slug === 'global-chat' ? 'Message everyone on Nerdlyy…' : 'Share an idea or ask a question…'}
                   aria-label="Write a community message" maxLength={4000} rows={1}
-                  disabled={activeChannel.is_read_only && !isAdmin && !memberships.find((item) => item.channel_id === activeId && item.role === 'moderator')} />
+                  disabled={activeChannel.is_read_only && !canModerate} />
                 <span className={styles.charCount}>{draft.length}/4000</span>
                 <button className={styles.sendButton} onClick={() => void sendMessage()} disabled={!draft.trim() || sending} aria-label="Send message">
                   {sending ? <LoaderCircle className={styles.spin} size={18} /> : <Send size={18} />}
@@ -667,6 +774,7 @@ export function ConnectPage() {
 
       {showNotifications && <div className={styles.notificationPanel}><header><strong>Notifications</strong><button onClick={() => setShowNotifications(false)} aria-label="Close notifications"><X size={15} /></button></header>{notificationItems.map((item) => <button key={item.id} onClick={() => { if (item.channel_id) selectChannel(item.channel_id); setShowNotifications(false); }}><strong>{item.title}</strong><span>{item.body}</span><small>{formatTime(item.created_at)}</small></button>)}{notificationItems.length === 0 && <p>No notifications yet.</p>}</div>}
       {viewingProfileId && activeId && <LearnerProfilePopup userId={viewingProfileId} channelId={activeId} onClose={() => setViewingProfileId(null)} />}
+      {showCreateChannel && <CreateChannelModal busy={busyChannel === 'create'} onCreate={createChannel} onClose={() => setShowCreateChannel(false)} />}
       {showDiscover && <DiscoverModal channels={availableChannels} busyChannel={busyChannel} onJoin={joinChannel} onClose={() => setShowDiscover(false)} />}
       {showProfile && <ProfileModal profile={myProfile} onClose={() => setShowProfile(false)} onSave={async (value) => {
         await runAction({ action: 'profile-update', ...value });
@@ -676,7 +784,7 @@ export function ConnectPage() {
         setNotice('Your moderated community profile has been updated.');
         setShowProfile(false);
       }} />}
-      <div className={styles.mobileBottom}><button onClick={() => setMobileChannels(true)}><Hash size={17} /> Channels</button><button onClick={() => setShowDiscover(true)}><Search size={17} /> Discover</button><button onClick={() => setShowMembers((value) => !value)}><Users size={17} /> Members</button><button onClick={() => void openNotifications()}><Bell size={17} /> Alerts{notifications > 0 ? ' (' + notifications + ')' : ''}</button></div>
+      <div className={styles.mobileBottom}><button onClick={() => setMobileChannels(true)}><Hash size={17} /> Channels</button><button onClick={() => setShowDiscover(true)}><Search size={17} /> Discover</button><button onClick={() => setShowMembers((value) => !value)} disabled={!canViewMembers}><Users size={17} /> Members</button><button onClick={() => void openNotifications()}><Bell size={17} /> Alerts{notifications > 0 ? ' (' + notifications + ')' : ''}</button></div>
     </section>
   );
 }
@@ -716,6 +824,7 @@ function MessageRow({
 }
 
 function LearnerProfilePopup({ userId, channelId, onClose }: { userId: string; channelId: string; onClose: () => void }) {
+  const dialogRef = useFocusTrap<HTMLElement>(true);
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [memberSince, setMemberSince] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -746,7 +855,7 @@ function LearnerProfilePopup({ userId, channelId, onClose }: { userId: string; c
     : null;
 
   return <div className={styles.profilePopupBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className={styles.learnerProfilePopup} role="dialog" aria-modal="true" aria-label="Learner profile">
+    <section ref={dialogRef} className={styles.learnerProfilePopup} role="dialog" aria-modal="true" aria-label="Learner profile">
       <div className={styles.profilePopupTopline}><span>Nerdlyy COMMUNITY</span><button className={styles.profilePopupClose} onClick={onClose} aria-label="Close profile"><X size={16} /></button></div>
       {loading ? <div className={styles.profilePopupLoading}><LoaderCircle className={styles.spin} size={18} /> Loading profile…</div> : error ? <p className={styles.profilePopupError}>{error}</p> : profile ? <div className={styles.profilePopupContent}>
         <div className={styles.profilePopupIdentity}>
@@ -765,6 +874,7 @@ function ProfileModal({ profile, onClose, onSave }: {
   profile: Profile | null; onClose: () => void;
   onSave: (value: { displayName: string; username: string; bio: string; interests: string[] }) => Promise<void>;
 }) {
+  const dialogRef = useFocusTrap<HTMLElement>(true);
   const [displayName, setDisplayName] = useState(profile?.display_name === 'Learner' ? '' : profile?.display_name ?? '');
   const [username, setUsername] = useState(profile?.community_username ?? '');
   const [bio, setBio] = useState(profile?.community_bio ?? '');
@@ -778,7 +888,7 @@ function ProfileModal({ profile, onClose, onSave }: {
     finally { setSaving(false); }
   };
   return <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className={styles.discoverModal} role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <section ref={dialogRef} className={styles.discoverModal} role="dialog" aria-modal="true" aria-labelledby="profile-title">
       <header><div><span className={styles.sideEyebrow}>YOUR COMMUNITY IDENTITY</span><h2 id="profile-title">Edit community profile</h2><p>Your display name and bio are checked before they appear to others.</p></div><button className={styles.iconButton} onClick={onClose} aria-label="Close"><X size={18} /></button></header>
       {error && <div className={styles.alert} role="alert">{error}</div>}
       <form className={styles.profileForm} onSubmit={submit}>
@@ -792,15 +902,57 @@ function ProfileModal({ profile, onClose, onSave }: {
   </div>;
 }
 
+function CreateChannelModal({ busy, onCreate, onClose }: {
+  busy: boolean;
+  onCreate: (value: { name: string; description: string; categorySlug: string }) => Promise<void>;
+  onClose: () => void;
+}) {
+  const dialogRef = useFocusTrap<HTMLElement>(true);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [categorySlug, setCategorySlug] = useState('community');
+  const [error, setError] = useState('');
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+    try {
+      await onCreate({ name: name.trim(), description: description.trim(), categorySlug });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Your channel could not be created.');
+    }
+  };
+  return (
+    <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
+      <section ref={dialogRef} className={styles.discoverModal + ' ' + styles.createModal} role="dialog" aria-modal="true" aria-labelledby="create-channel-title">
+        <header>
+          <div><span className={styles.sideEyebrow}>START A STUDY SPACE</span><h2 id="create-channel-title">Create a channel</h2><p>Give your community a place to ask, build and learn together.</p></div>
+          <button className={styles.iconButton} onClick={onClose} aria-label="Close" disabled={busy}><X size={18} /></button>
+        </header>
+        {error && <div className={styles.modalError} role="alert">{error}</div>}
+        <form className={styles.createForm} onSubmit={submit}>
+          <label>Channel name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Physics problem solving" minLength={2} maxLength={60} required autoFocus /></label>
+          <label>Category<select value={categorySlug} onChange={(event) => setCategorySlug(event.target.value)}>
+            {Object.entries(categoryNames).map(([slug, label]) => <option key={slug} value={slug}>{label}</option>)}
+          </select></label>
+          <label>What is this channel for?<textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the questions, projects or study sessions that belong here…" rows={3} maxLength={300} /></label>
+          <p className={styles.createHint}>Your channel will be public and discoverable. You will become its owner and can appoint moderators.</p>
+          <div className={styles.createActions}><button type="button" className={styles.secondaryCta} onClick={onClose} disabled={busy}>Cancel</button><button type="submit" className={styles.primaryCta} disabled={busy || name.trim().length < 2}>{busy ? <><LoaderCircle className={styles.spin} size={16} /> Creating…</> : <><Plus size={16} /> Create channel</>}</button></div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
 function DiscoverModal({ channels, busyChannel, onJoin, onClose }: {
   channels: Channel[]; busyChannel: string; onJoin: (channel: Channel) => void; onClose: () => void;
 }) {
+  const dialogRef = useFocusTrap<HTMLElement>(true);
   const [query, setQuery] = useState('');
   const filtered = channels.filter((channel) => (channel.name + ' ' + channel.description).toLowerCase().includes(query.toLowerCase()));
   const groups = [...new Set(filtered.map((channel) => channel.category_slug ?? 'community'))];
   return (
     <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className={styles.discoverModal} role="dialog" aria-modal="true" aria-labelledby="discover-title">
+      <section ref={dialogRef} className={styles.discoverModal} role="dialog" aria-modal="true" aria-labelledby="discover-title">
         <header><div><span className={styles.sideEyebrow}>FIND YOUR COMMUNITY</span><h2 id="discover-title">Discover channels</h2><p>Join a space that matches what you're learning.</p></div><button className={styles.iconButton} onClick={onClose} aria-label="Close"><X size={18} /></button></header>
         <div className={styles.modalSearch}><Search size={17} /><input autoFocus placeholder="Search topics and channels" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
         <div className={styles.discoverList}>
@@ -812,18 +964,58 @@ function DiscoverModal({ channels, busyChannel, onJoin, onClose }: {
   );
 }
 
-function MembersPanel({ channelId, onlineCount, onClose, onOpenProfile }: { channelId: string; onlineCount: number; onClose: () => void; onOpenProfile: (userId: string) => void }) {
+function MembersPanel({ channelId, onlineCount, memberCount, canManage, onToggleModerator, onClose, onOpenProfile }: {
+  channelId: string; onlineCount: number; memberCount: number; canManage: boolean;
+  onToggleModerator: (userId: string, enabled: boolean) => Promise<void>;
+  onClose: () => void; onOpenProfile: (userId: string) => void;
+}) {
   const [members, setMembers] = useState<Profile[]>([]);
+  const [busyMember, setBusyMember] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const reload = () => api<{ profiles: Profile[]; members: Array<{ user_id: string; role: string }> }>(
+    'GET', 'resource=members&channelId=' + encodeURIComponent(channelId)
+  ).then((data) => {
+    const roles = new Map(data.members.map((member) => [member.user_id, member.role]));
+    setMembers(data.profiles.map((profile) => ({ ...profile, role: roles.get(profile.user_id) ?? 'member' })));
+    setLoadError('');
+  }).catch((cause) => setLoadError(cause instanceof Error ? cause.message : 'Member list could not be loaded.'));
   useEffect(() => {
     let active = true;
-    void api<{ profiles: Profile[] }>('GET', 'resource=members&channelId=' + encodeURIComponent(channelId))
-      .then((data) => { if (active) setMembers(data.profiles); })
-      .catch(() => { if (active) setMembers([]); });
+    void api<{ profiles: Profile[]; members: Array<{ user_id: string; role: string }> }>(
+      'GET', 'resource=members&channelId=' + encodeURIComponent(channelId)
+    ).then((data) => {
+      if (!active) return;
+      const roles = new Map(data.members.map((member) => [member.user_id, member.role]));
+      setMembers(data.profiles.map((profile) => ({ ...profile, role: roles.get(profile.user_id) ?? 'member' })));
+    }).catch((cause) => {
+      if (active) setLoadError(cause instanceof Error ? cause.message : 'Member list could not be loaded.');
+    });
     return () => { active = false; };
   }, [channelId]);
-  return <div className={styles.membersPanel}><header><strong>Channel members</strong><button onClick={onClose} aria-label="Close members"><X size={16} /></button></header>
-    <div className={styles.membersOnline}><span className={styles.onlineDot} /> {onlineCount} online</div>
-    {members.map((member) => <button className={styles.memberProfileButton} key={member.user_id} onClick={() => onOpenProfile(member.user_id)}><LearnerAvatar className={styles.memberAvatar} name={member.display_name || 'Nerdlyy learner'} src={member.avatar_url} size={24} /><span>{member.display_name || 'Nerdlyy learner'}</span></button>)}
-    {members.length === 0 && <p className={styles.emptySide}>No member list available yet.</p>}
+  const toggle = async (member: Profile) => {
+    const nextEnabled = member.role !== 'moderator';
+    setBusyMember(member.user_id);
+    try {
+      await onToggleModerator(member.user_id, nextEnabled);
+      await reload();
+    } catch (cause) {
+      setLoadError(cause instanceof Error ? cause.message : 'Moderator role could not be updated.');
+    } finally { setBusyMember(''); }
+  };
+  return <div className={styles.membersPanel}>
+    <header><strong>Channel members</strong><button onClick={onClose} aria-label="Close members"><X size={16} /></button></header>
+    <div className={styles.membersOnline}><span className={styles.onlineDot} /> {onlineCount} online · {memberCount.toLocaleString()} members</div>
+    {members.map((member) => <div className={styles.memberPanelRow} key={member.user_id}>
+      <button className={styles.memberProfileButton} onClick={() => onOpenProfile(member.user_id)}>
+        <LearnerAvatar className={styles.memberAvatar} name={member.display_name || 'Nerdlyy learner'} src={member.avatar_url} size={24} />
+        <span>{member.display_name || 'Nerdlyy learner'}</span>
+      </button>
+      {member.role && member.role !== 'member' && <span className={styles.memberRoleBadge}>{member.role}</span>}
+      {canManage && member.role !== 'owner' && <button className={styles.memberManageButton} onClick={() => void toggle(member)} disabled={busyMember === member.user_id} title={member.role === 'moderator' ? 'Remove moderator' : 'Make moderator'}>
+        {busyMember === member.user_id ? <LoaderCircle className={styles.spin} size={13} /> : member.role === 'moderator' ? 'Remove mod' : 'Make mod'}
+      </button>}
+    </div>)}
+    {loadError && <p className={styles.memberError} role="alert">{loadError}</p>}
+    {members.length === 0 && !loadError && <p className={styles.emptySide}>No member list available yet.</p>}
   </div>;
 }

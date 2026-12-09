@@ -56,7 +56,7 @@ type TestSession = {
 const SUBJECTS = [
   { href: '/physics', name: 'Physics' },
   { href: '/maths', name: 'Mathematics' },
-  { href: '/computer', name: 'Computer science' },
+  { href: '/computer-science', name: 'Computer science' },
 ];
 
 function shortDate(value: string | null | undefined) {

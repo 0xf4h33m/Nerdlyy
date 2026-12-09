@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Route, ArrowRight, Atom, BookOpen, ChevronDown, Code2, DoorOpen, House, Info, ListChecks, LayoutDashboard, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Sigma, Swords, Target, Trophy, UsersRound, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -12,6 +12,7 @@ import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { ButtonLink } from '../ui/Button';
 import { LearnerAvatar } from '../ui/LearnerAvatar';
 import { Logo } from '../ui/Logo';
+import { NerdlyyGlyph, type NerdlyyGlyphName } from '../ui/NerdlyyGlyph';
 import { ThemeToggle } from '../layout/ThemeToggle';
 import { SoundToggle } from '../layout/SoundToggle';
 import { playSfx } from '../../lib/audio/sfx';
@@ -20,7 +21,7 @@ import styles from './SiteHeader.module.css';
 
 const SIDEBAR_EVENT = 'nerdlyy:sidebar-change';
 const SUBJECT_STORAGE_KEY = 'nerdlyy-subject';
-const subjectIcons = { physics: Atom, maths: Sigma, computer: Code2 } satisfies Record<SubjectId, typeof Atom>;
+const subjectGlyphs: Record<SubjectId, NerdlyyGlyphName> = { physics: 'physics', maths: 'maths', computer: 'computer' };
 
 function subscribeSidebar(onChange: () => void) {
   window.addEventListener(SIDEBAR_EVENT, onChange);
@@ -94,6 +95,7 @@ export function SiteHeader() {
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const currentUserRef = useRef<User | null>(null);
+  const adminProbeUserRef = useRef<string>('');
 
   useLockBodyScroll(open);
 
@@ -137,13 +139,16 @@ export function SiteHeader() {
       const supabase = createSupabaseBrowserClient();
       const apply = (user: User | null | undefined) => {
         if (!active) return;
+        const previousUserId = currentUserRef.current?.id ?? '';
         currentUserRef.current = user ?? null;
         setAccount(user ? accountFrom(user) : null);
-        setIsAdmin(false);
         if (user) {
-          void syncProfile(user);
+          if (previousUserId !== user.id) void syncProfile(user);
           const userId = user.id;
-          void fetch('/api/admin/access', { cache: 'no-store' })
+          if (adminProbeUserRef.current !== userId) {
+            adminProbeUserRef.current = userId;
+            setIsAdmin(false);
+            void fetch('/api/admin/access', { cache: 'no-store' })
             .then(async (response) => response.ok ? await response.json() as { isAdmin?: boolean } : { isAdmin: false })
             .then((result) => {
               if (active && currentUserRef.current?.id === userId) setIsAdmin(result.isAdmin === true);
@@ -151,6 +156,10 @@ export function SiteHeader() {
             .catch(() => {
               if (active && currentUserRef.current?.id === userId) setIsAdmin(false);
             });
+          }
+        } else {
+          adminProbeUserRef.current = '';
+          setIsAdmin(false);
         }
       };
 
@@ -287,7 +296,7 @@ export function SiteHeader() {
 
   // Profile actions live in the top-right account control, not in the sidebar list.
   const navigation = primaryNavigation;
-  const navigationIcons = [House, BookOpen, Code2, Swords, Route, Target, ListChecks, UsersRound, Trophy, LayoutDashboard, DoorOpen, Info];
+  const navigationGlyphs: NerdlyyGlyphName[] = ['home', 'subjects', 'ide', 'arena', 'paths', 'focus', 'practice', 'connect', 'leaderboard', 'dashboard', 'classroom', 'about'];
   const navigationGroups = [
     { label: 'LEARN', indexes: [0, 1, 2] },
     { label: 'NERDLYY SPECIALS', indexes: [4, 5, 7] },
@@ -351,7 +360,7 @@ export function SiteHeader() {
               {group.indexes.map((index) => {
                 const item = navigation[index];
                 if (!item) return null;
-                const Icon = navigationIcons[index] ?? BookOpen;
+                const glyph = navigationGlyphs[index] ?? 'subjects';
                 const active = isActive(item.to);
                 return (
                   <Link
@@ -360,7 +369,7 @@ export function SiteHeader() {
                     className={cx(styles.navLink, active && styles.navLinkActive)}
                     aria-current={active ? 'page' : undefined}
                   >
-                    <Icon aria-hidden="true" className={styles.navIcon} />
+                    <NerdlyyGlyph name={glyph} className={styles.navIcon} />
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -387,7 +396,7 @@ export function SiteHeader() {
         {activeSubject ? (
           <div className={styles.subjectSwitcher} role="group" aria-label="Switch subject">
             {subjectOptions.map((subject) => {
-              const SubjectIcon = subjectIcons[subject.id];
+              const subjectGlyph = subjectGlyphs[subject.id];
               const isCurrent = subject.id === activeSubject;
 
               return isCurrent ? (
@@ -398,7 +407,7 @@ export function SiteHeader() {
                   aria-label={`Current subject: ${subject.fullLabel}`}
                   title={`Current subject: ${subject.fullLabel}`}
                 >
-                  <SubjectIcon aria-hidden="true" />
+                  <NerdlyyGlyph name={subjectGlyph} />
                   <span className={styles.subjectOptionLabel}>{subject.label}</span>
                   <span className={styles.subjectOptionShort}>{subject.shortLabel}</span>
                 </span>
@@ -411,7 +420,7 @@ export function SiteHeader() {
                   aria-label={`Switch to ${subject.fullLabel}`}
                   title={`Switch to ${subject.fullLabel}`}
                 >
-                  <SubjectIcon aria-hidden="true" />
+                  <NerdlyyGlyph name={subjectGlyph} />
                   <span className={styles.subjectOptionLabel}>{subject.label}</span>
                   <span className={styles.subjectOptionShort}>{subject.shortLabel}</span>
                 </button>
@@ -545,7 +554,7 @@ export function SiteHeader() {
                 {group.indexes.map((index) => {
                   const item = navigation[index];
                   if (!item) return null;
-                  const Icon = navigationIcons[index] ?? BookOpen;
+                  const glyph = navigationGlyphs[index] ?? 'subjects';
                   const active = isActive(item.to);
                   return (
                     <Link
@@ -556,7 +565,7 @@ export function SiteHeader() {
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setOpen(false)}
                     >
-                      <Icon aria-hidden="true" />
+                      <NerdlyyGlyph name={glyph} className={styles.navIcon} />
                       <span>{item.label}</span>
                     </Link>
                   );

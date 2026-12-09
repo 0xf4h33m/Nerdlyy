@@ -1,8 +1,9 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Search, Sigma } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { RichText } from '../../../components/ui/RichText';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 import { plainText } from '../../../components/ui/rich-text-utils';
 import { MATHS_LAB_LIST, MATHS_MODULES } from '../mathsData';
 import styles from './MathsLabsCatalog.module.css';
@@ -23,7 +24,7 @@ export function MathsLabsCatalog() {
       <div><p className={styles.eyebrow}>Maths · Laboratory</p><h1>Explore mathematics by doing.</h1>
         <p>Thirty interactive experiments across the full 14-chapter syllabus. Change parameters, run the browser maths engines and inspect the graphs, tables and algebraic results.</p>
         <div className={styles.stats}><strong>30 <span>experiments</span></strong><strong>14 <span>chapters</span></strong><strong>17 <span>maths engines</span></strong></div>
-      </div><Sigma size={62} strokeWidth={1.15}/>
+      </div><NerdlyyGlyph name="maths" size={62} strokeWidth={1.45}/>
     </header>
     <section className={styles.catalog}>
       <div className={styles.controls}>

@@ -1,16 +1,13 @@
+'use client';
+
 import Link from 'next/link';
 import {
   ArrowUpRight,
-  Atom,
-  BookOpenText,
-  Code2,
-  FlaskConical,
-  Medal,
   MessageCircle,
-  Presentation,
-  UsersRound,
 } from 'lucide-react';
 import styles from './Explore.module.css';
+import { useInViewReveal } from '../../../lib/useInViewReveal';
+import { NerdlyyGlyph, type NerdlyyGlyphName } from '../../../components/ui/NerdlyyGlyph';
 
 const destinations = [
   {
@@ -18,37 +15,39 @@ const destinations = [
     label: 'Physics',
     detail: 'Mechanics, waves, electricity and the labs that show them working.',
     meta: '12 chapters · 129 lessons',
-    icon: Atom,
+    icon: 'physics' as const,
   },
   {
     href: '/maths',
     label: 'Mathematics',
     detail: 'Number systems, matrices, sequences and trigonometry, with worked examples.',
     meta: '14 chapters · 70 lessons',
-    icon: BookOpenText,
+    icon: 'maths' as const,
   },
   {
-    href: '/computer',
+    href: '/computer-science',
     label: 'Computer science',
     detail: 'PECTAA Class XI: software development, Python, algorithms, data and more.',
     meta: '9 chapters · 219 challenges',
-    icon: Code2,
+    icon: 'computer' as const,
   },
 ];
 
 const experiences = [
-  { href: '/classroom', label: 'Teacher classroom', detail: 'Ask a question and work through it on the live board.', icon: Presentation },
-  { href: '/python', label: 'Python Track', detail: 'Follow structured Python lessons and keep a record of what you complete.', icon: BookOpenText },
-  { href: '/labs', label: 'Interactive labs', detail: 'Change the variables and watch the model respond.', icon: FlaskConical },
-  { href: '/ide', label: 'Python IDE', detail: 'Write and run Python in the browser, with checked exercises.', icon: Code2 },
-  { href: '/arena', label: 'Arena', detail: 'Solve timed challenges against other learners.', icon: Medal },
-  { href: '/connect', label: 'Nerdlyy Connect', detail: 'Compare answers and share what worked.', icon: UsersRound },
+  { href: '/classroom', label: 'Teacher classroom', detail: 'Ask a question and work through it on the live board.', icon: 'classroom' as const },
+  { href: '/python-track', label: 'Python Track', detail: 'Follow structured Python lessons and keep a record of what you complete.', icon: 'python' as const },
+  { href: '/labs', label: 'Interactive labs', detail: 'Change the variables and watch the model respond.', icon: 'labs' as const },
+  { href: '/ide', label: 'Python IDE', detail: 'Write and run Python in the browser, with checked exercises.', icon: 'ide' as const },
+  { href: '/arena', label: 'Arena', detail: 'Solve timed challenges against other learners.', icon: 'arena' as const },
+  { href: '/connect', label: 'Nerdlyy Connect', detail: 'Compare answers and share what worked.', icon: 'connect' as const },
 ];
 
 export function Explore() {
+  const { ref: revealRef, className: revealClassName } = useInViewReveal<HTMLElement>();
+
   return (
     <>
-      <section className={styles.subjects} aria-labelledby="subjects-title">
+    <section ref={revealRef} className={`${styles.subjects} ${revealClassName}`} aria-labelledby="subjects-title">
         <div className={styles.inner}>
           <div className={styles.sectionHead}>
             <p className={styles.kicker}>Start here</p>
@@ -58,9 +57,9 @@ export function Explore() {
             </p>
           </div>
           <div className={styles.subjectGrid}>
-            {destinations.map(({ href, label, detail, meta, icon: Icon }) => (
+            {destinations.map(({ href, label, detail, meta, icon }) => (
               <Link className={styles.subjectCard} data-motion="surface lift" href={href} key={href}>
-                <span className={styles.subjectIcon}><Icon aria-hidden="true" /></span>
+                <span className={styles.subjectIcon}><NerdlyyGlyph name={icon as NerdlyyGlyphName} /></span>
                 <span className={styles.subjectMeta}>{meta}</span>
                 <span className={styles.subjectName}>{label}</span>
                 <span className={styles.subjectDetail}>{detail}</span>
@@ -83,10 +82,10 @@ export function Explore() {
             </p>
           </div>
           <ul className={styles.experienceList}>
-            {experiences.map(({ href, label, detail, icon: Icon }) => (
+            {experiences.map(({ href, label, detail, icon }) => (
               <li key={href}>
                 <Link className={styles.experienceItem} data-motion="surface" href={href}>
-                  <span className={styles.experienceIcon}><Icon aria-hidden="true" /></span>
+                  <span className={styles.experienceIcon}><NerdlyyGlyph name={icon as NerdlyyGlyphName} /></span>
                   <span className={styles.experienceCopy}>
                     <span className={styles.experienceName}>{label}</span>
                     <span className={styles.experienceDetail}>{detail}</span>

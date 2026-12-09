@@ -47,7 +47,7 @@ describe('model providers and routing', () => {
       { choices: [{ delta: { content: generated.slice(17) } }] },
       { choices: [], usage: { prompt_tokens: 9, completion_tokens: 13 } },
     ].map((event) => `data: ${JSON.stringify(event)}\r\n\r\n`).join('') + 'data: [DONE]\r\n\r\n';
-    const fetchMock = vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 }));
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(frames, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
     vi.stubGlobal('fetch', fetchMock);
     const provider = new OpenAICompatibleProvider({
       providerId: 'openai', baseUrl: 'https://models.example/v1', apiKey: 'server-side-test-key', model: 'model-test',
@@ -121,7 +121,7 @@ describe('model providers and routing', () => {
       { candidates: [{ content: { parts: [{ text: generated.slice(0, 12) }] } }] },
       { candidates: [{ content: { parts: [{ text: generated.slice(12) }] } }], usageMetadata: { promptTokenCount: 7, candidatesTokenCount: 10 } },
     ].map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
-    const fetchMock = vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 }));
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(frames, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
     vi.stubGlobal('fetch', fetchMock);
     const provider = new GeminiProvider({ baseUrl: 'https://models.example/v1beta', apiKey: 'gemini-test-key', model: 'gemini-test' });
     const chunks: string[] = [];
@@ -540,7 +540,7 @@ describe('model providers and routing', () => {
       { choices: [{ delta: { content: streamed } }] },
       { choices: [], usage: { prompt_tokens: 10, completion_tokens: 20 } },
     ].map((event) => 'data: ' + JSON.stringify(event) + '\n\n').join('') + 'data: [DONE]\n\n';
-    const responseFetch = vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 }));
+    const responseFetch = vi.fn<typeof fetch>(async () => new Response(frames, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
     vi.stubGlobal('fetch', responseFetch);
     const chunks: string[] = [];
     await provider.stream(request, (chunk) => { chunks.push(chunk); });
@@ -592,7 +592,7 @@ describe('model providers and routing', () => {
     const frames = 'data: ' + JSON.stringify({
       choices: [{ delta: { content: streamedContent } }],
     }) + '\n\n' + 'data: [DONE]\n\n';
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 })));
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(frames, { status: 200, headers: { 'content-type': 'text/event-stream' } })));
 
     const deltas: string[] = [];
     const result = await provider.stream(request, (chunk) => { deltas.push(chunk); });
@@ -742,7 +742,7 @@ describe('model providers and routing', () => {
         usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 8, thoughtsTokenCount: 3 },
       },
     ].map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(frames, { status: 200 })));
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => new Response(frames, { status: 200, headers: { 'content-type': 'text/event-stream' } })));
     const provider = new GeminiProvider({ baseUrl: 'https://models.example/v1beta', apiKey: 'gemini-test-key', model: 'gemini-test' });
     const chunks: string[] = [];
     const result = await provider.stream(request, (chunk) => { chunks.push(chunk); });
@@ -764,5 +764,30 @@ describe('model providers and routing', () => {
     await expect(gateway.generate({ messages: request.messages, maxOutputTokens: 0, reasoningDepth: 'fast' }))
       .rejects.toMatchObject({ code: 'INVALID_REQUEST' });
     expect(calls).toBe(0);
+  });
+});
+
+describe('SSE stream framing', () => {
+  const asSse = (body: string, contentType = 'text/event-stream'): Response => new Response(body, {
+    headers: { 'content-type': contentType },
+  });
+
+  it('supports bare carriage-return event separators and line endings', async () => {
+    const events: unknown[] = [];
+    for await (const event of readSseJson(asSse('data: {"text":"one"}\r\rdata: {"text":"two"}\r\r'))) {
+      events.push(event);
+    }
+    expect(events).toEqual([{ text: 'one' }, { text: 'two' }]);
+  });
+
+  it('rejects an explicit non-SSE response content type', async () => {
+    const stream = readSseJson(asSse('{"error":"gateway html response"}', 'application/json'));
+    await expect(stream.next()).rejects.toMatchObject({ code: 'INVALID_MODEL_OUTPUT' });
+  });
+
+  it('enforces the pending-event limit in UTF-8 bytes', async () => {
+    const body = 'data: ' + JSON.stringify({ text: '中'.repeat(43_000) }) + '\n\n';
+    const stream = readSseJson(asSse(body));
+    await expect(stream.next()).rejects.toMatchObject({ code: 'INVALID_MODEL_OUTPUT' });
   });
 });

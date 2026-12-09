@@ -77,7 +77,8 @@
 .kindCopy { display: grid; min-width: 0; gap: .16rem; }
 .kind strong, .kindActive strong { font-size: .72rem; font-weight: 760; line-height: 1.25; }
 .kind small, .kindActive small { color: var(--color-text-secondary); font-size: .64rem; line-height: 1.35; }
-.message, .contactMethod, .contactValue { display: block; width: 100%; min-width: 0; border: 1px solid var(--color-border-strong); border-radius: .78rem; background: var(--surface-glass); color: var(--color-text); font: inherit; font-size: .8rem; outline: none; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.message, .contactValue { display: block; width: 100%; min-width: 0; border: 1px solid var(--color-border-strong); border-radius: .78rem; background: var(--surface-glass); color: var(--color-text); font: inherit; font-size: .8rem; outline: none; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.contactMethod { display: flex; align-items: center; justify-content: space-between; width: 100%; min-width: 0; border: 1px solid var(--color-border-strong); border-radius: .78rem; background: var(--surface-glass); color: var(--color-text); font: inherit; font-size: .8rem; outline: none; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
 .message { min-height: 8.5rem; padding: .8rem .85rem; resize: vertical; line-height: 1.55; }
 .message::placeholder, .contactValue::placeholder { color: var(--color-text-muted); }
 .message:focus, .contactMethod:focus, .contactValue:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 3px rgba(141, 181, 244, .17); }

@@ -7,6 +7,8 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Card } from '@astryxdesign/core/Card';
 import { ChatMessage, ChatMessageBubble, ChatSendButton } from '@astryxdesign/core/Chat';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
+import { createClientId } from '../../lib/clientId';
+import { dedupeAgentMessages, getAgentRetryBase, readAgentEventStream, type AgentStreamResponse } from './agentStream';
 import styles from './NerdlyyAgent.module.css';
 
 type AgentAction =
@@ -17,7 +19,16 @@ type AgentAction =
   | { type: 'toggle_theme'; theme: 'dark' | 'light'; reason: string };
 type Message = { id: string; role: 'user' | 'assistant'; content: string; actions?: AgentAction[]; reaction?: 'up' | 'down'; bookmarked?: boolean };
 type AgentConversation = { id: string; title: string; sessionId: string; messages: Message[]; updatedAt: number };
-type AgentResponse = { ok?: boolean; reply?: string; sessionId?: string; actions?: AgentAction[]; error?: string };
+type AgentResponse = AgentStreamResponse<AgentAction>;
+
+type AgentQuotaFeedback = {
+  reason: 'per-minute' | 'daily';
+  retryAt: number;
+  used: number;
+  limit: number;
+  minuteUsed: number;
+  minuteLimit: number;
+};
 
 function sanitizeStoredConversation(value: unknown): AgentConversation | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -81,73 +92,18 @@ const suggestions = [
   'Take me to the Python IDE',
 ];
 
-function partialAgentReply(raw: string): string | null {
-  const marker = /"reply"\s*:\s*"/.exec(raw);
-  if (!marker) return null;
-  const start = marker.index + marker[0].length;
-  let value = '';
-  for (let index = start; index < raw.length; index += 1) {
-    const char = raw[index];
-    if (char === '"') break;
-    if (char !== '\\') { value += char; continue; }
-    index += 1;
-    const escaped = raw[index];
-    if (escaped === undefined) break;
-    if (escaped === 'n') value += '\n';
-    else if (escaped === 'r') value += '\r';
-    else if (escaped === 't') value += '\t';
-    else if (escaped === 'b') value += '\b';
-    else if (escaped === 'f') value += '\f';
-    else if (escaped === 'u') {
-      const digits = raw.slice(index + 1, index + 5);
-      if (!/^[0-9a-f]{4}$/i.test(digits)) break;
-      value += String.fromCharCode(Number.parseInt(digits, 16)); index += 4;
-    } else value += escaped;
-  }
-  return value;
+function currentTimeMs(): number {
+  return Date.now();
 }
 
-async function readAgentEventStream(response: Response, onReply: (reply: string) => void): Promise<AgentResponse> {
-  if (!response.body) throw new Error('The Agent stream was unavailable. Please retry.');
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let pending = '';
-  let modelOutput = '';
-  let completed: AgentResponse | null = null;
-  const consumeFrame = (frame: string) => {
-    let event = 'message';
-    let data = '';
-    for (const line of frame.split('\n')) {
-      if (line.startsWith('event:')) event = line.slice(6).trim();
-      else if (line.startsWith('data:')) data += line.slice(5).trim();
-    }
-    if (!data) return;
-    let payload: Record<string, unknown>;
-    try { payload = JSON.parse(data) as Record<string, unknown>; } catch { return; }
-    if (event === 'reset') { modelOutput = ''; onReply(''); }
-    else if (event === 'delta' && typeof payload.text === 'string') {
-      modelOutput += payload.text;
-      const partial = partialAgentReply(modelOutput);
-      if (partial !== null) onReply(partial);
-    } else if (event === 'done' && payload.body && typeof payload.body === 'object') {
-      completed = payload.body as AgentResponse;
-    }
-  };
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    pending += decoder.decode(value, { stream: true });
-    let boundary = pending.indexOf('\n\n');
-    while (boundary >= 0) {
-      consumeFrame(pending.slice(0, boundary));
-      pending = pending.slice(boundary + 2);
-      boundary = pending.indexOf('\n\n');
-    }
-  }
-  pending += decoder.decode();
-  if (pending.trim()) consumeFrame(pending);
-  if (!completed) throw new Error('The Agent stream ended before the answer was complete. Please retry.');
-  return completed;
+function formatQuotaCountdown(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.ceil(totalSeconds));
+  if (seconds < 60) return seconds + 's';
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return minutes + 'm';
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return remainingMinutes ? hours + 'h ' + remainingMinutes + 'm' : hours + 'h';
 }
 
 function applyNerdlyyTheme(theme: 'dark' | 'light') {
@@ -184,6 +140,9 @@ export function NerdlyyAgent() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const activeConversationIdRef = useRef('');
   const [notice, setNotice] = useState('');
+  const [quotaFeedback, setQuotaFeedback] = useState<AgentQuotaFeedback | null>(null);
+  const [quotaSecondsRemaining, setQuotaSecondsRemaining] = useState(0);
+  const sendInFlightRef = useRef(false);
   const [creatingPath, setCreatingPath] = useState('');
   const [signingOut, setSigningOut] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -202,7 +161,7 @@ export function NerdlyyAgent() {
         const raw = window.localStorage.getItem(key);
         const parsed: unknown = raw ? JSON.parse(raw) : [];
         const restored = Array.isArray(parsed) ? parsed.map(sanitizeStoredConversation).filter((item): item is AgentConversation => item !== null).slice(0, MAX_CONVERSATIONS) : [];
-        const selected = restored[0] ?? { id: crypto.randomUUID(), title: 'New conversation', sessionId: '', messages: [], updatedAt: Date.now() };
+        const selected = restored[0] ?? { id: createClientId(), title: 'New conversation', sessionId: '', messages: [], updatedAt: Date.now() };
         if (!active) return;
         setConversationStorageKey(key);
         setConversations(restored.length ? restored : [selected]);
@@ -212,7 +171,7 @@ export function NerdlyyAgent() {
         setSessionId(selected.sessionId || '');
       } catch {
         if (!active) return;
-        const fresh = { id: crypto.randomUUID(), title: 'New conversation', sessionId: '', messages: [], updatedAt: Date.now() };
+        const fresh = { id: createClientId(), title: 'New conversation', sessionId: '', messages: [], updatedAt: Date.now() };
         setConversationStorageKey(key); setConversations([fresh]); activeConversationIdRef.current = fresh.id; setActiveConversationId(fresh.id);
       } finally { if (active) setStorageReady(true); }
     })();
@@ -250,17 +209,26 @@ export function NerdlyyAgent() {
 
   useEffect(() => {
     // Do not make private AI API requests while the site is merely rendering.
-    // Googlebot and other crawlers should be able to render public pages without
-    // triggering a robots-blocked, authenticated/limited Agent status request.
-    // Check availability only after a visitor explicitly opens the Agent.
-    if (!isOpen || disabledReason) return;
+    // Check availability only after the Agent is opened and its local owner is
+    // resolved, so guest quota failures cannot be mistaken for provider health.
+    if (!isOpen || disabledReason || !storageReady) return;
     let active = true;
     void fetch('/api/ai-teacher', { cache: 'no-store' })
-      .then((response) => response.json() as Promise<{ ok?: boolean }>)
-      .then((body) => { if (active) setReady(body.ok === true); })
-      .catch(() => { if (active) setReady(false); });
+      .then((response) => response.json() as Promise<{ ok?: boolean; guestQuotaAvailable?: boolean; error?: string }>)
+      .then((body) => {
+        if (!active) return;
+        const isSignedInOwner = Boolean(conversationStorageKey) && !conversationStorageKey.endsWith(':guest');
+        const canUseAgent = body.ok === true && (isSignedInOwner || body.guestQuotaAvailable !== false);
+        setReady(canUseAgent);
+        setNotice(canUseAgent ? '' : body.error || 'Anonymous AI protection is unavailable. Sign in or retry later.');
+      })
+      .catch(() => {
+        if (!active) return;
+        setReady(false);
+        setNotice('Nerdlyy Agent availability could not be checked. Please retry.');
+      });
     return () => { active = false; };
-  }, [isOpen, disabledReason]);
+  }, [isOpen, disabledReason, storageReady, conversationStorageKey]);
 
   useEffect(() => {
     if (!isOpen || disabledReason) return;
@@ -278,20 +246,47 @@ export function NerdlyyAgent() {
     return () => window.cancelAnimationFrame(frame);
   }, [messages, isOpen, busy]);
 
+  useEffect(() => {
+    if (!quotaFeedback) return;
+    const updateCountdown = () => {
+      setQuotaSecondsRemaining(Math.max(0, Math.ceil((quotaFeedback.retryAt - Date.now()) / 1_000)));
+    };
+    updateCountdown();
+    const timer = window.setInterval(updateCountdown, 1_000);
+    return () => window.clearInterval(timer);
+  }, [quotaFeedback]);
+
   async function send(event?: FormEvent<HTMLFormElement>, suggested?: string, historyOverride?: Message[]) {
     event?.preventDefault();
+    // The form submit and the design-system send callback may fire for one
+    // click. Lock synchronously before React can commit busy=true.
+    if (sendInFlightRef.current) return;
     const content = (suggested ?? draft).trim();
     if (!content || busy || ready !== true || !storageReady || !activeConversationId) return;
+    if (quotaSecondsRemaining > 0) {
+      setNotice('Guest AI limit reached. Please wait ' + formatQuotaCountdown(quotaSecondsRemaining) + ' before trying again.');
+      return;
+    }
+
+    sendInFlightRef.current = true;
+    setQuotaFeedback(null);
+    setQuotaSecondsRemaining(0);
     setDraft('');
     setNotice('');
     setBusy(true);
     const controller = new AbortController();
     abortControllerRef.current = controller;
-    const userMessage: Message = { id: crypto.randomUUID(), role: 'user', content };
-    const baseMessages = historyOverride ?? messages;
+
+    // A manual retry reuses the unanswered user bubble. Regenerate/edit flows
+    // supply an explicit history and intentionally create a replacement turn.
+    const sourceMessages = historyOverride ?? messages;
+    const { baseMessages, unansweredMessage } = getAgentRetryBase(sourceMessages, content, !historyOverride);
+    const userMessage: Message = unansweredMessage ?? { id: createClientId(), role: 'user', content };
     if (historyOverride) commitSessionId('');
-    const nextMessages = [...baseMessages, userMessage].slice(-12);
-    commitMessages([...baseMessages, userMessage]);
+    // Preserve the retry identity and collapse any duplicate ids before the
+    // payload becomes conversation context for the next server turn.
+    const nextMessages = dedupeAgentMessages([...baseMessages, userMessage]).slice(-12);
+    commitMessages(nextMessages);
     let partialReply = '';
     try {
       let userToken = '';
@@ -311,16 +306,33 @@ export function NerdlyyAgent() {
           context: { pathname, pageTitle: document.title, pageDescription: document.querySelector('main')?.getAttribute('data-site-surface') ?? 'general' },
         }),
       });
-      const streamedMessageId = crypto.randomUUID();
-      const body = await readAgentEventStream(response, (partial) => {
+      const streamedMessageId = createClientId();
+      const body: AgentResponse = await readAgentEventStream<AgentAction>(response, (partial) => {
         partialReply = partial;
-        if (activeConversationIdRef.current === activeConversationId) setMessages([...baseMessages, userMessage, { id: streamedMessageId, role: 'assistant', content: partial }]);
+        if (activeConversationIdRef.current === activeConversationId) {
+          setMessages([...nextMessages, { id: streamedMessageId, role: 'assistant', content: partial }]);
+        }
       });
+
+      if (body.quota === true || body.transportStatus === 429) {
+        const retryAfterSeconds = Math.max(1, Math.min(86_400, Number(body.retryAfterSeconds) || 60));
+        setQuotaFeedback({
+          reason: body.reason === 'per-minute' ? 'per-minute' : 'daily',
+          retryAt: currentTimeMs() + retryAfterSeconds * 1_000,
+          used: Math.max(0, Number(body.used) || 0),
+          limit: Math.max(1, Number(body.limit) || 30),
+          minuteUsed: Math.max(0, Number(body.minuteUsed) || 0),
+          minuteLimit: Math.max(1, Number(body.minuteLimit) || 6),
+        });
+        setDraft(content);
+        setNotice(body.error || 'Guest AI usage is limited. Please wait before trying again.');
+        return;
+      }
       if (body.ok !== true) throw new Error(body.error || 'Nerdlyy Agent could not complete that request.');
       if (body.sessionId) commitSessionId(body.sessionId);
       const reply = body.reply?.trim() || 'I have a plan ready for you.';
       const actions = Array.isArray(body.actions) ? body.actions : [];
-      commitMessages([...baseMessages, userMessage, { id: streamedMessageId, role: 'assistant', content: reply, actions }], body.sessionId || sessionId);
+      commitMessages([...nextMessages, { id: streamedMessageId, role: 'assistant', content: reply, actions }], body.sessionId || sessionId);
       if (activeConversationIdRef.current !== activeConversationId) return;
       // Safe, read-only tools run automatically. Only account-changing actions
       // such as creating a learning path stay behind an explicit confirmation.
@@ -329,10 +341,19 @@ export function NerdlyyAgent() {
       else if (action?.type === 'get_learning_progress') void loadLearningProgress();
       else if (action?.type === 'toggle_theme') applyTheme(action.theme);
     } catch (error) {
+      // A partial streamed answer is not a completed assistant turn. Remove
+      // it and keep exactly one unanswered user bubble so retrying the same
+      // text replaces the failed attempt instead of duplicating the payload.
+      commitMessages(nextMessages);
+      if (activeConversationIdRef.current === activeConversationId) setDraft(content);
       if (error instanceof DOMException && error.name === 'AbortError') {
-        if (partialReply) commitMessages([...baseMessages, userMessage, { id: crypto.randomUUID(), role: 'assistant', content: partialReply }]);
+        if (partialReply) setNotice('Response stopped before it finished. Your question is ready to retry.');
       } else setNotice(error instanceof Error ? error.message : 'Nerdlyy Agent could not connect. Please try again.');
-    } finally { abortControllerRef.current = null; setBusy(false); }
+    } finally {
+      abortControllerRef.current = null;
+      sendInFlightRef.current = false;
+      setBusy(false);
+    }
   }
 
   function runNavigation(action: Extract<AgentAction, { type: 'navigate' }>) {
@@ -342,7 +363,7 @@ export function NerdlyyAgent() {
 
   function applyTheme(theme: 'dark' | 'light') {
     applyNerdlyyTheme(theme);
-    commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: `Switched Nerdlyy to ${theme} mode.` }]);
+    commitMessages([...messages, { id: createClientId(), role: 'assistant', content: `Switched Nerdlyy to ${theme} mode.` }]);
   }
 
   async function confirmSignOut() {
@@ -352,7 +373,7 @@ export function NerdlyyAgent() {
     try {
       const { error } = await createSupabaseBrowserClient().auth.signOut();
       if (error) throw error;
-      commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: 'You have been signed out of Nerdlyy.' }]);
+      commitMessages([...messages, { id: createClientId(), role: 'assistant', content: 'You have been signed out of Nerdlyy.' }]);
       setOpen(false);
       router.replace('/');
       router.refresh();
@@ -374,7 +395,7 @@ export function NerdlyyAgent() {
       const summary = rows.length
         ? 'Your synced learning progress: ' + completed + ' completed, ' + started + ' in progress, across ' + rows.length + ' recorded activities.' + (details.length ? '\nRecent activity: ' + details.join(' · ') : '')
         : 'You do not have any synced learning activity yet. Start a lesson or practice challenge and I can check again.';
-      commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: summary }]);
+      commitMessages([...messages, { id: createClientId(), role: 'assistant', content: summary }]);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Your learning progress could not be loaded.');
     }
@@ -391,7 +412,7 @@ export function NerdlyyAgent() {
       });
       const body = await response.json() as { path?: { id: string }; error?: string };
       if (!response.ok || !body.path) throw new Error(body.error || 'The learning path could not be created.');
-      commitMessages([...messages, { id: crypto.randomUUID(), role: 'assistant', content: 'Your learning path "' + action.title + '" has been created. Opening it now.' }]);
+      commitMessages([...messages, { id: createClientId(), role: 'assistant', content: 'Your learning path "' + action.title + '" has been created. Opening it now.' }]);
       setOpen(false);
       router.push('/paths');
     } catch (error) {
@@ -404,23 +425,23 @@ export function NerdlyyAgent() {
   function newConversation() {
     if (!storageReady) return;
     if (busy) stopGeneration();
-    const fresh: AgentConversation = { id: crypto.randomUUID(), title: 'New conversation', sessionId: '', messages: [], updatedAt: 0 };
+    const fresh: AgentConversation = { id: createClientId(), title: 'New conversation', sessionId: '', messages: [], updatedAt: 0 };
     setConversations((current) => [fresh, ...current].slice(0, MAX_CONVERSATIONS));
     activeConversationIdRef.current = fresh.id;
-    setActiveConversationId(fresh.id); setMessages([]); setSessionId(''); setDraft(''); setNotice(''); setHistoryOpen(false);
+    setActiveConversationId(fresh.id); setMessages([]); setSessionId(''); setDraft(''); setNotice(''); setHistoryOpen(false); setQuotaFeedback(null); setQuotaSecondsRemaining(0);
   }
 
   function openConversation(conversation: AgentConversation) {
     if (busy) stopGeneration();
     activeConversationIdRef.current = conversation.id;
-    setActiveConversationId(conversation.id); setMessages(conversation.messages); setSessionId(conversation.sessionId || ''); setDraft(''); setNotice(''); setHistoryOpen(false); setEditingMessageId('');
+    setActiveConversationId(conversation.id); setMessages(conversation.messages); setSessionId(conversation.sessionId || ''); setDraft(''); setNotice(''); setHistoryOpen(false); setEditingMessageId(''); setQuotaFeedback(null); setQuotaSecondsRemaining(0);
   }
 
   function deleteConversation(id: string) {
     if (busy && activeConversationId === id) stopGeneration();
     const remaining = conversations.filter((item) => item.id !== id);
     if (!remaining.length) {
-      const fresh: AgentConversation = { id: crypto.randomUUID(), title: 'New conversation', sessionId: '', messages: [], updatedAt: 0 };
+      const fresh: AgentConversation = { id: createClientId(), title: 'New conversation', sessionId: '', messages: [], updatedAt: 0 };
       setConversations([fresh]); activeConversationIdRef.current = fresh.id; setActiveConversationId(fresh.id); setMessages([]); setSessionId(''); setHistoryOpen(false); return;
     }
     setConversations(remaining);
@@ -508,7 +529,7 @@ export function NerdlyyAgent() {
                 <p className={styles.eyebrow}>YOUR ADAPTIVE LEARNING COMPANION</p>
                 <h2>What should I help you do?</h2>
                 <p>Ask questions, understand difficult topics step by step, and find the right tools across Nerdlyy.</p>
-                <div className={styles.suggestions}>{suggestions.map((item) => <button key={item} type="button" onClick={() => void send(undefined, item)} disabled={busy || ready !== true || !storageReady}>{item}<ChevronRight size={15} /></button>)}</div>
+                <div className={styles.suggestions}>{suggestions.map((item) => <button key={item} type="button" onClick={() => void send(undefined, item)} disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0}>{item}<ChevronRight size={15} /></button>)}</div>
               </div>
             )}
             {messages.map((message, messageIndex) => (
@@ -551,10 +572,10 @@ export function NerdlyyAgent() {
             <div />
           </div>
 
-          {notice && <p className={styles.notice} role="alert">{notice}</p>}
+          {notice && <p className={styles.notice} role="alert">{notice}{quotaFeedback ? <span className={styles.quotaCountdown}>{quotaSecondsRemaining > 0 ? 'Try again in ' + formatQuotaCountdown(quotaSecondsRemaining) + '. ' : 'You can retry now. '}{quotaFeedback.used} / {quotaFeedback.limit} daily requests used · {quotaFeedback.minuteUsed} / {quotaFeedback.minuteLimit} per minute.</span> : null}</p>}
           <form className={styles.composer} onSubmit={(event) => void send(event)}>
-            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy anything…" aria-label="Message Nerdlyy Agent" disabled={busy || ready !== true || !storageReady} />
-            <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || !draft.trim() || ready !== true)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
+            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy anything…" aria-label="Message Nerdlyy Agent" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0} />
+            <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || !draft.trim() || ready !== true || quotaSecondsRemaining > 0)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
           </form>
           <footer className={styles.footer}>Chats save on this device · Nerdlyy Agent can make mistakes. Review proposed actions before confirming.</footer>
         </Card>

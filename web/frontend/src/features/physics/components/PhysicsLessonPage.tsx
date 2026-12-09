@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
 import { completeVerifiedLesson, loadVerifiedLearningSummary } from '../../progress/verifiedLearning';
 import Link from 'next/link';
-import { ArrowRight, BookmarkCheck, CheckCircle2, FlaskConical } from 'lucide-react';
+import { ArrowRight, BookmarkCheck, CheckCircle2 } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 import { physicsLessonVisuals } from '../../lessonVisualAssets';
 import { playSfx } from '../../../lib/audio/sfx';
 import {
@@ -80,7 +81,7 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
 
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>Physics · Lesson {topic.num ?? ''}</p>
+            <p className={styles.eyebrow}><NerdlyyGlyph name="physics" size={14} /> Physics · Lesson {topic.num ?? ''}</p>
             <h1>{topic.name}</h1>
             <p>{topic.short}</p>
             <div className={styles.badges}>
@@ -220,9 +221,13 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
                   <Button type="button" variant={quizSubmitted ? 'secondary' : 'primary'} disabled={quizSubmitted || Object.keys(answers).length !== checks.length} onClick={() => {
                     const score = checks.reduce((sum, check, index) => sum + (answers[index] === check.answer ? 1 : 0), 0);
                     recordQuizAttempt('physics-' + topicId, score, checks.length);
+                    // A submitted knowledge check is the lesson's first
+                    // measurable study event. Verified completion remains a
+                    // separate, stricter achievement.
+                    setTopicStudied('physics', topicId, true);
                     setQuizSubmitted(true);
                   }}>{quizSubmitted ? 'Result recorded' : 'Submit quiz result'}</Button>
-                  {quizSubmitted ? <p className={styles.quizStatus}>Your best score is saved to your achievements.</p> : null}
+                  {quizSubmitted ? <p className={styles.quizStatus}>Your quiz result is saved and this lesson now counts as studied. Complete every answer correctly to unlock verified lesson completion.</p> : null}
                 </div>
               </section>
             ) : null}
@@ -231,7 +236,7 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
               <section className={styles.section}>
                 <div className={styles.sectionHead}><span>08</span><h2>Frequently asked questions</h2></div>
                 <div className={styles.faq}>
-                  {lesson.faq.map((item) => <details key={item.q}><summary>{item.q}</summary><p><RichText value={item.a} /></p></details>)}
+                  {lesson.faq.map((item) => <details key={item.q}><summary><RichText value={item.q} /></summary><p><RichText value={item.a} /></p></details>)}
                 </div>
               </section>
             ) : null}
@@ -244,7 +249,7 @@ export function PhysicsLessonPage({ topicId }: { topicId: string }) {
 
           <aside className={styles.aside}>
             <div className={styles.asideCard}>
-              <div className={styles.asideTitle}><FlaskConical size={18} /><h2>Experiments</h2></div>
+              <div className={styles.asideTitle}><NerdlyyGlyph name="labs" size={18} /><h2>Experiments</h2></div>
               {labs.length ? labs.map((lab) => (
                 <Link className={styles.labLink} href={'/physics/labs/' + lab.id} key={lab.id}>
                   <span>{lab.name}</span><ArrowRight size={15} /><small>{lab.sims}</small>

@@ -33,7 +33,7 @@ type ModelViewerProps = {
   hotspot?: ReactNode;
   onViewerReady?: (viewer: ModelViewerAnimationHost) => void;
   onCameraChange?: (camera: { orbit: { theta: number; phi: number; radius: number }; target: { x: number; y: number; z: number }; fieldOfView: number }) => void;
-  /** Called as soon as the room GLB is visible, before the deferred Teacher model finishes. */
+  /** Called when the room GLB is ready; the scene stays covered until all required models are ready. */
   onRoomReady?: () => void;
   /** Called when the 3D view errors or exceeds its startup budget. */
   onViewerUnavailable?: () => void;
@@ -506,6 +506,10 @@ export function ModelViewer({
     if (!element || !viewerElement) return;
 
     let cancelled = false;
+    // Every new source/room session starts behind the branded poster and loader.
+    // Do not leave a previously visible scene exposed while the next GLB initializes.
+    setModelLoaded(false);
+    setLoaderFailed(false);
     setDownloadProgress(null);
     const stopTrackingDownloads = subscribeToModelDownloads([
       { url: src, asset: 'Room' },
@@ -731,9 +735,11 @@ export function ModelViewer({
         modelLoadRetryTimer = undefined;
       }
 
-      // Once the room is visible, a slow or failed Teacher download must never
-      // put the student back behind the full-screen classroom loader.
+      // A room without its Teacher model is an incomplete classroom. Keep the
+      // scene behind the branded preview instead of revealing an empty raw room.
       if (roomModelReady) {
+        setModelLoaded(false);
+        setLoaderFailed(true);
         setDownloadProgress(null);
         if (!unavailableNotified) {
           unavailableNotified = true;
@@ -751,9 +757,9 @@ export function ModelViewer({
     };
 
     const revealWhenReady = (viewerElement: ViewerElement) => {
-      // Room and Teacher are loaded in two stages. Reveal the room immediately;
-      // initialize animation controls only after the full Teacher GLB is ready.
-      if (cancelled || readyNotified || !roomModelReady || !teacherModelReady) return;
+      // Reveal only after the room, Teacher model, and selected environment are
+      // ready. The first room load is not a presentable classroom by itself.
+      if (cancelled || readyNotified || !roomModelReady || !teacherModelReady || !environmentReady) return;
       readyNotified = true;
       if (modelLoadFallbackTimer !== undefined) {
         window.clearTimeout(modelLoadFallbackTimer);
@@ -822,12 +828,11 @@ export function ModelViewer({
           if (!staticLighting) void startRgbStripCycle();
 
           if (!roomModelReady) {
-            // Stage one: reveal the room and teaching board as soon as the small
-            // room GLB is ready. Do not make the entire classroom wait for the
-            // much larger animated Teacher asset.
+            // Stage one: load the room in the background, but keep the branded
+            // loader covering it until Teacher and the render environment are
+            // also ready. A bare room shell is not a usable classroom state.
             roomModelReady = true;
             setLoaderFailed(false);
-            setModelLoaded(true);
             onRoomReadyRef.current?.();
             if (modelLoadFallbackTimer !== undefined) {
               window.clearTimeout(modelLoadFallbackTimer);
@@ -1134,6 +1139,9 @@ export function ModelViewer({
     hotspot,
   );
   /* eslint-enable react-hooks/refs */
+  const downloadComplete = Boolean(
+    downloadProgress?.total && downloadProgress.downloaded >= downloadProgress.total,
+  );
 
   return (
     <>
@@ -1154,15 +1162,15 @@ export function ModelViewer({
             className={styles.downloadProgress}
             role="status"
             aria-live="off"
-            aria-label={`${downloadProgress.asset} download: ${downloadProgress.total
-              ? Math.min(100, Math.round((downloadProgress.downloaded / downloadProgress.total) * 100))
-              : 'percentage unavailable'} percent, ${formatDownloadBytes(downloadProgress.downloaded)} of ${downloadProgress.total
+            aria-label={`${downloadProgress.asset} download: ${downloadComplete ? 'complete; preparing model' : downloadProgress.total
+              ? `${Math.min(100, Math.round((downloadProgress.downloaded / downloadProgress.total) * 100))} percent`
+              : 'percentage unavailable'}, ${formatDownloadBytes(downloadProgress.downloaded)} of ${downloadProgress.total
                 ? formatDownloadBytes(downloadProgress.total)
-                : 'unknown total'}, ${formatDownloadSpeed(downloadProgress.bytesPerSecond)}`}
+                : 'unknown total'}, ${downloadComplete ? 'finishing 3D setup' : formatDownloadSpeed(downloadProgress.bytesPerSecond)}`}
           >
             <div className={styles.downloadProgressHeading}>
               <span>{downloadProgress.asset}</span>
-              <strong>{downloadProgress.total
+              <strong>{downloadComplete ? 'Preparing' : downloadProgress.total
                 ? `${Math.min(100, Math.round((downloadProgress.downloaded / downloadProgress.total) * 100))}%`
                 : '—%'}</strong>
             </div>
@@ -1172,7 +1180,7 @@ export function ModelViewer({
                   ? formatDownloadBytes(downloadProgress.total)
                   : '—'}
               </span>
-              <span>{formatDownloadSpeed(downloadProgress.bytesPerSecond)}</span>
+              <span>{downloadComplete ? 'Finishing 3D setup' : formatDownloadSpeed(downloadProgress.bytesPerSecond)}</span>
             </div>
             <div className={styles.downloadProgressTrack} aria-hidden="true">
               <span

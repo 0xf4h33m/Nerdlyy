@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bug, Check, Lightbulb, RefreshCw, MessageSquareText, Search, Trash2 } from 'lucide-react';
 import styles from './FeedbackInbox.module.css';
 
@@ -13,27 +13,41 @@ export function FeedbackInbox() {
   const [busyId, setBusyId] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'open' | 'closed'>('all');
+  const loadSequence = useRef(0);
+  const mutationRevision = useRef(0);
+  const mutationInFlight = useRef(0);
   const load = useCallback(async (silent = false) => {
+    if ((silent && document.visibilityState !== 'visible') || mutationInFlight.current > 0) return;
+    const sequence = ++loadSequence.current;
+    const revision = mutationRevision.current;
     if (!silent) setLoading(true);
     try {
       const response = await fetch('/api/admin/feedback', { cache: 'no-store' });
       const data = await response.json() as { reports?: Report[]; error?: string };
       if (!response.ok) throw new Error(data.error || 'Could not load feedback.');
+      if (sequence !== loadSequence.current || revision !== mutationRevision.current) return;
       setError('');
       setReports(Array.isArray(data.reports) ? data.reports : []);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load feedback.'); }
-    finally { setLoading(false); }
+    } catch (cause) { if (sequence === loadSequence.current) setError(cause instanceof Error ? cause.message : 'Could not load feedback.'); }
+    finally { if (sequence === loadSequence.current) setLoading(false); }
   }, []);
   useEffect(() => {
-    const initialRefreshId = window.setTimeout(() => void load(true), 0);
-    // Keep the inbox current while the admin dashboard stays open.
-    const refreshId = window.setInterval(() => void load(true), 30_000);
+    const refresh = () => { if (document.visibilityState === 'visible') void load(true); };
+    const initialRefreshId = window.setTimeout(refresh, 0);
+    // Poll only while visible; background tabs should not issue permanent admin traffic.
+    const refreshId = window.setInterval(refresh, 30_000);
+    document.addEventListener('visibilitychange', refresh);
     return () => {
       window.clearTimeout(initialRefreshId);
       window.clearInterval(refreshId);
+      document.removeEventListener('visibilitychange', refresh);
+      loadSequence.current += 1;
     };
   }, [load]);
   async function toggle(report: Report) {
+    mutationInFlight.current += 1;
+    mutationRevision.current += 1;
+    loadSequence.current += 1;
     setBusyId(report.id); setError('');
     try {
       const response = await fetch('/api/admin/feedback', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: report.id, status: report.status === 'open' ? 'closed' : 'open' }) });
@@ -41,11 +55,19 @@ export function FeedbackInbox() {
       if (!response.ok) throw new Error(data.error || 'Could not update report.');
       setReports((current) => current.map((item) => item.id === report.id ? { ...item, status: report.status === 'open' ? 'closed' : 'open' } : item));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update report.'); }
-    finally { setBusyId(''); }
+    finally {
+      mutationInFlight.current = Math.max(0, mutationInFlight.current - 1);
+      mutationRevision.current += 1;
+      setBusyId('');
+      if (mutationInFlight.current === 0) void load(true);
+    }
   }
   const openCount = reports.filter((report) => report.status === 'open').length;
   async function remove(report: Report) {
     if (!window.confirm('Permanently delete this feedback message? This cannot be undone.')) return;
+    mutationInFlight.current += 1;
+    mutationRevision.current += 1;
+    loadSequence.current += 1;
     setBusyId(report.id); setError('');
     try {
       const response = await fetch('/api/admin/feedback', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: report.id }) });
@@ -53,7 +75,12 @@ export function FeedbackInbox() {
       if (!response.ok) throw new Error(data.error || 'Could not delete message.');
       setReports((current) => current.filter((item) => item.id !== report.id));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not delete message.'); }
-    finally { setBusyId(''); }
+    finally {
+      mutationInFlight.current = Math.max(0, mutationInFlight.current - 1);
+      mutationRevision.current += 1;
+      setBusyId('');
+      if (mutationInFlight.current === 0) void load(true);
+    }
   }
   const visibleReports = reports.filter((report) => (filter === 'all' || report.status === filter)
     && (!query.trim() || [report.message, report.email, report.contact_value, report.page].join(' ').toLowerCase().includes(query.trim().toLowerCase())));
@@ -66,7 +93,7 @@ export function FeedbackInbox() {
       {error && <p className={styles.error} role="alert">{error}</p>}
       {loading ? <p className={styles.empty}>Loading messages…</p> : visibleReports.length === 0 ? <p className={styles.empty}><MessageSquareText size={20} /> No messages match this view.</p> : (
         <div className={styles.list}>{visibleReports.map((report) => <article className={styles.report} key={report.id}>
-          <div className={styles.reportTop}><span className={`${styles.kind} ${report.kind === 'bug' ? styles.bug : report.kind === 'idea' ? styles.idea : ''}`}>{report.kind === 'bug' ? <Bug size={13} /> : report.kind === 'idea' ? <Lightbulb size={13} /> : <MessageSquareText size={13} />}{report.kind}</span><span className={report.status === 'open' ? styles.open : styles.closed}>{report.status}</span><time>{new Date(report.created_at).toLocaleString()}</time></div>
+          <div className={styles.reportTop}><span className={`${styles.kind} ${report.kind === 'bug' ? styles.bug : report.kind === 'idea' ? styles.idea : ''}`}>{report.kind === 'bug' ? <Bug size={13} /> : report.kind === 'idea' ? <Lightbulb size={13} /> : <MessageSquareText size={13} />}{report.kind}</span><span className={report.status === 'open' ? styles.open : styles.closed}>{report.status}</span><time>{Number.isFinite(Date.parse(report.created_at)) ? new Date(report.created_at).toLocaleString() : 'Date unavailable'}</time></div>
           <p>{report.message}</p><div className={styles.meta}><span>{report.contact_method && report.contact_value ? `${report.contact_method}: ${report.contact_value}` : report.email || (report.user_id ? `Signed-in · ${report.user_id.slice(0, 8)}…` : 'Anonymous')}</span><span>{report.page || 'Unknown page'}</span></div>
           <div className={styles.actions}><button type="button" onClick={() => void toggle(report)} disabled={busyId === report.id}>{report.status === 'open' ? <><Check size={14} /> Mark resolved</> : 'Reopen'}</button><button type="button" onClick={() => void remove(report)} disabled={busyId === report.id} aria-label="Delete message"><Trash2 size={14}/> Delete</button></div>
         </article>)}</div>

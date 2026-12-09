@@ -25,7 +25,7 @@ const GUEST_DAILY_LIMIT = 30;
 
 type GuestQuota = {
   allowed: boolean;
-  reason: 'minute' | 'day' | null;
+  reason: 'minute' | 'day' | 'disabled' | null;
   retryAfterSeconds: number;
   minuteUsed: number;
   dayUsed: number;
@@ -34,12 +34,54 @@ type GuestQuota = {
 };
 
 function guestQuotaConfigured(): boolean {
-  const secret = process.env.GUEST_QUOTA_HMAC_SECRET?.trim();
-  return Boolean(secret && secret.length >= 32);
+  const signingSecret = process.env.GUEST_QUOTA_HMAC_SECRET?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+    || process.env.SUPABASE_SECRET_KEY?.trim();
+  return Boolean(signingSecret && signingSecret.length >= 32 && serviceKey);
+}
+
+async function guestQuotaServiceAvailable(): Promise<boolean> {
+  if (!guestQuotaConfigured()) return false;
+  try {
+    // The SQL function validates the fingerprint before reading or writing
+    // quota rows. An intentionally invalid value (SQLSTATE 22023) is therefore
+    // a non-consuming way to verify that the service-role RPC is deployed and
+    // executable. A missing function/grant/database connection fails closed.
+    const { error } = await createPathsAdminClient().rpc('consume_nerdlyy_guest_ai_quota', {
+      p_fingerprint: 'health-check',
+    });
+    return error?.code === '22023';
+  } catch (error) {
+    console.error('ai_teacher.guest_quota_readiness_failed', error);
+    return false;
+  }
+}
+
+/* Report the same admin-managed quota policy that the database enforces.
+   This is informational only; consumeGuestQuota remains the enforcement path. */
+async function readGuestPolicyLimits(): Promise<{ minute: number; day: number; enabled: boolean }> {
+  try {
+    const supabase = createPathsAdminClient();
+    const { data } = await supabase
+      .from('nerdlyy_guest_ai_policy')
+      .select('requests_per_minute, requests_per_day, enabled')
+      .eq('singleton', true)
+      .maybeSingle();
+    const policy = data as Record<string, unknown> | null;
+    const minute = Number(policy?.requests_per_minute);
+    const day = Number(policy?.requests_per_day);
+    return {
+      minute: Number.isSafeInteger(minute) && minute > 0 ? Math.min(10_000, minute) : GUEST_MINUTE_LIMIT,
+      day: Number.isSafeInteger(day) && day > 0 ? Math.min(1_000_000, day) : GUEST_DAILY_LIMIT,
+      enabled: policy?.enabled !== false,
+    };
+  } catch {
+    return { minute: GUEST_MINUTE_LIMIT, day: GUEST_DAILY_LIMIT, enabled: true };
+  }
 }
 
 function guestClientFingerprint(request: NextRequest): string {
-  if (!guestQuotaConfigured()) throw new Error('Guest quota signing secret is not configured.');
+  if (!guestQuotaConfigured()) throw new Error('Guest AI quota signing or service database credentials are not configured.');
   // Support common proxy headers so guests do not share one fallback quota bucket.
   // HMAC prevents raw IP addresses from being stored in Supabase or logs.
   const address = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
@@ -62,14 +104,18 @@ async function consumeGuestQuota(request: NextRequest): Promise<GuestQuota> {
     throw new Error('Guest quota database returned an invalid response.');
   }
   const row = data as Record<string, unknown>;
+  const minuteLimit = Number(row.minuteLimit);
+  const dayLimit = Number(row.dayLimit);
   return {
     allowed: row.allowed === true,
-    reason: row.reason === 'minute' || row.reason === 'day' ? row.reason : null,
+    reason: row.reason === 'minute' || row.reason === 'day' || row.reason === 'disabled' ? row.reason : null,
     retryAfterSeconds: Math.min(86_400, Math.max(0, Number(row.retryAfterSeconds) || 0)),
     minuteUsed: Math.max(0, Number(row.minuteUsed) || 0),
     dayUsed: Math.max(0, Number(row.dayUsed) || 0),
-    minuteLimit: GUEST_MINUTE_LIMIT,
-    dayLimit: GUEST_DAILY_LIMIT,
+    // The database policy is authoritative: never report the compile-time
+    // defaults when an administrator has changed the guest limits.
+    minuteLimit: Number.isSafeInteger(minuteLimit) && minuteLimit > 0 ? Math.min(10_000, minuteLimit) : GUEST_MINUTE_LIMIT,
+    dayLimit: Number.isSafeInteger(dayLimit) && dayLimit > 0 ? Math.min(1_000_000, dayLimit) : GUEST_DAILY_LIMIT,
   };
 }
 
@@ -110,8 +156,8 @@ function subjectFromRequest(request: NextRequest): string {
     const path = new URL(referer).pathname.toLowerCase();
     if (/^\/maths(?:\/|$)/u.test(path)) return 'Mathematics';
     if (/^\/physics(?:\/|$)/u.test(path)) return 'Physics';
-    if (/^\/python(?:\/|$)/u.test(path)) return 'Python Track';
-    if (/^\/computer(?:\/|$)/u.test(path) || /^(?:\/arena|\/challenges|\/ide)(?:\/|$)/u.test(path)) return 'Computer Science';
+    if (/^\/(?:python-track|python)(?:\/|$)/u.test(path)) return 'Python Track';
+    if (/^\/(?:computer-science|computer)(?:\/|$)/u.test(path) || /^(?:\/arena|\/challenges|\/ide)(?:\/|$)/u.test(path)) return 'Computer Science';
   } catch {
     // The request can be sent without a referrer.
   }
@@ -132,7 +178,7 @@ function makePrompt(input: {
   try { context = JSON.stringify(input.context ?? {}).slice(0, 1800); } catch { /* context is optional */ }
 
   const modeInstructions = input.mode === 'agent'
-    ? 'You are operating Nerdlyy as a website agent. Follow Brain’s ModelAnswer response contract: return ONLY one JSON object with top-level keys "text" and "visuals" (no markdown fences), and set "visuals": []. Put your website-agent payload JSON inside the STRING value of "text"; that inner JSON must have this exact shape: {"reply":"brief natural-language explanation","actions":[...]}. Do NOT put reply or actions at the top level. Choose only actions that help the learner use Nerdlyy. Supported actions: {"type":"navigate","path":"/python","label":"Open Python Studio","reason":"..."}, {"type":"create_learning_path","title":"...","goal":"...","category":"physics|maths|computer|custom","reason":"..."}, {"type":"get_learning_progress","reason":"..."}, {"type":"sign_out","reason":"..."}, and {"type":"toggle_theme","theme":"dark|light","reason":"..."}. For account creation, sign-in, password reset, profile editing, avatar changes, and settings, navigate to the existing routes /signup, /signin, /forgot-password, /profile, or /settings; never collect passwords, OTPs, recovery codes, or payment details in chat. Sign out is a proposed action and must be confirmed explicitly before execution. Theme changes may be performed when clearly requested. Use get_learning_progress when the learner asks about their own progress. Never invent routes. Navigate only to known Nerdlyy pages: /, /about, /achievements, /arena, /challenges, /classroom, /computer, /connect, /dashboard, /ide, /labs, /leaderboard, /maths, /paths, /physics, /profile, /python, /room, /settings, /studio, /subjects, /test-yourself, /arena/classic, /connect/guidelines, /computer/curriculum, /computer/ide, /computer/labs, /computer/playground, /computer/practice, /maths/curriculum, /maths/formulas, /maths/labs, /maths/practice, /physics/curriculum, /physics/formulas, /physics/labs, /physics/practice. You may also use a safe slug on /physics/labs/:slug, /physics/lessons/:slug, /maths/labs/:slug, /maths/lessons/:slug, /computer/labs/:id, /computer/lesson/:id, /computer/arena/:room, or a UUID on /paths/:id. Adapt your teaching style to the learner\'s signals: start with a clear, approachable explanation; if they seem new, use a small example and avoid jargon; if they show confidence, increase depth and precision; if they are stuck, break the idea into smaller steps and offer a hint before revealing a full solution. Ask at most one focused clarifying question when the goal or level genuinely changes the answer. Never shame the learner or pretend to know their ability. Keep the website-agent JSON schema exact. Use create_learning_path only when the learner clearly asks to create/start a learning path AND has supplied a specific learning goal; if the goal is vague, ask one clarifying question and return actions: []. It is a proposed action and must be confirmed by the learner before execution. Never claim an action happened; the website executes it after validation. Do not request or expose credentials, bypass permissions, alter scores, access admin data, execute code, or claim access to private data. If no website action is appropriate, return actions: []. Keep the reply concise.'
+    ? 'You are operating Nerdlyy as a website agent. Follow Brain’s ModelAnswer response contract: return ONLY one JSON object with top-level keys "text" and "visuals" (no markdown fences), and set "visuals": []. Put your website-agent payload JSON inside the STRING value of "text"; that inner JSON must have this exact shape: {"reply":"brief natural-language explanation","actions":[...]}. Do NOT put reply or actions at the top level. Choose only actions that help the learner use Nerdlyy. Supported actions: {"type":"navigate","path":"/python-track","label":"Open Python Studio","reason":"..."}, {"type":"create_learning_path","title":"...","goal":"...","category":"physics|maths|computer|custom","reason":"..."}, {"type":"get_learning_progress","reason":"..."}, {"type":"sign_out","reason":"..."}, and {"type":"toggle_theme","theme":"dark|light","reason":"..."}. For account creation, sign-in, password reset, profile editing, avatar changes, and settings, navigate to the existing routes /signup, /signin, /forgot-password, /profile, or /settings; never collect passwords, OTPs, recovery codes, or payment details in chat. Sign out is a proposed action and must be confirmed explicitly before execution. Theme changes may be performed when clearly requested. Use get_learning_progress when the learner asks about their own progress. Never invent routes. Navigate only to known Nerdlyy pages: /, /about, /achievements, /arena, /challenges, /classroom, /computer-science, /connect, /dashboard, /ide, /labs, /leaderboard, /maths, /paths, /physics, /profile, /python-track, /room, /settings, /studio, /subjects, /test-yourself, /arena/classic, /connect/guidelines, /computer/curriculum, /computer/ide, /computer/labs, /computer/playground, /computer/practice, /maths/curriculum, /maths/formulas, /maths/labs, /maths/practice, /physics/curriculum, /physics/formulas, /physics/labs, /physics/practice. You may also use a safe slug on /physics/labs/:slug, /physics/lessons/:slug, /maths/labs/:slug, /maths/lessons/:slug, /computer/labs/:id, /computer/lesson/:id, /computer/arena/:room, or a UUID on /paths/:id. Adapt your teaching style to the learner\'s signals: start with a clear, approachable explanation; if they seem new, use a small example and avoid jargon; if they show confidence, increase depth and precision; if they are stuck, break the idea into smaller steps and offer a hint before revealing a full solution. Ask at most one focused clarifying question when the goal or level genuinely changes the answer. Never shame the learner or pretend to know their ability. Keep the website-agent JSON schema exact. Use create_learning_path only when the learner clearly asks to create/start a learning path AND has supplied a specific learning goal; if the goal is vague, ask one clarifying question and return actions: []. It is a proposed action and must be confirmed by the learner before execution. Never claim an action happened; the website executes it after validation. Do not request or expose credentials, bypass permissions, alter scores, access admin data, execute code, or claim access to private data. If no website action is appropriate, return actions: []. Keep the reply concise.'
     : input.mode === 'quiz'
     ? 'Create five age-appropriate multiple-choice questions. End with a JSON object containing a questions array. Each item should have question, options (four strings), answer (the correct option index from 0 to 3), and explanation. Do not invent syllabus facts.'
     : input.mode === 'grade'
@@ -184,17 +230,28 @@ function makePrompt(input: {
 }
 
 export async function getAiTeacher() {
-  const ready = providerConfigured();
+  const providerReady = providerConfigured();
+  const [guestQuotaReady, guestPolicy] = await Promise.all([
+    guestQuotaServiceAvailable(),
+    readGuestPolicyLimits(),
+  ]);
   return NextResponse.json(
     {
-      ok: ready,
+      ok: providerReady,
       service: 'ai-teacher',
       authRequired: false,
-      guestDailyLimit: GUEST_DAILY_LIMIT,
+      guestDailyLimit: guestPolicy.day,
+      guestMinuteLimit: guestPolicy.minute,
+      guestQuotaEnabled: guestPolicy.enabled,
       guestQuotaDurable: guestQuotaConfigured(),
-      ...(!ready ? { error: 'No supported AI model provider is configured on this deployment.' } : {}),
+      guestQuotaAvailable: guestQuotaReady,
+      ...(!providerReady
+        ? { error: 'No supported AI model provider is configured on this deployment.' }
+        : !guestQuotaReady
+          ? { error: 'Anonymous AI protection is unavailable. Sign in or retry later.' }
+          : {}),
     },
-    { status: ready ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
+    { status: providerReady ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
   );
 }
 
@@ -222,9 +279,15 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
       && ((item as Record<string, unknown>).role === 'user' || (item as Record<string, unknown>).role === 'assistant')
       && typeof (item as Record<string, unknown>).content === 'string'
     ));
+    // Accept the simple { question } shape as well as the conversation array.
+    const questionText = text(payload.question, 5000);
+    if (!messages.length && questionText) messages.push({ role: 'user', content: questionText });
     const latestMessage = [...messages].reverse().find((item) => item.role === 'user');
     const latest = text(latestMessage?.content, 5000);
-    if (!latest) return NextResponse.json({ ok: false, error: 'Write a question before sending it to Teacher.' }, { status: 400 });
+    if (!latest) return NextResponse.json({
+      ok: false,
+      error: 'Write a question before sending it to Teacher. Send the question as { "question": "..." } or a messages array of { role, content } objects.',
+    }, { status: 400 });
 
     const requestedMode = text(payload.mode, 24) || 'chat';
     if (requestedMode === 'agent' && !allowAgentMode) {
@@ -308,6 +371,14 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
         }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
       }
       if (!quota.allowed) {
+        if (quota.reason === 'disabled') {
+          return NextResponse.json({
+            ok: false,
+            quota: false,
+            reason: 'disabled',
+            error: 'Guest AI access is temporarily paused. Sign in to continue using Nerdlyy Agent.',
+          }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+        }
         const reason = quota.reason === 'minute' ? 'per-minute' : 'daily';
         const retryAfter = Math.max(1, quota.retryAfterSeconds);
         return NextResponse.json({
@@ -316,8 +387,12 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
           reason,
           retryAfterSeconds: retryAfter,
           used: quota.dayUsed,
-          limit: GUEST_DAILY_LIMIT,
-          error: 'Guest AI usage is limited to 30 questions per day and 6 per minute. Sign in for the higher learner allowance.',
+          limit: quota.dayLimit,
+          minuteUsed: quota.minuteUsed,
+          minuteLimit: quota.minuteLimit,
+          error: reason === 'per-minute'
+            ? 'Guest AI usage is limited to ' + quota.minuteLimit + ' questions per minute and ' + quota.dayLimit + ' per rolling 24 hours. Please wait before trying again.'
+            : 'Guest AI usage has reached the limit of ' + quota.dayLimit + ' questions per rolling 24 hours. Sign in for the higher learner allowance.',
         }, {
           status: 429,
           headers: { 'Cache-Control': 'no-store', 'Retry-After': String(retryAfter) },
@@ -379,7 +454,7 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
     const reply = completed.response.text;
     const structured = parseJsonFromModel(reply);
     const agentResult = mode === 'agent' ? structured : null;
-    const allowedPaths = new Set(['/','/signin','/signup','/forgot-password','/reset-password','/about','/achievements','/arena','/arena/classic','/challenges','/classroom','/computer','/computer/curriculum','/computer/ide','/computer/labs','/computer/playground','/computer/practice','/connect','/connect/guidelines','/dashboard','/ide','/labs','/leaderboard','/maths','/maths/curriculum','/maths/formulas','/maths/labs','/maths/practice','/paths','/physics','/physics/curriculum','/physics/formulas','/physics/labs','/physics/practice','/profile','/python','/room','/settings','/studio','/subjects','/test-yourself']);
+    const allowedPaths = new Set(['/','/signin','/signup','/forgot-password','/reset-password','/about','/achievements','/arena','/arena/classic','/challenges','/classroom','/computer-science','/computer/curriculum','/computer/ide','/computer/labs','/computer/playground','/computer/practice','/connect','/connect/guidelines','/dashboard','/ide','/labs','/leaderboard','/maths','/maths/curriculum','/maths/formulas','/maths/labs','/maths/practice','/paths','/physics','/physics/curriculum','/physics/formulas','/physics/labs','/physics/practice','/profile','/python-track','/room','/settings','/studio','/subjects','/test-yourself']);
     const isAllowedPath = (path: string) => allowedPaths.has(path)
       || /^\/(?:physics|maths)\/(?:labs|lessons)\/[a-z0-9-]{1,100}$/u.test(path)
       || /^\/computer\/(?:labs|lesson|arena)\/[a-z0-9-]{1,100}$/u.test(path)
@@ -436,6 +511,24 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
 
     return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
+    // Preserve a structured quota refusal when an upstream layer throws one;
+    // callers can display a countdown rather than a generic service failure.
+    if (error && typeof error === 'object' && 'quota' in error
+      && (error as { quota?: unknown }).quota === true) {
+      const refusal = error as { reason?: unknown; retryAfterSeconds?: unknown; used?: unknown; limit?: unknown };
+      const retryAfter = Math.min(86_400, Math.max(1, Number(refusal.retryAfterSeconds) || 60));
+      const reason = typeof refusal.reason === 'string' ? refusal.reason : 'per-minute';
+      return NextResponse.json({
+        ok: false,
+        quota: true,
+        reason,
+        retryAfterSeconds: retryAfter,
+        used: Math.max(0, Number(refusal.used) || 0),
+        limit: Math.max(0, Number(refusal.limit) || 0),
+        error: 'AI usage limit reached. Please wait for the quota to reset or sign in for the higher learner allowance.',
+      }, { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(retryAfter) } });
+    }
+
     console.error('ai_teacher.request_failed', error);
     const code = error && typeof error === 'object' && 'code' in error
       ? String((error as { code?: unknown }).code)
@@ -445,6 +538,19 @@ async function handleAiRequest(request: NextRequest, allowAgentMode: boolean, on
         : code === 'PROVIDER_UNAVAILABLE' ? 503
           : code === 'INVALID_REQUEST' ? 400
             : 503;
+    if (status === 429) {
+      // Provider throttling is also retryable, but it is distinct from the
+      // guest's persisted day/minute counter and must not consume extra quota.
+      return NextResponse.json({
+        ok: false,
+        quota: true,
+        reason: 'per-minute',
+        retryAfterSeconds: 60,
+        used: 0,
+        limit: 0,
+        error: 'Teacher is receiving too many requests right now. Please try again in a minute.',
+      }, { status, headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' } });
+    }
     return NextResponse.json({
       ok: false,
       error: allowAgentMode ? 'Nerdlyy Agent could not complete that request. Please try again.' : 'Teacher could not complete that request. Please try again.',

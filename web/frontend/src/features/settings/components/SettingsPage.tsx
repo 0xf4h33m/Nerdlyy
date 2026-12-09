@@ -299,12 +299,18 @@ export function SettingsPage({
   };
 
   const resetPreferences = () => {
+    let currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    try {
+      const savedTheme = window.localStorage.getItem('nerdlyy-theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') currentTheme = savedTheme;
+    } catch { /* Preserve the theme currently applied to the document. */ }
     removeUserPreferences(Object.values(STORAGE_KEYS));
     applyGlobalPreferences(DEFAULT_PREFERENCES);
-    document.documentElement.dataset.theme = 'light';
-    document.documentElement.style.colorScheme = 'light';
+    // Colour scheme is an appearance choice; resetting other preferences must not change it.
+    document.documentElement.dataset.theme = currentTheme;
+    document.documentElement.style.colorScheme = currentTheme;
     try {
-      window.localStorage.setItem('nerdlyy-theme', 'light');
+      window.localStorage.setItem('nerdlyy-theme', currentTheme);
     } catch {
       // Reset still applies for the current tab.
     }

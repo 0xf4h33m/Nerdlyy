@@ -8,7 +8,7 @@ function reply(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 }
 
-export async function GET(request: NextRequest, context: { params: Promise<{ userId: string }> }) {
+async function GET__impl(request: NextRequest, context: { params: Promise<{ userId: string }> }) {
   const auth = await getRequestSupabase(request, undefined, true);
   if (!auth) return reply({ error: 'Sign in to continue.' }, 401);
   const { data: allowed, error: accessError } = await auth.supabase.rpc('is_nerdlyy_admin');
@@ -25,4 +25,12 @@ export async function GET(request: NextRequest, context: { params: Promise<{ use
     return reply({ error: status === 404 ? 'User not found.' : 'User details could not be loaded. Apply the admin user dossier migration.' }, status);
   }
   return reply({ user: data });
+}
+export async function GET(request: NextRequest, context: { params: Promise<{ userId: string }> }) {
+  try {
+    return await GET__impl(request, context);
+  } catch (error) {
+    console.error('admin.user_detail_failed', error);
+    return reply({ error: 'The user account could not be loaded.' }, 503);
+  }
 }

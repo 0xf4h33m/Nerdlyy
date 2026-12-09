@@ -281,7 +281,8 @@ select {
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion='reduced']) [data-site-surface] :where(
     [class*='grid' i],
-    [class*='cards' i]
+    [class*='cards' i],
+    [data-motion-grid]
   ) > :where(
     a,
     article,
@@ -295,7 +296,8 @@ select {
 
   :root:not([data-motion='reduced']) [data-site-surface] :where(
     [class*='grid' i],
-    [class*='cards' i]
+    [class*='cards' i],
+    [data-motion-grid]
   ) > :where(
     a,
     article,
@@ -307,7 +309,8 @@ select {
 
   :root:not([data-motion='reduced']) [data-site-surface] :where(
     [class*='grid' i],
-    [class*='cards' i]
+    [class*='cards' i],
+    [data-motion-grid]
   ) > :where(
     a,
     article,
@@ -319,7 +322,8 @@ select {
 
   :root:not([data-motion='reduced']) [data-site-surface] :where(
     [class*='grid' i],
-    [class*='cards' i]
+    [class*='cards' i],
+    [data-motion-grid]
   ) > :where(
     a,
     article,
@@ -331,7 +335,8 @@ select {
 
   :root:not([data-motion='reduced']) [data-site-surface] :where(
     [class*='grid' i],
-    [class*='cards' i]
+    [class*='cards' i],
+    [data-motion-grid]
   ) > :where(
     a,
     article,
@@ -340,6 +345,21 @@ select {
     [class*='card' i],
     [class*='tile' i]
   ):nth-child(5) { animation-delay: 140ms; }
+
+  /* Everyone past the fifth card enters on the final beat, so long
+     grids stay in the cascade instead of popping in unanimated. */
+  :root:not([data-motion='reduced']) [data-site-surface] :where(
+    [class*='grid' i],
+    [class*='cards' i],
+    [data-motion-grid]
+  ) > :where(
+    a,
+    article,
+    button,
+    [role='button'],
+    [class*='card' i],
+    [class*='tile' i]
+  ):nth-child(n + 6) { animation-delay: 175ms; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -353,6 +373,32 @@ select {
   ):not([data-motion~='lift']):not([data-motion~='static']):hover {
     transform: translate3d(0, -2px, 0);
   }
+}
+
+/* Scroll entrance for long-page sections. The .u-reveal class is only
+   applied at hydration by useInViewReveal, so without JavaScript the content
+   simply shows; with it, each section rises once when it first enters view. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .u-reveal {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity var(--duration-slow) var(--ease-apple),
+      transform var(--duration-slow) var(--ease-apple);
+  }
+
+  :root:not([data-motion='reduced']) .u-reveal.u-reveal-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Keep all interface glyphs on the same inline baseline. Feature identity
+   comes from Nerdlyy's own glyphs; Lucide remains the utility-control set. */
+:where(svg.lucide, svg[data-nerdlyy-glyph]) {
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: -0.12em;
 }
 
 /* Form controls keep focus, validation and theme changes from snapping. */

@@ -685,6 +685,16 @@ function boot(msg) {
   }
   loadPyodide({ indexURL: INDEX_URL }).then(function (py) {
     pyodide = py;
+    // micropip's import graph includes compatibility modules that may probe
+    // subprocess. Warm it while the runtime is still unrestricted, then the
+    // safety shim can evict subprocess from sys.modules so learner code still
+    // receives the normal friendly sandbox denial.
+    return pyodide.loadPackage('micropip')
+      .then(function () { pyodide.runPython('import micropip'); })
+      .catch(function (error) {
+        console.warn('[Nerdlyy Python] micropip warm-up failed; package installs may be unavailable.', error);
+      });
+  }).then(function () {
     booting = false;
     try { bindIO(false); } catch (e) { /* older shim — still functional for non-input programs */ }
     /* Install the safety shim BEFORE any user code ever runs. The input()

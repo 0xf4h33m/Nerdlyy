@@ -784,23 +784,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-image:
-    radial-gradient(38rem 30rem at 12% 18%, rgba(141, 181, 244, 0.11), transparent 72%),
-    radial-gradient(34rem 26rem at 88% 84%, rgba(255, 107, 80, 0.07), transparent 72%);
-}
-
-.page::before {
-  position: absolute;
-  top: 7%;
-  left: -10rem;
-  z-index: -1;
-  width: 26rem;
-  aspect-ratio: 1;
-  border: 1px solid rgba(141, 181, 244, 0.12);
-  border-radius: 50%;
-  content: '';
-  pointer-events: none;
-  animation: signin-orbit 42s linear infinite;
+  /* unslop: flat calm backdrop — the wash spots and the rotating orbit ring are gone. */
+  background: var(--color-warm-white);
 }
 
 .inner {
@@ -970,11 +955,6 @@
 @keyframes signin-card-in {
   from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.99); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes signin-orbit {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 :global(html[data-theme='dark']) .page {

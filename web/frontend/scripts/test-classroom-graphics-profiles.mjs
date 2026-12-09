@@ -123,7 +123,7 @@ assert.ok(modelViewerSource.includes('keepCameraSharp?: boolean')
   && modelViewerSource.includes("viewerElement.dataset.cameraResolution = cameraSettingsRef.current.keepCameraSharp ? 'full' : 'adaptive'")
   && !modelViewerSource.includes('cameraSharpnessTimer'),
   'Sharp-camera mode holds full resolution for the entire viewer session, not only during a drag');
-assert.ok(roomSource.includes('className={styles.povStack}')
+assert.ok(roomSource.includes('styles.povStack')
   && !roomSource.includes('Free POV')
   && !roomSource.includes("selection: 'free'")
   && (roomSource.match(/id: '(?:front|wide|close|left|right)'/g) ?? []).length === 5,
@@ -269,8 +269,28 @@ const teacherSceneMeshes = new Set([...teacherSceneNodeIndices]
   .filter((meshIndex) => Number.isInteger(meshIndex)));
 assert.equal(teacherSceneMeshes.size, 71, 'The retained scene includes every Teacher mesh and its associations');
 assert.equal(teacherAsset.gltf.meshes.length, 71, 'Teacher mesh structure is unchanged');
-assert.equal(teacherAsset.gltf.nodes.filter((node) => Number.isInteger(node.skin)).length, 70,
-  'Teacher skin bindings are unchanged');
+assert.equal(teacherAsset.gltf.nodes.filter((node) => Number.isInteger(node.skin)).length, 71,
+  'All 71 renderable Teacher meshes, including both ankle gaskets, are attached to the rig');
+const requiredShoeNodes = [
+  'NOVA_minimal_shoe_ankle_gasket_L',
+  'NOVA_minimal_shoe_ankle_gasket_R',
+  'NOVA_minimal_shoe_sole_L',
+  'NOVA_minimal_shoe_sole_R',
+  'NOVA_minimal_shoe_upper_L',
+  'NOVA_minimal_shoe_upper_R',
+];
+for (const name of requiredShoeNodes) {
+  const matches = [...teacherSceneNodeIndices]
+    .map((nodeIndex) => teacherAsset.gltf.nodes[nodeIndex])
+    .filter((node) => node?.name === name && Number.isInteger(node.mesh));
+  assert.equal(matches.length, 1, name + ' exists exactly once in the active Teacher scene');
+  assert.ok(Number.isInteger(matches[0].skin), name + ' is attached to the Teacher skin');
+  const primitives = teacherAsset.gltf.meshes[matches[0].mesh]?.primitives ?? [];
+  assert.ok(primitives.length > 0 && primitives.every((primitive) => (
+    Number.isInteger(primitive.attributes?.JOINTS_0)
+    && Number.isInteger(primitive.attributes?.WEIGHTS_0)
+  )), name + ' retains complete joint and weight attributes');
+}
 assert.ok(teacherAsset.gltf.images.every((image) => image.mimeType === 'image/webp'),
   'Teacher texture maps are shipped as WebP');
 assert.ok(teacherAsset.gltf.extensionsRequired.includes('EXT_texture_webp')

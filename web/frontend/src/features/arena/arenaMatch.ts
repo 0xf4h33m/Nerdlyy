@@ -387,19 +387,133 @@ export function snapshotRoom(room: ArenaRoom): ArenaSnapshot {
   };
 }
 
-export function mergeSnapshot(snapshot: ArenaSnapshot): ArenaRoom {
-  // Minimal shape guard: the transport already verifies the SENDER is the host;
-  // this guards the SHAPE so a malformed snapshot cannot flow into room state
-  // and crash rendering mid-match.
-  if (!snapshot || typeof snapshot !== 'object'
-    || typeof snapshot.code !== 'string'
-    || typeof snapshot.hostId !== 'string'
-    || typeof snapshot.phase !== 'string'
-    || !snapshot.players || typeof snapshot.players !== 'object'
-    || !snapshot.settings || typeof snapshot.settings !== 'object') {
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFiniteAtLeast(value: unknown, minimum: number): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= minimum;
+}
+
+function isValidPlayer(id: string, value: unknown): value is ArenaPlayer {
+  if (!isPlainRecord(value)) return false;
+  return value.id === id
+    && typeof value.name === 'string' && value.name.trim().length > 0 && value.name.length <= 40
+    && typeof value.host === 'boolean' && typeof value.bot === 'boolean'
+    && isFiniteAtLeast(value.hp, 0) && value.hp <= core.HP_START
+    && typeof value.eliminated === 'boolean';
+}
+
+function isValidSubmission(id: string, value: unknown): value is ArenaSubmission {
+  if (!isPlainRecord(value)) return false;
+  return value.id === id
+    && typeof value.name === 'string' && value.name.length <= 40
+    && typeof value.done === 'boolean'
+    && Number.isSafeInteger(value.passed) && Number(value.passed) >= 0
+    && Number.isSafeInteger(value.total) && Number(value.total) >= Number(value.passed)
+    && Number.isFinite(value.chars) && Number(value.chars) >= 0
+    && Number.isFinite(value.timeMs) && Number(value.timeMs) >= 0
+    && Number.isFinite(value.hp) && Number(value.hp) >= 0 && Number(value.hp) <= core.HP_START
+    && typeof value.eliminated === 'boolean';
+}
+
+export function mergeSnapshot(input: ArenaSnapshot): ArenaRoom {
+  if (!isPlainRecord(input)
+    || typeof input.code !== 'string' || !core.isRoomCode(input.code)
+    || typeof input.hostId !== 'string' || !input.hostId.trim()
+    || !isPlainRecord(input.settings)
+    || !['race', 'golf', 'hp', 'royale'].includes(String(input.settings.mode))
+    || !core.DIFFICULTIES.includes(String(input.settings.difficulty))
+    || typeof input.settings.topic !== 'string'
+    || !isFiniteAtLeast(input.settings.rounds, 1) || !Number.isInteger(input.settings.rounds)
+    || !isFiniteAtLeast(input.settings.timeLimit, 0) || !Number.isInteger(input.settings.timeLimit)
+    || !isFiniteAtLeast(input.settings.stake, 0)
+    || !['public', 'private'].includes(String(input.settings.visibility))
+    || !isFiniteAtLeast(input.settings.maxPlayers, 2) || !Number.isInteger(input.settings.maxPlayers) || input.settings.maxPlayers > 32
+    || !Number.isInteger(input.round) || Number(input.round) < 1
+    || !['connecting', 'playing', 'roundOver', 'matchOver'].includes(String(input.phase))
+    || !isPlainRecord(input.players) || !isPlainRecord(input.submissions)
+    || !isPlainRecord(input.scores) || !isPlainRecord(input.streaks)
+    || !Array.isArray(input.matchWinners)
+    || typeof input.demo !== 'boolean' || typeof input.botLevel !== 'string'
+    || !(input.startedAt === null || isFiniteAtLeast(input.startedAt, 0))
+    || !(input.deadline === null || isFiniteAtLeast(input.deadline, 0))) {
     throw new TypeError('The arena room snapshot is malformed.');
   }
-  return { ...snapshot };
+
+  const players = input.players as Record<string, unknown>;
+  const playerIds = Object.keys(players);
+  if (!playerIds.length || playerIds.length > input.settings.maxPlayers
+    || !players[input.hostId]
+    || !isValidPlayer(input.hostId, players[input.hostId])
+    || !(players[input.hostId] as ArenaPlayer).host
+    || playerIds.some((id) => !isValidPlayer(id, players[id]))
+    || playerIds.filter((id) => (players[id] as ArenaPlayer).host).length !== 1) {
+    throw new TypeError('The arena snapshot contains invalid players.');
+  }
+  const validPlayers = players as Record<string, ArenaPlayer>;
+  const validScores = input.scores as Record<string, unknown>;
+  const validStreaks = input.streaks as Record<string, unknown>;
+  if (Object.values(validScores).some((value) => !isFiniteAtLeast(value, 0))
+    || Object.values(validStreaks).some((value) => !isFiniteAtLeast(value, 0))) {
+    throw new TypeError('The arena snapshot contains invalid player statistics.');
+  }
+  const rawSubmissions = input.submissions as Record<string, unknown>;
+  if (Object.entries(rawSubmissions).some(([id, value]) => !isValidSubmission(id, value))) {
+    throw new TypeError('The arena snapshot contains invalid submissions.');
+  }
+  if ((input.startedAt !== null && !isFiniteAtLeast(input.startedAt, 0))
+    || (input.deadline !== null && !isFiniteAtLeast(input.deadline, 0))
+    || !input.matchWinners.every((id) => typeof id === 'string' && id.length > 0)) {
+    throw new TypeError('The arena snapshot contains invalid round metadata.');
+  }
+
+  let challenge: Challenge | null = null;
+  if (input.challenge !== null) {
+    if (!isPlainRecord(input.challenge)
+      || typeof input.challenge.id !== 'string' || !input.challenge.id
+      || typeof input.challenge.title !== 'string'
+      || typeof input.challenge.brief !== 'string'
+      || !core.DIFFICULTIES.includes(String(input.challenge.difficulty))
+      || !Array.isArray(input.challenge.tests)
+      || input.challenge.tests.some((test) => !isPlainRecord(test)
+        || (test.name !== undefined && typeof test.name !== 'string')
+        || (test.stdin !== undefined && typeof test.stdin !== 'string')
+        || (test.expect !== undefined && test.expect !== null && typeof test.expect !== 'string' && typeof test.expect !== 'number')
+        || (test.probe !== undefined && test.probe !== null && typeof test.probe !== 'string'))) {
+      throw new TypeError('The arena snapshot contains an invalid challenge.');
+    }
+    const visibleTests = (input.challenge.tests as Challenge['tests']).filter((test) => !test.hidden);
+    challenge = { ...(input.challenge as unknown as Challenge), solution: undefined, probe: null, tests: visibleTests };
+  }
+
+  const submissions: Record<string, ArenaSubmission> = {};
+  for (const [id, value] of Object.entries(rawSubmissions)) {
+    const row = value as ArenaSubmission;
+    submissions[id] = {
+      id, name: row.name, done: row.done, passed: row.passed, total: row.total,
+      chars: row.chars, timeMs: row.timeMs, hp: row.hp, eliminated: row.eliminated,
+    };
+  }
+
+  return {
+    code: input.code,
+    hostId: input.hostId,
+    settings: input.settings as unknown as ArenaSettings,
+    challenge,
+    round: input.round as number,
+    phase: input.phase as ArenaPhase,
+    players: validPlayers,
+    submissions,
+    scores: validScores as Record<string, number>,
+    streaks: validStreaks as Record<string, number>,
+    startedAt: input.startedAt as number | null,
+    deadline: input.deadline as number | null,
+    result: isPlainRecord(input.result) ? input.result as unknown as ArenaRoom['result'] : null,
+    matchWinners: input.matchWinners as string[],
+    demo: input.demo,
+    botLevel: input.botLevel,
+  };
 }
 
 export function payoutFor(room: ArenaRoom): Array<{ id: string; amount: number; reason: string }> {

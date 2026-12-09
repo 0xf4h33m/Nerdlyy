@@ -44,9 +44,25 @@ def main():
 if __name__ == "__main__":
     main()
 `,
-  stdin: 'Faheem\n',
+  // Start with live input() by default. Pre-fed stdin remains available
+  // for judged exercises and learners who explicitly enter test data.
+  stdin: '',
   updatedAt: '2026-11-25T00:00:00.000Z',
 };
+
+/**
+ * Existing browser workspaces were seeded with "Faheem" as the default stdin
+ * line. Migrate only that untouched starter file so first-run input() reaches
+ * the live terminal, while preserving every learner-edited stdin value.
+ */
+export function migrateLegacyDefaultStdin(file: IDEFile): IDEFile {
+  const isUntouchedStarter = file.id === DEFAULT_MAIN_FILE.id
+    && file.name === DEFAULT_MAIN_FILE.name
+    && file.content === DEFAULT_MAIN_FILE.content
+    && file.updatedAt === DEFAULT_MAIN_FILE.updatedAt
+    && file.stdin === 'Faheem\n';
+  return isUntouchedStarter ? { ...file, stdin: '' } : file;
+}
 
 export const IDE_EXAMPLES: IDEExample[] = [
   {

@@ -42,7 +42,7 @@ function parseOverview(value: unknown): AdminOverview | null {
   const keys = ['accounts', 'profiles', 'sessions', 'lessonTurns', 'aiRequestsToday'];
   if (!keys.every((key) => typeof data[key] === 'number' && Number.isSafeInteger(data[key]) && (data[key] as number) >= 0)) return null;
   if (!Array.isArray(data.adminEmails) || !data.adminEmails.every((email) => typeof email === 'string')
-    || typeof data.asOf !== 'string') return null;
+    || typeof data.asOf !== 'string' || !Number.isFinite(Date.parse(data.asOf))) return null;
   return {
     accounts: data.accounts as number,
     profiles: data.profiles as number,
@@ -62,12 +62,12 @@ function parseDashboard(value: unknown): AdminDashboard | null {
     'suspendedUsers', 'profiledUsers', 'completedProfiles', 'aiRequests24h',
   ];
   if (!numericKeys.every((key) => typeof data[key] === 'number' && Number.isSafeInteger(data[key]) && (data[key] as number) >= 0)) return null;
-  if (typeof data.asOf !== 'string' || !Array.isArray(data.signupsByDay)) return null;
+  if (typeof data.asOf !== 'string' || !Number.isFinite(Date.parse(data.asOf)) || !Array.isArray(data.signupsByDay)) return null;
   const signupsByDay = data.signupsByDay as unknown[];
   if (signupsByDay.length !== 7 || !signupsByDay.every((item) => {
     if (typeof item !== 'object' || item === null || Array.isArray(item)) return false;
     const day = item as Record<string, unknown>;
-    return typeof day.date === 'string' && typeof day.day === 'string'
+    return typeof day.date === 'string' && Number.isFinite(Date.parse(day.date)) && typeof day.day === 'string'
       && typeof day.count === 'number' && Number.isSafeInteger(day.count) && day.count >= 0;
   })) return null;
   return {
@@ -132,7 +132,7 @@ export default async function AdminPage() {
           <span className={styles.liveStamp}><span /> Database snapshot</span>
         </header>
 
-        <section className={styles.stats} aria-label="Platform activity">
+        <section className={styles.stats} data-motion-grid aria-label="Platform activity">
           {cards.map(({ label, value, note, icon: Icon }) => (
             <article className={styles.card} key={label}>
               <span className={styles.cardIcon}><Icon size={18} aria-hidden="true" /></span>

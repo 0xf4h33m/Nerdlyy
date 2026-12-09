@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { recordQuizAttempt, setTopicStudied } from '../../progress/studyProgress';
 import { completeVerifiedLesson, loadVerifiedLearningSummary } from '../../progress/verifiedLearning';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Play, Terminal } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Play, Terminal } from 'lucide-react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
+import { NerdlyyGlyph } from '../../../components/ui/NerdlyyGlyph';
 import { runPython, type PythonRunResult } from '../../ide/pythonEngine';
 import { COMPUTER_MODULES, COMPUTER_TOPIC_LIST, COMPUTER_TOPICS } from '../computerData';
 import type { ComputerTopic } from '../computerData';
@@ -78,10 +79,10 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        <div className={styles.crumbs}><Link href="/computer">Computer Science &amp; Entrepreneurship</Link><span>/</span><Link href="/computer/curriculum">Curriculum</Link><span>/</span><span>{topic.num}</span></div>
+        <div className={styles.crumbs}><Link href="/computer-science">Computer Science &amp; Entrepreneurship</Link><span>/</span><Link href="/computer/curriculum">Curriculum</Link><span>/</span><span>{topic.num}</span></div>
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>{module?.name ?? 'Python'} · Lesson {topic.num}</p>
+            <p className={styles.eyebrow}><NerdlyyGlyph name="computer" size={14} /> {module?.name ?? 'Python'} · Lesson {topic.num}</p>
             <h1>{topic.name}</h1>
             <p>{topic.short}</p>
           </div>
@@ -203,7 +204,7 @@ export function ComputerLessonPage({ topicId }: { topicId: string }) {
           </section>
           <aside className={styles.aside}>
             <div className={styles.asideCard}>
-              <div className={styles.asideTitle}><Code2 size={18} /><h2>Practice this topic</h2></div>
+              <div className={styles.asideTitle}><NerdlyyGlyph name="computer" size={18} /><h2>Practice this topic</h2></div>
               <p>Apply this lesson in a real Python environment. Open the IDE or solve a syllabus-aligned challenge.</p>
               <ButtonLink to="/ide" variant="primary">Open Python IDE</ButtonLink>
               <ButtonLink to="/computer/labs" variant="secondary">Browse challenges</ButtonLink>

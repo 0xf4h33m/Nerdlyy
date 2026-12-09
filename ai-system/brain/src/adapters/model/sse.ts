@@ -16,13 +16,19 @@ export function providerStatusError(status: number, provider = 'unknown'): Brain
 
 export async function* readSseJson(response: Response): AsyncGenerator<unknown> {
   if (!response.body) throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned no streaming body.');
+  const contentType = response.headers.get('content-type');
+  if (contentType && !/^text\/event-stream(?:\s*;|$)/iu.test(contentType.trim())) {
+    throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider returned a non-SSE response for a streaming request.');
+  }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  const byteLength = (value: string): number => encoder.encode(value).byteLength;
   let buffer = '';
   let dataLines: string[] = [];
   const parseFrame = (frame: string): unknown | typeof STREAM_DONE | undefined => {
     if (!frame) return undefined;
-    for (const line of frame.split(/\r?\n/)) {
+    for (const line of frame.split(/\r\n|\r|\n/u)) {
       if (!line || line.startsWith(':')) continue;
       const colon = line.indexOf(':');
       const field = colon < 0 ? line : line.slice(0, colon);
@@ -44,11 +50,11 @@ export async function* readSseJson(response: Response): AsyncGenerator<unknown> 
     while (true) {
       const { done, value } = await reader.read();
       buffer += decoder.decode(value, { stream: !done });
-      let boundary = /\r?\n\r?\n/.exec(buffer);
+      let boundary = /\r\n\r\n|\r\r|\n\n/u.exec(buffer);
       while (boundary) {
         const frame = buffer.slice(0, boundary.index);
         buffer = buffer.slice(boundary.index + boundary[0].length);
-        if (frame.length > 128_000) {
+        if (byteLength(frame) > 128_000) {
           throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider stream exceeded the event size limit.');
         }
         const event = parseFrame(frame);
@@ -56,10 +62,10 @@ export async function* readSseJson(response: Response): AsyncGenerator<unknown> 
           if (event === STREAM_DONE) return;
           yield event;
         }
-        boundary = /\r?\n\r?\n/.exec(buffer);
+        boundary = /\r\n\r\n|\r\r|\n\n/u.exec(buffer);
       }
       // The limit applies to one pending event, not to a batch of complete events.
-      if (buffer.length > 128_000) {
+      if (byteLength(buffer) > 128_000) {
         throw new BrainError('INVALID_MODEL_OUTPUT', 'The model provider stream exceeded the event size limit.');
       }
       if (done) break;

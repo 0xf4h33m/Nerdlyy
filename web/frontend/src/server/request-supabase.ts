@@ -32,7 +32,7 @@ export async function getRequestSupabase(
 
   const accessToken = bearer || fallbackAccessToken?.trim();
   if (accessToken) {
-    if (accessToken.length > 8_192 || accessToken.split('.').length !== 3) return null;
+    if (accessToken.length > 8_192) return null;
     const config = getSupabasePublicEnv();
     if (!config) return null;
 
