@@ -158,12 +158,22 @@ assert.ok(roomSource.includes('iframe')
 assert.ok(roomSource.includes('onCameraChange={syncFutureRoomCamera}')
   && roomSource.includes('setCameraState(position, state.target, state.fieldOfView)')
   && roomSource.includes('api.appendLiveBoardText')
+  && roomSource.includes('bridge?.clearLiveBoardText()')
+  && roomSource.includes('api.setCameraState(position, target, fieldOfView)')
+  && roomSource.includes('cameraOrbit.trim().split(/\\s+/u)')
+  && roomSource.includes('setFutureRoomFrameVersion((version) => version + 1)')
+  && roomSource.includes('futureRoomFrameVersion, streamText, answer')
   && futureRoomRuntime.includes('setCameraState: setCameraState')
   && futureRoomRuntime.includes('appendLiveBoardText: appendLiveBoardText')
   && futureRoomRuntime.includes('controls.enablePan = false')
   && futureRoomRuntime.includes('controls.minDistance = 5.2')
   && futureRoomRuntime.includes('const distance = THREE.MathUtils.clamp(offset.length(), controls.minDistance, controls.maxDistance)'),
-  'The second room shares camera, zoom and Teacher lesson-board updates');
+  'The second room shares camera, zoom and Teacher lesson-board updates, including direct programmatic zoom and iframe reloads');
+assert.ok(teacherAnimationSource.includes('let activeOneShotPair')
+  && teacherAnimationSource.includes('if (bodyStillRunning || faceStillRunning) return;')
+  && teacherAnimationSource.includes('4_200')
+  && teacherAnimationSource.includes('8_500'),
+  'Paired Teacher gestures finish together before idle resumes, and ambient motion remains visible on lower graphics tiers');
 assert.ok(roomSource.includes('degradedByProvider')
   && roomSource.includes("decisionTrace?.selectedAction === 'safe-fallback'")
   && roomSource.includes('updateQuestion(prompt)')

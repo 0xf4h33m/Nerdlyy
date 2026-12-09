@@ -31,7 +31,7 @@ const ROLE_STATUS: Record<TeacherAnimationRole, string> = {
 };
 
 const TEACHER_MODEL_INDEX = 1;
-const CROSSFADE_SECONDS = 0.28;
+const CROSSFADE_SECONDS = 0.18;
 
 const TEACHER_ROLE_CANDIDATES: Record<TeacherAnimationRole, {
   body: string[];
@@ -177,6 +177,9 @@ export function createTeacherAnimationController(
   let performanceProfile = initialProfile;
   let activeFaceRole: TeacherFaceRole | null = null;
   let bodyContinuation: { trigger: string; next: string; loop: boolean } | null = null;
+  // Body and face clips are paired takes of one gesture. Do not return either
+  // lane to idle until both one-shot clips have actually finished.
+  let activeOneShotPair: { body: string; face: string | null } | null = null;
   let isSeated = false;
   let ambientPresenceTimer: ReturnType<typeof setTimeout> | null = null;
   const clearAmbientPresenceTimer = () => {
@@ -222,6 +225,7 @@ export function createTeacherAnimationController(
     });
     active[lane] = { name, loop };
     if (lane === 'body') {
+      if (activeOneShotPair && activeOneShotPair.body !== name) activeOneShotPair = null;
       if (loop && TEACHER_ROLE_CANDIDATES.idle.body.includes(name)) scheduleAmbientPresence();
       else clearAmbientPresenceTimer();
     }
@@ -282,11 +286,13 @@ export function createTeacherAnimationController(
       );
     }
 
+    let bodyLoop = false;
+    let pairedFace: string | null = null;
     if (body) {
       // An explicitly requested loop is honored; `loop && isLoopClip(...)`
       // silently downgraded it to one-shot whenever the clip was not in the
       // loop-candidate list, freezing role changes that rely on repetition.
-      const bodyLoop = loop === undefined ? isLoopClip(body) : loop;
+      bodyLoop = loop === undefined ? isLoopClip(body) : loop;
       played = playClip(body, 'body', bodyLoop) || played;
     }
     const faceEnabled = Boolean(performanceProfile?.faceAnimationRoles.includes(role));
@@ -294,7 +300,10 @@ export function createTeacherAnimationController(
       const faceLoop = loop === undefined ? isLoopClip(face) : loop;
       const facePlayed = playClip(face, 'face', faceLoop);
       played = facePlayed || played;
-      if (facePlayed) activeFaceRole = role;
+      if (facePlayed) {
+        activeFaceRole = role;
+        if (!faceLoop) pairedFace = face;
+      }
     } else if (active.face) {
       viewer.detachAnimation(active.face.name, {
         modelIndex: TEACHER_MODEL_INDEX,
@@ -303,6 +312,7 @@ export function createTeacherAnimationController(
       active.face = null;
       activeFaceRole = null;
     }
+    if (body && played && !bodyLoop) activeOneShotPair = { body, face: pairedFace };
 
     onStatus?.(played ? ROLE_STATUS[role] : 'Teacher cannot play that teaching action right now.');
     return played;
@@ -314,8 +324,12 @@ export function createTeacherAnimationController(
     // Exact duplicate facial clips are stored once. These aliases reuse the closest
     // existing expression so idle gestures do not look like a frozen mannequin.
     const faceName = TEACHER_FACE_CLIP_ALIASES[name] ?? name + '_Face';
+    let pairedFace: string | null = null;
     if (available.has(faceName) && (performanceProfile?.faceAnimationRoles.length ?? 0) > 0) {
-      if (playClip(faceName, 'face', loop)) activeFaceRole = 'speaking';
+      if (playClip(faceName, 'face', loop)) {
+        activeFaceRole = 'speaking';
+        if (!loop) pairedFace = faceName;
+      }
     } else if (active.face) {
       // Never leave the previous role's expression running when the next body
       // gesture has no matching face clip in this GLB.
@@ -323,6 +337,7 @@ export function createTeacherAnimationController(
       active.face = null;
       activeFaceRole = null;
     }
+    if (!loop) activeOneShotPair = { body: name, face: pairedFace };
     return true;
   };
 
@@ -333,14 +348,14 @@ export function createTeacherAnimationController(
     clearAmbientPresenceTimer();
     if (disposed || !performanceProfile?.ambientIdleAnimation) return;
     const delay = performanceProfile.tier === 'cinematic'
-      ? 6_500
+      ? 4_200
       : performanceProfile.tier === 'high'
-        ? 7_250
+        ? 4_800
         : performanceProfile.tier === 'balanced'
-          ? 8_000
+          ? 5_500
           : performanceProfile.tier === 'efficient'
-            ? 10_500
-            : 13_500;
+            ? 6_800
+            : 8_500;
     ambientPresenceTimer = setTimeout(() => {
       ambientPresenceTimer = null;
       const liveProfile = performanceProfile;
@@ -358,7 +373,10 @@ export function createTeacherAnimationController(
         roleCursors,
         'ambient-presence',
       );
-      if (!motion || !playPairedBody(motion, false)) scheduleAmbientPresence();
+      // A model variant may not contain any of the optional ambient clips.
+      // Do not create a permanent timer loop when there is nothing to play.
+      if (!motion) return;
+      playPairedBody(motion, false);
     }, delay);
   };
 
@@ -406,21 +424,41 @@ export function createTeacherAnimationController(
     }
   };
 
-  // model-viewer emits one "finished" event for each one-shot action. Restore
-  // that lane independently; a paired face/body gesture may finish at different times.
+  // model-viewer emits one `finished` event per one-shot clip. Paired body/face
+  // takes return to idle together; unpaired expressions recover their own lane.
   const handleFinished = () => {
+    if (activeOneShotPair) {
+      const pair = activeOneShotPair;
+      const bodyStillRunning = viewer.appendedAnimations.includes(pair.body);
+      const faceStillRunning = Boolean(pair.face && viewer.appendedAnimations.includes(pair.face));
+      // model-viewer dispatches one `finished` event per clip. Waiting for both
+      // halves prevents the body from starting idle while the previous gesture's
+      // face is still moving (and vice versa).
+      if (bodyStillRunning || faceStillRunning) return;
+
+      activeOneShotPair = null;
+      if (active.body?.name === pair.body) active.body = null;
+      if (pair.face && active.face?.name === pair.face) {
+        active.face = null;
+        activeFaceRole = null;
+      }
+
+      if (bodyContinuation?.trigger === pair.body) {
+        const continuation = bodyContinuation;
+        bodyContinuation = null;
+        if (playPairedBody(continuation.next, continuation.loop)) return;
+      }
+      returnLaneToIdle('body');
+      returnLaneToIdle('face');
+      return;
+    }
+
+    // Unpaired clips (for example a face-only expression) still recover their
+    // own lane independently. Paired body gestures are handled above.
     for (const lane of ['body', 'face'] as const) {
       const current = active[lane];
       if (!current || current.loop) continue;
-      if (!viewer.appendedAnimations.includes(current.name)) {
-        if (lane === 'body' && bodyContinuation?.trigger === current.name) {
-          const continuation = bodyContinuation;
-          bodyContinuation = null;
-          active.body = null;
-          if (playPairedBody(continuation.next, continuation.loop)) continue;
-        }
-        returnLaneToIdle(lane);
-      }
+      if (!viewer.appendedAnimations.includes(current.name)) returnLaneToIdle(lane);
     }
   };
 
@@ -510,11 +548,14 @@ export function createTeacherAnimationController(
       return playPairedBody('NOVA_Human_Stand_Up_Transition', false);
     },
     playWriteBoard: () => {
+      // Writing is a short one-shot gesture. Chain it into a continuous teaching
+      // loop so the Teacher never falls back to idle while streamed board text is
+      // still arriving. If seated, stand up and continue into the teaching loop.
       if (isSeated) {
         isSeated = false;
-        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Teacher_Human_Write_Board_Phrase', false, false);
+        return playBodySequence('NOVA_Human_Stand_Up_Transition', 'NOVA_Teacher_Human_Explain_Conversational_Loop', false, true);
       }
-      return playPairedBody('NOVA_Teacher_Human_Write_Board_Phrase', false);
+      return playBodySequence('NOVA_Teacher_Human_Write_Board_Phrase', 'NOVA_Teacher_Human_Explain_Conversational_Loop', false, true);
     },
     setPerformanceProfile: (profile) => {
       const wasAmbientIdleEnabled = performanceProfile?.ambientIdleAnimation ?? true;
@@ -557,6 +598,7 @@ export function createTeacherAnimationController(
       }
       activeFaceRole = null;
       bodyContinuation = null;
+      activeOneShotPair = null;
     },
     dispose: () => {
       if (disposed) return;
@@ -572,6 +614,7 @@ export function createTeacherAnimationController(
       }
       activeFaceRole = null;
       bodyContinuation = null;
+      activeOneShotPair = null;
     },
   };
 }

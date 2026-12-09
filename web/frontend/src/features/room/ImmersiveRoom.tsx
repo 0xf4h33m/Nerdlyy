@@ -271,6 +271,9 @@ export function ImmersiveRoom() {
     : getRoomPresetZoom(classroomRoom, defaultPovId as PovId);
   const [sharedCameraState, setSharedCameraState] = useState<FutureRoomCameraState | null>(null);
   const [futureRoomReady, setFutureRoomReady] = useState(false);
+  // Increment for every iframe load, including room switches. A boolean alone
+  // is insufficient because a second iframe can load while `ready` is already true.
+  const [futureRoomFrameVersion, setFutureRoomFrameVersion] = useState(0);
   const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
 
   const roomElement = useRef<HTMLDivElement>(null);
@@ -426,6 +429,7 @@ export function ImmersiveRoom() {
 
   const handleFutureRoomFrameLoad = useCallback(() => {
     futureBoardTextRef.current = '';
+    setFutureRoomFrameVersion((version) => version + 1);
     setFutureRoomReady(true);
     window.requestAnimationFrame(syncFutureRoomCameraFromViewer);
   }, [syncFutureRoomCameraFromViewer]);
@@ -916,6 +920,14 @@ export function ImmersiveRoom() {
     updateQuestion('');
     setError('');
     setVoiceNotice('');
+    // Clear the alternate room's independent board immediately at turn start.
+    // Waiting for a React effect to observe the empty stream allowed a very fast
+    // retry to append a new answer onto the previous turn's still-visible text.
+    futureBoardTextRef.current = '';
+    if (isFutureLearningStudio) {
+      const bridge = (futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null)?.__NERDLLY_ROOM_TEST__;
+      bridge?.clearLiveBoardText();
+    }
     setAnswer('');
     setStreamText('');
     setVisuals([]);
@@ -1314,7 +1326,7 @@ export function ImmersiveRoom() {
       api.setLiveBoardText(nextText);
     }
     futureBoardTextRef.current = nextText;
-  }, [isFutureLearningStudio, futureRoomReady, streamText, answer]);
+  }, [isFutureLearningStudio, futureRoomReady, futureRoomFrameVersion, streamText, answer]);
 
   useEffect(() => () => {
     lessonAbortRef.current?.abort();
@@ -1395,6 +1407,41 @@ export function ImmersiveRoom() {
     ? `${customDirection.theta}deg ${customDirection.phi}deg ${cameraRadius.toFixed(2)}m`
     : `${cameraTheta}deg ${cameraPhi}deg ${cameraRadius.toFixed(2)}m`;
   const effectiveFieldOfView = customDirection ? `${customDirection.fov}deg` : cameraFov;
+
+  // The Future Learning Studio owns a separate Three.js camera inside its iframe.
+  // Updating the hidden model-viewer camera does not reliably emit camera-change
+  // for programmatic orbit/zoom changes, so drive the iframe from the exact camera
+  // props used by the shared controls. Pointer gestures still flow back through
+  // syncFutureRoomCamera and are committed as the custom POV on pointer-up.
+  useEffect(() => {
+    if (!isFutureLearningStudio || !futureRoomReady) return;
+    const api = (futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null)?.__NERDLLY_ROOM_TEST__;
+    if (!api) return;
+
+    const [thetaText, phiText, radiusText] = cameraOrbit.trim().split(/\s+/u);
+    const [targetXText, targetYText, targetZText] = cameraTarget.trim().split(/\s+/u);
+    const theta = Number.parseFloat(thetaText ?? '') * Math.PI / 180;
+    const phi = Number.parseFloat(phiText ?? '') * Math.PI / 180;
+    const radius = Number.parseFloat(radiusText ?? '');
+    const target = [targetXText, targetYText, targetZText].map((part) => Number.parseFloat(part ?? ''));
+    const fieldOfView = Number.parseFloat(effectiveFieldOfView);
+    if (![theta, phi, radius, fieldOfView, ...target].every(Number.isFinite) || radius <= 0) return;
+
+    const position = [
+      target[0]! + radius * Math.sin(phi) * Math.sin(theta),
+      target[1]! + radius * Math.cos(phi),
+      target[2]! + radius * Math.sin(phi) * Math.cos(theta),
+    ];
+    api.setCameraState(position, target, fieldOfView);
+  }, [
+    isFutureLearningStudio,
+    futureRoomReady,
+    futureRoomFrameVersion,
+    cameraOrbit,
+    cameraTarget,
+    effectiveFieldOfView,
+  ]);
+
   // Keep the model LOD stable for the lifetime of this room session. A runtime
   // profile downgrade changes renderer budgets immediately; the remembered LOD
   // is selected on the next visit rather than reloading the entire live classroom.
