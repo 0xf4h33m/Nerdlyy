@@ -23,3 +23,124 @@
 :global(html[data-theme='dark']) .header h1,:global(html[data-theme='dark']) .panelHeader h2,:global(html[data-theme='dark']) .providerStatus strong,:global(html[data-theme='dark']) .stats strong { color: #e1ebf8; }
 :global(html[data-theme='dark']) .report,:global(html[data-theme='dark']) .form input,:global(html[data-theme='dark']) .form textarea,:global(html[data-theme='dark']) .form select { border-color: #2b3f57; background: #0c1929; color: #cbd9e9; }
 @media(max-width:800px){.grid{grid-template-columns:1fr}.event{grid-template-columns:5.5rem 1fr;}.event span:nth-child(3){grid-column:2}.event time{grid-column:2;text-align:left}.providerStatus{align-items:flex-start;flex-direction:column}.stats{gap:.5rem}.stats article{padding:.7rem}.stats strong{font-size:1.2rem}}
+
+
+/* Complete the moderation/admin screen's dark palette. The earlier rules
+   covered the main panels but left controls, notices, status pills and rows
+   on light surfaces. */
+:global(html[data-theme='dark']) .page {
+  color: #dce8f6;
+}
+
+:global(html[data-theme='dark']) .headingIcon {
+  border-color: #2b4059;
+  background: #1a304a;
+  color: #a9cbff;
+}
+
+:global(html[data-theme='dark']) .eyebrow,
+:global(html[data-theme='dark']) .header p,
+:global(html[data-theme='dark']) .providerStatus p,
+:global(html[data-theme='dark']) .count,
+:global(html[data-theme='dark']) .reportTop time,
+:global(html[data-theme='dark']) .report p,
+:global(html[data-theme='dark']) .report small,
+:global(html[data-theme='dark']) .form label,
+:global(html[data-theme='dark']) .helper,
+:global(html[data-theme='dark']) .event,
+:global(html[data-theme='dark']) .event time,
+:global(html[data-theme='dark']) .empty,
+:global(html[data-theme='dark']) .footerNote {
+  color: #91a5bd;
+}
+
+:global(html[data-theme='dark']) .header h1,
+:global(html[data-theme='dark']) .providerStatus strong,
+:global(html[data-theme='dark']) .stats strong,
+:global(html[data-theme='dark']) .panelHeader h2,
+:global(html[data-theme='dark']) .reportTop strong {
+  color: #e1ebf8;
+}
+
+:global(html[data-theme='dark']) .refresh {
+  border-color: #344961;
+  background: #172b42;
+  color: #bfd3eb;
+}
+
+:global(html[data-theme='dark']) .refresh:hover {
+  border-color: #58769b;
+  background: #203a56;
+}
+
+:global(html[data-theme='dark']) .error {
+  border-color: rgba(255, 170, 164, .25);
+  background: #351f29;
+  color: #ffb2aa;
+}
+
+:global(html[data-theme='dark']) .notice {
+  border-color: rgba(120, 217, 173, .24);
+  background: #142d2b;
+  color: #9cd8b3;
+}
+
+:global(html[data-theme='dark']) .statusReady,
+:global(html[data-theme='dark']) .approved {
+  background: #173c34;
+  color: #a0e3c7;
+}
+
+:global(html[data-theme='dark']) .statusMissing {
+  background: #3a3425;
+  color: #e9d09a;
+}
+
+:global(html[data-theme='dark']) .warning {
+  border-left-color: #b88b48;
+  background: #30291f;
+  color: #e7c58d;
+}
+
+:global(html[data-theme='dark']) .report {
+  border-color: #2b3f57;
+  background: #14263b;
+}
+
+:global(html[data-theme='dark']) .reportStatus {
+  background: #20334a;
+  color: #b7c9df;
+}
+
+:global(html[data-theme='dark']) .actions button {
+  border-color: #344b66;
+  background: #172b42;
+  color: #b9d4fa;
+}
+
+:global(html[data-theme='dark']) .actions .secondary {
+  border-color: #344961;
+  background: #101f32;
+  color: #a8bad0;
+}
+
+:global(html[data-theme='dark']) .actions .danger {
+  border-color: #68434a;
+  background: #342229;
+  color: #ffb0a8;
+}
+
+:global(html[data-theme='dark']) .form input,
+:global(html[data-theme='dark']) .form textarea,
+:global(html[data-theme='dark']) .form select {
+  color-scheme: dark;
+}
+
+:global(html[data-theme='dark']) .event {
+  border-top-color: #2a3d55;
+}
+
+:global(html[data-theme='dark']) .rejected {
+  background: #3b2929;
+  color: #ffb8a9;
+}

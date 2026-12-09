@@ -294,3 +294,134 @@
 :global(html[data-theme='dark']) .deadlineRow{border-color:#2a3d55}
 :global(html[data-theme='dark']) .deadlineRow strong{color:#d3e0ef}
 @media(max-width:620px){.scheduleDeadlines{padding:.8rem}.deadlineRow{grid-template-columns:1fr auto;gap:.25rem .5rem}.deadlineRow>span{grid-column:1/-1}}
+
+
+/* Complete the Focus palette for controls and metadata that were still using
+   fixed light-mode colors. The selected site theme remains authoritative. */
+:global(html[data-theme='dark']) .page {
+  color: #dce8f6;
+}
+
+:global(html[data-theme='dark']) .breadcrumb,
+:global(html[data-theme='dark']) .breadcrumb strong,
+:global(html[data-theme='dark']) .eyebrow,
+:global(html[data-theme='dark']) .sectionKicker,
+:global(html[data-theme='dark']) .hero p,
+:global(html[data-theme='dark']) .pageIntro p,
+:global(html[data-theme='dark']) .statCard small,
+:global(html[data-theme='dark']) .statCard > div > span,
+:global(html[data-theme='dark']) .goalMeta,
+:global(html[data-theme='dark']) .milestone,
+:global(html[data-theme='dark']) .milestone time,
+:global(html[data-theme='dark']) .taskCopy > span,
+:global(html[data-theme='dark']) .taskCopy > small,
+:global(html[data-theme='dark']) .taskCopy small,
+:global(html[data-theme='dark']) .scheduleSummary,
+:global(html[data-theme='dark']) .scheduleTime span,
+:global(html[data-theme='dark']) .scheduleDetails span,
+:global(html[data-theme='dark']) .subjectBar small,
+:global(html[data-theme='dark']) .deadlineRow > span,
+:global(html[data-theme='dark']) .deadlineRow time {
+  color: #91a5bd;
+}
+
+:global(html[data-theme='dark']) .hero h1,
+:global(html[data-theme='dark']) .sectionHeading h2,
+:global(html[data-theme='dark']) .pageIntro h2,
+:global(html[data-theme='dark']) .statCard strong,
+:global(html[data-theme='dark']) .goalTitleRow h3,
+:global(html[data-theme='dark']) .taskCopy strong,
+:global(html[data-theme='dark']) .scheduleTime strong,
+:global(html[data-theme='dark']) .scheduleDetails strong {
+  color: #e0eaf6;
+}
+
+:global(html[data-theme='dark']) .hero h1 span {
+  color: #a9cbff;
+}
+
+:global(html[data-theme='dark']) .textButton {
+  color: #a9cbff;
+}
+
+:global(html[data-theme='dark']) .textButton:hover {
+  color: #d6e7ff;
+}
+
+:global(html[data-theme='dark']) .secondaryButton {
+  border-color: #344961;
+  background: #172b42;
+  color: #c1d0e2;
+}
+
+:global(html[data-theme='dark']) .secondaryButton:hover {
+  border-color: #58769b;
+  background: #203a56;
+  color: #e0edfc;
+}
+
+:global(html[data-theme='dark']) .tabActive {
+  border-bottom-color: #8db5f4;
+  background: #152942;
+  color: #d6e7ff;
+}
+
+:global(html[data-theme='dark']) .activePill,
+:global(html[data-theme='dark']) .completePill {
+  background: #173c34;
+  color: #a0e3c7;
+}
+
+:global(html[data-theme='dark']) .pausedPill {
+  background: #3a3425;
+  color: #e9d09a;
+}
+
+:global(html[data-theme='dark']) .milestoneDone {
+  color: #8194aa;
+}
+
+:global(html[data-theme='dark']) .addMilestone button {
+  border-color: #344961;
+  background: #172b42;
+  color: #b9d4fa;
+}
+
+:global(html[data-theme='dark']) .taskCheck {
+  border-color: #526985;
+  background: #172b42;
+  color: #dce8f6;
+}
+
+:global(html[data-theme='dark']) .taskCheckDone {
+  border-color: #3f9877;
+  background: #267456;
+  color: #fff;
+}
+
+:global(html[data-theme='dark']) .priority,
+:global(html[data-theme='dark']) .dueTag {
+  background: #20334a;
+  color: #b9d4fa;
+}
+
+:global(html[data-theme='dark']) .priorityHigh,
+:global(html[data-theme='dark']) .overdueTag {
+  background: #3b2929;
+  color: #ffb8a9;
+}
+
+:global(html[data-theme='dark']) .taskPlay {
+  border-color: #344961;
+  background: #1b3554;
+  color: #b9d4fa;
+}
+
+:global(html[data-theme='dark']) .subjectBar > div:first-child {
+  color: #c1d0e2;
+}
+
+:global(html[data-theme='dark']) .planTask,
+:global(html[data-theme='dark']) .modalActions {
+  border-color: #2a3d55;
+}

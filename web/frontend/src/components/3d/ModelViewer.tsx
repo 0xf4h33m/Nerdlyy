@@ -534,6 +534,10 @@ export function ModelViewer({
     let teacherModelReady = !extraSrc;
     let extraModelLoadStarted = false;
     let environmentReady = true;
+    // The room may finish loading before its baked textures/material wrappers
+    // are ready. Do not reveal a pale, uncorrected room and then recolor it later.
+    let classroomColorCorrectionReady = !classroomColorCorrection;
+    let classroomColorCorrectionPromise: Promise<void> | null = null;
     let readyNotified = false;
     let unavailableNotified = false;
 
@@ -757,9 +761,13 @@ export function ModelViewer({
     };
 
     const revealWhenReady = (viewerElement: ViewerElement) => {
-      // Reveal only after the room, Teacher model, and selected environment are
-      // ready. The first room load is not a presentable classroom by itself.
-      if (cancelled || readyNotified || !roomModelReady || !teacherModelReady || !environmentReady) return;
+      // Reveal only after the room, Teacher, selected environment, and the
+      // room's baked material corrections are ready. This prevents the first
+      // visible frame from showing the uncorrected white/grey GLB materials.
+      if (
+        cancelled || readyNotified || !roomModelReady || !teacherModelReady
+        || !environmentReady || !classroomColorCorrectionReady
+      ) return;
       readyNotified = true;
       if (modelLoadFallbackTimer !== undefined) {
         window.clearTimeout(modelLoadFallbackTimer);
@@ -772,6 +780,25 @@ export function ModelViewer({
       setLoaderFailed(false);
       setModelLoaded(true);
       onViewerReadyRef.current?.(viewerElement);
+    };
+
+    const ensureClassroomColorCorrection = (): Promise<void> => {
+      if (!classroomColorCorrection || classroomColorCorrectionReady) return Promise.resolve();
+      if (!classroomColorCorrectionPromise) {
+        classroomColorCorrectionPromise = applyClassroomColorCorrection()
+          .catch((error: unknown) => {
+            // Keep the classroom usable if an optional material correction fails.
+            if (process.env.NODE_ENV === 'development') {
+              console.warn('[Nerdlyy Classroom] Material correction did not complete cleanly.', error);
+            }
+          })
+          .finally(() => {
+            if (cancelled) return;
+            classroomColorCorrectionReady = true;
+            revealWhenReady(viewerElement);
+          });
+      }
+      return classroomColorCorrectionPromise;
     };
 
     const loadViewer = async () => {
@@ -842,7 +869,7 @@ export function ModelViewer({
             if (extraSrc) {
               extraModelLoadStarted = true;
               modelLoadFallbackTimer = window.setTimeout(markUnavailable, TEACHER_MODEL_LOAD_TIMEOUT_MS);
-              if (classroomColorCorrection) void applyClassroomColorCorrection();
+              void ensureClassroomColorCorrection();
               prepareExtraModel();
               return;
             }
@@ -854,7 +881,7 @@ export function ModelViewer({
             setDownloadProgress(null);
           }
 
-          if (classroomColorCorrection) void applyClassroomColorCorrection();
+          void ensureClassroomColorCorrection();
           revealWhenReady(viewerElement);
         };
         handleEnvironmentChange = () => {

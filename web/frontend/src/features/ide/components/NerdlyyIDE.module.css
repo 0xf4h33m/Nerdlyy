@@ -3645,3 +3645,42 @@
   background: var(--ide-dialog-accent-soft);
   color: var(--ide-dialog-fg);
 }
+
+/* Center the Astryx content wrapper itself, not just the outer toolbar button.
+   This keeps the icon optically centered in the full 40px hit target even when
+   the shared button component changes its internal content layout. */
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction {
+  align-items: center;
+  justify-content: center;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction > span:first-child {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  margin: 0;
+  line-height: 0;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction > span:first-child > span:first-child {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  line-height: 0;
+}
+
+.ideToolbar .toolbarGroup + .toolbarGroup > .toolbarIconAction svg,
+.ideToolbar .toolbarGroup + .toolbarGroup > .editorSettings > .settingsTrigger svg {
+  display: block;
+  flex: none;
+  align-self: center;
+  margin: 0;
+  vertical-align: middle;
+}

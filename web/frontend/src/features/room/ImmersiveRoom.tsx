@@ -32,10 +32,12 @@ import type { BrainResponse, LessonVisual } from '@nerdlyy/brain';
 import { Button as AstryxButton } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { studioAssets } from '../../assets/assetRegistry';
+import brandLogo from '../../assets/repo-assets/branding/nerdlyy/logos/primary/nerdlyy-logo-primary.png';
+import brandLogoDark from '../../assets/repo-assets/branding/nerdlyy/logos/dark-mode/nerdlyy-logo-dark.png';
 import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
 import { createClientId } from '../../lib/clientId';
 import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
-import { TeachingBoardCanvas } from './TeachingBoardCanvas';
+import { TeachingBoardCanvas, paginateTeachingBoardContent } from './TeachingBoardCanvas';
 import { ClassroomSettingsPage } from './settings/ClassroomSettingsPage';
 import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
@@ -71,12 +73,27 @@ type PovId = 'front' | 'wide' | 'close' | 'left' | 'right';
 type PovSelection = PovId | 'custom';
 type FutureRoomPreset = { theta: number; phi: number; radius: number; target: { x: number; y: number; z: number }; fov: number };
 type FutureRoomBridge = {
+  ready?: boolean;
   setCameraState: (position: number[], target: number[], fieldOfView: number) => boolean;
+  setQualityPreference: (value: string) => void;
+  setBoardTheme: (value: ClassroomBoardTheme) => void;
   setLiveBoardText: (value: string) => void;
   appendLiveBoardText: (chunk: string) => void;
   clearLiveBoardText: () => void;
 };
 type FutureRoomFrameWindow = Window & { __NERDLLY_ROOM_TEST__?: FutureRoomBridge };
+
+// A frame blocked by CSP can still dispatch a load event, but its WindowProxy
+// becomes cross-origin and reading the bridge throws SecurityError. Treat that
+// as an unavailable room, never as a classroom-ready state.
+function getFutureRoomBridge(frame: HTMLIFrameElement | null): FutureRoomBridge | null {
+  try {
+    const frameWindow = frame?.contentWindow as FutureRoomFrameWindow | null;
+    return frameWindow?.__NERDLLY_ROOM_TEST__ ?? null;
+  } catch {
+    return null;
+  }
+}
 type FutureRoomCameraState = { position: number[]; target: number[]; fieldOfView: number };
 type LearningRecommendation = { id: string; kind: 'lab' | 'topic'; label: string; title: string; description: string; href: string };
 
@@ -284,6 +301,11 @@ export function ImmersiveRoom() {
   const roomElement = useRef<HTMLDivElement>(null);
   const futureRoomFrameRef = useRef<HTMLIFrameElement | null>(null);
   const teacherViewerRef = useRef<ModelViewerAnimationHost | null>(null);
+  const boardLeftAnchorRef = useRef<HTMLSpanElement>(null);
+  const boardRightAnchorRef = useRef<HTMLSpanElement>(null);
+  const boardPagerRef = useRef<HTMLDivElement>(null);
+  const boardPagerMeasureFrameRef = useRef<number | null>(null);
+  const boardScreenWidthRef = useRef(0);
   const futureRoomCameraRef = useRef<FutureRoomCameraState | null>(null);
   const cameraGestureActiveRef = useRef(false);
   const futureBoardTextRef = useRef('');
@@ -311,6 +333,29 @@ export function ImmersiveRoom() {
   const lessonAbortRef = useRef<AbortController | null>(null);
   const lessonTokenRef = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // The pager is anchored to the physical board. Its size follows the projected
+  // board width, not the viewport, so camera zoom and angle changes stay in sync.
+  const scheduleBoardPagerMeasure = useCallback(() => {
+    if (typeof window === 'undefined' || boardPagerMeasureFrameRef.current !== null) return;
+    boardPagerMeasureFrameRef.current = window.requestAnimationFrame(() => {
+      boardPagerMeasureFrameRef.current = null;
+      const left = boardLeftAnchorRef.current?.getBoundingClientRect();
+      const right = boardRightAnchorRef.current?.getBoundingClientRect();
+      const pager = boardPagerRef.current;
+      if (!left || !right || !pager) return;
+
+      const projectedWidth = Math.abs(right.left - left.left);
+      if (!Number.isFinite(projectedWidth) || projectedWidth < 32) return;
+      if (
+        pager.style.getPropertyValue('--board-screen-width')
+        && Math.abs(projectedWidth - boardScreenWidthRef.current) < 1
+      ) return;
+
+      boardScreenWidthRef.current = projectedWidth;
+      pager.style.setProperty('--board-screen-width', `${projectedWidth.toFixed(1)}px`);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -394,10 +439,10 @@ export function ImmersiveRoom() {
     const element = roomElement.current;
     if (!element) return;
 
-    const measure = () => setRoomSize({
-      width: element.clientWidth,
-      height: element.clientHeight,
-    });
+    const measure = () => {
+      setRoomSize({ width: element.clientWidth, height: element.clientHeight });
+      scheduleBoardPagerMeasure();
+    };
     measure();
 
     if (typeof ResizeObserver === 'undefined') {
@@ -408,9 +453,20 @@ export function ImmersiveRoom() {
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [scheduleBoardPagerMeasure]);
+
+  useEffect(() => {
+    if (boardPageCount > 1 && !isFutureLearningStudio) scheduleBoardPagerMeasure();
+    return () => {
+      if (boardPagerMeasureFrameRef.current !== null) {
+        window.cancelAnimationFrame(boardPagerMeasureFrameRef.current);
+        boardPagerMeasureFrameRef.current = null;
+      }
+    };
+  }, [boardPageCount, isFutureLearningStudio, scheduleBoardPagerMeasure]);
 
   const syncFutureRoomCamera = useCallback((camera: { orbit: { theta: number; phi: number; radius: number }; target: { x: number; y: number; z: number }; fieldOfView: number }) => {
+    scheduleBoardPagerMeasure();
     const { theta, phi, radius } = camera.orbit;
     const position = [
       camera.target.x + radius * Math.sin(phi) * Math.sin(theta),
@@ -420,9 +476,12 @@ export function ImmersiveRoom() {
     const state = { position, target: [camera.target.x, camera.target.y, camera.target.z], fieldOfView: camera.fieldOfView };
     futureRoomCameraRef.current = state;
     if (!isFutureLearningStudio) return;
-    const frameWindow = futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null | undefined;
-    frameWindow?.__NERDLLY_ROOM_TEST__?.setCameraState(position, state.target, state.fieldOfView);
-  }, [isFutureLearningStudio]);
+    getFutureRoomBridge(futureRoomFrameRef.current)?.setCameraState(
+      position,
+      state.target,
+      state.fieldOfView,
+    );
+  }, [isFutureLearningStudio, scheduleBoardPagerMeasure]);
 
   const syncFutureRoomCameraFromViewer = useCallback(() => {
     const viewer = teacherViewerRef.current as (ModelViewerAnimationHost & {
@@ -437,8 +496,10 @@ export function ImmersiveRoom() {
   const handleFutureRoomFrameLoad = useCallback(() => {
     futureBoardTextRef.current = '';
     setFutureRoomFrameVersion((version) => version + 1);
-    setFutureRoomReady(true);
-    window.requestAnimationFrame(syncFutureRoomCameraFromViewer);
+    const bridge = getFutureRoomBridge(futureRoomFrameRef.current);
+    const ready = bridge?.ready === true;
+    setFutureRoomReady(ready);
+    if (ready) window.requestAnimationFrame(syncFutureRoomCameraFromViewer);
   }, [syncFutureRoomCameraFromViewer]);
 
   const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
@@ -453,10 +514,11 @@ export function ImmersiveRoom() {
     teacherAnimationControllerRef.current = controller;
     setCameraHintVisible(true);
     setClassroomReady(true);
+    scheduleBoardPagerMeasure();
     // Greet the learner once, then the one-shot finished event returns the body to
     // its idle loop while the independent face idle loop continues.
     controller.playGreeting();
-  }, [syncFutureRoomCameraFromViewer]);
+  }, [syncFutureRoomCameraFromViewer, scheduleBoardPagerMeasure]);
 
   const handleViewerUnavailable = useCallback(() => {
     setTeacherAnimationStatus('3D preview unavailable — classroom lesson tools remain active.');
@@ -1006,8 +1068,7 @@ export function ImmersiveRoom() {
     // retry to append a new answer onto the previous turn's still-visible text.
     futureBoardTextRef.current = '';
     if (isFutureLearningStudio) {
-      const bridge = (futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null)?.__NERDLLY_ROOM_TEST__;
-      bridge?.clearLiveBoardText();
+      getFutureRoomBridge(futureRoomFrameRef.current)?.clearLiveBoardText();
     }
     setAnswer('');
     setStreamText('');
@@ -1483,9 +1544,18 @@ export function ImmersiveRoom() {
 
   useEffect(() => {
     if (!isFutureLearningStudio || !futureRoomReady) return;
-    const api = (futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null)?.__NERDLLY_ROOM_TEST__;
+    const api = getFutureRoomBridge(futureRoomFrameRef.current);
     if (!api) return;
-    const nextText = streamText || answer || '';
+
+    // The alternate room uses the exact same paginator as the classic board.
+    // Its 8 physical text rows determine page height; the text itself is never
+    // silently discarded when an answer exceeds the visible surface.
+    const source = streamText || answer || '';
+    const pages = paginateTeachingBoardContent(source, false, 8);
+    handleBoardPageCountChange(pages.length, pages.length - 1);
+
+    const pageIndex = Math.min(Math.max(0, boardPage), pages.length - 1);
+    const nextText = pages[pageIndex] ?? source;
     const previousText = futureBoardTextRef.current;
     if (nextText === previousText) return;
     if (!nextText) {
@@ -1496,7 +1566,25 @@ export function ImmersiveRoom() {
       api.setLiveBoardText(nextText);
     }
     futureBoardTextRef.current = nextText;
-  }, [isFutureLearningStudio, futureRoomReady, futureRoomFrameVersion, streamText, answer]);
+  }, [
+    isFutureLearningStudio,
+    futureRoomReady,
+    futureRoomFrameVersion,
+    streamText,
+    answer,
+    boardPage,
+    handleBoardPageCountChange,
+  ]);
+
+  useEffect(() => {
+    if (!isFutureLearningStudio || !futureRoomReady) return;
+    getFutureRoomBridge(futureRoomFrameRef.current)?.setQualityPreference(qualityPreference);
+  }, [isFutureLearningStudio, futureRoomReady, futureRoomFrameVersion, qualityPreference]);
+
+  useEffect(() => {
+    if (!isFutureLearningStudio || !futureRoomReady) return;
+    getFutureRoomBridge(futureRoomFrameRef.current)?.setBoardTheme(classroomBoardTheme);
+  }, [isFutureLearningStudio, futureRoomReady, futureRoomFrameVersion, classroomBoardTheme]);
 
   useEffect(() => () => {
     lessonAbortRef.current?.abort();
@@ -1588,7 +1676,7 @@ export function ImmersiveRoom() {
   // syncFutureRoomCamera and are committed as the custom POV on pointer-up.
   useEffect(() => {
     if (!isFutureLearningStudio || !futureRoomReady) return;
-    const api = (futureRoomFrameRef.current?.contentWindow as FutureRoomFrameWindow | null)?.__NERDLLY_ROOM_TEST__;
+    const api = getFutureRoomBridge(futureRoomFrameRef.current);
     if (!api) return;
 
     const [thetaText, phiText, radiusText] = cameraOrbit.trim().split(/\s+/u);
@@ -1693,14 +1781,25 @@ export function ImmersiveRoom() {
             aria-live="polite"
             aria-label="Loading the Nerdlyy classroom"
           >
-            <img
-              className={styles.loaderLogo}
-              src="/nerdlyy/branding/nerdlyy-logo-monochrome.png"
-              alt="Nerdlyy"
-              width={2172}
-              height={724}
-              decoding="async"
-            />
+            <div className={styles.loaderBrand}>
+              <img
+                className={`${styles.loaderLogo} ${styles.loaderLogoLight}`}
+                src={brandLogo.src}
+                alt="Nerdlyy"
+                width={brandLogo.width}
+                height={brandLogo.height}
+                decoding="async"
+              />
+              <img
+                className={`${styles.loaderLogo} ${styles.loaderLogoDark}`}
+                src={brandLogoDark.src}
+                alt=""
+                aria-hidden="true"
+                width={brandLogoDark.width}
+                height={brandLogoDark.height}
+                decoding="async"
+              />
+            </div>
             <span className={styles.loaderDots} aria-hidden="true">
               <span />
               <span />
@@ -1716,15 +1815,52 @@ export function ImmersiveRoom() {
         )}
         // Not an overlay: this renders the lesson onto the room model's board mesh (see TeachingBoardCanvas).
         hotspot={isFutureLearningStudio ? null : (
-          <TeachingBoardCanvas
-            text={streamText || answer}
-            busy={busy}
-            visuals={visuals}
-            performanceProfile={performanceProfile}
-            boardTheme={classroomBoardTheme}
-            pageIndex={boardPage}
-            onPageCountChange={handleBoardPageCountChange}
-          />
+          <>
+            <TeachingBoardCanvas
+              text={streamText || answer}
+              busy={busy}
+              visuals={visuals}
+              performanceProfile={performanceProfile}
+              boardTheme={classroomBoardTheme}
+              pageIndex={boardPage}
+              onPageCountChange={handleBoardPageCountChange}
+            />
+            <span
+              ref={boardLeftAnchorRef}
+              slot="hotspot-board-pager-left"
+              className={styles.boardPagerAnchor}
+              data-position="-4.104 2.595 -6.035"
+              data-normal="0 0 1"
+              aria-hidden="true"
+            />
+            <span
+              ref={boardRightAnchorRef}
+              slot="hotspot-board-pager-right"
+              className={styles.boardPagerAnchor}
+              data-position="4.104 2.595 -6.035"
+              data-normal="0 0 1"
+              aria-hidden="true"
+            />
+            {boardPageCount > 1 ? (
+              <div
+                ref={boardPagerRef}
+                slot="hotspot-board-pager"
+                data-position="0 0.50 -6.035"
+                data-normal="0 0 1"
+                className={`${styles.chrome} ${styles.r3} ${styles.boardPager}`}
+                role="group"
+                aria-label="Classroom board pages"
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                <IconButton label="Previous board page" tooltip="Previous page (←)" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
+                <span className={styles.boardPageLabel} aria-live="polite">
+                  Board <strong>{boardPage + 1}</strong> / {boardPageCount}
+                  {busy ? <small>Writing</small> : null}
+                </span>
+                <IconButton label="Next board page" tooltip="Next page (→)" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardRevealPageIndex} />
+              </div>
+            ) : null}
+          </>
         )}
       />
       <div className={`${styles.chrome} ${styles.r1} ${styles.povStack}`}>
@@ -1795,17 +1931,6 @@ export function ImmersiveRoom() {
       {showClassroomSettings ? (
         <div className={styles.classroomSettingsOverlay} role="dialog" aria-modal="true" aria-label="Classroom settings">
           <ClassroomSettingsPage embedded onClose={() => setShowClassroomSettings(false)} />
-        </div>
-      ) : null}
-
-      {boardPageCount > 1 ? (
-        <div className={`${styles.chrome} ${styles.r3} ${styles.boardPager}`} role="group" aria-label="Classroom board pages">
-          <IconButton label="Previous board page" tooltip="Previous page (←)" icon={<ChevronLeft size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage - 1)} isDisabled={boardPage <= 0} />
-          <span className={styles.boardPageLabel} aria-live="polite">
-            Board <strong>{boardPage + 1}</strong> / {boardPageCount}
-            {busy ? <small>Writing</small> : null}
-          </span>
-          <IconButton label="Next board page" tooltip="Next page (→)" icon={<ChevronRight size={16} aria-hidden="true" />} variant="ghost" size="sm" className={styles.boardPageButton} onClick={() => changeBoardPage(boardPage + 1)} isDisabled={boardPage >= boardRevealPageIndex} />
         </div>
       ) : null}
 

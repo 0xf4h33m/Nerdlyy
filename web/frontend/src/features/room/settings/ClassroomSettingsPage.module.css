@@ -35,3 +35,58 @@
     background: #8ab7f0;
   }
 }
+
+
+/* Ensure Classroom Settings follows Nerdlyy's selected theme, not only the
+   operating-system preference. These labels and meter tracks were too pale
+   or too low-contrast in the manually selected dark appearance. */
+:global(html[data-theme='dark']) .back,
+:global(html[data-theme='dark']) .header p,
+:global(html[data-theme='dark']) .sectionHeading p,
+:global(html[data-theme='dark']) .optionCopy small,
+:global(html[data-theme='dark']) .qualityCard > small,
+:global(html[data-theme='dark']) .detail,
+:global(html[data-theme='dark']) .note,
+:global(html[data-theme='dark']) .switchRow small,
+:global(html[data-theme='dark']) .footer,
+:global(html[data-theme='dark']) .selectRow small,
+:global(html[data-theme='dark']) .rangeRow small,
+:global(html[data-theme='dark']) .rangeControl output {
+  color: #9aadc3;
+}
+
+:global(html[data-theme='dark']) .kicker,
+:global(html[data-theme='dark']) .sectionIcon,
+:global(html[data-theme='dark']) .autoIcon,
+:global(html[data-theme='dark']) .check {
+  color: #a9cbff;
+}
+
+:global(html[data-theme='dark']) .header h1,
+:global(html[data-theme='dark']) .sectionHeading h2,
+:global(html[data-theme='dark']) .optionCopy strong,
+:global(html[data-theme='dark']) .qualityCard > strong,
+:global(html[data-theme='dark']) .switchRow strong,
+:global(html[data-theme='dark']) .rangeRow strong {
+  color: #e6edf6;
+}
+
+:global(html[data-theme='dark']) .switch {
+  background: #42566f;
+}
+
+:global(html[data-theme='dark']) .meter i {
+  background: rgba(122, 162, 210, .22);
+}
+
+:global(html[data-theme='dark']) .meter i.meterOn {
+  background: #8ab7f0;
+}
+
+:global(html[data-theme='light']) .meter i {
+  background: #e6ebf0;
+}
+
+:global(html[data-theme='light']) .meter i.meterOn {
+  background: #80a9db;
+}

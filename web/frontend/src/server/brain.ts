@@ -15,7 +15,7 @@ import {
 import type { BrainDb } from './brain-repositories';
 import { createSupabaseBrainRepositories } from './brain-repositories';
 import { createPathsAdminClient } from './paths-admin';
-import { CLASSROOM_RESPONSE_MODEL_PRIORITIES } from './classroom-model-routing';
+import { AGENT_RESPONSE_MODEL_PRIORITIES, CLASSROOM_RESPONSE_MODEL_PRIORITIES } from './classroom-model-routing';
 
 const brainLogger: Logger = {
   debug(fields, message) {
@@ -68,7 +68,7 @@ function modelFallbackListEnv(value: string | undefined, defaults: readonly stri
 
 export function createNerdlyyBrain(
   publish?: (event: BrainEvent) => Promise<void>,
-  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean; geminiModel?: string; modelTimeoutMs?: number; providerAttemptTimeoutMs?: number } = {},
+  options: { allowMockProvider?: boolean; ephemeralStorage?: boolean; maxOutputTokens?: number; maxCostUsd?: number; preferGeminiForResponses?: boolean; preferGroqForResponses?: boolean; geminiModel?: string; modelTimeoutMs?: number; providerAttemptTimeoutMs?: number } = {},
   db?: BrainDb,
 ): Brain {
   const groqKey = process.env.GROQ_API_KEY?.trim();
@@ -161,9 +161,9 @@ export function createNerdlyyBrain(
     : [];
   const brainTimeoutMs = options.modelTimeoutMs ?? positiveIntEnv(process.env.BRAIN_TIMEOUT_MS, 30_000);
   const providerAttemptTimeoutMs = options.providerAttemptTimeoutMs ?? positiveIntEnv(process.env.BRAIN_PROVIDER_ATTEMPT_TIMEOUT_MS, 18_000);
-  // Explicit priority beats the quality/latency score. Classroom responses prefer
-  // schema-reliable Groq Qwen and retain Gemini as an independent provider fallback.
-  // Other Brain workflows keep their existing provider routing.
+  // Explicit priority beats the quality/latency score. Each workflow may choose
+  // its own response primary while retaining the other configured provider routes.
+  // Agent uses Groq Qwen first; classroom keeps its existing Gemini-first routing.
   const routes: ModelRoute[] = [];
   if (groqAnalysis) {
     routes.push({
@@ -174,7 +174,18 @@ export function createNerdlyyBrain(
       latency: 0.97,
       costEfficiency: 0.95,
     });
-    if (options.preferGeminiForResponses) {
+    if (options.preferGroqForResponses) {
+      // Agent responses use schema-reliable Qwen as the first response route.
+      // Gemini is retained below as an independent provider fallback.
+      routes.push({
+        provider: groqAnalysis,
+        tasks: ['response'],
+        priority: AGENT_RESPONSE_MODEL_PRIORITIES.qwenPrimary,
+        quality: 0.92,
+        latency: 0.92,
+        costEfficiency: 0.94,
+      });
+    } else if (options.preferGeminiForResponses) {
       routes.push({
         provider: groqAnalysis,
         tasks: ['response'],
@@ -190,14 +201,14 @@ export function createNerdlyyBrain(
     // this task's schema, the gateway advances to the next Groq model.
     routes.push({
       provider: groq,
-      ...(options.preferGeminiForResponses ? { tasks: ['analysis'] as const } : {}),
+      ...((options.preferGeminiForResponses || options.preferGroqForResponses) ? { tasks: ['analysis'] as const } : {}),
       priority: 20, quality: 0.90, latency: 0.95, costEfficiency: 0.88,
     });
-    if (options.preferGeminiForResponses) {
+    if (options.preferGeminiForResponses || options.preferGroqForResponses) {
       routes.push({
         provider: groq,
         tasks: ['response'],
-        priority: 35,
+        priority: options.preferGroqForResponses ? AGENT_RESPONSE_MODEL_PRIORITIES.groqSecondary : 35,
         quality: 0.88,
         latency: 0.92,
         costEfficiency: 0.93,
@@ -207,13 +218,13 @@ export function createNerdlyyBrain(
   groqFallbacks.forEach((provider, index) => {
     routes.push({
       provider,
-      ...(options.preferGeminiForResponses ? { tasks: ['response'] as const } : {}),
-      priority: (options.preferGeminiForResponses ? 30 : 15) - index,
+      ...((options.preferGeminiForResponses || options.preferGroqForResponses) ? { tasks: ['response'] as const } : {}),
+      priority: options.preferGroqForResponses ? AGENT_RESPONSE_MODEL_PRIORITIES.groqFallback - index : (options.preferGeminiForResponses ? 30 : 15) - index,
       quality: 0.84,
       latency: 0.94,
       costEfficiency: 0.97,
     });
-    if (options.preferGeminiForResponses) {
+    if (options.preferGeminiForResponses || options.preferGroqForResponses) {
       routes.push({
         provider,
         tasks: ['analysis'],
@@ -232,6 +243,14 @@ export function createNerdlyyBrain(
       routes.push({ provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
       geminiFallbacks.forEach((provider, index) => {
         routes.push({ provider, tasks: ['response'], priority: 45 - index, quality: 0.90, latency: 0.96, costEfficiency: 0.96 });
+        routes.push({ provider, tasks: ['analysis'], priority: 9 - index, quality: 0.90, latency: 0.96, costEfficiency: 0.96 });
+      });
+    } else if (options.preferGroqForResponses) {
+      // Keep Gemini and Flash-Lite available after the preferred Groq routes.
+      routes.push({ provider: gemini, tasks: ['response'], priority: AGENT_RESPONSE_MODEL_PRIORITIES.geminiFallback, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+      routes.push({ provider: gemini, tasks: ['analysis'], priority: 10, quality: 0.95, latency: 0.80, costEfficiency: 0.70 });
+      geminiFallbacks.forEach((provider, index) => {
+        routes.push({ provider, tasks: ['response'], priority: AGENT_RESPONSE_MODEL_PRIORITIES.geminiModelFallback - index, quality: 0.90, latency: 0.96, costEfficiency: 0.96 });
         routes.push({ provider, tasks: ['analysis'], priority: 9 - index, quality: 0.90, latency: 0.96, costEfficiency: 0.96 });
       });
     } else {

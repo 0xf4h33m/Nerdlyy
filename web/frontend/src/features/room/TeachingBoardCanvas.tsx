@@ -898,6 +898,36 @@ function paginateBoardText(
   return pages.length ? pages : [{ start: 0, end: source.length, prefix: '', suffix: '' }];
 }
 
+/**
+ * Reuse the primary classroom's real typography-aware pagination for rooms
+ * that render the teaching surface outside <model-viewer>. The returned strings
+ * include code/math fence wrappers where needed, so every page remains valid
+ * when drawn independently by the alternate room.
+ */
+export function paginateTeachingBoardContent(
+  source: string,
+  hasVisuals = false,
+  maxLines = Number.POSITIVE_INFINITY,
+): string[] {
+  if (!source.trim()) return [''];
+  const measureCanvas = document.createElement('canvas');
+  const measureContext = measureCanvas.getContext('2d');
+  if (!measureContext) return [source];
+
+  const safeLineCount = Number.isFinite(maxLines)
+    ? Math.max(1, Math.floor(maxLines))
+    : Number.POSITIVE_INFINITY;
+  const lineHeight = 44;
+  const maxHeight = Math.min(HEIGHT - 128, safeLineCount * lineHeight);
+  const pages = paginateBoardText(
+    measureContext,
+    source,
+    hasVisuals ? 780 : WIDTH - 200,
+    maxHeight,
+  );
+  return pages.map((page) => page.prefix + source.slice(page.start, page.end) + page.suffix);
+}
+
 function drawBoard(
   context: CanvasRenderingContext2D,
   text: string,

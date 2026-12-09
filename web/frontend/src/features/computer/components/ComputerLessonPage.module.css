@@ -203,3 +203,16 @@
 .quizActions { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem .9rem; margin-top:1rem; }
 .quizStatus { color:var(--color-text-secondary); font-size:.74rem; }
 :global(html[data-theme='dark']) .quizStatus { color:#a9bfd9; }
+
+
+/* Lesson output panels are content surfaces, not diagrams: keep them
+   theme-aware while leaving the intentionally light instructional artwork
+   and charts legible. */
+:global(html[data-theme='dark']) .output {
+  border-color: var(--color-border);
+  background: #13243a;
+}
+
+:global(html[data-theme='dark']) .output pre {
+  color: #dbe7f5;
+}

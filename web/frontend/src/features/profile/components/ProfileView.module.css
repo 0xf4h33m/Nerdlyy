@@ -104,3 +104,60 @@
 @media (prefers-reduced-motion: reduce) {
   .pageHeader, .hero, .formColumn, .sidebar > * { animation: none !important; }
 }
+
+
+/* Theme-aware surfaces for the dark appearance. Keep the light theme above
+   unchanged while preventing profile-only light surfaces from leaking through. */
+:global(:root[data-theme='dark']) .hero {
+  border-color: rgba(141, 181, 244, .2);
+  background: linear-gradient(112deg, #12243b 0%, #142238 58%, #282329 100%);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .24);
+}
+
+:global(:root[data-theme='dark']) .heroAccent {
+  background: radial-gradient(circle, rgba(141, 181, 244, .14), rgba(141, 181, 244, 0) 70%);
+}
+
+:global(:root[data-theme='dark']) .avatar {
+  border-color: rgba(17, 31, 49, .94);
+  box-shadow: 0 0 0 1px #405571, 0 7px 20px rgba(0, 0, 0, .35);
+}
+
+:global(:root[data-theme='dark']) .heroLabel {
+  color: #a9c5e9;
+}
+
+:global(:root[data-theme='dark']) .heroName {
+  color: #eef4ff;
+}
+
+:global(:root[data-theme='dark']) .heroEmail {
+  color: #b0bfd2;
+}
+
+:global(:root[data-theme='dark']) .memberSince {
+  color: #96a9c0;
+}
+
+:global(:root[data-theme='dark']) .sideIcon {
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+}
+
+:global(:root[data-theme='dark']) .stat {
+  background: var(--color-warm-white);
+}
+
+:global(:root[data-theme='dark']) .stat strong {
+  color: var(--color-navy);
+}
+
+:global(:root[data-theme='dark']) .stat span {
+  color: var(--color-text-secondary);
+}
+
+:global(:root[data-theme='dark']) .interestList span {
+  border-color: var(--color-border-strong);
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+}
