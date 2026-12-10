@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from 'react';
+import { Fragment, createElement, type ReactNode } from 'react';
 
 type MarkdownBlock =
   | { type: 'heading'; level: number; text: string; key: number }
@@ -15,7 +15,7 @@ const UNORDERED_ITEM = /^\s*[-+*]\s+(.+)$/u;
 const ORDERED_ITEM = /^\s*\d+[.)]\s+(.+)$/u;
 const FENCE = /^\s*```([^\s`]*)\s*$/u;
 
-function renderInline(value: string, keyPrefix: string): ReactNode[] {
+function renderInline(value: string, keyPrefix: string, caretClassName?: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let index = 0;
@@ -58,6 +58,9 @@ function renderInline(value: string, keyPrefix: string): ReactNode[] {
 
   if (lastIndex < value.length) nodes.push(value.slice(lastIndex));
   if (nodes.length === 0) nodes.push(value);
+  if (caretClassName) {
+    nodes.push(createElement('span', { key: keyPrefix + '-streaming-caret', className: caretClassName, 'aria-hidden': true }));
+  }
   return nodes;
 }
 
@@ -161,38 +164,55 @@ function parseBlocks(content: string): MarkdownBlock[] {
   return blocks;
 }
 
-export function AgentMarkdown({ content, className }: { content: string; className?: string }) {
-  if (!content) return null;
+export function AgentMarkdown({
+  content,
+  className,
+  caretClassName,
+}: {
+  content: string;
+  className?: string;
+  caretClassName?: string;
+}) {
+  const blocks = parseBlocks(content);
+  if (!content && !caretClassName) return null;
 
   return (
     <div className={className}>
-      {parseBlocks(content).map((block) => {
+      {!blocks.length && caretClassName ? <p><span className={caretClassName} aria-hidden="true" /></p> : null}
+      {blocks.map((block, blockIndex) => {
+        const isLastBlock = blockIndex === blocks.length - 1;
+        const trailingCaretClass = isLastBlock ? caretClassName : undefined;
         if (block.type === 'heading') {
           const tag = 'h' + block.level;
-          return createElement(tag, { key: block.key }, ...renderInline(block.text, 'heading-' + block.key));
+          return createElement(tag, { key: block.key }, ...renderInline(block.text, 'heading-' + block.key, trailingCaretClass));
         }
         if (block.type === 'paragraph') {
-          return <p key={block.key}>{renderInline(block.text, 'paragraph-' + block.key)}</p>;
+          return <p key={block.key}>{renderInline(block.text, 'paragraph-' + block.key, trailingCaretClass)}</p>;
         }
         if (block.type === 'unordered-list' || block.type === 'ordered-list') {
           const tag = block.type === 'unordered-list' ? 'ul' : 'ol';
           return createElement(tag, { key: block.key },
             ...block.items.map((item, itemIndex) => (
-              <li key={itemIndex}>{renderInline(item, 'list-' + block.key + '-' + itemIndex)}</li>
+              <li key={itemIndex}>{renderInline(item, 'list-' + block.key + '-' + itemIndex, isLastBlock && itemIndex === block.items.length - 1 ? caretClassName : undefined)}</li>
             )),
           );
         }
         if (block.type === 'blockquote') {
-          return <blockquote key={block.key}>{renderInline(block.text, 'quote-' + block.key)}</blockquote>;
+          return <blockquote key={block.key}>{renderInline(block.text, 'quote-' + block.key, trailingCaretClass)}</blockquote>;
         }
         if (block.type === 'code') {
           return (
             <pre key={block.key} data-language={block.language || undefined}>
-              <code>{block.text}</code>
+              <code>{block.text}{trailingCaretClass ? <span className={trailingCaretClass} aria-hidden="true" /> : null}</code>
             </pre>
           );
         }
-        return <hr key={block.key} />;
+        return (
+          <Fragment key={block.key}>
+            <hr />
+            {trailingCaretClass ? <p><span className={trailingCaretClass} aria-hidden="true" /></p> : null}
+          </Fragment>
+        );
       })}
     </div>
   );

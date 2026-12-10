@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 // preview aliases and previously-used www / Vercel hostnames.
 export const SITE_URL = 'https://nerdlyy.tech';
 export const BRAND_NAME = 'Nerdlyy';
-export const HOME_TITLE = 'Nerdlyy';
+export const HOME_TITLE = 'Nerdlyy — Interactive Learning Platform';
 export const HOME_DESCRIPTION =
   'Nerdlyy is an interactive learning platform for Physics, Mathematics, and Computer Science. Learn with AI-powered teaching, immersive classrooms, hands-on experiments, coding tools, and collaborative challenges.';
 
@@ -74,6 +74,7 @@ export const siteStructuredData = {
       '@type': 'WebSite',
       '@id': websiteId,
       name: BRAND_NAME,
+      alternateName: 'Nerdlyy Learning',
       url: SITE_URL + '/',
       description: HOME_DESCRIPTION,
       inLanguage: 'en-PK',

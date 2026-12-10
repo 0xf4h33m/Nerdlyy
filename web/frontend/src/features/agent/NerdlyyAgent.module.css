@@ -114,8 +114,19 @@
 }
 .headerCopy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .18rem; }
 .headerCopy strong { font-size: .88rem; font-weight: 780; letter-spacing: -.015em; }
-.agentLogo { min-height: 1.75rem; margin-right: .1rem; }
-.agentLogo img { height: 1.75rem; max-width: 7.2rem; }
+.avatar {
+  display: grid;
+  width: 2.72rem;
+  height: 2.72rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgba(141,181,244,.38);
+  border-radius: .92rem;
+  background: linear-gradient(145deg, #f1f6ff, #dceaff);
+  color: #24466f;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 3px 8px rgba(33,67,108,.1);
+}
+.agentMark { display: block; flex: none; }
 .iconButton {
   display: grid;
   place-items: center;
@@ -383,6 +394,7 @@
   color: #24466f;
 }
 :global(:root[data-theme='dark']) .launcherIcon,
+:global(:root[data-theme='dark']) .avatar,
 :global(:root[data-theme='dark']) .disabledIcon {
   border-color: rgba(141,181,244,.24);
   background: linear-gradient(145deg, #263f60, #1b304b);
@@ -595,12 +607,6 @@
   cursor: pointer;
 }
 .selectedAttachment button:hover { background: var(--color-error-pale); color: var(--color-error); }
-.attachmentHint {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: .57rem;
-  line-height: 1.35;
-}
 .messageAttachments { margin-bottom: .45rem; }
 .messageAttachment { border-color: rgba(255,255,255,.26); background: rgba(255,255,255,.13); color: rgba(255,255,255,.88); }
 .messageAttachment > span { color: #fff; }
@@ -610,7 +616,6 @@
 :global(:root[data-theme='dark']) .messageAttachment > span { color: #fff; }
 @media (max-width: 600px) {
   .composer { margin-inline: .55rem; }
-  .attachmentHint { font-size: .54rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .attachButton { transition: none; }
@@ -897,4 +902,710 @@
   .messages { padding: .78rem; }
   .assistantMessage .bubble { padding: .64rem .72rem; }
   .userMessage .bubble { max-width: 90%; }
+}
+
+/* Agent composer controls: clear file action, confident send action, compact validation feedback. */
+.composer {
+  position: relative;
+}
+.composer .attachButton {
+  display: inline-flex;
+  width: auto;
+  min-width: 5.35rem;
+  height: 2.42rem;
+  min-height: 2.42rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: .42rem;
+  padding: 0 .74rem;
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 28%, var(--color-border));
+  border-radius: .78rem;
+  background: var(--surface-subtle);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: .66rem;
+  font-weight: 720;
+  letter-spacing: -.012em;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent);
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.composer .attachButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--brand-blue);
+  background: var(--color-blue-pale);
+  color: var(--color-text-accent);
+  box-shadow: 0 3px 10px rgba(65, 113, 176, .1);
+}
+.composer .attachButton:active:not(:disabled) {
+  transform: translateY(0) scale(.97);
+}
+.sendButton:global(.astryx-button) {
+  width: 2.52rem;
+  min-width: 2.52rem;
+  height: 2.52rem;
+  min-height: 2.52rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--brand-orange) 75%, #b94d39);
+  border-radius: .82rem;
+  background: linear-gradient(145deg, var(--brand-orange), color-mix(in srgb, var(--brand-orange) 84%, #bb4936)) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(255, 107, 80, .24), inset 0 1px 0 rgba(255,255,255,.22);
+  transition: transform var(--duration-fast) var(--ease-apple), filter var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.sendButton:global(.astryx-button):hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.055);
+  box-shadow: 0 6px 16px rgba(255, 107, 80, .3), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.sendButton:global(.astryx-button):active:not(:disabled) {
+  transform: translateY(0) scale(.96);
+}
+.attachmentError {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% + .48rem);
+  left: .15rem;
+  display: flex;
+  max-width: min(300px, calc(100vw - 3.5rem));
+  align-items: flex-start;
+  gap: .42rem;
+  padding: .48rem .62rem;
+  border: 1px solid color-mix(in srgb, var(--color-error) 28%, var(--color-border));
+  border-radius: .72rem;
+  background: var(--surface-raised);
+  color: var(--color-error);
+  box-shadow: 0 8px 22px rgba(20, 35, 55, .16);
+  font-size: .64rem;
+  font-weight: 620;
+  line-height: 1.42;
+  animation: attachmentErrorIn .16s var(--ease-apple);
+  pointer-events: none;
+}
+.attachmentError svg {
+  flex: none;
+  margin-top: .02rem;
+}
+@keyframes attachmentErrorIn {
+  from { opacity: 0; transform: translateY(4px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+:global(:root[data-theme='dark']) .composer .attachButton {
+  border-color: color-mix(in srgb, var(--brand-blue) 32%, var(--color-border-strong));
+  background: color-mix(in srgb, var(--surface-subtle) 88%, #152740);
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme='dark']) .attachmentError {
+  border-color: color-mix(in srgb, var(--color-error) 38%, var(--color-border-strong));
+  background: #17263a;
+  box-shadow: 0 10px 26px rgba(0,0,0,.34);
+}
+@media (max-width: 420px) {
+  .composer .attachButton {
+    min-width: 2.55rem;
+    width: 2.55rem;
+    padding-inline: 0;
+  }
+  .composer .attachButton span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer .attachButton,
+  .sendButton:global(.astryx-button) { transition: none; }
+  .attachmentError { animation: none; }
+}
+
+/* Professional Agent button system — unified geometry, hierarchy and interaction. */
+#nerdlyy-agent-panel button {
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+}
+#nerdlyy-agent-panel button:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-blue) 15%, transparent);
+}
+#nerdlyy-agent-panel button:active:not(:disabled) {
+  transform: translateY(1px) scale(.975);
+}
+#nerdlyy-agent-panel button:disabled {
+  cursor: not-allowed;
+  filter: saturate(.72);
+}
+.iconButton {
+  width: 2.28rem;
+  height: 2.28rem;
+  border: 1px solid var(--color-border);
+  border-radius: .78rem;
+  background: color-mix(in srgb, var(--surface-subtle) 84%, transparent);
+  color: var(--color-text-secondary);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 48%, transparent);
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.iconButton:hover:not(:disabled),
+.iconButton[aria-expanded='true'] {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--brand-blue) 58%, var(--color-border));
+  background: var(--color-blue-pale);
+  color: var(--color-text-accent);
+  box-shadow: 0 3px 10px rgba(45, 83, 132, .1), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.iconButton:disabled {
+  opacity: .38;
+  box-shadow: none;
+}
+.historyHeading .iconButton {
+  width: 1.95rem;
+  height: 1.95rem;
+  border-radius: .68rem;
+}
+.historyItem,
+.historyItemActive {
+  gap: .2rem;
+  padding: .24rem;
+  border-radius: .82rem;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+.historyItem:hover {
+  border-color: var(--color-border);
+  background: var(--surface-subtle);
+}
+.historyItemActive {
+  border-color: color-mix(in srgb, var(--brand-blue) 48%, var(--color-border));
+  background: color-mix(in srgb, var(--color-blue-pale) 78%, var(--surface-raised));
+}
+.historyOpen {
+  min-height: 2.8rem;
+  gap: .23rem;
+  padding: .52rem .58rem;
+  border-radius: .65rem;
+  transition: color var(--duration-fast) ease, background var(--duration-fast) ease;
+}
+.historyOpen:hover {
+  background: color-mix(in srgb, var(--color-blue-pale) 70%, transparent);
+}
+.historyOpen strong {
+  font-size: .7rem;
+  line-height: 1.35;
+}
+.historyOpen small {
+  font-size: .61rem;
+}
+.historyAction {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+.historyAction:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-border);
+  background: var(--surface-raised);
+  color: var(--color-text);
+}
+.historyAction[aria-label^='Delete']:hover {
+  border-color: color-mix(in srgb, var(--color-error) 32%, var(--color-border));
+  background: var(--color-error-pale);
+  color: var(--color-error);
+}
+.messageTools {
+  align-items: center;
+  gap: .25rem;
+  margin: -.12rem .2rem .12rem;
+  opacity: .82;
+}
+.messageTools button {
+  min-width: 2rem;
+  min-height: 1.9rem;
+  gap: .34rem;
+  padding: .28rem .46rem;
+  border: 1px solid transparent;
+  border-radius: .66rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: .63rem;
+  font-weight: 640;
+  line-height: 1;
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.messageTools button:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-border);
+  background: var(--surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 2px 7px rgba(25, 45, 70, .06);
+}
+.messageTools button.toolSelected,
+.messageTools button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--brand-blue) 40%, var(--color-border));
+  background: color-mix(in srgb, var(--color-blue-pale) 76%, var(--surface-raised));
+  color: var(--color-text-accent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+}
+.actionCard {
+  min-height: 4.25rem;
+  gap: .72rem;
+  padding: .78rem .82rem;
+  border-color: var(--color-border-strong);
+  border-radius: .95rem;
+  background: color-mix(in srgb, var(--surface-raised) 94%, var(--color-blue-pale));
+  box-shadow: 0 3px 10px rgba(25, 45, 70, .045), inset 0 1px 0 rgba(255,255,255,.42);
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, background var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.actionCard:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-blue) 58%, var(--color-border-strong));
+  background: var(--surface-raised);
+  box-shadow: 0 8px 18px rgba(25, 45, 70, .09), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.actionCard > span:nth-child(2) { gap: .2rem; }
+.actionCard strong { font-size: .74rem; letter-spacing: -.01em; }
+.actionCard small { font-size: .66rem; line-height: 1.45; }
+.actionIcon {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-color: color-mix(in srgb, var(--brand-blue) 30%, var(--color-border));
+  border-radius: .76rem;
+  background: linear-gradient(145deg, var(--color-blue-pale), color-mix(in srgb, var(--surface-raised) 65%, var(--color-blue-pale)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+.confirmButton {
+  min-height: 2.18rem;
+  padding: .48rem .78rem;
+  border: 1px solid color-mix(in srgb, var(--brand-orange) 76%, #b94d39);
+  border-radius: .7rem;
+  background: linear-gradient(145deg, var(--brand-orange), color-mix(in srgb, var(--brand-orange) 84%, #bb4936));
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 760;
+  letter-spacing: -.01em;
+  box-shadow: 0 3px 9px rgba(255,107,80,.2), inset 0 1px 0 rgba(255,255,255,.22);
+  transition: transform var(--duration-fast) var(--ease-apple), filter var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.confirmButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.055);
+  box-shadow: 0 5px 13px rgba(255,107,80,.26), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.confirmButton:disabled { opacity: .48; box-shadow: none; }
+.editMessage {
+  border-color: var(--color-border-strong);
+  border-radius: .95rem;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+}
+.editMessage > div { gap: .48rem; margin-top: .38rem; }
+.editMessage button {
+  min-height: 2.05rem;
+  padding: .42rem .76rem;
+  border-radius: .68rem;
+  background: var(--surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: .67rem;
+  font-weight: 680;
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.editMessage button:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-border-strong);
+  background: var(--surface-raised);
+  color: var(--color-text);
+}
+.editMessage button:first-child {
+  border-color: color-mix(in srgb, var(--brand-orange) 76%, #b94d39);
+  background: linear-gradient(145deg, var(--brand-orange), color-mix(in srgb, var(--brand-orange) 84%, #bb4936));
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(255,107,80,.18), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.editMessage button:first-child:hover { filter: brightness(1.05); }
+.selectedAttachment button {
+  border: 1px solid transparent;
+  border-radius: .42rem;
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+.selectedAttachment button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-error) 26%, transparent);
+  background: var(--color-error-pale);
+  color: var(--color-error);
+}
+.launcher {
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 40%, var(--color-border-strong));
+  background: linear-gradient(145deg, var(--surface-raised), color-mix(in srgb, var(--surface-raised) 88%, var(--color-blue-pale)));
+  box-shadow: 0 7px 24px rgba(22,45,76,.16), inset 0 1px 0 rgba(255,255,255,.62);
+  transition: transform var(--duration-fast) var(--ease-apple), border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background var(--duration-fast) ease;
+}
+.launcher:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-blue);
+  box-shadow: 0 11px 30px rgba(22,45,76,.22), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.launcher:active { transform: scale(.96); }
+:global(:root[data-theme='dark']) .iconButton {
+  border-color: var(--color-border-strong);
+  background: color-mix(in srgb, var(--surface-subtle) 88%, #102039);
+  color: var(--color-text-secondary);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+:global(:root[data-theme='dark']) .iconButton:hover:not(:disabled),
+:global(:root[data-theme='dark']) .iconButton[aria-expanded='true'] {
+  border-color: color-mix(in srgb, var(--brand-blue) 55%, var(--color-border-strong));
+  background: color-mix(in srgb, var(--color-blue-pale) 20%, #172b43);
+  color: #cfe1ff;
+}
+:global(:root[data-theme='dark']) .historyItem:hover {
+  border-color: var(--color-border-strong);
+  background: rgba(255,255,255,.035);
+}
+:global(:root[data-theme='dark']) .historyItemActive {
+  border-color: color-mix(in srgb, var(--brand-blue) 43%, var(--color-border-strong));
+  background: rgba(141,181,244,.12);
+}
+:global(:root[data-theme='dark']) .historyOpen:hover {
+  background: rgba(141,181,244,.1);
+}
+:global(:root[data-theme='dark']) .historyAction:hover {
+  border-color: var(--color-border-strong);
+  background: #20344e;
+}
+:global(:root[data-theme='dark']) .historyAction[aria-label^='Delete']:hover {
+  border-color: color-mix(in srgb, var(--color-error) 42%, var(--color-border-strong));
+  background: rgba(220,78,78,.14);
+  color: #ff9b9b;
+}
+:global(:root[data-theme='dark']) .messageTools button:hover {
+  border-color: var(--color-border-strong);
+  background: #1b2c43;
+  color: var(--color-text);
+}
+:global(:root[data-theme='dark']) .messageTools button.toolSelected,
+:global(:root[data-theme='dark']) .messageTools button[aria-pressed='true'] {
+  border-color: rgba(141,181,244,.34);
+  background: rgba(141,181,244,.13);
+  color: #cfe1ff;
+}
+:global(:root[data-theme='dark']) .actionCard {
+  border-color: var(--color-border-strong);
+  background: color-mix(in srgb, var(--surface-raised) 91%, #1d3551);
+  box-shadow: 0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.035);
+}
+:global(:root[data-theme='dark']) .actionCard:hover {
+  border-color: color-mix(in srgb, var(--brand-blue) 48%, var(--color-border-strong));
+  background: #1b2d44;
+  box-shadow: 0 8px 18px rgba(0,0,0,.24);
+}
+:global(:root[data-theme='dark']) .actionIcon {
+  border-color: rgba(141,181,244,.24);
+  background: linear-gradient(145deg, #263f60, #1b304b);
+  color: #cfe1ff;
+}
+:global(:root[data-theme='dark']) .editMessage button:not(:first-child) {
+  border-color: var(--color-border-strong);
+  background: #1a2b41;
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme='dark']) .editMessage button:not(:first-child):hover {
+  background: #243a55;
+  color: var(--color-text);
+}
+@media (max-width: 600px) {
+  .iconButton { width: 2.12rem; height: 2.12rem; }
+  .messageTools { gap: .18rem; }
+  .messageTools button { min-width: 1.86rem; min-height: 1.84rem; padding-inline: .38rem; }
+  .actionCard { padding: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nerdlyy-agent-panel button,
+  .iconButton,
+  .historyItem,
+  .historyOpen,
+  .historyAction,
+  .messageTools button,
+  .actionCard,
+  .confirmButton,
+  .editMessage button,
+  .selectedAttachment button,
+  .launcher { transition: none; }
+  #nerdlyy-agent-panel button:active:not(:disabled),
+  .iconButton:hover,
+  .historyAction:hover,
+  .messageTools button:hover,
+  .actionCard:hover,
+  .confirmButton:hover,
+  .editMessage button:hover,
+  .selectedAttachment button:hover,
+  .launcher:hover { transform: none; }
+}
+
+/* Final Nerdlyy brand alignment: exact brand accents, readable contrast, calm states. */
+#nerdlyy-agent-panel button:focus-visible,
+.launcher:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-blue) 18%, transparent);
+}
+#nerdlyy-agent-panel button:active:not(:disabled) {
+  transform: scale(.975);
+}
+.iconButton {
+  border-color: var(--color-border-strong);
+  background: var(--surface-glass);
+  color: var(--color-text-secondary);
+  box-shadow: none;
+}
+.iconButton:hover:not(:disabled),
+.iconButton[aria-expanded='true'] {
+  border-color: var(--brand-blue);
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--brand-blue) 20%, transparent);
+}
+.historyItemActive {
+  border-color: color-mix(in srgb, var(--brand-blue) 65%, var(--color-border));
+  background: var(--color-blue-pale);
+}
+.historyOpen:hover {
+  background: color-mix(in srgb, var(--color-blue-pale) 72%, var(--surface-raised));
+}
+.historyAction:hover {
+  border-color: var(--brand-blue);
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+}
+.historyAction[aria-label^='Delete']:hover {
+  border-color: var(--color-error);
+  background: var(--color-error-pale);
+  color: var(--color-error);
+}
+.messageTools button:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+  box-shadow: none;
+}
+.messageTools button.toolSelected,
+.messageTools button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--brand-blue) 68%, var(--color-border));
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-blue) 14%, transparent);
+}
+.actionCard {
+  border-color: var(--color-border-strong);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+}
+.actionCard:hover {
+  border-color: var(--brand-blue);
+  background: color-mix(in srgb, var(--color-blue-pale) 38%, var(--surface-raised));
+  box-shadow: var(--shadow-raised);
+}
+.actionIcon {
+  border-color: color-mix(in srgb, var(--brand-blue) 55%, var(--color-border));
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+  box-shadow: none;
+}
+.confirmButton,
+.editMessage button:first-child {
+  border: 1px solid var(--brand-orange);
+  background: var(--brand-orange);
+  color: #192D4F;
+  box-shadow: 0 2px 6px rgba(255,107,80,.18);
+}
+.confirmButton:hover:not(:disabled),
+.editMessage button:first-child:hover {
+  border-color: var(--brand-orange);
+  background: color-mix(in srgb, var(--brand-orange) 92%, #192D4F);
+  color: #192D4F;
+  filter: none;
+  box-shadow: 0 4px 10px rgba(255,107,80,.22);
+}
+.confirmButton:disabled {
+  opacity: .45;
+  filter: none;
+  box-shadow: none;
+}
+.editMessage button:not(:first-child) {
+  border-color: var(--color-border-strong);
+  background: var(--surface-glass);
+  color: var(--color-text-secondary);
+}
+.editMessage button:not(:first-child):hover {
+  border-color: var(--brand-blue);
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+}
+.composer .attachButton {
+  border-color: color-mix(in srgb, var(--brand-blue) 72%, var(--color-border));
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+  box-shadow: none;
+}
+.composer .attachButton:hover:not(:disabled) {
+  border-color: var(--brand-blue);
+  background: color-mix(in srgb, var(--color-blue-pale) 74%, var(--surface-raised));
+  color: var(--color-blue);
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--brand-blue) 19%, transparent);
+}
+.sendButton:global(.astryx-button) {
+  border: 1px solid var(--brand-orange);
+  background: var(--brand-orange) !important;
+  color: #192D4F !important;
+  box-shadow: 0 3px 9px rgba(255,107,80,.2);
+}
+.sendButton:global(.astryx-button):hover:not(:disabled) {
+  border-color: var(--brand-orange);
+  background: color-mix(in srgb, var(--brand-orange) 92%, #192D4F) !important;
+  color: #192D4F !important;
+  filter: none;
+  box-shadow: 0 5px 13px rgba(255,107,80,.24);
+}
+/* Stop is a secondary blue action, never another orange send action. */
+.sendButton:global(.astryx-button)[data-variant='secondary'] {
+  border-color: color-mix(in srgb, var(--brand-blue) 65%, var(--color-border));
+  background: var(--color-blue-pale) !important;
+  color: var(--color-blue) !important;
+  box-shadow: none;
+}
+.sendButton:global(.astryx-button)[data-variant='secondary']:hover:not(:disabled) {
+  border-color: var(--brand-blue);
+  background: color-mix(in srgb, var(--color-blue-pale) 80%, var(--surface-raised)) !important;
+  color: var(--color-blue) !important;
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--brand-blue) 18%, transparent);
+}
+.launcher {
+  border-color: color-mix(in srgb, var(--brand-blue) 55%, var(--color-border-strong));
+  background: var(--surface-raised);
+  box-shadow: 0 6px 20px rgba(25,45,79,.14);
+}
+.launcher:hover {
+  border-color: var(--brand-blue);
+  background: var(--surface-raised);
+  box-shadow: 0 9px 25px rgba(25,45,79,.18);
+}
+:global(:root[data-theme='dark']) .iconButton:hover:not(:disabled),
+:global(:root[data-theme='dark']) .iconButton[aria-expanded='true'],
+:global(:root[data-theme='dark']) .historyAction:hover {
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+}
+:global(:root[data-theme='dark']) .messageTools button:hover,
+:global(:root[data-theme='dark']) .messageTools button.toolSelected,
+:global(:root[data-theme='dark']) .messageTools button[aria-pressed='true'],
+:global(:root[data-theme='dark']) .actionIcon,
+:global(:root[data-theme='dark']) .composer .attachButton,
+:global(:root[data-theme='dark']) .editMessage button:not(:first-child) {
+  background: var(--color-blue-pale);
+  color: var(--color-blue);
+}
+:global(:root[data-theme='dark']) .actionCard:hover {
+  background: color-mix(in srgb, var(--color-blue-pale) 55%, var(--surface-raised));
+}
+:global(:root[data-theme='dark']) .sendButton:global(.astryx-button)[data-variant='secondary'] {
+  border-color: var(--brand-blue);
+  background: var(--color-blue-pale) !important;
+  color: var(--color-blue) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #nerdlyy-agent-panel button,
+  .launcher { transition: none; }
+}
+
+/* Final primary action palette: Nerdlyy's blue is the primary UI color. */
+.sendButton:global(.astryx-button)[data-variant='primary'] {
+  border: 1px solid var(--brand-blue) !important;
+  background: var(--brand-blue) !important;
+  color: #192D4F !important;
+  box-shadow: 0 3px 9px rgba(54, 95, 158, .2), inset 0 1px 0 rgba(255,255,255,.32);
+}
+.sendButton:global(.astryx-button)[data-variant='primary']:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--brand-blue) 86%, var(--color-blue));
+  background: color-mix(in srgb, var(--brand-blue) 88%, var(--color-blue)) !important;
+  color: #132541 !important;
+  box-shadow: 0 5px 13px rgba(54, 95, 158, .25);
+  filter: none;
+}
+.confirmButton,
+.editMessage button:first-child {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+  color: #192D4F;
+  box-shadow: 0 2px 7px rgba(54, 95, 158, .18), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.confirmButton:hover:not(:disabled),
+.editMessage button:first-child:hover {
+  border-color: color-mix(in srgb, var(--brand-blue) 86%, var(--color-blue));
+  background: color-mix(in srgb, var(--brand-blue) 88%, var(--color-blue));
+  color: #132541;
+  filter: none;
+  box-shadow: 0 4px 11px rgba(54, 95, 158, .24);
+}
+.confirmButton:disabled {
+  border-color: var(--color-border-strong);
+  background: var(--color-blue-pale);
+  color: var(--color-text-muted);
+  opacity: .62;
+  box-shadow: none;
+}
+:global(:root[data-theme='dark']) .sendButton:global(.astryx-button)[data-variant='primary'],
+:global(:root[data-theme='dark']) .confirmButton,
+:global(:root[data-theme='dark']) .editMessage button:first-child {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue) !important;
+  color: #132541 !important;
+}
+:global(:root[data-theme='dark']) .sendButton:global(.astryx-button)[data-variant='primary']:hover:not(:disabled),
+:global(:root[data-theme='dark']) .confirmButton:hover:not(:disabled),
+:global(:root[data-theme='dark']) .editMessage button:first-child:hover {
+  border-color: color-mix(in srgb, var(--brand-blue) 82%, #24466f);
+  background: color-mix(in srgb, var(--brand-blue) 86%, #24466f) !important;
+  color: #0e2037 !important;
+}
+
+/* Live response motion: subtle entrance without shifting the chat layout. */
+.assistantMessageLive {
+  transform-origin: top left;
+  animation: agentMessageArrive 220ms var(--ease-apple) both;
+}
+@keyframes agentMessageArrive {
+  from { opacity: 0; transform: translateY(5px) scale(.997); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.markdownStreaming > p,
+.markdownStreaming > h1,
+.markdownStreaming > h2,
+.markdownStreaming > h3,
+.markdownStreaming > h4,
+.markdownStreaming > h5,
+.markdownStreaming > h6,
+.markdownStreaming > ul,
+.markdownStreaming > ol,
+.markdownStreaming > blockquote,
+.markdownStreaming > pre,
+.markdownStreaming > div {
+  animation: agentMarkdownBlockArrive 180ms var(--ease-apple) both;
+}
+.markdownStreaming li {
+  animation: agentMarkdownBlockArrive 160ms var(--ease-apple) both;
+}
+@keyframes agentMarkdownBlockArrive {
+  from { opacity: .72; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistantMessageLive,
+  .markdownStreaming > p,
+  .markdownStreaming > h1,
+  .markdownStreaming > h2,
+  .markdownStreaming > h3,
+  .markdownStreaming > h4,
+  .markdownStreaming > h5,
+  .markdownStreaming > h6,
+  .markdownStreaming > ul,
+  .markdownStreaming > ol,
+  .markdownStreaming > blockquote,
+  .markdownStreaming > pre,
+  .markdownStreaming > div,
+  .markdownStreaming li { animation: none; }
 }

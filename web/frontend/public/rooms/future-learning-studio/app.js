@@ -14,6 +14,11 @@
     return;
   }
 
+  // Embedded mode (parent classroom iframe via ?embed=1): this page owns
+  // camera input and reports it to the parent; quality authority lives in the
+  // parent classroom, so the iframe never auto-downshifts on its own.
+  const EMBEDDED = document.documentElement.classList.contains('embedded-room');
+
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
@@ -35,7 +40,11 @@
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
+  // RC-1: embedded mode turns damping off so the camera state at gesture end
+  // is final — the parent commits the custom POV from the 'end' report and the
+  // string round trip never fights residual damping momentum. The standalone
+  // room page keeps damping for its own pointer feel.
+  controls.enableDamping = !EMBEDDED;
   controls.dampingFactor = 0.075;
   // The parent classroom owns camera input. Keep the target fixed so accidental
   // trackpad/two-finger panning cannot throw the room outside the viewport.
@@ -44,7 +53,10 @@
   controls.minDistance = 5.2;
   controls.maxDistance = 23;
   controls.minPolarAngle = 0.12;
-  controls.maxPolarAngle = Math.PI * 0.495;
+  // Parent presets reach phi=96deg in the primary room ("close" is 90deg).
+  // Capping at 89.1deg made setCameraState + controls.update() snap the
+  // close preset back, so the Future room could never land as authored.
+  controls.maxPolarAngle = Math.PI * 0.54;
   controls.target.set(1.45, 2.55, -5);
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -120,10 +132,16 @@
   // Live Teacher output uses independent high-resolution text strips. Updating one line
   // uploads only that strip instead of repainting/re-uploading the complete lesson canvas.
   const LIVE_BOARD_WIDTH = 1536;
-  const LIVE_BOARD_LINE_HEIGHT = 88;
+  const LIVE_BOARD_LINE_HEIGHT = 104;
   const LIVE_BOARD_MAX_LINES = 8;
-  const LIVE_BOARD_TEXT_WIDTH = 1432;
+  const LIVE_BOARD_TEXT_WIDTH = 1392;
+  const LIVE_BOARD_TEXT_INSET = 72;
+  const LIVE_BOARD_REVEAL_CHARS_PER_SECOND = 28;
+  const LIVE_BOARD_MAX_REVEAL_PER_TICK = 3;
   let LIVE_BOARD_UPLOAD_INTERVAL = 40;
+  const liveBoardGraphemeSegmenter = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : null;
   function createLiveBoardStrip(font, color, text) {
     const canvas = document.createElement('canvas');
     canvas.width = LIVE_BOARD_WIDTH;
@@ -148,18 +166,24 @@
   }
   const liveBoardHeader = createLiveBoardStrip('600 25px Inter, Arial, sans-serif', '#80c6c6', 'TEACHER  /  LIVE EXPLANATION');
   const liveBoardRows = Array.from({ length: LIVE_BOARD_MAX_LINES }, function () {
-    return createLiveBoardStrip('500 32px Inter, Arial, sans-serif', '#f1f5f9', '');
+    return createLiveBoardStrip('600 42px Inter, Arial, sans-serif', '#f1f5f9', '');
   });
   const liveBoardState = {
     pendingText: '',
     lines: [''],
+    mathLines: [false],
+    mathMode: false,
     visible: false,
     lastUpload: 0,
+    lastRevealAt: 0,
+    revealProgress: 0,
+    punctuationPauseMs: 0,
     uploadCount: 0,
     uploadedBytes: 0,
     totalCharacters: 0,
     lastBatchCharacters: 0,
-    fullRedraw: false
+    fullRedraw: false,
+    overflowed: false
   };
 
   const mats = {
@@ -385,7 +409,7 @@
   boardLiveBackground.position.y = boardCenterY;
   boardLiveBackground.renderOrder = 3;
   boardLiveGroup.add(boardLiveBackground);
-  const liveBoardStripGeometry = new THREE.PlaneGeometry(7.42, 0.36);
+  const liveBoardStripGeometry = new THREE.PlaneGeometry(7.58, 0.42);
   const liveBoardHeaderMesh = new THREE.Mesh(
     liveBoardStripGeometry,
     new THREE.MeshBasicMaterial({ map: liveBoardHeader.texture, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })
@@ -399,7 +423,7 @@
       new THREE.MeshBasicMaterial({ map: row.texture, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })
     );
     mesh.name = 'NERDLLY_LIVE_TEACHER_TEXT_LINE_' + (index + 1);
-    mesh.position.set(0, 3.53 - index * 0.38, 0.004);
+    mesh.position.set(0, 3.49 - index * 0.44, 0.004);
     mesh.renderOrder = 4;
     boardLiveGroup.add(mesh);
     return mesh;
@@ -423,18 +447,59 @@
     return activeBoardTheme;
   }
 
+  function formatLiveBoardEquation(value) {
+    return value
+      .trim()
+      .replace(/^\$+|\$+$/gu, '')
+      .replace(/^\\\[|\\\]$/gu, '')
+      .replace(/^\\\(|\\\)$/gu, '')
+      .replace(/\\mathrm\{([^{}]+)\}/gu, '$1')
+      .replace(/\\text\{([^{}]+)\}/gu, '$1')
+      .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/gu, '$1/$2')
+      .replace(/\\sqrt\{([^{}]+)\}/gu, '√($1)')
+      .replace(/\\times/gu, '×')
+      .replace(/\\cdot/gu, '·')
+      .replace(/\\div/gu, '÷')
+      .replace(/\\pm/gu, '±')
+      .replace(/\\leq/gu, '≤')
+      .replace(/\\geq/gu, '≥')
+      .replace(/\\neq/gu, '≠')
+      .replace(/\\pi/gu, 'π')
+      .replace(/[{}]/gu, '');
+  }
+
+  function isLiveBoardEquation(value, index) {
+    const trimmed = value.trim();
+    if (liveBoardState.mathLines[index]) return true;
+    if (!trimmed) return false;
+    const plain = formatLiveBoardEquation(trimmed);
+    return /[=<>≤≥≈]/u.test(plain)
+      && !/[.!?]/u.test(plain)
+      && !/\b(?:the|this|that|when|because|therefore|which|equals)\b/iu.test(plain)
+      && !/[a-z]{5,}\s+[a-z]{5,}/iu.test(plain);
+  }
+
   function drawLiveBoardRow(index) {
     const row = liveBoardRows[index];
     const context = row.context;
     context.clearRect(0, 0, LIVE_BOARD_WIDTH, LIVE_BOARD_LINE_HEIGHT);
-    context.font = '500 32px Inter, Arial, sans-serif';
     context.fillStyle = '#f1f5f9';
-    context.textAlign = 'left';
     context.textBaseline = 'middle';
     context.shadowColor = 'transparent';
     context.shadowBlur = 0;
-    const value = liveBoardState.lines[index] || '';
-    if (value) context.fillText(value, 48, LIVE_BOARD_LINE_HEIGHT / 2, LIVE_BOARD_TEXT_WIDTH);
+    const rawValue = liveBoardState.lines[index] || '';
+    const trimmed = rawValue.trim();
+    const isMarker = trimmed === '$$' || trimmed === '$' || trimmed === '\\[' || trimmed === '\\]';
+    const equation = isLiveBoardEquation(rawValue, index);
+    const value = equation ? formatLiveBoardEquation(rawValue) : rawValue;
+    if (!isMarker && value) {
+      context.font = equation
+        ? '600 48px Georgia, "Times New Roman", serif'
+        : '600 42px Inter, Arial, sans-serif';
+      context.textAlign = equation ? 'center' : 'left';
+      const x = equation ? LIVE_BOARD_WIDTH / 2 : LIVE_BOARD_TEXT_INSET;
+      context.fillText(value, x, LIVE_BOARD_LINE_HEIGHT / 2, LIVE_BOARD_TEXT_WIDTH);
+    }
     row.texture.needsUpdate = true;
     liveBoardState.uploadCount += 1;
     liveBoardState.uploadedBytes += LIVE_BOARD_WIDTH * LIVE_BOARD_LINE_HEIGHT * 4;
@@ -442,6 +507,10 @@
 
   function appendLiveBoardText(chunk) {
     if (typeof chunk !== 'string' || !chunk) return;
+    if (!liveBoardState.pendingText) {
+      liveBoardState.lastRevealAt = 0;
+      liveBoardState.revealProgress = 0;
+    }
     liveBoardState.pendingText += chunk;
     liveBoardState.totalCharacters += chunk.length;
     scheduleRender();
@@ -450,7 +519,15 @@
   function setLiveBoardText(value) {
     liveBoardState.pendingText = '';
     liveBoardState.lines = [''];
+    liveBoardState.mathLines = [false];
+    liveBoardState.mathMode = false;
+    liveBoardState.visible = false;
+    liveBoardState.lastUpload = 0;
+    liveBoardState.lastRevealAt = 0;
+    liveBoardState.revealProgress = 0;
+    liveBoardState.punctuationPauseMs = 0;
     liveBoardState.fullRedraw = true;
+    liveBoardState.overflowed = false;
     liveBoardState.totalCharacters = 0;
     appendLiveBoardText(String(value == null ? '' : value));
   }
@@ -458,8 +535,15 @@
   function clearLiveBoardText() {
     liveBoardState.pendingText = '';
     liveBoardState.lines = [''];
+    liveBoardState.mathLines = [false];
+    liveBoardState.mathMode = false;
     liveBoardState.visible = false;
+    liveBoardState.lastUpload = 0;
+    liveBoardState.lastRevealAt = 0;
+    liveBoardState.revealProgress = 0;
+    liveBoardState.punctuationPauseMs = 0;
     liveBoardState.fullRedraw = true;
+    liveBoardState.overflowed = false;
     boardLiveGroup.visible = false;
     scheduleRender();
   }
@@ -468,20 +552,72 @@
     if (!liveBoardState.pendingText) return false;
     if (liveBoardState.lastUpload && now - liveBoardState.lastUpload < LIVE_BOARD_UPLOAD_INTERVAL) return false;
 
-    const batch = liveBoardState.pendingText;
-    liveBoardState.pendingText = '';
-    liveBoardState.lastBatchCharacters = batch.length;
+    const elapsed = Math.min(120, Math.max(
+      0,
+      liveBoardState.lastRevealAt ? now - liveBoardState.lastRevealAt : LIVE_BOARD_UPLOAD_INTERVAL,
+    ));
+    liveBoardState.lastRevealAt = now;
+    liveBoardState.lastUpload = now;
     liveBoardState.visible = true;
     boardLiveGroup.visible = true;
+
+    if (liveBoardState.punctuationPauseMs > 0) {
+      liveBoardState.punctuationPauseMs = Math.max(0, liveBoardState.punctuationPauseMs - elapsed);
+      if (liveBoardState.punctuationPauseMs > 0) return false;
+    }
+
+    liveBoardState.revealProgress += elapsed * LIVE_BOARD_REVEAL_CHARS_PER_SECOND / 1000;
+    const revealBudget = Math.min(
+      LIVE_BOARD_MAX_REVEAL_PER_TICK,
+      Math.floor(liveBoardState.revealProgress),
+    );
+    if (revealBudget < 1) return false;
+
+    const parts = liveBoardGraphemeSegmenter
+      ? Array.from(liveBoardGraphemeSegmenter.segment(liveBoardState.pendingText), (part) => part.segment)
+      : Array.from(liveBoardState.pendingText);
+    let consumedLength = 0;
+    let consumedGraphemes = 0;
+    let punctuationPause = 0;
+    for (const grapheme of parts) {
+      if (consumedGraphemes >= revealBudget) break;
+      consumedLength += grapheme.length;
+      consumedGraphemes += 1;
+      if (/[.!?]/u.test(grapheme)) {
+        punctuationPause = 170;
+        break;
+      }
+      if (/[,;:]/u.test(grapheme)) {
+        punctuationPause = 80;
+        break;
+      }
+    }
+    if (!consumedLength) return false;
+
+    const batch = liveBoardState.pendingText.slice(0, consumedLength);
+    liveBoardState.pendingText = liveBoardState.pendingText.slice(consumedLength);
+    liveBoardState.revealProgress = Math.max(0, liveBoardState.revealProgress - consumedGraphemes);
+    liveBoardState.punctuationPauseMs = punctuationPause;
+    liveBoardState.lastBatchCharacters = consumedLength;
+
     const changedRows = new Set();
-    let scrolled = false;
-    const measureContext = liveBoardRows[0].context;
 
     function addNewLine() {
       liveBoardState.lines.push('');
+      liveBoardState.mathLines.push(liveBoardState.mathMode);
       if (liveBoardState.lines.length > LIVE_BOARD_MAX_LINES) {
-        liveBoardState.lines.shift();
-        scrolled = true;
+        // RC-2, single wrap owner: the parent classroom paginates with the same
+        // layout engine that decides the row budget and sends these rows
+        // verbatim — this renderer never re-wraps and never scrolls by
+        // discarding the top line. If an overflow ever arrives anyway, cap it
+        // loudly with an ellipsis instead of silently dropping history.
+        liveBoardState.overflowed = true;
+        console.warn('[Nerdlyy Studio] live board received more rows than the parent paginated; capping with an ellipsis.');
+        liveBoardState.lines.length = LIVE_BOARD_MAX_LINES;
+        liveBoardState.mathLines.length = LIVE_BOARD_MAX_LINES;
+        const cappedIndex = LIVE_BOARD_MAX_LINES - 1;
+        liveBoardState.lines[cappedIndex] = (liveBoardState.lines[cappedIndex] || '').replace(/\s*…\s*$/u, '') + ' …';
+        changedRows.add(cappedIndex);
       }
     }
 
@@ -489,44 +625,35 @@
       const character = batch[i];
       if (character === '\r') continue;
       if (character === '\n') {
+        const currentIndex = liveBoardState.lines.length - 1;
+        const marker = (liveBoardState.lines[currentIndex] || '').trim();
+        if (marker === '$$' || marker === '\\[' || marker === '\\]') {
+          liveBoardState.lines[currentIndex] = '';
+          if (marker === '$$') liveBoardState.mathMode = !liveBoardState.mathMode;
+          else liveBoardState.mathMode = marker === '\\[';
+          liveBoardState.mathLines[currentIndex] = liveBoardState.mathMode;
+          changedRows.add(currentIndex);
+          continue;
+        }
         addNewLine();
         continue;
       }
-      const currentIndex = liveBoardState.lines.length - 1;
-      const currentLine = liveBoardState.lines[currentIndex] || '';
-      const candidate = currentLine + character;
-      if (currentLine && measureContext.measureText(candidate).width > LIVE_BOARD_TEXT_WIDTH) {
-        if (/\s/.test(character)) {
-          liveBoardState.lines[currentIndex] = currentLine.trimEnd();
-          changedRows.add(currentIndex);
-          addNewLine();
-          continue;
-        }
-        const lastSpace = currentLine.lastIndexOf(' ');
-        if (lastSpace >= 0) {
-          const carry = currentLine.slice(lastSpace + 1);
-          liveBoardState.lines[currentIndex] = currentLine.slice(0, lastSpace).trimEnd();
-          changedRows.add(currentIndex);
-          addNewLine();
-          const nextIndex = liveBoardState.lines.length - 1;
-          liveBoardState.lines[nextIndex] = carry + character;
-          changedRows.add(nextIndex);
-          continue;
-        }
-        addNewLine();
-      }
+      // Characters append to the current row verbatim: the parent already
+      // wrapped every row to the board width, so no per-character measuring or
+      // word-carry happens here (the old re-wrap drifted from the pager and
+      // overflowed the row budget, which used to delete the top line).
       const lineIndex = liveBoardState.lines.length - 1;
       liveBoardState.lines[lineIndex] = (liveBoardState.lines[lineIndex] || '') + character;
+      liveBoardState.mathLines[lineIndex] = liveBoardState.mathMode;
       changedRows.add(lineIndex);
     }
 
-    if (liveBoardState.fullRedraw || scrolled) {
+    if (liveBoardState.fullRedraw || liveBoardState.overflowed) {
       for (let i = 0; i < LIVE_BOARD_MAX_LINES; i++) drawLiveBoardRow(i);
       liveBoardState.fullRedraw = false;
     } else {
       changedRows.forEach(drawLiveBoardRow);
     }
-    liveBoardState.lastUpload = now;
     return true;
   }
 
@@ -1435,11 +1562,24 @@
       animationFrameId = requestAnimationFrame(animate);
     }
   }
-  controls.addEventListener('change', function () {
-    controlsNeedsUpdate = true;
-    if (!renderingFrame) scheduleRender();
-  });
-  document.addEventListener('visibilitychange', function () {
+  // RC-1: embedded camera reporting. This page owns orbit/zoom input; the
+  // parent classroom records the camera and commits the custom POV when a
+  // gesture ends, driving the hidden Teacher follower to match. Programmatic
+  // moves prescribed by the parent (setCameraState) dispatch OrbitControls
+  // 'change' as well — the parent drops those echoes via its push guard.
+  function reportCameraToParent(gestureEnd) {
+    if (!EMBEDDED) return;
+    try {
+      window.parent.postMessage({
+        source: 'nerdlly-future-room',
+        type: gestureEnd ? 'camera-gesture-end' : 'camera',
+        position: camera.position.toArray(),
+        target: controls.target.toArray(),
+        fieldOfView: camera.fov
+      }, window.location.origin);
+    } catch (_) { /* Parent frame may be unloading; the camera stays local. */ }
+  }
+  const onVisibilityChange = function () {
     if (document.hidden) {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       animationFrameId = 0;
@@ -1449,7 +1589,16 @@
     } else {
       scheduleRender();
     }
+  };
+  controls.addEventListener('change', function () {
+    controlsNeedsUpdate = true;
+    if (!renderingFrame) scheduleRender();
+    reportCameraToParent(false);
   });
+  controls.addEventListener('end', function () {
+    reportCameraToParent(true);
+  });
+  document.addEventListener('visibilitychange', onVisibilityChange);
   const vectorFromPreset = function (preset) {
     const t = THREE.MathUtils.degToRad(preset.theta);
     const p = THREE.MathUtils.degToRad(preset.phi);
@@ -1461,6 +1610,9 @@
   };
 
   function setZoomSlider() {
+    // The zoom slider DOM control is display:none in embedded mode; skip the
+    // dead per-camera-update DOM write (audit F-CAM-4).
+    if (EMBEDDED) return;
     const distance = camera.position.distanceTo(controls.target);
     const value = THREE.MathUtils.clamp((20 - distance) / (20 - 5.1) * 100, 0, 100);
     document.getElementById('zoom').value = String(Math.round(value));
@@ -1781,7 +1933,7 @@
     setLiveBoardText: setLiveBoardText,
     clearLiveBoardText: clearLiveBoardText,
     setEmbeddedMode: function () { return document.documentElement.classList.contains('embedded-room'); },
-    getBoardTextMetrics: function () { return { visible: liveBoardState.visible, pendingCharacters: liveBoardState.pendingText.length, totalCharacters: liveBoardState.totalCharacters, lastBatchCharacters: liveBoardState.lastBatchCharacters, textureUploads: liveBoardState.uploadCount, uploadedBytes: liveBoardState.uploadedBytes, lineCount: liveBoardState.lines.length, textureWidth: LIVE_BOARD_WIDTH, textureHeight: LIVE_BOARD_LINE_HEIGHT, uploadIntervalMs: LIVE_BOARD_UPLOAD_INTERVAL, rowTextures: liveBoardRows.length }; },
+    getBoardTextMetrics: function () { return { visible: liveBoardState.visible, pendingCharacters: liveBoardState.pendingText.length, totalCharacters: liveBoardState.totalCharacters, lastBatchCharacters: liveBoardState.lastBatchCharacters, textureUploads: liveBoardState.uploadCount, uploadedBytes: liveBoardState.uploadedBytes, lineCount: liveBoardState.lines.length, mathLineCount: liveBoardState.mathLines.filter(Boolean).length, revealCharsPerSecond: LIVE_BOARD_REVEAL_CHARS_PER_SECOND, maxRevealPerTick: LIVE_BOARD_MAX_REVEAL_PER_TICK, textureWidth: LIVE_BOARD_WIDTH, textureHeight: LIVE_BOARD_LINE_HEIGHT, uploadIntervalMs: LIVE_BOARD_UPLOAD_INTERVAL, rowTextures: liveBoardRows.length, wrapOwner: 'parent', overflowed: liveBoardState.overflowed }; },
     getSceneState: function () {
       const objectNames = room.children.map(function (object) { return object.name || ''; });
       const forbiddenObjects = objectNames.filter(function (name) {
@@ -1880,7 +2032,11 @@
       window.__NERDLLY_ROOM_TEST__.fps = streaming ? Number(currentFps.toFixed(1)) : null;
       window.__NERDLLY_ROOM_TEST__.frameMs = streaming ? Number(frameMs.toFixed(2)) : null;
 
-      if (qualityPreference === 'auto' && streaming) {
+      // P1, single quality authority: in embedded mode the parent classroom
+      // owns the tier (it pushes the resolved tier over the bridge). An
+      // iframe-side auto-downshift would re-light the room mid-lesson behind
+      // the parent's back — the two sovereign controllers used to oscillate.
+      if (qualityPreference === 'auto' && streaming && !EMBEDDED) {
         const currentIndex = GRAPHICS_PROFILE_ORDER.indexOf(activeQualityTier);
         const slow = currentFps < activeGraphicsProfile.targetFps * 0.72 || frameMs > 46;
         autoSlowWindows = slow ? autoSlowWindows + 1 : 0;
@@ -1917,4 +2073,40 @@
   setZoomSlider();
   scheduleRender();
   loadNode.style.display = 'none';
+
+  // Lifecycle hygiene (audit F-GL-2): when the parent classroom removes this
+  // iframe on a room switch, or the tab navigates away, release GPU and
+  // listener resources instead of relying on context teardown alone. Long
+  // sessions used to accumulate undisposed geometries/materials/textures.
+  let disposed = false;
+  window.addEventListener('pagehide', function () {
+    if (disposed) return;
+    disposed = true;
+    try {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      if (animationTimerId) window.clearTimeout(animationTimerId);
+      animationFrameId = 0;
+      animationTimerId = 0;
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      scene.traverse(function (object) {
+        if (!object.isMesh) return;
+        if (object.geometry) object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach(function (material) {
+          if (!material) return;
+          Object.keys(material).forEach(function (key) {
+            const value = material[key];
+            if (value && value.isTexture) value.dispose();
+          });
+          if (typeof material.dispose === 'function') material.dispose();
+        });
+      });
+      liveBoardHeader.texture.dispose();
+      liveBoardRows.forEach(function (strip) { strip.texture.dispose(); });
+      renderer.dispose();
+    } catch (_) { /* Best-effort teardown; the document is going away anyway. */ }
+  });
 })();

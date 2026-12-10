@@ -56,12 +56,11 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.webmanifest',
   icons: {
-    // Serve the same official mark through the conventional root favicon URLs.
-    icon: [
-      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48 64x64' },
-      { url: '/favicon.png', type: 'image/png', sizes: '512x512' },
-    ],
-    shortcut: '/favicon.ico',
+    // Use one high-resolution, square Nerdlyy mark as the canonical favicon.
+    // The legacy /favicon.ico file remains available for older clients, but
+    // browsers and crawlers receive one unambiguous primary icon declaration.
+    icon: [{ url: '/favicon.png', type: 'image/png', sizes: '512x512' }],
+    shortcut: '/favicon.png',
     apple: '/nerdlyy/branding/nerdlyy-app-icon-512.png',
   },
 };

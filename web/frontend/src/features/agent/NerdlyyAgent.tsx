@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUp, Bookmark, Check, ChevronRight, Compass, Copy, FileText, History, LoaderCircle, LogOut, MessageCircle, Minimize2, Moon, Paperclip, Pencil, Plus, RotateCcw, Search, Sun, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react';
+import Link from 'next/link';
+import { AlertCircle, ArrowUp, Bookmark, Check, ChevronRight, Compass, Copy, FileText, History, LoaderCircle, LogOut, Minimize2, Moon, Paperclip, Pencil, Plus, RotateCcw, Search, Sun, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react';
 import { Card } from '@astryxdesign/core/Card';
 import { ChatSendButton } from '@astryxdesign/core/Chat';
-import { Logo } from '../../components/ui/Logo';
 import { AgentMarkdown } from './AgentMarkdown';
 import { getAgentDisabledReason } from './agentAvailability';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
@@ -27,7 +27,7 @@ type Message = { id: string; role: 'user' | 'assistant'; content: string; stream
 type AgentConversation = { id: string; title: string; sessionId: string; messages: Message[]; updatedAt: number };
 type AgentResponse = AgentStreamResponse<AgentAction>;
 
-function AgentStreamingText({ content, streaming }: { content: string; streaming: boolean }) {
+export function AgentStreamingText({ content, streaming }: { content: string; streaming: boolean }) {
   const [reducedMotion] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false));
   const [visibleLength, setVisibleLength] = useState(() => streaming && !reducedMotion ? 0 : content.length);
   const visibleLengthRef = useRef(visibleLength);
@@ -60,7 +60,7 @@ function AgentStreamingText({ content, streaming }: { content: string; streaming
       const pending = contentRef.current.length - visibleLengthRef.current;
 
       if (pending > 0 && elapsed > 0) {
-        const charactersPerSecond = pending > 48 ? 220 : 92;
+        const charactersPerSecond = pending > 180 ? 155 : pending > 48 ? 96 : 54;
         fractionalCharacters += (elapsed * charactersPerSecond) / 1_000;
         const count = Math.min(pending, Math.floor(fractionalCharacters));
         if (count > 0) {
@@ -87,9 +87,28 @@ function AgentStreamingText({ content, streaming }: { content: string; streaming
 
   return (
     <div className={styles.streamingText}>
-      <AgentMarkdown className={styles.markdown} content={!streaming || reducedMotion ? content : content.slice(0, visibleLength)} />
-      {streaming && !reducedMotion && <span className={styles.streamingCaret} aria-hidden="true" />}
+      <AgentMarkdown
+        className={streaming && !reducedMotion ? styles.markdown + ' ' + styles.markdownStreaming : styles.markdown}
+        content={!streaming || reducedMotion ? content : content.slice(0, visibleLength)}
+        caretClassName={streaming && !reducedMotion && visibleLength < content.length ? styles.streamingCaret : undefined}
+      />
     </div>
+  );
+}
+
+function AgentMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg className={styles.agentMark} width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M24 5.5v5.2" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="24" cy="5.5" r="3" fill="#FF6B50" />
+      <rect x="7.5" y="12" width="33" height="27" rx="9" fill="currentColor" opacity=".12" />
+      <rect x="8.5" y="11.5" width="31" height="27" rx="8.5" stroke="currentColor" strokeWidth="2.6" />
+      <path d="M5 21v8M43 21v8" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+      <rect x="14" y="18" width="20" height="10" rx="5" fill="#8DB5F4" />
+      <circle cx="19" cy="23" r="1.5" fill="#17304E" />
+      <circle cx="29" cy="23" r="1.5" fill="#17304E" />
+      <path d="M19 33h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -190,6 +209,7 @@ export function NerdlyyAgent() {
   const isOpen = open && openPath === pathname;
   const [draft, setDraft] = useState('');
   const [attachments, setAttachments] = useState<AgentAttachmentFile[]>([]);
+  const [attachmentError, setAttachmentError] = useState('');
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
   const [sessionId, setSessionId] = useState('');
@@ -340,9 +360,16 @@ export function NerdlyyAgent() {
     return () => window.clearInterval(timer);
   }, [quotaFeedback]);
 
+  useEffect(() => {
+    if (!attachmentError) return;
+    const timer = window.setTimeout(() => setAttachmentError(''), 3_200);
+    return () => window.clearTimeout(timer);
+  }, [attachmentError]);
+
   function addAttachments(incoming: File[]) {
     const next = [...attachments];
     let issue = '';
+    setAttachmentError('');
     for (const file of incoming) {
       const extension = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase() : '';
       if (!AGENT_ATTACHMENT_EXTENSIONS.includes(extension as (typeof AGENT_ATTACHMENT_EXTENSIONS)[number])) {
@@ -369,7 +396,7 @@ export function NerdlyyAgent() {
       next.push({ name: file.name, size: file.size, type: file.type, file });
     }
     setAttachments(next);
-    setNotice(issue);
+    if (issue) setAttachmentError(issue);
   }
 
   function removeAttachment(index: number) {
@@ -460,7 +487,9 @@ export function NerdlyyAgent() {
       const actions = Array.isArray(body.actions) ? body.actions : [];
       setAttachments([]);
       if (attachmentInputRef.current) attachmentInputRef.current.value = '';
-      commitMessages([...nextMessages, { id: streamedMessageId, role: 'assistant', content: reply, actions }], body.sessionId || sessionId);
+      // Keep the reveal active after the network stream closes. AgentStreamingText
+      // owns the visual completion and removes its caret after the final character.
+      commitMessages([...nextMessages, { id: streamedMessageId, role: 'assistant', content: reply, actions, streaming: true }], body.sessionId || sessionId);
       if (activeConversationIdRef.current !== activeConversationId) return;
       // Safe, read-only tools run automatically. Only account-changing actions
       // such as creating a learning path stay behind an explicit confirmation.
@@ -632,7 +661,7 @@ export function NerdlyyAgent() {
   if (disabledReason) {
     return (
       <div className={styles.disabledLauncher} role="status" aria-label={`Nerdlyy Agent disabled: ${disabledReason}`} title={disabledReason}>
-        <span className={styles.disabledIcon}><MessageCircle size={21} aria-hidden="true" /></span>
+        <span className={styles.disabledIcon}><AgentMark size={25} /></span>
         <span className={styles.disabledCopy}><strong>Nerdlyy Agent · Disabled</strong><small>{disabledReason}</small></span>
       </div>
     );
@@ -641,7 +670,7 @@ export function NerdlyyAgent() {
   return (
     <>
       <button className={styles.launcher} type="button" onClick={() => { if (isOpen) setOpen(false); else { setOpenPath(pathname); setOpen(true); } }} aria-label={isOpen ? 'Close Nerdlyy Agent' : 'Open Nerdlyy Agent'} title={isOpen ? 'Close chat' : 'Ask Nerdlyy'} aria-expanded={isOpen} aria-controls="nerdlyy-agent-panel">
-        {isOpen ? <X size={19} /> : <span className={styles.launcherIcon}><MessageCircle size={22} aria-hidden="true" /></span>}
+        {isOpen ? <X size={19} /> : <span className={styles.launcherIcon}><AgentMark size={30} /></span>}
         {!isOpen && <span className={styles.launcherCopy}><strong>Ask Nerdlyy</strong></span>}
         {!isOpen && <span className={styles.launcherStatus} aria-hidden="true" />}
       </button>
@@ -649,7 +678,7 @@ export function NerdlyyAgent() {
       {isOpen && (
         <Card className={styles.panel} variant="transparent" padding={0} id="nerdlyy-agent-panel" role="dialog" aria-modal="false" aria-label="Nerdlyy Agent">
           <header className={styles.header}>
-            <Logo className={styles.agentLogo} />
+            <span className={styles.avatar}><Link href="/" aria-label="Nerdlyy home"><AgentMark size={34} /></Link></span>
             <div className={styles.headerCopy}><strong>Nerdlyy Agent</strong></div>
             <button type="button" className={styles.iconButton} onClick={() => { setHistoryOpen((value) => !value); setSavedAnswersOpen(false); }} title="Conversation history" aria-label="Conversation history" aria-expanded={historyOpen} disabled={!storageReady}><History size={18} /></button>
             <button type="button" className={styles.iconButton} onClick={() => { setSavedAnswersOpen((value) => !value); setHistoryOpen(false); }} title="Saved answers" aria-label={`Saved answers${savedAnswers.length ? ' (' + savedAnswers.length + ')' : ''}`} aria-expanded={savedAnswersOpen} disabled={!storageReady}><Bookmark size={18} /></button>
@@ -694,7 +723,7 @@ export function NerdlyyAgent() {
               </div>
             )}
             {messages.map((message, messageIndex) => (
-              <article id={'nerdlyy-agent-message-' + message.id} key={message.id} className={message.role === 'user' ? styles.userMessage : styles.assistantMessage}>
+              <article id={'nerdlyy-agent-message-' + message.id} key={message.id} className={message.role === 'user' ? styles.userMessage : message.streaming ? styles.assistantMessage + ' ' + styles.assistantMessageLive : styles.assistantMessage}>
                 {editingMessageId === message.id ? <div className={styles.editMessage}><textarea value={editingDraft} onChange={(event) => setEditingDraft(event.target.value)} aria-label="Edit message"/><div><button type="button" onClick={() => saveEditedMessage(messageIndex)}>Save & resend</button><button type="button" onClick={() => setEditingMessageId('')}>Cancel</button></div></div> : <div className={styles.bubble}>{message.role === 'assistant' ? <AgentStreamingText content={message.content} streaming={message.streaming === true} /> : <>{message.attachments?.length ? <div className={styles.messageAttachments}>{message.attachments.map((file, index) => <span className={styles.messageAttachment} key={message.id + '-file-' + index}><FileText size={13}/><span>{file.name}</span><small>{formatAttachmentSize(file.size)}</small></span>)}</div> : null}{message.content}</>}</div>}
                 {message.role === 'assistant' && <div className={styles.messageTools} role="group" aria-label="Answer actions">
                   <button type="button" onClick={() => void copyMessage(message)} aria-label="Copy answer" title="Copy answer"><Copy size={14}/>{copiedMessageId === message.id ? 'Copied' : ''}</button>
@@ -735,6 +764,7 @@ export function NerdlyyAgent() {
 
           {notice && <p className={styles.notice} role="alert">{notice}{quotaFeedback ? <span className={styles.quotaCountdown}>{quotaSecondsRemaining > 0 ? 'Try again in ' + formatQuotaCountdown(quotaSecondsRemaining) + '. ' : 'You can retry now. '}{quotaFeedback.used} / {quotaFeedback.limit} daily requests used · {quotaFeedback.minuteUsed} / {quotaFeedback.minuteLimit} per minute.</span> : null}</p>}
           <form className={styles.composer} onSubmit={(event) => void send(event)}>
+            {attachmentError && <div className={styles.attachmentError} role="alert"><AlertCircle size={14} aria-hidden="true"/><span>{attachmentError}</span></div>}
             {attachments.length > 0 && <div className={styles.selectedAttachments} aria-label="Files to attach">
               {attachments.map((file, index) => <span className={styles.selectedAttachment} key={file.name + '-' + file.size + '-' + index}>
                 <FileText size={14}/><span>{file.name}</span><small>{formatAttachmentSize(file.size)}</small>
@@ -742,14 +772,13 @@ export function NerdlyyAgent() {
               </span>)}
             </div>}
             <div className={styles.composerControls}>
-              <button className={styles.attachButton} type="button" onClick={() => attachmentInputRef.current?.click()} aria-label="Attach files" title="Attach files" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0}>
-                <Paperclip size={17}/>
+              <button className={styles.attachButton} type="button" onClick={() => attachmentInputRef.current?.click()} aria-label="Add files" title="Add files" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0}>
+                <Paperclip size={16} aria-hidden="true"/><span>Add files</span>
               </button>
               <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy anything…" aria-label="Message Nerdlyy Agent" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0} />
               <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || (!draft.trim() && attachments.length === 0) || ready !== true || quotaSecondsRemaining > 0)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
             </div>
             <input ref={attachmentInputRef} className={styles.hiddenFileInput} type="file" multiple accept={AGENT_ATTACHMENT_ACCEPT} onChange={(event) => { addAttachments(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} aria-label="Choose files to attach" />
-            <p className={styles.attachmentHint}>Up to 3 files · 2 MB combined per message · PDF, text and code. Each send uses your existing Agent request quota.</p>
           </form>
         </Card>
       )}

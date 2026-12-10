@@ -19,10 +19,48 @@ export default function PrivacyPolicyPage() {
           Nerdlyy, create an account, sign in with a third-party provider, learn with AI,
           use coding tools, or participate in community features.
         </p>
-        <p className={styles.updated}>Last updated: 3 December 2026</p>
+        <p className={styles.updated}>Last updated: 10 December 2026</p>
       </header>
 
       <div className={styles.content}>
+        <section aria-labelledby="google-data-summary">
+          <h2 id="google-data-summary">Google data at a glance</h2>
+          <p>
+            Google sign-in is optional. When you choose it, Nerdlyy requests only the OpenID
+            Connect <code>openid</code>, <code>email</code> and <code>profile</code> scopes.
+            Supabase Auth receives the Google account identifier and, where available, your
+            email address, email-verification status, name and profile-picture URL. It uses
+            those details to create or authenticate your Nerdlyy account, link the sign-in to
+            the correct account and display your account name or avatar.
+          </p>
+          <p>
+            Nerdlyy does not use this sign-in permission to read Gmail, Drive, Calendar,
+            Contacts, Photos or YouTube. Google sign-in profile data is not automatically
+            added to AI prompts, is not sold or used for advertising, and is not used to train
+            generalized AI/ML models. Supabase Auth stores the identity with your Nerdlyy
+            account; the retention and deletion process is described below.
+          </p>
+          <p>
+            Separately, when an AI feature routes your request to Google Gemini, the question,
+            content and relevant lesson context you submit are sent to Gemini to produce the
+            educational response. During an optional live voice session, audio is also sent
+            to Gemini after you start the session and grant microphone permission. This is
+            learner-submitted feature content, not Google sign-in profile data.
+          </p>
+          <p>
+            Nerdlyy does not provide image-generation, nudification or intimate-image editing
+            features, and does not use Google APIs to create, alter or distribute AI-generated
+            non-consensual intimate imagery (NCII). Our <Link href="/terms">Terms of Service</Link>
+            prohibit that misuse.
+          </p>
+          <p>
+            For access, correction or deletion requests, contact
+            <a href="mailto:0xf4h33m@gmail.com?subject=Nerdlyy%20Google%20data%20request"> 0xf4h33m@gmail.com</a>.
+            The full disclosures about data collection, use, storage, sharing, safeguards and
+            retention are set out in the sections below.
+          </p>
+        </section>
+
         <section>
           <h2>1. Who we are and how to contact us</h2>
           <p>
@@ -220,7 +258,9 @@ export default function PrivacyPolicyPage() {
             advertising profiles or generalized AI/ML model training. Nerdlyy's use and transfer
             of information received from Google through sign-in is limited to the purposes
             described here and follows the Google API Services User Data Policy, including its
-            Limited Use requirements.
+            Limited Use requirements. Read the
+            <a href="https://developers.google.com/terms">Google APIs Terms of Service</a> and
+            the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>.
           </p>
           <h3>How Google sign-in data is protected</h3>
           <p>
@@ -258,28 +298,85 @@ export default function PrivacyPolicyPage() {
 
         <section>
           <h2>6. AI, classroom and voice processing</h2>
+          <h3>Google Gemini educational AI requests</h3>
           <p>
-            When you submit a question or request to an AI feature, the text, code or other content
-            you submit and the relevant lesson context are sent from Nerdlyy to the AI provider
-            configured for that feature. Depending on the feature and deployment configuration,
-            providers may include Groq, Google Gemini or OpenAI. The provider processes the
-            submitted material to generate the response and may process associated technical
-            request information. We do not send your Google sign-in profile to an AI provider just
-            because you signed in with Google.
+            Nerdlyy's classroom and other educational AI features may route a question to the
+            Google Gemini API through Google's Generative Language service. When Gemini is
+            selected, the request can include the text you submit, code or other content you
+            attach, and the conversation or lesson context needed to answer. Gemini processes
+            that material to generate the educational response, which is returned to the
+            Nerdlyy feature you are using. If a configured fallback provider is used because
+            Gemini is unavailable, that provider receives the request content needed to produce
+            the response instead.
           </p>
           <p>
+            This is separate from Google Sign-In. Your Google account identifier, email address,
+            name and profile-picture URL received during sign-in are not automatically inserted
+            into Gemini prompts. Gemini receives the question and other learning content you
+            actively submit, together with the relevant lesson context.
+          </p>
+          <h3>How Google handles Gemini API prompts and responses</h3>
+          <p>
+            Google's Gemini API Additional Terms distinguish between Paid Services and Unpaid
+            Services. For Paid Services, Google says prompts and responses are not used to improve
+            Google products, but may be logged for a limited period to detect and prevent policy
+            violations, maintain service safety and security, or meet legal or regulatory
+            requirements. For Unpaid Services, Google says submitted content and generated
+            responses may be used to provide, improve and develop Google products and machine
+            learning technologies, and human reviewers may read, annotate and process API inputs
+            and outputs for quality and product improvement. The terms that apply depend on the
+            billing status and configuration of the Google Cloud project used for the request.
+            Do not submit sensitive, confidential or personal information to an Unpaid Gemini API
+            service. See Google's
+            <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms</a>
+            for the current conditions.
+          </p>
+          <p>
+            Google may also retain or log Gemini API prompts and responses for the limited
+            purposes described in the terms that apply to the service. Google's API logging
+            documentation describes separate controls for supported logs; the exact settings
+            depend on the Google Cloud project configuration. Nerdlyy's own retention of saved
+            lesson questions, responses and related messages is described in the Data Retention
+            section below. See
+            <a href="https://ai.google.dev/gemini-api/docs/logs-policy">Gemini API data logging documentation</a>.
+          </p>
+          <h3>Live voice</h3>
+          <p>
             Live voice is optional and starts only after you choose to start the feature and grant
-            microphone permission. During an active live voice session, audio is streamed to Google
-            Gemini for speech understanding and response generation. Text transcriptions and
-            related lesson messages may be saved with the lesson session so that the feature can
-            display or continue the conversation. You can stop the voice session and revoke
-            microphone permission through your browser.
+            microphone permission. During an active live voice session, audio and the conversation
+            content needed for the session are sent to Google Gemini Live for speech understanding
+            and response generation. Text transcriptions and related lesson messages may be saved
+            with the lesson session so that the feature can display or continue the conversation.
+            You can stop the live voice session and revoke microphone permission through your
+            browser. Gemini Live is a Google generative AI service and the applicable Gemini API
+            terms and data-handling conditions described above also apply.
+          </p>
+          <h3>Image generation and non-consensual intimate imagery</h3>
+          <p>
+            Nerdlyy provides educational text, voice, coding and interactive-learning features.
+            It does not provide image-generation, nudification or intimate-image editing tools,
+            and does not use Google APIs or Gemini to create, alter or distribute non-consensual
+            intimate imagery (NCII), including AI-generated intimate deepfakes. Requests to
+            create, alter, upload or share intimate imagery of a person without that person's
+            consent are prohibited by our <Link href="/terms">Terms of Service</Link>. Google's
+            <a href="https://policies.google.com/terms/generative-ai/use-policy">Generative AI Prohibited Use Policy</a>
+            also prohibits using its generative AI services to facilitate NCII.
+          </p>
+          <h3>Other AI providers and response handling</h3>
+          <p>
+            Depending on the feature and deployment configuration, other AI providers may include
+            Groq or OpenAI. The provider selected for a request processes the submitted material
+            to generate the requested response and may process associated technical request
+            information under its own applicable terms and privacy notices. When a feature saves
+            a lesson, the question, response, related lesson messages and (where applicable) text
+            transcription may be stored with that lesson session so it can be displayed or
+            continued later.
           </p>
           <p>
             Do not submit passwords, authentication codes, payment information, confidential
-            documents or other sensitive information that is not needed for learning. AI responses
-            can be inaccurate. Review generated explanations and code before relying on or running
-            them.
+            documents or other sensitive information that is not needed for learning. AI
+            responses can be inaccurate. Review generated explanations and code before relying
+            on or running them.
           </p>
         </section>
 
@@ -304,7 +401,8 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Google:</strong> Google provides the sign-in service when you choose Google
-              and provides Gemini processing for live voice when that feature is active.
+              and may process educational AI requests or live voice content through Gemini when
+              those features are configured to use Gemini and you actively submit a request.
             </li>
             <li>
               <strong>AI model providers:</strong> the configured provider receives the prompt,

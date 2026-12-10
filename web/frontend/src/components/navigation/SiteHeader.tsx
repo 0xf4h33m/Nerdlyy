@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, ChevronDown, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Presentation, Settings, ShieldCheck, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -483,6 +483,13 @@ export function SiteHeader() {
                     Settings
                   </Link>
                   {isAdmin ? (
+                    <Link href="/presentation" className={cx(styles.menuItem, styles.menuPresentation)} onClick={() => setAccountOpen(false)}>
+                      <Presentation aria-hidden="true" />
+                      Presentation
+                      <span className={styles.menuBadge}>Deck</span>
+                    </Link>
+                  ) : null}
+                  {isAdmin ? (
                     <Link href="/admin" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
                       <ShieldCheck aria-hidden="true" />
                       Admin dashboard
@@ -587,6 +594,12 @@ export function SiteHeader() {
                 <Settings aria-hidden="true" />
                 Settings
               </Link>
+              {isAdmin ? (
+                <Link href="/presentation" className={cx(styles.mobileSignIn, styles.mobilePresentation)} onClick={() => setOpen(false)}>
+                  <Presentation aria-hidden="true" />
+                  Presentation
+                </Link>
+              ) : null}
               {isAdmin ? (
                 <Link href="/admin" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
                   <ShieldCheck aria-hidden="true" />

@@ -19,6 +19,18 @@ describe('HomePage', () => {
     ).toHaveAttribute('href', '/about#teacher');
   });
 
+  it('explains Google data use, AI safety, and links the public policies', () => {
+    render(<HomePage />);
+
+    expect(screen.getByRole('heading', { name: /clear about sign-in and ai/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /google sign-in/i })).toBeInTheDocument();
+    expect(screen.getByText(/do not use google apis to create, alter or distribute ai-generated non-consensual intimate imagery/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /read the privacy policy/i })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('link', { name: /read the terms of service/i })).toHaveAttribute('href', '/terms');
+  });
+
+
+
   it('does not invent audience statistics', () => {
     render(<HomePage />);
 

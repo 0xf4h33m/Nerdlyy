@@ -727,6 +727,12 @@ export function AuthPanel({
                 );
               })}
               </div>
+              <p className={styles.oauthPrivacyNote}>
+                Google sign-in requests only basic account identity (<code>openid</code>, <code>email</code>
+                {' '}and <code>profile</code>). It does not give Nerdlyy access to Gmail or Drive.
+                Educational AI requests are processed separately using the content you submit.
+                <Link href="/privacy"> Read the Privacy Policy</Link>.
+              </p>
             </>
           )}
 

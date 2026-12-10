@@ -52,7 +52,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   // The learning dashboard is a normal site page and must retain the shared
   // navigation. Only the dedicated classroom experience owns a standalone shell.
   const standaloneClassroom = pathname === '/classroom';
-  const immersiveRoom = pathname === '/room' || standaloneClassroom;
+  const immersivePresentation = pathname === '/presentation';
+  const immersiveRoom = pathname === '/room' || standaloneClassroom || immersivePresentation;
   const authTransition = pathname === '/auth/complete';
   const authenticationPage = pathname === '/signin'
     || pathname === '/signup'
@@ -85,7 +86,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       {!bare && <SiteFooter />}
       {!authTransition && !immersiveRoom && !authenticationPage && <NerdlyyAgent />}
       {!bare && !authenticationPage && <FeedbackWidget />}
-      <CookieConsent />
+      {!immersivePresentation && <CookieConsent />}
     </div>
   );
 }

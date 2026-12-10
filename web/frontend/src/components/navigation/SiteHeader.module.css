@@ -833,3 +833,43 @@
   .subjectOption { width: 2.75rem; min-height: 2.75rem; }
   .topbar { gap: .5rem; }
 }
+
+/* Private presentation deck — administrator-only account action. */
+.menuItem.menuPresentation {
+  margin: 0.12rem 0;
+  background: var(--color-coral-pale);
+  color: var(--color-coral-deep);
+  font-weight: 600;
+}
+
+.menuItem.menuPresentation svg {
+  color: var(--color-coral);
+}
+
+.menuItem.menuPresentation:hover {
+  background: var(--color-coral-pale);
+  color: var(--color-coral-deep);
+}
+
+.menuBadge {
+  margin-left: auto;
+  padding: 0.12rem 0.38rem;
+  border-radius: 999px;
+  background: var(--color-coral);
+  color: #fff;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mobileSignIn.mobilePresentation {
+  border-color: color-mix(in srgb, var(--color-coral) 42%, var(--color-border-strong));
+  background: var(--color-coral-pale);
+  color: var(--color-coral-deep);
+  font-weight: 600;
+}
+
+.mobileSignIn.mobilePresentation svg {
+  color: var(--color-coral);
+}

@@ -281,13 +281,22 @@ export function TeachingBoardCanvas({ text, busy, visuals, pageIndex, onPageCoun
           // A calm handwriting-like pace. Brief pauses after punctuation let each idea land
           // without making streamed answers feel sluggish.
           revealProgress += (delta / 1000) * current.performanceProfile.boardRevealGraphemesPerSecond;
-          while (revealProgress >= 1 && visibleGraphemes < graphemes.length) {
+          // Keep each published texture update visually incremental. Even if a
+          // frame is delayed or the AI response arrives all at once, never dump a
+          // large burst of queued glyphs onto the board in one repaint.
+          let advancedThisFrame = 0;
+          while (
+            revealProgress >= 1
+            && visibleGraphemes < graphemes.length
+            && advancedThisFrame < 2
+          ) {
             const glyph = graphemes[visibleGraphemes] ?? '';
             visibleGraphemes += 1;
             visibleUtf16Length += glyph.length;
             revealProgress -= 1;
-            if (/[.!?]/u.test(glyph)) punctuationPause += 35;
-            else if (/[,;:]/u.test(glyph)) punctuationPause += 15;
+            advancedThisFrame += 1;
+            if (/[.!?]/u.test(glyph)) punctuationPause += 150;
+            else if (/[,;:]/u.test(glyph)) punctuationPause += 70;
             if (punctuationPause > 0) break;
           }
         }
@@ -586,6 +595,7 @@ function paginateBoardText(
   maxWidth: number,
   maxHeight: number,
   onMathReady: () => void = () => undefined,
+  fontScale = 1,
 ): BoardPage[] {
   if (!source.trim()) return [{ start: 0, end: 0, prefix: '', suffix: '' }];
 
@@ -604,7 +614,7 @@ function paginateBoardText(
     // Probe with the REAL drawing geometry (left 100, top 64): the old probe
     // used 120/72, letting pagination place a line 24px below the actual
     // content bottom, where drawLessonText clipped it off the board.
-    return drawLessonText(context, candidate, 100, 64, maxWidth, maxHeight, 1, true, onMathReady).fits;
+    return drawLessonText(context, candidate, 100, 64, maxWidth, maxHeight, fontScale, true, onMathReady).fits;
   };
   const flush = (): void => {
     if (current) pages.push(current);
@@ -630,7 +640,7 @@ function paginateBoardText(
     // Source offsets are retained so the writing animation still reveals the original text.
     const lineText = source.slice(start, end);
     const tokens = [...lineText.matchAll(/\S+\s*/gu)];
-    const maxChars = Math.max(30, Math.floor(maxWidth / 17));
+    const maxChars = Math.max(30, Math.floor(maxWidth / (17 * fontScale)));
     let chunkStart = start;
     let chunkEnd = start;
     let chunkLength = 0;
@@ -713,6 +723,11 @@ function paginateBoardText(
         continue;
       }
       flush();
+      if (fits(fullBlock)) {
+        current = fullBlock;
+        lineIndex = hasClosing ? closingIndex + 1 : lines.length;
+        continue;
+      }
 
       // Display math travels as a complete block. If it is tall, each page receives
       // its own opening/closing markers so the renderer never stays in math mode.
@@ -757,6 +772,11 @@ function paginateBoardText(
         continue;
       }
       flush();
+      if (fits(fullBlock)) {
+        current = fullBlock;
+        lineIndex = closingIndex < lines.length ? closingIndex + 1 : lines.length;
+        continue;
+      }
 
       // A long code fence becomes several complete code pages. Each page gets its own
       // fence wrapper, so syntax and indentation remain intact across a page turn.
@@ -909,6 +929,9 @@ export function paginateTeachingBoardContent(
   source: string,
   hasVisuals = false,
   maxLines = Number.POSITIVE_INFINITY,
+  maxWidth = hasVisuals ? 780 : WIDTH - 200,
+  fontScale = 1,
+  lineHeight = 44,
 ): string[] {
   if (!source.trim()) return [''];
   const measureCanvas = document.createElement('canvas');
@@ -918,15 +941,121 @@ export function paginateTeachingBoardContent(
   const safeLineCount = Number.isFinite(maxLines)
     ? Math.max(1, Math.floor(maxLines))
     : Number.POSITIVE_INFINITY;
-  const lineHeight = 44;
-  const maxHeight = Math.min(HEIGHT - 128, safeLineCount * lineHeight);
+  const safeLineHeight = Math.max(1, Number.isFinite(lineHeight) ? lineHeight : 44);
+  const maxHeight = Math.min(HEIGHT - 128, safeLineCount * safeLineHeight);
   const pages = paginateBoardText(
     measureContext,
     source,
-    hasVisuals ? 780 : WIDTH - 200,
+    maxWidth,
     maxHeight,
+    undefined,
+    fontScale,
   );
   return pages.map((page) => page.prefix + source.slice(page.start, page.end) + page.suffix);
+}
+
+/**
+ * Single wrap owner for the alternate (Future Learning Studio) board. The
+ * parent classroom paginates a lesson into pages and then computes the exact
+ * display rows for one page with the SAME layout pieces the pagination probe
+ * uses (wrapSegments + drawLessonText's line semantics). The alternate room
+ * renders these rows verbatim: it never re-wraps and never discards, so the
+ * pager count and the drawn rows always agree (root cause RC-2).
+ */
+export function layoutTeachingBoardPageLines(
+  pageText: string,
+  maxWidth = WIDTH - 200,
+  fontScale = 1,
+  maxLines = Number.POSITIVE_INFINITY,
+): string[] {
+  const measureCanvas = document.createElement('canvas');
+  const measureContext = measureCanvas.getContext('2d');
+  // No 2D context: fall back to the source's own newlines rather than guessing.
+  if (!measureContext) return pageText.split(/\r?\n/u);
+
+  const rows: string[] = [];
+  let overflowed = false;
+  const pushRow = (value: string): void => {
+    if (rows.length >= maxLines) {
+      overflowed = true;
+      return;
+    }
+    rows.push(value);
+  };
+
+  let mathMode = false;
+  let codeMode = false;
+  const lines = pageText.split(/\r?\n/u);
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i]!;
+    const trimmed = rawLine.trim();
+
+    // Fenced code: the parent board toggles on the fence and draws the block
+    // verbatim in mono; each block line becomes exactly one alternate row.
+    const fence = trimmed.match(/^```(\w*)\s*$/u);
+    if (fence) {
+      codeMode = !codeMode;
+      continue;
+    }
+    if (codeMode) {
+      if (trimmed) pushRow(rawLine);
+      continue;
+    }
+
+    // Math block markers are consumed by the alternate board itself (they flip
+    // its serif/centred equation renderer), so they travel with the page.
+    if (trimmed === '$$' || trimmed === '\\[' || trimmed === '\\]') {
+      mathMode = !mathMode;
+      pushRow(trimmed);
+      continue;
+    }
+    // The parent board renders blank lines as vertical space only; they never
+    // become a visible row on the alternate board either.
+    if (!trimmed) continue;
+
+    // Mono-style content keeps its authored line breaks: ASCII/box diagrams and
+    // markdown tables are laid out row-per-line by the parent board too.
+    if (isAsciiDiagramLine(trimmed) || trimmed.startsWith('|') || isMarkdownTableSeparator(trimmed)) {
+      pushRow(rawLine);
+      continue;
+    }
+
+    const heading = trimmed.match(/^(#{1,6})\s+(.+)$/u);
+    const bullet = trimmed.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.*)$/u);
+    const displayMath = trimmed.match(/^\$\$([\s\S]+)\$\$$/u)
+      ?? trimmed.match(/^\\\[([\s\S]+)\\\]$/u);
+    const source = displayMath?.[1] ?? heading?.[2] ?? bullet?.[1] ?? trimmed;
+    const isMathLine = mathMode || Boolean(displayMath);
+    if (isMathLine) {
+      // Math is one centred row in the parent layout (wrapSegments never splits
+      // a math segment); keep the LaTeX source for the alternate equation path.
+      pushRow(source);
+      continue;
+    }
+
+    const fontSize = (heading ? Math.max(28, 52 - (heading[1]!.length - 1) * 7) : 34) * fontScale;
+    const indent = bullet ? 40 * fontScale : 0;
+    const segmentRows = wrapSegments(
+      measureContext,
+      parseInlineMarkdown(source),
+      maxWidth - indent,
+      `${heading ? '650' : '400'} ${fontSize}px 'Inter Variable', Inter, system-ui, sans-serif`,
+    );
+    const wrapped = segmentRows.map((row) => row.map((seg) => seg.text).join(''));
+    if (bullet) {
+      const marker = rawLine.slice(0, rawLine.length - bullet[1]!.length).trimEnd();
+      pushRow((marker + ' ' + wrapped[0]!.trim()).trim());
+      for (let r = 1; r < wrapped.length; r += 1) pushRow(wrapped[r]!.trim());
+    } else {
+      for (const row of wrapped) pushRow(row.trim());
+    }
+  }
+
+  if (overflowed) {
+    console.warn('[TeachingBoard] alternate page exceeded the row budget; hard-capped with an ellipsis.');
+    if (rows.length === maxLines) rows[maxLines - 1] = rows[maxLines - 1]!.replace(/\s*…\s*$/u, '') + ' …';
+  }
+  return rows;
 }
 
 function drawBoard(
@@ -1186,7 +1315,25 @@ function drawLessonText(
     }
     for (const row of wrappedRows) {
       if (!ensureSpace(fontSize + 4 * fontScale)) return { x: lastX, y: bottom - 28, fits: false };
-      let x = left + indent;
+      let rowWidth = 0;
+      if (isMathLine) {
+        for (const seg of row) {
+          if (seg.math) {
+            const raster = getMathRaster(seg.text, Boolean(seg.display), fontSize, '#D9E8FF', onMathReady);
+            rowWidth += raster
+              ? Math.min(maxWidth - indent, raster.width)
+              : context.measureText(latexToPlainText(seg.text)).width;
+          } else {
+            context.font = seg.code
+              ? '500 ' + (fontSize * 0.9) + 'px ui-monospace, SFMono-Regular, Consolas, monospace'
+              : (seg.bold ? '700' : weight) + ' ' + (seg.italic ? 'italic ' : '') + fontSize + 'px ' + family;
+            rowWidth += context.measureText(seg.text).width;
+          }
+        }
+      }
+      let x = left + indent + (isMathLine
+        ? Math.max(0, (maxWidth - indent - rowWidth) / 2)
+        : 0);
       for (const seg of row) {
         if (seg.math) {
           const mathColor = '#D9E8FF';

@@ -29,6 +29,19 @@
   pointer-events: none;
 }
 
+/* RC-1: in the Future Learning Studio the visible iframe is the camera input
+   owner. Pointer, wheel and touch events must reach the procedural room, and
+   the hidden model-viewer above it (the Teacher follower) must stop swallowing
+   them — the old split sent every gesture to an invisible renderer and proxied
+   camera state back into the iframe, which desynced the two cameras. */
+.room[data-future-mode='true'] .alternateRoomFrame {
+  pointer-events: auto;
+}
+
+.room[data-future-mode='true'] .scene {
+  pointer-events: none;
+}
+
 /* —— Top chrome —— */
 .identity {
   position: absolute;

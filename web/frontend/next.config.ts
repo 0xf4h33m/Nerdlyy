@@ -60,6 +60,7 @@ const privateNoIndexSources = [
   '/forgot-password',
   '/ide/:path*',
   '/leaderboard/:path*',
+  '/presentation',
   '/profile/:path*',
   '/paths',
   '/paths/:path*',

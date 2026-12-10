@@ -1,4 +1,4 @@
-export const TERMS_VERSION = '2026-12-01';
+export const TERMS_VERSION = '2026-12-10';
 export const GOOGLE_TERMS_COOKIE = 'nerdlyy-terms-acceptance';
 export const COOKIE_CONSENT_STORAGE_KEY = 'nerdlyy-cookie-consent-v1';
 
