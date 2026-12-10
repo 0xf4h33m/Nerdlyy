@@ -9,19 +9,45 @@ import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
 import { welcomeStorageKey } from '../../lib/welcome';
 import { Button } from '../ui/Button';
-import { NerdlyyGlyph } from '../ui/NerdlyyGlyph';
 import { SoundToggle } from '../layout/SoundToggle';
 import { ThemeToggle } from '../layout/ThemeToggle';
 import styles from './WelcomeScreen.module.css';
 
 type Phase = 'checking' | 'open' | 'leaving' | 'closed';
 
-const EXIT_MS = 420;
+const EXIT_MS = 560;
 const REDUCED_EXIT_MS = 20;
+const INTRO_SCENE_MS = 1600;
+
+const INTRO_SCENES = [
+  {
+    kicker: '01 / ASK',
+    title: 'Start with a question.',
+    body: "Bring the part you don't understand. That is a good place to begin.",
+    visualLabel: 'A QUESTION TO EXPLORE',
+    visualTitle: 'Why does a moving ball slow down?',
+    visualNote: 'Start with what you want to understand.',
+  },
+  {
+    kicker: '02 / SEE',
+    title: 'See the idea clearly.',
+    body: 'Teacher turns difficult topics into clear explanations inside the interactive classroom.',
+    visualLabel: 'THE IDEA ON THE BOARD',
+    visualTitle: 'F = m × a',
+    visualNote: 'Force connects mass and acceleration.',
+  },
+  {
+    kicker: '03 / TRY',
+    title: 'Understand it by doing.',
+    body: 'Explore physics, mathematics and computer science, then practise at your own pace.',
+    visualLabel: 'MAKE IT YOURS',
+    visualTitle: 'Learn a little. Try it. Build on it.',
+    visualNote: 'Physics  /  Mathematics  /  Computer science',
+  },
+] as const;
 
 // useLayoutEffect runs before paint, which keeps the welcome overlay from
-// appearing one frame after the homepage on client-side navigation. The
-// isomorphic fallback avoids React's server-render warning.
+// appearing one frame after the homepage on client-side navigation.
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function hasSeenWelcome(): boolean {
@@ -36,6 +62,8 @@ export function WelcomeScreen() {
   const pathname = usePathname();
   const onHome = pathname === '/';
   const [phase, setPhase] = useState<Phase>('checking');
+  const [introStep, setIntroStep] = useState(0);
+  const [introComplete, setIntroComplete] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   const dismissedRef = useRef(false);
@@ -76,11 +104,11 @@ export function WelcomeScreen() {
       return;
     }
 
+    setIntroStep(0);
+    setIntroComplete(false);
     document.documentElement.setAttribute('data-welcome', 'pending');
-    // Show the overlay in this commit, before the route underneath paints.
-    // Deferring this to requestAnimationFrame caused a one-frame homepage
-    // flash whenever the user navigated back to '/' from another route.
     setPhase('open');
+
     const frame = window.requestAnimationFrame(() => {
       dialogRef.current?.focus({ preventScroll: true });
     });
@@ -93,6 +121,27 @@ export function WelcomeScreen() {
     },
     [],
   );
+
+  // Three deliberate scenes take 4.8 seconds in total. Reduced-motion users
+  // are taken straight to the entry action instead of being made to wait.
+  useEffect(() => {
+    if (phase !== 'open' || introComplete) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const timer = window.setTimeout(() => setIntroComplete(true), 0);
+      return () => window.clearTimeout(timer);
+    }
+
+    const timer = window.setTimeout(() => {
+      if (introStep < INTRO_SCENES.length - 1) {
+        setIntroStep((current) => current + 1);
+      } else {
+        setIntroComplete(true);
+      }
+    }, INTRO_SCENE_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [phase, introStep, introComplete]);
 
   useEffect(() => {
     if (phase !== 'open') return;
@@ -131,9 +180,11 @@ export function WelcomeScreen() {
 
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [dismiss, phase]);
+  }, [dismiss, phase, introComplete]);
 
   if (phase === 'closed' || !onHome) return null;
+
+  const scene = INTRO_SCENES[introStep];
 
   return (
     <div
@@ -173,67 +224,61 @@ export function WelcomeScreen() {
         </div>
       </header>
 
-      <div className={styles.stage}>
+      <main className={styles.stage}>
         <div className={styles.content}>
-          <div className={styles.copy}>
-            <div className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} />
-              Your learning space
+          <section className={styles.copy} aria-live="polite" aria-atomic="true">
+            <div className={styles.sceneCopy} key={`copy-${introStep}`}>
+              <p className={styles.kicker}>{scene.kicker}</p>
+              <h1 id="welcome-title" className={styles.title}>{scene.title}</h1>
+              <p id="welcome-lede" className={styles.lede}>{scene.body}</p>
             </div>
-            <h1 id="welcome-title" className={styles.title}>
-              Learn by asking.
-              <span className={styles.titleAccent}> Understand by doing.</span>
-            </h1>
-            <p id="welcome-lede" className={styles.lede}>
-              Explore physics, maths and computer science with Teacher. Ask questions, see ideas come to life in the 3D classroom, and practise what you learn.
-            </p>
-            <div className={styles.actions}>
-              <Button
-                size="lg"
-                icon={<ArrowRight aria-hidden="true" />}
-                onClick={dismiss}
-                className={styles.enter}
-              >
-                Enter Nerdlyy
-              </Button>
-              <span className={styles.readyNote}><span /> Your learning space is ready</span>
-            </div>
-            <div className={styles.highlights} aria-label="Explore the learning experience">
-              <span><NerdlyyGlyph name="physics" /> Physics</span>
-              <span><NerdlyyGlyph name="maths" /> Mathematics</span>
-              <span><NerdlyyGlyph name="computer" /> Computer science</span>
-            </div>
-          </div>
 
-          <div className={styles.preview} aria-hidden="true">
-            <div className={styles.previewCard}>
-              <div className={styles.previewTop}>
-                <div className={styles.teacherIdentity}>
-                  <img src="/nerdlyy/branding/nerdlyy-symbol.png" alt="" width="40" height="40" />
-                  <span><strong>Teacher</strong><small>Interactive classroom</small></span>
-                </div>
-                <span className={styles.statusPill}><i /> Ready</span>
-              </div>
-              <div className={styles.previewBoard}>
-                <div className={styles.boardGrid} />
-                <span className={styles.boardLabel}>A question in physics</span>
-                <div className={styles.equation}>F <i>=</i> m <b>a</b></div>
-                <div className={styles.boardCaption}>How does force change motion?</div>
-                <div className={styles.boardGraphic}>
-                  <span /><span /><span /><span /><span /><span /><span />
-                </div>
-              </div>
-              <div className={styles.previewBottom}>
-                <span>Explore the idea</span>
-                <div className={styles.progressDots}><i /><i /><i /></div>
+            <div className={styles.sequenceFooter}>
+              <span>{introComplete ? 'Ready when you are' : `Introduction 0${introStep + 1} / 03`}</span>
+              <div className={styles.progress} aria-hidden="true">
+                {INTRO_SCENES.map((item, index) => (
+                  <span
+                    key={item.kicker}
+                    className={cx(styles.progressSegment, index <= introStep && styles.progressSegmentActive)}
+                  />
+                ))}
               </div>
             </div>
-            <div className={cx(styles.subjectTag, styles.physicsTag)}><NerdlyyGlyph name="physics" /> Physics</div>
-            <div className={cx(styles.subjectTag, styles.mathsTag)}><NerdlyyGlyph name="maths" /> Maths</div>
-            <div className={cx(styles.subjectTag, styles.codeTag)}><NerdlyyGlyph name="computer" /> Code</div>
-          </div>
+
+            {introComplete && (
+              <div className={styles.actions}>
+                <Button
+                  size="lg"
+                  icon={<ArrowRight aria-hidden="true" />}
+                  onClick={dismiss}
+                  className={styles.enter}
+                >
+                  Enter Nerdlyy
+                </Button>
+              </div>
+            )}
+          </section>
+
+          <section className={styles.visual} aria-hidden="true">
+            <div className={styles.sceneVisual} key={`visual-${introStep}`}>
+              <p className={styles.visualLabel}>{scene.visualLabel}</p>
+              {introStep === 1 ? (
+                <p className={cx(styles.visualTitle, styles.equation)}>{scene.visualTitle}</p>
+              ) : introStep === 2 ? (
+                <div className={styles.subjectList}>
+                  <span>Physics</span>
+                  <span>Mathematics</span>
+                  <span>Computer science</span>
+                </div>
+              ) : (
+                <p className={styles.visualTitle}>{scene.visualTitle}</p>
+              )}
+              <p className={styles.visualNote}>{scene.visualNote}</p>
+              <div className={styles.visualRule} />
+            </div>
+          </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

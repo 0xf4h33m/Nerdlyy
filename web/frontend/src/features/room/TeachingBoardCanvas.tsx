@@ -904,6 +904,7 @@ function paginateBoardText(
  * include code/math fence wrappers where needed, so every page remains valid
  * when drawn independently by the alternate room.
  */
+// eslint-disable-next-line react-refresh/only-export-components -- shared pure pagination helper
 export function paginateTeachingBoardContent(
   source: string,
   hasVisuals = false,

@@ -810,13 +810,18 @@ function MessageRow({
           <button onClick={onReply} title="Reply"><MessageCircle size={13} /> Reply</button>
           <details className={styles.emojiMenu}><summary aria-label="Add reaction" title="Add reaction"><Smile size={14} /></summary><div>{EMOJIS.map((emoji) => <button key={emoji} onClick={() => onReact(message,emoji)}>{emoji}</button>)}</div></details>
           <div className={styles.reactionGroup}>{groups.map((item) => <button key={item.emoji} className={item.mine ? styles.reactionMine : ''} onClick={() => onReact(message,item.emoji)}>{item.emoji} {item.count}</button>)}</div>
-          <details className={styles.moreMenu}><summary aria-label="More message actions"><MoreHorizontal size={15} /></summary><div>
-            {own && <button onClick={onEdit}>Edit message</button>}
-            {own && <button onClick={() => onDelete(message)}>Delete message</button>}
-            {!own && <button onClick={() => onReport(message)}>Report message</button>}
-            {!own && <button onClick={() => onBlock(message.user_id)}>Block learner</button>}
-            {canModerate && <button onClick={() => onPin(message)}>{pinned ? 'Unpin message' : 'Pin message'}</button>}
-          </div></details>
+          <details className={styles.moreMenu} onClick={(event) => {
+            if ((event.target as HTMLElement).closest('button')) event.currentTarget.open = false;
+          }}>
+            <summary aria-label="More message actions" aria-haspopup="menu" title="More actions"><MoreHorizontal size={16} /></summary>
+            <div role="menu" aria-label="Message actions">
+              {own && <button type="button" role="menuitem" onClick={onEdit}>Edit message</button>}
+              {own && <button type="button" role="menuitem" onClick={() => onDelete(message)}>Delete message</button>}
+              {!own && <button type="button" role="menuitem" onClick={() => onReport(message)}>Report message</button>}
+              {!own && <button type="button" role="menuitem" onClick={() => onBlock(message.user_id)}>Block learner</button>}
+              {canModerate && <button type="button" role="menuitem" onClick={() => onPin(message)}>{pinned ? 'Unpin message' : 'Pin message'}</button>}
+            </div>
+          </details>
         </div>}
       </div>
     </div>

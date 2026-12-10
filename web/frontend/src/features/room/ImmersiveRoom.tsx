@@ -41,6 +41,7 @@ import { TeachingBoardCanvas, paginateTeachingBoardContent } from './TeachingBoa
 import { ClassroomSettingsPage } from './settings/ClassroomSettingsPage';
 import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
+import { createTeacherAnimationCommander, type TeacherAnimationCommander } from './teacherAnimationCommander';
 import {
   clearClassroomActiveQualityTier,
   getClassroomBoardRevealPreference,
@@ -317,6 +318,8 @@ export function ImmersiveRoom() {
   const lessonElement = useRef<HTMLElement>(null);
   const lessonDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
   const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
+  const teacherAnimationCommanderRef = useRef<TeacherAnimationCommander | null>(null);
+  const teacherVoiceAnimationEventRef = useRef(0);
   const pendingStreamTextRef = useRef('');
   const streamFlushTimerRef = useRef<number | null>(null);
   const pendingTeacherTranscriptRef = useRef('');
@@ -505,6 +508,7 @@ export function ImmersiveRoom() {
   const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
     teacherViewerRef.current = viewer;
     syncFutureRoomCameraFromViewer();
+    teacherAnimationCommanderRef.current?.dispose();
     teacherAnimationControllerRef.current?.dispose();
     const controller = createTeacherAnimationController(
       viewer,
@@ -512,12 +516,13 @@ export function ImmersiveRoom() {
       performanceProfileRef.current,
     );
     teacherAnimationControllerRef.current = controller;
+    const commander = createTeacherAnimationCommander(controller);
+    teacherAnimationCommanderRef.current = commander;
     setCameraHintVisible(true);
     setClassroomReady(true);
     scheduleBoardPagerMeasure();
-    // Greet the learner once, then the one-shot finished event returns the body to
-    // its idle loop while the independent face idle loop continues.
-    controller.playGreeting();
+    // The commander owns the first greeting and every later lesson/voice cue.
+    commander.greet('classroom-ready');
   }, [syncFutureRoomCameraFromViewer, scheduleBoardPagerMeasure]);
 
   const handleViewerUnavailable = useCallback(() => {
@@ -613,6 +618,8 @@ export function ImmersiveRoom() {
       window.clearTimeout(teacherTranscriptFlushTimerRef.current);
       teacherTranscriptFlushTimerRef.current = null;
     }
+    teacherAnimationCommanderRef.current?.dispose();
+    teacherAnimationCommanderRef.current = null;
     teacherAnimationControllerRef.current?.dispose();
     teacherAnimationControllerRef.current = null;
   }, []);
@@ -856,13 +863,13 @@ export function ImmersiveRoom() {
     }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeaking(false);
-    if (!busyRef.current) teacherAnimationControllerRef.current?.playIdle();
+    if (!busyRef.current) teacherAnimationCommanderRef.current?.idle(`speech-stop-${speechTokenRef.current}`);
   };
 
   const speak = (text: string) => {
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       // Keep Teacher animated even where browser speech synthesis is unavailable.
-      teacherAnimationControllerRef.current?.playExplaining();
+      teacherAnimationCommanderRef.current?.explain(`speech-unavailable-${speechTokenRef.current}`);
       return;
     }
     const token = speechTokenRef.current + 1;
@@ -876,7 +883,7 @@ export function ImmersiveRoom() {
       if (speechTokenRef.current !== token) return;
       if (chunkIndex >= chunks.length) {
         setSpeaking(false);
-        teacherAnimationControllerRef.current?.playIdle();
+        teacherAnimationCommanderRef.current?.speechEnded(String(token));
         return;
       }
       const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex++]!);
@@ -888,7 +895,7 @@ export function ImmersiveRoom() {
         // rather than when the utterance is merely queued.
         if (!speakingMotionStarted) {
           speakingMotionStarted = true;
-          teacherAnimationControllerRef.current?.playSpeaking();
+          teacherAnimationCommanderRef.current?.speechStarted(String(token));
         }
         setSpeaking(true);
       };
@@ -896,13 +903,13 @@ export function ImmersiveRoom() {
       utterance.onerror = () => {
         if (speechTokenRef.current !== token) return;
         setSpeaking(false);
-        teacherAnimationControllerRef.current?.playIdle();
+        teacherAnimationCommanderRef.current?.speechEnded(String(token));
       };
       try {
         window.speechSynthesis.speak(utterance);
       } catch {
         setSpeaking(false);
-        teacherAnimationControllerRef.current?.playIdle();
+        teacherAnimationCommanderRef.current?.speechEnded(String(token));
       }
     };
     // Chrome can swallow an utterance queued in the same tick as cancel();
@@ -1057,6 +1064,7 @@ export function ImmersiveRoom() {
     lessonAbortRef.current = abort;
     const token = lessonTokenRef.current + 1;
     lessonTokenRef.current = token;
+    const animationTurnId = `lesson-${token}`;
 
     busyRef.current = true;
     setBusy(true);
@@ -1077,7 +1085,7 @@ export function ImmersiveRoom() {
     setRecommendationsLoading(false);
     resetBoardPagination();
     if (!liveTurn) stopSpeaking();
-    teacherAnimationControllerRef.current?.playThinking();
+    teacherAnimationCommanderRef.current?.beginLesson(animationTurnId);
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
     }
@@ -1136,7 +1144,10 @@ export function ImmersiveRoom() {
                 ...classroomConversationRef.current.slice(-8),
                 { role: 'assistant' as const, content: guestBody.reply.slice(0, 4_000) },
               ].slice(-9);
-              teacherAnimationControllerRef.current?.playExplaining();
+              teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, {
+                prompt,
+                answer: guestBody.reply,
+              });
               return;
             }
             // Quota or provider failure: keep the question in the composer so
@@ -1146,7 +1157,7 @@ export function ImmersiveRoom() {
               ? ` Guest AI usage is limited — try again in ${Math.ceil(guestBody.retryAfterSeconds / 60)} minute(s), or sign in for the higher learner allowance.`
               : guestBody.error ? ' ' + guestBody.error : '';
             setError('Teacher could not answer as a guest right now.' + quotaNotice);
-            teacherAnimationControllerRef.current?.playIdle();
+            teacherAnimationCommanderRef.current?.failLesson(animationTurnId);
             return;
           }
           // Raw server error text used to reach the learner verbatim.
@@ -1210,7 +1221,7 @@ export function ImmersiveRoom() {
           if (delta && isCurrent()) {
             if (!boardWritingStarted) {
               boardWritingStarted = true;
-              teacherAnimationControllerRef.current?.playWriteBoard();
+              teacherAnimationCommanderRef.current?.contentStarted(animationTurnId);
             }
             queueStreamDelta(delta);
           }
@@ -1281,9 +1292,12 @@ export function ImmersiveRoom() {
           if (modeRef.current === 'text-to-voice' || (modeRef.current === 'voice' && !liveVoiceRef.current)) {
             speak(degradedCurriculumAnswer);
           } else if (liveVoiceRef.current) {
-            teacherAnimationControllerRef.current?.playListening();
+            teacherAnimationCommanderRef.current?.voiceState('listening', `${animationTurnId}:curriculum-listening`);
           } else {
-            teacherAnimationControllerRef.current?.playExplaining();
+            teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, {
+              prompt,
+              answer: degradedCurriculumAnswer,
+            });
           }
           return;
         }
@@ -1306,7 +1320,7 @@ export function ImmersiveRoom() {
         setRecommendationsLoading(false);
         updateQuestion(prompt);
         setError(retryMessage);
-        teacherAnimationControllerRef.current?.playIdle();
+        teacherAnimationCommanderRef.current?.failLesson(animationTurnId);
         return;
       }
       if (!finalText.trim()) {
@@ -1351,19 +1365,25 @@ export function ImmersiveRoom() {
       // without replacing the already-revealed prefix and restarting the animation.
       setStreamText((current) => current + (finalText.startsWith(current) ? finalText.slice(current.length) : finalText));
       if (Array.isArray(finalVisuals) && finalVisuals.length > 0 && modeRef.current === 'text') {
-        teacherAnimationControllerRef.current?.playPointing();
+        teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, {
+          prompt,
+          answer: finalText,
+          hasVisuals: true,
+        });
       } else if (finalText && modeRef.current === 'text-to-voice') {
+        teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, { prompt, answer: finalText });
         speak(finalText);
       } else if (finalText && modeRef.current === 'voice' && !liveVoiceRef.current) {
         // Graceful browser-TTS fallback when a learner types in Voice mode without
         // starting the live microphone session.
+        teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, { prompt, answer: finalText });
         speak(finalText);
       } else if (finalText && modeRef.current === 'text') {
-        teacherAnimationControllerRef.current?.playExplaining();
+        teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, { prompt, answer: finalText });
       } else if (liveVoiceRef.current) {
-        teacherAnimationControllerRef.current?.playListening();
+        teacherAnimationCommanderRef.current?.voiceState('listening', `${animationTurnId}:answer-complete-listening`);
       } else {
-        teacherAnimationControllerRef.current?.playIdle();
+        teacherAnimationCommanderRef.current?.idle(`${animationTurnId}:answer-complete-idle`);
       }
     } catch (reason) {
       if (abort.signal.aborted || !isCurrent()) return;
@@ -1394,9 +1414,13 @@ export function ImmersiveRoom() {
           if (modeRef.current === 'text-to-voice' || (modeRef.current === 'voice' && !liveVoiceRef.current)) {
             speak(curriculumAnswer);
           } else if (liveVoiceRef.current) {
-            teacherAnimationControllerRef.current?.playListening();
+            teacherAnimationCommanderRef.current?.voiceState('listening', `${animationTurnId}:recovered-listening`);
           } else {
-            teacherAnimationControllerRef.current?.playWriteBoard();
+            teacherAnimationCommanderRef.current?.contentStarted(animationTurnId);
+            teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, {
+              prompt,
+              answer: curriculumAnswer,
+            });
           }
           return;
         }
@@ -1421,12 +1445,16 @@ export function ImmersiveRoom() {
         setRecommendations([]);
         setRecommendationsLoading(false);
 
+        teacherAnimationCommanderRef.current?.contentStarted(animationTurnId);
         if (modeRef.current === 'text-to-voice' || (modeRef.current === 'voice' && !liveVoiceRef.current)) {
           speak(fallback.answer);
         } else if (liveVoiceRef.current) {
-          teacherAnimationControllerRef.current?.playListening();
+          teacherAnimationCommanderRef.current?.voiceState('listening', `${animationTurnId}:fallback-listening`);
         } else {
-          teacherAnimationControllerRef.current?.playWriteBoard();
+          teacherAnimationCommanderRef.current?.completeLesson(animationTurnId, {
+            prompt,
+            answer: fallback.answer,
+          });
         }
         return;
       }
@@ -1452,7 +1480,7 @@ export function ImmersiveRoom() {
           : 'I’m having a little trouble preparing your lesson right now. Please try again in a moment.');
       resetBoardPagination();
       setStreamText('');
-      teacherAnimationControllerRef.current?.playIdle();
+      teacherAnimationCommanderRef.current?.failLesson(animationTurnId);
     } finally {
       if (lessonTokenRef.current === token) {
         busyRef.current = false;
@@ -1472,10 +1500,8 @@ export function ImmersiveRoom() {
         setLiveVoiceState(state);
         if (state === 'failed' || state === 'closed') liveVoiceRef.current = null;
         setSpeaking(state === 'thinking' || state === 'speaking');
-        if (state === 'connecting' || state === 'thinking') teacherAnimationControllerRef.current?.playThinking();
-        else if (state === 'speaking') teacherAnimationControllerRef.current?.playSpeaking();
-        else if (state === 'listening' || state === 'interrupted') teacherAnimationControllerRef.current?.playListening();
-        else if (state === 'closed' || state === 'failed') teacherAnimationControllerRef.current?.playIdle();
+        const animationEventId = `live-voice-${++teacherVoiceAnimationEventRef.current}`;
+        teacherAnimationCommanderRef.current?.voiceState(state, animationEventId);
       },
       onUserTurn: (text) => { void askTeacher(text, { liveVoice: true }); },
       onTeacherTranscript: queueTeacherTranscript,
@@ -1490,7 +1516,7 @@ export function ImmersiveRoom() {
       setLiveVoiceState('failed');
       setSpeaking(false);
       setVoiceNotice(reason instanceof Error ? reason.message : 'Live voice could not start. Check microphone permission and try again.');
-      teacherAnimationControllerRef.current?.playIdle();
+      teacherAnimationCommanderRef.current?.idle(`live-voice-start-failed-${++teacherVoiceAnimationEventRef.current}`);
     }
   };
 
@@ -1501,7 +1527,7 @@ export function ImmersiveRoom() {
     setSpeaking(false);
     queueTeacherTranscript('');
     setVoiceNotice('');
-    teacherAnimationControllerRef.current?.playIdle();
+    teacherAnimationCommanderRef.current?.idle(`live-voice-stopped-${++teacherVoiceAnimationEventRef.current}`);
   };
 
   const interruptTeacher = () => {
@@ -1904,6 +1930,40 @@ export function ImmersiveRoom() {
           <ZoomIn className={styles.zoomIcon} size={13} aria-hidden="true" />
         </div>
       </div>
+
+      {isFutureLearningStudio && boardPageCount > 1 ? (
+        <div
+          className={styles.chrome + ' ' + styles.boardPager + ' ' + styles.alternateBoardPager}
+          role="group"
+          aria-label="Classroom board pages"
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <IconButton
+            label="Previous board page"
+            tooltip="Previous page (←)"
+            icon={<ChevronLeft size={16} aria-hidden="true" />}
+            variant="ghost"
+            size="sm"
+            className={styles.boardPageButton}
+            onClick={() => changeBoardPage(boardPage - 1)}
+            isDisabled={boardPage <= 0}
+          />
+          <span className={styles.boardPageLabel} aria-live="polite">
+            Board <strong>{boardPage + 1}</strong> / {boardPageCount}
+            {busy ? <small>Writing</small> : null}
+          </span>
+          <IconButton
+            label="Next board page"
+            tooltip="Next page (→)"
+            icon={<ChevronRight size={16} aria-hidden="true" />}
+            variant="ghost"
+            size="sm"
+            className={styles.boardPageButton}
+            onClick={() => changeBoardPage(boardPage + 1)}
+            isDisabled={boardPage >= boardRevealPageIndex}
+          />
+        </div>
+      ) : null}
 
       <div
         className={`${styles.cameraHint} ${cameraHintVisible ? styles.cameraHintVisible : ''}`}

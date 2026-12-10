@@ -84,15 +84,6 @@
   height: auto;
   object-fit: contain;
   object-position: center bottom;
-  /* Feather the portrait backdrop into the page, with the same soft lower fade as the homepage. */
-  -webkit-mask-image:
-    radial-gradient(ellipse 72% 95% at 50% 45%, #000 0%, #000 55%, transparent 100%),
-    linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(ellipse 72% 95% at 50% 45%, #000 0%, #000 55%, transparent 100%),
-    linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
-  mask-composite: intersect;
 }
 
 .kicker {

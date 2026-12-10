@@ -1231,6 +1231,14 @@
   pointer-events: none;
 }
 
+.alternateBoardPager {
+  position: absolute;
+  top: calc(max(1rem, env(safe-area-inset-top)) + 5.2rem);
+  right: clamp(0.75rem, 2.5vw, 2.5rem);
+  z-index: 5;
+  --board-screen-width: 760px;
+}
+
 .boardPager {
   display: inline-flex;
   box-sizing: border-box;
@@ -1308,6 +1316,13 @@
     background: #8db5f426;
     color: #ffffff;
     transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 640px) {
+  .alternateBoardPager {
+    top: calc(max(0.65rem, env(safe-area-inset-top)) + 5rem);
+    right: 0.65rem;
   }
 }
 

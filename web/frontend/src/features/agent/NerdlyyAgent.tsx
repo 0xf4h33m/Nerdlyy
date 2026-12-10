@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUp, Bookmark, Check, ChevronRight, Compass, Copy, History, LoaderCircle, LogOut, Minimize2, Moon, Pencil, Plus, RotateCcw, Search, Sun, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react';
-import { Badge } from '@astryxdesign/core/Badge';
+import { ArrowUp, Bookmark, Check, ChevronRight, Compass, Copy, FileText, History, LoaderCircle, LogOut, MessageCircle, Minimize2, Moon, Paperclip, Pencil, Plus, RotateCcw, Search, Sun, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react';
 import { Card } from '@astryxdesign/core/Card';
-import { ChatMessage, ChatMessageBubble, ChatSendButton } from '@astryxdesign/core/Chat';
+import { ChatSendButton } from '@astryxdesign/core/Chat';
+import { Logo } from '../../components/ui/Logo';
+import { AgentMarkdown } from './AgentMarkdown';
+import { getAgentDisabledReason } from './agentAvailability';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { createClientId } from '../../lib/clientId';
 import { dedupeAgentMessages, getAgentRetryBase, readAgentEventStream, type AgentStreamResponse } from './agentStream';
+import { AGENT_ATTACHMENT_ACCEPT, AGENT_ATTACHMENT_EXTENSIONS, AGENT_ATTACHMENT_LIMITS } from './agentAttachmentPolicy';
 import styles from './NerdlyyAgent.module.css';
 
 type AgentAction =
@@ -17,9 +20,78 @@ type AgentAction =
   | { type: 'get_learning_progress'; reason: string }
   | { type: 'sign_out'; reason: string }
   | { type: 'toggle_theme'; theme: 'dark' | 'light'; reason: string };
-type Message = { id: string; role: 'user' | 'assistant'; content: string; actions?: AgentAction[]; reaction?: 'up' | 'down'; bookmarked?: boolean };
+type AgentAttachmentInfo = { name: string; size: number; type: string };
+type AgentAttachmentFile = AgentAttachmentInfo & { file: File };
+type AgentAttachmentPayload = AgentAttachmentInfo & { data: string };
+type Message = { id: string; role: 'user' | 'assistant'; content: string; streaming?: boolean; attachments?: AgentAttachmentInfo[]; actions?: AgentAction[]; reaction?: 'up' | 'down'; bookmarked?: boolean };
 type AgentConversation = { id: string; title: string; sessionId: string; messages: Message[]; updatedAt: number };
 type AgentResponse = AgentStreamResponse<AgentAction>;
+
+function AgentStreamingText({ content, streaming }: { content: string; streaming: boolean }) {
+  const [reducedMotion] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false));
+  const [visibleLength, setVisibleLength] = useState(() => streaming && !reducedMotion ? 0 : content.length);
+  const visibleLengthRef = useRef(visibleLength);
+  const contentRef = useRef(content);
+  const streamingRef = useRef(streaming);
+  const animationFrameRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    contentRef.current = content;
+    streamingRef.current = streaming;
+
+    if (!streaming || reducedMotion) {
+      visibleLengthRef.current = content.length;
+      if (animationFrameRef.current !== null) {
+        window.cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      return;
+    }
+
+    // Keep one animation loop alive across incoming SSE chunks. The reveal is
+    // time-based (rather than tied to render frequency), and speeds up gently
+    // when the network delivers a large backlog so the answer never feels stuck.
+    if (animationFrameRef.current !== null) return;
+    let previousTime = 0;
+    let fractionalCharacters = 0;
+    const animate = (now: number) => {
+      const elapsed = previousTime ? Math.min(now - previousTime, 48) : 0;
+      previousTime = now;
+      const pending = contentRef.current.length - visibleLengthRef.current;
+
+      if (pending > 0 && elapsed > 0) {
+        const charactersPerSecond = pending > 48 ? 220 : 92;
+        fractionalCharacters += (elapsed * charactersPerSecond) / 1_000;
+        const count = Math.min(pending, Math.floor(fractionalCharacters));
+        if (count > 0) {
+          fractionalCharacters -= count;
+          visibleLengthRef.current += count;
+          setVisibleLength(visibleLengthRef.current);
+        }
+      }
+
+      if (streamingRef.current && visibleLengthRef.current < contentRef.current.length) {
+        animationFrameRef.current = window.requestAnimationFrame(animate);
+      } else {
+        animationFrameRef.current = null;
+      }
+    };
+
+    animationFrameRef.current = window.requestAnimationFrame(animate);
+  }, [content, streaming, reducedMotion]);
+
+  useEffect(() => () => {
+    if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+    animationFrameRef.current = null;
+  }, []);
+
+  return (
+    <div className={styles.streamingText}>
+      <AgentMarkdown className={styles.markdown} content={!streaming || reducedMotion ? content : content.slice(0, visibleLength)} />
+      {streaming && !reducedMotion && <span className={styles.streamingCaret} aria-hidden="true" />}
+    </div>
+  );
+}
 
 type AgentQuotaFeedback = {
   reason: 'per-minute' | 'daily';
@@ -40,6 +112,13 @@ function sanitizeStoredConversation(value: unknown): AgentConversation | null {
     if (typeof message.id !== 'string' || (message.role !== 'user' && message.role !== 'assistant') || typeof message.content !== 'string') return [];
     return [{
       id: message.id.slice(0, 80), role: message.role, content: message.content.slice(0, 5_000),
+      ...(Array.isArray(message.attachments) ? {
+        attachments: message.attachments.slice(0, AGENT_ATTACHMENT_LIMITS.maxFiles).flatMap((attachment): AgentAttachmentInfo[] => {
+          if (!attachment || typeof attachment !== 'object' || typeof attachment.name !== 'string') return [];
+          const size = Number(attachment.size);
+          return [{ name: attachment.name.slice(0, 120), size: Number.isSafeInteger(size) && size > 0 ? size : 0, type: typeof attachment.type === 'string' ? attachment.type.slice(0, 100) : '' }];
+        }),
+      } : {}),
       ...(message.reaction === 'up' || message.reaction === 'down' ? { reaction: message.reaction } : {}),
       ...(message.bookmarked === true ? { bookmarked: true } : {}),
     }];
@@ -53,47 +132,33 @@ function sanitizeStoredConversation(value: unknown): AgentConversation | null {
   };
 }
 
-function getAgentDisabledReason(pathname: string | null): string | null {
-  if (!pathname) return null;
-  if (pathname === '/arena' || pathname.startsWith('/arena/') || pathname.startsWith('/computer/arena/')) {
-    return 'Disabled during live Arena matches to keep competition fair and focused.';
-  }
-  if (pathname.includes('/labs') || pathname === '/labs' || pathname.includes('/practice')) {
-    return 'Disabled while you work through a lab or practice task so your attempt stays independent.';
-  }
-  if (pathname === '/challenges' || pathname.startsWith('/challenges/') || pathname === '/test-yourself' || pathname.startsWith('/test-yourself/')) {
-    return 'Disabled while a challenge or assessment is in progress to protect independent work.';
-  }
-  return null;
-}
-
-function AgentMark({ size = 28 }: { size?: number }) {
-  return (
-    <svg className={styles.agentMark} width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M24 5.5v5.2" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx="24" cy="5.5" r="3" fill="#FF6B50" />
-      <rect x="7.5" y="12" width="33" height="27" rx="9" fill="currentColor" opacity=".12" />
-      <rect x="8.5" y="11.5" width="31" height="27" rx="8.5" stroke="currentColor" strokeWidth="2.6" />
-      <path d="M5 21v8M43 21v8" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-      <rect x="14" y="18" width="20" height="10" rx="5" fill="#8DB5F4" />
-      <circle cx="19" cy="23" r="1.5" fill="#17304E" />
-      <circle cx="29" cy="23" r="1.5" fill="#17304E" />
-      <path d="M19 33h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 const CONVERSATIONS_KEY = 'nerdlyy-agent-conversations-v1';
 const MAX_CONVERSATIONS = 20;
-const suggestions = [
-  'Explain a difficult topic step by step',
-  'Help me choose what to learn next',
-  'Show me my learning progress',
-  'Take me to the Python IDE',
-];
+
 
 function currentTimeMs(): number {
   return Date.now();
+}
+
+function formatAttachmentSize(bytes: number): string {
+  if (bytes < 1_024) return bytes + ' B';
+  if (bytes < 1_048_576) return (bytes / 1_024).toFixed(bytes < 10_240 ? 1 : 0) + ' KB';
+  return (bytes / 1_048_576).toFixed(1) + ' MB';
+}
+
+async function encodeAgentAttachment(file: AgentAttachmentFile): Promise<AgentAttachmentPayload> {
+  const bytes = new Uint8Array(await file.file.arrayBuffer());
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return {
+    name: file.name,
+    size: file.size,
+    type: file.type,
+    data: window.btoa(binary),
+  };
 }
 
 function formatQuotaCountdown(totalSeconds: number): string {
@@ -124,6 +189,7 @@ export function NerdlyyAgent() {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const isOpen = open && openPath === pathname;
   const [draft, setDraft] = useState('');
+  const [attachments, setAttachments] = useState<AgentAttachmentFile[]>([]);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
   const [sessionId, setSessionId] = useState('');
@@ -131,6 +197,8 @@ export function NerdlyyAgent() {
   const [conversations, setConversations] = useState<AgentConversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [savedAnswersOpen, setSavedAnswersOpen] = useState(false);
+  const [pendingSavedMessageId, setPendingSavedMessageId] = useState('');
   const [historySearch, setHistorySearch] = useState('');
   const [editingMessageId, setEditingMessageId] = useState('');
   const [editingDraft, setEditingDraft] = useState('');
@@ -147,6 +215,10 @@ export function NerdlyyAgent() {
   const [signingOut, setSigningOut] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
+  const savedAnswers = conversations.flatMap((conversation) => conversation.messages
+    .filter((message) => message.role === 'assistant' && message.bookmarked === true)
+    .map((message) => ({ conversation, message })));
 
   useEffect(() => {
     let active = true;
@@ -188,7 +260,7 @@ export function NerdlyyAgent() {
       const updated: AgentConversation = {
         id: activeConversationId,
         title: existing?.title === 'New conversation' && firstPrompt ? firstPrompt.slice(0, 44) + (firstPrompt.length > 44 ? '…' : '') : existing?.title || 'New conversation',
-        sessionId: nextSessionId, messages: nextMessages.slice(-40).map((message) => ({ id: message.id, role: message.role, content: message.content, ...(message.reaction ? { reaction: message.reaction } : {}), ...(message.bookmarked ? { bookmarked: true } : {}) })), updatedAt: Date.now(),
+        sessionId: nextSessionId, messages: nextMessages.slice(-40).map((message) => ({ id: message.id, role: message.role, content: message.content, ...(message.attachments?.length ? { attachments: message.attachments } : {}), ...(message.reaction ? { reaction: message.reaction } : {}), ...(message.bookmarked ? { bookmarked: true } : {}) })), updatedAt: Date.now(),
       };
       return [updated, ...current.filter((item) => item.id !== activeConversationId)].slice(0, MAX_CONVERSATIONS);
     });
@@ -247,6 +319,18 @@ export function NerdlyyAgent() {
   }, [messages, isOpen, busy]);
 
   useEffect(() => {
+    if (!pendingSavedMessageId) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('nerdlyy-agent-message-' + pendingSavedMessageId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+      setPendingSavedMessageId('');
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pendingSavedMessageId, messages, activeConversationId]);
+
+  useEffect(() => {
     if (!quotaFeedback) return;
     const updateCountdown = () => {
       setQuotaSecondsRemaining(Math.max(0, Math.ceil((quotaFeedback.retryAt - Date.now()) / 1_000)));
@@ -256,13 +340,50 @@ export function NerdlyyAgent() {
     return () => window.clearInterval(timer);
   }, [quotaFeedback]);
 
+  function addAttachments(incoming: File[]) {
+    const next = [...attachments];
+    let issue = '';
+    for (const file of incoming) {
+      const extension = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase() : '';
+      if (!AGENT_ATTACHMENT_EXTENSIONS.includes(extension as (typeof AGENT_ATTACHMENT_EXTENSIONS)[number])) {
+        issue = 'Unsupported file type. Add a PDF, text, or code file.';
+        continue;
+      }
+      if (file.size <= 0) {
+        issue = '"' + file.name + '" is empty.';
+        continue;
+      }
+      if (file.size > AGENT_ATTACHMENT_LIMITS.maxFileBytes) {
+        issue = '"' + file.name + '" is over the 2 MB per-file limit.';
+        continue;
+      }
+      if (next.length >= AGENT_ATTACHMENT_LIMITS.maxFiles) {
+        issue = 'You can attach up to 3 files per message.';
+        break;
+      }
+      const currentTotal = next.reduce((sum, item) => sum + item.size, 0);
+      if (currentTotal + file.size > AGENT_ATTACHMENT_LIMITS.maxTotalBytes) {
+        issue = 'The combined attachment size cannot exceed 2 MB per message.';
+        continue;
+      }
+      next.push({ name: file.name, size: file.size, type: file.type, file });
+    }
+    setAttachments(next);
+    setNotice(issue);
+  }
+
+  function removeAttachment(index: number) {
+    setAttachments((current) => current.filter((_, currentIndex) => currentIndex !== index));
+  }
+
   async function send(event?: FormEvent<HTMLFormElement>, suggested?: string, historyOverride?: Message[]) {
     event?.preventDefault();
     // The form submit and the design-system send callback may fire for one
     // click. Lock synchronously before React can commit busy=true.
     if (sendInFlightRef.current) return;
-    const content = (suggested ?? draft).trim();
-    if (!content || busy || ready !== true || !storageReady || !activeConversationId) return;
+    const selectedFiles = suggested || historyOverride ? [] : attachments;
+    const content = (suggested ?? draft).trim() || (selectedFiles.length ? 'Please review the attached file(s).' : '');
+    if ((!content && !selectedFiles.length) || busy || ready !== true || !storageReady || !activeConversationId) return;
     if (quotaSecondsRemaining > 0) {
       setNotice('Guest AI limit reached. Please wait ' + formatQuotaCountdown(quotaSecondsRemaining) + ' before trying again.');
       return;
@@ -281,7 +402,10 @@ export function NerdlyyAgent() {
     // supply an explicit history and intentionally create a replacement turn.
     const sourceMessages = historyOverride ?? messages;
     const { baseMessages, unansweredMessage } = getAgentRetryBase(sourceMessages, content, !historyOverride);
-    const userMessage: Message = unansweredMessage ?? { id: createClientId(), role: 'user', content };
+    const attachmentInfo = selectedFiles.map(({ name, size, type }) => ({ name, size, type }));
+    const userMessage: Message = unansweredMessage
+      ? { ...unansweredMessage, ...(unansweredMessage.attachments?.length ? {} : attachmentInfo.length ? { attachments: attachmentInfo } : {}) }
+      : { id: createClientId(), role: 'user', content, ...(attachmentInfo.length ? { attachments: attachmentInfo } : {}) };
     if (historyOverride) commitSessionId('');
     // Preserve the retry identity and collapse any duplicate ids before the
     // payload becomes conversation context for the next server turn.
@@ -294,6 +418,7 @@ export function NerdlyyAgent() {
         const { data } = await createSupabaseBrowserClient().auth.getSession();
         userToken = data.session?.access_token ?? '';
       } catch { /* guests can use the server's guest quota */ }
+      const encodedFiles = await Promise.all(selectedFiles.map(encodeAgentAttachment));
       const response = await fetch('/api/agent', {
         method: 'POST',
         signal: controller.signal,
@@ -301,6 +426,7 @@ export function NerdlyyAgent() {
         body: JSON.stringify({
           mode: 'agent',
           messages: nextMessages.map(({ role, content: message }) => ({ role, content: message })),
+          files: encodedFiles,
           sessionId: historyOverride ? '' : sessionId,
           userToken,
           context: { pathname, pageTitle: document.title, pageDescription: document.querySelector('main')?.getAttribute('data-site-surface') ?? 'general' },
@@ -310,7 +436,7 @@ export function NerdlyyAgent() {
       const body: AgentResponse = await readAgentEventStream<AgentAction>(response, (partial) => {
         partialReply = partial;
         if (activeConversationIdRef.current === activeConversationId) {
-          setMessages([...nextMessages, { id: streamedMessageId, role: 'assistant', content: partial }]);
+          setMessages([...nextMessages, { id: streamedMessageId, role: 'assistant', content: partial, streaming: true }]);
         }
       });
 
@@ -332,6 +458,8 @@ export function NerdlyyAgent() {
       if (body.sessionId) commitSessionId(body.sessionId);
       const reply = body.reply?.trim() || 'I have a plan ready for you.';
       const actions = Array.isArray(body.actions) ? body.actions : [];
+      setAttachments([]);
+      if (attachmentInputRef.current) attachmentInputRef.current.value = '';
       commitMessages([...nextMessages, { id: streamedMessageId, role: 'assistant', content: reply, actions }], body.sessionId || sessionId);
       if (activeConversationIdRef.current !== activeConversationId) return;
       // Safe, read-only tools run automatically. Only account-changing actions
@@ -428,13 +556,18 @@ export function NerdlyyAgent() {
     const fresh: AgentConversation = { id: createClientId(), title: 'New conversation', sessionId: '', messages: [], updatedAt: 0 };
     setConversations((current) => [fresh, ...current].slice(0, MAX_CONVERSATIONS));
     activeConversationIdRef.current = fresh.id;
-    setActiveConversationId(fresh.id); setMessages([]); setSessionId(''); setDraft(''); setNotice(''); setHistoryOpen(false); setQuotaFeedback(null); setQuotaSecondsRemaining(0);
+    setActiveConversationId(fresh.id); setMessages([]); setSessionId(''); setDraft(''); setAttachments([]); if (attachmentInputRef.current) attachmentInputRef.current.value = ''; setNotice(''); setHistoryOpen(false); setSavedAnswersOpen(false); setQuotaFeedback(null); setQuotaSecondsRemaining(0);
   }
 
   function openConversation(conversation: AgentConversation) {
     if (busy) stopGeneration();
     activeConversationIdRef.current = conversation.id;
-    setActiveConversationId(conversation.id); setMessages(conversation.messages); setSessionId(conversation.sessionId || ''); setDraft(''); setNotice(''); setHistoryOpen(false); setEditingMessageId(''); setQuotaFeedback(null); setQuotaSecondsRemaining(0);
+    setActiveConversationId(conversation.id); setMessages(conversation.messages); setSessionId(conversation.sessionId || ''); setDraft(''); setAttachments([]); if (attachmentInputRef.current) attachmentInputRef.current.value = ''; setNotice(''); setHistoryOpen(false); setSavedAnswersOpen(false); setEditingMessageId(''); setQuotaFeedback(null); setQuotaSecondsRemaining(0);
+  }
+
+  function openSavedAnswer(conversation: AgentConversation, message: Message) {
+    setPendingSavedMessageId(message.id);
+    openConversation(conversation);
   }
 
   function deleteConversation(id: string) {
@@ -442,7 +575,7 @@ export function NerdlyyAgent() {
     const remaining = conversations.filter((item) => item.id !== id);
     if (!remaining.length) {
       const fresh: AgentConversation = { id: createClientId(), title: 'New conversation', sessionId: '', messages: [], updatedAt: 0 };
-      setConversations([fresh]); activeConversationIdRef.current = fresh.id; setActiveConversationId(fresh.id); setMessages([]); setSessionId(''); setHistoryOpen(false); return;
+      setConversations([fresh]); activeConversationIdRef.current = fresh.id; setActiveConversationId(fresh.id); setMessages([]); setSessionId(''); setAttachments([]); if (attachmentInputRef.current) attachmentInputRef.current.value = ''; setHistoryOpen(false); return;
     }
     setConversations(remaining);
     if (activeConversationId === id) openConversation(remaining[0]);
@@ -454,8 +587,24 @@ export function NerdlyyAgent() {
     setConversations((current) => current.map((item) => item.id === conversation.id ? { ...item, title: title.slice(0, 60), updatedAt: Date.now() } : item));
   }
 
+  function updateConversationMessage(conversationId: string, messageId: string, patch: Partial<Message>) {
+    const applyPatch = (items: Message[]) => items.map((item) => item.id === messageId ? { ...item, ...patch } : item);
+    setConversations((current) => current.map((conversation) => conversation.id === conversationId
+      ? { ...conversation, messages: applyPatch(conversation.messages), updatedAt: Date.now() }
+      : conversation));
+    if (activeConversationIdRef.current === conversationId) {
+      setMessages((current) => applyPatch(current));
+    }
+  }
+
   function updateMessage(id: string, patch: Partial<Message>) {
-    commitMessages(messages.map((item) => item.id === id ? { ...item, ...patch } : item));
+    const conversationId = activeConversationIdRef.current;
+    if (!conversationId) return;
+    updateConversationMessage(conversationId, id, patch);
+  }
+
+  function setMessageReaction(message: Message, reaction: 'up' | 'down') {
+    updateMessage(message.id, { reaction: message.reaction === reaction ? undefined : reaction });
   }
 
   async function copyMessage(message: Message) {
@@ -483,7 +632,7 @@ export function NerdlyyAgent() {
   if (disabledReason) {
     return (
       <div className={styles.disabledLauncher} role="status" aria-label={`Nerdlyy Agent disabled: ${disabledReason}`} title={disabledReason}>
-        <span className={styles.disabledIcon}><AgentMark size={25} /></span>
+        <span className={styles.disabledIcon}><MessageCircle size={21} aria-hidden="true" /></span>
         <span className={styles.disabledCopy}><strong>Nerdlyy Agent · Disabled</strong><small>{disabledReason}</small></span>
       </div>
     );
@@ -492,25 +641,21 @@ export function NerdlyyAgent() {
   return (
     <>
       <button className={styles.launcher} type="button" onClick={() => { if (isOpen) setOpen(false); else { setOpenPath(pathname); setOpen(true); } }} aria-label={isOpen ? 'Close Nerdlyy Agent' : 'Open Nerdlyy Agent'} title={isOpen ? 'Close chat' : 'Ask Nerdlyy'} aria-expanded={isOpen} aria-controls="nerdlyy-agent-panel">
-        {isOpen ? <X size={19} /> : <span className={styles.launcherIcon}><AgentMark size={30} /></span>}
-        {!isOpen && <span className={styles.launcherCopy}><strong>Ask Nerdlyy</strong><small>Your learning companion</small></span>}
+        {isOpen ? <X size={19} /> : <span className={styles.launcherIcon}><MessageCircle size={22} aria-hidden="true" /></span>}
+        {!isOpen && <span className={styles.launcherCopy}><strong>Ask Nerdlyy</strong></span>}
         {!isOpen && <span className={styles.launcherStatus} aria-hidden="true" />}
       </button>
 
       {isOpen && (
         <Card className={styles.panel} variant="transparent" padding={0} id="nerdlyy-agent-panel" role="dialog" aria-modal="false" aria-label="Nerdlyy Agent">
           <header className={styles.header}>
-            <span className={styles.avatar}><AgentMark size={34} /></span>
-            <div className={styles.headerCopy}><strong>Nerdlyy Agent</strong><span>Your learning companion</span></div>
-            <div className={styles.headerStatus}>
-              <Badge label={ready ? 'Ready' : ready === false ? 'Unavailable' : 'Connecting'} variant={ready ? 'success' : ready === false ? 'error' : 'neutral'} />
-            </div>
-            <button type="button" className={styles.iconButton} onClick={() => setHistoryOpen((value) => !value)} title="Conversation history" aria-label="Conversation history" aria-expanded={historyOpen} disabled={!storageReady}><History size={18} /></button>
+            <Logo className={styles.agentLogo} />
+            <div className={styles.headerCopy}><strong>Nerdlyy Agent</strong></div>
+            <button type="button" className={styles.iconButton} onClick={() => { setHistoryOpen((value) => !value); setSavedAnswersOpen(false); }} title="Conversation history" aria-label="Conversation history" aria-expanded={historyOpen} disabled={!storageReady}><History size={18} /></button>
+            <button type="button" className={styles.iconButton} onClick={() => { setSavedAnswersOpen((value) => !value); setHistoryOpen(false); }} title="Saved answers" aria-label={`Saved answers${savedAnswers.length ? ' (' + savedAnswers.length + ')' : ''}`} aria-expanded={savedAnswersOpen} disabled={!storageReady}><Bookmark size={18} /></button>
             <button type="button" className={styles.iconButton} onClick={newConversation} title="New conversation" aria-label="New conversation" disabled={!storageReady}><Plus size={18} /></button>
             <button type="button" className={styles.iconButton} onClick={() => setOpen(false)} title="Minimize" aria-label="Minimize chat"><Minimize2 size={17} /></button>
           </header>
-
-          <div className={styles.agentNote}><Compass size={15} /><span>Adaptive help that adjusts to your question. You stay in control of every action.</span></div>
 
           {historyOpen && <section className={styles.historyPanel} aria-label="Conversation history">
             <div className={styles.historyHeading}><strong>Your conversations</strong><button type="button" className={styles.iconButton} onClick={() => setHistoryOpen(false)} aria-label="Close history"><X size={16}/></button></div>
@@ -522,24 +667,40 @@ export function NerdlyyAgent() {
             </div>)}{!conversations.length && <p className={styles.historyEmpty}>Your saved conversations will appear here.</p>}</div>
           </section>}
 
+          {savedAnswersOpen && <section className={styles.historyPanel} aria-label="Saved answers">
+            <div className={styles.historyHeading}>
+              <strong>Saved answers</strong>
+              <button type="button" className={styles.iconButton} onClick={() => setSavedAnswersOpen(false)} aria-label="Close saved answers"><X size={16}/></button>
+            </div>
+            <div className={styles.historyList}>
+              {savedAnswers.map(({ conversation, message }) => (
+                <div className={styles.historyItem} key={conversation.id + ':' + message.id}>
+                  <button type="button" className={styles.historyOpen} onClick={() => openSavedAnswer(conversation, message)}>
+                    <strong>{message.content.slice(0, 88)}{message.content.length > 88 ? '…' : ''}</strong>
+                    <small>{conversation.title}</small>
+                  </button>
+                  <button type="button" className={styles.historyAction} onClick={() => updateConversationMessage(conversation.id, message.id, { bookmarked: false })} aria-label="Remove saved answer" title="Remove saved answer"><X size={14}/></button>
+                </div>
+              ))}
+              {!savedAnswers.length && <p className={styles.historyEmpty}>Save an answer with the bookmark icon and it will appear here.</p>}
+            </div>
+          </section>}
+
           <div className={styles.messages} ref={listRef} aria-live="polite" aria-relevant="additions text">
             {messages.length === 0 && (
               <div className={styles.welcome}>
-                <span className={styles.welcomeIcon}><AgentMark size={48} /></span>
-                <p className={styles.eyebrow}>YOUR ADAPTIVE LEARNING COMPANION</p>
                 <h2>What should I help you do?</h2>
                 <p>Ask questions, understand difficult topics step by step, and find the right tools across Nerdlyy.</p>
-                <div className={styles.suggestions}>{suggestions.map((item) => <button key={item} type="button" onClick={() => void send(undefined, item)} disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0}>{item}<ChevronRight size={15} /></button>)}</div>
               </div>
             )}
             {messages.map((message, messageIndex) => (
-              <article key={message.id} className={message.role === 'user' ? styles.userMessage : styles.assistantMessage}>
-                {editingMessageId === message.id ? <div className={styles.editMessage}><textarea value={editingDraft} onChange={(event) => setEditingDraft(event.target.value)} aria-label="Edit message"/><div><button type="button" onClick={() => saveEditedMessage(messageIndex)}>Save & resend</button><button type="button" onClick={() => setEditingMessageId('')}>Cancel</button></div></div> : <ChatMessage sender={message.role} density="compact" className={styles.astryxMessage}><ChatMessageBubble>{message.content}</ChatMessageBubble></ChatMessage>}
-                {message.role === 'assistant' && <div className={styles.messageTools}>
+              <article id={'nerdlyy-agent-message-' + message.id} key={message.id} className={message.role === 'user' ? styles.userMessage : styles.assistantMessage}>
+                {editingMessageId === message.id ? <div className={styles.editMessage}><textarea value={editingDraft} onChange={(event) => setEditingDraft(event.target.value)} aria-label="Edit message"/><div><button type="button" onClick={() => saveEditedMessage(messageIndex)}>Save & resend</button><button type="button" onClick={() => setEditingMessageId('')}>Cancel</button></div></div> : <div className={styles.bubble}>{message.role === 'assistant' ? <AgentStreamingText content={message.content} streaming={message.streaming === true} /> : <>{message.attachments?.length ? <div className={styles.messageAttachments}>{message.attachments.map((file, index) => <span className={styles.messageAttachment} key={message.id + '-file-' + index}><FileText size={13}/><span>{file.name}</span><small>{formatAttachmentSize(file.size)}</small></span>)}</div> : null}{message.content}</>}</div>}
+                {message.role === 'assistant' && <div className={styles.messageTools} role="group" aria-label="Answer actions">
                   <button type="button" onClick={() => void copyMessage(message)} aria-label="Copy answer" title="Copy answer"><Copy size={14}/>{copiedMessageId === message.id ? 'Copied' : ''}</button>
-                  <button type="button" className={message.reaction === 'up' ? styles.toolSelected : ''} onClick={() => updateMessage(message.id, { reaction: message.reaction === 'up' ? undefined : 'up' })} aria-label="Helpful answer" title="Helpful"><ThumbsUp size={14}/></button>
-                  <button type="button" className={message.reaction === 'down' ? styles.toolSelected : ''} onClick={() => updateMessage(message.id, { reaction: message.reaction === 'down' ? undefined : 'down' })} aria-label="Not helpful" title="Not helpful"><ThumbsDown size={14}/></button>
-                  <button type="button" className={message.bookmarked ? styles.toolSelected : ''} onClick={() => updateMessage(message.id, { bookmarked: !message.bookmarked })} aria-label={message.bookmarked ? 'Remove bookmark' : 'Bookmark answer'} title="Save answer"><Bookmark size={14}/></button>
+                  <button type="button" className={message.reaction === 'up' ? styles.toolSelected : ''} onClick={() => setMessageReaction(message, 'up')} aria-label="Helpful answer" aria-pressed={message.reaction === 'up'} title={message.reaction === 'up' ? 'Remove helpful rating' : 'Helpful'}><ThumbsUp size={14}/>{message.reaction === 'up' ? 'Helpful' : ''}</button>
+                  <button type="button" className={message.reaction === 'down' ? styles.toolSelected : ''} onClick={() => setMessageReaction(message, 'down')} aria-label="Not helpful" aria-pressed={message.reaction === 'down'} title={message.reaction === 'down' ? 'Remove rating' : 'Not helpful'}><ThumbsDown size={14}/>{message.reaction === 'down' ? 'Not helpful' : ''}</button>
+                  <button type="button" className={message.bookmarked ? styles.toolSelected : ''} onClick={() => updateMessage(message.id, { bookmarked: !message.bookmarked })} aria-label={message.bookmarked ? 'Remove bookmark' : 'Bookmark answer'} aria-pressed={message.bookmarked === true} title={message.bookmarked ? 'Remove saved answer' : 'Save answer'}><Bookmark size={14} fill={message.bookmarked ? 'currentColor' : 'none'}/>{message.bookmarked ? 'Saved' : ''}</button>
                   {messageIndex === messages.length - 1 && <button type="button" onClick={() => regenerateFrom(messageIndex)} aria-label="Regenerate answer" title="Regenerate"><RotateCcw size={14}/></button>}
                 </div>}
                 {message.role === 'user' && !editingMessageId && <div className={styles.messageTools}><button type="button" onClick={() => { setEditingMessageId(message.id); setEditingDraft(message.content); }} aria-label="Edit and resend message" title="Edit and resend"><Pencil size={14}/>Edit</button></div>}
@@ -568,16 +729,28 @@ export function NerdlyyAgent() {
                 ))}
               </article>
             ))}
-            {busy && <div className={styles.thinking}><span /><span /><span /> Nerdlyy Agent is thinking…</div>}
+            {busy && messages[messages.length - 1]?.streaming !== true && <div className={styles.thinking}><span /><span /><span /> Nerdlyy Agent is thinking…</div>}
             <div />
           </div>
 
           {notice && <p className={styles.notice} role="alert">{notice}{quotaFeedback ? <span className={styles.quotaCountdown}>{quotaSecondsRemaining > 0 ? 'Try again in ' + formatQuotaCountdown(quotaSecondsRemaining) + '. ' : 'You can retry now. '}{quotaFeedback.used} / {quotaFeedback.limit} daily requests used · {quotaFeedback.minuteUsed} / {quotaFeedback.minuteLimit} per minute.</span> : null}</p>}
           <form className={styles.composer} onSubmit={(event) => void send(event)}>
-            <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy anything…" aria-label="Message Nerdlyy Agent" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0} />
-            <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || !draft.trim() || ready !== true || quotaSecondsRemaining > 0)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
+            {attachments.length > 0 && <div className={styles.selectedAttachments} aria-label="Files to attach">
+              {attachments.map((file, index) => <span className={styles.selectedAttachment} key={file.name + '-' + file.size + '-' + index}>
+                <FileText size={14}/><span>{file.name}</span><small>{formatAttachmentSize(file.size)}</small>
+                <button type="button" onClick={() => removeAttachment(index)} aria-label={'Remove ' + file.name} title="Remove file" disabled={busy}><X size={13}/></button>
+              </span>)}
+            </div>}
+            <div className={styles.composerControls}>
+              <button className={styles.attachButton} type="button" onClick={() => attachmentInputRef.current?.click()} aria-label="Attach files" title="Attach files" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0}>
+                <Paperclip size={17}/>
+              </button>
+              <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy anything…" aria-label="Message Nerdlyy Agent" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0} />
+              <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || (!draft.trim() && attachments.length === 0) || ready !== true || quotaSecondsRemaining > 0)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
+            </div>
+            <input ref={attachmentInputRef} className={styles.hiddenFileInput} type="file" multiple accept={AGENT_ATTACHMENT_ACCEPT} onChange={(event) => { addAttachments(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} aria-label="Choose files to attach" />
+            <p className={styles.attachmentHint}>Up to 3 files · 2 MB combined per message · PDF, text and code. Each send uses your existing Agent request quota.</p>
           </form>
-          <footer className={styles.footer}>Chats save on this device · Nerdlyy Agent can make mistakes. Review proposed actions before confirming.</footer>
         </Card>
       )}
     </>

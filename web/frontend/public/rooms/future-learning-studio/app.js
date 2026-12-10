@@ -111,7 +111,7 @@
   // Clean matte board surface: intentionally blank until live Teacher text arrives.
   // No screenshot, demo lesson image, diagrams or raster artwork are attached to the board.
   const boardBaseMaterial = new THREE.MeshBasicMaterial({
-    color: 0x0a1928,
+    color: 0x101d2e,
     toneMapped: false,
     side: THREE.DoubleSide
   });
@@ -380,7 +380,7 @@
   boardLiveGroup.position.z = -6.008;
   const boardLiveBackground = new THREE.Mesh(
     new THREE.PlaneGeometry(8.08, 4.50),
-    new THREE.MeshBasicMaterial({ color: 0x071827, toneMapped: false, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0x101d2e, toneMapped: false, side: THREE.DoubleSide })
   );
   boardLiveBackground.position.y = boardCenterY;
   boardLiveBackground.renderOrder = 3;
@@ -405,6 +405,23 @@
     return mesh;
   });
   room.add(boardLiveGroup);
+
+  const BOARD_THEME_PALETTES = {
+    midnight: { middle: 0x101d2e },
+    black: { middle: 0x05080e },
+    slate: { middle: 0x1d2b3c }
+  };
+  let activeBoardTheme = 'midnight';
+  function setBoardTheme(value) {
+    const theme = Object.prototype.hasOwnProperty.call(BOARD_THEME_PALETTES, value) ? value : 'midnight';
+    const middle = BOARD_THEME_PALETTES[theme].middle;
+    activeBoardTheme = theme;
+    boardBaseMaterial.color.setHex(middle);
+    boardLiveBackground.material.color.setHex(middle);
+    mats.board.color.setHex(middle);
+    scheduleRender();
+    return activeBoardTheme;
+  }
 
   function drawLiveBoardRow(index) {
     const row = liveBoardRows[index];
@@ -1383,7 +1400,7 @@
       description: 'Ambient-only lighting and the lowest practical GPU workload'
     }
   };
-  const QUALITY_STORAGE_KEY = 'nerdlyy-new-room-graphics-quality';
+  const QUALITY_STORAGE_KEY = 'nerdlyy-classroom-quality';
   let qualityPreference = 'auto';
   let detectedQualityTier = 'balanced';
   let activeQualityTier = 'balanced';
@@ -1516,7 +1533,8 @@
 
   function getSavedQualityPreference() {
     try {
-      const saved = window.localStorage.getItem(QUALITY_STORAGE_KEY);
+      const saved = window.localStorage.getItem(QUALITY_STORAGE_KEY)
+        || window.localStorage.getItem('nerdlyy-new-room-graphics-quality');
       return saved === 'auto' || GRAPHICS_PROFILE_ORDER.includes(saved) ? saved : 'auto';
     } catch (_) {
       return 'auto';
@@ -1755,7 +1773,8 @@
     hologramActive: false,
     getCameraState: function () { return { position: camera.position.toArray(), target: controls.target.toArray(), fieldOfView: camera.fov, maxPolarAngle: controls.maxPolarAngle }; },
     setCameraState: setCameraState,
-    setQualityPreference: setQualityPreference,
+    setQualityPreference: function (value) { setQualityPreference(value, false); },
+    setBoardTheme: setBoardTheme,
     getQualityState: function () { return { preference: qualityPreference, activeTier: activeQualityTier, detectedTier: detectedQualityTier, profile: activeGraphicsProfile, lighting: { hemisphere: ambientFill.intensity, daylight: windowDaylight.intensity, activeCeilingLights: ceilingDownlights.filter(function (light) { return light.visible; }).length, environment: scene.environmentIntensity, shadows: renderer.shadowMap.enabled, shadowMapSize: windowDaylight.shadow.mapSize.width }, render: { pixelRatio: renderer.getPixelRatio(), targetFps: activeGraphicsProfile.targetFps } }; },
     goToView: goToView,
     appendLiveBoardText: appendLiveBoardText,
@@ -1772,6 +1791,7 @@
         boardCenter: [BOARD_CENTER_X, boardCenterY, boardCenterZ],
         boardHorizontallyCentered: BOARD_CENTER_X === 0,
         boardHasImageTexture: false,
+        boardTheme: activeBoardTheme,
         lightweightLighting: 'tiered HDR reflections, daylight, ceiling downlights and optional PCF soft shadows',
         realtimeSpotLights: ceilingDownlights.filter(function (light) { return light.visible; }).length,
         realtimeDirectionalLights: windowDaylight.visible ? 1 : 0,
@@ -1889,6 +1909,11 @@
     scheduleRender(true);
   }, false);
   setQualityPreference(qualityPreference, false);
+  try {
+    setBoardTheme(window.localStorage.getItem('nerdlyy-classroom-board-theme') || 'midnight');
+  } catch (_) {
+    setBoardTheme('midnight');
+  }
   setZoomSlider();
   scheduleRender();
   loadNode.style.display = 'none';

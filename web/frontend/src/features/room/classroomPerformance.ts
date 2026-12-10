@@ -1,6 +1,6 @@
 export type ClassroomQualityTier = 'cinematic' | 'high' | 'balanced' | 'efficient' | 'minimal';
 
-export type TeacherFaceRole = 'idle' | 'greeting' | 'listening' | 'thinking' | 'speaking' | 'explaining' | 'pointing' | 'happy';
+export type TeacherFaceRole = 'idle' | 'greeting' | 'listening' | 'thinking' | 'speaking' | 'explaining' | 'pointing' | 'asking' | 'demonstrating' | 'emphasizing' | 'summarizing' | 'happy';
 
 export type ClassroomHardwareSignals = {
   logicalCores: number | null;
@@ -63,6 +63,10 @@ const ALL_FACE_ROLES: readonly TeacherFaceRole[] = [
   'speaking',
   'explaining',
   'pointing',
+  'asking',
+  'demonstrating',
+  'emphasizing',
+  'summarizing',
   'happy',
 ];
 

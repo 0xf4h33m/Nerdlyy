@@ -10,6 +10,10 @@ export type TeacherAnimationRole =
   | 'speaking'
   | 'explaining'
   | 'pointing'
+  | 'asking'
+  | 'demonstrating'
+  | 'emphasizing'
+  | 'summarizing'
   | 'happy';
 
 type ActiveClip = {
@@ -27,6 +31,10 @@ const ROLE_STATUS: Record<TeacherAnimationRole, string> = {
   speaking: 'Teacher is speaking.',
   explaining: 'Teacher is explaining.',
   pointing: 'Teacher is pointing to the board.',
+  asking: 'Teacher is inviting you to think and respond.',
+  demonstrating: 'Teacher is demonstrating the worked steps.',
+  emphasizing: 'Teacher is emphasizing the key idea.',
+  summarizing: 'Teacher is summarizing the lesson.',
   happy: 'Teacher is responding to your progress.',
 };
 
@@ -66,6 +74,20 @@ const TEACHER_ROLE_CANDIDATES: Record<TeacherAnimationRole, {
   pointing: {
     body: ['NOVA_Teacher_Human_Point_Board_Upper_Right', 'NOVA_Teacher_Human_Point_Board_Middle_Left', 'NOVA_Teacher_Board_Pointing_Point_Upper_Center', 'NOVA_Teacher_Board_Pointing_Point_Upper_Left', 'NOVA_Teacher_Board_Pointing_Point_Upper_Right', 'NOVA_Teacher_Board_Pointing_Point_Middle_Left', 'NOVA_Teacher_Board_Pointing_Point_Middle_Right', 'NOVA_Teacher_Board_Pointing_Point_Lower_Left', 'NOVA_Teacher_Board_Pointing_Point_Lower_Center', 'NOVA_Teacher_Board_Pointing_Point_Lower_Right', 'NOVA_Teacher_Board_Pointing_Circle_Key_Idea', 'NOVA_Teacher_Board_Pointing_Underline_Key_Line', 'NOVA_Teacher_Board_Work_Point_To_Equation', 'NOVA_Point_Right', 'NOVA_Point_Left'],
     face: ['NOVA_Teacher_Human_Point_Board_Upper_Right_Face', 'NOVA_Point_Right_Face'],
+  },
+  asking: {
+    body: ['NOVA_Teacher_Human_Invite_Student_Question', 'NOVA_Teacher_Questions_Pose_Class_Question', 'NOVA_Teacher_Questions_Check_Understanding', 'NOVA_Teacher_Questions_Ask_Follow_Up', 'NOVA_Teacher_Questions_Wait_For_Answer'],
+    face: ['NOVA_Teacher_Human_Invite_Student_Question_Face'],
+  },
+  demonstrating: {
+    body: ['NOVA_Teacher_Demonstration_Hold_Imaginary_Object', 'NOVA_Teacher_Demonstration_Compare_Sizes', 'NOVA_Teacher_Explaining_Show_First_Step', 'NOVA_Teacher_Explaining_Show_Next_Step', 'NOVA_Teacher_Explaining_Compare_Two_Ideas', 'NOVA_Teacher_Demonstration_Trace_Circle', 'NOVA_Teacher_Demonstration_Trace_Triangle', 'NOVA_Teacher_Demonstration_Show_Angle', 'NOVA_Teacher_Demonstration_Measure_Height', 'NOVA_Teacher_Demonstration_Measure_Width'],
+  },
+  emphasizing: {
+    body: ['NOVA_Teacher_Human_Emphasize_Key_Point', 'NOVA_Teacher_Explaining_Emphasize_Key_Idea'],
+    face: ['NOVA_Teacher_Human_Emphasize_Key_Point_Face'],
+  },
+  summarizing: {
+    body: ['NOVA_Teacher_Explaining_Summarize_Concept', 'NOVA_Teacher_Lesson_Closure_Invite_Final_Questions'],
   },
   happy: {
     body: ['NOVA_Teacher_Human_Encourage_And_Nod', 'NOVA_Happy_Reaction', 'NOVA_Teacher_Feedback_Celebrate_Success', 'NOVA_Teacher_Feedback_Approve_Answer', 'NOVA_Teacher_Feedback_Correct_Answer', 'NOVA_Teacher_Feedback_Encourage_Student', 'NOVA_Teacher_Feedback_Gentle_Correction', 'NOVA_Teacher_Feedback_Great_Work', 'NOVA_Teacher_Feedback_High_Five_Invitation', 'NOVA_Teacher_Feedback_Reassure_Class', 'NOVA_Teacher_Feedback_Thank_You_Gesture', 'NOVA_Teacher_Feedback_Try_Again', 'NOVA_Teacher_Questions_Invite_Answer_Left', 'NOVA_Teacher_Questions_Invite_Answer_Right'],

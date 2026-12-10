@@ -53,7 +53,7 @@ export default function AboutPage() {
               src="/nerdlyy/branding/teacher-about-portrait.webp"
               alt="Teacher, Nerdlyy’s white-and-orange robotic AI teacher, standing upright."
               width={400}
-              height={514}
+              height={467}
               loading="lazy"
               decoding="async"
             />

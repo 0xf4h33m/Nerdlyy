@@ -93,12 +93,65 @@
 .reactionGroup { display: flex; flex-wrap: wrap; gap: .2rem; }
 .reactionGroup button { border: 1px solid #e8edf3; background: #fafbfd; }
 .reactionGroup .reactionMine { border-color: #a9c7ed; background: #edf4fd; color: #345f94; }
-.moreMenu { position: relative; margin-left: auto; }
-.moreMenu summary { display: grid; width: 1.6rem; height: 1.5rem; place-items: center; border-radius: .4rem; color: #8996a6; cursor: pointer; list-style: none; }
+.moreMenu { position: relative; z-index: 1; margin-left: auto; }
+.moreMenu[open] { z-index: 30; }
+.moreMenu summary {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: .48rem;
+  color: #8996a6;
+  cursor: pointer;
+  list-style: none;
+  outline: none;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
 .moreMenu summary::-webkit-details-marker { display: none; }
-.moreMenu > div { position: absolute; right: 0; z-index: 5; display: grid; min-width: 9rem; padding: .3rem; border: 1px solid #e2e8f0; border-radius: .6rem; background: white; box-shadow: 0 10px 28px rgba(22,42,67,.13); }
-.moreMenu > div button { padding: .48rem .55rem; border-radius: .35rem; color: #5e6e82; font-size: .7rem; text-align: left; }
-.moreMenu > div button:hover { background: #f2f6fa; }
+.moreMenu summary:hover,
+.moreMenu[open] summary {
+  border-color: #dce7f5;
+  background: #f1f6fd;
+  color: #426fA9;
+}
+.moreMenu summary:focus-visible { outline: 2px solid #8db5f4; outline-offset: 2px; }
+.moreMenu:not([open]) > div { display: none; }
+.moreMenu[open] > div {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + .35rem);
+  z-index: 30;
+  display: grid;
+  width: max-content;
+  min-width: 10.5rem;
+  max-width: min(16rem, calc(100vw - 2rem));
+  max-height: min(16rem, 45vh);
+  gap: .12rem;
+  padding: .35rem;
+  overflow-y: auto;
+  border: 1px solid #dce5ef;
+  border-radius: .72rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(22,42,67,.18), 0 2px 6px rgba(22,42,67,.06);
+}
+.moreMenu[open] > div button {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: .55rem .65rem;
+  border: 0;
+  border-radius: .42rem;
+  background: transparent;
+  color: #52657c;
+  font-size: .72rem;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.moreMenu[open] > div button:hover,
+.moreMenu[open] > div button:focus-visible { background: #f1f6fd; color: #315f98; outline: none; }
+.moreMenu[open] > div button:focus-visible { box-shadow: inset 0 0 0 2px #8db5f4; }
 .replyWrap { margin-left: 2.8rem; padding-left: .7rem; border-left: 2px solid #e6edf5; }
 .replyWrap .messageAvatar { width: 1.8rem; height: 1.8rem; font-size: .68rem; }
 .replyContext { position: relative; display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border: 1px solid #dce8f7; border-bottom: 0; border-radius: .7rem .7rem 0 0; background: #f6f9fe; color: #56749a; font-size: .68rem; }
@@ -234,6 +287,12 @@
 .emojiMenu > div button { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: .4rem; font-size: 1rem; }
 .emojiMenu > div button:hover { background: #edf4fd; }
 :global(html[data-theme='dark']) .emojiMenu > div { border-color: #2a3d55; background: #101e30; }
+:global(html[data-theme='dark']) .moreMenu summary:hover,
+:global(html[data-theme='dark']) .moreMenu[open] summary { border-color: #365477; background: #1b304a; color: #d6e7fb; }
+:global(html[data-theme='dark']) .moreMenu[open] > div { border-color: #314761; background: #101e30; box-shadow: 0 14px 34px rgba(0,0,0,.38); }
+:global(html[data-theme='dark']) .moreMenu[open] > div button { color: #c0d0e3; }
+:global(html[data-theme='dark']) .moreMenu[open] > div button:hover,
+:global(html[data-theme='dark']) .moreMenu[open] > div button:focus-visible { background: #1b304a; color: #e5f0ff; }
 
 
 /* Complete dark palette for every Connect surface (including menus and overlays). */
