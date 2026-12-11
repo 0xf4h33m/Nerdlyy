@@ -10,6 +10,8 @@ import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { createClientId } from '../../lib/clientId';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { LearnerAvatar } from '../../components/ui/LearnerAvatar';
+import { Button } from '../../components/ui/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import styles from './ConnectPage.module.css';
 
 type Channel = {
@@ -612,8 +614,8 @@ export function ConnectPage() {
           <h1>Find your people. <span>Build ideas together.</span></h1>
           <p>Join subject rooms, trade explanations, share projects and build a study circle with learners who are curious about the same things.</p>
           <div className={styles.heroCtas}>
-            <button className={styles.primaryCta} onClick={() => setShowCreateChannel(true)}><Plus size={16} /> Create a channel</button>
-            <button className={styles.secondaryCta} onClick={() => setShowDiscover(true)}><Search size={16} /> Explore communities</button>
+            <Button variant="primary" onClick={() => setShowCreateChannel(true)} icon={<Plus size={16} />}> Create a channel</Button>
+            <Button variant="secondary" onClick={() => setShowDiscover(true)} icon={<Search size={16} />}> Explore communities</Button>
           </div>
         </div>
         <div className={styles.heroStats}>
@@ -622,17 +624,17 @@ export function ConnectPage() {
         </div>
       </header>
 
-      {error && <div className={styles.alert} role="alert"><ShieldAlert size={17} /> <span>{error}</span><button onClick={() => setError('')} aria-label="Dismiss"><X size={15} /></button></div>}
-      {notice && <div className={styles.notice} role="status"><Check size={16} /> <span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15} /></button></div>}
+      {error && <div className={styles.alert} role="alert"><ShieldAlert size={17} /> <span>{error}</span><IconButton label="Dismiss" variant="ghost" icon={<X size={15} />} onClick={() => setError('')} /></div>}
+      {notice && <div className={styles.notice} role="status"><Check size={16} /> <span>{notice}</span><IconButton label="Dismiss" variant="ghost" icon={<X size={15} />} onClick={() => setNotice('')} /></div>}
 
       <section className={styles.workspace} aria-label="Nerdlyy Connect">
         <aside className={styles.sidebar + (mobileChannels ? ' ' + styles.sidebarMobileOpen : '')}>
           <div className={styles.sidebarTop}>
             <div><span className={styles.sideEyebrow}>YOUR SPACE</span><h2>Channels</h2></div>
             <div className={styles.sidebarTopActions}>
-              <button className={styles.iconButton} onClick={() => setShowCreateChannel(true)} aria-label="Create a channel" title="Create a channel"><Plus size={18} /></button>
-              <button className={styles.iconButton} onClick={() => setShowDiscover(true)} aria-label="Explore channels" title="Explore channels"><Search size={16} /></button>
-              {mobileChannels && <button className={styles.iconButton + ' ' + styles.mobileSidebarClose} onClick={() => setMobileChannels(false)} aria-label="Close channels"><X size={17} /></button>}
+              <IconButton label="Create a channel" tooltip="Create a channel" variant="secondary" icon={<Plus size={18} />} onClick={() => setShowCreateChannel(true)} />
+              <IconButton label="Explore channels" tooltip="Explore channels" variant="secondary" icon={<Search size={16} />} onClick={() => setShowDiscover(true)} />
+              {mobileChannels && <IconButton label="Close channels" variant="ghost" className={styles.mobileSidebarClose} icon={<X size={17} />} onClick={() => setMobileChannels(false)} />}
             </div>
           </div>
           <div className={styles.sideSearch}>
@@ -665,30 +667,30 @@ export function ConnectPage() {
             )}
           </div>
           <div className={styles.sidebarBottom}>
-            <button className={styles.sideUtility} onClick={() => setShowProfile(true)}><UserRound size={15} /> Edit community profile</button>
+            <Button variant="ghost" className={styles.sideUtility} onClick={() => setShowProfile(true)} icon={<UserRound size={15} />}> Edit community profile</Button>
             <div className={styles.onlineSummary}><span className={styles.onlineDot} /><strong>{onlineCount} online</strong><span>in this channel</span></div>
-            <button className={styles.sideUtility} onClick={() => setShowMembers((value) => !value)} disabled={!canViewMembers}><Users size={15} /> Members <ChevronDown size={14} /></button>
+            <Button variant="ghost" className={styles.sideUtility} onClick={() => setShowMembers((value) => !value)} disabled={!canViewMembers} icon={<Users size={15} />}> Members <ChevronDown size={14} /></Button>
           </div>
         </aside>
 
         <section className={styles.chatPanel}>
           <div className={styles.channelHeader}>
-            <button className={styles.mobileChannelToggle} onClick={() => setMobileChannels((value) => !value)} aria-label="Show channels"><Hash size={18} /></button>
+            <IconButton label="Show channels" variant="secondary" icon={<Hash size={18} />} onClick={() => setMobileChannels((value) => !value)} />
             <div className={styles.channelIdentity}>
               <span className={styles.channelIcon}>{activeChannel?.slug === 'global-chat' ? <Globe size={19} /> : <Hash size={19} />}</span>
               <div><h2>{activeChannel?.name ?? 'Welcome to Connect'}</h2><p>{activeChannel?.description ?? 'Choose a channel to join the conversation.'}</p></div>
             </div>
             <div className={styles.channelActions}>
               {activeChannel && <span className={styles.memberCount}><Users size={15} /> {activeChannel.member_count.toLocaleString()} members</span>}
-              <button className={styles.iconButton} onClick={() => void openNotifications()} aria-label="Notifications" title="Notifications"><Bell size={16} />{notifications > 0 && <b className={styles.headerBadge}>{notifications > 9 ? '9+' : notifications}</b>}</button>
-              <button className={styles.iconButton} onClick={() => setShowMembers((value) => !value)} aria-label="Channel members" disabled={!canViewMembers}><Users size={17} /></button>
-              {activeChannel && (isChannelOwner || isAdmin) && activeChannel.slug !== 'global-chat' && <button className={styles.iconButton} onClick={() => void archiveChannel(activeChannel)} aria-label="Archive channel" title="Archive channel" disabled={busyChannel === activeChannel.id}><Archive size={16} /></button>}
-              {activeChannel && joinedIds.has(activeId) && activeChannel.slug !== 'global-chat' && !isChannelOwner && <button className={styles.iconButton} onClick={() => void leaveChannel(activeChannel)} aria-label="Leave channel" title="Leave channel" disabled={busyChannel === activeChannel.id}><LogOut size={16} /></button>}
+              <Button variant="ghost" className={styles.iconButton} onClick={() => void openNotifications()} aria-label="Notifications" title="Notifications"><Bell size={16} />{notifications > 0 && <b className={styles.headerBadge}>{notifications > 9 ? '9+' : notifications}</b>}</Button>
+              <IconButton label="Channel members" variant="secondary" icon={<Users size={17} />} isDisabled={!canViewMembers} onClick={() => setShowMembers((value) => !value)} />
+              {activeChannel && (isChannelOwner || isAdmin) && activeChannel.slug !== 'global-chat' && <IconButton label="Archive channel" tooltip="Archive channel" variant="secondary" icon={<Archive size={16} />} isDisabled={busyChannel === activeChannel.id} onClick={() => void archiveChannel(activeChannel)} />}
+              {activeChannel && joinedIds.has(activeId) && activeChannel.slug !== 'global-chat' && !isChannelOwner && <IconButton label="Leave channel" tooltip="Leave channel" variant="secondary" icon={<LogOut size={16} />} isDisabled={busyChannel === activeChannel.id} onClick={() => void leaveChannel(activeChannel)} />}
             </div>
           </div>
 
           {activeChannel?.is_announcement && <div className={styles.announcementBanner}><Pin size={15} /> Official community announcements. Only authorized moderators can post here.</div>}
-          {pinned && <button className={styles.pinnedBanner} onClick={() => document.getElementById('message-' + pinned.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Pin size={14} /> Pinned: {pinned.content.slice(0, 100)}</button>}
+          {pinned && <Button variant="ghost" className={styles.pinnedBanner} onClick={() => document.getElementById('message-' + pinned.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} icon={<Pin size={14} />}> Pinned: {pinned.content.slice(0, 100)}</Button>}
 
           {showMembers && canViewMembers && activeChannel && activeId && (
             <MembersPanel channelId={activeId} onlineCount={onlineCount} memberCount={activeChannel.member_count} canManage={isAdmin || isChannelOwner}
@@ -702,8 +704,8 @@ export function ConnectPage() {
           <div className={styles.messageSearchBar}>
             <Search size={15} />
             <input aria-label="Search messages in this channel" placeholder="Search this conversation" value={messageSearch} onChange={(event) => { searchRequestRef.current += 1; setMessageSearch(event.target.value); setSearchResults(null); }} onKeyDown={(event) => { if (event.key === 'Enter') void searchMessages(); if (event.key === 'Escape') { setSearchResults(null); setMessageSearch(''); } }} />
-            {messageSearch && <button onClick={() => { setMessageSearch(''); setSearchResults(null); }} aria-label="Clear message search"><X size={14} /></button>}
-            <button onClick={() => void searchMessages()} aria-label="Search messages"><Search size={15} /></button>
+            {messageSearch && <IconButton label="Clear message search" variant="ghost" icon={<X size={14} />} onClick={() => { setMessageSearch(''); setSearchResults(null); }} />}
+            <IconButton label="Search messages" variant="secondary" icon={<Search size={15} />} onClick={() => void searchMessages()} />
           </div>
           <div className={styles.messageArea} ref={messageAreaRef} onScroll={(event) => {
             const area = event.currentTarget;
@@ -717,7 +719,7 @@ export function ConnectPage() {
               <div className={styles.emptyConversation}><div className={styles.emptyOrb}><MessageCircle size={28} /></div><h3>Start the conversation</h3><p>{activeChannel.slug === 'global-chat' ? 'This is the shared Nerdlyy conversation. Say hello, ask a question or share something you have learned.' : 'This is the beginning of #' + activeChannel.slug + '. Share a question, an idea or something you have learned.'}</p></div>
             ) : (
               <>
-              {hasMoreMessages && <button className={styles.loadOlder} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? 'Loading older messages…' : 'Load older messages'}</button>}
+              {hasMoreMessages && <Button variant="secondary" className={styles.loadOlder} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? 'Loading older messages…' : 'Load older messages'}</Button>}
               {grouped.map(({ message, replies }) => (
                 <article className={styles.messageGroup} id={'message-' + message.id} key={message.id}>
                   <MessageRow message={message} profile={messageProfiles[message.user_id]} currentUserId={userId} onOpenProfile={() => setViewingProfileId(message.user_id)}
@@ -752,20 +754,18 @@ export function ConnectPage() {
                   aria-label="Write a community message" maxLength={4000} rows={1}
                   disabled={activeChannel.is_read_only && !canModerate} />
                 <span className={styles.charCount}>{draft.length}/4000</span>
-                <button className={styles.sendButton} onClick={() => void sendMessage()} disabled={!draft.trim() || sending} aria-label="Send message">
-                  {sending ? <LoaderCircle className={styles.spin} size={18} /> : <Send size={18} />}
-                </button>
+                <IconButton className={styles.sendButton} label="Send message" variant="primary" icon={sending ? <LoaderCircle className={styles.spin} size={18} /> : <Send size={18} />} isDisabled={!draft.trim() || sending} onClick={() => void sendMessage()} />
               </div>
               <div className={styles.composerFoot}><span>Enter to send · Shift + Enter for a new line · Type @username to mention a member</span><span>Be curious. Be kind.</span></div>
             </div>
           ) : activeChannel ? (
-            <div className={styles.joinPrompt}><span>Join #{activeChannel.slug} to participate in this discussion.</span><button onClick={() => void joinChannel(activeChannel)} disabled={busyChannel === activeChannel.id}>{busyChannel === activeChannel.id ? 'Joining…' : 'Join channel'}</button></div>
+            <div className={styles.joinPrompt}><span>Join #{activeChannel.slug} to participate in this discussion.</span><Button variant="primary" onClick={() => void joinChannel(activeChannel)} disabled={busyChannel === activeChannel.id}>{busyChannel === activeChannel.id ? 'Joining…' : 'Join channel'}</Button></div>
           ) : null}
         </section>
 
         <aside className={styles.rightPanel}>
-          <div className={styles.rightHeading}><span className={styles.sideEyebrow}>COMMUNITY PULSE</span><button className={styles.notificationButton} onClick={() => void openNotifications()} aria-label="Notifications"><Bell size={17} />{notifications > 0 && <b>{notifications > 9 ? '9+' : notifications}</b>}</button></div>
-          <div className={styles.pulseCard}><div className={styles.pulseIcon}><Users size={18} /></div><strong>{onlineCount}</strong><span>learners online here</span><button className={styles.profileEdit} onClick={() => setShowProfile(true)}>Edit community profile</button></div>
+          <div className={styles.rightHeading}><span className={styles.sideEyebrow}>COMMUNITY PULSE</span><Button variant="ghost" className={styles.notificationButton} onClick={() => void openNotifications()} aria-label="Notifications"><Bell size={17} />{notifications > 0 && <b>{notifications > 9 ? '9+' : notifications}</b>}</Button></div>
+          <div className={styles.pulseCard}><div className={styles.pulseIcon}><Users size={18} /></div><strong>{onlineCount}</strong><span>learners online here</span><Button variant="secondary" className={styles.profileEdit} onClick={() => setShowProfile(true)}>Edit community profile</Button></div>
           <div className={styles.rightSection}><h3>Popular channels</h3>{channels.slice(0, 5).map((channel) => <button key={channel.id} className={styles.popularChannel} onClick={() => joinedIds.has(channel.id) ? selectChannel(channel.id) : void joinChannel(channel)}><Hash size={14} /><span>{channel.name}</span><small>{channel.member_count}</small></button>)}</div>
           <div className={styles.guidelines}><ShieldAlert size={17} /><strong>Community guidelines</strong><p>Keep discussions respectful, constructive and focused on learning. Every message is checked before publication.</p><a href="/connect/guidelines">Read guidelines</a></div>
           <div className={styles.rightFooter}>Nerdlyy Connect · Learn together</div>
@@ -807,7 +807,7 @@ function MessageRow({
         <div className={styles.messageMeta}><button className={styles.profileNameButton} onClick={onOpenProfile}>{profile?.display_name || 'Nerdlyy learner'}</button>{profile?.community_username && <span className={styles.username}>@{profile.community_username}</span>}<time dateTime={message.created_at}>{formatTime(message.created_at)}</time>{message.edited_at && <small>edited</small>}{pinned && <Pin size={12} />}</div>
         <p className={deleted ? styles.deletedMessage : styles.messageText}>{message.content}</p>
         {!deleted && <div className={styles.messageActions}>
-          <button onClick={onReply} title="Reply"><MessageCircle size={13} /> Reply</button>
+          <Button variant="ghost" onClick={onReply} title="Reply" icon={<MessageCircle size={13} />}> Reply</Button>
           <details className={styles.emojiMenu}><summary aria-label="Add reaction" title="Add reaction"><Smile size={14} /></summary><div>{EMOJIS.map((emoji) => <button key={emoji} onClick={() => onReact(message,emoji)}>{emoji}</button>)}</div></details>
           <div className={styles.reactionGroup}>{groups.map((item) => <button key={item.emoji} className={item.mine ? styles.reactionMine : ''} onClick={() => onReact(message,item.emoji)}>{item.emoji} {item.count}</button>)}</div>
           <details className={styles.moreMenu} onClick={(event) => {
@@ -861,7 +861,7 @@ function LearnerProfilePopup({ userId, channelId, onClose }: { userId: string; c
 
   return <div className={styles.profilePopupBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialogRef} className={styles.learnerProfilePopup} role="dialog" aria-modal="true" aria-label="Learner profile">
-      <div className={styles.profilePopupTopline}><span>Nerdlyy COMMUNITY</span><button className={styles.profilePopupClose} onClick={onClose} aria-label="Close profile"><X size={16} /></button></div>
+      <div className={styles.profilePopupTopline}><span>Nerdlyy COMMUNITY</span><IconButton label="Close profile" variant="ghost" className={styles.profilePopupClose} icon={<X size={16} />} onClick={onClose} /></div>
       {loading ? <div className={styles.profilePopupLoading}><LoaderCircle className={styles.spin} size={18} /> Loading profile…</div> : error ? <p className={styles.profilePopupError}>{error}</p> : profile ? <div className={styles.profilePopupContent}>
         <div className={styles.profilePopupIdentity}>
           <div className={styles.profilePopupAvatarRing}><LearnerAvatar className={styles.profilePopupAvatar} name={profile.display_name || 'Nerdlyy learner'} src={profile.avatar_url} size={64} /></div>
@@ -894,14 +894,14 @@ function ProfileModal({ profile, onClose, onSave }: {
   };
   return <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialogRef} className={styles.discoverModal} role="dialog" aria-modal="true" aria-labelledby="profile-title">
-      <header><div><span className={styles.sideEyebrow}>YOUR COMMUNITY IDENTITY</span><h2 id="profile-title">Edit community profile</h2><p>Your display name and bio are checked before they appear to others.</p></div><button className={styles.iconButton} onClick={onClose} aria-label="Close"><X size={18} /></button></header>
+      <header><div><span className={styles.sideEyebrow}>YOUR COMMUNITY IDENTITY</span><h2 id="profile-title">Edit community profile</h2><p>Your display name and bio are checked before they appear to others.</p></div><IconButton label="Close" variant="ghost" icon={<X size={18} />} onClick={onClose} /></header>
       {error && <div className={styles.alert} role="alert">{error}</div>}
       <form className={styles.profileForm} onSubmit={submit}>
         <label>Display name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} required minLength={1} maxLength={80} /></label>
         <label>Username<input value={username} onChange={(event) => setUsername(event.target.value.toLowerCase())} required minLength={3} maxLength={24} pattern="[a-z0-9_]{3,24}" placeholder="your_username" /><small>3–24 letters, numbers or underscores.</small></label>
         <label>Short bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label>
         <label>Learning interests<input value={interests} onChange={(event) => setInterests(event.target.value)} placeholder="Physics, Python, Algebra" /></label>
-        <button className={styles.profileSave} type="submit" disabled={saving}>{saving ? 'Checking profile…' : 'Save community profile'}</button>
+        <Button variant="primary" className={styles.profileSave} type="submit" disabled={saving}>{saving ? 'Checking profile…' : 'Save community profile'}</Button>
       </form>
     </section>
   </div>;
@@ -1008,7 +1008,7 @@ function MembersPanel({ channelId, onlineCount, memberCount, canManage, onToggle
     } finally { setBusyMember(''); }
   };
   return <div className={styles.membersPanel}>
-    <header><strong>Channel members</strong><button onClick={onClose} aria-label="Close members"><X size={16} /></button></header>
+    <header><strong>Channel members</strong><IconButton label="Close members" variant="ghost" icon={<X size={16} />} onClick={onClose} /></header>
     <div className={styles.membersOnline}><span className={styles.onlineDot} /> {onlineCount} online · {memberCount.toLocaleString()} members</div>
     {members.map((member) => <div className={styles.memberPanelRow} key={member.user_id}>
       <button className={styles.memberProfileButton} onClick={() => onOpenProfile(member.user_id)}>
@@ -1016,9 +1016,9 @@ function MembersPanel({ channelId, onlineCount, memberCount, canManage, onToggle
         <span>{member.display_name || 'Nerdlyy learner'}</span>
       </button>
       {member.role && member.role !== 'member' && <span className={styles.memberRoleBadge}>{member.role}</span>}
-      {canManage && member.role !== 'owner' && <button className={styles.memberManageButton} onClick={() => void toggle(member)} disabled={busyMember === member.user_id} title={member.role === 'moderator' ? 'Remove moderator' : 'Make moderator'}>
+      {canManage && member.role !== 'owner' && <Button variant="secondary" className={styles.memberManageButton} onClick={() => void toggle(member)} disabled={busyMember === member.user_id} title={member.role === 'moderator' ? 'Remove moderator' : 'Make moderator'}>
         {busyMember === member.user_id ? <LoaderCircle className={styles.spin} size={13} /> : member.role === 'moderator' ? 'Remove mod' : 'Make mod'}
-      </button>}
+      </Button>}
     </div>)}
     {loadError && <p className={styles.memberError} role="alert">{loadError}</p>}
     {members.length === 0 && !loadError && <p className={styles.emptySide}>No member list available yet.</p>}

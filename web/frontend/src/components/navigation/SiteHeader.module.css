@@ -154,6 +154,18 @@
   margin-left: auto;
 }
 
+.startLearningGhost {
+  border-color: var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.startLearningGhost:hover {
+  border-color: var(--color-border-strong);
+  background: var(--surface-raised);
+  color: var(--color-navy);
+}
+
 .authActions {
   display: inline-flex;
   align-items: center;

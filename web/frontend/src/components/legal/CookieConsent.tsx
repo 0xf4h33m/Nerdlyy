@@ -10,6 +10,7 @@ import {
   subscribeCookieConsent,
   type CookieConsentRecord,
 } from '../../lib/legal';
+import { Button } from '../ui/Button';
 import styles from './CookieConsent.module.css';
 
 export function CookieConsent() {
@@ -115,29 +116,31 @@ export function CookieConsent() {
         <div className={styles.actions}>
           {customizing ? (
             <>
-              <button type="button" className={styles.secondary} onClick={() => setCustomizing(false)}>
+              <Button type="button" variant="secondary" className={styles.secondary} onClick={() => setCustomizing(false)}>
                 Back
-              </button>
-              <button type="button" className={styles.primary} onClick={() => save(analytics)}>
+              </Button>
+              <Button type="button" variant="primary" className={styles.primary} onClick={() => save(analytics)}>
                 Save preferences
-              </button>
+              </Button>
             </>
           ) : (
             <>
-              <button type="button" className={styles.textButton} onClick={() => save(false)}>
+              <Button type="button" variant="ghost" className={styles.textButton} onClick={() => save(false)}>
                 Reject optional
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
                 className={styles.secondary}
                 onClick={() => setCustomizing(true)}
                 aria-expanded={customizing}
+                icon={<Settings2 aria-hidden="true" />}
               >
-                <Settings2 aria-hidden="true" /> Customize
-              </button>
-              <button type="button" className={styles.primary} onClick={() => save(true)}>
+                Customize
+              </Button>
+              <Button type="button" variant="primary" className={styles.primary} onClick={() => save(true)}>
                 Accept all
-              </button>
+              </Button>
             </>
           )}
         </div>

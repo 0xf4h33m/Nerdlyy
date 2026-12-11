@@ -17,7 +17,7 @@ const principles = [
   },
   {
     icon: 'pace' as const,
-    title: 'Your pace, kept',
+    title: 'Learn at your own pace',
     body: 'Teacher revisits an idea when it has not landed, and moves on once it has.',
   },
 ];

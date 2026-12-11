@@ -24,7 +24,7 @@ describe('SiteHeader', () => {
     render(<SiteHeader />);
 
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/signin');
-    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/signup');
+    expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/signup');
   });
 
   it('puts Profile in the account dropdown instead of making the avatar a profile link', async () => {

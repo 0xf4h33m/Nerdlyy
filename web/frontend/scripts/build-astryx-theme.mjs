@@ -26,6 +26,30 @@ const nerdlyyTheme = defineTheme({
     '--color-border-orange': ['#F4D2CA', '#65463F'],
     '--radius-container': '0.85rem',
   },
+  // Component style overrides (documented defineTheme API). The library's
+  // compiled base layer ships a press-paint class that resolves to a gradient
+  // inside `background-color` (invalid → transparent), which erases the
+  // primary/secondary button backgrounds wherever the base layer wins. The
+  // theme layer outranks the base layer, so restating those backgrounds here
+  // restores the documented appearance using Nerdlyy's own tokens.
+  components: {
+    button: {
+      'variant:primary': {
+        backgroundColor: 'var(--color-accent)',
+        color: 'var(--color-on-accent)',
+      },
+      'variant:secondary': {
+        backgroundColor: 'transparent',
+        color: 'var(--color-text-primary)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--color-border-emphasized)',
+      },
+      'variant:ghost': {
+        color: 'var(--color-text-primary)',
+      },
+    },
+  },
 });
 
 const { component } = generateThemeCSS(nerdlyyTheme);

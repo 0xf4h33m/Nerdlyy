@@ -66,7 +66,7 @@ export const metadata: Metadata = {
 
 const themeBootstrap = `try{const t=localStorage.getItem('nerdlyy-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}}catch(e){}`;
 const settingsBootstrap = `try{const s=localStorage.getItem('nerdlyy-text-scale');if(s==='large'||s==='largest')document.documentElement.dataset.textScale=s;if(localStorage.getItem('nerdlyy-reduced-motion')==='on')document.documentElement.dataset.motion='reduced'}catch(e){}`;
-const sidebarBootstrap = `try{if(localStorage.getItem('nerdlyy-sidebar-hidden')==='true'){document.documentElement.dataset.sidebarHidden='true'}}catch(e){}`;
+const sidebarBootstrap = `try{const s=localStorage.getItem('nerdlyy-sidebar-hidden');if(s==='true'||(s===null&&location.pathname==='/'))document.documentElement.dataset.sidebarHidden='true'}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

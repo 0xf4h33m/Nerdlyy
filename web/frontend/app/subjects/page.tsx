@@ -57,8 +57,8 @@ export default function SubjectsPage() {
               <span className={styles.cardKicker}>Reason, model and prove</span>
               <h2>Maths</h2>
               <p>
-                A complete Class 11 Punjab Board path through number systems, matrices, sequences,
-                trigonometry and inverse trigonometry, with worked examples and interactive models.
+                A complete path through number systems, matrices, sequences, trigonometry, and
+                inverse trigonometry, aligned with board curricula.
               </p>
               <div className={styles.stats}>
                 <div><strong>14</strong><span>Chapters</span></div>
@@ -70,7 +70,6 @@ export default function SubjectsPage() {
               </ButtonLink>
               <div className={styles.subLinks}>
                 <Link href="/maths/labs">Maths Labs · 30 experiments</Link>
-                <Link href="/maths/formulas">Formula library</Link>
                 <Link href="/maths/curriculum">Full curriculum</Link>
               </div>
             </div>
@@ -85,8 +84,8 @@ export default function SubjectsPage() {
               <span className={styles.cardKicker}>Think, design and build</span>
               <h2>Computer Science</h2>
               <p>
-                A complete PECTAA 2025–26 ICS Part-I Python path, with worked concepts,
-                an advanced browser IDE and automatically checked programming challenges.
+                A complete introductory Python curriculum with guided concepts, an advanced browser
+                IDE, and automatically graded challenges.
               </p>
               <div className={styles.stats}>
                 <div><strong>10</strong><span>Modules</span></div>
@@ -98,7 +97,6 @@ export default function SubjectsPage() {
               </ButtonLink>
               <div className={styles.subLinks}>
                 <Link href="/ide"><Code2 size={15} /> Python IDE</Link>
-                <Link href="/challenges">Coding challenges</Link>
                 <Link href="/computer/curriculum">Full curriculum</Link>
               </div>
             </div>
@@ -109,7 +107,7 @@ export default function SubjectsPage() {
           <div className={styles.sharedCopy}>
             <span className={styles.eyebrow}>Learn together</span>
             <h2>All three subjects connect to the same Nerdlyy ecosystem.</h2>
-            <p>Use Teacher, keep your learning streak, and compete with other learners.</p>
+            <p>Join teacher-led classrooms, keep your learning streak alive, and compete with other learners.</p>
           </div>
           <div className={styles.sharedLinks}>
             <ButtonLink to="/arena" variant="secondary" icon={<GraduationCap size={16} />}>Live Arena</ButtonLink>

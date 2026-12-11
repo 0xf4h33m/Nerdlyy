@@ -1,12 +1,18 @@
+/* Cascade layers: Nerdlyy's element defaults sit BELOW the Astryx component
+   layers so Astryx primitives can paint themselves; Nerdlyy's CSS-module styles
+   stay unlayered and keep winning everywhere else. This is the layer order the
+   Astryx styling and migration docs prescribe for apps with existing CSS. */
+@layer nerdlyy-base, reset, astryx-base, astryx-theme;
+
 @import './tokens.css';
 @import '@astryxdesign/theme-neutral/fonts.css';
 @import './fonts.css';
-/* Astryx component styles only. We intentionally keep Nerdlyy's existing reset
-   and global CSS so this library cannot replace the site's visual foundation. */
+@import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 @import './astryx-nerdlyy-theme.css';
 @import './motion-presets.css';
 
+@layer nerdlyy-base {
 *,
 *::before,
 *::after {
@@ -440,4 +446,5 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
 }

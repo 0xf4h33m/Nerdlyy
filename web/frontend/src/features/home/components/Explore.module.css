@@ -143,33 +143,25 @@
 .experienceList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--color-border);
-}
-
-.experienceList > li {
-  border-bottom: 1px solid var(--color-border);
-}
-
-.experienceList > li:nth-child(odd) {
-  padding-right: 2rem;
-  border-right: 1px solid var(--color-border);
-}
-
-.experienceList > li:nth-child(even) {
-  padding-left: 2rem;
+  gap: 1rem 1.25rem;
 }
 
 .experienceItem {
   display: flex;
   align-items: flex-start;
   gap: 0.9rem;
-  padding: 1.15rem 0;
+  padding: 1.15rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
   color: var(--color-navy);
-  transition: transform var(--duration-base) var(--ease-apple), color var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard);
+  transition: transform var(--duration-base) var(--ease-apple), color var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
 }
 
 .experienceItem:hover {
-  transform: translateX(3px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-raised);
+  transform: translate3d(0, -3px, 0);
 }
 
 .experienceItem:hover .experienceName {
@@ -268,15 +260,6 @@
 
   .experienceList {
     grid-template-columns: 1fr;
-  }
-
-  .experienceList > li:nth-child(odd) {
-    padding-right: 0;
-    border-right: 0;
-  }
-
-  .experienceList > li:nth-child(even) {
-    padding-left: 0;
   }
 
   .communityNote {

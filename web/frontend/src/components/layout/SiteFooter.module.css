@@ -39,10 +39,25 @@
 }
 
 .nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem 2.5rem;
   padding-top: 0.35rem;
+}
+
+.col {
+  display: grid;
+  gap: 0;
+  align-content: start;
+}
+
+.colTitle {
+  margin-bottom: 0.45rem;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .link {
@@ -142,8 +157,8 @@
   .nav {
     display: grid;
     width: 100%;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-    gap: 0.2rem 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1rem 1.25rem;
     padding-top: 0;
   }
 }

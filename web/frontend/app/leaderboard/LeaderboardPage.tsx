@@ -4,6 +4,8 @@ import { LearnerAvatar } from '../../src/components/ui/LearnerAvatar';
 import { useEffect, useMemo, useState } from 'react';
 import { Crown, Medal, RefreshCw, ShieldCheck, Trophy } from 'lucide-react';
 import { Button } from '../../src/components/ui/Button';
+import { TabList } from '@astryxdesign/core/TabList';
+import { Tab } from '@astryxdesign/core/TabList';
 import styles from './LeaderboardPage.module.css';
 
 interface Leader {
@@ -141,13 +143,13 @@ export default function LeaderboardPage() {
 
         <section className={styles.board}>
           <div className={styles.boardTop}>
-            <div className={styles.tabs} role="tablist" aria-label="Leaderboard category">
-              <button type="button" role="tab" aria-selected={tab === 'overall'} className={tab === 'overall' ? styles.tabActive : styles.tab} onClick={() => setTab('overall')}>Overall</button>
-              <button type="button" role="tab" aria-selected={tab === 'physics'} className={tab === 'physics' ? styles.tabActive : styles.tab} onClick={() => setTab('physics')}>Physics</button>
-              <button type="button" role="tab" aria-selected={tab === 'mathematics'} className={tab === 'mathematics' ? styles.tabActive : styles.tab} onClick={() => setTab('mathematics')}>Mathematics</button>
-              <button type="button" role="tab" aria-selected={tab === 'computer'} className={tab === 'computer' ? styles.tabActive : styles.tab} onClick={() => setTab('computer')}>Computer Science</button>
-              <button type="button" role="tab" aria-selected={tab === 'xp'} className={tab === 'xp' ? styles.tabActive : styles.tab} onClick={() => setTab('xp')}>Learning XP</button>
-            </div>
+            <TabList value={tab} onChange={(value) => setTab(value as BoardTab)} aria-label="Leaderboard category">
+              <Tab value="overall" label="Overall" />
+              <Tab value="physics" label="Physics" />
+              <Tab value="mathematics" label="Mathematics" />
+              <Tab value="computer" label="Computer Science" />
+              <Tab value="xp" label="Learning XP" />
+            </TabList>
             <Button variant="secondary" size="md" icon={<RefreshCw size={15} />} onClick={() => void load()} disabled={loading}>Refresh</Button>
           </div>
 

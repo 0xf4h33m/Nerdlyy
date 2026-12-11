@@ -85,8 +85,8 @@
     --_astryx-pre-tempo-duration-slow: 700ms;
     --_astryx-pre-tempo-duration-slow-max: 935ms;
     --_astryx-motion-tempo: 1;
-    --font-family-body: var(--font-sans, Figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-family-heading: var(--font-heading, Figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-family-body: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-family-heading: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-family-code: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --color-syntax-keyword: light-dark(#6b187c, #efa8ff);
     --color-syntax-string: light-dark(#0b5615, #a4d6a3);
@@ -119,7 +119,7 @@
     --color-overlay-hover: light-dark(#0000000D, #ffffff0D);
     --color-overlay-pressed: light-dark(#0000001A, #ffffff1A);
     --color-text-primary: light-dark(#182D45, #E4EDF8);
-    --color-text-secondary: light-dark(#5B4B6F, #A5B5C8);
+    --color-text-secondary: light-dark(#718096, #A5B5C8);
     --color-text-disabled: light-dark(#919191, #525252);
     --color-text-accent: light-dark(#355E8A, #B8D4F7);
     --color-on-dark: #ffffff;
@@ -352,6 +352,23 @@
   .astryx-button[data-variant="destructive"] {
     background-color: var(--color-error-muted);
     color: var(--color-on-error-muted);
+  }
+
+  .astryx-button[data-variant="primary"] {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .astryx-button[data-variant="secondary"] {
+    background-color: transparent;
+    color: var(--color-text-primary);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border-emphasized);
+  }
+
+  .astryx-button[data-variant="ghost"] {
+    color: var(--color-text-primary);
   }
 
   .astryx-badge[data-variant="neutral"] {
@@ -618,8 +635,8 @@
     --text-display-3-size: var(--font-size-3xl);
     --text-display-3-weight: var(--font-weight-normal);
     --text-display-3-leading: 1.4667;
-    --font-family-body: var(--font-sans, Figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-family-heading: var(--font-heading, Figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-family-body: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-family-heading: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-family-code: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
   }

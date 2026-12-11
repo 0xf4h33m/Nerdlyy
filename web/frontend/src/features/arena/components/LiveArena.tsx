@@ -245,7 +245,7 @@ export function LiveArena() {
   const [judgeLog, setJudgeLog] = useState<JudgeLine[]>([]);
   const [editorRevision, setEditorRevision] = useState(0);
   const [lobbyNote, setLobbyNote] = useState('Create a room, join with a 6-character code, or practice against bots.');
-  const [transportNote, setTransportNote] = useState('Rooms work across tabs in this browser; Supabase Realtime adds cross-browser play.');
+  const [transportNote, setTransportNote] = useState('Play against players in other tabs or invite friends across different devices.');
   const [now, setNow] = useState(0);
   const [copied, setCopied] = useState(false);
   const [chatEvents, setChatEvents] = useState<ClassicChatEvent[]>([]);
@@ -1376,32 +1376,18 @@ export function LiveArena() {
               <p className={styles.kicker}>Live Arena</p>
               <h1 className={styles.title}>Competitive Python rounds.</h1>
               <p className={styles.intro}>
-                The classic Nerdlyy Arena rules — Speed Race, Code Golf, HP Battle and Battle Royale —
-                with isolated server-side Python judging. The database validates each submission and
-                computes the official results; local bot practice is always unranked.
+                Compete in live coding challenges across four modes: Speed Race, Code Golf, HP Battle, and Battle Royale. Code is automatically evaluated, with ranked multiplayer and unranked bot practice available.
               </p>
             </div>
-            <ButtonLink to="/ide" variant="secondary" icon={<Swords aria-hidden="true" />}>
-              Open Python IDE
-            </ButtonLink>
           </div>
 
           {!room && (
             <div className={styles.lobbyTabs} role="group" aria-label="Choose a room action">
               <button
                 type="button"
-                className={lobbyAction === 'create' ? styles.lobbyTabActive : styles.lobbyTab}
-                aria-pressed={lobbyAction === 'create'}
-                onClick={() => setLobbyAction('create')}
-              >
-                <Users size={15} aria-hidden="true" />
-                Create a room
-              </button>
-              <button
-                type="button"
                 className={lobbyAction === 'join' ? styles.lobbyTabActive : styles.lobbyTab}
                 aria-pressed={lobbyAction === 'join'}
-                onClick={() => setLobbyAction('join')}
+                onClick={() => setLobbyAction((prev) => (prev === 'join' ? 'create' : 'join'))}
               >
                 <ArrowRight size={15} aria-hidden="true" />
                 Join with code
@@ -1522,23 +1508,22 @@ export function LiveArena() {
             <section className={styles.panel} aria-label={room ? 'Arena challenge editor' : 'Arena lobby'}>
               {!room && (
                 <>
-                  <label className={styles.settingsField + ' ' + styles.nameField}>
-                    <span>Your name</span>
-                    <input
-                      className={styles.roomCodeInput}
-                      value={playerName}
-                      onChange={(event) => setPlayerName(event.target.value.slice(0, 24))}
-                      maxLength={24}
-                      autoComplete="nickname"
-                    />
-                  </label>
-
                   {lobbyAction === 'create' ? (
                     <>
                       <div className={styles.createIntro}>
                         <h2 className={styles.panelTitle}>Set up your match</h2>
                         <p className={styles.modeDesc}>Choose a mode, difficulty and topic. The defaults are ready to play.</p>
                       </div>
+                      <label className={styles.settingsField + ' ' + styles.nameField}>
+                        <span>Your name</span>
+                        <input
+                          className={styles.roomCodeInput}
+                          value={playerName}
+                          onChange={(event) => setPlayerName(event.target.value.slice(0, 24))}
+                          maxLength={24}
+                          autoComplete="nickname"
+                        />
+                      </label>
                       <div className={styles.settingsGrid}>
                     <label className={styles.settingsField}>
                       <span>Difficulty</span>
@@ -1683,7 +1668,7 @@ export function LiveArena() {
 
                   <div className={styles.roomActionGrid}>
                     <Button icon={<Users aria-hidden="true" />} disabled={roomMotion === 'creating'} onClick={() => startRoom(false)}>
-                      {roomMotion === 'creating' ? 'Creating room…' : 'Create room'}
+                      {roomMotion === 'creating' ? 'Creating room…' : 'Create a room'}
                     </Button>
                     <Button variant="secondary" icon={<Cpu aria-hidden="true" />} disabled={roomMotion === 'creating'} onClick={() => startRoom(true)}>
                       Practice against {Math.min(settings.maxPlayers - 1, Math.max(2, botCount))} {Math.min(settings.maxPlayers - 1, Math.max(2, botCount)) === 1 ? 'bot' : 'bots'}
@@ -1696,6 +1681,16 @@ export function LiveArena() {
                     <div className={styles.joinPanel}>
                       <h2 className={styles.panelTitle}>Join a room</h2>
                       <p className={styles.modeDesc}>Enter the 6-character invite code shared by the host. You don’t need to change any match settings.</p>
+                      <label className={styles.settingsField + ' ' + styles.nameField}>
+                        <span>Your name</span>
+                        <input
+                          className={styles.roomCodeInput}
+                          value={playerName}
+                          onChange={(event) => setPlayerName(event.target.value.slice(0, 24))}
+                          maxLength={24}
+                          autoComplete="nickname"
+                        />
+                      </label>
                       <label className={styles.roomLabel} htmlFor="arena-room-code">Room code</label>
                       <div className={styles.joinRow}>
                         <input
@@ -1722,6 +1717,11 @@ export function LiveArena() {
                       </div>
                       <p className={styles.roomNotice} aria-live="polite">{lobbyNote}</p>
                       <p className={styles.modeDesc} aria-live="polite">{transportNote}</p>
+                      <div className={styles.joinBackRow}>
+                        <Button variant="ghost" onClick={() => setLobbyAction('create')}>
+                          Back to match setup
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </>
@@ -1882,14 +1882,18 @@ export function LiveArena() {
                 <h2 className={styles.panelTitle}>How a room works</h2>
                 <ul className={styles.howList}>
                   <li><Swords size={15} aria-hidden="true" /> Everyone receives the same sanitised challenge and tests.</li>
-                  <li><Check size={15} aria-hidden="true" /> Live-room submissions are verified by the server-side sandboxed judge.</li>
+                  <li><Check size={15} aria-hidden="true" /> Live match submissions are graded automatically in a secure sandbox.</li>
                   <li><Trophy size={15} aria-hidden="true" /> The database validates submissions and derives the official round result.</li>
                   <li><Users size={15} aria-hidden="true" /> Signed-in players join across devices; local bot practice is unranked.</li>
                 </ul>
                 <p className={styles.modeDesc}>
-                  Arena rooms use 6-character codes (`{ARENA_CORE.CODE_ALPHABET.slice(0, 6)}…`).
-                  Sign in for authoritative multiplayer. Local practice remains available without an account.
+                  Arena rooms use 6-character codes (like {ARENA_CORE.CODE_ALPHABET.slice(0, 6)}). Sign in to compete in ranked multiplayer and track your rating, or practice locally against bots without an account.
                 </p>
+                <div className={styles.sidebarUtility}>
+                  <ButtonLink to="/ide" variant="ghost" icon={<Swords aria-hidden="true" />}>
+                    Open Python IDE
+                  </ButtonLink>
+                </div>
               </aside>
             )}
 

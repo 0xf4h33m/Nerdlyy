@@ -734,8 +734,9 @@
 
 /* Arena lobby: task-first controls, progressive match options and theme-safe surfaces. */
 .lobbyTabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
   gap: 0.25rem;
   padding: 0.25rem;
   margin-bottom: 1rem;
@@ -1158,10 +1159,16 @@
   color: #94a9c2;
 }
 
-/* Keep the Create / Join choice immediately under the Arena intro. */
+/* Keep the Join choice immediately under the Arena intro. */
 .heroBand .lobbyTabs {
-  width: min(100%, 24rem);
+  width: fit-content;
+  max-width: 100%;
   margin: 1.1rem 0 0;
+}
+
+.joinBackRow,
+.sidebarUtility {
+  margin-top: 0.85rem;
 }
 
 .heroBand .modeGrid {

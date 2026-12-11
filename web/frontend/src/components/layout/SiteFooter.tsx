@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { footerNavigation } from '../../lib/navigation';
+import { footerGroups } from '../../lib/navigation';
 import { Logo } from '../ui/Logo';
 import styles from './SiteFooter.module.css';
 
@@ -9,14 +9,19 @@ export function SiteFooter() {
       <div className={styles.inner}>
         <div className={styles.brand}>
           <Logo />
-          <p className={styles.tagline}>Physics, maths, computer science, and Python practice.</p>
+          <p className={styles.tagline}>Physics, mathematics, computer science, and Python practice.</p>
         </div>
 
         <nav className={styles.nav} aria-label="Footer">
-          {footerNavigation.map((item) => (
-            <Link key={item.to} href={item.to} className={styles.link}>
-              {item.label}
-            </Link>
+          {footerGroups.map((group) => (
+            <div className={styles.col} key={group.title}>
+              <p className={styles.colTitle}>{group.title}</p>
+              {group.items.map((item) => (
+                <Link key={item.to} href={item.to} className={styles.link}>
+                  {item.label}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
       </div>

@@ -117,6 +117,6 @@ describe('SignInPage', () => {
     await waitFor(() => expect(submit).toBeDisabled());
     expect(submit).toHaveAttribute('disabled');
     expect(screen.getByTestId('turnstile-widget')).toBeInTheDocument();
-    expect(screen.getByText('Complete this security check before continuing.')).toBeInTheDocument();
+    expect(screen.getByText('Please verify to continue')).toBeInTheDocument();
   });
 });

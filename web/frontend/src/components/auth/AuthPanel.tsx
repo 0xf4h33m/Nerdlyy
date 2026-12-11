@@ -551,7 +551,7 @@ export function AuthPanel({
               Make room for <span>understanding.</span>
             </h1>
             <p className={styles.lede}>
-              Explore ideas, build skills, and practise with a little more clarity.
+              Explore ideas, build skills, and practice with a little more clarity.
             </p>
           </div>
 
@@ -562,13 +562,18 @@ export function AuthPanel({
           </div>
 
           <Link href="/" className={styles.back}>
-            Back to home <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">←</span> Back to home
           </Link>
         </aside>
 
         <section className={styles.formPanel} aria-label="Account access">
           {(mode === 'signin' || mode === 'signup') && (
-            <nav className={styles.authModeSwitch} aria-label="Choose account action">
+            <nav
+              className={styles.authModeSwitch}
+              data-active={mode}
+              aria-label="Choose account action"
+            >
+              <span aria-hidden="true" className={styles.authModeIndicator} />
               <Link
                 href={`/signin${nextQuery}`}
                 className={cx(styles.authModeTab, mode === 'signin' && styles.authModeTabActive)}
@@ -587,11 +592,11 @@ export function AuthPanel({
           )}
           <div className={styles.formPanelHeader}>
             <ThemeToggle compact />
-            <span>{mode === 'signin' ? 'ACCOUNT ACCESS' : 'GET STARTED WITH NERDLYY'}</span>
+            {mode === 'signin' ? <span>ACCOUNT ACCESS</span> : mode === 'signup' ? null : <span>ACCOUNT RECOVERY</span>}
           </div>
           <Card className={styles.card} variant="transparent" padding={0}>
             <div className={styles.cardIntro}>
-              <span>{mode === 'signin' ? 'WELCOME BACK' : mode === 'signup' ? 'CREATE YOUR ACCOUNT' : 'ACCOUNT RECOVERY'}</span>
+              <span>{mode === 'signin' ? 'WELCOME BACK' : mode === 'signup' ? 'Sign up' : 'ACCOUNT RECOVERY'}</span>
               <h2 className={styles.cardTitle}>{mode === 'signin' ? 'Sign in to Nerdlyy' : titles[mode]}</h2>
               <small>{mode === 'signin' ? 'Use your email or a connected account to continue.' : descriptions[mode]}</small>
             </div>
@@ -675,9 +680,16 @@ export function AuthPanel({
 
               {mode !== 'forgot' && (
                 <div className={styles.field}>
-                  <label htmlFor="password" className={styles.label}>
-                    {mode === 'set-password' ? 'New password' : 'Password'}
-                  </label>
+                  <div className={styles.labelRow}>
+                    <label htmlFor="password" className={styles.label}>
+                      {mode === 'set-password' ? 'New password' : 'Password'}
+                    </label>
+                    {mode === 'signin' && (
+                      <Link href="/forgot-password" className={styles.forgotLink}>
+                        Forgot password?
+                      </Link>
+                    )}
+                  </div>
                   <div className={styles.inputWrap}>
                     <input
                       id="password"
@@ -769,7 +781,7 @@ export function AuthPanel({
                   />
                   {!captchaToken && (
                     <p className={styles.captchaStatus} aria-live="polite">
-                      {captchaMessage || 'Complete this security check before continuing.'}
+                      {captchaMessage || 'Please verify to continue'}
                     </p>
                   )}
                   {captchaWidgetError && (
@@ -901,11 +913,6 @@ export function AuthPanel({
             </p>
           )}
 
-          {mode === 'signin' && (
-            <p className={styles.authLink}>
-              <Link href="/forgot-password">Forgot password?</Link>
-            </p>
-          )}
           {mode === 'forgot' && (
             <p className={styles.authLink}>
               <Link href="/signin">Back to sign in</Link>

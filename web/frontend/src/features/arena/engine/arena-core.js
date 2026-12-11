@@ -48,7 +48,7 @@ const __NERDLYY$arenaCore = {};
     },
     golf: {
       id: 'golf', label: 'Code Golf', icon: 'CG',
-      tagline: 'Shortest passing code wins. Fewer characters = better.',
+      tagline: 'Shortest passing code wins. The fewer characters you use, the better.',
       needsTimer: true
     },
     hp: {

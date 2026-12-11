@@ -27,7 +27,7 @@ const destinations = [
   {
     href: '/computer-science',
     label: 'Computer science',
-    detail: 'PECTAA Class XI: software development, Python, algorithms, data and more.',
+    detail: 'Class XI curriculum: software development, Python, algorithms, data, and more.',
     meta: '9 chapters · 219 challenges',
     icon: 'computer' as const,
   },
@@ -51,7 +51,7 @@ export function Explore() {
         <div className={styles.inner}>
           <div className={styles.sectionHead}>
             <p className={styles.kicker}>Start here</p>
-            <h2 id="subjects-title" className={styles.title}>Three subjects, one classroom.</h2>
+            <h2 id="subjects-title" className={styles.title}>All your subjects, one classroom</h2>
             <p className={styles.intro}>
               Choose a subject to browse its syllabus, lessons, practice, and interactive labs.
             </p>

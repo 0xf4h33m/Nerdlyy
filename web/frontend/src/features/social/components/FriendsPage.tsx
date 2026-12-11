@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Award, ArrowRight, Check, Clock3, Link2, Search, Send, ShieldCheck, Swords, Users, X } from 'lucide-react';
 import { LearnerAvatar } from '../../../components/ui/LearnerAvatar';
+import { Button } from '../../../components/ui/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import styles from './FriendsPage.module.css';
 
 type Profile = { user_id: string; display_name: string; avatar_url: string | null; community_username: string | null };
@@ -127,7 +129,7 @@ export function FriendsPage() {
                 <div className={styles.person} key={learner.user_id}>
                   <LearnerAvatar name={learner.display_name} src={learner.avatar_url} size={40} />
                   <div className={styles.personCopy}><strong>{learner.display_name}</strong><small>{learner.community_username ? '@' + learner.community_username : 'Nerdlyy learner'}</small></div>
-                  <button type="button" disabled={busy === 'friend:' + learner.user_id} onClick={() => void perform('friend:' + learner.user_id, { action: 'friend-request', targetUserId: learner.user_id }, 'Friend request sent.')}><Send size={14} />Add</button>
+                  <Button type="button" variant="secondary" icon={<Send size={14} />} disabled={busy === 'friend:' + learner.user_id} onClick={() => void perform('friend:' + learner.user_id, { action: 'friend-request', targetUserId: learner.user_id }, 'Friend request sent.')}>Add</Button>
                 </div>
               ))}
               {query.trim().length >= 2 && visibleDirectory.length === 0 ? <p className={styles.empty}>No matching public learner profiles.</p> : null}
@@ -145,7 +147,7 @@ export function FriendsPage() {
                     <div className={styles.personCopy}><strong>{friend.display_name}</strong><small>{friend.community_username ? '@' + friend.community_username : 'Accepted friend'}</small></div>
                   </div>
                   <div className={styles.challengeActions}>
-                    {SUBJECTS.map((subject) => <button key={subject.slug} type="button" disabled={busy === 'challenge:' + friend.user_id} onClick={() => void perform('challenge:' + friend.user_id, { action: 'challenge-create', friendId: friend.user_id, subjectSlug: subject.slug }, subject.label + ' challenge invitation sent.')}><Swords size={13} />{subject.label}</button>)}
+                    {SUBJECTS.map((subject) => <Button key={subject.slug} type="button" variant="secondary" icon={<Swords size={13} />} disabled={busy === 'challenge:' + friend.user_id} onClick={() => void perform('challenge:' + friend.user_id, { action: 'challenge-create', friendId: friend.user_id, subjectSlug: subject.slug }, subject.label + ' challenge invitation sent.')}>{subject.label}</Button>)}
                   </div>
                 </div>
               ))}
@@ -160,8 +162,8 @@ export function FriendsPage() {
                 <div className={styles.person} key={item.id}>
                   <LearnerAvatar name={item.profile?.display_name ?? 'Learner'} src={item.profile?.avatar_url} size={40} />
                   <div className={styles.personCopy}><strong>{item.profile?.display_name ?? 'Learner'}</strong><small>Wants to connect</small></div>
-                  <button type="button" disabled={busy === item.id} onClick={() => void perform(item.id, { action: 'friend-respond', requestId: item.id, accept: true }, 'Friend request accepted.')}><Check size={14} />Accept</button>
-                  <button className={styles.iconButton} type="button" aria-label="Decline friend request" disabled={busy === item.id} onClick={() => void perform(item.id, { action: 'friend-respond', requestId: item.id, accept: false }, 'Friend request declined.')}><X size={14} /></button>
+                  <Button type="button" variant="primary" icon={<Check size={14} />} disabled={busy === item.id} onClick={() => void perform(item.id, { action: 'friend-respond', requestId: item.id, accept: true }, 'Friend request accepted.')}>Accept</Button>
+                  <IconButton label="Decline friend request" variant="secondary" icon={<X size={14} />} isDisabled={busy === item.id} onClick={() => void perform(item.id, { action: 'friend-respond', requestId: item.id, accept: false }, 'Friend request declined.')} />
                 </div>
               ))}
               {overview.outgoing.map((item) => <div className={styles.person} key={item.id}><LearnerAvatar name={item.profile?.display_name ?? 'Learner'} src={item.profile?.avatar_url} size={40} /><div className={styles.personCopy}><strong>{item.profile?.display_name ?? 'Learner'}</strong><small>Request pending</small></div><span className={styles.pending}>Pending</span></div>)}
@@ -178,8 +180,8 @@ export function FriendsPage() {
                   <span className={styles.status} data-status={challenge.status}>{challenge.status}</span>
                   {challenge.status === 'pending' && challenge.myRole === 'invitee' ? (
                     <div className={styles.challengeActions}>
-                      <button type="button" disabled={busy === challenge.id} onClick={() => void perform(challenge.id, { action: 'challenge-respond', challengeId: challenge.id, accept: true }, 'Challenge accepted.')}><Check size={14} />Accept</button>
-                      <button type="button" disabled={busy === challenge.id} onClick={() => void perform(challenge.id, { action: 'challenge-respond', challengeId: challenge.id, accept: false }, 'Challenge declined.')}><X size={14} />Decline</button>
+                      <Button type="button" variant="primary" icon={<Check size={14} />} disabled={busy === challenge.id} onClick={() => void perform(challenge.id, { action: 'challenge-respond', challengeId: challenge.id, accept: true }, 'Challenge accepted.')}>Accept</Button>
+                      <Button type="button" variant="secondary" icon={<X size={14} />} disabled={busy === challenge.id} onClick={() => void perform(challenge.id, { action: 'challenge-respond', challengeId: challenge.id, accept: false }, 'Challenge declined.')}>Decline</Button>
                     </div>
                   ) : null}
                   {challenge.status === 'accepted' ? <Link className={styles.startChallenge} href={'/test-yourself?challenge=' + encodeURIComponent(challenge.id)}>Start verified test <ArrowRight size={14} /></Link> : null}
@@ -199,7 +201,7 @@ export function FriendsPage() {
                 <div className={styles.person} key={achievement.key}>
                   <span className={styles.achievementIcon}><Award size={17} /></span>
                   <div className={styles.personCopy}><strong>{achievement.name}</strong><small>Verified {new Date(achievement.awardedAt).toLocaleDateString()}</small></div>
-                  <button type="button" disabled={!channelId || busy === 'share:' + achievement.key} onClick={() => void perform('share:' + achievement.key, { action: 'achievement-share', achievementKey: achievement.key, channelId }, 'Achievement shared to Connect.')}><Link2 size={14} />Share</button>
+                  <Button type="button" variant="secondary" icon={<Link2 size={14} />} disabled={!channelId || busy === 'share:' + achievement.key} onClick={() => void perform('share:' + achievement.key, { action: 'achievement-share', achievementKey: achievement.key, channelId }, 'Achievement shared to Connect.')}>Share</Button>
                 </div>
               ))}
               {!achievements.length ? <p className={styles.empty}>Unlock a verified achievement and it will appear here.</p> : null}

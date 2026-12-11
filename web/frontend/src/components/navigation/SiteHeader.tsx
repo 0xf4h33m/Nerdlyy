@@ -99,6 +99,21 @@ export function SiteHeader() {
 
   useLockBodyScroll(open);
 
+  // The landing page collapses the nav rail by default so it does not compete
+  // with the hero and course cards; a stored preference always wins.
+  useEffect(() => {
+    let stored: string | null;
+    try {
+      stored = window.localStorage.getItem('nerdlyy-sidebar-hidden');
+    } catch {
+      stored = null;
+    }
+    if (stored !== null) return;
+    const root = document.documentElement;
+    if (pathname === '/') root.dataset.sidebarHidden = 'true';
+    else delete root.dataset.sidebarHidden;
+  }, [pathname]);
+
   const toggleSidebar = () => {
     const next = !sidebarHidden;
     const root = document.documentElement;
@@ -433,6 +448,7 @@ export function SiteHeader() {
           <ButtonLink
             to="/classroom"
             size="md"
+            variant="secondary"
             icon={account ? <ArrowRight aria-hidden="true" /> : undefined}
           >
             {account ? 'Open classroom' : 'Start learning'}
@@ -511,7 +527,7 @@ export function SiteHeader() {
                 Sign in
               </Link>
               <Link href="/signup" className={styles.signUp}>
-                Sign up
+                Create account
               </Link>
             </div>
           )}
@@ -622,13 +638,14 @@ export function SiteHeader() {
                   Sign in
                 </Link>
                 <Link href="/signup" className={cx(styles.mobileSignIn, styles.mobileSignUp)} onClick={() => setOpen(false)}>
-                  Sign up
+                  Create account
                 </Link>
               </>
             )}
             <ButtonLink
               to="/classroom"
               size="lg"
+              variant="secondary"
               icon={<ArrowRight aria-hidden="true" />}
               onClick={() => setOpen(false)}
             >

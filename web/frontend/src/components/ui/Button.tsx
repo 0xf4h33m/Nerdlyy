@@ -56,19 +56,26 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   return (
-    <Link
+    <AstryxButtonWithNativeDisabled
+      {...(rest as unknown as Omit<
+        ComponentProps<typeof AstryxButton>,
+        'label' | 'variant' | 'size' | 'icon' | 'href' | 'as' | 'onClick' | 'title' | 'target' | 'rel' | 'children' | 'className' | 'style'
+      >)}
       href={to}
+      as={Link as unknown as ComponentProps<typeof AstryxButton>['as']}
+      label={accessibleLabel(children) || title || 'Link'}
+      variant={astryxVariant(variant)}
+      size={astryxSize(size)}
+      icon={icon}
       className={cx(styles.button, styles[variant], styles[size], className)}
       style={style}
-      onClick={onClick}
-      title={title}
+      onClick={onClick as unknown as ComponentProps<typeof AstryxButton>['onClick']}
+      tooltip={title}
       target={target}
       rel={rel}
-      {...rest}
     >
-      {icon ? <span className={styles.icon}>{icon}</span> : null}
-      <span>{children}</span>
-    </Link>
+      {children}
+    </AstryxButtonWithNativeDisabled>
   );
 }
 

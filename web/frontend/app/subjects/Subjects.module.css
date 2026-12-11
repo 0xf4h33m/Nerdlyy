@@ -115,7 +115,7 @@
   padding: clamp(1.15rem, 1.8vw, 1.55rem);
 }
 .cardKicker {
-  color: #7C8796;
+  color: #596579;
   font-size: .66rem;
 }
 .cardBody h2 {
@@ -155,13 +155,14 @@
   font-variant-numeric: tabular-nums;
 }
 .stats span {
-  color: #748196;
+  color: #596579;
   font-size: .69rem;
   font-weight: 600;
 }
 .subLinks {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: .55rem .9rem;
   margin-top: 1rem;
 }
@@ -173,6 +174,7 @@
   font-size: .8rem;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 .subLinks a:hover {
   color: #192D4F;
