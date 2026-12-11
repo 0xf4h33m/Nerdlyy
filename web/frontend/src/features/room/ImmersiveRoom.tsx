@@ -121,7 +121,6 @@ type ModeOption = {
   id: RoomMode;
   label: string;
   hint: string;
-  io: string;
   icon: LucideIcon;
 };
 
@@ -137,9 +136,9 @@ type PovPreset = {
 };
 
 const MODES: ModeOption[] = [
-  { id: 'text', label: 'Text', hint: 'Type & read', io: 'Text in · Text out', icon: Type },
-  { id: 'voice', label: 'Live voice', hint: 'Talk naturally', io: 'Live audio · Interrupt anytime', icon: Mic },
-  { id: 'text-to-voice', label: 'Text to voice', hint: 'Type & listen', io: 'Text in · Text + voice out', icon: AudioLines },
+  { id: 'text', label: 'Text', hint: 'Type & read', icon: Type },
+  { id: 'voice', label: 'Live voice', hint: 'Talk naturally', icon: Mic },
+  { id: 'text-to-voice', label: 'Text to voice', hint: 'Type & listen', icon: AudioLines },
 ];
 
 const ROOM_TARGET = '1.45m 2.55m -5m';
@@ -1755,7 +1754,6 @@ export function ImmersiveRoom() {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, []);
 
-  const modeOption = MODES.find((item) => item.id === mode) ?? MODES[0];
   const presetId = activePov === 'custom' ? lastPreset : activePov;
   const pov = POV_PRESETS.find((item) => item.id === presetId) ?? POV_PRESETS[0];
   const customPov = activePov === 'custom';
@@ -2189,7 +2187,6 @@ export function ImmersiveRoom() {
                 size="sm"
                 className={`${styles.modeButton} ${active ? styles.modeActive : ''}`}
                 aria-pressed={active}
-                tooltip={`${item.label} — ${item.io}`}
                 onClick={() => selectMode(item.id)}
                 icon={<span className={styles.modeIcon}><Icon size={15} aria-hidden="true" /></span>}
               >
@@ -2227,10 +2224,8 @@ export function ImmersiveRoom() {
                     <AstryxButton label="End live voice" variant="destructive" size="sm" className={styles.micButton} onClick={stopLiveVoice} icon={<MicOff size={15} aria-hidden="true" />}>End voice</AstryxButton>
                   )}
                   {(liveVoiceState === 'thinking' || liveVoiceState === 'speaking') && <AstryxButton label="Interrupt Teacher" variant="secondary" size="sm" className={styles.micButton} onClick={interruptTeacher} icon={<Square size={14} aria-hidden="true" />}>Interrupt</AstryxButton>}
-                  <span className={styles.modeHint} aria-live="polite">{liveVoiceState === 'connecting' ? 'Connecting…' : liveVoiceState === 'thinking' ? 'Teacher is thinking · tap to interrupt' : liveVoiceState === 'speaking' ? 'Teacher is speaking · talk to interrupt' : liveVoiceState === 'listening' || liveVoiceState === 'interrupted' ? 'Listening continuously' : modeOption.io}</span>
                 </>
               )}
-              {mode !== 'voice' && <span className={styles.modeHint}>{modeOption.io}</span>}
             </div>
             <IconButton
               label="Ask Teacher"

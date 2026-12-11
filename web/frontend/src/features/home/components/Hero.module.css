@@ -16,15 +16,32 @@
   max-width: 39rem;
 }
 
-/* Copy lands in four quiet beats: eyebrow, title, lede, actions. */
-.copy > * {
-  animation: hero-copy-enter var(--duration-enter) var(--ease-apple) both;
+.brandName {
+  margin: 0 0 1.1rem;
+  color: var(--color-navy);
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: .015em;
 }
 
-.copy > .title { animation-delay: 45ms; }
-.copy > .lede { animation-delay: 90ms; }
-.copy > .actions { animation-delay: 135ms; }
-.copy > .meta { animation-delay: 175ms; }
+.publicNote {
+  max-width: 33rem;
+  margin-top: .9rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.safetyNote {
+  max-width: 35rem;
+  margin-top: .65rem;
+  padding-left: .8rem;
+  border-left: 2px solid var(--color-blue);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
 
 .eyebrow {
   display: flex;
@@ -87,7 +104,6 @@
   display: grid;
   min-height: clamp(24rem, 38vw, 35rem);
   place-items: center;
-  animation: hero-stage-enter var(--duration-slow) var(--ease-apple) 80ms both;
 }
 
 .teacher {
@@ -120,16 +136,6 @@
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.01em;
-}
-
-@keyframes hero-copy-enter {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes hero-stage-enter {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @media (--bp-lg) {
@@ -195,7 +201,6 @@
 @media (prefers-reduced-motion: reduce) {
   .copy,
   .stage { animation: none; }
-  .copy > * { animation: none; }
 }
 
 /* Responsive and accessibility corrections from the homepage audit. */

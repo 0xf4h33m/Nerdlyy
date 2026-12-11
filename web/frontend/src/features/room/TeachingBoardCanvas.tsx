@@ -7,6 +7,7 @@ import styles from './ImmersiveRoom.module.css';
 import type { ClassroomPerformanceProfile } from './classroomPerformance';
 import type { ClassroomBoardTheme } from './classroomPreferences';
 import { getMathRaster, latexToPlainText } from './mathRenderer';
+import { findMathOnlyFenceLineIndexes } from './boardMathFence';
 import { resolveBoardVisualAsset } from './boardVisualAssets';
 import { getRevealedBoardPageIndex } from './boardPagination';
 
@@ -600,6 +601,7 @@ function paginateBoardText(
   if (!source.trim()) return [{ start: 0, end: 0, prefix: '', suffix: '' }];
 
   const lines = source.split('\n');
+  const mathOnlyFenceLines = findMathOnlyFenceLineIndexes(lines);
   const offsets: number[] = [];
   let offset = 0;
   for (const line of lines) {
@@ -699,6 +701,7 @@ function paginateBoardText(
   let lineIndex = 0;
   while (lineIndex < lines.length) {
     const trimmed = lines[lineIndex]!.trim();
+    if (mathOnlyFenceLines.has(lineIndex)) continue;
     if (!trimmed) {
       lineIndex += 1;
       continue;
@@ -962,6 +965,7 @@ export function paginateTeachingBoardContent(
  * renders these rows verbatim: it never re-wraps and never discards, so the
  * pager count and the drawn rows always agree (root cause RC-2).
  */
+// eslint-disable-next-line react-refresh/only-export-components -- shared pure layout helper
 export function layoutTeachingBoardPageLines(
   pageText: string,
   maxWidth = WIDTH - 200,
@@ -986,9 +990,11 @@ export function layoutTeachingBoardPageLines(
   let mathMode = false;
   let codeMode = false;
   const lines = pageText.split(/\r?\n/u);
+  const mathOnlyFenceLines = findMathOnlyFenceLineIndexes(lines);
   for (let i = 0; i < lines.length; i += 1) {
     const rawLine = lines[i]!;
     const trimmed = rawLine.trim();
+    if (mathOnlyFenceLines.has(i)) continue;
 
     // Fenced code: the parent board toggles on the fence and draws the block
     // verbatim in mono; each block line becomes exactly one alternate row.
@@ -1182,6 +1188,7 @@ function drawLessonText(
   let codeMode = false;
   let codeLang = '';
   const lines = text.split(/\r?\n/u);
+  const mathOnlyFenceLines = findMathOnlyFenceLineIndexes(lines);
   const bottom = top + maxHeight;
 
   const ensureSpace = (needed: number): boolean => y + needed <= bottom;
@@ -1189,6 +1196,7 @@ function drawLessonText(
   for (let i = 0; i < lines.length; i += 1) {
     const rawLine = lines[i]!;
     const trimmed = rawLine.trim();
+    if (mathOnlyFenceLines.has(i)) continue;
 
     // Fenced code / diagram blocks
     const fence = trimmed.match(/^```(\w*)\s*$/u);

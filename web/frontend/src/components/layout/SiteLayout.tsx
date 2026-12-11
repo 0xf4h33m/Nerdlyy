@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { siteFeatureAssets } from '../../assets/generated/feature-assets/siteAssets.generated';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from '../navigation/SiteHeader';
-import { WelcomeScreen } from '../welcome/WelcomeScreen';
 import { FeedbackWidget } from '../../features/feedback/FeedbackWidget';
 import { CookieConsent } from '../legal/CookieConsent';
 import { NerdlyyAgent } from '../../features/agent/NerdlyyAgent';
@@ -60,14 +59,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     || pathname === '/forgot-password'
     || pathname === '/reset-password';
   const bare = standaloneClassroom || immersiveRoom || authTransition;
-  // Each navigation replays the shared page entrance. The classroom owns
-  // its own staged entry, and auth completion has its own handoff, so
-  // those routes opt out.
-  const pageEnterClassName = bare ? undefined : 'nerdlyy-motion-page-fade-up';
 
   return (
     <div className={styles.site} style={siteBackgroundVariables}>
-      <WelcomeScreen />
       {!immersiveRoom && !authTransition && (
         <a className={styles.skipLink} href="#main">
           Skip to content
@@ -77,7 +71,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main
         key={pathname ?? 'site'}
         id="main"
-        className={`${immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom ? styles.standaloneMain : styles.main} ${pageEnterClassName ?? ''}`}
+        className={immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom ? styles.standaloneMain : styles.main}
         data-site-surface={getSiteSurface(pathname)}
         tabIndex={-1}
       >

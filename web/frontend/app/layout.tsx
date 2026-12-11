@@ -4,7 +4,6 @@ import Script from 'next/script';
 import '@nerdlyy/board/styles.css';
 import '../src/styles/globals.css';
 import { SiteLayout } from '../src/components/layout/SiteLayout';
-import { welcomeStorageKey } from '../src/lib/welcome';
 import { BRAND_NAME, HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from '../src/lib/seo';
 
 const astryxFigtree = localFont({
@@ -65,7 +64,6 @@ export const metadata: Metadata = {
   },
 };
 
-const welcomeBootstrap = `if(location.pathname==='/'){try{document.documentElement.setAttribute('data-welcome',window.localStorage.getItem('${welcomeStorageKey}')===null?'pending':'seen')}catch(e){document.documentElement.setAttribute('data-welcome','seen')}}`;
 const themeBootstrap = `try{const t=localStorage.getItem('nerdlyy-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}}catch(e){}`;
 const settingsBootstrap = `try{const s=localStorage.getItem('nerdlyy-text-scale');if(s==='large'||s==='largest')document.documentElement.dataset.textScale=s;if(localStorage.getItem('nerdlyy-reduced-motion')==='on')document.documentElement.dataset.motion='reduced'}catch(e){}`;
 const sidebarBootstrap = `try{if(localStorage.getItem('nerdlyy-sidebar-hidden')==='true'){document.documentElement.dataset.sidebarHidden='true'}}catch(e){}`;
@@ -73,10 +71,6 @@ const sidebarBootstrap = `try{if(localStorage.getItem('nerdlyy-sidebar-hidden')=
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={astryxFigtree.variable} data-astryx-theme="nerdlyy" suppressHydrationWarning>
-      <head>
-        {/* This must execute synchronously during HTML parsing, before the homepage can paint. */}
-        <script dangerouslySetInnerHTML={{ __html: welcomeBootstrap }} />
-      </head>
       <body>
         <Script id="theme-bootstrap" strategy="beforeInteractive">
           {themeBootstrap}
