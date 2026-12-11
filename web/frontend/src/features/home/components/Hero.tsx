@@ -9,23 +9,15 @@ export function Hero() {
       <div className={styles.inner}>
         <div className={styles.copy}>
           <p className={styles.brandName}>Nerdlyy</p>
-          <p className={styles.eyebrow}>Physics · Mathematics · Computer science · Python</p>
+          <p className={styles.eyebrow}>Physics · Mathematics · Computer Science · Python</p>
 
           <h1 id="hero-title" className={styles.title}>
-            Ask a question. Teacher draws the answer.
+            Ask Teacher. See ideas take shape.
           </h1>
 
           <p className={styles.lede}>
-            Nerdlyy is an interactive learning platform for Physics, Mathematics, Computer Science and Python.
-            Explore structured lessons, ask questions in the AI-assisted 3D classroom, run interactive labs,
-            practise with assessments, and build with coding tools and challenges.
-          </p>
-          <p className={styles.publicNote}>
-            This product overview is available without signing in. An account is used for personal progress,
-            saved learning activity and other account-based features.
-          </p>
-          <p className={styles.safetyNote}>
-            Google APIs are not used to create, alter or distribute AI-generated non-consensual intimate imagery (NCII).
+            Explore Physics, Mathematics, Computer Science and Python through visual explanations,
+            worked examples, interactive labs and hands-on coding—all in one learning space.
           </p>
 
           <div className={styles.actions}>

@@ -7,12 +7,12 @@ describe('HomePage', () => {
     render(<HomePage />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /ask a question\. teacher draws the answer\./i }),
+      screen.getByRole('heading', { level: 1, name: /ask teacher\. see ideas take shape\./i }),
     ).toBeInTheDocument();
     expect(screen.getByText('Nerdlyy', { selector: 'p' })).toBeInTheDocument();
-    expect(screen.getByText(/Nerdlyy is an interactive learning platform for Physics, Mathematics, Computer Science and Python/i)).toBeInTheDocument();
-    expect(screen.getByText(/This product overview is available without signing in/i)).toBeInTheDocument();
-    expect(screen.getByText(/Google APIs are not used to create, alter or distribute AI-generated non-consensual intimate imagery \(NCII\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Explore Physics, Mathematics, Computer Science and Python through visual explanations/i)).toBeInTheDocument();
+    expect(screen.queryByText(/This product overview is available without signing in/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Google APIs are not used to create, alter or distribute AI-generated non-consensual intimate imagery/i)).not.toBeInTheDocument();
 
     // The hero CTA repeats deeper on the page; every entry point targets /classroom.
     const classroomLinks = screen.getAllByRole('link', { name: /open the classroom/i });

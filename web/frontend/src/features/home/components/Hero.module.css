@@ -24,25 +24,6 @@
   letter-spacing: .015em;
 }
 
-.publicNote {
-  max-width: 33rem;
-  margin-top: .9rem;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-}
-
-.safetyNote {
-  max-width: 35rem;
-  margin-top: .65rem;
-  padding-left: .8rem;
-  border-left: 2px solid var(--color-blue);
-  color: var(--color-text-secondary);
-  font-size: var(--text-xs);
-  line-height: 1.6;
-}
-
-
 .eyebrow {
   display: flex;
   align-items: center;
