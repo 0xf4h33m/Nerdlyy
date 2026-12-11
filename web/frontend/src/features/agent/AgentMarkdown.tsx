@@ -1,4 +1,6 @@
-import { Fragment, createElement, type ReactNode } from 'react';
+import { Fragment, createElement, useState, type ReactNode } from 'react';
+import { Check, Copy } from 'lucide-react';
+import styles from './NerdlyyAgent.module.css';
 
 type MarkdownBlock =
   | { type: 'heading'; level: number; text: string; key: number }
@@ -164,6 +166,81 @@ function parseBlocks(content: string): MarkdownBlock[] {
   return blocks;
 }
 
+const CODE_KEYWORDS = new Set([
+  'and', 'as', 'async', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue',
+  'def', 'del', 'do', 'elif', 'else', 'export', 'extends', 'finally',
+  'for', 'from', 'function', 'if', 'import', 'in', 'interface', 'is', 'let', 'lambda',
+  'match', 'new', 'not', 'of', 'or', 'pass', 'private', 'public', 'raise',
+  'return', 'self', 'static', 'super', 'switch', 'this', 'throw', 'try', 'type', 'var',
+  'while', 'with', 'yield',
+]);
+const CODE_LITERALS = new Set(['true', 'false', 'null', 'undefined', 'None', 'True', 'False', 'nil']);
+
+function highlightCode(source: string, language: string): ReactNode[] {
+  const hashComments = /^(?:py|python|sh|bash|shell|yaml|yml)$/iu.test(language);
+  const pattern = hashComments
+    ? /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:and|as|async|await|break|case|catch|class|const|continue|def|del|do|elif|else|export|extends|finally|for|from|function|if|import|in|interface|is|let|lambda|match|new|not|of|or|pass|private|public|raise|return|self|static|super|switch|this|throw|try|type|var|while|with|yield)\b|\b(?:true|false|null|undefined|None|True|False|nil)\b|\b\d+(?:\.\d+)?\b|\b[$A-Z_a-z][\w$]*(?=\s*\()|[{}()[\].,;:+\-*/%=<>!&|?~^])/giu
+    : /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:and|as|async|await|break|case|catch|class|const|continue|def|del|do|elif|else|export|extends|finally|for|from|function|if|import|in|interface|is|let|lambda|match|new|not|of|or|pass|private|public|raise|return|self|static|super|switch|this|throw|try|type|var|while|with|yield)\b|\b(?:true|false|null|undefined|None|True|False|nil)\b|\b\d+(?:\.\d+)?\b|\b[$A-Z_a-z][\w$]*(?=\s*\()|[{}()[\].,;:+\-*/%=<>!&|?~^])/giu;
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  let index = 0;
+
+  for (const match of source.matchAll(pattern)) {
+    const token = match[0];
+    const start = match.index ?? 0;
+    if (start > cursor) nodes.push(source.slice(cursor, start));
+
+    let tokenClass = styles.codeOperator;
+    if (token.startsWith('//') || token.startsWith('/*') || (hashComments && token.startsWith('#'))) {
+      tokenClass = styles.codeComment;
+    } else if (token.startsWith('"') || token.startsWith("'") || token.startsWith('`')) {
+      tokenClass = styles.codeString;
+    } else if (/^\d/u.test(token)) {
+      tokenClass = styles.codeNumber;
+    } else if (CODE_KEYWORDS.has(token)) {
+      tokenClass = styles.codeKeyword;
+    } else if (CODE_LITERALS.has(token)) {
+      tokenClass = styles.codeLiteral;
+    } else if (/^[$A-Z_a-z][\w$]*$/u.test(token)) {
+      tokenClass = styles.codeFunction;
+    }
+    nodes.push(<span className={tokenClass} key={'token-' + index++}>{token}</span>);
+    cursor = start + token.length;
+  }
+
+  if (cursor < source.length) nodes.push(source.slice(cursor));
+  return nodes;
+}
+
+function AgentCodeBlock({ language, text, caretClassName }: { language: string; text: string; caretClassName?: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1_600);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className={styles.codeBlock}>
+      <div className={styles.codeToolbar}>
+        <span className={styles.codeLanguage}>{language || 'Code'}</span>
+        <button type="button" className={styles.codeCopyButton} onClick={() => void copyCode()} aria-label="Copy code">
+          {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+          <span>{copied ? 'Copied' : 'Copy code'}</span>
+        </button>
+      </div>
+      <pre data-language={language || undefined}>
+        <code>{highlightCode(text, language)}{caretClassName ? <span className={caretClassName} aria-hidden="true" /> : null}</code>
+      </pre>
+    </div>
+  );
+}
+
 export function AgentMarkdown({
   content,
   className,
@@ -201,11 +278,7 @@ export function AgentMarkdown({
           return <blockquote key={block.key}>{renderInline(block.text, 'quote-' + block.key, trailingCaretClass)}</blockquote>;
         }
         if (block.type === 'code') {
-          return (
-            <pre key={block.key} data-language={block.language || undefined}>
-              <code>{block.text}{trailingCaretClass ? <span className={trailingCaretClass} aria-hidden="true" /> : null}</code>
-            </pre>
-          );
+          return <AgentCodeBlock key={block.key} language={block.language} text={block.text} caretClassName={trailingCaretClass} />;
         }
         return (
           <Fragment key={block.key}>

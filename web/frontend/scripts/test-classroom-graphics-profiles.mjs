@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
 const source = readFileSync(new URL('../src/features/room/classroomPerformance.ts', import.meta.url), 'utf8');
@@ -26,8 +26,6 @@ const classroomPreferenceSource = readFileSync(new URL('../src/features/room/cla
 const teacherAnimationSource = readFileSync(new URL('../src/features/room/teacherAnimationController.ts', import.meta.url), 'utf8');
 const teacherBuildSource = readFileSync(new URL('../scripts/prepare-teacher-v2-web.mjs', import.meta.url), 'utf8');
 const liveVoiceSource = readFileSync(new URL('../src/features/classroom/voice/ClassroomLiveVoice.ts', import.meta.url), 'utf8');
-const futureRoomEntry = readFileSync(new URL('../public/rooms/future-learning-studio/index.html', import.meta.url), 'utf8');
-const futureRoomRuntime = readFileSync(new URL('../public/rooms/future-learning-studio/app.js', import.meta.url), 'utf8');
 assert.ok(modelViewerSource.includes('MODEL_VIEWER_LOAD_TIMEOUT_MS'), '3D startup has a finite loading watchdog');
 assert.ok(modelViewerSource.includes('60_000'), 'The room model has a bounded startup watchdog');
 assert.ok(modelViewerSource.includes('180_000'), 'Teacher downloads have a separate bounded background watchdog');
@@ -110,7 +108,7 @@ assert.ok(roomSource.includes('interpolationDecay={cameraSmoothness}')
   && roomSource.includes('onPointerCancel={() => { cameraGestureActiveRef.current = false; }}'),
   'Classroom camera damping remains user-configurable while panning is disabled and POV snapshots occur after a gesture');
 assert.ok(roomSource.includes('minCameraOrbit="-18deg 70deg 5.2m"')
-  && roomSource.includes("maxCameraOrbit={isFutureLearningStudio ? '18deg 96deg 23m' : '18deg 96deg 15.5m'}")
+  && roomSource.includes('maxCameraOrbit="18deg 96deg 15.5m"')
   && roomSource.includes('maxFieldOfView="62deg"')
   && roomSource.includes("selection: 'custom'"),
   'Manual rotation remains available within the safe classroom camera limits');
@@ -142,33 +140,23 @@ assert.ok(classroomSettingsSource.includes('setClassroomBoardThemePreference')
   && classroomSettingsSource.includes('setClassroomCameraSmoothnessPreference')
   && classroomSettingsSource.includes('setClassroomCameraSensitivityPreference'),
   'Classroom settings expose board appearance, sharp camera motion, smoothing and sensitivity');
-assert.ok(classroomSettingsSource.includes('getClassroomRoomPreference')
-  && classroomSettingsSource.includes('setClassroomRoomPreference')
-  && classroomSettingsSource.includes('value="future-learning-studio"')
-  && classroomSettingsSource.includes('Original Nerdlyy classroom'),
-  'Classroom settings let learners switch between the original and Future Learning Studio');
-assert.ok(classroomPreferenceSource.includes("'classic' | 'future-learning-studio'")
-  && classroomPreferenceSource.includes("'nerdlyy-classroom-room'"),
-  'Room selection is persisted locally and defaults to the original classroom');
-assert.ok(roomSource.includes('iframe')
-  && roomSource.includes('/rooms/future-learning-studio/index.html?embed=1')
-  && roomSource.includes('hidePrimaryModel={isFutureLearningStudio}')
-  && modelViewerSource.includes('setPrimaryModelVisible(viewerElement, !hidePrimaryModelRef.current)'),
-  'The alternate room replaces only the original room mesh while preserving the same extra Teacher model');
-assert.ok(roomSource.includes('onCameraChange={syncFutureRoomCamera}')
-  && roomSource.includes('setCameraState(position, state.target, state.fieldOfView)')
-  && roomSource.includes('api.appendLiveBoardText')
-  && roomSource.includes('bridge?.clearLiveBoardText()')
-  && roomSource.includes('api.setCameraState(position, target, fieldOfView)')
-  && roomSource.includes('cameraOrbit.trim().split(/\\s+/u)')
-  && roomSource.includes('setFutureRoomFrameVersion((version) => version + 1)')
-  && roomSource.includes('futureRoomFrameVersion, streamText, answer')
-  && futureRoomRuntime.includes('setCameraState: setCameraState')
-  && futureRoomRuntime.includes('appendLiveBoardText: appendLiveBoardText')
-  && futureRoomRuntime.includes('controls.enablePan = false')
-  && futureRoomRuntime.includes('controls.minDistance = 5.2')
-  && futureRoomRuntime.includes('const distance = THREE.MathUtils.clamp(offset.length(), controls.minDistance, controls.maxDistance)'),
-  'The second room shares camera, zoom and Teacher lesson-board updates, including direct programmatic zoom and iframe reloads');
+assert.ok(!classroomSettingsSource.includes('Future Learning Studio')
+  && !classroomSettingsSource.includes('getClassroomRoomPreference')
+  && !classroomSettingsSource.includes('setClassroomRoomPreference')
+  && !classroomSettingsSource.includes('Active room'),
+  'Classroom settings no longer expose a room switcher and configure the original room only');
+assert.ok(!roomSource.includes('future-learning-studio')
+  && !roomSource.includes('FutureRoom')
+  && !roomSource.includes('<iframe')
+  && roomSource.includes('src={roomModelSource}')
+  && roomSource.includes('onCameraChange={syncRoomCamera}')
+  && roomSource.includes('<TeachingBoardCanvas'),
+  'The classroom renders only the original ModelViewer room, Teacher and physical teaching board');
+assert.equal(existsSync(new URL('../public/rooms/future-learning-studio', import.meta.url)), false,
+  'The alternate Future Learning Studio public runtime has been removed from the project');
+assert.ok(!classroomPreferenceSource.includes('ClassroomRoomPreference')
+  && !classroomPreferenceSource.includes('nerdlyy-classroom-room'),
+  'Room selection is no longer persisted or exposed as a user preference');
 assert.ok(teacherAnimationSource.includes('let activeOneShotPair')
   && teacherAnimationSource.includes('if (bodyStillRunning || faceStillRunning) return;')
   && teacherAnimationSource.includes('4_200')
@@ -182,12 +170,8 @@ assert.ok(roomSource.includes('degradedByProvider')
 assert.ok(modelViewerSource.includes('total ??= downloaded'),
   'Completed compressed model downloads report the exact received-byte total');
 assert.ok(roomSource.includes('aria-label="Classroom zoom"')
-  && roomSource.includes('futureRoomRadiusFromZoom(cameraZoom)'),
-  'The restored zoom slider adjusts the alternate room through the same camera state');
-assert.ok(futureRoomEntry.includes('embedded-room')
-  && futureRoomEntry.includes('app.js')
-  && futureRoomRuntime.includes('requestAnimationFrame'),
-  'Future Learning Studio ships as a self-contained embedded scene with the standalone controls hidden');
+  && roomSource.includes('zoomToRadius(cameraZoom)'),
+  'The original classroom zoom slider uses its native ModelViewer camera state');
 assert.ok(roomSource.includes('cameraHintVisible') && roomSource.includes('2_800')
   && roomSource.includes('onPointerDown={handleCameraInteraction}'),
   'The entry gesture hint auto-hides after 2.8 seconds and dismisses on interaction');
@@ -324,7 +308,7 @@ const expectedScales = [1, 0.79, 0.62, 0.5, 0.31];
 assert.deepEqual(profiles.map((p) => p.minimumRenderScale), expectedScales);
 assert.deepEqual(profiles.map((p) => p.useHdrEnvironment), [true, true, true, false, false]);
 assert.deepEqual(profiles.map((p) => p.shadowIntensity), [0.36, 0.29, 0.21, 0.07, 0]);
-assert.ok(profiles.every((p) => p.faceAnimationRoles.length === 8), 'Teacher face and teaching expressions stay available');
+assert.ok(profiles.every((p) => p.faceAnimationRoles.length === 12), 'All 12 Teacher face and teaching expressions stay available');
 assert.ok(profiles.every((p) => p.ambientIdleAnimation), 'Minimal quality keeps the low-frequency Teacher idle animation');
 assert.doesNotMatch(source, /WEBGL_debug_renderer_info|WEBGL_lose_context/,
   'Hardware probing must not use the deprecated debug extension or deliberately destroy a WebGL context');

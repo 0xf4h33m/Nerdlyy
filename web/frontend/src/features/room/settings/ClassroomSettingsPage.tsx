@@ -8,8 +8,6 @@ import { getRoomDefaultPovPreference, saveUserPreference, subscribeUserPreferenc
 import {
   clearClassroomActiveQualityTier,
   getClassroomActiveQualityTier,
-  getClassroomRoomPreference,
-  setClassroomRoomPreference,
   getClassroomQualityPreference,
   getClassroomReducedMotionPreference,
   getClassroomBoardRevealPreference,
@@ -35,7 +33,6 @@ const QUALITY = TIER_ORDER.map((id) => ({ id, ...CLASSROOM_GRAPHICS_PRESETS[id] 
 
 export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?: boolean; onClose?: () => void } = {}) {
   const quality = useSyncExternalStore(subscribeUserPreferences, getClassroomQualityPreference, () => 'auto' as const);
-  const room = useSyncExternalStore(subscribeUserPreferences, getClassroomRoomPreference, () => 'classic' as const);
   const activeSessionQuality = useSyncExternalStore(subscribeUserPreferences, getClassroomActiveQualityTier, () => null);
   const reducedMotion = useSyncExternalStore(subscribeUserPreferences, getClassroomReducedMotionPreference, () => false);
   const boardReveal = useSyncExternalStore(subscribeUserPreferences, getClassroomBoardRevealPreference, () => true);
@@ -65,7 +62,6 @@ export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?
 
   const reset = () => {
     clearClassroomActiveQualityTier();
-    setClassroomRoomPreference('classic');
     setClassroomQualityPreference('auto');
     setClassroomReducedMotionPreference(false);
     setClassroomBoardRevealPreference(true);
@@ -90,27 +86,8 @@ export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?
         <header className={styles.header}>
           <span className={styles.kicker}><MonitorCog size={15} /> CLASSROOM CONFIGURATION</span>
           <h1>Make the room yours.</h1>
-          <p>Choose either Nerdlyy classroom environment and tune its rendering, camera and board. Changes save to this device and apply live to the classroom without restarting your lesson.</p>
+          <p>Tune the classroom rendering, camera and digital board. Changes save to this device and apply live without restarting your lesson.</p>
         </header>
-
-        <section className={styles.section} aria-labelledby="room-title">
-          <div className={styles.sectionHeading}>
-            <span className={styles.sectionIcon}><MonitorCog size={18} /></span>
-            <div><h2 id="room-title">Classroom environment</h2><p>Switch the 3D room without changing Teacher, your lesson, chat modes or classroom controls.</p></div>
-          </div>
-          <label className={styles.selectRow}>
-            <span><strong>Active room</strong><small>Both environments share the same Teacher model, chat panel, voice modes, camera presets and zoom control.</small></span>
-            <select value={room} onChange={(event) => {
-              const value = event.target.value as 'classic' | 'future-learning-studio';
-              setSaved(setClassroomRoomPreference(value)
-                ? (value === 'classic' ? 'Original Nerdlyy classroom selected.' : 'Future Learning Studio selected.')
-                : 'Browser storage is unavailable; this choice may not persist.');
-            }}>
-              <option value="classic">Original Nerdlyy classroom</option>
-              <option value="future-learning-studio">Future Learning Studio</option>
-            </select>
-          </label>
-        </section>
 
         <section className={styles.section} aria-labelledby="graphics-title">
           <div className={styles.sectionHeading}>
@@ -208,7 +185,7 @@ export function ClassroomSettingsPage({ embedded = false, onClose }: { embedded?
         </section>
 
         <footer className={styles.footer}>
-          <span role="status" aria-live="polite">{saved || 'Your preferences stay on this device.'}</span>
+          <span role="status" aria-live="polite">{saved || 'Your classroom preferences stay on this device.'}</span>
           <button type="button" className={styles.reset} onClick={reset}><RotateCcw size={14} /> Reset defaults</button>
         </footer>
       </div>

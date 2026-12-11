@@ -33,7 +33,8 @@
   /* Text */
   --color-text: #192D4F;
   --color-text-secondary: #58687D;
-  --color-text-muted: #748196;
+  /* Muted text sits on #fafaf8/#fff surfaces: keep >= 4.5:1 for AA (was #748196, 3.8:1). */
+  --color-text-muted: #616f85;
   --color-text-inverse: #FFFFFF;
   --color-text-inverse-muted: rgba(255, 255, 255, 0.72);
 

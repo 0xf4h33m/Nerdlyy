@@ -125,21 +125,6 @@
   content: '';
 }
 
-.oauthPrivacyNote {
-  margin-top: 0.75rem;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  line-height: 1.55;
-  text-align: center;
-}
-
-.oauthPrivacyNote a {
-  color: var(--color-blue);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
 .previewNote {
   margin-bottom: 1rem;
   padding: 0.75rem 0.85rem;
@@ -769,6 +754,23 @@
   .oauthGrid .googleButton { transition: none; }
 }
 
+
+.googleIdentityButton {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.05rem;
+  overflow: hidden;
+}
+.googleIdentityButton :global(iframe) {
+  max-width: 100%;
+}
+.googleIdentityButton[data-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.65;
+}
 
 /* Sign-in refinement: clearer form hierarchy and consistent provider controls. */
 .oauthGrid {

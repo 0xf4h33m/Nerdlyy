@@ -28,7 +28,9 @@ describe('SignInPage', () => {
 
     const user = userEvent.setup();
 
-    render(<SignInPage />);
+    const { container } = render(<SignInPage />);
+    expect(container.textContent).not.toContain('Google sign-in requests only basic account identity');
+    expect(container.textContent).not.toContain('Educational AI requests are processed separately');
 
     const submit = async () => {
       await user.click(screen.getByRole('button', { name: 'Sign in' }));

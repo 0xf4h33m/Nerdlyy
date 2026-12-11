@@ -21,8 +21,6 @@ type ModelViewerProps = {
   orbitSensitivity?: number;
   zoomSensitivity?: number;
   panSensitivity?: number;
-  /** Render only the extra model while an alternate room is used as the background. */
-  hidePrimaryModel?: boolean;
   fieldOfView?: string;
   minCameraOrbit?: string;
   maxCameraOrbit?: string;
@@ -426,7 +424,6 @@ export function ModelViewer({
   orbitSensitivity = 1,
   zoomSensitivity = 1,
   panSensitivity = 1,
-  hidePrimaryModel = false,
   fieldOfView,
   minCameraOrbit,
   maxCameraOrbit,
@@ -467,8 +464,6 @@ export function ModelViewer({
   useEffect(() => { onViewerReadyRef.current = onViewerReady; }, [onViewerReady]);
   useEffect(() => { onRoomReadyRef.current = onRoomReady; }, [onRoomReady]);
   useEffect(() => { onViewerUnavailableRef.current = onViewerUnavailable; }, [onViewerUnavailable]);
-  const hidePrimaryModelRef = useRef(hidePrimaryModel);
-  useEffect(() => { hidePrimaryModelRef.current = hidePrimaryModel; }, [hidePrimaryModel]);
   const [loaderFailed, setLoaderFailed] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<ClassroomDownloadProgress | null>(null);
@@ -490,15 +485,6 @@ export function ModelViewer({
     viewerElement.zoomSensitivity = settings.zoomSensitivity;
     viewerElement.panSensitivity = settings.panSensitivity;
   }, [cameraControls, touchAction, interpolationDecay, keepCameraSharp, orbitSensitivity, zoomSensitivity, panSensitivity]);
-
-  useEffect(() => {
-    const viewerElement = viewerRef.current as ViewerElement | null;
-    if (!viewerElement || !viewerElement.loaded) return;
-    if (setPrimaryModelVisible(viewerElement, !hidePrimaryModel)) return;
-    const apply = () => setPrimaryModelVisible(viewerElement, !hidePrimaryModel);
-    viewerElement.addEventListener('load', apply);
-    return () => viewerElement.removeEventListener('load', apply);
-  }, [hidePrimaryModel, modelLoaded]);
 
   useEffect(() => {
     const element = host.current;
@@ -849,7 +835,6 @@ export function ModelViewer({
 
         handleLoad = () => {
           if (cancelled) return;
-          setPrimaryModelVisible(viewerElement, !hidePrimaryModelRef.current);
           const initialOrbit = viewerElement.getCameraOrbit();
           onCameraChangeRef.current?.({ orbit: initialOrbit, target: viewerElement.getCameraTarget(), fieldOfView: viewerElement.getFieldOfView() });
           if (!staticLighting) void startRgbStripCycle();
@@ -1234,20 +1219,6 @@ export function ModelViewer({
 function getOrbitThetaDegrees(cameraOrbit?: string): number {
   const theta = Number.parseFloat(cameraOrbit?.trim().split(' ')[0] ?? '0');
   return Number.isFinite(theta) ? theta : 0;
-}
-
-function setPrimaryModelVisible(viewer: ViewerElement | null, visible: boolean): boolean {
-  if (!viewer) return false;
-  // model-viewer does not expose per-model visibility on its public facade. The
-  // scene symbol owns the primary room at models[0] and extra Teacher at models[1].
-  const sceneSymbol = Object.getOwnPropertySymbols(viewer).find((symbol) => String(symbol) === 'Symbol(scene)');
-  if (!sceneSymbol) return false;
-  const scene = (viewer as unknown as Record<symbol, { models?: Array<{ visible: boolean }>; queueRender?: () => void }>)[sceneSymbol];
-  const primaryModel = scene?.models?.[0];
-  if (!primaryModel) return false;
-  primaryModel.visible = visible;
-  scene.queueRender?.();
-  return true;
 }
 
 function getFacingOrientation(cameraThetaDegrees: number, baseOrientation?: string): string {

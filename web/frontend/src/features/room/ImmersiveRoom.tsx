@@ -37,7 +37,7 @@ import brandLogoDark from '../../assets/repo-assets/branding/nerdlyy/logos/dark-
 import { getRoomDefaultPovPreference, subscribeUserPreferences } from '../../lib/userPreferences';
 import { createClientId } from '../../lib/clientId';
 import { ModelViewer, type ModelViewerAnimationHost } from '../../components/3d/ModelViewer';
-import { TeachingBoardCanvas, paginateTeachingBoardContent, layoutTeachingBoardPageLines } from './TeachingBoardCanvas';
+import { TeachingBoardCanvas } from './TeachingBoardCanvas';
 import { ClassroomSettingsPage } from './settings/ClassroomSettingsPage';
 import { ClassroomLiveVoice, type LiveVoiceState } from '../classroom/voice/ClassroomLiveVoice';
 import { createTeacherAnimationController, type TeacherAnimationController } from './teacherAnimationController';
@@ -45,8 +45,6 @@ import { createTeacherAnimationCommander, type TeacherAnimationCommander } from 
 import {
   clearClassroomActiveQualityTier,
   getClassroomBoardRevealPreference,
-  getClassroomRoomPreference,
-  type ClassroomRoomPreference,
   getClassroomQualityPreference,
   getClassroomReducedMotionPreference,
   getClassroomBoardThemePreference,
@@ -72,50 +70,8 @@ type RoomEvent = { event: string; data: unknown };
 type RoomMode = 'text' | 'voice' | 'text-to-voice';
 type PovId = 'front' | 'wide' | 'close' | 'left' | 'right';
 type PovSelection = PovId | 'custom';
-type FutureRoomPreset = { theta: number; phi: number; radius: number; target: { x: number; y: number; z: number }; fov: number };
-type FutureRoomBridge = {
-  ready?: boolean;
-  setCameraState: (position: number[], target: number[], fieldOfView: number) => boolean;
-  setQualityPreference: (value: string) => void;
-  setBoardTheme: (value: ClassroomBoardTheme) => void;
-  setLiveBoardText: (value: string) => void;
-  appendLiveBoardText: (chunk: string) => void;
-  clearLiveBoardText: () => void;
-};
-type FutureRoomFrameWindow = Window & { __NERDLLY_ROOM_TEST__?: FutureRoomBridge };
-// The Future iframe owns camera input (RC-1): pointer/wheel/pinch land on its
-// canvas, and it reports camera changes back over postMessage instead of the
-// parent proxying gestures through the hidden model-viewer.
-type FutureRoomCameraMessage = {
-  source: 'nerdlly-future-room';
-  type: 'camera' | 'camera-gesture-end';
-  position?: number[];
-  target?: number[];
-  fieldOfView?: number;
-};
-
-// A frame blocked by CSP can still dispatch a load event, but its WindowProxy
-// becomes cross-origin and reading the bridge throws SecurityError. Treat that
-// as an unavailable room, never as a classroom-ready state.
-function getFutureRoomBridge(frame: HTMLIFrameElement | null): FutureRoomBridge | null {
-  try {
-    const frameWindow = frame?.contentWindow as FutureRoomFrameWindow | null;
-    return frameWindow?.__NERDLLY_ROOM_TEST__ ?? null;
-  } catch {
-    return null;
-  }
-}
-type FutureRoomCameraState = { position: number[]; target: number[]; fieldOfView: number };
+type RoomCameraState = { position: number[]; target: number[]; fieldOfView: number };
 type LearningRecommendation = { id: string; kind: 'lab' | 'topic'; label: string; title: string; description: string; href: string };
-
-// Camera states can differ by the orbit-string round trip (radius prints with
-// two decimals), so echoes are dropped with a centimetre-scale tolerance.
-function vectorsClose(a: number[], b: number[], epsilon = 0.012): boolean {
-  return a.length === b.length && a.every((value, index) => Math.abs(value - b[index]!) <= epsilon);
-}
-function futureCameraStatesClose(a: FutureRoomCameraState, b: FutureRoomCameraState): boolean {
-  return vectorsClose(a.position, b.position) && vectorsClose(a.target, b.target) && Math.abs(a.fieldOfView - b.fieldOfView) <= 0.05;
-}
 
 type ModeOption = {
   id: RoomMode;
@@ -163,36 +119,11 @@ const POV_PRESETS: PovPreset[] = [
   { id: 'right', label: 'Right', hint: 'View from the right', theta: 14, phi: 84, zoom: 60, fov: '55deg', icon: ChevronRight },
 ];
 
-const FUTURE_ROOM_PRESETS: Record<PovId, FutureRoomPreset> = {
-  front: { theta: 0, phi: 84, radius: 9.2, target: { x: 0, y: 2.75, z: -5 }, fov: 55 },
-  wide: { theta: 0, phi: 82, radius: 17.4, target: { x: 0, y: 3, z: -0.25 }, fov: 55 },
-  close: { theta: 0, phi: 90, radius: 5.6, target: { x: 0, y: 2.595, z: -5.8 }, fov: 55 },
-  left: { theta: -18, phi: 84, radius: 10.5, target: { x: 1.45, y: 2.55, z: -5 }, fov: 55 },
-  right: { theta: 18, phi: 84, radius: 10.5, target: { x: 1.45, y: 2.55, z: -5 }, fov: 55 },
-};
-const FUTURE_ROOM_MIN_RADIUS = 5.2;
-const FUTURE_ROOM_MAX_RADIUS = 23;
-
 function radiusToZoom(radius: number, minRadius: number, maxRadius: number) {
   const range = maxRadius - minRadius;
   if (!Number.isFinite(radius) || !Number.isFinite(range) || range <= 0) return 0;
   const zoom = ((maxRadius - radius) / range) * ZOOM_SLIDER_MAX;
   return Math.max(0, Math.min(ZOOM_SLIDER_MAX, Math.round(zoom)));
-}
-
-function futureRoomZoomForPreset(id: PovId) {
-  return radiusToZoom(FUTURE_ROOM_PRESETS[id].radius, FUTURE_ROOM_MIN_RADIUS, FUTURE_ROOM_MAX_RADIUS);
-}
-
-function futureRoomRadiusFromZoom(zoom: number) {
-  const normalized = Math.min(ZOOM_SLIDER_MAX, Math.max(0, zoom)) / ZOOM_SLIDER_MAX;
-  return FUTURE_ROOM_MAX_RADIUS - normalized * (FUTURE_ROOM_MAX_RADIUS - FUTURE_ROOM_MIN_RADIUS);
-}
-
-function getRoomPresetZoom(room: ClassroomRoomPreference, id: PovId) {
-  return room === 'future-learning-studio'
-    ? futureRoomZoomForPreset(id)
-    : POV_PRESETS.find((item) => item.id === id)?.zoom ?? 60;
 }
 
 // Chrome silently truncates long SpeechSynthesis utterances (a long-standing
@@ -255,8 +186,6 @@ export function ImmersiveRoom() {
   const [error, setError] = useState('');
   const [mode, setMode] = useState<RoomMode>('text');
   const defaultPovId = useSyncExternalStore(subscribeUserPreferences, getRoomDefaultPovPreference, () => 'front' as PovId);
-  const classroomRoom = useSyncExternalStore(subscribeUserPreferences, getClassroomRoomPreference, () => 'classic' as ClassroomRoomPreference);
-  const isFutureLearningStudio = classroomRoom === 'future-learning-studio';
   const [speaking, setSpeaking] = useState(false);
   const [teacherAnimationStatus, setTeacherAnimationStatus] = useState('Teacher is loading');
   const [voiceNotice, setVoiceNotice] = useState('');
@@ -303,45 +232,29 @@ export function ImmersiveRoom() {
     : defaultPovId as PovId;
   const [lastPresetOverride, setLastPresetOverride] = useState<{ defaultId: PovId; selection: PovId } | null>(null);
   const lastPreset = lastPresetOverride?.defaultId === defaultPovId ? lastPresetOverride.selection : defaultPovId as PovId;
-  const [zoomOverride, setZoomOverride] = useState<{ room: ClassroomRoomPreference; defaultId: PovId; value: number } | null>(null);
-  const cameraZoom = zoomOverride?.room === classroomRoom && zoomOverride.defaultId === defaultPovId
+  const [zoomOverride, setZoomOverride] = useState<{ defaultId: PovId; value: number } | null>(null);
+  const cameraZoom = zoomOverride?.defaultId === defaultPovId
     ? zoomOverride.value
-    : getRoomPresetZoom(classroomRoom, defaultPovId as PovId);
-  const [sharedCameraState, setSharedCameraState] = useState<FutureRoomCameraState | null>(null);
-  const [futureRoomReady, setFutureRoomReady] = useState(false);
-  // Increment for every iframe load, including room switches. A boolean alone
-  // is insufficient because a second iframe can load while `ready` is already true.
-  const [futureRoomFrameVersion, setFutureRoomFrameVersion] = useState(0);
+    : POV_PRESETS.find((item) => item.id === (defaultPovId as PovId))?.zoom ?? 60;
+  const [customCameraState, setCustomCameraState] = useState<RoomCameraState | null>(null);
   // Reveal the classroom controls only after a room is ready; fall back after a
   // bounded wait so a slow or unavailable 3D asset cannot trap the learner.
   const [chromeFallbackReady, setChromeFallbackReady] = useState(false);
   const [lessonPosition, setLessonPosition] = useState<{ x: number; y: number } | null>(null);
 
   const roomElement = useRef<HTMLDivElement>(null);
-  const futureRoomFrameRef = useRef<HTMLIFrameElement | null>(null);
   const teacherViewerRef = useRef<ModelViewerAnimationHost | null>(null);
   const boardLeftAnchorRef = useRef<HTMLSpanElement>(null);
   const boardRightAnchorRef = useRef<HTMLSpanElement>(null);
   const boardPagerRef = useRef<HTMLDivElement>(null);
   const boardPagerMeasureFrameRef = useRef<number | null>(null);
   const boardScreenWidthRef = useRef(0);
-  const futureRoomCameraRef = useRef<FutureRoomCameraState | null>(null);
-  // The hidden model-viewer may emit its auto-fit camera before its controlled
-  // camera props settle. Do not let that stale camera overwrite the Future
-  // Studio's selected preset during startup.
-  const futureRoomCameraInitializedRef = useRef(false);
+  const roomCameraSnapshotRef = useRef<RoomCameraState | null>(null);
   const cameraGestureActiveRef = useRef(false);
-  const futureBoardTextRef = useRef('');
-  // The last camera state this parent pushed into the Future iframe. Reports
-  // from the iframe that mirror it are echoes of our own push (the iframe
-  // emits camera-change for programmatic moves too) and must be dropped,
-  // otherwise parent -> iframe -> parent loops forever.
-  const lastPushedFutureCameraRef = useRef<FutureRoomCameraState | null>(null);
   const boardPageRef = useRef(0);
   const boardPageCountRef = useRef(1);
   const boardRevealPageRef = useRef(0);
   const followLatestBoardPageRef = useRef(true);
-  const previousClassroomRoomRef = useRef(classroomRoom);
   const lessonElement = useRef<HTMLElement>(null);
   const lessonDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
   const teacherAnimationControllerRef = useRef<TeacherAnimationController | null>(null);
@@ -486,22 +399,16 @@ export function ImmersiveRoom() {
   }, [scheduleBoardPagerMeasure]);
 
   useEffect(() => {
-    if (boardPageCount > 1 && !isFutureLearningStudio) scheduleBoardPagerMeasure();
+    if (boardPageCount > 1) scheduleBoardPagerMeasure();
     return () => {
       if (boardPagerMeasureFrameRef.current !== null) {
         window.cancelAnimationFrame(boardPagerMeasureFrameRef.current);
         boardPagerMeasureFrameRef.current = null;
       }
     };
-  }, [boardPageCount, isFutureLearningStudio, scheduleBoardPagerMeasure]);
+  }, [boardPageCount, scheduleBoardPagerMeasure]);
 
-  const syncFutureRoomCamera = useCallback((camera: { orbit: { theta: number; phi: number; radius: number }; target: { x: number; y: number; z: number }; fieldOfView: number }) => {
-    // Primary room only: model-viewer camera-change feeds the custom-POV commit.
-    // In the Future Studio the iframe owns camera input (RC-1): the hidden
-    // model-viewer is a driven follower whose camera-change events (including
-    // the ones our own prop updates cause) must never write camera state or
-    // flow back into the iframe — that proxy was the desync root cause.
-    if (isFutureLearningStudio) return;
+  const syncRoomCamera = useCallback((camera: { orbit: { theta: number; phi: number; radius: number }; target: { x: number; y: number; z: number }; fieldOfView: number }) => {
     scheduleBoardPagerMeasure();
     const { theta, phi, radius } = camera.orbit;
     const position = [
@@ -509,72 +416,22 @@ export function ImmersiveRoom() {
       camera.target.y + radius * Math.cos(phi),
       camera.target.z + radius * Math.sin(phi) * Math.cos(theta),
     ];
-    futureRoomCameraRef.current = { position, target: [camera.target.x, camera.target.y, camera.target.z], fieldOfView: camera.fieldOfView };
-  }, [isFutureLearningStudio, scheduleBoardPagerMeasure]);
+    roomCameraSnapshotRef.current = { position, target: [camera.target.x, camera.target.y, camera.target.z], fieldOfView: camera.fieldOfView };
+  }, [scheduleBoardPagerMeasure]);
 
-  const syncFutureRoomCameraFromViewer = useCallback(() => {
+  const syncRoomCameraFromViewer = useCallback(() => {
     const viewer = teacherViewerRef.current as (ModelViewerAnimationHost & {
       getCameraOrbit?: () => { theta: number; phi: number; radius: number };
       getCameraTarget?: () => { x: number; y: number; z: number };
       getFieldOfView?: () => number;
     }) | null;
     if (!viewer?.getCameraOrbit || !viewer.getCameraTarget || !viewer.getFieldOfView) return;
-    syncFutureRoomCamera({ orbit: viewer.getCameraOrbit(), target: viewer.getCameraTarget(), fieldOfView: viewer.getFieldOfView() });
-  }, [syncFutureRoomCamera]);
-
-  const handleFutureRoomFrameLoad = useCallback(() => {
-    futureBoardTextRef.current = '';
-    futureRoomCameraInitializedRef.current = false;
-    futureRoomCameraRef.current = null;
-    setFutureRoomFrameVersion((version) => version + 1);
-    setFutureRoomReady(false);
-  }, []);
-
-  // The iframe's load event can run just before its Three.js entrypoint publishes
-  // the bridge. Poll briefly instead of taking a one-shot snapshot and leaving
-  // the parent camera controls disconnected from the default Wide iframe camera.
-  useEffect(() => {
-    if (!isFutureLearningStudio) {
-      const resetFrame = window.requestAnimationFrame(() => setFutureRoomReady(false));
-      return () => window.cancelAnimationFrame(resetFrame);
-    }
-    let cancelled = false;
-    let timeout: number | null = null;
-    let attempts = 0;
-    const checkBridge = () => {
-      if (cancelled) return;
-      if (getFutureRoomBridge(futureRoomFrameRef.current)?.ready === true) {
-        setFutureRoomReady(true);
-        return;
-      }
-      attempts += 1;
-      if (attempts >= 120) {
-        // Never silently give up (audit finding F-BOARD-3): slow devices can
-        // take longer than six seconds to parse the 1.8 MB embedded assets.
-        // Keep retrying at a slow cadence — the 12 s chrome fallback already
-        // unblocks the UI, and the board must connect whenever the room is
-        // actually ready, even minutes later.
-        if (attempts === 120) {
-          console.warn('[ImmersiveRoom] Future room bridge not ready after 6 s; retrying every second.');
-        }
-        timeout = window.setTimeout(checkBridge, 1_000);
-        return;
-      }
-      timeout = window.setTimeout(checkBridge, 50);
-    };
-    checkBridge();
-    return () => {
-      cancelled = true;
-      if (timeout !== null) window.clearTimeout(timeout);
-    };
-  }, [isFutureLearningStudio, futureRoomFrameVersion]);
+    syncRoomCamera({ orbit: viewer.getCameraOrbit(), target: viewer.getCameraTarget(), fieldOfView: viewer.getFieldOfView() });
+  }, [syncRoomCamera]);
 
   const handleTeacherViewerReady = useCallback((viewer: ModelViewerAnimationHost) => {
     teacherViewerRef.current = viewer;
-    // In the Future Studio the iframe camera is initialized from the shared
-    // React preset effect below. The hidden viewer may still be at its own
-    // auto-fit radius here, so copying it would reset the room to 23 m/30°.
-    if (!isFutureLearningStudio) syncFutureRoomCameraFromViewer();
+    syncRoomCameraFromViewer();
     teacherAnimationCommanderRef.current?.dispose();
     teacherAnimationControllerRef.current?.dispose();
     const controller = createTeacherAnimationController(
@@ -590,7 +447,7 @@ export function ImmersiveRoom() {
     scheduleBoardPagerMeasure();
     // The commander owns the first greeting and every later lesson/voice cue.
     commander.greet('classroom-ready');
-  }, [isFutureLearningStudio, syncFutureRoomCameraFromViewer, scheduleBoardPagerMeasure]);
+  }, [syncRoomCameraFromViewer, scheduleBoardPagerMeasure]);
 
   const handleViewerUnavailable = useCallback(() => {
     setTeacherAnimationStatus('3D preview unavailable — classroom lesson tools remain active.');
@@ -602,14 +459,13 @@ export function ImmersiveRoom() {
     setCameraHintVisible(false);
   }, []);
 
-  // Either room variant counts as ready for the UI reveal; the wall-clock
-  // fallback covers slow networks and unavailable 3D previews alike.
+  // The bounded fallback keeps classroom controls available if a 3D asset is slow.
   useEffect(() => {
-    if (classroomReady || futureRoomReady) return;
+    if (classroomReady) return;
     const timer = window.setTimeout(() => setChromeFallbackReady(true), 12_000);
     return () => window.clearTimeout(timer);
-  }, [classroomReady, futureRoomReady]);
-  const chromeReady = classroomReady || futureRoomReady || chromeFallbackReady;
+  }, [classroomReady]);
+  const chromeReady = classroomReady || chromeFallbackReady;
 
   const commitCameraSnapshot = useCallback((force = false) => {
     if (!force && !cameraGestureActiveRef.current) return;
@@ -618,46 +474,18 @@ export function ImmersiveRoom() {
     // the camera on pointer-down rerendered the controlled viewer mid-gesture,
     // restoring a stale orbit/target and producing tiny or cropped room views.
     window.requestAnimationFrame(() => {
-      const camera = futureRoomCameraRef.current;
+      const camera = roomCameraSnapshotRef.current;
       if (!camera) return;
-      setSharedCameraState({ ...camera, position: [...camera.position], target: [...camera.target] });
+      setCustomCameraState({ ...camera, position: [...camera.position], target: [...camera.target] });
       const distance = Math.hypot(
         camera.position[0] - camera.target[0],
         camera.position[1] - camera.target[1],
         camera.position[2] - camera.target[2],
       );
-      const maxRadius = classroomRoom === 'future-learning-studio' ? FUTURE_ROOM_MAX_RADIUS : ZOOM_MAX_RADIUS;
-      setZoomOverride({ room: classroomRoom, defaultId: defaultPovId as PovId, value: radiusToZoom(distance, ZOOM_MIN_RADIUS, maxRadius) });
+      setZoomOverride({ defaultId: defaultPovId as PovId, value: radiusToZoom(distance, ZOOM_MIN_RADIUS, ZOOM_MAX_RADIUS) });
       setPovOverride({ defaultId: defaultPovId as PovId, selection: 'custom' });
     });
-  }, [classroomRoom, defaultPovId]);
-
-  // The Future iframe owns camera input (RC-1). It reports camera changes over
-  // postMessage: reports only record the latest camera (cheap, per-frame), and
-  // the gesture-end message commits the custom POV once, which drives the
-  // hidden model-viewer so the Teacher follows the visible room after the
-  // gesture — mirroring how the primary room commits on pointer-up. The iframe
-  // runs without damping in embedded mode, so its camera is final at 'end'.
-  useEffect(() => {
-    if (!isFutureLearningStudio) return;
-    const frame = futureRoomFrameRef.current;
-    if (!frame) return;
-    const handleMessage = (event: MessageEvent) => {
-      if (event.source !== frame.contentWindow || event.origin !== window.location.origin) return;
-      const data = event.data as FutureRoomCameraMessage | null;
-      if (!data || data.source !== 'nerdlly-future-room') return;
-      if (data.type === 'camera-gesture-end') {
-        commitCameraSnapshot(true);
-        return;
-      }
-      if (data.type !== 'camera') return;
-      if (!Array.isArray(data.position) || !Array.isArray(data.target) || typeof data.fieldOfView !== 'number') return;
-      if (![...data.position, ...data.target, data.fieldOfView].every(Number.isFinite)) return;
-      futureRoomCameraRef.current = { position: [...data.position], target: [...data.target], fieldOfView: data.fieldOfView };
-    };
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [isFutureLearningStudio, commitCameraSnapshot]);
+  }, [defaultPovId]);
 
   const handleCameraWheelCapture = useCallback((event: WheelEvent<HTMLDivElement>) => {
     const target = event.target;
@@ -683,15 +511,15 @@ export function ImmersiveRoom() {
 
   const chooseCameraPreset = useCallback((id: PovId) => {
     setLastPresetOverride({ defaultId: defaultPovId as PovId, selection: id });
-    setZoomOverride({ room: classroomRoom, defaultId: defaultPovId as PovId, value: getRoomPresetZoom(classroomRoom, id) });
+    setZoomOverride({ defaultId: defaultPovId as PovId, value: POV_PRESETS.find((item) => item.id === id)?.zoom ?? 60 });
     setPovOverride({ defaultId: defaultPovId as PovId, selection: id });
-  }, [classroomRoom, defaultPovId]);
+  }, [defaultPovId]);
 
   const handleZoomChange = useCallback((value: number) => {
-    setZoomOverride({ room: classroomRoom, defaultId: defaultPovId as PovId, value: Math.max(0, Math.min(ZOOM_SLIDER_MAX, Math.round(value))) });
+    setZoomOverride({ defaultId: defaultPovId as PovId, value: Math.max(0, Math.min(ZOOM_SLIDER_MAX, Math.round(value))) });
     const selection = activePov === 'custom' ? 'custom' : activePov;
     setPovOverride({ defaultId: defaultPovId as PovId, selection });
-  }, [activePov, classroomRoom, defaultPovId]);
+  }, [activePov, defaultPovId]);
 
   useEffect(() => {
     if (!cameraHintVisible) return;
@@ -1043,13 +871,6 @@ export function ImmersiveRoom() {
     setBoardRevealPageIndex(0);
   }, []);
 
-  // A room switch must not carry a stale page number from the previous board.
-  useEffect(() => {
-    if (previousClassroomRoomRef.current === classroomRoom) return;
-    previousClassroomRoomRef.current = classroomRoom;
-    resetBoardPagination();
-  }, [classroomRoom, resetBoardPagination]);
-
   const handleBoardPageCountChange = useCallback((
     pageCount: number,
     revealedPageIndex: number,
@@ -1173,13 +994,6 @@ export function ImmersiveRoom() {
     updateQuestion('');
     setError('');
     setVoiceNotice('');
-    // Clear the alternate room's independent board immediately at turn start.
-    // Waiting for a React effect to observe the empty stream allowed a very fast
-    // retry to append a new answer onto the previous turn's still-visible text.
-    futureBoardTextRef.current = '';
-    if (isFutureLearningStudio) {
-      getFutureRoomBridge(futureRoomFrameRef.current)?.clearLiveBoardText();
-    }
     setAnswer('');
     setStreamText('');
     setVisuals([]);
@@ -1670,74 +1484,6 @@ export function ImmersiveRoom() {
     }
   };
 
-  useEffect(() => {
-    if (!isFutureLearningStudio || !futureRoomReady) return;
-    const api = getFutureRoomBridge(futureRoomFrameRef.current);
-    if (!api) return;
-
-    // The alternate room uses the same typography-aware paginator. Unlock every
-    // available page, but keep the learner on page 1 of a new answer instead of
-    // jumping to the last page as soon as the backend has completed the response.
-    const source = streamText || answer || '';
-    const pages = paginateTeachingBoardContent(source, false, 8, 1392, 42 / 34, 58);
-    const safePageCount = Math.max(1, pages.length);
-    const lastAvailablePage = safePageCount - 1;
-    if (boardPageCountRef.current !== safePageCount) {
-      boardPageCountRef.current = safePageCount;
-      setBoardPageCount(safePageCount);
-    }
-    if (boardRevealPageRef.current !== lastAvailablePage) {
-      boardRevealPageRef.current = lastAvailablePage;
-      setBoardRevealPageIndex(lastAvailablePage);
-    }
-    const safeCurrentPage = Math.min(Math.max(0, boardPageRef.current), lastAvailablePage);
-    if (safeCurrentPage !== boardPageRef.current) {
-      boardPageRef.current = safeCurrentPage;
-      setBoardPage(safeCurrentPage);
-    }
-
-    const pageIndex = Math.min(Math.max(0, boardPage), pages.length - 1);
-    const pageText = pages[pageIndex] ?? source;
-    // RC-2, single wrap owner: the parent computes the page's display rows with
-    // the same layout engine that paginated the lesson, so the iframe renders
-    // exactly these rows — it never re-wraps with different font metrics and
-    // never discards lines that overflow its own estimate.
-    const nextText = layoutTeachingBoardPageLines(pageText, 1392, 42 / 34, 8).join('\n');
-    const previousText = futureBoardTextRef.current;
-    if (nextText === previousText) return;
-    if (!nextText) {
-      api.clearLiveBoardText();
-    } else if (nextText.startsWith(previousText)) {
-      api.appendLiveBoardText(nextText.slice(previousText.length));
-    } else {
-      api.setLiveBoardText(nextText);
-    }
-    futureBoardTextRef.current = nextText;
-  }, [
-    isFutureLearningStudio,
-    futureRoomReady,
-    futureRoomFrameVersion,
-    streamText,
-    answer,
-    boardPage,
-    handleBoardPageCountChange,
-  ]);
-
-  useEffect(() => {
-    if (!isFutureLearningStudio || !futureRoomReady) return;
-    // P1, single quality authority: push the RESOLVED tier, not the raw
-    // preference. 'auto' previously let the iframe apply its own hardware
-    // detection and its own FPS auto-downshift, so two sovereign controllers
-    // re-lit the room mid-lesson. The iframe's auto-downshift is disabled in
-    // embedded mode; the parent's tier is the only source of truth.
-    getFutureRoomBridge(futureRoomFrameRef.current)?.setQualityPreference(selectedQuality);
-  }, [isFutureLearningStudio, futureRoomReady, futureRoomFrameVersion, selectedQuality]);
-
-  useEffect(() => {
-    if (!isFutureLearningStudio || !futureRoomReady) return;
-    getFutureRoomBridge(futureRoomFrameRef.current)?.setBoardTheme(classroomBoardTheme);
-  }, [isFutureLearningStudio, futureRoomReady, futureRoomFrameVersion, classroomBoardTheme]);
-
   useEffect(() => () => {
     lessonAbortRef.current?.abort();
     if (teacherTranscriptFlushTimerRef.current !== null) window.clearTimeout(teacherTranscriptFlushTimerRef.current);
@@ -1757,19 +1503,18 @@ export function ImmersiveRoom() {
   const presetId = activePov === 'custom' ? lastPreset : activePov;
   const pov = POV_PRESETS.find((item) => item.id === presetId) ?? POV_PRESETS[0];
   const customPov = activePov === 'custom';
-  const futurePreset = isFutureLearningStudio ? FUTURE_ROOM_PRESETS[presetId] : null;
-  const cameraTheta = futurePreset?.theta ?? pov.theta;
-  const cameraPhi = futurePreset?.phi ?? pov.phi;
-  const cameraFov = futurePreset ? `${futurePreset.fov}deg` : pov.fov;
+  const cameraTheta = pov.theta;
+  const cameraPhi = pov.phi;
+  const cameraFov = pov.fov;
   const compactViewport = roomSize.width > 0 && roomSize.width < 720;
-  const roomCameraTarget = futurePreset?.target ?? (compactViewport
+  const roomCameraTarget = compactViewport
     ? { x: 0.3, y: ROOM_CAMERA_TARGET.y, z: ROOM_CAMERA_TARGET.z }
-    : ROOM_CAMERA_TARGET);
-  const customTarget = customPov && sharedCameraState
-    ? { x: sharedCameraState.target[0], y: sharedCameraState.target[1], z: sharedCameraState.target[2] }
+    : ROOM_CAMERA_TARGET;
+  const customTarget = customPov && customCameraState
+    ? { x: customCameraState.target[0], y: customCameraState.target[1], z: customCameraState.target[2] }
     : null;
   const effectiveCameraTarget = customTarget ?? roomCameraTarget;
-  const cameraTarget = isFutureLearningStudio || compactViewport || customPov
+  const cameraTarget = compactViewport || customPov
     ? `${effectiveCameraTarget.x}m ${effectiveCameraTarget.y}m ${effectiveCameraTarget.z}m`
     : ROOM_TARGET;
   const thetaRadians = (cameraTheta * Math.PI) / 180;
@@ -1790,28 +1535,14 @@ export function ImmersiveRoom() {
     ? (roomSize.height * BOARD_WIDTH_METERS * boardHorizontalFactor) /
       (2 * targetBoardWidth * Math.tan(verticalFovRadians / 2))
     : 0;
-  const mobileFitRadius = Math.max(
-    isFutureLearningStudio ? FUTURE_ROOM_MAX_RADIUS : ZOOM_MAX_RADIUS,
-    requiredBoardDepth + targetToBoardDot,
-  );
-  const cameraRadius = isFutureLearningStudio
-    ? compactViewport
-      ? mobileFitRadius - (cameraZoom / ZOOM_SLIDER_MAX) * (mobileFitRadius - FUTURE_ROOM_MIN_RADIUS)
-      : futureRoomRadiusFromZoom(cameraZoom)
-    : compactViewport
-      ? mobileFitRadius - (cameraZoom / ZOOM_SLIDER_MAX) * (mobileFitRadius - ZOOM_MIN_RADIUS)
-      : zoomToRadius(cameraZoom);
-  // RC-3: the alternate room's OrbitControls clamp at FUTURE_ROOM_MAX_RADIUS.
-  // A radius the parent believes but the iframe silently rewrites desyncs the
-  // two cameras; clamp here so the parent's belief is always the truth. On
-  // very narrow tall viewports the board may then sit slightly tighter than
-  // the ideal fit — a visible tradeoff beats an invisible clamp fight.
-  const effectiveCameraRadius = isFutureLearningStudio
-    ? Math.min(cameraRadius, FUTURE_ROOM_MAX_RADIUS)
-    : cameraRadius;
-  const customDirection = customPov && sharedCameraState
+  const mobileFitRadius = Math.max(ZOOM_MAX_RADIUS, requiredBoardDepth + targetToBoardDot);
+  const cameraRadius = compactViewport
+    ? mobileFitRadius - (cameraZoom / ZOOM_SLIDER_MAX) * (mobileFitRadius - ZOOM_MIN_RADIUS)
+    : zoomToRadius(cameraZoom);
+  const effectiveCameraRadius = cameraRadius;
+  const customDirection = customPov && customCameraState
     ? (() => {
-        const [px, py, pz] = sharedCameraState.position;
+        const [px, py, pz] = customCameraState.position;
         const dx = px - effectiveCameraTarget.x;
         const dy = py - effectiveCameraTarget.y;
         const dz = pz - effectiveCameraTarget.z;
@@ -1819,7 +1550,7 @@ export function ImmersiveRoom() {
         return {
           theta: Math.atan2(dx, dz) * 180 / Math.PI,
           phi: Math.acos(Math.max(-1, Math.min(1, dy / currentRadius))) * 180 / Math.PI,
-          fov: sharedCameraState.fieldOfView,
+          fov: customCameraState.fieldOfView,
         };
       })()
     : null;
@@ -1827,51 +1558,6 @@ export function ImmersiveRoom() {
     ? `${customDirection.theta}deg ${customDirection.phi}deg ${effectiveCameraRadius.toFixed(2)}m`
     : `${cameraTheta}deg ${cameraPhi}deg ${effectiveCameraRadius.toFixed(2)}m`;
   const effectiveFieldOfView = customDirection ? `${customDirection.fov}deg` : cameraFov;
-
-  // The Future Learning Studio owns a separate Three.js camera inside its iframe.
-  // Updating the hidden model-viewer camera does not reliably emit camera-change
-  // for programmatic orbit/zoom changes, so drive the iframe from the exact camera
-  // props used by the shared controls. Pointer gestures still flow back through
-  // syncFutureRoomCamera and are committed as the custom POV on pointer-up.
-  useEffect(() => {
-    if (!isFutureLearningStudio || !futureRoomReady) return;
-    const api = getFutureRoomBridge(futureRoomFrameRef.current);
-    if (!api) return;
-
-    const [thetaText, phiText, radiusText] = cameraOrbit.trim().split(/\s+/u);
-    const [targetXText, targetYText, targetZText] = cameraTarget.trim().split(/\s+/u);
-    const theta = Number.parseFloat(thetaText ?? '') * Math.PI / 180;
-    const phi = Number.parseFloat(phiText ?? '') * Math.PI / 180;
-    const radius = Number.parseFloat(radiusText ?? '');
-    const target = [targetXText, targetYText, targetZText].map((part) => Number.parseFloat(part ?? ''));
-    const fieldOfView = Number.parseFloat(effectiveFieldOfView);
-    if (![theta, phi, radius, fieldOfView, ...target].every(Number.isFinite) || radius <= 0) return;
-
-    const position = [
-      target[0]! + radius * Math.sin(phi) * Math.sin(theta),
-      target[1]! + radius * Math.cos(phi),
-      target[2]! + radius * Math.sin(phi) * Math.cos(theta),
-    ];
-    const push: FutureRoomCameraState = { position, target, fieldOfView };
-    // Programmatic iframe moves echo back over postMessage; a push identical to
-    // the previous one (or a string-round-trip re-derivation of it) must not
-    // re-enter the iframe, or parent -> iframe -> parent loops forever.
-    const lastPushed = lastPushedFutureCameraRef.current;
-    if (lastPushed && futureCameraStatesClose(lastPushed, push)) return;
-    const applied = api.setCameraState(position, target, fieldOfView);
-    if (applied) {
-      futureRoomCameraInitializedRef.current = true;
-      futureRoomCameraRef.current = push;
-      lastPushedFutureCameraRef.current = { position: [...position], target: [...target], fieldOfView };
-    }
-  }, [
-    isFutureLearningStudio,
-    futureRoomReady,
-    futureRoomFrameVersion,
-    cameraOrbit,
-    cameraTarget,
-    effectiveFieldOfView,
-  ]);
 
   // Keep the model LOD stable for the lifetime of this room session. A runtime
   // profile downgrade changes renderer budgets immediately; the remembered LOD
@@ -1892,25 +1578,12 @@ export function ImmersiveRoom() {
       ref={roomElement}
       className={`${styles.room} ${chromeReady ? styles.roomReady : ''}`}
       data-nerdlyy-room
-      data-future-mode={isFutureLearningStudio ? 'true' : undefined}
-      data-future-room-ready={isFutureLearningStudio ? String(futureRoomReady) : undefined}
       onPointerDown={handleCameraInteraction}
       onPointerUp={() => commitCameraSnapshot()}
       onPointerCancel={() => { cameraGestureActiveRef.current = false; }}
       onWheelCapture={handleCameraWheelCapture}
       onWheel={handleCameraInteraction}
     >
-      {isFutureLearningStudio ? (
-        <iframe
-          ref={futureRoomFrameRef}
-          className={styles.alternateRoomFrame}
-          src="/rooms/future-learning-studio/index.html?embed=1"
-          title="Nerdlyy Future Learning Studio"
-          aria-hidden="true"
-          tabIndex={-1}
-          onLoad={handleFutureRoomFrameLoad}
-        />
-      ) : null}
       <ModelViewer
         className={styles.scene}
         loading="eager"
@@ -1926,18 +1599,13 @@ export function ImmersiveRoom() {
         // soften pointer/touch input and prevent abrupt orbit/zoom changes.
         interpolationDecay={cameraSmoothness}
         keepCameraSharp={keepCameraSharp}
-        hidePrimaryModel={isFutureLearningStudio}
-        onCameraChange={syncFutureRoomCamera}
+        onCameraChange={syncRoomCamera}
         orbitSensitivity={cameraSensitivity}
         zoomSensitivity={cameraSensitivity * 0.93}
         // Keep the viewing target fixed. Pan can move the whole room off-screen.
         panSensitivity={0}
-        // RC-1: in the Future Studio the iframe owns orbit/zoom input, so the
-        // hidden Teacher follower must accept the full azimuth range the user
-        // can drive in the procedural room (the primary room keeps its tight
-        // ±18deg framing clamp).
-        minCameraOrbit={isFutureLearningStudio ? '-180deg 70deg 5.2m' : '-18deg 70deg 5.2m'}
-        maxCameraOrbit={isFutureLearningStudio ? '180deg 96deg 23m' : '18deg 96deg 15.5m'}
+        minCameraOrbit="-18deg 70deg 5.2m"
+        maxCameraOrbit="18deg 96deg 15.5m"
         maxFieldOfView="62deg"
         onRoomReady={handleRoomModelReady}
         environmentImage="/nerdlyy/studio/nerdlyy-web-ibl-52.hdr"
@@ -1991,7 +1659,7 @@ export function ImmersiveRoom() {
           </div>
         )}
         // Not an overlay: this renders the lesson onto the room model's board mesh (see TeachingBoardCanvas).
-        hotspot={isFutureLearningStudio ? null : (
+        hotspot={(
           <>
             <TeachingBoardCanvas
               text={streamText || answer}
@@ -2081,40 +1749,6 @@ export function ImmersiveRoom() {
           <ZoomIn className={styles.zoomIcon} size={13} aria-hidden="true" />
         </div>
       </div>
-
-      {isFutureLearningStudio && boardPageCount > 1 ? (
-        <div
-          className={styles.chrome + ' ' + styles.boardPager + ' ' + styles.alternateBoardPager}
-          role="group"
-          aria-label="Classroom board pages"
-          onPointerDown={(event) => event.stopPropagation()}
-        >
-          <IconButton
-            label="Previous board page"
-            tooltip="Previous page (←)"
-            icon={<ChevronLeft size={16} aria-hidden="true" />}
-            variant="ghost"
-            size="sm"
-            className={styles.boardPageButton}
-            onClick={() => changeBoardPage(boardPage - 1)}
-            isDisabled={boardPage <= 0}
-          />
-          <span className={styles.boardPageLabel} aria-live="polite">
-            Board <strong>{boardPage + 1}</strong> / {boardPageCount}
-            {busy ? <small>Writing</small> : null}
-          </span>
-          <IconButton
-            label="Next board page"
-            tooltip="Next page (→)"
-            icon={<ChevronRight size={16} aria-hidden="true" />}
-            variant="ghost"
-            size="sm"
-            className={styles.boardPageButton}
-            onClick={() => changeBoardPage(boardPage + 1)}
-            isDisabled={boardPage >= boardRevealPageIndex}
-          />
-        </div>
-      ) : null}
 
       <div
         className={`${styles.cameraHint} ${cameraHintVisible ? styles.cameraHintVisible : ''}`}

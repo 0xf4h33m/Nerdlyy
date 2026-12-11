@@ -26,8 +26,10 @@ export default async function Page() {
   if (!getSupabasePublicEnv()) notFound();
 
   const supabase = await createSupabaseServerClient();
+  // Signed-out visitors legitimately have no session: AuthSessionMissingError
+  // must fall through to the sign-in redirect rather than crash the page.
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError) throw authError;
+  if (authError && authError.name !== 'AuthSessionMissingError') throw authError;
   if (!user) redirect('/signin?next=/presentation');
 
   const { data: isAdmin, error: adminError } = await supabase.rpc('is_nerdlyy_admin');

@@ -23,14 +23,13 @@ describe('HomePage', () => {
     ).toHaveAttribute('href', '/about#teacher');
   });
 
-  it('explains Google data use, AI safety, and links the public policies', () => {
+  it('keeps detailed privacy and responsible-AI disclosures off the homepage', () => {
     render(<HomePage />);
 
-    expect(screen.getByRole('heading', { name: /clear about sign-in and ai/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /google sign-in/i })).toBeInTheDocument();
-    expect(screen.getByText(/do not use google apis to create, alter or distribute ai-generated non-consensual intimate imagery/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /read the privacy policy/i })).toHaveAttribute('href', '/privacy');
-    expect(screen.getByRole('link', { name: /read the terms of service/i })).toHaveAttribute('href', '/terms');
+    expect(screen.queryByRole('heading', { name: /clear about sign-in and ai/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /google sign-in/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/google gemini for learning/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/non-consensual intimate imagery/i)).not.toBeInTheDocument();
   });
 
 

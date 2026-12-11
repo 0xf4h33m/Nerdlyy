@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { AgentMarkdown } from './AgentMarkdown';
 
 describe('Agent Markdown rendering', () => {
@@ -33,20 +33,31 @@ describe('Agent Markdown rendering', () => {
     expect(screen.getByText('safe text', { selector: 'strong' })).toBeInTheDocument();
   });
 
-  it('renders fenced code and safe links', () => {
+  it('renders fenced code with syntax colors, a working copy control, and safe links', async () => {
     const content = [
       'Use `print()` in Python.',
       '',
       '```python',
-      'print("hello")',
+      'for i in range(3):',
+      '    print(i)',
       '```',
       '',
       '[Open Nerdlyy](https://www.nerdlyy.tech/)',
     ].join('\n');
-    render(<AgentMarkdown content={content} />);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const { container } = render(<AgentMarkdown content={content} />);
 
-    expect(screen.getByText('print("hello")')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Nerdlyy' })).toHaveAttribute('href', 'https://www.nerdlyy.tech/');
     expect(screen.getByText('print()', { selector: 'code' })).toBeInTheDocument();
+    expect(container.querySelector('[class*="codeKeyword"]')).toBeInTheDocument();
+    expect(container.querySelector('[class*="codeFunction"]')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+    expect(await screen.findByText('Copied')).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith('for i in range(3):\n    print(i)');
   });
 });

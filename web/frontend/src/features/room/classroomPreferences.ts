@@ -3,18 +3,6 @@ import { saveUserPreference } from '../../lib/userPreferences';
 
 export type ClassroomQualityPreference = 'auto' | ClassroomQualityTier;
 
-export type ClassroomRoomPreference = 'classic' | 'future-learning-studio';
-
-export function getClassroomRoomPreference(): ClassroomRoomPreference {
-  return read('nerdlyy-classroom-room') === 'future-learning-studio'
-    ? 'future-learning-studio'
-    : 'classic';
-}
-
-export function setClassroomRoomPreference(value: ClassroomRoomPreference): boolean {
-  return saveUserPreference('nerdlyy-classroom-room', value);
-}
-
 const QUALITY_OPTIONS: readonly ClassroomQualityPreference[] = [
   'auto', 'cinematic', 'high', 'balanced', 'efficient', 'minimal',
 ];

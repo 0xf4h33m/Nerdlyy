@@ -5,18 +5,27 @@ import type { NextConfig } from 'next';
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(frontendRoot, '../..');
 
+const isProdBuild = process.env.NODE_ENV === 'production';
+
+// In webpack dev mode React Refresh evaluates compiled module strings, which
+// a strict CSP blocks: hydration dies with "EvalError … violates …
+// script-src" and client components stay frozen in their SSR state (e.g. the
+// /achievements loading indicator never clears). Production bundles never
+// eval, so 'unsafe-eval' is added for non-production servers only.
+const devScriptEval = isProdBuild ? '' : " 'unsafe-eval'";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'" + devScriptEval + " https://challenges.cloudflare.com https://accounts.google.com/gsi/client",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
   "connect-src 'self' blob: https: wss:",
-  "frame-src 'self' https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com https://accounts.google.com/gsi/",
   "worker-src 'self' blob:",
   "media-src 'self' data: blob: https:",
   "manifest-src 'self'",

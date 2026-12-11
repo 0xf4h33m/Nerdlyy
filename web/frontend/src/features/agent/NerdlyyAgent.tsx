@@ -494,8 +494,9 @@ export function NerdlyyAgent() {
       // Safe, read-only tools run automatically. Only account-changing actions
       // such as creating a learning path stay behind an explicit confirmation.
       const action = actions[0];
-      if (action?.type === 'navigate') router.push(action.path);
-      else if (action?.type === 'get_learning_progress') void loadLearningProgress();
+      // Navigation is a suggestion, not an automatic side effect. The action
+      // card below stays visible until the user explicitly opens that page.
+      if (action?.type === 'get_learning_progress') void loadLearningProgress();
       else if (action?.type === 'toggle_theme') applyTheme(action.theme);
     } catch (error) {
       // A partial streamed answer is not a completed assistant turn. Remove
@@ -675,7 +676,7 @@ export function NerdlyyAgent() {
         {!isOpen && <span className={styles.launcherStatus} aria-hidden="true" />}
       </button>
 
-      {isOpen && (
+      <div className={styles.panelMount} hidden={!isOpen} aria-hidden={!isOpen}>
         <Card className={styles.panel} variant="transparent" padding={0} id="nerdlyy-agent-panel" role="dialog" aria-modal="false" aria-label="Nerdlyy Agent">
           <header className={styles.header}>
             <span className={styles.avatar}><Link href="/" aria-label="Nerdlyy home"><AgentMark size={34} /></Link></span>
@@ -773,7 +774,7 @@ export function NerdlyyAgent() {
             </div>}
             <div className={styles.composerControls}>
               <button className={styles.attachButton} type="button" onClick={() => attachmentInputRef.current?.click()} aria-label="Add files" title="Add files" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0}>
-                <Paperclip size={16} aria-hidden="true"/><span>Add files</span>
+                <span className={styles.attachIcon}><Paperclip size={16} aria-hidden="true"/></span><span>Add files</span>
               </button>
               <textarea ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={1} maxLength={5000} placeholder="Ask Nerdlyy anything…" aria-label="Message Nerdlyy Agent" disabled={busy || ready !== true || !storageReady || quotaSecondsRemaining > 0} />
               <ChatSendButton className={styles.sendButton} isStopShown={busy} isDisabled={!busy && (!storageReady || (!draft.trim() && attachments.length === 0) || ready !== true || quotaSecondsRemaining > 0)} onSend={() => void send()} onStop={stopGeneration} sendIcon={<ArrowUp size={18} />} stopIcon={<X size={17} />} />
@@ -781,7 +782,7 @@ export function NerdlyyAgent() {
             <input ref={attachmentInputRef} className={styles.hiddenFileInput} type="file" multiple accept={AGENT_ATTACHMENT_ACCEPT} onChange={(event) => { addAttachments(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} aria-label="Choose files to attach" />
           </form>
         </Card>
-      )}
+      </div>
     </>
   );
 }

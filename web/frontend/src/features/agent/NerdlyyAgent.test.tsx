@@ -8,6 +8,16 @@ const authMocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   signOut: vi.fn(),
 }));
+const navigationMocks = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+  refresh: vi.fn(),
+}));
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => navigationMocks,
+}));
 
 vi.mock('../../lib/supabase/browser', () => ({
   createSupabaseBrowserClient: () => ({ auth: authMocks }),
@@ -101,6 +111,9 @@ beforeEach(() => {
   window.localStorage.clear();
   authMocks.getSession.mockReset().mockResolvedValue({ data: { session: null } });
   authMocks.signOut.mockReset().mockResolvedValue({ error: null });
+  navigationMocks.push.mockReset();
+  navigationMocks.replace.mockReset();
+  navigationMocks.refresh.mockReset();
   Object.defineProperty(Element.prototype, 'scrollTo', { configurable: true, value: vi.fn() });
   Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
 });
@@ -130,6 +143,23 @@ describe('Nerdlyy Agent route availability', () => {
 });
 
 describe('Nerdlyy Agent guest delivery', () => {
+  it('shows suggested navigation without redirecting until the user selects it', async () => {
+    installFetch(() => terminalEvent(200, {
+      ok: true,
+      reply: 'The Python IDE is the right place to run this code.',
+      actions: [{ type: 'navigate', path: '/computer/ide', label: 'Open Python IDE', reason: 'Run and test Python code' }],
+    }));
+    const { user, input, form } = await openAgentAndWaitReady();
+    await user.type(input, 'Where can I run Python?');
+    fireEvent.submit(form);
+
+    const suggestion = await screen.findByRole('button', { name: /Open Python IDE/i });
+    expect(navigationMocks.push).not.toHaveBeenCalled();
+
+    await user.click(suggestion);
+    expect(navigationMocks.push).toHaveBeenCalledWith('/computer/ide');
+  });
+
   it('keeps the Nerdlyy logo and removes the extra Agent labels, avatar and suggestions', async () => {
     installFetch(() => terminalEvent(200, { ok: true, reply: 'Ready for a question.', actions: [] }));
     await openAgentAndWaitReady();
@@ -381,6 +411,25 @@ describe('Nerdlyy Agent guest delivery', () => {
       .map(([, init]) => JSON.parse(String(init?.body)) as { messages: Array<{ role: string; content: string }> });
     expect(payloads).toHaveLength(2);
     expect(payloads[1]?.messages).toEqual([{ role: 'user', content: 'What is a resultant vector?' }]);
+  });
+
+  it('does not replay a completed answer animation when the Agent is reopened', async () => {
+    const frames = mockAnimationFrames();
+    const answer = 'This saved answer should appear immediately when the panel is reopened.';
+    installFetch(() => terminalEvent(200, { ok: true, reply: answer, actions: [] }));
+    const { user, input, form } = await openAgentAndWaitReady();
+    await user.type(input, 'Give me a concise explanation');
+    fireEvent.submit(form);
+
+    const bubble = () => document.querySelector('#nerdlyy-agent-panel [class*="assistantMessage"] [class*="bubble"]');
+    await waitFor(() => expect(bubble()).not.toBeNull());
+    advanceAnimationFrames(frames, () => bubble()?.textContent === answer);
+    expect(bubble()?.textContent).toBe(answer);
+
+    await user.click(screen.getByRole('button', { name: 'Minimize chat' }));
+    await user.click(screen.getByRole('button', { name: 'Open Nerdlyy Agent' }));
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Nerdlyy Agent' })).toBeInTheDocument());
+    expect(bubble()?.textContent).toBe(answer);
   });
 
   it('persists answer reactions and exposes saved answers for later retrieval', async () => {

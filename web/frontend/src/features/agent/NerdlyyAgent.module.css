@@ -1609,3 +1609,159 @@
   .markdownStreaming > div,
   .markdownStreaming li { animation: none; }
 }
+
+/* Keep the panel subtree mounted while closed so completed reply animations don't replay. */
+.panelMount[hidden] { display: none !important; }
+
+/* Code blocks: readable syntax color, distinct language bar, one-click copy. */
+.codeBlock {
+  max-width: 100%;
+  margin: .55rem 0 .9rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 24%, var(--color-border-strong));
+  border-radius: .82rem;
+  background: #122033;
+  color: #e7effa;
+  box-shadow: 0 4px 14px rgba(12, 28, 48, .12);
+}
+.codeToolbar {
+  display: flex;
+  min-height: 2.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .32rem .62rem .32rem .78rem;
+  border-bottom: 1px solid rgba(190, 211, 238, .13);
+  background: #182b42;
+}
+.codeLanguage {
+  color: #a9bfdc;
+  font-size: .62rem;
+  font-weight: 740;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.codeCopyButton {
+  display: inline-flex;
+  min-height: 1.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: .34rem;
+  padding: .25rem .48rem;
+  border: 1px solid rgba(190, 211, 238, .2);
+  border-radius: .48rem;
+  background: rgba(255, 255, 255, .055);
+  color: #d9e6f6;
+  font: inherit;
+  font-size: .62rem;
+  font-weight: 640;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+.codeCopyButton:hover {
+  border-color: rgba(141, 181, 244, .62);
+  background: rgba(141, 181, 244, .15);
+  color: #fff;
+}
+.codeCopyButton:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+.markdown .codeBlock pre {
+  max-width: 100%;
+  margin: 0;
+  padding: .78rem .88rem .88rem;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #e7effa;
+  line-height: 1.62;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(169, 191, 220, .42) transparent;
+}
+.markdown .codeBlock pre code {
+  color: inherit;
+  font-size: .78rem;
+  tab-size: 4;
+}
+.codeKeyword { color: #c4a7ff; font-weight: 650; }
+.codeString { color: #a8d6a0; }
+.codeComment { color: #8da2bb; font-style: italic; }
+.codeNumber { color: #f2bd7d; }
+.codeLiteral { color: #8fd8e8; }
+.codeFunction { color: #8fc5ff; }
+.codeOperator { color: #c3d0e1; }
+
+/* The user's prompt uses Nerdlyy's primary blue rather than the orange accent. */
+.userMessage .bubble {
+  border-color: color-mix(in srgb, var(--brand-blue) 58%, var(--color-border));
+  background: var(--color-blue-pale);
+  color: var(--color-text);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--brand-blue) 16%, transparent);
+}
+:global(:root[data-theme='dark']) .userMessage .bubble {
+  border-color: color-mix(in srgb, var(--brand-blue) 48%, var(--color-border-strong));
+  background: color-mix(in srgb, var(--brand-blue) 19%, var(--surface-raised));
+  color: var(--color-text);
+}
+
+/* Align the attachment action, input and send/stop control on one stable baseline. */
+.composer {
+  flex: none;
+  margin: .42rem .72rem .68rem;
+  padding: .48rem .52rem;
+}
+.composerControls {
+  align-items: center;
+  gap: .5rem;
+}
+.composerControls > textarea {
+  box-sizing: border-box;
+  min-height: 2.56rem;
+  max-height: 7.5rem;
+  align-self: center;
+  padding: .58rem .2rem;
+  line-height: 1.48;
+  resize: none;
+}
+.composer .attachButton {
+  box-sizing: border-box;
+  height: 2.56rem;
+  min-height: 2.56rem;
+  align-items: center;
+  justify-content: center;
+  gap: .42rem;
+  padding-inline: .7rem;
+}
+.attachIcon {
+  display: inline-grid;
+  width: 1.32rem;
+  height: 1.32rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 34%, transparent);
+  border-radius: .42rem;
+  background: color-mix(in srgb, var(--brand-blue) 14%, var(--surface-raised));
+}
+.composerControls .sendButton:global(.astryx-button) {
+  box-sizing: border-box;
+  align-self: center;
+  flex: none;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .composer {
+    margin: .38rem .58rem calc(.62rem + env(safe-area-inset-bottom, 0px));
+    padding: .42rem;
+  }
+  .composerControls { gap: .38rem; }
+  .composer .attachButton {
+    min-width: 0;
+    padding-inline: .58rem;
+  }
+  .attachIcon { width: 1.28rem; height: 1.28rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codeCopyButton { transition: none; }
+}
