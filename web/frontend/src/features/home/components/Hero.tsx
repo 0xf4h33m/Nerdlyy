@@ -24,7 +24,10 @@ export function Hero() {
             <ButtonLink to="/classroom" size="lg" icon={<ArrowRight aria-hidden="true" />}>
               Open the classroom
             </ButtonLink>
-            <ButtonLink to="/about#teacher" variant="secondary" size="lg">
+            <ButtonLink to="/signup" variant="secondary" size="lg">
+              Create account
+            </ButtonLink>
+            <ButtonLink to="/about#teacher" variant="ghost" size="lg">
               About Teacher
             </ButtonLink>
           </div>

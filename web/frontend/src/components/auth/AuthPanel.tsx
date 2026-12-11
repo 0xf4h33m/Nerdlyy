@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { Card } from '@astryxdesign/core/Card';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { GoogleIdentityButton } from '../../features/auth/components/GoogleIdentityButton';
+import { ThemeToggle } from '../layout/ThemeToggle';
 import { getSupabasePublicEnv } from '../../lib/supabase/env';
 import { playSfx } from '../../lib/audio/sfx';
 import {
@@ -97,6 +99,7 @@ export function AuthPanel({
   nextPath?: string;
   initialMessage?: string;
 }) {
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -140,6 +143,7 @@ export function AuthPanel({
   const nextQuery = resolvedNext === '/' ? '' : `?next=${encodeURIComponent(resolvedNext)}`;
   const busy = busyProvider !== null;
   const message = customMessage ?? initialMessage;
+  const nameInvalid = error.startsWith('Enter your name.');
   const emailInvalid = error.startsWith('Enter a valid email address.');
   const passwordInvalid = error.startsWith('Enter your password.') || error.startsWith('Use a password with');
   const termsInvalid = mode === 'signup' && error.startsWith('Please accept the Terms');
@@ -224,6 +228,10 @@ export function AuthPanel({
     setError('');
     setCanResendConfirmation(false);
 
+    if (mode === 'signup' && (!displayName.trim() || displayName.trim().length > 80 || Array.from(displayName).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127))) {
+      setError('Enter your name. Use 1–80 characters without control characters.');
+      return;
+    }
     if (
       mode !== 'set-password' &&
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())
@@ -281,6 +289,9 @@ export function AuthPanel({
           password,
           options: {
             data: {
+              full_name: displayName.trim(),
+              name: displayName.trim(),
+              preferred_name: displayName.trim(),
               terms_accepted: true,
               terms_version: TERMS_VERSION,
               terms_accepted_at: new Date().toISOString(),
@@ -497,7 +508,7 @@ export function AuthPanel({
     'set-password': 'Choose a new password',
   };
   const descriptions: Record<AuthMode, string> = {
-    signin: '',
+    signin: 'Pick up where you left off and keep learning.',
     signup: 'Create a learner account to save lessons and build your progress over time.',
     forgot: 'We’ll send a secure reset link if an account matches your email.',
     'set-password': 'Choose a new password for your Nerdlyy account.',
@@ -520,25 +531,70 @@ export function AuthPanel({
   const submitDisabled = fieldsDisabled || captchaLoading || captchaBlocked || (captchaEnabled && !captchaToken) || (mode === 'signup' && !termsAccepted);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-auth-mode={mode}>
       <div className={styles.inner}>
-        <div className={styles.copy}>
-          <p className={styles.kicker}>{mode === 'signin' ? 'Welcome back to Nerdlyy' : 'Your learning space'}</p>
-          <h1 className={styles.title}>{titles[mode]}</h1>
-          {descriptions[mode] && <p className={styles.lede}>{descriptions[mode]}</p>}
-          <Link href="/" className={styles.back}>
-            Back to home
+        <aside className={styles.copy} aria-label="Nerdlyy learning space">
+          <Link href="/" className={styles.brandLockup} aria-label="Nerdlyy home">
+            <Image
+              src="/nerdlyy/branding/nerdlyy-logo-monochrome.png"
+              alt="Nerdlyy"
+              width={2172}
+              height={724}
+              priority
+              className={styles.brandLogo}
+            />
           </Link>
-        </div>
 
-        <Card className={styles.card} variant="transparent" padding={0}>
-          {mode === 'signin' && (
-            <div className={styles.cardIntro}>
-              <span>YOUR ACCOUNT</span>
-              <strong>Continue with email</strong>
-              <small>Securely access your Nerdlyy learning space</small>
-            </div>
+          <div className={styles.welcomeContent}>
+            <p className={styles.kicker}>YOUR LEARNING SPACE</p>
+            <h1 className={styles.title}>
+              Make room for <span>understanding.</span>
+            </h1>
+            <p className={styles.lede}>
+              Explore ideas, build skills, and practise with a little more clarity.
+            </p>
+          </div>
+
+          <div className={styles.subjects} aria-label="Nerdlyy subjects">
+            <span>Physics</span>
+            <span>Mathematics</span>
+            <span>Computer science</span>
+          </div>
+
+          <Link href="/" className={styles.back}>
+            Back to home <span aria-hidden="true">↗</span>
+          </Link>
+        </aside>
+
+        <section className={styles.formPanel} aria-label="Account access">
+          {(mode === 'signin' || mode === 'signup') && (
+            <nav className={styles.authModeSwitch} aria-label="Choose account action">
+              <Link
+                href={`/signin${nextQuery}`}
+                className={cx(styles.authModeTab, mode === 'signin' && styles.authModeTabActive)}
+                aria-current={mode === 'signin' ? 'page' : undefined}
+              >
+                Sign in
+              </Link>
+              <Link
+                href={`/signup${nextQuery}`}
+                className={cx(styles.authModeTab, mode === 'signup' && styles.authModeTabActive)}
+                aria-current={mode === 'signup' ? 'page' : undefined}
+              >
+                Sign up
+              </Link>
+            </nav>
           )}
+          <div className={styles.formPanelHeader}>
+            <ThemeToggle compact />
+            <span>{mode === 'signin' ? 'ACCOUNT ACCESS' : 'GET STARTED WITH NERDLYY'}</span>
+          </div>
+          <Card className={styles.card} variant="transparent" padding={0}>
+            <div className={styles.cardIntro}>
+              <span>{mode === 'signin' ? 'WELCOME BACK' : mode === 'signup' ? 'CREATE YOUR ACCOUNT' : 'ACCOUNT RECOVERY'}</span>
+              <h2 className={styles.cardTitle}>{mode === 'signin' ? 'Sign in to Nerdlyy' : titles[mode]}</h2>
+              <small>{mode === 'signin' ? 'Use your email or a connected account to continue.' : descriptions[mode]}</small>
+            </div>
           {!configured && (
             <p className={styles.previewNote}>
               Account services are being configured. Add the Supabase project URL and anon key to
@@ -570,6 +626,29 @@ export function AuthPanel({
               aria-busy={busy}
               noValidate
             >
+              {mode === 'signup' && (
+                <div className={styles.field}>
+                  <label htmlFor="display-name" className={styles.label}>Your name</label>
+                  <input
+                    id="display-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    autoCapitalize="words"
+                    spellCheck={false}
+                    required
+                    maxLength={80}
+                    className={styles.input}
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.target.value)}
+                    disabled={fieldsDisabled}
+                    aria-describedby={nameInvalid ? 'auth-error' : 'display-name-hint'}
+                    aria-invalid={nameInvalid || undefined}
+                  />
+                  <p id="display-name-hint" className={styles.hint}>This is how your name appears across Nerdlyy.</p>
+                </div>
+              )}
+
               {mode !== 'set-password' && (
                 <div className={styles.field}>
                   <label htmlFor="email" className={styles.label}>
@@ -656,7 +735,7 @@ export function AuthPanel({
               {captchaLoading && (mode === 'signin' || mode === 'signup' || mode === 'forgot') && (
                 <p className={styles.captchaConfigStatus} role="status">Checking security protection…</p>
               )}
-              {captchaEnabled && (
+              {captchaEnabled && !captchaBlocked && (
                 <div className={styles.captchaField}>
                   <Turnstile
                     ref={turnstileRef}
@@ -747,7 +826,7 @@ export function AuthPanel({
               <div className={styles.oauthDivider}>
                 <span>or continue with</span>
               </div>
-              <div className={styles.oauthGrid}>
+              <div className={styles.oauthProviders}>
                 {googleClientId ? (
                   <GoogleIdentityButton
                     key={captchaToken || (busy ? 'busy' : 'ready')}
@@ -762,7 +841,7 @@ export function AuthPanel({
                     Google sign-in unavailable
                   </button>
                 )}
-                {(['github', 'facebook', 'discord'] as const).map((provider) => {
+                {(['facebook', 'github', 'discord'] as const).map((provider) => {
                   const labels: Record<OAuthProvider, string> = {
                     github: 'GitHub', facebook: 'Facebook', discord: 'Discord',
                   };
@@ -787,7 +866,7 @@ export function AuthPanel({
                       ) : (
                         <svg aria-hidden="true" className={styles.googleIcon} viewBox="0 0 24 24" fill="#5865F2"><path d="M19.73 5.1A18.3 18.3 0 0 0 15.2 3.7l-.56 1.14a16.9 16.9 0 0 0-5.28 0L8.8 3.7a18.2 18.2 0 0 0-4.53 1.4C1.4 9.32.62 13.43 1.01 17.48a18.3 18.3 0 0 0 5.55 2.8l1.2-1.95a11.9 11.9 0 0 1-1.9-.92l.47-.36a13 13 0 0 0 11.34 0l.48.36a12 12 0 0 1-1.91.92l1.2 1.95a18.2 18.2 0 0 0 5.55-2.8c.47-4.7-.8-8.77-3.26-12.38ZM8.8 14.9c-1.08 0-1.97-.98-1.97-2.18s.87-2.18 1.97-2.18 1.98.99 1.97 2.18c0 1.2-.87 2.18-1.97 2.18Zm6.4 0c-1.08 0-1.97-.98-1.97-2.18s.87-2.18 1.97-2.18 1.98.99 1.97 2.18c0 1.2-.87 2.18-1.97 2.18Z"/></svg>
                       )}
-                      {active ? 'Connecting…' : label}
+                      {active ? 'Connecting…' : `Continue with ${label}`}
                     </button>
                   );
                 })}
@@ -827,22 +906,13 @@ export function AuthPanel({
               <Link href="/forgot-password">Forgot password?</Link>
             </p>
           )}
-          {mode === 'signin' && (
-            <p className={styles.authLink}>
-              New to Nerdlyy? <Link href={`/signup${nextQuery}`}>Create an account</Link>
-            </p>
-          )}
-          {mode === 'signup' && (
-            <p className={styles.authLink}>
-              Already have an account? <Link href={`/signin${nextQuery}`}>Sign in</Link>
-            </p>
-          )}
           {mode === 'forgot' && (
             <p className={styles.authLink}>
               <Link href="/signin">Back to sign in</Link>
             </p>
           )}
-        </Card>
+          </Card>
+        </section>
       </div>
     </div>
   );

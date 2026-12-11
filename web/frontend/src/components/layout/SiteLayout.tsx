@@ -58,7 +58,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     || pathname === '/signup'
     || pathname === '/forgot-password'
     || pathname === '/reset-password';
-  const bare = standaloneClassroom || immersiveRoom || authTransition;
+  const bare = standaloneClassroom || immersiveRoom || authTransition || authenticationPage;
 
   return (
     <div className={styles.site} style={siteBackgroundVariables}>
@@ -71,7 +71,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main
         key={pathname ?? 'site'}
         id="main"
-        className={immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom ? styles.standaloneMain : styles.main}
+        className={immersiveRoom || authTransition ? styles.immersiveMain : standaloneClassroom || authenticationPage ? styles.standaloneMain : styles.main}
         data-site-surface={getSiteSurface(pathname)}
         tabIndex={-1}
       >

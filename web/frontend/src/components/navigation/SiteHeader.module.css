@@ -154,12 +154,43 @@
   margin-left: auto;
 }
 
+.authActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
 .signIn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   padding: 0.5rem 0.25rem;
   color: var(--color-navy);
   font-size: 0.9rem;
   font-weight: 600;
   transition: color var(--duration-fast) var(--ease-out);
+}
+
+.signUp {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.58rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--color-blue) 28%, transparent);
+  border-radius: 0.72rem;
+  background: var(--color-blue);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 650;
+  box-shadow: 0 5px 14px -10px rgba(25, 45, 79, 0.45);
+  transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.signUp:hover {
+  background: color-mix(in srgb, var(--color-blue) 88%, var(--color-navy));
+  box-shadow: 0 8px 18px -12px rgba(25, 45, 79, 0.5);
+  transform: translateY(-1px);
 }
 
 .account {
@@ -777,28 +808,28 @@
   align-items: center;
   gap: 0.12rem;
 }
-.accountAvatarLink {
+.accountAvatar {
   display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
   flex: none;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  text-decoration: none;
-}
-.accountAvatarLink:focus-visible {
-  outline: 3px solid rgba(141, 181, 244, 0.7);
-  outline-offset: 4px;
+  pointer-events: none;
 }
 .mobileAvatar {
-  text-decoration: none;
+  pointer-events: none;
 }
-.mobileAvatar:focus-visible {
-  outline: 3px solid rgba(141, 181, 244, 0.7);
-  outline-offset: 4px;
+
+.mobileSignUp {
+  border-color: color-mix(in srgb, var(--color-blue) 28%, transparent);
+  background: var(--color-blue);
+  color: #fff;
 }
-:global(html[data-theme='dark']) .accountAvatarLink:focus-visible,
-:global(html[data-theme='dark']) .mobileAvatar:focus-visible {
-  outline-color: #8db5f4;
+
+.mobileSignUp svg {
+  color: currentColor;
 }
 
 .mobileSignIn svg {
@@ -822,7 +853,6 @@
 }
 
 /* Shared navigation touch targets and narrow-device resilience. */
-.signIn { display: inline-flex; min-height: 2.75rem; align-items: center; }
 .mobileBrand { min-height: 2.75rem; align-items: center; }
 .actions > button { min-width: 2.75rem; min-height: 2.75rem; }
 .menuButton { min-width: 2.75rem; min-height: 2.75rem; align-items: center; justify-content: center; }

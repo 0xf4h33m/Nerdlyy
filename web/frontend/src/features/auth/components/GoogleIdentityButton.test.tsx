@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GoogleIdentityButton } from './GoogleIdentityButton';
 
@@ -45,6 +45,7 @@ describe('GoogleIdentityButton', () => {
     expect(configuration.nonce).toBe('ab'.repeat(32));
     expect(configuration.ux_mode).toBe('popup');
     expect(renderButton.mock.calls[0][1].width).toBeGreaterThanOrEqual(120);
+    expect(renderButton.mock.calls[0][1].theme).toBe('outline');
 
     configuration.callback({ credential: 'google-signed-id-token' });
 
@@ -52,6 +53,42 @@ describe('GoogleIdentityButton', () => {
       expect(onCredential).toHaveBeenCalledWith('google-signed-id-token', expectedRawNonce);
     });
     expect(onError).not.toHaveBeenCalled();
+  });
+
+
+  it('switches the official Google button theme with Nerdlyy appearance changes', async () => {
+    const renderButton = vi.fn();
+    vi.stubGlobal('google', { accounts: { id: { initialize: vi.fn(), renderButton } } });
+    vi.stubGlobal('crypto', {
+      getRandomValues: vi.fn((bytes: Uint8Array) => bytes.fill(7)),
+      subtle: { digest: vi.fn(async () => new Uint8Array(32).buffer) },
+    });
+    document.documentElement.dataset.theme = 'light';
+
+    render(
+      <GoogleIdentityButton
+        clientId="test-client-id.apps.googleusercontent.com"
+        disabled={false}
+        onCredential={vi.fn(async () => undefined)}
+        onError={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(renderButton).toHaveBeenCalledTimes(1));
+    expect(renderButton.mock.calls[0][1].theme).toBe('outline');
+
+    await act(async () => {
+      document.documentElement.dataset.theme = 'dark';
+    });
+    await waitFor(() => expect(renderButton).toHaveBeenCalledTimes(2));
+    expect(renderButton.mock.calls[1][1].theme).toBe('outline_dark');
+
+    await act(async () => {
+      document.documentElement.dataset.theme = 'light';
+    });
+    await waitFor(() => expect(renderButton).toHaveBeenCalledTimes(3));
+    expect(renderButton.mock.calls[2][1].theme).toBe('outline');
+    delete document.documentElement.dataset.theme;
   });
 
   it('keeps the official button present but inert while sign-in is disabled', async () => {

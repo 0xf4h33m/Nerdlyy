@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import styles from '../pages/SignInPage.module.css';
 
 type CredentialResponse = { credential?: string };
 type GoogleIdentityApi = {
@@ -13,7 +14,7 @@ type GoogleIdentityApi = {
   }) => void;
   renderButton: (parent: HTMLElement, options: {
     type: 'standard';
-    theme: 'outline';
+    theme: 'outline' | 'outline_dark';
     size: 'large';
     text: 'continue_with';
     shape: 'rectangular';
@@ -85,6 +86,7 @@ export function GoogleIdentityButton({
   onError: (message: string) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const onCredentialRef = useRef(onCredential);
   const onErrorRef = useRef(onError);
 
@@ -98,6 +100,7 @@ export function GoogleIdentityButton({
     if (!container || !clientId) return;
 
     let cancelled = false;
+    let cleanupObservers = () => {};
     container.replaceChildren();
 
     const mountButton = async () => {
@@ -120,37 +123,78 @@ export function GoogleIdentityButton({
         },
       });
 
-      const measuredWidth = Math.floor(container.getBoundingClientRect().width || 240);
-      window.google.accounts.id.renderButton(container, {
-        type: 'standard',
-        theme: 'outline',
-        size: 'large',
-        text: 'continue_with',
-        shape: 'rectangular',
-        logo_alignment: 'left',
-        width: Math.max(120, Math.min(400, measuredWidth)),
+      let renderedTheme: 'light' | 'dark' | null = null;
+      let renderedWidth = 0;
+
+      const renderForCurrentAppearance = () => {
+        if (cancelled || !window.google?.accounts.id) return;
+        const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        const measuredWidth = Math.floor(container.getBoundingClientRect().width || 240);
+        const width = Math.max(120, Math.min(400, measuredWidth));
+        if (theme === renderedTheme && width === renderedWidth) return;
+
+        renderedTheme = theme;
+        renderedWidth = width;
+        container.replaceChildren();
+        window.google.accounts.id.renderButton(container, {
+          type: 'standard',
+          theme: theme === 'dark' ? 'outline_dark' : 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'rectangular',
+          logo_alignment: 'left',
+          width,
+        });
+        setStatus('ready');
+      };
+
+      renderForCurrentAppearance();
+
+      const themeObserver = new MutationObserver(renderForCurrentAppearance);
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
       });
+
+      const resizeObserver = typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(renderForCurrentAppearance);
+      resizeObserver?.observe(container);
+
+      cleanupObservers = () => {
+        themeObserver.disconnect();
+        resizeObserver?.disconnect();
+      };
     };
 
     void mountButton().catch(() => {
       if (!cancelled) {
+        setStatus('error');
         onErrorRef.current('Google sign-in could not load. Check your connection and retry.');
       }
     });
 
     return () => {
       cancelled = true;
+      cleanupObservers();
       container.replaceChildren();
     };
   }, [clientId]);
 
   return (
     <div
-      ref={containerRef}
       className={className}
       aria-disabled={disabled}
       data-disabled={disabled ? 'true' : 'false'}
+      data-status={status}
       inert={disabled}
-    />
+    >
+      <div ref={containerRef} className={styles.googleIdentityMount} />
+      {status !== 'ready' ? (
+        <div className={styles.googleIdentityFallback} role="status" aria-live="polite">
+          {status === 'loading' ? 'Loading Google sign-in…' : 'Google sign-in unavailable'}
+        </div>
+      ) : null}
+    </div>
   );
 }

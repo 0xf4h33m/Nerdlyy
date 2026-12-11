@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, ChevronDown, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Presentation, Settings, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, LogOut, Medal, Menu, PanelLeftClose, PanelLeftOpen, Presentation, Settings, ShieldCheck, UserRound, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { cx } from '../../lib/cx';
@@ -443,15 +443,9 @@ export function SiteHeader() {
           {account ? (
             <div className={styles.account} ref={accountRef}>
               <div className={styles.accountIdentity}>
-                <Link
-                  href="/profile"
-                  className={styles.accountAvatarLink}
-                  aria-label="Open your profile"
-                  title="Open profile"
-                  onClick={() => setAccountOpen(false)}
-                >
+                <div className={styles.accountAvatar} aria-hidden="true">
                   <LearnerAvatar className={styles.avatar} name={account.name} src={account.avatarUrl} size={36} />
-                </Link>
+                </div>
                 <button
                   ref={accountButtonRef}
                   type="button"
@@ -474,6 +468,10 @@ export function SiteHeader() {
                     <strong>{account.name}</strong>
                     {account.email ? <span>{account.email}</span> : null}
                   </div>
+                  <Link href="/profile" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
+                    <UserRound aria-hidden="true" />
+                    Profile
+                  </Link>
                   <Link href="/achievements" className={styles.menuItem} onClick={() => setAccountOpen(false)}>
                     <Medal aria-hidden="true" />
                     Achievements
@@ -508,9 +506,14 @@ export function SiteHeader() {
               )}
             </div>
           ) : (
-            <Link href="/signin" className={styles.signIn}>
-              Sign in
-            </Link>
+            <div className={styles.authActions}>
+              <Link href="/signin" className={styles.signIn}>
+                Sign in
+              </Link>
+              <Link href="/signup" className={styles.signUp}>
+                Sign up
+              </Link>
+            </div>
           )}
         </div>
 
@@ -538,15 +541,9 @@ export function SiteHeader() {
         >
           {account ? (
             <div className={styles.mobileAccount}>
-              <Link
-                href="/profile"
-                className={styles.mobileAvatar}
-                aria-label="Open your profile"
-                title="Open profile"
-                onClick={() => setOpen(false)}
-              >
-<LearnerAvatar className={styles.mobileAvatar} name={account.name} src={account.avatarUrl} size={48} />
-              </Link>
+              <div className={styles.mobileAvatar} aria-hidden="true">
+                <LearnerAvatar name={account.name} src={account.avatarUrl} size={40} />
+              </div>
               <div className={styles.mobileIdentity}>
                 <strong>{account.name}</strong>
                 {account.email ? <span>{account.email}</span> : null}
@@ -586,6 +583,10 @@ export function SiteHeader() {
             <ThemeToggle />
             {account ? (
               <>
+              <Link href="/profile" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
+                <UserRound aria-hidden="true" />
+                Profile
+              </Link>
               <Link href="/achievements" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
                 <Medal aria-hidden="true" />
                 Achievements
@@ -616,9 +617,14 @@ export function SiteHeader() {
               </button>
               </>
             ) : (
-              <Link href="/signin" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
-                Sign in
-              </Link>
+              <>
+                <Link href="/signin" className={styles.mobileSignIn} onClick={() => setOpen(false)}>
+                  Sign in
+                </Link>
+                <Link href="/signup" className={cx(styles.mobileSignIn, styles.mobileSignUp)} onClick={() => setOpen(false)}>
+                  Sign up
+                </Link>
+              </>
             )}
             <ButtonLink
               to="/classroom"

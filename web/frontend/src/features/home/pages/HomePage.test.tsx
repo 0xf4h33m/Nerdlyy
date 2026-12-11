@@ -21,6 +21,7 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('link', { name: /about teacher/i }),
     ).toHaveAttribute('href', '/about#teacher');
+    expect(screen.getByRole('link', { name: /create account/i })).toHaveAttribute('href', '/signup');
   });
 
   it('keeps detailed privacy and responsible-AI disclosures off the homepage', () => {
